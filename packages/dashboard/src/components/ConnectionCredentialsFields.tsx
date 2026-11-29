@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { writeToClipboard } from '../utils/clipboard';
+import { oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { EyeOff, Eye, Copy, Check, FlaskConical } from 'lucide-react';
 
 // ── Provider metadata (shared by the model form and the connection form) ─────────
@@ -167,12 +168,19 @@ export function emptyCredentialValues(): CredentialValues {
 
 export interface OAuthTestProp { status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string | undefined; onTest: () => void }
 
+/** True when the token of an anthropic-oauth form has a space or line break inside: Save is blocked (ROUT-935). */
+export function oauthTokenBlocksSave(provider: string, token: string | undefined): boolean {
+  return provider === 'anthropic-oauth' && oauthTokenHasInnerWhitespace(token ?? '');
+}
+
 interface Props {
   provider: string;
   values: CredentialValues;
   onChange: (patch: Partial<CredentialValues>) => void;
   editing: boolean;
   oauthTest?: OAuthTestProp | undefined;
+  /** Server error of the token field (fields[] of the response), shown under it. */
+  tokenError?: string | undefined;
   showEndpoint?: boolean | undefined;
   /** Whether the endpoint field is mandatory. Models always resolve an endpoint; connections may
    *  fall back to the provider default, so the connection form passes false. */
@@ -185,6 +193,9 @@ export function ConnectionCredentialsFields(props: Props) {
   const endpointRequired = props.endpointRequired !== false;
   const [showToken, setShowToken] = useState(false);
   const [showCfClearance, setShowCfClearance] = useState(false);
+  const tokenMessage = oauthTokenBlocksSave(provider, values.apiKey)
+    ? t('common.connectionFields.subscriptionProvider.tokenWhitespace')
+    : props.tokenError;
 
   return (
     <>
@@ -236,7 +247,7 @@ export function ConnectionCredentialsFields(props: Props) {
             ? webProviderTokenLabel(t, provider)
             : isSubscriptionProvider(provider)
             ? subscriptionTokenLabel(t, provider)
-            : 'API Key / Token'}
+            : t('common.connectionFields.apiKeyTokenLabel')}
         </label>
         {provider === 'openai-oauth' && oauthTest ? (
           <>
@@ -272,20 +283,28 @@ export function ConnectionCredentialsFields(props: Props) {
           <div style={{ position: 'relative' }}>
             <input className="form-input" type={showToken ? 'text' : 'password'}
               name="apiKey" autoComplete="new-password"
+              aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
               value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
               placeholder={
                 editing ? 'Leave blank to keep existing key'
                 : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
                 : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
                 : provider === 'ollama' ? 'not required for local models'
+                : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
                 : 'sk-…'
               }
-              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth')}
+              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || provider === 'ollama-cloud')}
               style={{ paddingRight: 40 }} />
             <button type="button" onClick={() => setShowToken(v => !v)}
               style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
               {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
+            {tokenMessage && <div id="err-token" className="form-error" style={{ marginTop: 4 }}>{tokenMessage}</div>}
+          </div>
+        )}
+        {provider === 'ollama-cloud' && (
+          <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <Trans i18nKey="common.connectionFields.ollamaCloud.keyInstructions" components={{ site: <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer" /> }} />
           </div>
         )}
       </div>

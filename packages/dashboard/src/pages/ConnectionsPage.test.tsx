@@ -9,13 +9,17 @@ vi.mock('../api', () => ({
   updateConnection: vi.fn(),
   getModels: vi.fn(),
   getProviders: vi.fn(),
-  deleteModel: vi.fn(),
+  deleteModels: vi.fn(),
+  getModelUsages: vi.fn(),
   testModel: vi.fn(),
   getProviderHealth: vi.fn(),
   getUsage: vi.fn(),
   syncConnection: vi.fn(),
   setModelsEnabled: vi.fn(),
   runModelConformance: vi.fn(),
+  testModels: vi.fn(),
+  importCatalogModels: vi.fn(),
+  getConnectionCatalog: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -38,7 +42,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModel, runModelConformance } from '../api';
+import { getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -49,7 +53,8 @@ const mockGetProviders = vi.mocked(getProviders as () => Promise<unknown>);
 const mockGetHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockSyncConnection = vi.mocked(syncConnection as (id: string) => Promise<unknown>);
 const mockSetEnabled = vi.mocked(setModelsEnabled as (...a: unknown[]) => Promise<unknown>);
-const mockDeleteModel = vi.mocked(deleteModel as (...a: unknown[]) => Promise<unknown>);
+const mockDeleteModel = vi.mocked(deleteModels as (...a: unknown[]) => Promise<unknown>);
+const mockGetModelUsages = vi.mocked(getModelUsages as (...a: unknown[]) => Promise<unknown>);
 const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
 const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
@@ -75,6 +80,9 @@ const renderDetail = (id = 'c1') => render(
 );
 
 beforeEach(() => {
+  mockDeleteModel.mockImplementation(async (ids: unknown) => ({ deleted: ids, detached: [] }));
+  mockGetModelUsages.mockResolvedValue([]);
+  vi.mocked(getConnectionCatalog as () => Promise<unknown>).mockResolvedValue([]);
   mockGetConnections.mockResolvedValue([]);
   mockGetModels.mockResolvedValue([]);
   mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-a' }] }, custom: { endpoint: '', models: [] } });
@@ -100,6 +108,12 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(mockGetConnections).not.toHaveBeenCalled();
   });
 
+  it('ROUT-547: a connection without endpoint shows the default endpoint it really uses', async () => {
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'o1', providerId: 'omniroute', label: 'omniroute-547', endpoint: undefined, resolvedEndpoint: 'http://localhost:20128/v1' })]);
+    renderList();
+    expect(await screen.findByText('http://localhost:20128/v1')).toBeTruthy();
+  });
+
   it('shows the empty state', async () => {
     mockGetConnections.mockResolvedValue([]);
     renderList();
@@ -116,7 +130,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     renderList();
     const link = await screen.findByRole('link', { name: 'My OpenAI' });
     expect(link.getAttribute('href')).toBe('/dashboard/connections/c1');
-    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    expect(document.querySelector('button[aria-expanded]')).toBeNull();
     expect(document.querySelector('.action-menu, .drawer')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
     await waitFor(() => expect(screen.getByText(/2 models/)).not.toBeNull());
@@ -149,7 +163,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     mockGetUsage.mockResolvedValue({ byModel: { a: { calls: 5 }, b: { calls: 7 } } });
     renderList();
     await screen.findByRole('link', { name: 'My OpenAI' });
-    const heads = screen.getAllByRole('columnheader').map(h => h.textContent);
+    const heads = Array.from(document.querySelectorAll('table')[0]!.querySelectorAll('th')).map(h => h.textContent);
     expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Calls · month', 'Status', '']);
     const row = screen.getByRole('link', { name: 'My OpenAI' }).closest('tr') as HTMLElement;
     await waitFor(() => expect(within(row).getByText('12')).not.toBeNull());
@@ -165,8 +179,8 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
     await userEvent.click(screen.getByText('Cancel'));
     // sort by name descending
-    await userEvent.click(screen.getByRole('columnheader', { name: 'Name' }));
-    const names = () => screen.getAllByRole('row').slice(1).map(r => within(r).getAllByRole('link')[0]?.textContent);
+    await userEvent.click(within(document.querySelectorAll('table')[0] as HTMLElement).getByRole('columnheader', { name: 'Name' }));
+    const names = () => within(document.querySelectorAll('table')[0] as HTMLElement).getAllByRole('row').slice(1).map(r => within(r).getAllByRole('link')[0]?.textContent);
     expect(names()).toEqual(['Off one', 'My OpenAI']);
   });
 
@@ -264,8 +278,7 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await waitFor(() => expect(screen.getByText('gpt-a')).not.toBeNull());
     expect(screen.queryByText('elsewhere')).toBeNull();
     expect(screen.getByText(/3 models/)).not.toBeNull();
-    expect(screen.getByText(/1 new/)).not.toBeNull();
-    expect(document.querySelector('.action-menu, .drawer, [aria-expanded]')).toBeNull();
+    expect(document.querySelector('.action-menu, .drawer, button[aria-expanded]')).toBeNull();
   });
 
   it('every action is visible; edit/add/import go to dedicated pages with the way back', async () => {
@@ -282,16 +295,38 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.getByRole('link', { name: /Back to Connections/ }).getAttribute('href')).toBe('/dashboard/connections');
   });
 
+  it('a provider with no catalog models: no import entry, Add model stays (ROUT-938)', async () => {
+    mockGetProviders.mockResolvedValue({ openai: { endpoint: 'x', models: [] } });
+    renderDetail();
+    await waitFor(() => expect(screen.getByRole('link', { name: /Add model/ })).not.toBeNull());
+    expect(screen.queryByRole('link', { name: /Import from the catalog/ })).toBeNull();
+  });
+
+  it('a provider with catalog models: the import entry is shown, with no note about verification (ROUT-938)', async () => {
+    renderDetail();
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Import from the catalog/ })).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
+
+  it('shows only the models already in Routerly: no provider list, no refresh button, no offered rows', async () => {
+    renderDetail();
+    await screen.findByText('gpt-a');
+    expect(screen.queryByRole('button', { name: /Refresh the provider/i })).toBeNull();
+    expect(screen.queryByText('Offered, not added')).toBeNull();
+    expect(screen.queryByText(/model list is not available/)).toBeNull();
+    expect(screen.getByRole('link', { name: /Import from the catalog/ })).not.toBeNull();
+  });
+
   it('toggles and removes a model from its row', async () => {
     mockSetEnabled.mockResolvedValue({ models: [model('off', 'c1', { enabled: true })] });
-    mockDeleteModel.mockResolvedValue(undefined);
     renderDetail();
     await screen.findByText('off');
     await userEvent.click(screen.getByRole('button', { name: 'Enable off' }));
     await waitFor(() => expect(mockSetEnabled).toHaveBeenCalledWith(['off'], true));
     await userEvent.click(screen.getByRole('button', { name: 'Remove gpt-a' }));
     await userEvent.click(screen.getByText('Confirm'));
-    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-a'));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith(['gpt-a'], false));
     await waitFor(() => expect(screen.queryByText('gpt-a')).toBeNull());
   });
 
@@ -310,7 +345,7 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     mockConformance.mockRejectedValue(new Error('boom'));
     renderDetail();
     await userEvent.click(await screen.findByRole('button', { name: 'Run conformance check gpt-a' }));
-    await waitFor(() => expect(screen.getByText(/Conformance check failed: boom/)).not.toBeNull());
+    await waitFor(() => expect(screen.getByText(/gpt-a: boom/)).not.toBeNull());
   });
 
   it('without model:write: no clone, no conformance check', async () => {
@@ -337,6 +372,7 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     await waitFor(() => expect(mockSyncConnection).toHaveBeenCalledWith('c1'));
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeNull());
   });
+
 
   it('Sync disabled when catalog sync is off', async () => {
     mockGetConnections.mockResolvedValue([makeConnection({ catalogSync: false })]);

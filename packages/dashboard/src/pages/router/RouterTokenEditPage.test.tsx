@@ -30,7 +30,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
       onChange={e => onChange(e.target.value)}
     >
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -100,7 +100,7 @@ function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok
 
 beforeEach(() => {
   mockCan = true;
-  mockGetModels.mockResolvedValue([mockModel]);
+  mockGetModels.mockResolvedValue([mockModel, { ...mockModel, id: 'openai/gpt-3.5', name: 'GPT-3.5' }]);
   mockUpdateRouterToken.mockResolvedValue({ ...mockToken, labels: ['staging'] });
 });
 
@@ -134,9 +134,9 @@ describe('RouterTokenEditPage — null guard', () => {
 // ── Initial render ────────────────────────────────────────────────────────────
 
 describe('RouterTokenEditPage — initial render', () => {
-  it('shows "Edit Token" heading', async () => {
+  it('shows "Edit token" heading', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 
   it('shows token snippet in read-only field', async () => {
@@ -144,9 +144,9 @@ describe('RouterTokenEditPage — initial render', () => {
     await waitFor(() => expect(screen.getByText('sk-rt-abcd••••••••')).toBeTruthy());
   });
 
-  it('shows "Save Changes" button', async () => {
+  it('shows "Save changes" button', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy());
   });
 
   it('shows Back to tokens button', async () => {
@@ -244,8 +244,8 @@ describe('RouterTokenEditPage — navigation', () => {
 
   it('successful save navigates to token list', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByTestId('token-list')).toBeTruthy());
   });
 });
@@ -255,8 +255,8 @@ describe('RouterTokenEditPage — navigation', () => {
 describe('RouterTokenEditPage — save', () => {
   it('calls updateRouterToken on submit', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
@@ -270,11 +270,11 @@ describe('RouterTokenEditPage — save', () => {
   it('sends and reloads the per-model limitsMode', async () => {
     const tok = { ...mockToken, models: [{ modelId: 'gpt-4', limitsMode: 'extend' as const, limits: [] }] };
     renderPage({ ...mockRouter, models: [{ modelId: 'gpt-4' }], tokens: [tok] } as unknown as typeof mockRouter);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
     const modeSelect = document.querySelector('select') as HTMLSelectElement;
     expect(modeSelect.value).toBe('extend');
     await userEvent.selectOptions(modeSelect, 'disable');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1', 'tok-1',
       [{ modelId: 'gpt-4', limitsMode: 'disable', limits: [] }],
@@ -286,9 +286,9 @@ describe('RouterTokenEditPage — save', () => {
     const scopedToken = { ...mockToken, scopes: ['mcp', 'mcp:write'] };
     const scopedRouter = { ...mockRouter, tokens: [scopedToken] };
     renderPage(scopedRouter);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('mcp:write')).toBeTruthy());
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
@@ -302,16 +302,16 @@ describe('RouterTokenEditPage — save', () => {
   it('shows error on updateRouterToken failure', async () => {
     mockUpdateRouterToken.mockRejectedValueOnce(new Error('Save failed'));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Save failed')).toBeTruthy());
   });
 
   it('shows generic error on non-Error rejection', async () => {
     mockUpdateRouterToken.mockRejectedValueOnce('oops');
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Error saving token')).toBeTruthy());
   });
 });
@@ -648,8 +648,8 @@ describe('RouterTokenEditPage — rolling limit in token models (lines 67, 79)',
       }],
     };
     renderPage(proj);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
     // rowToLimit rolling was called → the saved limit should have rollingAmount
@@ -844,8 +844,8 @@ describe('RouterTokenEditPage — fmtLimit period fallback', () => {
 describe('RouterTokenEditPage — setRouter updater branches', () => {
   it('setRouter updater handles null router and missing tokens', async () => {
     const { setRouter } = renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const updater = (setRouter.mock.calls[0] as [((p: unknown) => unknown)])[0];
     expect(typeof updater).toBe('function');
@@ -916,7 +916,7 @@ describe('RouterTokenEditPage — limitRowsToLimits filters empty values', () =>
     // Clear the value input to make it empty
     const valueInput = document.querySelector('input[type="number"]:not([placeholder="24"])') as HTMLInputElement;
     await userEvent.clear(valueInput);
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
     // Empty value → filtered out → no limits passed
@@ -1006,7 +1006,7 @@ describe('RouterTokenEditPage — rowToLimit rollingAmount NaN fallback (line 67
     // Clear the rollingAmount input → parseInt('') = NaN → falls back to 1
     const rollingInput = document.querySelector('input[type="number"][placeholder="24"]') as HTMLInputElement;
     await userEvent.clear(rollingInput);
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
     expect(cleanedModels[0]!.limits[0]!.rollingAmount).toBe(1);
@@ -1135,7 +1135,7 @@ describe('RouterTokenEditPage — tokens labels || [] fallback (line 161)', () =
     };
     renderPage(proj);
     // allLabels computation: t.labels || [] → [] branch hit
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1146,7 +1146,7 @@ describe('RouterTokenEditPage — editingToken.models undefined fallback (line 1
     const tokenNoModels = { ...mockToken, models: undefined as unknown as typeof mockToken.models };
     const proj = { ...mockRouter, tokens: [tokenNoModels] };
     renderPage(proj);
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1158,7 +1158,7 @@ describe('RouterTokenEditPage — editingToken labels/tags undefined fallbacks',
     const proj = { ...mockRouter, tokens: [tokenNoLabels] };
     renderPage(proj);
     // labels || [] → [], tags || {} → {} both branches hit
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1177,8 +1177,8 @@ describe('RouterTokenEditPage — handleUpdate early return guard (line 181)', (
     // when router gets cleared (line 181 branch 0 = all truthy = normal path).
     // This test is a placeholder to confirm no crash occurs.
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     expect(screen.getByTestId('token-list')).toBeTruthy();
   });
@@ -1271,7 +1271,7 @@ describe('RouterTokenEditPage — removeLimitRow model mismatch (line 229)', () 
       await userEvent.click(xBtn);
     }
     // Page didn't crash
-    expect(screen.getByText('Edit Token')).toBeTruthy();
+    expect(screen.getByText('Edit token')).toBeTruthy();
   });
 });
 
@@ -1467,9 +1467,9 @@ describe('RouterTokenEditPage — getModels rejection catch (line 149)', () => {
     mockGetModels.mockRejectedValueOnce(new Error('getModels failed'));
     renderPage();
     // Wait for the component to render and getModels to reject
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
     // No crash; the catch(() => {}) swallows the error
-    expect(screen.getByText('Edit Token')).toBeTruthy();
+    expect(screen.getByText('Edit token')).toBeTruthy();
   });
 });
 
@@ -1501,7 +1501,35 @@ describe('RouterTokenEditPage — read-only user', () => {
     mockCan = false;
     renderPage({ ...mockRouter, tokens: [{ ...mockToken, models: [{ modelId: 'openai/gpt-4o', limitsMode: 'extend' }] }] });
     expect(screen.getByText(/You can view this token but not change it/)).toBeTruthy();
-    expect(screen.queryByText('Save Changes')).toBeNull();
+    expect(screen.queryByText('Save changes')).toBeNull();
     expect(document.querySelector('fieldset')?.disabled).toBe(true);
+  });
+});
+
+describe('RouterTokenEditPage model rows (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const router = {
+    ...mockRouter,
+    models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'ok' }, { modelId: 'off' }, { modelId: 'emb' }],
+  };
+
+  it('lists routable targets (embedding too); a disabled one only when it has a saved override, with the notice', async () => {
+    mockGetModels.mockResolvedValue([m('openai/gpt-4o', { enabled: false }), m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })]);
+    renderPage(router);
+    await waitFor(() => expect(screen.queryByText('off')).toBeNull());
+    expect(screen.getByText('ok')).toBeInTheDocument();
+    expect(screen.getByText('emb')).toBeInTheDocument();
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    // unticking keeps the row until the save
+    fireEvent.click(screen.getAllByRole('checkbox', { name: /openai\/gpt-4o/ })[0]!);
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+  });
+
+  it('no selectable target: the shared notice', async () => {
+    mockGetModels.mockResolvedValue([m('off', { enabled: false })]);
+    renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
+    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
+    expect(screen.queryByText('off')).toBeNull();
   });
 });

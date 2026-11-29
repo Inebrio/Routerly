@@ -24,7 +24,7 @@ A `router`-kind Router has:
 
 ---
 
-## Creating a Router
+## Creating a router
 
 ### CLI
 
@@ -41,13 +41,13 @@ To keep a router on one provider's models, see [Route automatically within one p
 ### Dashboard
 
 1. Open **Routers** in the sidebar
-2. Click **+ New Router**
+2. Click **+ New router**
 3. Fill in the Router name and, if the default of 30000 ms does not fit, the TTFT timeout
 4. Click **Create**, then open the **Routing** tab to add target models
 
 ---
 
-## Router Tabs
+## Router tabs
 
 Each Router in the dashboard has tabs, including:
 
@@ -57,23 +57,23 @@ The landing tab: what routing saved against the Router's own target models, late
 
 ### General
 
-Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough Router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
+Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
 
 ### Orchestrator
 
-Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate Routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough).
+Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough). Each candidate applies its own guardrails, PII policies, optimizers and rewrite to the requests it serves and to the answers it gives, with its own switches (see [Security: orchestrator candidates](./security.md#orchestrator-candidates-rout-943)).
 
 ### Routing
 
-Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. Not shown for an Orchestrator. A Passthrough Router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
+Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. Not shown for an Orchestrator. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
 
 ### Tokens
 
-Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. Shown for a Passthrough Router once it has an issued token — which happens as soon as it has at least one real target model configured, alongside its fixed pass-through entry; absent for a sentinel-only Passthrough Router with no real models yet.
+Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. Shown for a Passthrough router once it has an issued token — which happens as soon as it has at least one real target model configured, alongside its fixed pass-through entry; absent for a sentinel-only Passthrough router with no real models yet.
 
 **Creating a token:**
 
-1. Click **+ New Token**
+1. Click **+ New token**
 2. Give it a name (e.g. `production`, `staging`, `ci`)
 3. Optionally configure per-token limits
 4. Click **Create** — the token value is shown **once only**
@@ -90,15 +90,15 @@ Not a tab of its own: the **Usage** button in the page header opens the Usage pa
 
 ---
 
-## How a Request Reaches a Router
+## How a request reaches a router
 
-There is one set of proxy paths, `/v1/...`, and no Router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough Router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough Router that also has real target models configured is issued a token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
+There is one set of proxy paths, `/v1/...`, and no router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough router that also has real target models configured is issued a token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
 
 To send traffic to a different Router, use that Router's token.
 
 ---
 
-## Listing and Removing Routers
+## Listing and removing routers
 
 ```bash
 routerly router list

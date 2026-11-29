@@ -31,7 +31,8 @@
       "connectApp": "Anslut app",
       "help": "Hjälp",
       "signOut": "Logga ut",
-      "spendGroups": "Utgiftsgrupper"
+      "spendGroups": "Utgiftsgrupper",
+      "mcp": "MCP-gateway"
     },
     "banner": {
       "permissionWarning": "Vissa konfigurationsfiler har tillåtande åtkomst ({{files}}). Start och förfrågningar fungerar fortfarande. Åtgärda det från Inställningar → Säkerhet, eller från värdfilsystemet när det passar.",
@@ -50,7 +51,7 @@
     }
   },
   "common": {
-    "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
+    "readOnlyNotice": "Du kan visa detta men inte ändra det: det kräver {{permission}}-behörighet.",
     "time": {
       "secondsAgo": "{{count}} sekund sedan",
       "secondsAgo_other": "{{count}} sekunder sedan",
@@ -130,14 +131,21 @@
         "period": "Period",
         "rolling": "Rullande"
       },
+      "errors": {
+        "value": "Ange ett tal större än 0 eller ta bort gränsen.",
+        "amount": "Ange ett heltal större än 0."
+      },
       "fmt": {
         "requests": "{{value}} förfrågningar",
         "inputTokens": "{{value}} inmatningstoken",
         "outputTokens": "{{value}} utmatningstoken",
         "totalTokens": "{{value}} totalt tokens",
-        "everyRolling": "{{metric}} varje {{amount}} {{unit}}",
+        "everyRolling": "{{metric}} varje {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
-      }
+      },
+      "used": "använt: {{used}}",
+      "reached": "Tak uppnått",
+      "resets": "återställs {{date}}"
     },
     "savings": {
       "title": "Vad routningen sparade",
@@ -176,9 +184,20 @@
       "thisStepRunsOn": "Denna steg körs på",
       "defaultCheckpoint": "Standardkontrollpunkt",
       "runtime": {
-        "notInstalled": "The optional @huggingface/transformers dependency is not installed on the service host. This step is unavailable until it is installed and the service restarted.",
-        "loadFailed": "The optional dependency is installed, but its native library cannot be loaded on the service host (for example a glibc-only binary on an Alpine image). This step is unavailable on this host."
-      }
+        "notInstalled": "Det valfria @huggingface/transformers-biblioteket är inte installerat på tjänstvärden. Detta steg är otillgängligt tills det är installerat och tjänsten har startats om.",
+        "loadFailed": "Det valfria beroendet är installerat, men dess inbyggda bibliotek kan inte laddas på tjänstvärden (t.ex. en glibc-endast binär i en Alpine-miljö). Detta steg är otillgängligt på denna värd."
+      },
+      "checkpointAria": "LLMLingua-2 kontrollpunkt",
+      "checkpointsNote": "Checkpoints på tjänstvärden. De delas: varje router som väljer en använder samma nedladdning.",
+      "defaultBadge": "standard",
+      "download": "Ladda ner",
+      "downloadingLabel": "Laddar ner {{label}}",
+      "needsCheckpoint": "Ladda ner en checkpoint nedan för att aktivera detta steg",
+      "noneInstalled": "Inga optimerare installerade.",
+      "notDownloaded": "{{label}} är inte nedladdad, så detta steg hoppas över vid varje förfrågan. Ladda ner den, eller välj en som är det.",
+      "progressOf": "{{loaded}} av {{total}} MB",
+      "retry": "Försök igen",
+      "startFailed": "Misslyckades med att starta nedladdningen"
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -209,6 +228,7 @@
         "llm": "AI-routningsprincip",
         "rate-limit": "Hastighetsbegränsningsprincip",
         "budget-remaining": "Återstående budgetprincip",
+        "window-pacing": "Fönsterpacingpolicy",
         "semantic-intent": "Semantisk avsiktsprincip",
         "health": "Hälsoprincip",
         "context": "Kontextprincip",
@@ -216,7 +236,10 @@
         "performance": "Prestandaprincip",
         "fairness": "Rättvissprincip",
         "cheapest": "Billigaste prancip",
-        "model-preference": "Modellpreferensprincip"
+        "model-preference": "Modellpreferensprincip",
+        "quota-first": "Quota-first-policy",
+        "decision": "Beslutspolicy",
+        "quota-reserve": "Kvotreservpolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -228,8 +251,12 @@
         "rate-limit": "Straffar modeller med höga senaste samtalfrekvensen för att minska risken för att providernivågränser träffas (HTTP 429). Stöder en konfigurerbar hård gränsvärde som tvingar poängen till 0.",
         "fairness": "Distribuerar trafiken jämnt genom att straffa modeller som fick fler lyckade samtal nyligen. Fungerar som ett mjukt rundrobinn för att förhindra att belastningen koncentreras på en enda modell.",
         "budget-remaining": "Poängsätter modeller baserat på återstående budgetutrymme över alla konfigurerade gränser. Föredrar modeller med mer plats innan deras tröskelvärden träffas, vilket sprider förbrukningen proaktivt.",
+        "window-pacing": "Styr konsumtion av leverantörskvotfönster (session, dag, vecka, månad): föredrar modeller vars fönster ligger under förväntad takt, särskilt nära återställning, och undviker de som ligger före. Använder verklig leverantörskvot när tillgänglig; utan data är poängen neutral.",
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
-        "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer."
+        "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
+        "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
+        "decision": "En beslutsmodell bedömer varje kandidat för förfrågan. Är den osäker eller inte svarar ingriper policyn inte.",
+        "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras."
       },
       "selectModel": "Välj modell",
       "context": {
@@ -241,8 +268,33 @@
         "scoreInvalid": "Kompakteringspoängen måste vara mellan 0 och 1."
       },
       "budgetRemaining": {
-        "nearLimit": "Near limit from (used share 0–1)",
-        "penalty": "Penalty near limit (0–1)"
+        "nearLimit": "Närapå gräns från (använd andel 0–1)",
+        "penalty": "Straff nära gräns (0–1)"
+      },
+      "windowPacing": {
+        "gain": "Branthet",
+        "nearReset": "Återställ nära nedan (tidsandel 0–1)",
+        "nearResetBoost": "Förstärkning vid nära återställning",
+        "minElapsed": "Ignorera början av ett fönster (tidsandel 0–0,5)",
+        "kinds": "Beaktade fönster",
+        "kindsPlaceholder": "Session, dag, vecka och månad",
+        "kind": {
+          "session": "Session",
+          "daily": "Dag",
+          "weekly": "Vecka",
+          "monthly": "Månad",
+          "rolling": "Rullande (längd i fönsternamnet)"
+        },
+        "errors": {
+          "invalid": "Inställningarna för tidsfönster är ogiltiga.",
+          "outOfRange": "{{field}} måste vara mellan {{min}} och {{max}}.",
+          "notANumber": "{{field}} måste vara ett tal.",
+          "unknownKey": "Okänd inställning “{{key}}”.",
+          "invalidKind": "Denna fönstertyp är ogiltig.",
+          "duplicateKind": "En fönstertyp är angiven två gånger.",
+          "emptyKinds": "Välj minst en fönstertyp.",
+          "notAnObject": "Inställningarna måste vara ett objekt."
+        }
       },
       "settings": {
         "fallbackModelIds": "Reservmodeller",
@@ -257,8 +309,45 @@
         "minSamples": "Minsta antal prover",
         "pseudoCounts": "Pseudoräkningar",
         "yes": "ja",
-        "no": "nej"
-      }
+        "no": "nej",
+        "mode": "Läge",
+        "modeModels": "Modeller",
+        "modeIntents": "Avsikter",
+        "model": "Modell",
+        "timeoutMs": "Vänta högst (ms)",
+        "minConfidence": "Lägsta säkerhet",
+        "reservePercent": "Reserv (andel av kvoten)"
+      },
+      "quotaFirst": {
+        "onExhausted": "När den gratis kvoten är slut",
+        "onExhaustedHint": "När den gratis kvoten är slut prövas modellen bara om ingen annan är tillgänglig.",
+        "exclude": "Använd bara som sista utväg",
+        "base": "Baspoäng",
+        "baseScore": "Baspoäng (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "När klienten väljer en modell",
+        "prefer": "Föredra den",
+        "only": "Använd bara den",
+        "preferHint": "Modellen får en bonus; andra policyer kan fortfarande välja en annan.",
+        "onlyHint": "Bara den modellen svarar och inga andra policyer körs; ett namn som inte finns i routern ger 404.",
+        "requiredSetting": "Endast klientens modell"
+      },
+      "ambiguityMarginHint": "Minsta skillnad mellan bäst och nästbäst intent. Om marginalen är mindre är klassificeringen \"tvetydig\" och kandidatpoolerna för båda intents slås ihop.",
+      "autoPlaceholder": "auto",
+      "confidenceThresholdHint": "Minsta cosinuslikhetspoäng för att betrakta en klassificering som giltig. Under detta är resultatet \"okänt\" och ingen filtrering tillämpas.",
+      "examplesCount": "Exempel: {{n}}",
+      "includeReasonHint": "Om aktiverad lägger routingmodellen till en kort förklaring för varje poäng. Användbart för felsökning men ökar utdata token.",
+      "intentNamesHint": "Namnen normaliseras automatiskt (t.ex. \"Customer Support\" blir customer_support).",
+      "intentsHint": "Varje intent grupperar exempeluttryck som representerar en kategori av förfrågningar. Ju närmare ett användarmeddelande är ett intents exempel, desto högre blir poängen.",
+      "maxCompletionTokensHint": "Begränsar routingmodellens utdata token. Lämna tomt för att använda leverantörens standard.",
+      "maxPromptCharsHint": "Begränsar storleken på routingsprompten. Användarförfrågan bevaras först (dess svans, utan systempåminnelseblock); systemprompten får vad som återstår. Lämna tomt för ingen gräns.",
+      "memoryHint": "Om aktiverad inkluderas de senaste N meddelandena från konversationshistoriken i routingsprompten för att ge AI-router extra kontext.",
+      "moreExamples": "Visa {{n}} till",
+      "noExamples": "Inga exempel än. Lägg till representativa fraser nedan.",
+      "noPolicies": "Inga routingpolicyer konfigurerade.",
+      "nonePlaceholder": "ingen",
+      "thinkingHint": "Om aktiverad och routingmodellen stödjer det används förlängd tänkande för noggrannare routingbeslut. Detta ökar latensen avsevärt."
     },
     "securityRules": {
       "applyTo": "Gäller för",
@@ -297,11 +386,39 @@
       "injectionWarningBody": "En eller flera regler injicerar sin instruktion i den utgående förfrågningens systemprompt, så lasten som skickas till providern modifieras. Inget ytterligare modellsamtal görs och ingenting blockeras; servingsmodellen tillämpar instruktionen själv.",
       "streamingDisabledWarningTitle": "Streaming inaktiverad för denna router",
       "streamingDisabledWarningBody": "En eller flera regler är konfigurerade för att blockera svar (mål: svar eller båda). Eftersom hela svaret måste inspekteras innan ett blockeringsbeslut kan fattas, håller Routerly svaret i sin helhet före det returneras till klienten. Streaming är inte tillgängligt medan en svarblockeringsregel är aktiv; klienter får det kompletta svaret på en gång istället för i inkrementella bitar.",
-      "piiMode": "Mode",
-      "piiModeRedact": "Redact",
-      "piiModeReversible": "Reversible",
-      "piiModeRedactHint": "Matches are replaced with a fixed label and cannot be recovered.",
-      "piiModeReversibleHint": "Matches are replaced with placeholders such as [EMAIL_1]; the answer you receive has the original values back. The mapping lives in memory for one request only. Images, audio and files are not scanned, and verbatim pass-through routes refuse the request (422)."
+      "piiMode": "Läge",
+      "piiModeRedact": "Dölja",
+      "piiModeReversible": "Omvändbar",
+      "piiModeRedactHint": "Matchningar ersätts med en fast etikett och kan inte återställas.",
+      "piiModeReversibleHint": "Matchningar ersätts med platshållare som [EMAIL_1]; svaret du får innehåller de ursprungliga värdena återställda. Mappningen finns i minnet endast för en förfrågan. Bilder, ljud och filer skannas inte, och rutter med ordagrann passthrough vägrar förfrågan (422).",
+      "invalidRegexLines": "Ogiltigt regex på rad: {{lines}}",
+      "policyN": "Policy {{n}}",
+      "customPatterns": "Anpassade mönster (regex, ett per rad)",
+      "patternsLabel": "Mönster (ett per rad)",
+      "piiEntity": {
+        "EMAIL": "E-postadress",
+        "PHONE": "Telefonnummer",
+        "CREDIT_CARD": "Kreditkort",
+        "SSN": "Personnummer",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "Begäran",
+        "response": "Svar",
+        "inject": "Injicera"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "Semantisk",
+        "topic": "Ämne",
+        "moderation": "Moderering"
+      },
+      "ruleTypeDesc": {
+        "regex": "Blockera förfrågningar eller svar som matchar regex-mönster.",
+        "semantic": "Blockera innehåll som är semantiskt likt givna exempel.",
+        "topic": "Håll konversationen till tillåtna ämnen, bedömt av en LLM.",
+        "moderation": "Blockera skadligt innehåll med en LLM-modereringsbedömning."
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",
@@ -315,9 +432,9 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS Access Key ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS Secret Access Key",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Lämna tomt för att behålla befintligt",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Sessionstoken",
@@ -343,18 +460,19 @@
         "anthropicInstructions": "<strong>Så får du tag i din sessionsnyckel:</strong> När du är inloggad på <code>https://claude.ai</code>, tryck på F12 för att öppna DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Kopiera <strong>Value</strong> för cookien <code>sessionKey</code> (börjar med <code>sk-ant-sid</code>, till exempel <code>sk-ant-sid02-</code>). Det är en HttpOnly-cookie, så den syns inte i sidans konsol. Den är giltig tills du loggar ut eller den går ut; klistra in en ny om testet börjar misslyckas."
       },
       "subscriptionProvider": {
-        "oauthTokenLabel": "Prenumerations-OAuth Token",
+        "oauthTokenLabel": "Prenumerations-OAuth token",
+        "tokenWhitespace": "Token innehåller mellanslag eller radbrytningar inuti. Klistra in hela token igen, utan dem.",
         "authFilePathLabel": "Autentiseringssökväg",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
         "anthropicTitle": "Använd din Claude Pro/Max-prenumeration.",
         "anthropicRunCommandStep": "Kör detta kommando och kopiera den token det skriver ut:",
-        "anthropicPasteTokenStep": "Klistra in denna token i fältet <em>Prenumerations-OAuth Token</em> nedan.",
+        "anthropicPasteTokenStep": "Klistra in denna token i fältet <em>prenumerations-OAuth token</em> nedan.",
         "termsNote": "Regenerera när det upphör att gälla. Prenumerationsanvändning via en gateway kan bryta mot leverantörens villkor.",
         "openaiTitle": "Använd din ChatGPT Plus/Pro-prenumeration via Codex-appen.",
         "openaiLoginStep": "Logga in på Codex-skrivbordsappen med ditt ChatGPT Plus/Pro-konto.",
         "openaiAutoRefreshStep": "Routerly läser din åtkomsttoken från <code>~/.codex/auth.json</code> och uppdaterar den automatiskt. Ingen manuell kopia/klistring behövs.",
-        "openaiAuthFilePathStep": "Lämna fältet <em>Autentiseringssökväg</em> tomt för att använda standardvärdet, eller ange en anpassad sökväg om din Codex-app lagrar autentisering någon annanstans.",
+        "openaiAuthFilePathStep": "Lämna fältet <em>autentiseringssökväg</em> tomt för att använda standardvärdet, eller ange en anpassad sökväg om din Codex-app lagrar autentisering någon annanstans.",
         "openaiTermsNote": "Prenumerationsanvändning via en gateway kan bryta mot leverantörens villkor."
       },
       "copyCode": {
@@ -362,6 +480,11 @@
         "copyTooltip": "Kopiera till urklipp",
         "copiedLabel": "Kopierad",
         "copyLabel": "Kopiera"
+      },
+      "apiKeyTokenLabel": "API-nyckel / token",
+      "ollamaCloud": {
+        "keyPlaceholder": "API-nyckel för Ollama Cloud",
+        "keyInstructions": "Skapa en nyckel på <site>ollama.com/settings/keys</site>. Standardendpoint: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -395,13 +518,6 @@
         "optimizers": "Optimerare",
         "routerOverhead": "Routerbelastning",
         "compactor": "Compactor"
-      },
-      "policyType": {
-        "llm": "AI-routning",
-        "rateLimit": "Hastighetsbegränsning",
-        "budgetRemaining": "Återstående budget",
-        "semanticIntent": "Semantisk avsikt",
-        "modelPreference": "Modellpreferens"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -502,7 +618,67 @@
         "outputPerMillion": "Utdatapris per miljon"
       },
       "noChange": "Ingen ändring från föregående steg",
-      "changesFromPrevious": "Ändringar från föregående steg"
+      "changesFromPrevious": "Ändringar från föregående steg",
+      "decisionBy": "Rangordnad av beslutsmodell {{model}}, konfidens {{confidence}}%, {{ms}} ms",
+      "decisionCall": "Beslutsmodell",
+      "decisionDefault": "Standardalgoritm tillämpad: {{reason}}",
+      "decisionReason": {
+        "unavailable": "beslutsmodellen svarade inte ({{message}})",
+        "uncertain": "beslutsmodellen var för osäker (konfidens {{confidence}}%)",
+        "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
+      },
+      "policyDetail": {
+        "window": "Fönster",
+        "expected": "Förväntad användning",
+        "used": "Använt",
+        "configInvalid": "Sparade inställningar ogiltiga — standardvärden används",
+        "priceUnknown": "Pris ej angivet",
+        "unscored": "Inte poängsatt av denna policy",
+        "reason": {
+          "no_connection": "ingen anslutning",
+          "no_data": "ingen kvotdata",
+          "read_error": "kvoten kunde inte läsas",
+          "no_usable_window": "inget fönster att jämföra"
+        }
+      },
+      "decisionCode": {
+        "no_model": "ingen beslutsmodell konfigurerad",
+        "not_found": "modellen hittades inte",
+        "not_decision_model": "modellen är inte en beslutsmodell",
+        "privacy_ineligible": "utesluten av integritetskraven",
+        "timeout": "tidsgränsen nåddes",
+        "unreachable": "tjänsten kan inte nås",
+        "upstream_error": "leverantören svarade med ett fel",
+        "unusable_answer": "svaret gick inte att använda",
+        "few_candidates": "färre än två kandidater, inget att avgöra",
+        "too_many_candidates": "fler än {{max}} kandidater",
+        "no_signal": "ingen policy skiljer kandidaterna åt"
+      },
+      "providerError": "Leverantörens svar",
+      "quota": {
+        "sourceMeasured": "Mätt av Routerly",
+        "demotesTitle": "Modeller flyttats sist",
+        "window": "Fönster",
+        "noData": "Inga kvotdata",
+        "reserve": "Reserv",
+        "source": "Källa",
+        "extraCost": "Extra kostnad per 1M tokens",
+        "kept": "Bevarad",
+        "stale": "Föråldrat värde",
+        "priceUnknown": "pris okänt",
+        "remaining": "Återstående",
+        "demotesBy": "av",
+        "sourceDeclared": "Angiven",
+        "demoted": "flyttad sist",
+        "priority": "Prioriterad router",
+        "sourceHeader": "Leverantörsrubrik"
+      },
+      "panel": {
+        "routerRequest": "Routerförfrågan",
+        "routerResponse": "Routersvar",
+        "modelRequest": "Modellförfrågan",
+        "modelResponse": "Modellsvar"
+      }
     },
     "rankingAlgorithm": {
       "title": "Rankningsalgoritm",
@@ -513,9 +689,18 @@
           "label": "Default",
           "description": "Viktat medelvärde av policyscore, bästa score först.",
           "orchestratorDescription": "Viktat medelvärde av policykvalitetsscore ordnar kandidat-routers."
+        },
+        "decision-model": {
+          "label": "Beslutsmodell",
+          "description": "En beslutsmodell tar emot förfrågan och resultaten från alla policies och rangordnar varje kandidat. Om den inte kan svara eller är för osäker används istället standardalgoritmen.",
+          "orchestratorDescription": "En beslutsmodell tar emot förfrågan och signalerna från varje kandidat-router („$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“, „$t(common.routingPolicies.labels.budget-remaining)“) och rangordnar dem. Om den inte kan svara eller är för osäker används istället standardalgoritmen."
         }
       },
-      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan."
+      "fromProfileHint": "Visas från den tilldelade routningsprofilen. Ändra det på profilsidan.",
+      "decisionModels": "Beslutsmodell och reserver",
+      "minConfidence": "Lägsta säkerhet",
+      "minConfidenceHint": "Under beslutsmodellens genomsnittliga säkerhet rangordnar standardalgoritmen kandidaterna. Standard: {{value}} %.",
+      "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
     "sortable": {
@@ -542,7 +727,46 @@
     "modelFallback": {
       "hint": "Den första modellen är huvudmodellen. De andra är reservmodeller och prövas i ordning om huvudmodellen misslyckas eller är för långsam.",
       "primary": "huvud",
+      "reserveLabel": "reserv {{n}}",
       "remove": "Ta bort modell"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "Hittades inte",
+        "wrong_kind": "Fel typ"
+      },
+      "hint": {
+        "disabled": "Den här modellen är inaktiverad och får ingen trafik. Aktivera den igen under Modeller eller välj en annan.",
+        "new": "Den här modellen är inte aktiverad ännu och får ingen trafik. Aktivera den under Modeller eller välj en annan.",
+        "unavailable": "Leverantören erbjuder inte modellen just nu, så den får ingen trafik. Välj en annan.",
+        "connection_disabled": "Anslutningen är inaktiverad, så modellen får ingen trafik. Aktivera den igen under Anslutningar eller välj en annan.",
+        "orphan": "Anslutningen finns inte längre, så modellen får ingen trafik. Välj en annan.",
+        "missing": "Den här modellen finns inte längre. Välj en annan.",
+        "wrong_kind": "Den här modelltypen passar inte funktionen. Välj en annan."
+      },
+      "openModels": "Öppna modeller",
+      "openConnections": "Öppna anslutningar",
+      "none": "Ingen modell kan väljas: aktivera en under Modeller.",
+      "loadError": "Modellerna kunde inte läsas in. Ladda om sidan."
+    },
+    "headerRows": {
+      "name": "Rubriknamn",
+      "value": "Rubrikvärde",
+      "stored": "Sparat – lämna tomt för att behålla",
+      "add": "Lägg till rubrik"
+    },
+    "notApplicable": "inte tillämplig",
+    "quotaWindows": {
+      "unified-5h": "5-timmarssession",
+      "tokens": "Tokens per minut",
+      "weekly": "Veckovis",
+      "daily": "Daglig",
+      "session": "Session",
+      "requests": "Förfrågningar per minut",
+      "monthly": "Månatlig",
+      "output-tokens": "Utdatatokens per minut",
+      "input-tokens": "Indatatokens per minut",
+      "unified-7d": "Veckovis (7 dagar)"
     }
   },
   "profile": {
@@ -869,7 +1093,7 @@
         "logLevel": "Loggnivå",
         "logLevelHint": "Kontrollerar utförlighetsnivån för tjänstloggar.",
         "publicUrl": "Offentlig URL",
-        "publicUrlHint": "Bas-URL som tjänsten kan nås från externa klienter (t.ex. <code>http://192.168.1.10:3000</code>). Används i <strong>Hur man ansluter</strong>-avsnittet för varje router. Användbar när instrumentpanelen körs på en annan maskin eller port än tjänsten.",
+        "publicUrlHint": "Bas-URL som tjänsten kan nås från externa klienter (t.ex. <code>http://192.168.1.10:3000</code>). Används i <strong>hur man ansluter</strong>-avsnittet för varje router. Användbar när instrumentpanelen körs på en annan maskin eller port än tjänsten.",
         "usageRetention": "Användningsbevarandde",
         "noLimit": "Ingen gräns",
         "maxAgeDays": "Maximal ålder (dagar)",
@@ -965,9 +1189,9 @@
         "systemShutdown": "System – Avstängning",
         "systemUpdateAvailable": "System – Uppdatering tillgänglig",
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
-        "quotaThresholdReached": "Budget – Model Quota Near Limit",
-        "quotaExhausted": "Budget – Model Quota Exhausted",
-        "quotaReset": "Budget – Model Quota Reset"
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -1001,9 +1225,9 @@
         "experimentsManage": "Experiment – Hantera",
         "traceCapture": "Spårinnehåll – Aktivera och ta bort",
         "traceRead": "Spårinnehåll – Visa",
-        "mcpgwRead": "MCP servers – Read",
-        "mcpgwManage": "MCP servers – Manage",
-        "mcpgwUse": "MCP gateway – Use tools",
+        "mcpgwRead": "MCP-servrar – Läs",
+        "mcpgwManage": "MCP-servrar – Hantera",
+        "mcpgwUse": "MCP-gateway – Använd verktyg",
         "spendGroupsRead": "Utgiftsgrupper – Läs",
         "spendGroupsManage": "Utgiftsgrupper – Hantera"
       },
@@ -1039,8 +1263,8 @@
           "username": "Användarnamn",
           "password": "Lösenord",
           "awsRegion": "AWS-region",
-          "accessKeyId": "Access Key ID",
-          "secretAccessKey": "Secret Access Key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-nyckel",
           "connectionString": "Anslutningssträng",
           "clientId": "Klient-ID",
@@ -1106,9 +1330,9 @@
       },
       "form": {
         "tabs": {
-          "connection": "anslutning",
-          "routing": "routning",
-          "recipients": "mottagare"
+          "connection": "Anslutning",
+          "routing": "Routning",
+          "recipients": "Mottagare"
         },
         "sections": {
           "channelSettings": "Kanalinställningar",
@@ -1231,7 +1455,6 @@
         "sampleRateHint": "1 exporterar varje förfrågan, 0,1 en av tio."
       },
       "optional": "(valfritt)",
-      "headersHint": "(valfritt, en per rad: Nyckel: Värde)",
       "fields": {
         "prometheus": {
           "bearerToken": "Bearer Token",
@@ -1251,7 +1474,7 @@
           "site": "Plats"
         },
         "grafana": {
-          "remoteWriteUrl": "Remote Write URL",
+          "remoteWriteUrl": "Remote write URL",
           "description": "Hittad i <strong>Grafana Cloud → Anslutningar → Prometheus → Detaljer</strong> som \"Remote Write Endpoint\".",
           "username": "Användarnamn / Stack-ID",
           "usernameHint": "Numeriskt ID som visas i Prometheus-anslutningsdetaljerna.",
@@ -1278,20 +1501,64 @@
         "loadFailed": "Misslyckades att ladda integreringar",
         "updateFailed": "Misslyckades att uppdatera integrering",
         "saveFailed": "Misslyckades att spara integrering",
-        "deleteFailed": "Misslyckades att ta bort integrering"
+        "deleteFailed": "Misslyckades att ta bort integrering",
+        "notFound": "Den här integrationen finns inte eller har tagits bort."
       },
       "empty": "Inga integreringar konfigurerade ännu.",
       "enabled": "Aktiverad",
       "testing": "Testar…",
       "test": "Test",
-      "removeConfirm": "Ta bort?",
-      "remove": "Ta bort",
-      "cancel": "Avbryt",
-      "removeTooltip": "Ta bort integrering",
       "saving": "Sparar…",
       "save": "Spara",
       "addButton": "Lägg till integrering",
-      "noPermission": "Du har inte behörighet att visa integrationer."
+      "noPermission": "Du har inte behörighet att visa integrationer.",
+      "intro": "Skicka Routerlys mätvärden och spårningar av anrop till dina övervakningsverktyg.",
+      "columns": {
+        "type": "Typ",
+        "destination": "Mål",
+        "traces": "Spårningar",
+        "state": "Läge"
+      },
+      "notInUse": "Används inte: /metrics använder den första Prometheus-integrationen.",
+      "tracesState": {
+        "on": "På ({{percent}} %)",
+        "off": "Av",
+        "unavailable": "Inte tillgängliga"
+      },
+      "confirmDelete": "Ta bort {{type}}-integrationen till {{destination}}? Routerly slutar skicka data dit.",
+      "form": {
+        "pickTitle": "Lägg till en integration",
+        "pickSubtitle": "Välj vart data ska skickas.",
+        "titleNew": "Ny {{type}}-integration",
+        "alreadyConfigured": "Redan konfigurerad.",
+        "openExisting": "Öppna den",
+        "testSaved": "Spara ändringarna för att testa dem: testet använder den sparade konfigurationen.",
+        "willBeRemoved": "Tas bort när du sparar",
+        "undo": "Ångra"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus-slutpunkten för mätvärden är på.",
+        "disabled": "Den här integrationen är avstängd.",
+        "reachable": "Målet svarade.",
+        "accepted": "Målet godtog en testskrivning.",
+        "key_valid": "API-nyckeln är giltig.",
+        "key_invalid": "API-nyckeln är ogiltig.",
+        "unauthorized": "Token är ogiltig.",
+        "forbidden": "Token saknar skrivbehörighet för denna bucket.",
+        "not_found": "Organisationen ”{{org}}” eller bucketen ”{{bucket}}” hittades inte.",
+        "http_error": "Målet svarade med HTTP {{status}}.",
+        "timeout": "Inget svar i tid.",
+        "unreachable": "Målet kan inte nås.",
+        "unknown": "Testet avslutades med ett okänt resultat."
+      },
+      "edit": "Redigera",
+      "enable": "Slå på",
+      "disable": "Stäng av",
+      "delete": "Ta bort",
+      "state": {
+        "enabled": "På",
+        "disabled": "Av"
+      }
     },
     "catalog": {
       "moveUp": "Flytta upp",
@@ -1328,7 +1595,15 @@
       "checking": "Kontrollerar…",
       "add": "Lägg till",
       "removeConfirm": "Ta bort arkiv \"{{url}}\"?",
-      "channelDefault": "Repositoriets standard"
+      "channelDefault": "Repositoriets standard",
+      "causes": {
+        "http_error": "{{file}}: HTTP-status {{status}}",
+        "timeout": "{{file}}: inget svar i tid",
+        "unreachable": "{{file}}: värden kan inte nås",
+        "invalid_content": "{{file}}: inte en giltig katalog",
+        "checksum_mismatch": "{{file}}: checksumman stämmer inte",
+        "no_file": "index.json: ingen fil för version {{version}}"
+      }
     },
     "about": {
       "headings": {
@@ -1386,7 +1661,8 @@
       "errors": {
         "loadFailed": "Misslyckades att ladda inställningar",
         "saveFailed": "Misslyckades att spara inställningar"
-      }
+      },
+      "filePermissionsHeading": "Filbehörigheter"
     },
     "title": "Inställningar",
     "subtitle": "Konfiguration för Routerly",
@@ -1400,7 +1676,6 @@
       "roles": "Roller",
       "audit": "Granskningslogg",
       "about": "Om",
-      "mcpServers": "MCP servers",
       "access": "Åtkomst"
     }
   },
@@ -1564,7 +1839,7 @@
       },
       "connect": {
         "heading": "Hur man ansluter",
-        "intro": "Peka vilken OpenAI- eller Anthropic SDK som helst på Routerly och använd en <tokenLink>routertoken</tokenLink> som API-nyckel. Ersätt <code>{{token}}</code> nedan med din. Modell <code>{{model}}</code> överför valet till Routerly; vilket modell-id som helst från <modelsLink>Modeller</modelsLink> fungerar också.",
+        "intro": "Peka vilken OpenAI- eller Anthropic SDK som helst på Routerly och använd en <tokenLink>routertoken</tokenLink> som API-nyckel. Ersätt <code>{{token}}</code> nedan med din. Modell <code>{{model}}</code> överför valet till Routerly; vilket modell-id som helst från <modelsLink>modeller</modelsLink> fungerar också.",
         "openaiSdk": "OpenAI SDK",
         "openaiBaseUrlHint": "Bas-URL <code>{{baseUrl}}</code>, samma som vilken \"OpenAI-kompatibel\" providerf ältet som helst tar.",
         "anthropicSdk": "Anthropic SDK",
@@ -1574,7 +1849,7 @@
         "passthrough": {
           "heading": "Hur man ansluter",
           "intro": "Passthrough skickar vidare varje begäran oförändrad — använd <strong>din egen</strong> upstream-leverantörnyckel som API-nyckel, aldrig en Routerly-token. Routerly lagrar eller utfärdar ingen autentiseringsuppgift för denna router; vad klienten skickar går direkt till leverantören.",
-          "noLimits": "Budgets och gränser gäller inte för denna router: kostnad är okänd för Passthrough-trafik, så den kontrolleras aldrig mot eller räknas mot någon utgiftsgräns.",
+          "noLimits": "Budgets och gränser gäller inte för denna router: kostnad är okänd för passthrough-trafik, så den kontrolleras aldrig mot eller räknas mot någon utgiftsgräns.",
           "openaiTitle": "OpenAI SDK",
           "openaiBase": "Base URL <code>{{url}}</code> — ingen <code>/v1</code> suffix, SDK:n lägger fortfarande till sin egen sökväg exakt som den skulle göra mot det verkliga OpenAI API:et.",
           "anthropicTitle": "Anthropic SDK",
@@ -1597,9 +1872,6 @@
         "moderationFallback": "Reserv vid moderering",
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
-        "honorRequestedModel": "Modell vald av klienten",
-        "honorRequestedModelHint": "Vissa klienter låter användaren välja modell, till exempel väljaren i Claude Desktop Cowork. På: förfrågan går till exakt den modell som klienten valde, om det är en av den här routerns modeller; annars får klienten ett felmeddelande \"modell inte tillgänglig\". Av: routningen väljer modellen, och klientens val räknas bara om routningsprofilen använder 'Modellpreferensprincip'. \"routerly/ada\" låter alltid routningen välja.",
-        "honorRequestedModelToggle": "Använd alltid klientens valda modell",
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
@@ -1608,15 +1880,18 @@
         "saveChanges": "Spara ändringar",
         "createRouter": "Skapa router",
         "createOrchestrator": "Skapa orkestrator",
-        "createPassthrough": "Skapa passthrough"
+        "createPassthrough": "Skapa passthrough",
+        "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn „$t(common.routingPolicies.labels.quota-reserve)“; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
+        "quotaPriority": "Kvotprioritet",
+        "quotaPriorityToggle": "Prioriterad router för kvoten"
       }
     },
     "orchestrator": {
-      "notOrchestrator": "Denna router är inte en Orkestrator.",
+      "notOrchestrator": "Denna router är inte en orkestrator.",
       "candidateRouters": "Kandidatrotrar",
-      "candidateRoutersHint": "Routrarna som denna Orkestrator vidarebefordrar förfrågningar till. Vikt påverkar hur ofta varje kandidat väljs; endast dess namn, id, vikt och valfria per-kandidat-begränsningar visas här.",
+      "candidateRoutersHint": "Routrarna som denna orkestrator vidarebefordrar förfrågningar till. Vikt påverkar hur ofta varje kandidat väljs; endast dess namn, id, vikt och valfria per-kandidat-begränsningar visas här.",
       "routingPolicies": "Routningsprinciper",
-      "routingPoliciesHint": "En Orchestrator betygsätter varje kandidatrouter som helhet, så endast hälso-, hastighetsgräns- och rättviseprinciper gäller här. Andra principtyper väljer från en routers egna modeller, som en Orchestrator inte har.",
+      "routingPoliciesHint": "En orchestrator bedömer varje kandidatrouter som helhet, så bara dessa policyer gäller här: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ och „$t(common.routingPolicies.labels.budget-remaining)“. De andra policytyperna väljer bland en routers egna modeller, som en orchestrator inte har.",
       "router": "Router",
       "selectRouter": "Välj router",
       "weight": "Vikt",
@@ -1624,8 +1899,8 @@
       "usageLimits": "Användningsbegränsningar för denna kandidat",
       "limitCount": "{{count}} begränsning",
       "limitCount_other": "{{count}} begränsningar",
-      "usageLimitsHint": "Valfria användningsbegränsningar som endast tillämpas på förfrågningar denna Orkestrator vidarebefordrar till denna kandidat.",
-      "empty": "Inga kandidatrouters ännu. En Orkestrator behöver minst en innan den kan vidarebefordra förfrågningar.",
+      "usageLimitsHint": "Valfria användningsbegränsningar som endast tillämpas på förfrågningar denna orkestrator vidarebefordrar till denna kandidat.",
+      "empty": "Inga kandidatrouters ännu. En orkestrator behöver minst en innan den kan vidarebefordra förfrågningar.",
       "addCandidate": "Lägg till kandidat",
       "saved": "Sparad!",
       "saveCandidates": "Spara kandidater",
@@ -1648,7 +1923,7 @@
         "customMode": "Anpassad",
         "routingProfile": "Routningsprofil",
         "builtinSuffix": "(inbyggd)",
-        "profileHint": "Principerna kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
+        "profileHint": "Principerna kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till anpassad för att börja från en kopia av dem.",
         "saved": "Sparad!",
         "saveRoutingConfiguration": "Spara routningskonfiguration"
       },
@@ -1664,9 +1939,7 @@
         "empty": "Inga målmodeller konfigurerade.",
         "addTarget": "Lägg till målmodell",
         "passthroughLabel": "Genomströmning (rå vidarebefordran)",
-        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort",
-        "disabled": "Disabled",
-        "unavailable": "Unavailable"
+        "passthroughNotRemovable": "Genomströmningsposten kan inte tas bort"
       },
       "exceptions": {
         "title": "Undantag",
@@ -1712,11 +1985,11 @@
       "profileSelect": {
         "ariaLabel": "Optimerarprofil",
         "builtinLabel": "{{label}} (inbyggd)",
-        "hint": "Stegen kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
+        "hint": "Stegen kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till anpassad för att börja från en kopia av dem.",
         "disabledSuffix": "(inaktiverad)",
         "thresholdSuffix": ", tröskel {{threshold}}",
         "none": "Ingen profil",
-        "noneHint": "Ingen optimerare körs på denna router. Stegen sparade under Anpassad behålls men används inte."
+        "noneHint": "Ingen optimerare körs på denna router. Stegen sparade under anpassad behålls men används inte."
       },
       "customHint": "Dra för att sortera om, växla för att aktivera. Vissa optimerare använder en tröskel för att kontrollera hur aggressivt de trimmar.",
       "saveButton": "Spara optimerare",
@@ -1761,7 +2034,9 @@
         "saveFailed": "Fel vid sparande av optimerare",
         "previewFailed": "Fel vid körning av förhandsvisning",
         "noProfileAvailable": "Ingen optimerarprofil tillgänglig. Skapa en från profilsidan."
-      }
+      },
+      "enable": "Aktivera optimerare",
+      "offHint": "Av: ingen optimerare körs och förfrågningar skickas oförändrade. Sparad profil och steg behålls; slå på för att använda dem igen."
     },
     "token": {
       "newButton": "Ny token",
@@ -1916,12 +2191,12 @@
       "profileSelect": {
         "ariaLabel": "Säkerhetsprofil",
         "builtinLabel": "{{label}} (inbyggd)",
-        "hint": "Skyddskontroller och PII-policyer kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till Anpassad för att börja från en kopia av dem.",
+        "hint": "Skyddskontroller och PII-policyer kommer från profilen och följer dess ändringar. Redigera dem på profilsidan eller byt till anpassad för att börja från en kopia av dem.",
         "blockingSuffix": ", blockering",
         "disabledSuffix": ", inaktiverad",
         "piiRedaction": "PII-redigering ({{target}})",
         "none": "Ingen profil",
-        "noneHint": "Inga skyddsväggar och ingen PII-policy gäller för denna router. Reglerna sparade under Anpassad behålls men används inte."
+        "noneHint": "Inga skyddsväggar och ingen PII-policy gäller för denna router. Reglerna sparade under anpassad behålls men används inte."
       },
       "effective": {
         "title": "Applies on this router",
@@ -1935,6 +2210,15 @@
         "assignFailed": "Misslyckades att tilldela säkerhetsprofil",
         "saveFailed": "Fel vid sparande av säkerhetsinställningar",
         "noProfileAvailable": "Ingen säkerhetsprofil tillgänglig. Skapa en från profilsidan."
+      },
+      "enable": "Aktivera säkerhet",
+      "offHint": "Av: ingen guardrail- eller PII-kontroll körs, förfrågningar skickas som de är. Sparade regler, PII-policyer och profil behålls; slå på säkerheten för att köra dem igen.",
+      "confirmOff": {
+        "message": "Om du stänger av säkerheten stoppas guardrail- och PII-kontrollerna på denna router. Förfrågningar skickas utan dem.",
+        "counts": "Regler: {{rules}} · PII-policyer: {{pii}}",
+        "profile": "Profil: {{profile}}",
+        "fallback": "Kunde inte räkna vad som skulle stoppas. Förfrågningar skickas utan guardrail- och PII-kontroller.",
+        "confirm": "Stäng av säkerhet"
       }
     },
     "profileDraft": {
@@ -1949,10 +2233,10 @@
       "pendingNone": "Osparad ändring: denna router kommer att använda ingen profil. Inget tillämpas förrän du sparar."
     },
     "compactor": {
-      "title": "Compactor",
+      "title": "Kompaktor",
       "description": "Anpassar förfrågan till kontextfönstret hos den modell som valts för varje försök. Körs efter routing, separat från optimerare.",
       "noPermission": "Du har inte behörighet att se kompaktorn.",
-      "offHint": "Förfrågningar skickas som de är. Aktivera för att komprimera förfrågningar som inte får plats i kontextfönstret för vald modell.",
+      "offHint": "Förfrågningar skickas som de är. Aktivera för att komprimera förfrågningar som inte får plats i kontextfönstret för vald modell. Den sparade konfigurationen behålls.",
       "enable": "Aktivera kompaktor",
       "contextCheck": {
         "label": "Kontextkontroll",
@@ -1960,82 +2244,62 @@
       },
       "mode": "När ska kompaktorn köras",
       "modes": {
-        "never": "Never",
+        "never": "Aldrig",
         "if-needed": "Endast om det behövs",
         "over-threshold": "Över målet",
-        "always": "Always"
+        "always": "Alltid"
       },
       "target": "Mål (% av vald modells fönster)",
       "summaryModel": "Sammanfattningsmodell",
       "noSummaryModel": "Ingen sammanfattningsmodell",
-      "classes": "Tillåtna förlustklasser",
       "class": {
-        "lossless": "Lossless",
-        "recoverable": "Recoverable",
-        "lossy": "Lossy"
+        "lossless": "Förlustfri",
+        "recoverable": "Återställbar",
+        "lossy": "Med förlust"
       },
       "policies": {
-        "title": "Policies",
+        "title": "Policyer",
         "subtitle": "(minst till mest destruktiv, stoppar när under målet)",
-        "empty": "Inga policyer. Lägg till en nedan.",
-        "enableAria": "Enable {{label}}",
+        "enableAria": "Aktivera {{label}}",
         "keep": "Behåll senaste",
         "keepAuto": "auto",
-        "remove": "Remove {{label}}",
-        "add": "+ Lägg till policy",
-        "on": "On",
-        "off": "Off",
-        "keepHint": "Recent items left untouched. Default: automatic."
+        "on": "På",
+        "off": "Av",
+        "keepHint": "Senaste objekten lämnas orörda. Standard: automatiskt."
       },
-      "save": "Save",
-      "saving": "Saving...",
-      "saved": "Saved",
+      "save": "Spara",
+      "saving": "Sparar...",
+      "saved": "Sparat",
       "errors": {
         "loadFailed": "Det gick inte att ladda modeller",
         "saveFailed": "Fel vid sparning av compactor",
         "targetRange": "Målet måste vara ett heltal från 10 till 100.",
-        "summaryModelRequired": "Välj en sammanfattningsmodell: LLM-sammanfattningspolicyn är aktiverad."
-      },
-      "sections": {
-        "check": {
-          "title": "Request check",
-          "note": "Runs before any compaction, on every attempt."
-        },
-        "when": {
-          "title": "When and how much",
-          "note": "Decides when the policies below run and how small the request must get."
-        }
+        "summaryModelRequired": "Välj en sammanfattningsmodell: policyn „$t(routers.compactor.policy.llm-summary.label)“ är aktiverad."
       },
       "modeHints": {
-        "never": "Policies never run.",
-        "if-needed": "Policies run only when the request does not fit the window.",
-        "over-threshold": "Policies run when the request goes over the target.",
-        "always": "Policies run on every request."
+        "never": "Policyer körs aldrig.",
+        "if-needed": "Policyer körs bara när begäran inte ryms i fönstret.",
+        "over-threshold": "Policyer körs när begäran överskrider målet.",
+        "always": "Policyer körs vid varje begäran."
       },
-      "modeDefault": "Default: Only if needed.",
-      "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
-      "classesNote": "Which kinds of change a policy may make. A policy of a class that is off is skipped. Default: Lossless and Recoverable.",
-      "classHints": {
-        "lossless": "No information is lost.",
-        "recoverable": "Information is removed but the agent can get it back, for example by running a tool again.",
-        "lossy": "Information is lost for good."
-      },
+      "modeDefault": "Standard: Endast om det behövs.",
+      "targetHint": "Standard {{value}}. Kompakteringen slutar när begäran är under denna andel av fönstret.",
       "policy": {
         "clear-tool-results": {
-          "label": "Clear tool results",
-          "description": "Replaces the content of old tool results with a short stub. The agent can run the tool again."
+          "label": "Rensa verktygsresultat",
+          "description": "Ersätter innehållet i gamla verktygsresultat med en kort platshållare. Agenten kan köra verktyget igen."
         },
         "condense": {
-          "label": "Condense",
-          "description": "Condenses old turns into a compact form and keeps the recent ones intact."
+          "label": "Förtäta",
+          "description": "Förtätar gamla vändor till en kompakt form och lämnar de senaste intakta."
         },
         "llm-summary": {
-          "label": "LLM summary",
-          "description": "Summarizes the oldest turns with a model. Costs one extra call, cached for the session."
+          "label": "LLM-sammanfattning",
+          "description": "Sammanfattar de äldsta vändorna med en modell. Kostar ett extra anrop, cachas för sessionen."
         },
         "truncate-oldest": {
-          "label": "Truncate oldest",
-          "description": "Drops the oldest turns until the request fits the target."
+          "label": "Korta av äldsta",
+          "description": "Tar bort de äldsta vändorna tills begäran ryms inom målet."
         }
       }
     },
@@ -2085,9 +2349,6 @@
       "streamMaxCharsHint": "Answer text held before the rewrite starts.",
       "streamTimeoutHint": "Over it, the original is delivered.",
       "policies": {
-        "title": "Policies",
-        "on": "on",
-        "off": "off",
         "answer": {
           "title": "Rewrite the answer",
           "description": "Rewrites the final text answer with the model below. Off: answers are delivered as they are, with no extra call and no extra cost."
@@ -2095,16 +2356,13 @@
       },
       "groups": {
         "limits": {
-          "title": "Limits",
-          "subtitle": "What is rewritten and for how long."
+          "title": "Limits"
         },
         "streaming": {
-          "title": "Streaming",
-          "subtitle": "How answers are held when the client asks for streaming."
+          "title": "Streaming"
         },
         "cost": {
-          "title": "Cost",
-          "subtitle": "Spending limit for the rewrite call."
+          "title": "Cost"
         }
       }
     },
@@ -2253,7 +2511,10 @@
           "origin_header": "Svarshuvud",
           "origin_declared": "Deklarerad",
           "origin_measured": "Mätt av Routerly"
-        }
+        },
+        "freeWindow": "Fönster för gratis kvot",
+        "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av policyn „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvot.",
+        "freeWindowNone": "Ingen"
       }
     },
     "tree": {
@@ -2312,7 +2573,10 @@
         "resetFilters": "Återställ filter"
       },
       "empty": {
-        "noMatches": "Inga modeller matchar dina filter."
+        "noMatches": "Inga modeller matchar dina filter.",
+        "noneTitle": "Inga modeller att föreslå",
+        "noneDesc": "Katalogen har inga modeller att föreslå här. Lägg till modellen för hand.",
+        "noneProviderDesc": "Katalogen listar inga modeller för den här leverantören: lägg till modellen för hand med leverantörens id"
       },
       "columns": {
         "model": "Modell",
@@ -2410,14 +2674,7 @@
         "upstreamModelDesc": "Modellidentifieraren som skickas till uppströmsAPI-slutpunkten.",
         "modelPreset": "Modellpreset",
         "customModelOption": "— anpassat modellnamn —",
-        "customModelPlaceholder": "t.ex. min-finjusterad-modell",
-        "upstreamLoading": "Laddar modellerna för denna anslutning…",
-        "upstreamSelectPlaceholder": "Välj en modell från anslutningen",
-        "upstreamRegistered": "redan registrerad",
-        "upstreamEmpty": "Upstream listar inga modeller: skriv modellnamnet.",
-        "upstreamError": "Kunde inte lista modellerna för denna anslutning: {{message}}",
-        "upstreamRetry": "Försök igen",
-        "upstreamPriceNote": "Modeller utan publicerat pris (såsom alias) kan registreras med pris 0: deras kostnad spåras då inte."
+        "customModelPlaceholder": "t.ex. min-finjusterad-modell"
       },
       "connection": {
         "title": "Anslutningsdetaljer",
@@ -2426,7 +2683,7 @@
         "custom": "Anpassad",
         "connection": "Anslutning",
         "selectPlaceholder": "— välj en anslutning —",
-        "noneAvailable": "Inga förkonfigurerade anslutningar för denna leverantör. Byt till Anpassad eller skapa en på anslutningssidan.",
+        "noneAvailable": "Inga förkonfigurerade anslutningar för denna leverantör. Byt till anpassad eller skapa en på anslutningssidan.",
         "editHint": "Redigering av denna anslutning senare uppdaterar alla modeller bundna till den."
       },
       "capabilities": {
@@ -2497,7 +2754,10 @@
         "timeout": "Timeout",
         "timeoutHint": "(ms, valfritt — standard 60000)",
         "notSet": "Ej angivet",
-        "decisionHint": "Priset för denna leverantör är inte publicerat, så fälten är valfria. Om tomma tilldelas inga kostnader för anropen (lagras som 0, ej ett riktigt pris)."
+        "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
+        "untracked": "Pris spåras inte",
+        "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
+        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",
@@ -2562,7 +2822,9 @@
         "allProviders": "Alla leverantörer",
         "allConnections": "Alla anslutningar",
         "searchPlaceholder": "Filtrera modeller…",
-        "allStatuses": "Alla statusar"
+        "allStatuses": "Alla statusar",
+        "allCapabilities": "Alla förmågor",
+        "undeclaredCapabilities": "Ej deklarerade förmågor"
       },
       "discover": "Upptäck",
       "addModel": "Lägg till modell",
@@ -2574,13 +2836,13 @@
       "columns": {
         "id": "ID",
         "provider": "Leverantör",
-        "endpoint": "Slutpunkt",
         "input": "Inmatning $/1M",
         "output": "Utmatning $/1M",
         "cache": "Cache $/1M",
         "context": "Kontextstorlek",
         "status": "Status",
-        "conformance": "Conformance"
+        "conformance": "Conformance",
+        "endpoint": "Slutpunkt"
       },
       "actions": {
         "test": "Test",
@@ -2590,11 +2852,11 @@
         "verify": "Kör överensstämmelsekontroll"
       },
       "pagination": {
+        "total": "({{count}} modell)",
+        "total_other": "({{count}} modeller)",
         "previous": "← Föregående",
         "next": "Nästa →",
-        "pageOf": "Sida {{page}} av {{totalPages}}",
-        "total": "({{count}} modell)",
-        "total_other": "({{count}} modeller)"
+        "pageOf": "Sida {{page}} av {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "Inga modeller konfigurerade.",
@@ -2645,17 +2907,21 @@
         }
       },
       "status": {
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "new": "New",
-        "unavailable": "Unavailable",
+        "enabled": "Aktiverad",
+        "disabled": "Inaktiverad",
+        "new": "Ny",
+        "unavailable": "Inte tillgänglig",
         "reason": {
           "removed": "removed",
-          "deprecated": "deprecated"
+          "deprecated": "deprecated",
+          "not_offered": "inte tillgänglig hos leverantören"
         },
-        "orphan": "Orphan",
-        "orphanHint": "The connection of this model no longer exists. It cannot route: remove it.",
-        "usedBy": "Används av: {{routers}}"
+        "orphan": "Föräldralös",
+        "orphanHint": "Anslutningen för den här modellen finns inte längre. Den kan inte routa: ta bort den.",
+        "usedBy": "Används av: {{routers}}",
+        "byTest": "upptäckt av testet",
+        "connection_disabled": "Anslutningen inaktiverad",
+        "connectionDisabledHint": "Anslutningen för den här modellen är inaktiverad: den får ingen trafik. Aktivera anslutningen."
       },
       "state": {
         "enable": "Enable",
@@ -2683,6 +2949,75 @@
         "notRun": "Inte verifierad än: kör konformitetskontrollen för att bevisa denna modells kapabiliteter.",
         "error": "Konformitetskontroll misslyckades: {{error}}"
       }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "Beslut",
+        "unknown": "Oklassificerad",
+        "realtime": "Realtime",
+        "audio": "Ljud",
+        "speech": "Tal (TTS)",
+        "transcription": "Transkription",
+        "image": "Bild",
+        "video": "Video",
+        "moderation": "Moderering",
+        "responses_only": "Endast Responses API"
+      },
+      "unusable": "Kan inte användas av routrar: {{kind}}",
+      "columns": {
+        "kind": "Typ",
+        "lastTest": "Senaste test",
+        "actions": "Åtgärder"
+      },
+      "filters": {
+        "allKinds": "Alla typer"
+      },
+      "test": {
+        "ok": "Fungerar ({{ms}} ms)",
+        "oauthRejected": "OAuth-token för anslutningen {{connection}} är ogiltig eller har gått ut",
+        "code": {
+          "model_not_offered": "Erbjuds inte av leverantören",
+          "not_chat_model": "Inte en chat-modell: fungerar endast via en annan API",
+          "requires_audio": "Kräver ljudingång eller ljudutgång",
+          "unsupported_parameter": "En förfrågningsparameter accepteras inte av denna modell",
+          "auth_failed": "Leverantören avvisade nyckeln",
+          "rate_limited": "Hastighetsgräns nådd: försök igen senare",
+          "unreachable": "Leverantören är inte nåbar",
+          "not_testable": "Kan inte testas ({{kind}})",
+          "upstream_error": "Leverantören returnerade ett fel"
+        }
+      },
+      "bulk": {
+        "test": "Testa",
+        "testDone": "Testet klart: {{ok}} fungerande, {{failed}} misslyckades, {{skipped}} ej testbara.",
+        "verify": "Kontrollera överensstämmelse",
+        "verifyConfirm": "Konformitetskontrollen skickar flera förfrågningar till var och en av de {{count}} chat-modellerna och använder tokens. Fortsätta?",
+        "verifyDone": "Konformitetskontrollen klar: {{ok}} utförda, {{failed}} misslyckades.",
+        "verifyNone": "Konformitetskontrollen körs endast på chat-modeller: ingen är vald.",
+        "removeConfirm": "Ta bort de {{count}} valda modellerna? Routrar som använder dem förlorar dem.",
+        "testMarked": "Inaktiverade av testet: {{count}}.",
+        "testEndpoint": "Alla modeller i {{connection}} svarar 404: kontrollera anslutningens endpoint."
+      },
+      "remove": {
+        "inUseOne": "Modellen \"{{id}}\" används här. Ta bort den även härifrån och radera den?",
+        "inUseMany": "Valda modeller: {{total}}; används här: {{count}}. Ta bort dem även härifrån och radera alla valda modeller?",
+        "cascadeConfirm": "Ta bort överallt och radera",
+        "cascadeHint": "Varje namn öppnas i en ny flik. Vid bekräftelse tas modellerna bort från dessa routrar, profiler och experiment och raderas i en enda åtgärd: om ett steg misslyckas ändras ingenting.",
+        "done": "Borttagna modeller: {{count}}.",
+        "doneCascade": "Borttagna modeller: {{count}}; borttagna användningar: {{uses}}.",
+        "failed": "Borttagningen misslyckades: inget ändrades.",
+        "type": {
+          "router": "Router",
+          "orchestrator": "Orkestrerare",
+          "passthrough": "Passthrough-router",
+          "profile": "Profil",
+          "experiment": "Experiment"
+        }
+      },
+      "untracked": "Spåras inte",
+      "untrackedHint": "Pris spåras inte: anropen får inget pris och räknas inte i kostnadsgränser. Detta är ingen gratis modell (0)."
     }
   },
   "experiments": {
@@ -2750,10 +3085,9 @@
         "optional": "(valfritt)",
         "descriptionPlaceholder": "Vad detta test försöker lösa",
         "minSamples": "Minimum samtal per variant",
-        "minSamplesHint": "Under detta markerar fliken Mätvärden jämförelsen som inte ännu slutgiltig.",
+        "minSamplesHint": "Under detta markerar fliken mätvärden jämförelsen som inte ännu slutgiltig.",
         "rotation": "Rotation",
-        "stickyOn": "Klibbig på",
-        "stickyKey": "Klibbig nyckel"
+        "stickyOn": "Klibbig på"
       },
       "variants": {
         "title": "Varianter",
@@ -2765,7 +3099,14 @@
         "weightAriaLabel": "Variant {{index}} vikt",
         "weightPlaceholder": "Vikt",
         "removeTitle": "Ta bort variant {{index}}",
-        "add": "Lägg till variant"
+        "add": "Lägg till variant",
+        "columns": {
+          "label": "Etikett",
+          "router": "Router",
+          "weight": "Vikt"
+        },
+        "empty": "Inga varianter än.",
+        "remove": "Ta bort variant"
       },
       "judge": {
         "title": "Domare",
@@ -3013,7 +3354,8 @@
         "guardrail": "Skyddskontroll",
         "judge": "Domare",
         "compaction": "Kompaktering",
-        "rewrite": "Rewrite"
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "completion",
@@ -3031,7 +3373,7 @@
         "totalCalls": "Totalt samtal",
         "completionCalls": "Completion-samtal",
         "routerCalls": "Routersamtal",
-        "routerCallsHint": "Routing-policy decision calls (llm, semantic-intent), not routed requests",
+        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
         "errors": "Fel"
@@ -3063,7 +3405,8 @@
         "next": "Nästa",
         "pageOf": "Sida {{page}} av {{totalPages}}",
         "totalRecords": "({{count}} totalt records)"
-      }
+      },
+      "mcpNote": "MCP-anrop har varken tokens eller kostnad: summor och diagram omfattar bara modellanrop."
     },
     "record": {
       "back": "Tillbaka",
@@ -3141,9 +3484,9 @@
       "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "Framgång",
+      "error": "Fel",
+      "blocked": "Blockerad",
       "timeout": "Timeout",
       "budget_exceeded": "Budget överskriden"
     },
@@ -3161,7 +3504,10 @@
       "uncorrelatedHint": "Denna händelse har inget spår-ID, så den visas ensam och slås aldrig samman med en annan förfrågan.",
       "unknownCost": "Kostnad okänd",
       "noRouter": "Ingen router",
-      "cost": "Cost"
+      "cost": "Cost",
+      "gateway": "Gateway",
+      "anonymous": "Anonym",
+      "byUser": "Personligt token"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3196,7 +3542,8 @@
     "subtitle": "Testa modeller, jämför svar och spara promptpreset.",
     "mode": {
       "single": "Enkel",
-      "compare": "Jämför"
+      "compare": "Jämför",
+      "label": "Vy-läge"
     },
     "token": {
       "label": "Token:",
@@ -3269,7 +3616,11 @@
       "guardrailTokensTitle": "Skyddskontroll domaretoken",
       "stop": "Stopp",
       "inputPlaceholder": "Skicka samma meddelande till båda modellerna..."
-    }
+    },
+    "send": "Skicka",
+    "showKey": "Visa nyckel",
+    "hideKey": "Dölj nyckel",
+    "messageLabel": "Meddelande"
   },
   "help": {
     "title": "Hjälp & support",
@@ -3295,7 +3646,7 @@
       "expectedBehaviour": "Förväntad beteende",
       "expectedBehaviourHint": "Vad du förväntade dig att se",
       "version": "Routerly-version",
-      "versionHint": "Kör `routerly --version` eller kontrollera Inställningar → Om"
+      "versionHint": "Kör `routerly --version` eller kontrollera inställningar → Om"
     },
     "email": {
       "title": "Kontakta supporten",
@@ -3370,7 +3721,11 @@
     "suspendedHint": "Identitetsleverantörens grupper matchar inte längre någon roll. Kontot kan inte använda Routerly förrän det loggar in igen med en mappad grupp.",
     "ssoProviderDeleted": "Inloggningssystem borttaget",
     "ssoProviderOff": "(av)",
-    "noEmail": "ingen e-post från inloggningssystemet"
+    "noEmail": "ingen e-post från inloggningssystemet",
+    "actions": {
+      "edit": "Redigera",
+      "delete": "Ta bort"
+    }
   },
   "userEdit": {
     "title": "Redigera användare",
@@ -3386,7 +3741,7 @@
       "loadFailed": "Misslyckades att ladda användare",
       "saveFailed": "Misslyckades att spara"
     },
-    "ssoManaged": "Detta konto hanteras av {{name}}. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra grupptilldelningen i Inställningar › Åtkomst.",
+    "ssoManaged": "Detta konto hanteras av {{name}}. E-post, roll och routrar följer identitetsleverantörens grupper vid varje inloggning; ändra grupptilldelningen i $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Det här kontot är spärrat: den senaste inloggningen med enkel inloggning avvisades eftersom dess grupper inte matchar någon roll. Visad roll och routrar är de senast kända. Kontot fungerar igen efter nästa lyckade inloggning med enkel inloggning."
   },
   "roles": {
@@ -3433,9 +3788,9 @@
       "experimentsManage": "Experiment – Hantera",
       "traceCapture": "Spårningsinnehåll – Aktivera och radera",
       "traceRead": "Spårningsinnehåll – Visa",
-      "mcpgwRead": "MCP servers – Read",
-      "mcpgwManage": "MCP servers – Manage",
-      "mcpgwUse": "MCP gateway – Use tools",
+      "mcpgwRead": "MCP-servrar – Läs",
+      "mcpgwManage": "MCP-servrar – Hantera",
+      "mcpgwUse": "MCP-gateway – Använd verktyg",
       "spendGroupsRead": "Utgiftsgrupper – Läs",
       "spendGroupsManage": "Utgiftsgrupper – Hantera"
     },
@@ -3453,14 +3808,14 @@
       "subtitle": "Återanvändbara routnings-, optimerar- och säkerhetskonfigurationer",
       "noPermission": "Du har inte behörighet att se profiler.",
       "newProfile": {
-        "routing": "Ny profil för Routning",
-        "optimizer": "Ny profil för Optimerare",
-        "security": "Ny profil för Säkerhet"
+        "routing": "Ny profil för routning",
+        "optimizer": "Ny profil för optimerare",
+        "security": "Ny profil för säkerhet"
       },
       "empty": {
-        "routing": "Inga profiler för Routning ännu.",
-        "optimizer": "Inga profiler för Optimerare ännu.",
-        "security": "Inga profiler för Säkerhet ännu."
+        "routing": "Inga profiler för routning ännu.",
+        "optimizer": "Inga profiler för optimerare ännu.",
+        "security": "Inga profiler för säkerhet ännu."
       },
       "builtin": "Inbyggd",
       "custom": "Anpassad",
@@ -3487,7 +3842,8 @@
       "summary": {
         "routing": "Aktiva principer: {{n}} · {{selector}}",
         "optimizer": "Aktiva steg: {{n}}",
-        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}"
+        "security": "Skyddsåtgärder: {{rules}} · PII-policyer: {{pii}}",
+        "injection": "Injektionsdetektering: på"
       }
     },
     "builtinLabels": {
@@ -3499,14 +3855,18 @@
       "optimizer-balanced": "Balanserad",
       "optimizer-aggressive": "Aggressiv",
       "balanced": "Balanserad",
-      "offline": "Offline"
+      "offline": "Offline",
+      "security-injection": "Injektionsskydd",
+      "security-pii": "PII-maskning",
+      "security-pii-reversible": "PII-maskering (reversibel)",
+      "security-complete": "Fullständigt skydd"
     },
     "form": {
       "backToProfiles": "Tillbaka till profiler",
       "newProfileTitle": {
-        "routing": "Ny profil för Routning",
-        "optimizer": "Ny profil för Optimerare",
-        "security": "Ny profil för Säkerhet"
+        "routing": "Ny profil för routning",
+        "optimizer": "Ny profil för optimerare",
+        "security": "Ny profil för säkerhet"
       },
       "editProfileTitle": "Redigera {{label}}",
       "builtinHint": "Inbyggda profiler kan inte redigeras. Klona en för att anpassa den.",
@@ -3552,7 +3912,7 @@
           },
           "retry-after-cooldown": {
             "label": "Försök igen efter nedkylning",
-            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som hälso-policy har satt i nedkylning försöks inte igen."
+            "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som policyn „$t(common.routingPolicies.labels.health)“ har satt i nedkylning försöks inte igen."
           },
           "abort": {
             "label": "Abort",
@@ -3560,6 +3920,12 @@
           }
         }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "Blockerar försök till prompt injection i inkommande förfrågningar. Ändrar inte innehållet i förfrågningar eller svar.",
+      "security-pii": "Ersätter e-postadresser, telefonnummer, kortnummer, SSN och IBAN med platshållare i förfrågningar och svar.",
+      "security-pii-reversible": "Maskerar personuppgifter i förfrågningar och återställer dem i svaret som returneras till klienten.",
+      "security-complete": "Blockering av prompt injection samt maskning av personuppgifter i förfrågningar och svar."
     }
   },
   "connectClient": {
@@ -3635,6 +4001,21 @@
       "modelDescription": "låter Routerly välja. Vilket modell-id som helst från",
       "modelsLink": "Modeller",
       "worksToo": "sidan fungerar också."
+    },
+    "examples": {
+      "title": "Kodexempel",
+      "description": "Färdig kod att klistra in för ditt språk. Endpoint och modell är ifyllda; ersätt token med en från din router.",
+      "router": "Router",
+      "noRouter": "Ingen router vald",
+      "language": "Språk",
+      "variant": "Typ av anrop",
+      "variants": {
+        "simple": "Enkelt anrop",
+        "streaming": "Streaming",
+        "tools": "Verktyg"
+      },
+      "tokenLink": "Skapa eller visa tokens för {{name}}",
+      "routersLink": "Välj en router för att skapa dess token"
     }
   },
   "callConfig": {
@@ -3645,8 +4026,8 @@
     "fromProfile": "Från profil",
     "mediumFromTokens": "Medel från (ingångstokens)",
     "highFromTokens": "Hög från (ingångstokens)",
-    "thresholdsHint": "Uppskattade ingångstokens under medelgränsen är låg komplexitet; från höggränsen är de hög. Lämna tomt för standardvärdena (2000 och 16000).",
-    "hardCapWarning": "Max antal outputtokens är en strikt gräns: svar som är längre än gränsen klipps (finish_reason length / stop_reason max_tokens). På Anthropic begränsar det också thinking.",
+    "thresholdsHint": "Under medel: låg. Från hög: hög. Med outputtokens vinner den högre nivån. Tomt = standard (2000 och 16000).",
+    "hardCapWarning": "Hård gräns: längre svar kapas.",
     "invalidMax": "Max antal outputtokens måste vara ett heltal mellan {{min}} och {{max}}.",
     "invalidThresholds": "Medelgränsen måste vara lägre än höggränsen.",
     "tier": {
@@ -3697,7 +4078,7 @@
       },
       "valuesCombined": "Kombinerat från reglerna",
       "warning": {
-        "low_tier_high_effort": "Nivå Låg med Ansträngning Hög: tillämpad, inte blockerad. Kontrollera förslagen i avancerat läge eller nivåkolumnerna."
+        "low_tier_high_effort": "Nivå låg med ansträngning hög: tillämpad, inte blockerad. Kontrollera förslagen i avancerat läge eller nivåkolumnerna."
       },
       "attemptStatus": {
         "ok": "besvarad",
@@ -3705,7 +4086,10 @@
         "timeout": "för långsam",
         "skipped": "hoppades över"
       },
-      "attempts": "Försökta modeller"
+      "attempts": "Försökta modeller",
+      "inactive": {
+        "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
+      }
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -3718,19 +4102,15 @@
       "invalid_policy_fallback": "Reservmodeller måste skilja sig från varandra och från huvudmodellen."
     },
     "intro": {
-      "what": "Anropskonfiguration avgör HUR den valda modellen anropas: Ansträngning, Max antal outputtokens och Detaljnivå, enligt den uppskattade storleken på varje förfrågan.",
-      "notPolicy": "Det är inte en routningsregel (regler väljer VILKEN modell som svarar) och det är inte automatiskt: det gör inget förrän du aktiverar det och fyller i minst en inställning nedan. Det är avstängt som standard.",
-      "when": "Använd det för att hålla korta förfrågningar billiga och snabba, och för att ge långa eller förfrågningar som använder verktyg mer utrymme."
+      "what": "Bestämmer HUR den valda modellen anropas: ansträngning, max antal outputtokens och detaljnivå, utifrån förfrågan."
     },
-    "howTier": "Varje förfrågan placeras i en nivå utifrån uppskattade ingångstokens: Låg under {{mediumFromTokens}}, Medel från {{mediumFromTokens}} (eller varje förfrågan med verktyg), Hög från {{highFromTokens}}. Inställningarna för den nivån tillämpas på anropet.",
-    "tierRange": {},
     "preview": {
       "title": "Förhandsgranskning",
       "tokens": "Ingångstokens för exempelbegäran",
       "tokensUnit": "ingångstokens",
       "tools": "med verktyg",
       "invalid": "Ange ett antal tokens, 0 eller fler.",
-      "result": "En förfrågan på {{tokens}} tokens är Nivå {{tier}}. Den anropas med:",
+      "result": "En förfrågan på {{tokens}} tokens är nivå {{tier}}. Den anropas med:",
       "mechanicalOnly": "Förhandsgranskningen använder endast tokentrösklarna: de modellbaserade reglerna (i båda lägena) läser den verkliga förfrågan och simuleras inte här. Testa dem i Lekplatsen och kontrollera i Användning.",
       "outputTokens": "Begärda outputtokens för exempelbegäran",
       "outputTokensPlaceholder": "valfritt",
@@ -3738,44 +4118,44 @@
     },
     "warning": {
       "values_nothing_to_propose": "{{policy}} är i avancerat läge men ingen inställning tillämpas: den har inget att föreslå och väljer bara nivå.",
-      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den."
+      "values_single_cap": "{{policy}} är i avancerat läge, men utgångsgränsen har samma start och slut ({{value}}): modellen kan inte ändra den.",
+      "no_policy_enabled": "Ingen policy är aktiverad: förfrågan ändras inte."
     },
     "evidence": "För att se att det fungerar, öppna anropen i Användning: anropsdetaljen visar nivån, källan (Router eller profil) och vilka inställningar som tillämpades eller hoppades över, och spårposten \"router:call-config\" visar hur nivån bestämdes.",
-    "evidenceLink": "Öppna denna Routers anrop i Användning",
+    "evidenceLink": "Öppna denna routers anrop i Användning",
     "policies": {
       "title": "Regler som avgör komplexiteten",
-      "intro": "Likt routningsreglerna bildar dessa en ordnad lista: den första väger mest, den sista minst. Alla aktiverade körs parallellt, och deras svar kombineras sedan med samma viktade poängsättning som routningen använder.",
+      "intro": "Den första väger tyngst. Aktiverade policyer körs parallellt.",
       "type": {
         "tokens": "Ingångstokens",
         "llm": "AI-bedömning",
         "decision": "Beslutsmodell"
       },
       "hint": {
-        "tokens": "Mekanisk: räknar de uppskattade inmatningstokens mot de två trösklarna nedan. Omedelbar, gratis och alltid tillgänglig som en säker bas.",
-        "llm": "En AI-modell läser förfrågan och uppskattar dess komplexitet. Den kostar ett anrop per förfrågan, så välj en snabb och billig modell; lägg till reserver om den misslyckas.",
-        "decision": "En beslutsmodell (inte en chattmodell) klassificerar förfrågan. Billigare och snabbare än en chattmodell."
+        "tokens": "Jämför ingångstokens med tröskelvärdena. Gratis och alltid tillgänglig.",
+        "llm": "En AI-modell uppskattar komplexiteten: ett extra anrop per förfrågan.",
+        "decision": "En beslutsmodell klassificerar förfrågan: snabbare och billigare."
       },
       "timeout": "Vänta högst (ms)",
-      "combine": "En regel som misslyckas eller svarar för sent utelämnas: förfrågan misslyckas aldrig, och utan användbart svar används ingångstokensnivån.",
       "mode": "Avancerat läge: modellen föreslår värdena",
       "modeHint": {
         "tier": "Av: modellen väljer endast nivå, och de inställningar som tillämpas är de som är aktiverade nedan.",
-        "values": "På: modellen föreslår även Ansträngning, Max antal outputtokens och Detaljnivå, inom intervallet av värden du fyllde i nivåkolumnerna. Förslagen kombineras med de andra reglerna efter position, likt nivån."
+        "values": "På: modellen föreslår även ansträngning, max antal outputtokens och detaljnivå, inom intervallet av värden du fyllde i nivåkolumnerna. Förslagen kombineras med de andra reglerna efter position, likt nivån."
       },
       "modeRange": "Max antal outputtokens mellan {{min}} och {{max}}.",
       "models": "Modeller (huvud och reserver)",
-      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna."
+      "timeoutHint": "Total tid denna regel får vänta. Den delas mellan huvudmodellen och reserverna.",
+      "model": "Modell",
+      "reserves": "Reservmodeller"
     },
     "mediumFromOutputTokens": "Medel från (begärda outputtokens)",
     "highFromOutputTokens": "Hög från (begärda outputtokens)",
     "outputThresholdUnused": "Ej använd",
     "outputThresholdsHint": "Valfritt. De räknar de outputtokens som klienten begär (max tokens): den högre nivån mellan ingångs- och outputtrösklarna vinner. Lämna tomt för att endast räkna ingångstokens.",
-    "howTierOutput": "De outputtokens som klienten begär räknas också ({{rules}} outputtokens). Den högre av de två nivåerna används.",
     "valuesCombined": "Värden kombinerade från reglerna",
-    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream.",
     "apply": {
       "title": "Vad som ska tillämpas",
-      "intro": "Välj vilka inställningar routern ska sätta för varje anrop. Nivån som reglerna bestämmer (låg, medel eller hög) väljer värdet; inställningar som är avstängda påverkas inte.",
+      "intro": "Välj vad router ställer in vid varje anrop; resten lämnas orört.",
       "setting": "Tillämpa {{setting}}",
       "override": "Ersätt värdet som skickats av klienten",
       "hint": {
@@ -3789,7 +4169,13 @@
       },
       "custom": "Denna konfiguration använder nivåspecifika värden som sattes innan denna version: {{list}}. Att spara från instrumentpanelen gör dem automatiska.",
       "makeAuto": "Automatisera"
-    }
+    },
+    "advanced": {
+      "thresholds": "Tokentrösklar",
+      "output": "Gräns för outputtokens",
+      "client": "Värden som klienten redan skickat"
+    },
+    "hint": "Låt router ställa in effort, max output tokens och verbosity för varje förfrågan baserat på dess uppskattade komplexitet. Avstängt som standard: när avstängt ändras inte anropet upstream."
   },
   "privacy": {
     "title": "Integritet",
@@ -3865,7 +4251,7 @@
       "fromProfile": "Från profil",
       "fromProfileHint": "Den bundna profilen \"{{label}}\" lägger till dessa krav. De sammanslås med routerns egna: den striktaste kombinationen gäller.",
       "mergeNote": "Krav från routern och dess bundna profil sammanslås; det striktaste gäller.",
-      "impact": "A destination that does not satisfy every requirement receives no requests. If no destination is eligible, the router answers every request with an error (503). Check the eligibility below before saving."
+      "impact": "En destination som inte uppfyller alla krav får inga förfrågningar. Om ingen destination är behörig svarar router varje förfrågan med ett fel (503). Kontrollera behörigheten nedan innan du sparar."
     },
     "eligibility": {
       "title": "Destinationens behörighet",
@@ -3887,17 +4273,19 @@
         "candidate": "Kandidat",
         "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
-        "semantic-intent": "Semantisk avsikt",
-        "call-config": "Anropskonfiguration"
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+        "call-config": "Anropskonfiguration",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
+        "ranking-decision": "Rangordning med beslutsmodell"
       },
       "passthrough": "Passthrough-vidarebefordran är aldrig behörig medan sekretesskrav är aktiva: den använder klientens egna legitimationsuppgifter, så Routerly kan inte känna till dess plan, region eller lagringstid. Endast denna routers egna modeller är behöriga.",
-      "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
-      "blockingTitle": "No destination is eligible.",
-      "blocking": "Saved like this, the router refuses every request with an error (503). Declare the missing claims on the destinations below, or relax the requirements.",
-      "summary": "{{eligible}} of {{total}} destinations receive requests.",
-      "otherExcluded": "{{count}} excluded destination(s) with another role (routing, guardrail, semantic intent) only lose that function.",
+      "intro": "Varje destination kontrolleras mot kraven ovan med hjälp av de sekretesspåståenden som deklarerats på dess anslutning eller modell. Okända påståenden uppfyller aldrig ett krav.",
+      "blockingTitle": "Ingen destination är behörig.",
+      "blocking": "Sparad så här vägrar router varje förfrågan med ett fel (503). Ange de saknade påståendena på destinationerna nedan eller mildra kraven.",
+      "summary": "{{eligible}} av {{total}} destinationer tar emot förfrågningar.",
+      "otherExcluded": "{{count}} uteslutna destination(er) med en annan roll („$t(privacy.eligibility.role.routing-llm)“, „$t(privacy.eligibility.role.guardrail)“, „$t(privacy.eligibility.role.semantic-intent)“) förlorar endast den funktionen.",
       "fix": "Fix",
-      "declare": "Declare claims"
+      "declare": "Ange påståenden"
     },
     "reason": {
       "retention_unknown": "Lagringstid okänd",
@@ -3931,7 +4319,7 @@
       "notUsed": "Not used by any router with requirements.",
       "eligible": "satisfies the requirements",
       "excluded": "is excluded",
-      "open": "Open Routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Could not load the effect on routers."
     }
   },
@@ -3952,33 +4340,32 @@
   },
   "mcpServers": {
     "title": "MCP servers",
-    "intro": "MCP servers that Routerly reaches on behalf of your clients. Clients keep one endpoint; each tool you switch on appears as <server>__<tool> and is subject to permissions, limits and the call log.",
-    "add": "Add MCP server",
-    "empty": "No MCP servers yet. Add one to let clients use its tools through Routerly.",
-    "readOnly": "You can view this but not change it: it takes the mcpgw:manage permission.",
-    "noPermission": "You do not have permission to see MCP servers.",
+    "add": "Lägg till MCP-server",
+    "empty": "Inga MCP-servrar än. Lägg till en för att låta klienter använda dess verktyg via Routerly.",
+    "readOnly": "Du kan se detta men inte ändra: det kräver mcpgw:manage-behörighet.",
+    "noPermission": "Du har inte behörighet att se MCP-servrar.",
     "edit": "Edit",
     "view": "Visa",
     "delete": "Delete",
     "save": "Save",
     "saving": "Saving…",
     "close": "Close",
-    "enable": "Turn on",
-    "disable": "Turn off",
-    "confirmDelete": "Remove the MCP server \"{{name}}\"? Clients lose its tools immediately.",
-    "toolsOn": "{{on}} of {{total}} on",
-    "notDiscovered": "Tools not discovered yet",
-    "noLimit": "No limit",
+    "enable": "Slå på",
+    "disable": "Stäng av",
+    "confirmDelete": "Ta bort MCP-servern \"{{name}}\"? Klienter förlorar dess verktyg direkt.",
+    "toolsOn": "{{on}} av {{total}} påslagna",
+    "notDiscovered": "Verktyg inte upptäckta än",
     "columns": {
       "name": "Server",
       "url": "URL",
       "state": "State",
       "tools": "Tools",
-      "limit": "Calls limit"
+      "address": "Adress"
     },
     "state": {
       "enabled": "On",
-      "disabled": "Off"
+      "disabled": "Off",
+      "local": "Lokal"
     },
     "scope": {
       "off": "Off",
@@ -3986,37 +4373,222 @@
       "write": "Write"
     },
     "errors": {
-      "loadFailed": "Could not load the MCP servers.",
-      "saveFailed": "Could not save the MCP server.",
-      "deleteFailed": "Could not remove the MCP server.",
-      "discoverFailed": "The server could not be reached."
+      "loadFailed": "Kunde inte ladda MCP-servrar.",
+      "saveFailed": "Kunde inte spara MCP-servern.",
+      "deleteFailed": "Kunde inte ta bort MCP-servern.",
+      "discoverFailed": "Servern kunde inte nås.",
+      "mcp_stdio_unsupported_platform": "Lokala servrar är inte tillgängliga på Windows.",
+      "envName": "Ogiltigt namn: bokstäver, siffror och _, får inte börja med en siffra.",
+      "headerName": "Ogiltigt namn: endast bokstäver, siffror och bindestreck."
     },
     "form": {
-      "titleNew": "Add MCP server",
+      "titleNew": "Lägg till MCP-server",
       "titleEdit": "MCP server: {{name}}",
       "label": "Name",
       "id": "Identifier",
-      "idHint": "Lowercase letters, digits and dashes. Fixed once created; it prefixes the tool names.",
+      "idHint": "Små bokstäver, siffror och bindestreck. Fast när den skapats; den prefixar verktygsnamnen.",
       "url": "URL (Streamable HTTP)",
-      "allowPrivate": "Allow private network",
-      "allowPrivateHint": "Off by default: Routerly refuses upstreams on loopback, LAN or cloud-metadata addresses. Turn on only for a server you run yourself.",
-      "headers": "Headers sent to the server",
-      "headersHint": "For its authentication. Values are stored encrypted and never shown again; leave a value empty to keep it.",
-      "headerName": "Header name",
-      "headerValue": "Header value",
-      "headerStored": "Stored – leave empty to keep",
-      "addHeader": "Add header",
-      "timeout": "Timeout (seconds)",
-      "limits": "Calls limit",
-      "enabled": "Server on",
+      "headers": "Headers som skickas till servern",
+      "headersHint": "För dess autentisering. Värden sparas krypterat och visas aldrig mer; lämna ett värde tomt för att behålla det.",
+      "timeout": "Tidsgräns (sekunder)",
+      "limits": "Anropsgräns",
+      "enabled": "Server påslagen",
       "tools": "Tools",
-      "toolsHint": "Tools are off until you switch them on. Write marks a tool that changes things elsewhere: its calls are audited.",
-      "discover": "Discover tools",
-      "discovering": "Asking the server…",
-      "noTools": "The server offers no tools.",
-      "toolAccess": "Access to {{name}}",
-      "missingUpstream": "no longer offered by the server",
-      "back": "Tillbaka till MCP-servrar"
+      "toolsHint": "Verktyg är av tills du slår på dem. Write markerar ett verktyg som ändrar saker någon annanstans: dess anrop loggas.",
+      "discover": "Upptäck verktyg",
+      "discovering": "Frågar servern…",
+      "noTools": "Servern erbjuder inga verktyg.",
+      "toolAccess": "Åtkomst till {{name}}",
+      "missingUpstream": "erbjuds inte längre av servern",
+      "back": "Tillbaka till MCP-servrar",
+      "urlHint": "Alla adresser är tillåtna: LAN, localhost och länk-lokal. Endast den som hanterar servern anger URL:en, aldrig klienten.",
+      "noHeaders": "Inga headers.",
+      "timeoutHint": "Ett anrop som tar längre tid avslutas och loggas som ett fel.",
+      "maxResponse": "Svarstak (KB)",
+      "maxResponseHint": "Ett längre svar från servern nekas.",
+      "test": "Testa anslutning",
+      "testing": "Testar...",
+      "testOk": "Anslutningen fungerar. Tillgängliga verktyg: {{count}}.",
+      "command": "Kommando",
+      "commandChanged": "Kommandot har ändrats: spara och kör sedan ”Upptäck verktyg” igen.",
+      "envHint": "Värden lagras krypterade och visas aldrig igen; lämna ett värde tomt för att behålla det.",
+      "envName": "Variabelnamn",
+      "envValue": "Variabelvärde",
+      "noEnv": "Inga miljövariabler.",
+      "commandHint": "Program som körs på Routerly-maskinen, till exempel npx, node eller uvx.",
+      "args": "Argument",
+      "argsHint": "Ett fält per argument, sparat exakt som det skrivs (mellanslag och radbrytningar inräknade). Hemligheter hör hemma i miljövariabler: argument förblir synliga.",
+      "addEnv": "Lägg till variabel",
+      "addArg": "Lägg till argument",
+      "argN": "Argument {{n}}",
+      "noArgs": "Inga argument."
+    },
+    "fromCatalog": "Från katalogen: {{name}}",
+    "sections": {
+      "general": "Allmänt",
+      "headers": "Headers",
+      "tools": "Verktyg",
+      "oauth": "OAuth-inloggning",
+      "env": "Miljövariabler"
+    },
+    "catalog": {
+      "title": "Katalog",
+      "subtitle": "Börja från en känd MCP-server, eller ange din egen.",
+      "desc": "Välj en server: namn, adress, headers och föreslagna verktyg fylls i. Du kan lägga till samma post flera gånger, till exempel med olika nycklar.",
+      "verified": "Verifierad den {{date}}",
+      "custom": "En annan server",
+      "customHint": "Ange adressen själv.",
+      "propose": "Endast poster som nåtts och testats listas. För att föreslå en annan, öppna en issue i projektet.",
+      "applySuggested": "Aktivera de föreslagna verktygen",
+      "stdio": "Lokalt kommando (stdio)",
+      "stdioHint": "Ett program som Routerly startar på sin egen maskin."
+    },
+    "intro": "MCP-servrar vars verktyg Routerly erbjuder dina klienter",
+    "oauth": {
+      "intro": "För servrar som ber dig logga in i stället för att skicka en nyckel i en header.",
+      "use": "Använd OAuth",
+      "status": {
+        "not_connected": "Inte ansluten",
+        "connected": "Ansluten",
+        "reauth_required": "Kräver auktorisering igen"
+      },
+      "authorizedBy": "Auktoriserad av {{email}} den {{date}}",
+      "expires": "token upphör att gälla {{date}}",
+      "sharedAccount": "Alla gatewayklienter agerar mot den här servern med kontot som auktoriserade den.",
+      "authorize": "Auktorisera",
+      "reauthorize": "Auktorisera igen",
+      "disconnect": "Koppla från",
+      "saveFirst": "Spara servern först.",
+      "confirmDisconnect": "Koppla från \"{{name}}\"? Gatewayklienter kan inte längre anropa dess verktyg förrän någon auktoriserar den igen.",
+      "notRevoked": "Frånkopplad här, men leverantören bekräftade inte återkallelsen: ta bort Routerly från ditt konto där också.",
+      "connected": "Servern är auktoriserad. Du kan nu upptäcka dess verktyg.",
+      "publicUrlWarning": "Routerlys publika URL pekar på localhost: efter inloggningen kommer din webbläsare inte tillbaka hit. Ange den publika URL:en i Inställningar.",
+      "clientId": "Client ID",
+      "clientIdHint": "Lämna tomt: Routerly registrerar sig själv.",
+      "clientSecret": "Client secret",
+      "secretKept": "Sparat: lämna tomt för att behålla det",
+      "removeSecret": "Ta bort det sparade hemligheten",
+      "scope": "Scopes",
+      "scopeHint": "Lämna tomt för att begära det servern annonserar.",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "Ange den där du skapar klienten manuellt.",
+      "errors": {
+        "required": "Auktorisera servern först.",
+        "startFailed": "Det gick inte att starta auktoriseringen.",
+        "clientRequired": "Den här servern registrerar inte klienter: skapa en OAuth-klient hos leverantören och ange dess client ID i de avancerade inställningarna.",
+        "state_invalid": "Det här auktoriseringsförsöket är okänt eller har gått ut. Starta igen.",
+        "access_denied": "Auktoriseringen nekades.",
+        "forbidden": "Du har inte längre behörighet att auktorisera MCP-servrar.",
+        "server_not_found": "Servern har under tiden tagits bort eller ändrats. Börja om.",
+        "exchange_failed": "Leverantören nekade auktoriseringen. Starta igen.",
+        "discoveryFailed": "Serverns OAuth-inloggning hittades inte. Kontrollera URL:en och att servern går att nå och använder OAuth."
+      },
+      "dropped": "Auktoriseringen togs bort eftersom serverinställningarna ändrades. Auktorisera den igen."
+    },
+    "security": {
+      "stdioRisk": "Den här servern är ett program som körs på Routerly-maskinen med samma användare som tjänsten: det kan läsa och ändra allt som den användaren kan."
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP-gateway",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP-tjänster"
+    },
+    "columns": {
+      "name": "Gateway",
+      "endpoint": "Endpunkt",
+      "access": "Åtkomst",
+      "state": "Status",
+      "exposes": "Exponerar",
+      "secrets": "Secrets"
+    },
+    "access": {
+      "secrets": "Med secrets",
+      "open": "Öppen",
+      "desc": "Vem som får anropa denna gateway. Secrets är behörighetsuppgifter för MCP-klienter, separata från användarnas personliga tokens.",
+      "secretsHint": "Klienter måste skicka en av gatewayens secrets. En personlig token med behörigheten mcpgw:use fungerar också.",
+      "openWarning": "Öppen åtkomst: vem som helst som kan nå den här endpointen kan anropa de exponerade verktygen utan autentisering. Anrop loggas som anonyma. Servrar på ditt LAN eller localhost blir nåbara genom den.",
+      "confirmOpen": "Göra denna gateway öppen? Vem som helst som kan nå endpointen kommer att kunna anropa de exponerade verktygen utan autentisering, och anropen loggas som anonyma.",
+      "confirmOpenButton": "Gör den öppen"
+    },
+    "gateways": {
+      "intro": "Slutpunkter som erbjuder MCP-verktyg till dina klienter",
+      "add": "Lägg till gateway",
+      "empty": "Inga gateways ännu. Lägg till en ansluten server och skapa sedan en gateway för att erbjuda dess verktyg till MCP-klienter.",
+      "exposesCount": "Verktyg: {{tools}} · Servrar: {{servers}}",
+      "noSecretsNeeded": "behövs inte",
+      "confirmDelete": "Ta bort gatewayn \"{{name}}\"? Dess secrets slutar fungera omedelbart."
+    },
+    "sections": {
+      "general": "Allmänt",
+      "access": "Åtkomst",
+      "exposure": "Exponerade verktyg",
+      "secrets": "Hemligheter",
+      "connect": "Anslut en klient"
+    },
+    "form": {
+      "back": "Tillbaka till MCP gateway",
+      "titleNew": "Lägg till gateway",
+      "titleEdit": "Gateway: {{name}}",
+      "subtitle": "Den slutpunkt som klienter ansluter till och vilka verktyg den erbjuder.",
+      "idHint": "Gemener, siffror och bindestreck. Fast när den skapats; ingår i slutpunktens adress.",
+      "enabled": "Gateway på",
+      "exposureDesc": "Välj vilka verktyg denna gateway erbjuder. Endast verktyg som är aktiverade på sin server kan väljas; ett verktyg som servern senare stänger av försvinner från gatewayn.",
+      "noServers": "Inga anslutna servrar ännu.",
+      "toolOff": "avstängt på servern"
+    },
+    "secrets": {
+      "add": "Lägg till hemlighet",
+      "desc": "Varje klient får sin egen hemlighet. Den visas en gång, lagras endast som en hash, och kan återkallas individuellt: nästa förfrågan med den avslås.",
+      "openNote": "Denna gateway är öppen: hemligheter behövs inte. Befintliga hemligheter identifierar fortfarande sina anropare i anropsloggen.",
+      "empty": "Inga hemligheter. Utan en kan klienter inte anropa denna gateway.",
+      "name": "Namn",
+      "value": "Värde",
+      "created": "Skapad",
+      "expires": "Går ut",
+      "lastUsed": "Senast använd",
+      "never": "aldrig",
+      "neverUsed": "aldrig använd",
+      "expired": "Utgånget",
+      "expiresIn": "{{days}} d kvar",
+      "scoped": "Begränsad ({{count}})",
+      "wholeGateway": "Hela gatewayn",
+      "revoke": "Återkalla",
+      "confirmRevoke": "Återkalla hemligheten \"{{name}}\"? Klienter som använder den nekas från nästa förfrågan.",
+      "back": "Tillbaka till gatewayn",
+      "newTitle": "Lägg till hemlighet",
+      "newSubtitle": "En legitimation för en MCP-klient till gatewayn \"{{name}}\".",
+      "namePlaceholder": "t.ex. Claude Desktop för Anna",
+      "nameHint": "Namnger klienten i anropsloggen. Det behöver inte vara unikt.",
+      "expiryHint": "Lämna tomt för en hemlighet som aldrig går ut.",
+      "narrow": "Begränsa denna hemlighet till vissa verktyg",
+      "noTools": "Gatewayn exponerar inga verktyg ännu.",
+      "limitsHint": "Räknas bara för denna hemlighet.",
+      "create": "Skapa hemlighet",
+      "shownOnce": "Kopiera hemligheten nu. Den visas inte igen: endast en hash lagras, så en förlorad hemlighet måste ersättas.",
+      "done": "Klart",
+      "scopeColumn": "Omfattning",
+      "limitsColumn": "Gränser (använda)",
+      "noLimits": "Ingen gräns",
+      "edit": "Redigera",
+      "editTitle": "Hemlighet: {{name}}",
+      "editSubtitle": "Autentiseringsuppgift {{snippet}}… för gatewayen \"{{name}}\". Dess värde kan inte visas eller ändras.",
+      "notFound": "Hemligheten hittades inte."
+    },
+    "connect": {
+      "desc": "Peka MCP-klienten mot endpointen och skicka hemligheten i authorization-headern. Prova först med exempelservern (se guiden).",
+      "endpoint": "Slutpunkt",
+      "config": "Klientkonfiguration",
+      "configHint": "För klienter som tar en fjärrserver med headers (Cursor, Claude Desktop through mcp-remote, and others).",
+      "curl": "Snabbtest med curl",
+      "placeholder": "<din hemlighet>"
+    },
+    "errors": {
+      "loadFailed": "Kunde inte läsa in MCP-gateways.",
+      "saveFailed": "Kunde inte spara MCP-gateway.",
+      "deleteFailed": "Kunde inte ta bort MCP-gateway.",
+      "revokeFailed": "Kunde inte återkalla hemligheten."
     }
   },
   "spendGroups": {
@@ -4035,8 +4607,6 @@
       },
       "noRouters": "Inga routers",
       "noLimits": "Inga begränsningar: denna grupp blockerar inget",
-      "used": "använt: {{used}}",
-      "reached": "Tak uppnått",
       "edit": "Redigera",
       "delete": "Ta bort",
       "deleteConfirm": "Ta bort utgiftsgrupp \"{{name}}\"? Dess routers har inte längre något tak via gruppen.",
@@ -4082,7 +4652,7 @@
     "title": "Åtkomst",
     "intro": "Inloggningssystem (single sign-on) låter användare logga in med er identitetsleverantör. Konton skapas vid första inloggningen; roll och routrar hämtas från de grupper leverantören skickar. Flera system kan vara aktiva samtidigt.",
     "add": "Lägg till inloggningssystem",
-    "readOnly": "Endast läsning: du behöver skrivrättighet för Inställningar för att ändra detta.",
+    "readOnly": "Endast läsning: du behöver skrivrättighet för $t(app.nav.settings) för att ändra detta.",
     "noPermission": "Du har inte behörighet att se inloggningssystemen.",
     "emptyTitle": "Inga inloggningssystem ännu",
     "empty": "Lägg till ett för att låta användare logga in med Keycloak, Microsoft Entra ID, Google, GitHub eller någon OpenID Connect-leverantör.",
@@ -4125,7 +4695,7 @@
       "toggleHint": "Stäng av e‑post- och lösenordsinloggningen: endast inloggningssystemen nedan kan då logga in.",
       "reason": {
         "providers": "Ej tillgängligt ännu: slå på ett inloggningssystem och kör dess anslutningstest först.",
-        "accounts": "Ej tillgängligt ännu: en administratör (med skrivrätt för Inställningar) måste ha loggat in via ett aktivt, testat inloggningssystem så att någon kan återaktivera lösenordsinloggningen."
+        "accounts": "Ej tillgängligt ännu: en administratör (med skrivrätt för inställningar) måste ha loggat in via ett aktivt, testat inloggningssystem så att någon kan återaktivera lösenordsinloggningen."
       },
       "recovery": "Om identitetsleverantören slutar fungera kan du återaktivera lösenordsinloggningen från maskinen där tjänsten körs:",
       "confirm": "Lokala konton kommer inte längre kunna logga in med e‑post och lösenord, endast via: {{systems}}. Om identitetsleverantören fallerar kan du återaktivera lösenordsinloggningen från tjänstemaskinen med \"routerly auth local-login enable --recovery\". Fortsätt?",
@@ -4146,22 +4716,22 @@
       "microsoft": {
         "name": "Microsoft Entra ID",
         "description": "Logga in med arbetskonton i en Microsoft Entra ID (Azure AD)-tenant.",
-        "register": "I Microsoft Entra admin center: App registrations › New registration, välj plattform Web och klistra in denna adress som redirect URI. Skapa ett client secret under Certificates & secrets. Under Token configuration lägg till claimen groups (security groups): reglerna matchar gruppens objekt-ID:n."
+        "register": "I Microsoft Entra admin center: App registrations › New registration, välj plattform Web och klistra in denna adress som redirect URI. Skapa ett client secret under Certificates & secrets. Under Token configuration lägg till claimen groups (security groups): reglerna matchar gruppens objekt-ID:n. Omdirigerings-URI:n måste använda https; http fungerar bara för localhost."
       },
       "azure-b2c": {
         "name": "Azure AD B2C",
         "description": "Kundinloggning via en Azure AD B2C user flow.",
-        "register": "I din B2C-tenant registrera en webapplikation med denna adress som redirect URI och skapa ett client secret. B2C skickar inte groups av sig själv: lägg till ett custom attribute i user flow och ange dess claim-namn under Advanced settings; utan det gäller bara standardrollen."
+        "register": "I din B2C-tenant registrera en webapplikation med denna adress som redirect URI och skapa ett client secret. B2C skickar inte groups av sig själv: lägg till ett custom attribute i user flow och ange dess claim-namn under Advanced settings; utan det gäller bara standardrollen. Omdirigerings-URI:n måste använda https; http fungerar bara för localhost."
       },
       "cognito": {
         "name": "AWS Cognito",
         "description": "Logga in med en Amazon Cognito user pool.",
-        "register": "I user pool: App integration › App client, med authorization code grant och denna adress som callback URL. Grupperna kommer i cognito:groups-claimen."
+        "register": "I user pool: App integration › App client, med authorization code grant och denna adress som callback URL. Grupperna kommer i cognito:groups-claimen. Omdirigerings-URI:n måste använda https; http fungerar bara för localhost."
       },
       "google": {
         "name": "Google Workspace",
         "description": "Logga in med Google-konton från era företagsdomäner. Personliga Google-konton nekas alltid.",
-        "register": "I Google Cloud-konsolen: APIs & Services › Credentials › OAuth client ID (Web application), klistra in denna adress som authorized redirect URI. Reglerna matchar Workspace-domänen för kontot."
+        "register": "I Google Cloud-konsolen: APIs & Services › Credentials › OAuth client ID (Web application), klistra in denna adress som authorized redirect URI. Reglerna matchar Workspace-domänen för kontot. Omdirigerings-URI:n måste använda https; http fungerar bara för localhost."
       },
       "keycloak": {
         "name": "Keycloak",
@@ -4198,7 +4768,7 @@
       "allowedDomains": "Tillåtna domäner",
       "tenantId": "Tenant-ID",
       "tenant": "B2C-tenantnamn",
-      "policy": "User flow (policy)",
+      "policy": "Användarflöde (policy)",
       "region": "AWS-region",
       "userPoolId": "User pool-ID",
       "authorizationUrl": "Authorization URL",
@@ -4216,7 +4786,7 @@
       "groupsField": "Valfritt. Utan det gäller endast standardrollen."
     },
     "form": {
-      "back": "Tillbaka till Åtkomst",
+      "back": "Tillbaka till $t(settings.tabs.access)",
       "titleNew": "Lägg till inloggningssystem",
       "titleEdit": "Inloggningssystem {{name}}",
       "pickType": "Leverantörstyp",
@@ -4262,5 +4832,9 @@
       "sessionMaxHours": "Sessionslängd (timmar)",
       "sessionMaxHoursHint": "Hur länge en session kan förnyas efter inloggning via identitetsleverantören, 1–720. Därefter krävs en ny inloggning. Standard 12."
     }
+  },
+  "apiErrors": {
+    "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra.",
+    "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys"
   }
 }

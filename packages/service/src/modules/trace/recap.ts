@@ -19,9 +19,23 @@ function redactedCount(entry: TraceEntry | undefined): number {
   return Object.values(counts as Record<string, unknown>).reduce<number>((t, v) => t + num(v), 0)
 }
 
+/**
+ * The candidate router that answered or blocked the request, when an orchestrator forwarded it (ROUT-943): its
+ * entries count with the orchestrator's own, the entries of candidates that failed do not.
+ */
+function servingRouterId(entries: TraceEntry[]): string | undefined {
+  const serving = entries.filter((e) => e.router && (
+    e.message === 'model:success'
+    || ((e.message === 'guardrail:triggered' || e.message === 'guardrail:response-triggered') && e.details.block === true)
+  ));
+  return serving.at(-1)?.router?.id;
+}
+
 export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntry {
   const of = (message: string, panel?: string): TraceEntry[] =>
     entries.filter((e) => e.message === message && (panel === undefined || e.panel === panel))
+  const servingId = servingRouterId(entries)
+  const counted = (e: TraceEntry): boolean => e.router === undefined || e.router.id === servingId
   const sum = (list: TraceEntry[], key: string): number =>
     list.reduce((total, e) => total + num(e.details[key]), 0)
 
@@ -30,7 +44,14 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const attempts = of('model:request', 'request')
   const served = of('model:success', 'response')
   const failed = of('model:error', 'response')
-  const overhead = of('model:success', 'router-response')
+  // Routerly's own calls: llm models and decision models (a failed decision call counts, at cost 0).
+  const overhead = [
+    ...of('model:success', 'router-response'),
+    ...of('decision:ok', 'router-response'),
+    ...of('decision:error', 'router-response'),
+  ]
+  // One call without a known price makes the total unknown, never a partial sum (ROUT-547, ROUT-663).
+  const overheadUnknown = overhead.some((e) => e.details.totalCostUsd === null || e.details.tokensUnknown === true)
   const last = served[served.length - 1]
   const tokensUnknown = served.some((e) => e.details.tokensUnknown === true)
 
@@ -39,7 +60,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const triggered = [...of('guardrail:triggered', 'request'), ...of('guardrail:response-triggered', 'response')]
   const blockedBy = triggered.find((e) => e.details.block === true)
 
-  const steps = of('optimizer:step')
+  const steps = of('optimizer:step').filter(counted)
   const applied = steps.filter((e) => e.details.outcome === 'applied')
 
   const checks = of('compactor:check')
@@ -48,8 +69,10 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const compactorBefore = lastCheck ? num(lastCheck.details.tokensBefore ?? lastCheck.details.estimatedTokens) : 0
   const compactorAfter = lastCheck ? num(lastCheck.details.tokensAfter ?? lastCheck.details.estimatedTokens) : 0
 
-  const piiRequest = of('pii:evaluated', 'request')[0]
-  const piiResponse = of('pii:evaluated', 'response')[0]
+  // Every PII evaluation of the counted routers (an orchestrator's own and its serving candidate's), not only the first.
+  const piiRequest = of('pii:evaluated', 'request').filter(counted)
+  const piiResponse = of('pii:evaluated', 'response').filter(counted)
+  const redactedTotal = (list: TraceEntry[]): number => list.reduce((t, e) => t + redactedCount(e), 0)
 
   // The raw passthrough lane has no model:* entries: its verdict is the usage
   // outcome it records (success | error | blocked), mirrored in passthrough:outcome.
@@ -91,7 +114,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
       // Routerly's own calls, kept apart so "what did this request cost me" stays
       // the client-facing number and the router's overhead is still visible.
       ...(overhead.length > 0
-        ? { overhead: { calls: overhead.length, costUsd: sum(overhead, 'totalCostUsd') } }
+        ? { overhead: { calls: overhead.length, costUsd: overheadUnknown ? null : sum(overhead, 'totalCostUsd') } }
         : {}),
       ...(rules.length > 0 || triggered.length > 0 || of('guardrail:injected').length > 0
         ? {
@@ -104,8 +127,8 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
             },
           }
         : {}),
-      ...(piiRequest || piiResponse
-        ? { pii: { request: redactedCount(piiRequest), response: redactedCount(piiResponse) } }
+      ...(piiRequest.length > 0 || piiResponse.length > 0
+        ? { pii: { request: redactedTotal(piiRequest), response: redactedTotal(piiResponse) } }
         : {}),
       ...(steps.length > 0
         ? {

@@ -689,12 +689,21 @@ describe('updateModel', () => {
   });
 });
 
-describe('deleteModel', () => {
-  it('DELETE /models/:id', async () => {
-    const { deleteModel } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 204, ok: true, text: vi.fn() } as unknown as Response);
-    await deleteModel('m1');
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('DELETE');
+describe('deleteModels / getModelUsages', () => {
+  it('POST /models/delete with ids and cascade', async () => {
+    const { deleteModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { deleted: ['m1'], detached: [] }));
+    await deleteModels(['m1'], true);
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toContain('/models/delete');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ ids: ['m1'], cascade: true });
+  });
+
+  it('POST /models/usages returns the usages list', async () => {
+    const { getModelUsages } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { usages: [{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }] }));
+    expect(await getModelUsages(['m1'])).toEqual([{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }]);
   });
 });
 
@@ -1475,5 +1484,20 @@ describe('unhandledrejection for mfa_required', () => {
     expect(fire(Object.assign(new Error('x'), { status: 403, code: 'mfa_required' }))).toBe(true);
     expect(fire(Object.assign(new Error('x'), { status: 403, code: 'other' }))).toBe(false);
     expect(fire(new Error('x'))).toBe(false);
+  });
+});
+
+describe('model_not_selectable (ROUT-897)', () => {
+  it('says which models and why in the operator language', async () => {
+    const { getModels } = await api();
+    const body = { error: 'model_not_selectable', message: 'Model "openai/a" cannot be selected', fields: [
+      { path: 'models[0].modelId', message: 'model disabled', modelId: 'openai/a', status: 'disabled' },
+      { path: 'models[1].modelId', message: 'connection disabled', modelId: 'x/b', status: 'connection_disabled' },
+    ] };
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 400, ok: false, text: vi.fn().mockResolvedValue(JSON.stringify(body)) } as unknown as Response);
+    await expect(getModels()).rejects.toMatchObject({
+      code: 'model_not_selectable',
+      message: 'These models cannot receive traffic: openai/a (Disabled), x/b (Connection disabled). Enable them in Models or choose others.',
+    });
   });
 });

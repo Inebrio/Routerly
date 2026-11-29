@@ -254,6 +254,31 @@ describe('catalog refresh', () => {
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string)).toEqual(status);
   });
 
+  it('status shows URL, state and last check of each repository, with no model count (ROUT-938)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], lastChecked: '2026-11-24T10:00:00.000Z' }]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/catalog/status');
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example.*checked 2026-11-24T10:00:00\.000Z$/));
+    expect(vi.mocked(console.log).mock.calls.flat().join('\n')).not.toMatch(/verified/i);
+  });
+
+  it('status shows "N models" of a read repository, singular for one (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([
+      { ...status[0], totalModels: 12 },
+      { ...status[0], url: 'https://c.example/', totalModels: 1 },
+    ]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'status']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  12 models  checked/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/c\.example\/  ok  1 model  checked/));
+  });
+
+  it('refresh shows "N models" too, and nothing when the repository has no count (ROUT-953)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...status[0], totalModels: 3 }, { ...status[1], error: 'HTTP 404' }]);
+    await makeCatalogCommand().parseAsync(['node', 'routerly', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/a\.example\/  ok  3 models$/));
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/b\.example\/  error: HTTP 404$/));
+  });
+
   it('exits 1 on API error', async () => {
     mockApi.mockRejectedValueOnce(new Error('Connection refused'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
@@ -292,6 +317,13 @@ describe('catalog repos probe/edit/move', () => {
     await expect(run('probe', 'https://a.example/')).rejects.toThrow('exit');
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('error: HTTP 404'));
     expect(exit).toHaveBeenCalledWith(1);
+  });
+
+  it('probe --json prints the causes of the failure (ROUT-831)', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'index.json: HTTP 500', errorCauses: [{ code: 'http_error', file: 'index.json', status: 500 }] });
+    await expect(run('probe', 'https://a.example/', '--json')).rejects.toThrow('exit');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"errorCauses"'));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"code": "http_error"'));
   });
 
   it('probe rejects non-http url without calling the API', async () => {

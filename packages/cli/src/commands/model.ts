@@ -2,27 +2,18 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, PROVIDERS, isDecisionModel, listedPrice, normalizeCapabilities } from '@routerly/shared';
-import type { ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance } from '@routerly/shared';
+import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, providersConf, hasPrice, isDecisionModel, modelKind, normalizeCapabilities } from '@routerly/shared';
+import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
-import { connectionNotFound, modelStatus, resolveConnection, routersUsingModel } from '../lib/model-status.js';
+import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
 
-const MODEL_STATUS_FILTERS = ['enabled', 'disabled', 'new', 'unavailable', 'orphan'] as const;
-type ModelStatusFilter = typeof MODEL_STATUS_FILTERS[number];
-
-function matchesStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean }, status: ModelStatusFilter): boolean {
-  switch (status) {
-    case 'enabled': return m.enabled !== false && !m.unavailable && !m.orphan;
-    case 'orphan': return m.orphan === true;
-    case 'disabled': return m.enabled === false;
-    case 'new': return m.isNew === true;
-    case 'unavailable': return !!m.unavailable;
-  }
-}
+/** What a model is for (chat, embedding, realtime...): same rule as the dashboard, from the upstream id and the capabilities. */
+const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities }): string =>
+  modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
 
 export function limitWindowLabel(l: Limit): string {
   if (l.windowType === 'period') return String(l.period);
@@ -198,6 +189,18 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
   return tiers;
 }
 
+/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model. */
+const priceCell = (m: { cost?: unknown }, v: number | undefined): string => (m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v));
+
+/** `--price-untracked` and a price option contradict each other: say so before any request. */
+function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; interactive?: boolean }): void {
+  if (!opts.priceUntracked) return;
+  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
+  if (given.length === 0 && !opts.interactive) return;
+  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json or --interactive.'));
+  process.exit(1);
+}
+
 // ─── Known model pricing presets (cost per 1M tokens in USD) ─────────────────
 const PRICING_PRESETS: Record<string, TokenCost> = {
   'gpt-4o': { inputPerMillion: 5, outputPerMillion: 15 },
@@ -244,7 +247,7 @@ export function makeModelCommand(): Command {
   cmd.command('list')
     .description('List all registered models')
     .option('--connection <idOrLabel>', 'Only the models of this connection')
-    .option('--status <status>', `Only models in this state (${MODEL_STATUS_FILTERS.join('|')}; "disabled" includes new models)`)
+    .option('--status <status>', `Only models in this state (${MODEL_STATUSES.join('|')}; "enabled" = can receive traffic)`)
     .option('--json', 'Output raw JSON (adds a "status" field)')
     .addHelpText('after', `
 Examples:
@@ -253,10 +256,11 @@ Examples:
 `)
     .action(async (opts: { connection?: string; status?: string; json?: boolean }) => {
       try {
-        if (opts.status && !(MODEL_STATUS_FILTERS as readonly string[]).includes(opts.status)) {
-          throw new Error(`--status must be one of: ${MODEL_STATUS_FILTERS.join(', ')}`);
+        if (opts.status && !(MODEL_STATUSES as readonly string[]).includes(opts.status)) {
+          throw new Error(`--status must be one of: ${MODEL_STATUSES.join(', ')}`);
         }
-        let models = await api<ModelConfig[]>('GET', '/api/models');
+        // The service filters: one rule for what each state means.
+        let models = await api<ModelConfig[]>('GET', opts.status ? `/api/models?status=${opts.status}` : '/api/models');
         const conn = opts.connection ? await resolveConnection(opts.connection) : undefined;
         // GET /api/models only ever returns legacy standalone models (no connectionId field).
         // Models migrated to the connection/instance system keep the same id as their
@@ -273,7 +277,6 @@ Examples:
         // Availability flags: the instance wins over the flat model (same rule as `model show`).
         const flagsOf = (m: ModelConfig) => ({ ...(m as ModelConfig & Partial<ModelInstance>), ...instanceById.get(m.id) });
         if (conn) models = models.filter(m => (connectionByModelId.get(m.id) ?? (m as { connectionId?: string }).connectionId) === conn.id);
-        if (opts.status) models = models.filter(m => matchesStatus(flagsOf(m), opts.status as ModelStatusFilter));
 
         if (opts.json) {
           console.log(JSON.stringify(models.map(m => {
@@ -285,7 +288,8 @@ Examples:
               ...(f.isNew !== undefined ? { isNew: f.isNew } : {}),
               ...(f.source !== undefined ? { source: f.source } : {}),
               ...(f.unavailable !== undefined ? { unavailable: f.unavailable } : {}),
-              status: modelStatus(f),
+              status: modelStatusText(f),
+              kind: kindOfModel(f),
             };
           }), null, 2));
           return;
@@ -298,7 +302,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['ID', 'Provider', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
         for (const m of models) {
           const overridden = m.fieldOverrides ? Object.values(m.fieldOverrides).some(Boolean) : false;
@@ -308,7 +312,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, m.endpoint, fmtUsd(listedPrice(m, m.cost?.inputPerMillion)), fmtUsd(listedPrice(m, m.cost?.outputPerMillion)), catalogLabel, modelStatus(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -351,7 +355,7 @@ Examples:
 
       console.log(chalk.bold(`\nModel: ${m.id}`));
       console.log(line('Provider', m.provider));
-      console.log(line('Status', modelStatus(m as ModelConfig & Partial<ModelInstance>)));
+      console.log(line('Status', modelStatusText(m as ModelConfig & Partial<ModelInstance>)));
       const usedBy = await routersUsingModel(m.id);
       if (usedBy.length) console.log(line('Used by routers', usedBy.join(', ')));
       console.log(line('Endpoint', m.endpoint ?? ''));
@@ -374,8 +378,11 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      console.log(line('Input $/1M', fmtUsd(listedPrice(m, m.cost?.inputPerMillion))));
-      console.log(line('Output $/1M', fmtUsd(listedPrice(m, m.cost?.outputPerMillion))));
+      if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
+      else {
+        console.log(line('Input $/1M', fmtUsd(m.cost.inputPerMillion)));
+        console.log(line('Output $/1M', fmtUsd(m.cost.outputPerMillion)));
+      }
       if (m.cost?.cachePerMillion != null) console.log(line('Cache read $/1M', fmtUsd(m.cost?.cachePerMillion)));
       if (m.cost?.cacheWritePerMillion != null) console.log(line('Cache write $/1M', fmtUsd(m.cost?.cacheWritePerMillion)));
 
@@ -477,33 +484,61 @@ Examples:
       }
     });
 
-  cmd.command('test <id>')
-    .description('Probe a model with a minimal request and report whether it answers')
-    .option('--json', 'Output raw JSON')
+  cmd.command('test [ids...]')
+    .description('Probe models with a minimal request and report whether they answer, with a readable reason when not')
+    .option('--connection <idOrLabel>', 'Test every model of this connection that a router can use')
+    .option('--json', 'Output raw JSON ({ results })')
     .addHelpText('after', `
-Chat models get a one-token ping, embedding models an embeddings call, decision models one yes/no question.
-Calls are billed by the provider. Exit code 1 when the probe fails.
+Chat models get a short ping, embedding models an embeddings call, decision models one yes/no question.
+Audio, realtime, image and responses-only models have no test the gateway can run: they are reported as "not testable"
+with their kind, which is not a failure. Calls are billed by the provider. Exit code 1 when a probe fails.
+A test that proves a model unusable (the provider answers 404 naming the model, or says it is no chat model / needs audio)
+disables it and marks it unavailable, for users with model:write; a later successful test on its id restores it.
+If every tested model of a connection answers 404 nothing is disabled: the connection's endpoint is probably wrong.
 
 Examples:
   routerly model test typesafe/jev-latest
-  routerly model test gpt-4o --json
+  routerly model test openai/gpt-4o openai/gpt-4o-mini --json
+  routerly model test --connection openai
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (ids: string[], opts: { connection?: string; json?: boolean }) => {
       try {
-        const r = await api<{ ok: boolean; latencyMs: number; error?: string }>('POST', `/api/models/${encodeURIComponent(id)}/test`);
-        if (opts.json) console.log(JSON.stringify(r, null, 2));
-        else if (r.ok) console.log(chalk.green(`${id}: ok (${r.latencyMs} ms)`));
-        else console.log(chalk.red(`${id}: failed after ${r.latencyMs} ms — ${r.error ?? 'unknown error'}`));
-        if (!r.ok) process.exitCode = 1;
+        let target = [...ids];
+        if (opts.connection) {
+          const conn = await resolveConnection(opts.connection);
+          const instances = await api<ModelInstance[]>('GET', '/api/instances');
+          target.push(...instances.filter(i => i.connectionId === conn.id && !i.unavailable).map(i => i.id));
+          target = [...new Set(target)];
+        }
+        if (target.length === 0) throw new Error(opts.connection ? 'No model of this connection can be tested.' : 'Give model ids or --connection');
+        const results: (ModelTestResult & { id: string })[] = [];
+        const marked: string[] = [], endpointSuspect: string[] = [];
+        for (let i = 0; i < target.length; i += 200) {
+          const res = await api<{ results: (ModelTestResult & { id: string })[]; marked?: string[]; endpointSuspect?: string[] }>('POST', '/api/models/test', { ids: target.slice(i, i + 200) });
+          results.push(...res.results); marked.push(...(res.marked ?? [])); endpointSuspect.push(...(res.endpointSuspect ?? []));
+        }
+        if (opts.json) console.log(JSON.stringify({ results, marked, endpointSuspect }, null, 2));
+        else for (const r of results) console.log((r.ok ? chalk.green : r.code === 'not_testable' ? chalk.gray : chalk.red)(describeTest(r.id, r)));
+        if (!opts.json && results.length > 1) {
+          const ok = results.filter(r => r.ok).length;
+          const skipped = results.filter(r => r.code === 'not_testable').length;
+          console.log(chalk.gray(`\n${ok} ok, ${results.length - ok - skipped} failed, ${skipped} not testable.`));
+        }
+        if (!opts.json) {
+          if (marked.length) console.log(chalk.yellow(`Disabled by the test (unavailable): ${marked.join(', ')}`));
+          for (const c of endpointSuspect) console.log(chalk.yellow(`Every model of "${c}" answers 404: check the connection's endpoint. Nothing was disabled.`));
+        }
+        if (results.some(r => !r.ok && r.code !== 'not_testable')) process.exitCode = 1;
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });
 
   // ── model add ──
   cmd.command('add')
-    .description('Register a new LLM model (custom endpoint: list its models with `routerly connections models <connection>`)')
+    .description('Register a new LLM model (custom endpoint: give the upstream model id yourself)')
     .addHelpText('after', `
 Examples:
   # OpenAI with automatic pricing preset
@@ -515,8 +550,8 @@ Examples:
   # Ollama local model (no API key, no cost)
   routerly model add --id llama3 --provider ollama --input-price 0 --output-price 0
 
-  # OmniRoute alias (list them: routerly connections models <connection>)
-  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --input-price 0 --output-price 0
+  # OmniRoute alias (the id is typed by hand: nothing is read from the provider)
+  routerly model add --id omniroute/auto/best-coding --provider omniroute --connection omniroute --price-untracked
 
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
   routerly model add --id jev-latest --provider typesafe --api-key <key>
@@ -540,7 +575,8 @@ Examples:
     .requiredOption('--provider <provider>', `Provider: ${PROVIDERS.join(' | ')}`)
     .option('--connection <id|label>', 'Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials')
     .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
-    .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it)')
+    .option('--api-key <key>', 'API key (stored plaintext; file permissions protect it). OAuth token: paste it whole, no spaces or line breaks inside')
+    .option('--price-untracked', 'No tracked price (virtual aliases such as OmniRoute auto/*): calls are not priced, not the same as free (0). Excludes the price options')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
@@ -569,17 +605,18 @@ Examples:
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
       id: string; provider: string; connection?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
+      priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; dailyBudget?: string; monthlyBudget?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean;
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
       cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string;
     }) => {
+      rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
-      const preset = PRICING_PRESETS[opts.id];
+      const preset = opts.priceUntracked ? undefined : PRICING_PRESETS[opts.id];
       // No flag and no preset: leave the price unset (list/show print `-`), never a silent 0.
       const inputPerMillion = opts.inputPrice ? parseFloat(opts.inputPrice) : preset?.inputPerMillion;
       const outputPerMillion = opts.outputPrice ? parseFloat(opts.outputPrice) : preset?.outputPerMillion;
@@ -596,8 +633,9 @@ Examples:
         'anthropic-oauth': 'https://api.anthropic.com',
         gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         ollama: 'http://localhost:11434/v1',
-        typesafe: 'https://api.typesafe.ai/v1',
-        omniroute: 'http://localhost:20128/v1',
+        typesafe: providersConf.typesafe.endpoint,
+        omniroute: providersConf.omniroute.endpoint,
+        'ollama-cloud': providersConf['ollama-cloud'].endpoint,
         'azure-openai': '',
         bedrock: '',
         vertex: '',
@@ -661,8 +699,8 @@ Examples:
         id: opts.id,
         name: opts.id,
         provider: opts.provider,
-        // The API reads flat price fields, not a nested `cost` object.
-        ...cost,
+        // The API reads flat price fields; `cost: null` = price not tracked.
+        ...(opts.priceUntracked ? { cost: null } : cost),
         ...(timeout ? { timeout } : {}),
         ...(privacy !== undefined ? { privacy } : {}),
         ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
@@ -703,20 +741,38 @@ Examples:
     });
 
   // ── model remove ──
-  cmd.command('remove <id>')
-    .description('Remove a registered model')
+  cmd.command('remove <ids...>')
+    .description('Remove registered models (all or none)')
+    .option('--cascade', 'Also remove the models from the routers, profiles and experiments that use them')
     .addHelpText('after', `
+A model in use is not removed: the command lists where it is used.
+With --cascade it is removed from there first, then deleted, in one operation.
+
 Examples:
   routerly model remove gpt-4o
-  routerly model remove my-custom-model
+  routerly model remove openai/gpt-4o openai/gpt-4o-mini
+  routerly model remove openai/gpt-5-mini --cascade
 `)
-    .action(async (id: string) => {
+    .action(async (ids: string[], opts: { cascade?: boolean }) => {
+      const cascade = opts.cascade === true;
       try {
-        await api<void>('DELETE', `/api/models/${encodeURIComponent(id)}`);
-        console.log(chalk.green(`✓ Model "${id}" removed.`));
+        let detached: ModelUsage[] = [];
+        if (ids.length === 1) {
+          await api<void>('DELETE', `/api/models/${encodeURIComponent(ids[0]!)}${cascade ? '?cascade=true' : ''}`);
+        } else {
+          detached = (await api<{ detached: ModelUsage[] }>('POST', '/api/models/delete', { ids, cascade })).detached ?? [];
+        }
+        for (const u of detached) console.log(chalk.dim(`  removed ${u.modelId} from ${u.type} "${u.name}"`));
+        console.log(chalk.green(`✓ ${ids.length === 1 ? `Model "${ids[0]}"` : `${ids.length} models`} removed.`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`Model "${id}" not found.`));
+          console.error(chalk.red(ids.length === 1 ? `Model "${ids[0]}" not found.` : 'One or more models not found: nothing removed.'));
+        } else if (err instanceof ApiError && err.status === 409 && !cascade) {
+          const usages = await api<{ usages: ModelUsage[] }>('POST', '/api/models/usages', { ids }).then(r => r.usages ?? [], () => []);
+          console.error(chalk.red('Not removed: in use.'));
+          for (const u of usages) console.error(`  ${u.modelId}  ${u.type} "${u.name}" (${u.id})`);
+          if (!usages.length) console.error(`  ${err.message}`);
+          console.error(chalk.yellow('Run again with --cascade to remove them from there and delete them.'));
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
@@ -755,7 +811,8 @@ Examples:
     .option('--new-id <id>', 'Change the model ID')
     .option('--provider <provider>', 'Change provider')
     .option('--endpoint <url>', 'Change API endpoint')
-    .option('--api-key <key>', 'Update API key')
+    .option('--api-key <key>', 'Update API key (OAuth token: no spaces or line breaks inside)')
+    .option('--price-untracked', 'Remove the price: calls are not priced and not counted in cost limits (not the same as free, 0). Excludes the price options')
     .option('--input-price <usd>', 'Cost per 1M input tokens in USD')
     .option('--output-price <usd>', 'Cost per 1M output tokens in USD')
     .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
@@ -771,9 +828,10 @@ Examples:
     .option('--reset <fields>', `Return fields to the catalog value (comma-separated: ${RESETTABLE_FIELDS.join(', ')})`)
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
-      inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
+      priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
       limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
     }) => {
+      rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
       const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
@@ -832,8 +890,8 @@ Examples:
       const body: Record<string, unknown> = {
         provider:      opts.provider      ?? existing.provider,
         endpoint:      opts.endpoint      ?? existing.endpoint,
-        // The API reads flat price fields, not a nested `cost` object.
-        ...updatedCost,
+        // The API reads flat price fields; `cost: null` removes the price (not tracked).
+        ...(opts.priceUntracked ? { cost: null } : updatedCost),
         ...(opts.newId        ? { id: opts.newId }                                           : {}),
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
@@ -873,7 +931,7 @@ Examples:
     const verb = enabled ? 'enable' : 'disable';
     cmd.command(`${verb} [ids...]`)
       .description(`${enabled ? 'Enable' : 'Disable'} models for routing (acting on a model clears its "new" mark)`)
-      .option('--connection <idOrLabel>', 'Act on every model of this connection (with --new: only the new ones)')
+      .option('--connection <idOrLabel>', 'Act on every model of this connection (with --new: only the new ones the provider offers)')
       .option('--new', 'Only models marked new (needs --connection)')
       .option('--json', 'Output the updated model ids as JSON')
       .addHelpText('after', `
@@ -889,7 +947,7 @@ Examples:
             const conn = await resolveConnection(opts.connection);
             const instances = await api<ModelInstance[]>('GET', '/api/instances');
             target.push(...instances
-              .filter(i => i.connectionId === conn.id && (!opts.new || i.isNew === true))
+              .filter(i => i.connectionId === conn.id && (!opts.new || (i.isNew === true && !i.unavailable)))
               .map(i => i.id));
             target = [...new Set(target)];
           }
@@ -912,7 +970,7 @@ Examples:
 
   // ── model discover ──
   cmd.command('discover')
-    .description('Browse the built-in model catalog with capabilities and pricing (for the models of a custom endpoint use: routerly connections models <connection>)')
+    .description('Browse the built-in model catalog with capabilities and pricing')
     .option('--provider <name>', 'Filter by provider (openai, anthropic, gemini, ollama)')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
@@ -928,7 +986,7 @@ Examples:
         name: string;
         contextWindow: number;
         modalities?: string[];
-        pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
+        pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
         isConfigured: boolean;
       }
@@ -966,9 +1024,10 @@ Examples:
       for (const e of entries) {
         const configured = e.isConfigured ? chalk.green(' ★') : '';
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
-        const isFree = e.local || (e.pricing.inputPer1kTokens === 0 && e.pricing.outputPer1kTokens === 0);
-        const priceIn  = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.inputPer1kTokens);
-        const priceOut = isFree ? chalk.green('free/local') : fmtUsd(e.pricing.outputPer1kTokens);
+        const unpriced = e.pricing === null;
+        const isFree = e.local || (!unpriced && e.pricing!.inputPer1kTokens === 0 && e.pricing!.outputPer1kTokens === 0);
+        const priceIn  = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
+        const priceOut = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

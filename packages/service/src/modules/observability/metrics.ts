@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
-import type { PrometheusIntegration } from '@routerly/shared';
+import type { Integration, PrometheusIntegration } from '@routerly/shared';
 import {
   aggregate,
   percentile,
@@ -11,12 +11,13 @@ import {
   type Sample,
 } from './metrics-snapshot.js';
 
+/** The Prometheus integration in force: the one `/metrics` serves. Any further one has no effect. */
+export const firstPrometheus = (list: Integration[]) => list.find((i): i is PrometheusIntegration => i.type === 'prometheus');
+
 export const metricsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/metrics', async (request, reply) => {
     const settings = await readConfig('settings');
-    const prometheusIntegration = (settings.integrations ?? []).find(
-      (i: { type: string }) => i.type === 'prometheus',
-    ) as PrometheusIntegration | undefined;
+    const prometheusIntegration = firstPrometheus(settings.integrations ?? []);
 
     if (prometheusIntegration) {
       if (!prometheusIntegration.enabled) {

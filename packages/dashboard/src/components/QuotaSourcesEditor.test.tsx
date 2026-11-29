@@ -2,10 +2,26 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
-import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from './QuotaSourcesEditor';
+import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid, quotaWindowLabel } from './QuotaSourcesEditor';
 
 const t = i18n.t.bind(i18n);
 const decl = { window: 'unified-7d', unit: 'percent' as const, used: 40, declaredAt: '2026-01-15T10:00:00.000Z' };
+
+describe('quotaWindowLabel', () => {
+  it('names every known window in the active language and shows an unknown key as is', () => {
+    expect(quotaWindowLabel(t, 'monthly')).toBe('Monthly');
+    expect(quotaWindowLabel(t, 'requests')).toBe('Requests per minute');
+    expect(quotaWindowLabel(i18n.getFixedT('it'), 'monthly')).toBe('Mensile');
+    expect(quotaWindowLabel(i18n.getFixedT('it'), 'unified-5h')).toBe('Sessione di 5 ore');
+    expect(quotaWindowLabel(t, 'x-custom')).toBe('x-custom');
+  });
+});
+
+describe('freeWindow', () => {
+  it('is kept on save and alone makes a quota to send', () => {
+    expect(quotaForSave({ freeWindow: 'daily' })).toEqual({ freeWindow: 'daily' });
+  });
+});
 
 describe('quotaForSave / quotaSourcesInvalid', () => {
   it('nothing set is null (clears on update, omitted on create)', () => {
@@ -32,6 +48,17 @@ describe('QuotaSourcesEditor', () => {
     fireEvent.click(screen.getByLabelText(t('connections.form.quota.remove')));
     expect(onChange).toHaveBeenLastCalledWith({ declared: [] });
   });
+  it('names the windows in the declared and free-window selectors, keeping a stored key outside the list', () => {
+    const onChange = vi.fn();
+    render(<QuotaSourcesEditor value={{ declared: [decl, { ...decl, window: 'weekly' }], freeWindow: 'monthly' }} onChange={onChange} />);
+    const [free, first, second] = screen.getAllByRole('combobox', { name: /./ }).filter(c => c.getAttribute('aria-label') !== t('connections.form.quota.unit'));
+    expect(free!.textContent).toContain('Monthly');
+    expect(first!.textContent).toContain('Weekly (7 days)');
+    expect(second!.textContent).toContain('Weekly');
+    fireEvent.click(first!);
+    fireEvent.click(screen.getByRole('option', { name: 'Daily' }));
+    expect(onChange.mock.lastCall![0].declared[0].window).toBe('daily');
+  });
   it('read-only offers no editing control', () => {
     render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={vi.fn()} readOnly />);
     expect(screen.queryByText(t('connections.form.quota.add'))).toBeNull();
@@ -47,7 +74,8 @@ describe('QuotaReadings', () => {
     const spy = vi.spyOn(api, 'getConnectionQuota').mockResolvedValueOnce({ windows: [w, { ...w, window: 'unified-7d', origin: 'measured', stale: true }] });
     const { QuotaReadings } = await import('./QuotaSourcesEditor');
     const { unmount } = render(<QuotaReadings connectionId="c1" />);
-    expect(await screen.findByText('unified-5h')).toBeTruthy();
+    expect(await screen.findByText('5-hour session')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
     expect(screen.getByText(t('connections.form.quota.live.origin_header'))).toBeTruthy();
     expect(screen.getAllByText(t('connections.form.quota.live.stale'))).toHaveLength(1);
     expect(screen.getAllByText(/42 \/ 100/)).toHaveLength(2);

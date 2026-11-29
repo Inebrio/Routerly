@@ -3,12 +3,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CallConfigEditor, callConfigError } from './CallConfigEditor';
+import { getModels } from '../api';
+
+let canReadModels = true;
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => p !== 'model:read' || canReadModels }) }));
 
 vi.mock('../api', () => ({
-  getModels: () => Promise.resolve([
+  getModels: vi.fn(() => Promise.resolve([
     { id: 'openai/gpt-5-nano', provider: 'openai', enabled: true },
     { id: 'local/decider', provider: 'local', enabled: true, capabilities: { decision: true } },
-  ]),
+  ])),
 }));
 
 const on = { enabled: true, tiers: { low: { effort: 'low' as const } } };
@@ -24,30 +28,34 @@ describe('callConfigError', () => {
   });
 });
 
-const simpleOn = { enabled: true, tiers: { low: { effort: 'low' as const }, medium: { effort: 'medium' as const }, high: { effort: 'high' as const } } };
+const simpleOn = { enabled: true, policies: [{ type: 'tokens' as const, enabled: true }], tiers: { low: { effort: 'low' as const }, medium: { effort: 'medium' as const }, high: { effort: 'high' as const } } };
 const openAdvanced = () => fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
 const llmCfg = (config: object = { model: 'openai/gpt-5-nano' }) => ({ ...simpleOn, policies: [{ type: 'llm' as const, enabled: true, config }, { type: 'tokens' as const, enabled: true }] });
 
 describe('CallConfigEditor — comprehension (ROUT-841, ROUT-865)', () => {
-  it('explains the level with the effective thresholds, inside the input-tokens policy', () => {
-    render(<CallConfigEditor value={{ ...simpleOn, thresholds: { mediumFromTokens: 3000 } }} onChange={vi.fn()} />);
-    expect(within(screen.getByTestId('call-config-policy-tokens')).getByTestId('call-config-howtier')).toHaveTextContent('Low below 3000, Medium from 3000');
-    expect(within(screen.getByTestId('call-config-policy-tokens')).getByLabelText('Medium from (input tokens)')).toHaveValue(3000);
-  });
-  it('cites the output thresholds (advanced) only when they are set', () => {
-    const { unmount } = render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
+  it('thresholds and their one-line note live in the advanced settings, under the input-tokens policy being on', () => {
+    const { unmount } = render(<CallConfigEditor value={{ ...simpleOn, thresholds: { mediumFromTokens: 3000 } }} onChange={vi.fn()} />);
+    expect(screen.queryByLabelText('Medium from (input tokens)')).toBeNull();
     openAdvanced();
-    expect(screen.queryByTestId('call-config-howtier-output')).toBeNull();
+    expect(within(screen.getByTestId('call-config-advanced-tokens')).getByLabelText('Medium from (input tokens)')).toHaveValue(3000);
+    expect(screen.getByTestId('call-config-output-thresholds')).toHaveTextContent('Below medium: low');
+    unmount();
+    render(<CallConfigEditor value={{ ...simpleOn, policies: [{ type: 'tokens', enabled: false }] }} onChange={vi.fn()} />);
+    openAdvanced();
+    expect(screen.queryByTestId('call-config-advanced-tokens')).toBeNull();
+  });
+  it('the output-token preview field appears only when output thresholds are set', () => {
+    const { unmount } = render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
+    expect(screen.queryByLabelText('Output tokens requested by the example request')).toBeNull();
     unmount();
     render(<CallConfigEditor value={{ ...simpleOn, thresholds: { highFromOutputTokens: 16000 } }} onChange={vi.fn()} />);
-    openAdvanced();
-    expect(screen.getByTestId('call-config-howtier-output')).toHaveTextContent('High ≥ 16000 output tokens');
+    expect(screen.getByLabelText('Output tokens requested by the example request')).toBeInTheDocument();
   });
   it('preview follows tools: a small request with tools is Medium', () => {
     render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Low');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier Low');
     fireEvent.click(screen.getByRole('switch', { name: /with tools/i }));
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier Medium');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier Medium');
     expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Effort medium');
   });
   it('no level block exists any more: no tier panels, no field labelled by level', () => {
@@ -64,7 +72,23 @@ describe('CallConfigEditor', () => {
     render(<CallConfigEditor value={undefined} onChange={onChange} />);
     expect(screen.getByTestId('call-config-editor')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('switch', { name: /enable call configuration/i }));
-    expect(onChange).toHaveBeenCalledWith({ enabled: true, tiers: {} });
+    expect(onChange).toHaveBeenCalledWith({ enabled: true, tiers: {}, policies: [{ type: 'tokens', enabled: false }, { type: 'llm', enabled: false }, { type: 'decision', enabled: false }] });
+  });
+
+  it('no policy is on at first opening (ROUT-306): three switches off, the warning and the preview say the request is not modified', () => {
+    const { policies: _p, ...noPolicies } = simpleOn;
+    render(<CallConfigEditor value={noPolicies} onChange={vi.fn()} />);
+    for (const name of [/^Input tokens/, /^AI assessment/, /^Decision model/]) expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    expect(screen.getByTestId('call-config-no-policy')).toHaveTextContent('No policy is enabled: the request is not modified.');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('No policy is enabled: the request is not modified.');
+  });
+
+  it('a stored config on without policies (hand-edited file): any change saves the three policies explicitly, all off', () => {
+    const { policies: _p, ...noPolicies } = simpleOn;
+    const onChange = vi.fn();
+    render(<CallConfigEditor value={{ ...noPolicies, thresholds: { mediumFromTokens: 100 } }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Verbosity/ }));
+    expect(onChange.mock.calls[0]![0].policies).toEqual([{ type: 'tokens', enabled: false }, { type: 'llm', enabled: false }, { type: 'decision', enabled: false }]);
   });
 
   it('disabling keeps the data', () => {
@@ -77,26 +101,28 @@ describe('CallConfigEditor', () => {
   it('Apply switches write the same tiers as before: effort off -> keys absent', () => {
     const onChange = vi.fn();
     render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
-    expect(screen.getByRole('switch', { name: 'Apply Effort' })).toBeChecked();
-    expect(screen.getByRole('switch', { name: 'Apply Verbosity' })).not.toBeChecked();
-    fireEvent.click(screen.getByRole('switch', { name: 'Apply Verbosity' }));
+    expect(screen.getByRole('switch', { name: /^Apply Effort/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Apply Verbosity/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Verbosity/ }));
     expect(onChange.mock.calls[0]![0].tiers).toEqual({ low: { effort: 'low', verbosity: 'low' }, medium: { effort: 'medium', verbosity: 'medium' }, high: { effort: 'high', verbosity: 'high' } });
-    fireEvent.click(screen.getByRole('switch', { name: 'Apply Effort' }));
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Effort/ }));
     expect(onChange.mock.calls[1]![0].tiers).toEqual({});
   });
 
   it('output cap: switch on gives a from/to range stored as low=min, medium=mean, high=max', () => {
     const onChange = vi.fn();
     const { rerender } = render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Apply Max output tokens' }));
+    fireEvent.click(screen.getByRole('switch', { name: /^Apply Max output tokens/ }));
     const next = onChange.mock.calls[0]![0];
     expect(next.tiers.low.maxOutputTokens).toBe(256);
     expect(next.tiers.high.maxOutputTokens).toBe(4096);
     rerender(<CallConfigEditor value={next} onChange={onChange} />);
+    expect(screen.getByTestId('call-config-hardcap')).toHaveTextContent('Hard limit');
+    openAdvanced();
     fireEvent.change(screen.getByLabelText('To (tokens)'), { target: { value: '8000' } });
     expect(onChange.mock.calls[1]![0].tiers.high.maxOutputTokens).toBe(8000);
     expect(onChange.mock.calls[1]![0].tiers.medium.maxOutputTokens).toBe(Math.round((256 + 8000) / 2));
-    rerender(<CallConfigEditor value={{ enabled: true, tiers: { low: { maxOutputTokens: 3 }, medium: { maxOutputTokens: 3 }, high: { maxOutputTokens: 3 } } }} onChange={onChange} />);
+    rerender(<CallConfigEditor value={{ enabled: true, policies: simpleOn.policies, tiers: { low: { maxOutputTokens: 3 }, medium: { maxOutputTokens: 3 }, high: { maxOutputTokens: 3 } } }} onChange={onChange} />);
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
@@ -106,6 +132,7 @@ describe('CallConfigEditor', () => {
     expect(screen.getByRole('switch', { name: /enable call configuration/i })).toBeDisabled();
     screen.getAllByRole('spinbutton').filter(i => !/example request/.test(i.getAttribute('aria-label') ?? '')).forEach(i => expect(i).toBeDisabled());
     screen.getAllByRole('combobox').forEach(c => expect(c).toHaveAttribute('aria-disabled', 'true'));
+    openAdvanced();
     screen.getAllByRole('switch').filter(sw => !sw.closest('[data-testid="call-config-preview"]')).forEach(sw => expect(sw).toBeDisabled());
     fireEvent.click(screen.getAllByRole('combobox')[0]!);
     expect(onChange).not.toHaveBeenCalled();
@@ -114,20 +141,21 @@ describe('CallConfigEditor', () => {
   it('"replace the client value" is a switch on the setting row; off is stored as absence', () => {
     const onChange = vi.fn();
     const { rerender } = render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
-    const row = within(screen.getByTestId('call-config-apply-effort'));
-    fireEvent.click(row.getByRole('switch', { name: 'Replace the value sent by the client' }));
+    expect(screen.queryByTestId('call-config-override-effort')).toBeNull();
+    openAdvanced();
+    fireEvent.click(within(screen.getByTestId('call-config-override-effort')).getByRole('switch', { name: 'Effort: Replace the value sent by the client' }));
     expect(onChange).toHaveBeenLastCalledWith({ ...simpleOn, clientValues: { effort: 'override' } });
     rerender(<CallConfigEditor value={{ ...simpleOn, clientValues: { effort: 'override' } }} onChange={onChange} />);
-    fireEvent.click(within(screen.getByTestId('call-config-apply-effort')).getByRole('switch', { name: 'Replace the value sent by the client' }));
+    fireEvent.click(within(screen.getByTestId('call-config-override-effort')).getByRole('switch', { name: 'Effort: Replace the value sent by the client' }));
     expect(onChange).toHaveBeenLastCalledWith({ ...simpleOn, clientValues: {} });
   });
 
   it('per-level values saved before: notice with the list, switches read-only, "Make automatic" writes the simple form', () => {
     const onChange = vi.fn();
-    const old = { enabled: true, tiers: { low: { effort: 'high' as const }, medium: { effort: 'medium' as const }, high: { effort: 'high' as const } } };
+    const old = { enabled: true, policies: simpleOn.policies, tiers: { low: { effort: 'high' as const }, medium: { effort: 'medium' as const }, high: { effort: 'high' as const } } };
     render(<CallConfigEditor value={old} onChange={onChange} />);
     expect(screen.getByTestId('call-config-custom')).toHaveTextContent('Effort');
-    expect(screen.getByRole('switch', { name: 'Apply Effort' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /^Apply Effort/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Make automatic' }));
     expect(onChange.mock.calls[0]![0].tiers).toEqual(simpleOn.tiers);
   });
@@ -138,9 +166,12 @@ describe('CallConfigEditor', () => {
     expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/dashboard/routers/profiles/p1');
   });
 
-  it('warns about the hard cap', () => {
-    render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
-    expect(screen.getByText(/hard cap/i)).toBeInTheDocument();
+  it('warns about the hard cap only when the output limit is applied', () => {
+    const { unmount } = render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
+    expect(screen.queryByTestId('call-config-hardcap')).toBeNull();
+    unmount();
+    render(<CallConfigEditor value={{ ...simpleOn, tiers: { low: { maxOutputTokens: 256 }, medium: { maxOutputTokens: 2176 }, high: { maxOutputTokens: 4096 } } }} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-hardcap')).not.toHaveTextContent('finish_reason');
   });
 });
 
@@ -149,15 +180,15 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
     render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
     const ids = screen.getAllByTestId(/^call-config-policy-(tokens|llm|decision)$/).map(e => e.getAttribute('data-testid'));
     expect(ids).toEqual(['call-config-policy-tokens', 'call-config-policy-llm', 'call-config-policy-decision']);
-    expect(screen.getByRole('switch', { name: 'Input tokens' })).toBeChecked();
-    expect(screen.getByRole('switch', { name: 'AI assessment' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Input tokens/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /^AI assessment/ })).not.toBeChecked();
     expect(screen.queryByText(/Small chat model|Piccolo modello/)).toBeNull();
   });
 
   it('enabling a policy emits the whole ordered list', () => {
     const onChange = vi.fn();
     render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'AI assessment' }));
+    fireEvent.click(screen.getByRole('switch', { name: /^AI assessment/ }));
     expect(onChange.mock.calls[0]![0].policies).toEqual([
       { type: 'tokens', enabled: true }, { type: 'llm', enabled: true }, { type: 'decision', enabled: false },
     ]);
@@ -173,30 +204,33 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
   it('a model-based policy asks for a model and blocks saving until chosen', async () => {
     const cfg = { ...simpleOn, policies: [{ type: 'llm' as const, enabled: true }, { type: 'tokens' as const, enabled: true }] };
     render(<CallConfigEditor value={cfg} onChange={vi.fn()} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a model');
+    expect(await screen.findByTestId('call-config-model-llm')).toHaveTextContent('Choose a model');
     expect(callConfigError(cfg)).toBe('policy_model_required');
   });
 
-  it('fallback: every model policy shows the main model and its reserves as an ordered list (ROUT-865)', () => {
-    const onChange = vi.fn();
-    render(<CallConfigEditor value={llmCfg({ model: 'openai/gpt-5-nano', fallbackModelIds: ['local/other'] })} onChange={onChange} />);
+  it('main model is a select in the foreground; the reserves are an ordered list in the advanced settings (ROUT-306)', () => {
+    render(<CallConfigEditor value={llmCfg({ model: 'openai/gpt-5-nano', fallbackModelIds: ['local/other'] })} onChange={vi.fn()} />);
+    expect(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox')).toBeInTheDocument();
+    expect(screen.queryByTestId('call-config-fallback-llm')).toBeNull();
+    openAdvanced();
     const list = within(screen.getByTestId('call-config-fallback-llm'));
-    expect(list.getByText('main')).toBeInTheDocument();
-    expect(list.getAllByRole('listitem')).toHaveLength(2);
-    fireEvent.click(list.getByRole('button', { name: 'Move item 2 up' }));
-    expect(onChange.mock.calls[0]![0].policies[0].config).toEqual({ model: 'local/other', fallbackModelIds: ['openai/gpt-5-nano'] });
+    expect(list.queryByText('main')).toBeNull();
+    expect(list.getAllByRole('listitem')).toHaveLength(1);
   });
 
-  it('fallback: add a reserve and remove one; an empty list is stored as absence', async () => {
+  it('reserves: remove one keeps the main model; an empty list is stored as absence', async () => {
     const onChange = vi.fn();
     render(<CallConfigEditor value={llmCfg({ model: 'openai/gpt-5-nano', fallbackModelIds: ['local/other'] })} onChange={onChange} />);
+    openAdvanced();
     await screen.findAllByRole('combobox');
-    fireEvent.click(within(screen.getByTestId('call-config-fallback-llm')).getAllByRole('button', { name: 'Remove model' })[1]!);
+    fireEvent.click(within(screen.getByTestId('call-config-fallback-llm')).getByRole('button', { name: 'Remove model' }));
     expect(onChange.mock.calls[0]![0].policies[0].config).toEqual({ model: 'openai/gpt-5-nano' });
   });
 
-  it('fallback: the decision policy has its own list', () => {
+  it('the decision policy has its own main model and reserves', () => {
     render(<CallConfigEditor value={{ ...simpleOn, policies: [{ type: 'decision', enabled: true, config: { model: 'local/decider' } }, { type: 'tokens', enabled: true }] }} onChange={vi.fn()} />);
+    expect(screen.getByTestId('call-config-model-decision')).toBeInTheDocument();
+    openAdvanced();
     expect(screen.getByTestId('call-config-fallback-decision')).toBeInTheDocument();
   });
 
@@ -270,9 +304,8 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
     const next = onChange.mock.calls[0]![0];
     expect(next.thresholds).toEqual({ highFromOutputTokens: 16000 });
     rerender(<CallConfigEditor value={next} onChange={onChange} />);
-    expect(screen.getByTestId('call-config-howtier-output')).toHaveTextContent('High ≥ 16000 output tokens');
     fireEvent.change(screen.getByLabelText('Output tokens requested by the example request'), { target: { value: '20000' } });
-    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('Tier High');
+    expect(screen.getByTestId('call-config-preview-result')).toHaveTextContent('tier High');
     rerender(<CallConfigEditor value={{ ...simpleOn, thresholds: { mediumFromOutputTokens: 9000, highFromOutputTokens: 9000 } }} onChange={onChange} />);
     expect(screen.getByLabelText('High from (output tokens requested)')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('medium threshold must be lower');
@@ -280,6 +313,44 @@ describe('CallConfigEditor — policies (ROUT-841, ROUT-865)', () => {
 
   it('read-only disables the policy switches', () => {
     render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} readOnly />);
-    expect(screen.getByRole('switch', { name: 'AI assessment' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /^AI assessment/ })).toBeDisabled();
+  });
+});
+
+describe('CallConfigEditor — models unreadable (ROUT-898)', () => {
+  it('shows the load error and keeps the current model, not "Not found"', async () => {
+    vi.mocked(getModels).mockRejectedValueOnce(new Error('boom'));
+    render(<CallConfigEditor value={llmCfg()} onChange={vi.fn()} />);
+    expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
+    expect(screen.getByTitle('openai/gpt-5-nano')).toBeInTheDocument();
+    expect(screen.queryByText('Not found')).toBeNull();
+  });
+});
+
+describe('CallConfigEditor model selectors (ROUT-899)', () => {
+  const models = [
+    { id: 'ok', provider: 'openai' }, { id: 'off', provider: 'openai', enabled: false },
+    { id: 'noconn', provider: 'openai', connectionEnabled: false }, { id: 'emb', provider: 'openai', capabilities: { embedding: true } },
+  ];
+  const show = (config: object) => render(<MemoryRouter><CallConfigEditor value={llmCfg(config)} onChange={vi.fn()} /></MemoryRouter>);
+
+  it('hides non-routable and embedding models; a disabled main model and reserve keep their value with a notice', async () => {
+    vi.mocked(getModels).mockResolvedValueOnce(models as never);
+    show({ model: 'off', fallbackModelIds: ['noconn'] });
+    expect((await screen.findAllByTestId('blocked-model-notice')).length).toBeGreaterThan(0);
+    openAdvanced();
+    expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2);
+    fireEvent.click(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox'));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['okopenai']);
+  });
+
+  it('without model:read no request is made and the saved id stays without judgment', () => {
+    canReadModels = false;
+    vi.mocked(getModels).mockClear();
+    show({ model: 'off' });
+    expect(getModels).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox')).toHaveTextContent('off');
+    expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
+    canReadModels = true;
   });
 });

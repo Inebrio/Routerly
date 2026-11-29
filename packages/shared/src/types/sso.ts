@@ -150,27 +150,6 @@ export function normalizeSsoParams(type: SsoTypeId, input: Record<string, string
   return { params, issues };
 }
 
-/** Issuer of an OIDC type, composed from its params. `undefined` for OAuth 2.0 types. */
-export function ssoIssuer(type: SsoTypeId, p: Record<string, string>): string | undefined {
-  switch (type) {
-    case 'oidc': return p['issuer'];
-    case 'keycloak': return `${p['serverUrl']}/realms/${encodeURIComponent(p['realm'] ?? '')}`;
-    case 'okta': return `https://${p['domain']}/oauth2/${p['authServer'] ?? 'default'}`;
-    case 'google': return 'https://accounts.google.com';
-    case 'microsoft': return `https://login.microsoftonline.com/${p['tenantId']}/v2.0`;
-    case 'azure-b2c': return `https://${p['tenant']}.b2clogin.com/${p['tenant']}.onmicrosoft.com/${p['policy']}/v2.0`;
-    case 'cognito': return `https://cognito-idp.${p['region']}.amazonaws.com/${p['userPoolId']}`;
-    default: return undefined;
-  }
-}
-
-/** Endpoints of an OAuth 2.0 type. */
-export function ssoOAuthEndpoints(type: SsoTypeId, p: Record<string, string>): { authorizationUrl: string; tokenUrl: string; userinfoUrl: string } | undefined {
-  if (type === 'github') return { authorizationUrl: 'https://github.com/login/oauth/authorize', tokenUrl: 'https://github.com/login/oauth/access_token', userinfoUrl: 'https://api.github.com/user' };
-  if (type === 'oauth2') return { authorizationUrl: p['authorizationUrl']!, tokenUrl: p['tokenUrl']!, userinfoUrl: p['userinfoUrl']! };
-  return undefined;
-}
-
 /** Fields whose change is refused while accounts are linked. */
 export const ssoIdentityKeys = (type: SsoTypeId): string[] => ssoTypeOf(type)?.fields.filter((x) => x.identity).map((x) => x.key) ?? [];
 

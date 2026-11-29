@@ -75,7 +75,7 @@ describe('LoginPage — loading state', () => {
 
   it('shows login form after setup check resolves', async () => {
     renderLogin();
-    await waitFor(() => expect(screen.queryByText('Sign In')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Sign in')).not.toBeNull());
   });
 });
 
@@ -151,7 +151,7 @@ describe('LoginPage — redirect to setup', () => {
   it('shows login form when checkSetupStatus throws', async () => {
     mockCheckSetup.mockRejectedValue(new Error('network'));
     renderLogin();
-    await waitFor(() => expect(screen.queryByText('Sign In')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Sign in')).not.toBeNull());
   });
 });
 
@@ -177,7 +177,7 @@ describe('LoginPage — submit success', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'password');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(navigateFn).toHaveBeenCalledWith('/dashboard/overview', { replace: true }));
   });
 
@@ -188,7 +188,7 @@ describe('LoginPage — submit success', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(document.querySelector('.spinner')).toBeTruthy());
     resolve();
   });
@@ -203,7 +203,7 @@ describe('LoginPage — submit failure', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'wrong');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(screen.queryByText('Invalid credentials')).not.toBeNull());
   });
 
@@ -213,7 +213,7 @@ describe('LoginPage — submit failure', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(screen.queryByText('Login failed')).not.toBeNull());
   });
 });
@@ -227,9 +227,9 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
-    await waitFor(() => expect(screen.queryByText('Two-Factor Authentication')).not.toBeNull());
-    expect(screen.queryByLabelText('Authenticator Code')).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(screen.queryByText('Two-factor authentication')).not.toBeNull());
+    expect(screen.queryByLabelText('Authenticator code')).not.toBeNull();
   });
 
   it('verifies TOTP code and navigates on success', async () => {
@@ -239,9 +239,9 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
-    await waitFor(() => screen.getByLabelText('Authenticator Code'));
-    await userEvent.type(screen.getByLabelText('Authenticator Code'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => screen.getByLabelText('Authenticator code'));
+    await userEvent.type(screen.getByLabelText('Authenticator code'), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(loginDirectFn).toHaveBeenCalled());
     await waitFor(() => expect(navigateFn).toHaveBeenCalledWith('/dashboard/overview', { replace: true }));
@@ -254,9 +254,9 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
-    await waitFor(() => screen.getByLabelText('Authenticator Code'));
-    await userEvent.type(screen.getByLabelText('Authenticator Code'), '000000');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => screen.getByLabelText('Authenticator code'));
+    await userEvent.type(screen.getByLabelText('Authenticator code'), '000000');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(screen.queryByText('Invalid code')).not.toBeNull());
   });
@@ -268,9 +268,9 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
-    await waitFor(() => screen.getByLabelText('Authenticator Code'));
-    await userEvent.type(screen.getByLabelText('Authenticator Code'), '000000');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => screen.getByLabelText('Authenticator code'));
+    await userEvent.type(screen.getByLabelText('Authenticator code'), '000000');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(screen.queryByText('2FA verification failed')).not.toBeNull());
   });
@@ -281,10 +281,10 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => screen.getByRole('button', { name: 'Use a backup code instead' }));
     await userEvent.click(screen.getByRole('button', { name: 'Use a backup code instead' }));
-    await waitFor(() => expect(screen.queryByText('Backup Code')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Backup code')).not.toBeNull());
     expect(screen.queryByRole('button', { name: 'Use authenticator app instead' })).not.toBeNull();
   });
 
@@ -295,11 +295,11 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => screen.getByRole('button', { name: 'Use a backup code instead' }));
     await userEvent.click(screen.getByRole('button', { name: 'Use a backup code instead' }));
-    await waitFor(() => screen.getByLabelText('Backup Code'));
-    await userEvent.type(screen.getByLabelText('Backup Code'), 'ABCDEFGH');
+    await waitFor(() => screen.getByLabelText('Backup code'));
+    await userEvent.type(screen.getByLabelText('Backup code'), 'ABCDEFGH');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(mockVerify2fa).toHaveBeenCalledWith('u-totp', undefined, 'ABCDEFGH'));
   });
@@ -310,12 +310,12 @@ describe('LoginPage — 2FA flow', () => {
     await waitFor(() => screen.getByLabelText('Email'));
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.com');
     await userEvent.type(screen.getByLabelText('Password'), 'pw');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => screen.getByRole('button', { name: 'Use a backup code instead' }));
     await userEvent.click(screen.getByRole('button', { name: 'Use a backup code instead' }));
     await waitFor(() => screen.getByRole('button', { name: 'Use authenticator app instead' }));
     await userEvent.click(screen.getByRole('button', { name: 'Use authenticator app instead' }));
-    await waitFor(() => expect(screen.queryByLabelText('Authenticator Code')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Authenticator code')).not.toBeNull());
   });
 
   it('shows why the session bounced when a 423 notice is pending (ROUT-553)', async () => {

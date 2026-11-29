@@ -16,7 +16,7 @@ routerly connections add --provider-id typesafe --label "TypeSafe" --api-key <ke
 routerly model enable --connection TypeSafe --new
 ```
 
-Adding the connection loads `jev-latest` from the catalog, disabled and marked new: enable it instead of adding it again with `model add`, or you get the same model twice. The catalog does not carry a price (shown as `-`); set your contract price with `model edit` if you want cost attributed.
+Adding the connection loads `jev-latest` from the catalog, disabled and marked new: enable it instead of adding it again with `model add`, or you get the same model twice. The catalog entry carries the published price (see [Providers](./providers.md)): $0.042 per million input tokens, output tokens free. If your contract price differs, change it with `model edit`.
 
 In the dashboard use **Connections › Add** with the provider `typesafe`, then enable the new model in **Models** (or add a different one with **Models › Add**). The default endpoint is `https://api.typesafe.ai/v1`.
 
@@ -37,7 +37,8 @@ Content you send to a decision model leaves your infrastructure for the vendor. 
 
 ## Prices, data sent to the provider and traces
 
-- The price of TypeSafe is not published. Leave the price fields empty (CLI: omit `--input-price` and `--output-price`; dashboard: the fields are optional for this provider). No cost is attributed to decision calls until a price is known.
+- TypeSafe publishes its price at https://docs.typesafe.ai/models ($0.042 per million input tokens, output free); the catalog model carries it. The price fields stay optional for a decision provider (CLI: omit `--input-price` and `--output-price`): left empty, the price is not tracked and its calls are not priced.
+- In the usage detail the `decision:ok` and `decision:error` entries are shown as a "Decision model" box: model, latency, tokens or the error. A network failure reads "Provider unreachable" in the dashboard language, not the raw runtime message.
 - The text a feature sends to the provider (requests and responses) is shared with that third party. The dashboard says so on the connection and model forms; `routerly model show` says so for a decision model.
 - Every decision call a feature makes leaves one trace entry, `decision:ok` (model, latency, tokens) or `decision:error` (model, latency, error). An error never fails the client request.
 - In the dashboard, pickers of chat models never list decision models; pickers of decision models (used by the features that need one) list only them.

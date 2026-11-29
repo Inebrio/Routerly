@@ -31,11 +31,12 @@ export function profileSummary(p: Profile, t: TFunction, selectorLabel: (s: stri
   if (p.kind === 'optimizer') {
     return t('profiles.list.summary.optimizer', { n: p.optimizers.steps.filter(s => s.enabled).length });
   }
-  return t('profiles.list.summary.security', { rules: p.guardrails.rules?.length ?? 0, pii: p.pii.policies?.length ?? 0 });
+  const base = t('profiles.list.summary.security', { rules: p.guardrails.rules?.length ?? 0, pii: p.pii.policies?.length ?? 0 });
+  return p.guardrails.detectInjection ? `${base} · ${t('profiles.list.summary.injection')}` : base;
 }
 
 export function ProfilesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const KIND_DESCRIPTIONS = kindDescriptions(t);
   const { can } = useAuth();
   const navigate = useNavigate();
@@ -95,14 +96,14 @@ export function ProfilesPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('routers.list.title')}</h1>
         <p>{t('profiles.list.subtitle')}</p>
         <RouterSectionTabs />
         <SubTabs label={t('app.nav.profiles')} value={kind} onChange={setKind}
           tabs={KINDS.map(k => ({ key: k, label: kindLabel(t, k), count: loading ? undefined : profiles.filter(p => p.kind === k).length }))} />
       </div>
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         {error && <div className="form-error" style={{ marginBottom: 20 }}>{error}</div>}
 
         {loading ? (
@@ -149,11 +150,16 @@ export function ProfilesPage() {
                   <tbody>
                     {visible.map(p => (
                       <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}>
-                        <td>{profileLabel(t, p)}</td>
+                        <td>
+                          {profileLabel(t, p)}
+                          {p.builtin && i18n.exists(`profiles.builtinDescriptions.${p.id}`) && (
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'normal' }}>{t(`profiles.builtinDescriptions.${p.id}`)}</div>
+                          )}
+                        </td>
                         <td><span className={`badge badge-${p.builtin ? 'success' : 'custom'}`}>{p.builtin ? t('profiles.list.builtin') : t('profiles.list.custom')}</span></td>
                         <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{profileSummary(p, t, s => t(`profiles.form.selector.${s === 'weighted-random' ? 'weightedRandom' : s}`))}</span></td>
                         <td><span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.version}</span></td>
-                        <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={e => e.stopPropagation()}>
+                        <td className="cell-actions" onClick={e => e.stopPropagation()}>
                           <button
                             className="btn-icon"
                             onClick={() => navigate(`${PROFILES_URL}/${p.id}`)}

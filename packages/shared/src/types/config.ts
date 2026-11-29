@@ -8,7 +8,7 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -68,7 +68,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -167,6 +167,8 @@ export interface ConnectionQuota {
   /** Seconds a header reading stays valid after it was read. Absent = until the provider's reset. */
   headerMaxAgeSec?: number;
   declared?: DeclaredQuotaWindow[];
+  /** Key of the window that is this connection's free allowance (ROUT-571); the `quota-first` policy reads it. Absent = no free quota. */
+  freeWindow?: string;
 }
 
 /** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
@@ -274,7 +276,8 @@ export interface ModelInstance {
   id: string;
   connectionId: string;
   upstreamModelId: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): the calls are never priced as 0. `0` means free. */
+  cost?: TokenCost;
   contextWindow: number;
   /** Upstream call timeout in ms (default 60000) */
   timeout?: number;
@@ -295,14 +298,32 @@ export interface ModelInstance {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: 'removed' | 'deprecated';
+  unavailable?: ModelUnavailable;
+  /** Who set `unavailable`: absent = the catalog sync; 'test' = a model test proved it (the sync leaves it alone). */
+  unavailableBy?: 'test';
   /** Catalog sync disabled this model because it became unavailable; sync re-enables it on return. */
   autoDisabled?: boolean;
 }
 
-/** A model is routable unless the operator disabled it or the catalog no longer offers it. */
-export function isModelRoutable(m: { enabled?: boolean; unavailable?: unknown }): boolean {
-  return m.enabled !== false && !m.unavailable;
+/** Why a catalog model cannot route: gone from the catalog, deprecated, proven missing by a test (`not_offered`), or of a kind the gateway cannot serve. */
+export type ModelUnavailable = 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
+
+/** Every state a model can be shown in, filtered by (`GET /api/models?status=`) and refused for. */
+export const MODEL_STATUSES = ['enabled', 'disabled', 'new', 'unavailable', 'connection_disabled', 'orphan'] as const;
+export type ModelStatus = (typeof MODEL_STATUSES)[number];
+
+/** The one reading of a model's flags. When several apply, the one the operator has to fix first wins. */
+export function modelStatus(m: { enabled?: boolean; isNew?: boolean; unavailable?: unknown; orphan?: boolean; connectionEnabled?: boolean }): ModelStatus {
+  if (m.orphan) return 'orphan';
+  if (m.unavailable) return 'unavailable';
+  if (m.connectionEnabled === false) return 'connection_disabled';
+  if (m.enabled === false) return m.isNew ? 'new' : 'disabled';
+  return 'enabled';
+}
+
+/** Whether a model can receive traffic: the single rule for routing, lists, selection and validation. */
+export function isModelRoutable(m: Parameters<typeof modelStatus>[0]): boolean {
+  return modelStatus(m) === 'enabled';
 }
 
 export interface PricingTier {
@@ -455,9 +476,11 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
-/** Price to display: a decision model stores 0 for a price the provider does not publish, so 0 shows as unknown (undefined). */
-export const listedPrice = (m: { capabilities?: ModelCapabilities | null | undefined }, v: number | null | undefined): number | undefined =>
-  v == null || (v === 0 && isDecisionModel(m)) ? undefined : v;
+/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
+export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+
+/** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
+export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
 
 /** Maps the legacy `functionCalling` flag to `tools` (`tools` wins when both are present). */
 export function normalizeCapabilities(caps: ModelCapabilities): ModelCapabilities;
@@ -500,7 +523,8 @@ export interface ModelConfig {
    * If absent, the adapter falls back to stripping the provider prefix from `id`.
    */
   upstreamModelId?: string;
-  cost: TokenCost;
+  /** Absent = price not tracked (ROUT-547): calls are not priced and not counted in cost limits. `0` means free. */
+  cost?: TokenCost;
   /** Maximum context window size in tokens */
   contextWindow?: number;
   /** Global usage limits for this model */
@@ -528,13 +552,20 @@ export interface ModelConfig {
   /** Catalog-added and the operator has not acted on it yet (implies disabled). */
   isNew?: boolean;
   /** Set and cleared by catalog sync, only when `source === 'catalog'`. */
-  unavailable?: 'removed' | 'deprecated';
+  unavailable?: ModelUnavailable;
+  unavailableBy?: 'test';
   /** The model's connection no longer exists (GET /api/models only): it cannot route; remove it. */
   orphan?: true;
 }
 
 /** Effective model computed from ModelInstance + ProviderConnection. Carries connectionId so resilience keys can target the real connection. */
-export type EffectiveModel = ModelConfig & { connectionId: string };
+export type EffectiveModel = ModelConfig & {
+  connectionId: string;
+  /** False when the model's connection is disabled. Read-only, set by resolveEffectiveModel, never stored nor accepted on input. */
+  connectionEnabled?: boolean;
+  /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
+  connectionLabel?: string;
+};
 
 /**
  * The three-way distinction an entity's `kind` picks between. A plain
@@ -588,8 +619,17 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
+
+/** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
+export const QUOTA_RESERVE_DEFAULT_PERCENT = 20;
+
+/** Config of the `quota-reserve` routing policy (ROUT-573). */
+export interface QuotaReserveConfig {
+  /** Integer 0-100. Below this remaining share of a quota window, routers without `quotaPriority` leave the quota-based model for a pay-per-use one. Absent = 20. */
+  reservePercent?: number;
+}
 
 export interface RoutingPolicy {
   type: RoutingPolicyType;
@@ -608,10 +648,53 @@ export interface RoutingPolicy {
 export const SELECTOR_TYPES = ['argmax', 'weighted-random'] as const;
 export type SelectorType = typeof SELECTOR_TYPES[number];
 
-/** Registered ranking algorithms. ROUT-299 appends 'decision-model'. Order = display order. */
-export const RANKING_ALGORITHMS = ['default'] as const;
+/** Registered ranking algorithms. Order = display order. */
+export const RANKING_ALGORITHMS = ['default', 'decision-model'] as const;
 export type RankingAlgorithmId = typeof RANKING_ALGORITHMS[number];
 export const DEFAULT_RANKING_ALGORITHM: RankingAlgorithmId = 'default';
+
+/**
+ * Settings of the 'decision-model' ranking algorithm (ROUT-299): the decision model that arbitrates between the
+ * policy results, the reserves tried in order when it fails or is too slow, and the budget of the whole decision.
+ * Stored next to `rankingAlgorithm`; ignored when another algorithm is selected.
+ */
+export interface RankingDecisionConfig {
+  model: string;
+  fallbackModelIds?: string[] | undefined;
+  timeoutMs?: number | undefined;
+  /** Mean confidence (0..1) below which the answer is "too uncertain" and the default algorithm ranks. Absent = RANKING_DECISION_MIN_CONFIDENCE. */
+  minConfidence?: number | undefined;
+}
+
+/**
+ * Default of `rankingDecision.minConfidence`, the mean confidence over the pair questions. Calibrated on jev-latest
+ * (24/11/2026): 0.69-0.97 when the policies tell the candidates apart, 0.10-0.26 when the candidates are identical.
+ */
+export const RANKING_DECISION_MIN_CONFIDENCE = 0.5;
+
+/**
+ * How the `decision` routing policy judges. 'models' scores every candidate of the router (ROUT-894). 'intents' asks
+ * which category the request belongs to and keeps only the candidates of that category (ROUT-895).
+ */
+export const DECISION_POLICY_MODES = ['models', 'intents'] as const;
+export type DecisionPolicyMode = typeof DECISION_POLICY_MODES[number];
+
+/**
+ * Settings of the `decision` routing policy (ROUT-894). `mode` has no default: nothing runs unless chosen.
+ * `intents` (mode 'intents') has the same shape as the `semantic-intent` policy's intents: the operator reuses the same concept.
+ */
+export interface DecisionPolicyConfig extends RankingDecisionConfig {
+  mode: DecisionPolicyMode;
+  intents?: Record<string, IntentDefinition> | undefined;
+}
+
+/**
+ * Default of the `decision` policy `minConfidence`. Mode 'models': the confidence of the best candidate's score, a
+ * different quantity from the ranking one (a mean over pair questions). Measured on jev-latest (25/11/2026): clear
+ * requests 0.90-0.99, ambiguous ones 0.10-0.17. Mode 'intents': the confidence of the chosen category; measured on
+ * jev-latest (27/11/2026): clear requests >= 0.76, ambiguous ones <= 0.48.
+ */
+export const DECISION_POLICY_MIN_CONFIDENCE = 0.6;
 
 export type FallbackStrategyType = 'next-best' | 'retry-after-cooldown' | 'abort';
 
@@ -676,10 +759,21 @@ export interface CallPolicy {
   /** `llm` and `decision`: the model to ask, how long to wait for it (a late answer is ignored) and the mode. */
   config?: { model?: string; /** Reserve models, tried in order when the main one fails or is too slow (same name as the llm routing policy). */ fallbackModelIds?: string[]; timeoutMs?: number; mode?: CallPolicyMode }
 }
-/** Absent `policies` = the mechanical policy alone: configurations stored before ROUT-841 keep their behavior. */
-export const DEFAULT_CALL_POLICIES: readonly CallPolicy[] = [{ type: 'tokens', enabled: true }]
+/**
+ * Absent `policies` = no policy: none is on by default, the operator turns them on (ROUT-306). A stored
+ * configuration that was on without `policies` is migrated to `tokens` on (what ran before) at startup.
+ */
 export function effectiveCallPolicies(cfg: { policies?: CallPolicy[] | undefined }): CallPolicy[] {
-  return cfg.policies ?? DEFAULT_CALL_POLICIES.map(p => ({ ...p }))
+  return cfg.policies ?? []
+}
+/**
+ * Why a call configuration changes nothing: `off` (disabled) or `no_policy` (enabled, no policy turned on).
+ * `null` = at least one policy decides. Single source for the service, the dashboard preview, the CLI and MCP.
+ */
+export type CallConfigInactiveReason = 'off' | 'no_policy'
+export function callConfigInactiveReason(cfg: { enabled: boolean; policies?: CallPolicy[] | undefined } | undefined): CallConfigInactiveReason | null {
+  if (!cfg?.enabled) return 'off'
+  return effectiveCallPolicies(cfg).some(p => p.enabled) ? null : 'no_policy'
 }
 /** Positional weight, as in routing: the first enabled policy weighs N, the last 1. */
 export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy; weight: number }[] {
@@ -689,7 +783,7 @@ export function callPolicyWeights(policies: CallPolicy[]): { policy: CallPolicy;
 
 export interface CallConfig {
   enabled: boolean
-  /** Ordered, one per type. First = most relevant. Absent = `[tokens]`. */
+  /** Ordered, one per type. First = most relevant. Absent = no policy on. */
   policies?: CallPolicy[]
   clientValues?: Partial<Record<CallSettingId, CallClientPolicy>>   // missing = 'keep'
   tiers: Partial<Record<CallTier, CallSettings>>
@@ -841,6 +935,7 @@ export type CallConfigWarning =
   | { code: 'low_tier_high_effort' | 'tier_inverted'; setting: CallSettingId; lower: CallTier; higher: CallTier }
   | { code: 'values_nothing_to_propose'; policy: CallPolicyType }
   | { code: 'values_single_cap'; policy: CallPolicyType; value: number }
+  | { code: 'no_policy_enabled' }
 
 const LEVEL_RANK: Record<CallLevel, number> = { low: 1, medium: 2, high: 3 }
 function settingRank(s: CallSettings | undefined, key: CallSettingId): number | undefined {
@@ -852,6 +947,7 @@ function settingRank(s: CallSettings | undefined, key: CallSettingId): number | 
 export function callConfigWarnings(cfg: CallConfig | undefined): CallConfigWarning[] {
   if (!cfg) return []
   const out: CallConfigWarning[] = []
+  if (callConfigInactiveReason(cfg) === 'no_policy') out.push({ code: 'no_policy_enabled' })
   if (cfg.tiers?.low?.effort === 'high') out.push({ code: 'low_tier_high_effort', setting: 'effort', lower: 'low', higher: 'high' })
   for (const setting of CALL_SETTINGS) {
     // Compare each tier with the next one that sets the same setting (a gap, e.g. no medium, is skipped).
@@ -957,7 +1053,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom', 'omniroute',
+  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'ollama-cloud', 'custom', 'omniroute',
   'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra',
 ])
 
@@ -1000,6 +1096,8 @@ export interface RoutingProfile extends ProfileBase {
   privacyRequirements?: PrivacyRequirements;
   /** Absent means 'default'. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm. */
+  rankingDecision?: RankingDecisionConfig;
   /** Capture prompt/answer text of the routing and judge calls made with this profile. Off by default; never inherited. */
   traceContent?: boolean;
 }
@@ -1043,6 +1141,7 @@ export interface RouterEffectiveRouting {
   policies: RoutingPolicy[];
   policiesSource: 'profile' | 'router';
   rankingAlgorithm: RankingAlgorithmId;
+  rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
 }
@@ -1350,6 +1449,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
+  /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
+  rankingDecision?: RankingDecisionConfig;
   models: RouterModelRef[];
   /** TTFT timeout per model attempt (ms). If the first response byte hasn't arrived
    *  within this time, the attempt is aborted and the next candidate is tried.
@@ -1380,9 +1481,21 @@ export interface RouterConfig {
    * absent = custom (`guardrails`/`pii`), id = profile, `null` = no profile (no guardrail, no PII policy).
    */
   securityProfileId?: string | null;
+  /**
+   * Security switch (ROUT-924). Only `true` runs guardrails and PII on the router; absent or `false` = off,
+   * the saved guardrails/PII configuration is kept untouched. Off for every new router; the one-time
+   * migration sets `true` only where the security config has effect today.
+   */
+  securityEnabled?: boolean;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
-  /** Prompt/context optimizer pipeline. Presence activates the subsystem; step order = execution order */
+  /**
+   * Optimizers switch (ROUT-923). Only `true` runs the optimizer pipeline; absent or `false` = off,
+   * the saved optimizer configuration is kept untouched. Off by default: never set by a
+   * default, only by the operator or by the one-time migration of existing routers.
+   */
+  optimizersEnabled?: boolean;
+  /** Prompt/context optimizer pipeline. Runs only when `optimizersEnabled` is true; step order = execution order */
   optimizers?: OptimizerConfig;
   /** Per-attempt context compaction and context check. Absent = mode `never`, context check on. Kind `router` only. */
   compactor?: CompactorConfig;
@@ -1399,12 +1512,10 @@ export interface RouterConfig {
    */
   moderationFallback?: boolean;
   /**
-   * Serve the model named in the request when it is a model of this router (id `provider/model`),
-   * instead of letting the routing policies choose; a name that is not a model of this router
-   * is answered 404. `routerly/ada` or no model keeps automatic routing. Off by default.
-   * For clients that show a model picker (Claude Desktop Cowork).
+   * Priority router for the `quota-reserve` policy (ROUT-573): it keeps using a quota-based model
+   * below the reserve threshold, while the other routers try pay-per-use models first. Absent = false.
    */
-  honorRequestedModel?: boolean;
+  quotaPriority?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
@@ -1416,6 +1527,17 @@ export interface RouterConfig {
   privacyRequirements?: PrivacyRequirements;
   /** Passthrough only. Ordered; first match wins. Evaluated only on the token-authenticated lanes. */
   exceptions?: PassthroughException[];
+}
+
+/**
+ * One place a model is used, as reported before deleting it: a router of any kind,
+ * a user profile or an experiment. Deleting with cascade removes the model from it.
+ */
+export interface ModelUsage {
+  modelId: string;
+  type: RouterKind | 'profile' | 'experiment';
+  id: string;
+  name: string;
 }
 
 /** True when the router references the model directly or through one of its tokens. */
@@ -1606,6 +1728,21 @@ export type Integration =
 
 export type IntegrationType = Integration['type'];
 
+/** Outcome codes of `POST /api/integrations/:id/test`; surfaces translate the code, `message` is the English text for CLI and logs. */
+export const INTEGRATION_TEST_CODES = [
+  'metrics_enabled', 'disabled', 'reachable', 'accepted', 'key_valid', 'key_invalid',
+  'unauthorized', 'forbidden', 'not_found', 'http_error', 'timeout', 'unreachable',
+] as const;
+export type IntegrationTestCode = (typeof INTEGRATION_TEST_CODES)[number];
+
+export interface IntegrationTestResult {
+  ok: boolean;
+  code: IntegrationTestCode;
+  /** HTTP status the destination answered with, when it answered. */
+  status?: number;
+  message: string;
+}
+
 export interface TelemetryConfig {
   /** Whether the user has opted in to anonymous install metrics */
   enabled: boolean;
@@ -1622,6 +1759,20 @@ export interface ProviderRepo {
   channel?: string;
   /** Whether this repo is active. Disabled repos are kept in config but skipped at fetch time. */
   enabled: boolean;
+}
+
+/** Causes of a failed catalog repository read (`/api/catalog/status`, `/api/catalog/probe`); surfaces translate the code. */
+export const CATALOG_ERROR_CODES = ['http_error', 'timeout', 'unreachable', 'invalid_content', 'checksum_mismatch', 'no_file'] as const;
+export type CatalogErrorCode = (typeof CATALOG_ERROR_CODES)[number];
+
+export interface CatalogErrorCause {
+  code: CatalogErrorCode;
+  /** File that failed: `index.json`, the channel file or `providers.json`. */
+  file: string;
+  /** HTTP status, for `http_error`. */
+  status?: number;
+  /** Routerly version the index had no file for, for `no_file`. */
+  version?: string;
 }
 
 // ─── Update channels ─────────────────────────────────────────────────────────
@@ -2020,6 +2171,11 @@ export interface TraceEntry {
    * `details` carries metadata and is always safe to keep, this is not.
    */
   content?: Record<string, unknown>;
+  /**
+   * Set on entries an orchestrator's candidate router published while it was processed or served
+   * (ROUT-943). Absent = the router that was called (the orchestrator itself, or a plain router).
+   */
+  router?: { id: string; name: string };
 }
 
 // ─── Usage & Cost types ───────────────────────────────────────────────────────

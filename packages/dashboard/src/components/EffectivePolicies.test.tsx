@@ -5,9 +5,9 @@ import { EffectivePolicies, EffectiveProfiles } from './EffectivePolicies';
 describe('EffectivePolicies (ROUT-685)', () => {
   it('shows translated names, settings and the disabled state in words', () => {
     render(<EffectivePolicies policies={[{ type: 'llm', enabled: true, config: { model: 'a/b', n: 2 } }, { type: 'health', enabled: false }]} />);
-    expect(screen.getByText('AI Routing Policy')).toBeInTheDocument();
-    expect(screen.getByText('model: a/b · n: 2')).toBeInTheDocument();
-    expect(screen.getByText(/Health Policy/).closest('li')!.textContent).toContain('Disabled');
+    expect(screen.getByText('AI routing policy')).toBeInTheDocument();
+    expect(screen.getByText('Model: a/b · n: 2')).toBeInTheDocument();
+    expect(screen.getByText(/Health policy/).closest('li')!.textContent).toContain('Disabled');
   });
   it('labels known settings in the editor words and keeps unknown keys as stored', () => {
     render(<EffectivePolicies policies={[
@@ -17,10 +17,29 @@ describe('EffectivePolicies (ROUT-685)', () => {
     ]} />);
     expect(screen.getByText('Circuit breaker: 0.5 · minSuccessRate: 0.9')).toBeInTheDocument();
     const llm = screen.getByText(/^Thinking: yes/).textContent!;
-    expect(llm).toContain('Memory: no · Fallback models: a, b · Additional Prompt Info: ');
+    expect(llm).toContain('Memory: no · Fallback models: a, b · Additional prompt info: ');
     expect(llm.endsWith('…')).toBe(true);
     expect(llm.length).toBeLessThan(200);
     expect(screen.getByText('Intents: code, chat · Confidence threshold: 0.6')).toBeInTheDocument();
+  });
+  it('shows a decision policy set by CLI without any raw key (ROUT-894)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'decision', enabled: true, config: { mode: 'models', model: 'ts/jev-latest', fallbackModelIds: ['ts2/jev-latest'], timeoutMs: 4000, minConfidence: 0.6 } },
+    ]} />);
+    expect(screen.getByText('Decision policy')).toBeInTheDocument();
+    expect(screen.getByText('Mode: Models · Model: ts/jev-latest · Fallback models: ts2/jev-latest · Wait at most (ms): 4000 · Minimum confidence: 0.6')).toBeInTheDocument();
+  });
+  it('shows the intents of a decision policy by name and its mode in words (ROUT-895)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'decision', enabled: true, config: { mode: 'intents', model: 'ts/jev-latest', intents: { 'customer support': { examples: ['refund'], candidate_models: ['a/x'] }, development: { examples: ['fix'], candidate_models: ['a/y'] } } } },
+    ]} />);
+    expect(screen.getByText('Mode: Intents · Model: ts/jev-latest · Intents: customer support, development')).toBeInTheDocument();
+  });
+  it('names window kinds in the editor words, not as stored keys (ROUT-572)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'window-pacing', enabled: true, config: { kinds: ['session', 'weekly', 'rolling', 'custom'], gain: 2 } },
+    ]} />);
+    expect(screen.getByText('Windows considered: Session, Week, Rolling (length in the window name), custom · Steepness: 2')).toBeInTheDocument();
   });
   it('says there are no policies', () => {
     render(<EffectivePolicies policies={[]} />);

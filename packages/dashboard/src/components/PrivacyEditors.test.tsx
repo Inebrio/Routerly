@@ -123,7 +123,7 @@ describe('PrivacyMetadataEditor', () => {
 });
 
 describe('PrivacyRequirementsEditor', () => {
-  it('toggling a checkbox emits the requirement', () => {
+  it('toggling a switch emits the requirement', () => {
     const onChange = vi.fn();
     render(<PrivacyRequirementsEditor value={undefined} onChange={onChange} />);
     fireEvent.click(screen.getByLabelText(new RegExp(t('privacy.requirements.zeroRetention'))));
@@ -165,7 +165,7 @@ describe('PrivacyRequirementsEditor', () => {
     render(<PrivacyRequirementsEditor value={{ regions: ['eu'] }} onChange={vi.fn()} readOnly />);
     expect(screen.queryByLabelText(t('privacy.requirements.regions'))).toBeNull();
     expect(screen.queryByLabelText(t('privacy.requirements.removeRegion', { region: 'eu' }))).toBeNull();
-    screen.getAllByRole('checkbox').forEach(c => expect(c).toBeDisabled());
+    screen.getAllByRole('switch').forEach(c => expect(c).toBeDisabled());
   });
 });
 
@@ -198,6 +198,13 @@ describe('PrivacyEligibilityTable', () => {
   it('shows the empty state for a router without destinations', () => {
     render(<PrivacyEligibilityTable diag={diag({ destinations: [] })} loading={false} error="" />);
     expect(screen.getByText(t('privacy.eligibility.empty'))).toBeInTheDocument();
+  });
+  it('names the decision roles in words, not with the raw key (ROUT-894)', () => {
+    render(<PrivacyEligibilityTable loading={false} error="" diag={diag({
+      destinations: [dest({ role: 'decision-policy' }), dest({ modelId: 'm2', role: 'ranking-decision' })],
+    })} />);
+    expect(screen.getByRole('cell', { name: 'Decision policy' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Decision-model ranking' })).toBeInTheDocument();
   });
   it('renders eligible and excluded rows with reasons and expired marker', () => {
     render(<PrivacyEligibilityTable loading={false} error="" diag={diag({

@@ -5,7 +5,7 @@ sidebar_position: 3
 
 # Troubleshooting
 
-## Service Won't Start
+## Service won't start
 
 ### Port already in use
 
@@ -39,7 +39,7 @@ Fix the reported file by hand or restore from a backup.
 
 ---
 
-## Authentication Errors
+## Authentication errors
 
 ### 401 on the LLM proxy — "Invalid or missing Authorization header"
 
@@ -65,7 +65,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Model and Provider Errors
+## Model and provider errors
 
 ### Model unreachable / 502 from provider
 
@@ -91,7 +91,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Budget and Limit Errors
+## Budget and limit errors
 
 ### 429 — "Usage limit exceeded"
 
@@ -104,7 +104,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Routing Issues
+## Routing issues
 
 ### All requests use the same model (ignoring policies)
 
@@ -120,7 +120,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Dashboard Issues
+## Dashboard issues
 
 ### Dashboard shows blank page after login
 
@@ -138,7 +138,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ---
 
-## Getting More Information
+## Getting more information
 
 ### Enable debug logging
 

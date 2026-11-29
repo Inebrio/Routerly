@@ -115,7 +115,7 @@ describe('TraceSummary', () => {
 
     expect(screen.getByText('blocked')).toBeTruthy();
     expect(screen.getByText('Guardrails')).toBeTruthy();
-    expect(screen.getByText('topic:gpt-4o-mini')).toBeTruthy();
+    expect(screen.getByText('Topic: gpt-4o-mini')).toBeTruthy();
     expect(screen.getByText('injected')).toBeTruthy();
     expect(screen.getByText('PII')).toBeTruthy();
     expect(screen.getByText('Optimizers')).toBeTruthy();

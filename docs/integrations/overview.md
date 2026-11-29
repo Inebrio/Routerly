@@ -22,7 +22,7 @@ Chat interfaces that let you talk to your models directly.
 
 ---
 
-## IDE & Editor
+## IDE & editor
 
 Native integrations for popular development environments.
 

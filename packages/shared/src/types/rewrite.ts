@@ -24,6 +24,8 @@ export interface RewriteConfig {
   backend?: RewriteBackendId;
   /** Chat model that rewrites. Required when enabled, must exist in the models. Pick one whose serving adds no watermark. */
   modelId?: string;
+  /** Reserve models, tried in this order when the main one is unavailable, too slow, or returns nothing (same name and logic as the routing policies, ROUT-865). */
+  fallbackModelIds?: string[];
   /** How far the text may move from the original. Default `light`. */
   intensity?: RewriteIntensity;
   /** Time allowed to the backend call, in ms. Default 30000. */

@@ -16,7 +16,9 @@ vi.mock('../api', () => ({
 }));
 
 let mockCan = true;
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+// `mockDenied`: permissions refused even when `mockCan` grants the rest.
+let mockDenied: string[] = [];
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => mockCan && !mockDenied.includes(p) }) }));
 
 // Mock DateRangePicker and MultiSelect to avoid complex UI
 vi.mock('../components/DateRangePicker', () => ({
@@ -221,19 +223,19 @@ describe('UsagePage — guardrail stat card', () => {
   it('does NOT show guardrail card when guardrailCalls is 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 0, guardrailCost: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Guardrail Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Guardrail calls')).toBeNull());
   });
 
   it('does NOT show guardrail card when guardrailCalls is undefined', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Guardrail Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Guardrail calls')).toBeNull());
   });
 
   it('shows guardrail card when guardrailCalls > 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 3, guardrailCost: 0.0001 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Guardrail Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Guardrail calls')).toBeTruthy());
     expect(screen.getByText('3')).toBeTruthy();
   });
 });
@@ -290,23 +292,23 @@ describe('UsagePage — blocked outcome', () => {
 });
 
 describe('UsagePage — blockedCalls stat card', () => {
-  it('does NOT show Blocked Calls card when blockedCalls is 0', async () => {
+  it('does NOT show Blocked calls card when blockedCalls is 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ blockedCalls: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Blocked Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Blocked calls')).toBeNull());
   });
 
-  it('does NOT show Blocked Calls card when blockedCalls is undefined', async () => {
+  it('does NOT show Blocked calls card when blockedCalls is undefined', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Blocked Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Blocked calls')).toBeNull());
   });
 
-  it('shows Blocked Calls card when blockedCalls > 0', async () => {
+  it('shows Blocked calls card when blockedCalls > 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ blockedCalls: 5 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Blocked Calls')).toBeTruthy());
-    expect(screen.getByText('Blocked Calls').closest('.stat-card')?.querySelector('.stat-value')?.textContent).toBe('5');
+    await waitFor(() => expect(screen.getByText('Blocked calls')).toBeTruthy());
+    expect(screen.getByText('Blocked calls').closest('.stat-card')?.querySelector('.stat-value')?.textContent).toBe('5');
   });
 });
 
@@ -548,7 +550,7 @@ describe('UsagePage — error and retry', () => {
   it('Refresh now button calls fetchStats again', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => screen.getByText('Total Calls'));
+    await waitFor(() => screen.getByText('Total calls'));
     const refreshBtn = screen.getByTitle('Refresh now');
     await userEvent.click(refreshBtn);
     // getUsage called at least twice (mount + refresh)
@@ -569,36 +571,36 @@ describe('UsagePage — error and retry', () => {
 // ── Stat card click toggles ────────────────────────────────────────────────────
 
 describe('UsagePage — stat card click toggles callTypeFilter', () => {
-  it('clicking Completion Calls card activates completion filter (Type button becomes primary)', async () => {
+  it('clicking Completion calls card activates completion filter (Type button becomes primary)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ completionCalls: 5, completionCost: 0.5 }));
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const card = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const card = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(card).toBeTruthy();
     fireEvent.click(card);
     // After click, Completion Type filter button becomes active
     await waitFor(() => expect(screen.getByRole('button', { name: /^Completion \d/ }).className).toContain('btn-primary'));
   });
 
-  it('clicking Router Calls card activates routing filter (Router button becomes primary)', async () => {
+  it('clicking Router calls card activates routing filter (Router button becomes primary)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 3 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const card = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const card = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(card).toBeTruthy();
     fireEvent.click(card);
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).toContain('btn-primary'));
   });
 
-  it('clicking Router Calls card again deactivates routing filter', async () => {
+  it('clicking Router calls card again deactivates routing filter', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 3 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
+    await waitFor(() => screen.getByText('Router calls'));
     // Activate via the explicit Router filter button (not the card) then click the card
     // to cover the card's f===routing → 'all' toggle branch
     await userEvent.click(screen.getByRole('button', { name: /^Router \d/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).toContain('btn-primary'));
-    const card = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    const card = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     fireEvent.click(card); // callTypeFilter=routing → card sets it to 'all'
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).not.toContain('btn-primary'));
   });
@@ -610,7 +612,7 @@ describe('UsagePage — reset filters button', () => {
   it('Reset filters button appears and resets active filters', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => screen.getByText('Total Calls'));
+    await waitFor(() => screen.getByText('Total calls'));
     // Activate a filter via the Type buttons
     const guardrailBtn = screen.getByRole('button', { name: /^Guardrail \d/ });
     await userEvent.click(guardrailBtn);
@@ -1071,8 +1073,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(statsNoCompletion as never);
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(completionCard?.querySelector('.stat-value')?.textContent).toBe('42');
   });
 
@@ -1085,8 +1087,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(statsNoRouting as never);
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(routerCard?.querySelector('.stat-value')?.textContent).toBe('0');
   });
 
@@ -1098,8 +1100,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(completionCard?.textContent).toContain('—');
     expect(completionCard?.textContent).not.toContain('0.9999');
   });
@@ -1107,8 +1109,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
   it('completionCost defined — completionCost is shown (not totalCost)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ completionCalls: 5, completionCost: 0.1234 }));
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(completionCard?.textContent).toContain('0.1234');
   });
 
@@ -1120,16 +1122,16 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(routerCard?.textContent).toContain('—');
   });
 
   it('routingCost defined — routingCost shown in Router card', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 2, routingCost: 0.0056 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(routerCard?.textContent).toContain('0.0056');
   });
 
@@ -1141,16 +1143,16 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Guardrail Calls'));
-    const gCard = screen.getByText('Guardrail Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Guardrail calls'));
+    const gCard = screen.getByText('Guardrail calls').closest('.stat-card') as HTMLElement;
     expect(gCard?.textContent).toContain('—');
   });
 
   it('guardrailCost defined — guardrailCost shown in Guardrail card', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 2, guardrailCost: 0.0099 }));
     renderPage();
-    await waitFor(() => screen.getByText('Guardrail Calls'));
-    const gCard = screen.getByText('Guardrail Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Guardrail calls'));
+    const gCard = screen.getByText('Guardrail calls').closest('.stat-card') as HTMLElement;
     expect(gCard?.textContent).toContain('0.0099');
   });
 });
@@ -1469,6 +1471,7 @@ const SAVINGS = {
 };
 
 describe('UsagePage — type filters follow the traffic (T210)', () => {
+  afterEach(() => { mockDenied = []; });
   it('offers only the callers and types the window holds', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
@@ -1497,28 +1500,41 @@ describe('UsagePage — type filters follow the traffic (T210)', () => {
   });
 
   it('keeps a one-value filter on screen while it is the active one', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byCallType: { completion: 10 },
       byRequestType: { chat: 8, embedding: 2 },
     } as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Completion Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Completion calls')).toBeTruthy());
     // Nothing but completions: the caller filter has nothing to pick.
     expect(screen.queryByText('Caller')).toBeNull();
     // The stat card sets that filter anyway, so the group comes back with it:
     // hiding it would leave no way to clear what the card just set.
-    await userEvent.click(screen.getByText('Completion Calls'));
+    await userEvent.click(screen.getByText('Completion calls'));
     await waitFor(() => expect(screen.getByText('Caller')).toBeTruthy());
     expect(screen.getByRole('button', { name: /^Completion \d/ }).className).toContain('btn-primary');
   });
 
   it('survives a service that ships no counts', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byCallType: undefined, byRequestType: undefined } as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total calls')).toBeTruthy());
     expect(screen.queryByText('Caller')).toBeNull();
     expect(screen.queryByText('Type')).toBeNull();
+  });
+});
+
+describe('UsagePage — MCP filter (ROUT-588)', () => {
+  it('shows no model-call totals, only the note and the calls list', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'MCP' }));
+    expect(await screen.findByText(/MCP calls have no tokens or cost/)).toBeInTheDocument();
+    expect(screen.queryByText('Total calls')).toBeNull();
+    expect(screen.queryByText('Total cost')).toBeNull();
   });
 });
 
@@ -1534,11 +1550,11 @@ describe('UsagePage — savings (T209)', () => {
   it('draws no savings chart when the service returned no series', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('What routing saved')).toBeNull();
   });
 
-  it('carries the money saved on the Total Cost card and the tokens on their own', async () => {
+  it('carries the money saved on the Total cost card and the tokens on their own', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: SAVINGS } as never);
     renderPage();
     await waitFor(() => expect(screen.getByText('$0.0810 saved (90%) vs always gpt-4o')).toBeTruthy());
@@ -1591,7 +1607,7 @@ describe('UsagePage — savings (T209)', () => {
     vi.mocked(getUsage).mockImplementation(((_p: string, _pr: unknown, _f: unknown, _t: unknown, _pg: unknown, _ps: unknown, opts?: { savings?: boolean }) =>
       opts?.savings ? Promise.reject(new Error('nope')) : Promise.resolve(makeStats())) as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('What routing saved')).toBeNull();
   });
 });
@@ -1603,7 +1619,7 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
       byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cost: null, errors: 0, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
     } as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('$0.0000', { exact: false })).not.toBeNull(); // the routing card: a known zero
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText('$1.0000')).toBeNull();
@@ -1643,7 +1659,7 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     expect(screen.queryByText('No price known for these calls')).toBeNull();
   });
 
-  it('says what the Router Calls card counts', async () => {
+  it('says what the Router calls card counts', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
     renderPage();
     await waitFor(() => expect(screen.getByText(/Routing-policy decision calls/)).toBeTruthy());

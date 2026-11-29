@@ -82,6 +82,10 @@ describe('report usage', () => {
     const { out } = await run('usage');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('/api/usage'));
     expect(out.join('\n')).toMatch(/gpt-4o/);
+    // ROUT-921: title and headers in sentence case
+    expect(out.join('\n')).toContain('Usage report');
+    expect(out.join('\n')).toContain('Input tokens');
+    expect(out.join('\n')).not.toContain('Input Tokens');
   });
 
   it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
@@ -705,7 +709,7 @@ describe('report savings', () => {
     mockApi.mockResolvedValue(savingsFixture);
     const { out } = await run('savings');
     const text = out.join('\n');
-    expect(text).toContain('Conversation Context Reduction');
+    expect(text).toContain('Conversation context reduction');
     expect(text).toContain('4,200');
     expect(text).toContain('Caveman');
   });
@@ -995,6 +999,19 @@ describe('report trace-content', () => {
     expect(text).toContain('content:received');
     expect(text).toContain('(changed since previous step)');
     expect(text).toContain('(unchanged)');
+  });
+
+  it('names the candidate router of each step and compares fallbacks with the last plain snapshot (ROUT-945)', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'request.preprocess', message: 'content:preprocessed', content: { messages: ['hi [EMAIL]'] } },
+      { phase: 'routing.execute', message: 'content:to-provider', router: { id: 'r-a', name: 'Primary' }, content: { messages: ['hi a@b.c'] } },
+      { phase: 'routing.execute', message: 'content:to-provider', router: { id: 'r-b', name: 'Fallback' }, content: { messages: ['hi [EMAIL]'] } },
+    ] });
+    const { out } = await run('trace-content', 'u-1');
+    const lines = stripAnsi(out.join('\n')).split('\n');
+    expect(lines.find(l => l.includes('router: Primary'))).toContain('(changed since previous step)');
+    // Fallback is compared with the plain snapshot, not with Primary: nothing changed.
+    expect(lines.find(l => l.includes('router: Fallback'))).toContain('(unchanged)');
   });
 
   it('says so when no text is available (capture off or no permission)', async () => {

@@ -1,6 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
-import type { UpdateErrorCode } from '@routerly/shared';
-import type { QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import i18n from './i18n';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -134,7 +135,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string; fields?: { path: string; message: string }[] };
+export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[] };
+
+/** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
+function notSelectableText(fields: ApiErrorField[]): string {
+  const models = [...new Map(fields.map(f => [f.modelId, f.status]))]
+    .map(([id, status]) => `${id} (${i18n.t(`models.page.status.${status}`)})`)
+    .join(', ');
+  return i18n.t('apiErrors.model_not_selectable', { models });
+}
 
 function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
@@ -171,7 +180,11 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // requireMfa: any refused call tells App to send the user to 2FA enrolment, also for
     // roles that cannot read the settings (ROUT-633).
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
-    throw httpError(body.message ?? nested ?? code ?? `HTTP ${res.status}`, res.status, code, Array.isArray(body.fields) ? body.fields : undefined);
+    const fields = Array.isArray(body.fields) ? body.fields : undefined;
+    const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
+      : code === 'api_key_required' ? i18n.t('apiErrors.api_key_required')
+      : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
+    throw httpError(message, res.status, code, fields);
   }
   return data as T;
 }
@@ -299,8 +312,11 @@ export interface Model {
   id: string; name: string; provider: string; endpoint: string;
   /** Present when the model is bound to a connection (shared or dedicated). */
   connectionId?: string;
+  /** False when the model's connection is disabled: it receives no traffic. */
+  connectionEnabled?: boolean;
   upstreamModelId?: string;
-  cost: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
+  /** Absent = price not tracked (ROUT-547): not 0 (free). */
+  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow?: number;
   timeout?: number;
   limits?: Limit[];
@@ -328,8 +344,10 @@ export interface Model {
   source?: 'catalog';
   /** Catalog-added and not yet acted on by an operator. */
   isNew?: boolean;
-  /** Set by sync when the catalog dropped or deprecated the model. */
-  unavailable?: 'removed' | 'deprecated';
+  /** Dropped or deprecated in the catalog (sync), or proven missing / of a kind no router can use (sync or a test: see `unavailableBy`). */
+  unavailable?: 'removed' | 'deprecated' | 'not_offered' | 'unsupported_kind';
+  /** Absent = the catalog sync set `unavailable`; 'test' = a model test proved it. */
+  unavailableBy?: 'test';
   /** Connection no longer exists: cannot route, can only be removed. */
   orphan?: true;
 }
@@ -344,7 +362,8 @@ export interface CatalogEntry {
   provider: string;
   name: string;
   contextWindow: number;
-  pricing: { inputPer1kTokens: number; outputPer1kTokens: number };
+  /** Null = the catalog publishes no price (not tracked, not free). */
+  pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
   local?: boolean;
   embedding?: boolean;
   decision?: boolean;
@@ -381,7 +400,7 @@ export type ProviderCatalog = Record<string, {
 
 export const getProviders = () => request<ProviderCatalog>('/providers');
 export const refreshCatalog = () => request<RepoStatus[]>('/catalog/refresh', { method: 'POST' });
-export const probeRepo = (url: string) => request<{ ok: boolean; error?: string }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
+export const probeRepo = (url: string) => request<{ ok: boolean; error?: string; errorCauses?: CatalogErrorCause[] }>(`/catalog/probe?url=${encodeURIComponent(url)}`);
 
 export interface RepoStatus {
   url: string;
@@ -390,6 +409,10 @@ export interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Why the last read failed: translated by code in the dashboard, `error` is the English text for logs. */
+  errorCauses?: CatalogErrorCause[];
+  /** Proposable models of the last read; absent when disabled or never read. */
+  totalModels?: number;
 }
 export const getCatalogStatus = () => request<RepoStatus[]>('/catalog/status');
 export const createModel = (data: {
@@ -397,7 +420,9 @@ export const createModel = (data: {
   /** Bind to an existing (preconfigured) connection instead of submitting endpoint/apiKey. */
   connectionId?: string;
   cloneFrom?: string; upstreamModelId?: string;
-  inputPerMillion: number; outputPerMillion: number;
+  /** `cost: null` = price not tracked (then no price field); otherwise input and output together. */
+  cost?: null;
+  inputPerMillion?: number; outputPerMillion?: number;
   cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
   contextWindow?: number;
@@ -413,7 +438,8 @@ export const updateModel = (id: string, data: {
   /** Bind to an existing (preconfigured) connection instead of submitting endpoint/apiKey. */
   connectionId?: string;
   upstreamModelId?: string;
-  inputPerMillion: number; outputPerMillion: number;
+  cost?: null;
+  inputPerMillion?: number; outputPerMillion?: number;
   /** null removes the stored price (omitted keeps it) */
   cachePerMillion?: number | null;
   cacheWritePerMillion?: number;
@@ -424,16 +450,28 @@ export const updateModel = (id: string, data: {
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
-export const deleteModel = (id: string) => request<void>(`/models/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Where the models are used (routers, profiles, experiments): shown before deleting them. */
+export const getModelUsages = (ids: string[]) =>
+  request<{ usages: ModelUsage[] }>('/models/usages', { method: 'POST', body: JSON.stringify({ ids }) }).then(r => r.usages);
+/** All or nothing. `cascade` first removes the models from every router, profile and experiment that uses them. */
+export const deleteModels = (ids: string[], cascade = false) =>
+  request<{ deleted: string[]; detached: ModelUsage[] }>('/models/delete', { method: 'POST', body: JSON.stringify({ ids, cascade }) });
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
-export const testModel = (id: string): Promise<{ ok: boolean; latencyMs: number; error?: string }> =>
-  request<{ ok: boolean; latencyMs: number; error?: string }>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' })
-    // never reject: callers show a spinner until this resolves
-    .catch((e: unknown) => ({ ok: false, latencyMs: 0, error: e instanceof Error ? e.message : String(e) }));
+/** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */
+const failedTest = (e: unknown): ModelTestResult => ({ ok: false, latencyMs: 0, code: 'upstream_error', detail: e instanceof Error ? e.message : String(e), error: e instanceof Error ? e.message : String(e) });
+export const testModel = (id: string): Promise<ModelTestResult> =>
+  request<ModelTestResult>(`/models/${encodeURIComponent(id)}/test`, { method: 'POST' }).catch(failedTest);
+/** What a bulk test returns: one result per id, the ids a test disabled (404 naming the model, or a kind no router can use), and connections whose every model answered 404 (wrong endpoint: nothing was disabled). */
+export interface TestModelsOutcome { results: (ModelTestResult & { id: string })[]; marked: string[]; endpointSuspect: string[] }
+/** Tests several models (max 200), one result per id. */
+export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
+  request<TestModelsOutcome>('/models/test', { method: 'POST', body: JSON.stringify({ ids }) })
+    .then(r => ({ results: r.results, marked: r.marked ?? [], endpointSuspect: r.endpointSuspect ?? [] }))
+    .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'semantic-intent' | 'model-preference';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
@@ -562,12 +600,18 @@ export const updateRouter = (id: string, data: {
   guardrails?: GuardrailConfig | null;
   pii?: PiiConfig | null;
   optimizers?: OptimizerConfig | null;
+  /** The optimizers switch (ROUT-923): only `true` runs the pipeline. Needs optimizers:manage. */
+  optimizersEnabled?: boolean;
+  /** Security switch (ROUT-924): only `true` runs guardrails and PII. */
+  securityEnabled?: boolean;
+  /** Required with `securityEnabled: false` when security is on: the service refuses the switch-off otherwise (422). */
+  confirmDisableSecurity?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
   traceContent?: boolean;
   moderationFallback?: boolean;
-  honorRequestedModel?: boolean;
+  quotaPriority?: boolean;
   keepModelInToolLoop?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
@@ -665,6 +709,8 @@ export interface TraceEntry {
   at?: number;
   /** Prompts and answers. Present only for routers that opted in. */
   content?: Record<string, unknown>;
+  /** Set on entries an orchestrator's candidate router published (ROUT-943). Absent = the router that was called. */
+  router?: { id: string; name: string };
 }
 
 export interface UsageRecord {
@@ -690,8 +736,8 @@ export interface UsageRecord {
   compactor?: CompactorCallStat;
 }
 
-import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
-export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
+import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
+export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
   summary: {
@@ -1211,6 +1257,9 @@ export interface AuditPage {
 export const getIntegrations = () =>
   request<Integration[]>('/integrations');
 
+export const getIntegration = (id: string) =>
+  request<Integration>(`/integrations/${encodeURIComponent(id)}`);
+
 export const createIntegration = (body: Record<string, unknown>) =>
   request<Integration>('/integrations', { method: 'POST', body: JSON.stringify(body) });
 
@@ -1221,7 +1270,7 @@ export const deleteIntegration = (id: string) =>
   request<void>(`/integrations/${id}`, { method: 'DELETE' });
 
 export const testIntegration = (id: string) =>
-  request<{ ok: boolean; message: string }>(`/integrations/${id}/test`, { method: 'POST' });
+  request<IntegrationTestResult>(`/integrations/${id}/test`, { method: 'POST' });
 
 export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: number; pageSize?: number }) => {
   const q = new URLSearchParams();
@@ -1260,6 +1309,8 @@ export interface Connection {
   label: string;
   credentials?: Record<string, string>;
   endpoint?: string;
+  /** Endpoint really used: `endpoint`, else the provider default (read-only, never sent back). */
+  resolvedEndpoint?: string;
   enabled: boolean;
   privacy?: PrivacyMetadata;
   /** Models of this connection are loaded from the provider catalog (absent = off). */
@@ -1273,9 +1324,7 @@ export interface Connection {
 export const getConnectionQuota = (id: string) =>
   request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
-/** Models the connection's upstream offers (GET <endpoint>/models); `configured` = already registered on this connection. */
-export const getConnectionModels = (id: string) =>
-  request<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: 'upstream' }>(`/connections/${encodeURIComponent(id)}/models`);
+/** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
@@ -1317,7 +1366,7 @@ export interface Instance {
   id: string;
   connectionId: string;
   upstreamModelId: string;
-  cost: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
+  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow: number;
   limits?: Limit[];
   capabilities?: ModelCapabilities;
@@ -1325,7 +1374,7 @@ export interface Instance {
 
 export const getInstances = () => request<Instance[]>('/instances');
 export const createInstance = (data: {
-  connectionId: string; upstreamModelId: string; cost: Instance['cost']; contextWindow: number;
+  connectionId: string; upstreamModelId: string; cost?: Instance['cost']; contextWindow: number;
   limits?: Limit[]; capabilities?: ModelCapabilities;
 }) => request<Instance>('/instances', { method: 'POST', body: JSON.stringify(data) });
 export const updateInstance = (id: string, data: Partial<{
@@ -1353,9 +1402,11 @@ export type {
 
 /** Body of a create: kind and label are required, the rest defaults server-side. */
 export type CreateProfileBody =
+  /** `baseId`: the profile a copy starts from; the models it already holds are not refused. */
+  { baseId?: string } & (
   | ({ kind: 'routing'; label: string } & Partial<Pick<RoutingProfile, 'policies' | 'selector' | 'fallbackStrategy' | 'rankingAlgorithm' | 'callConfig'>> & { privacyRequirements?: PrivacyRequirements })
   | ({ kind: 'optimizer'; label: string } & Partial<Pick<OptimizerProfile, 'optimizers'>>)
-  | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>);
+  | ({ kind: 'security'; label: string } & Partial<Pick<SecurityProfile, 'guardrails' | 'pii'>>));
 
 /** Patch body: only the fields of the profile's own kind are accepted server-side. */
 export type UpdateProfileBody = { label?: string } & Partial<
@@ -1476,7 +1527,7 @@ export interface OptimizerPreviewResult {
   estimatedTokensAfter: number;
   perStep: OptimizerPreviewStep[];
   /** Which pipeline ran: the router's assigned profile or its custom steps. */
-  pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
 }
@@ -1492,9 +1543,11 @@ export const previewOptimizers = (body: {
 
 /** Guardrails and PII policies a request on the router would run, as the service resolves them. */
 export interface SecurityPreviewResult {
-  pipeline: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
+  pipeline: { kind: 'disabled' | 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   guardrails: GuardrailConfig;
   pii: PiiConfig;
+  /** What acts on a request: enabled rules (injection detection counts as one) and enabled PII policies. */
+  active: { rules: number; piiPolicies: number };
 }
 
 /** Omit `security` for what the router runs now; pass a not yet saved choice to preview it. */
@@ -1573,22 +1626,32 @@ export function setPlaygroundDebugLayout(layout: PlaygroundDebugLayout): void {
 }
 
 // ── MCP servers (gateway) ────────────────────────────────────────────────────
-import type { McpServerView } from '@routerly/shared';
-export type { McpServerView };
+import type { McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess, McpTransport } from '@routerly/shared';
+export type { McpTransport, McpServerView, McpGatewayView, McpGatewaySecretView, McpCatalogEntry, McpGatewayAccess };
 
 export interface McpServerBody {
   id?: string;
   label?: string;
+  transport?: McpTransport;
   url?: string;
+  /** Local server: a null value keeps the stored one; names not listed are removed. */
+  stdio?: { command: string; args: string[]; env: Record<string, string | null> };
   enabled?: boolean;
   /** A null value keeps the stored value of that header; names not listed are removed. */
   headers?: Record<string, string | null>;
   tools?: Record<string, { enabled: boolean; scope: 'read' | 'write' }>;
-  limits?: Limit[];
   timeoutMs?: number;
-  allowPrivateNetwork?: boolean;
+  maxResponseBytes?: number;
+  catalogId?: string;
+  /** OAuth sign-in; `null` turns it off, a `null` secret keeps the stored one. */
+  auth?: { type: 'oauth'; clientId?: string; clientSecret?: string | null; scope?: string } | null;
 }
 
+export const startMcpOAuth = (id: string) =>
+  request<{ authorizationUrl: string; redirectUri: string }>(`/mcp-servers/${encodeURIComponent(id)}/oauth/start`, { method: 'POST' });
+export const disconnectMcpOAuth = (id: string) =>
+  request<{ removed: boolean; remoteRevoked: boolean }>(`/mcp-servers/${encodeURIComponent(id)}/oauth`, { method: 'DELETE' });
+export const getMcpOAuthRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/mcp-servers/oauth/redirect-uri');
 export const getMcpServers = () => request<McpServerView[]>('/mcp-servers');
 export const getMcpServer = (id: string) => request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}`);
 export const createMcpServer = (body: McpServerBody) =>
@@ -1599,3 +1662,37 @@ export const deleteMcpServer = (id: string) =>
   request<void>(`/mcp-servers/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const discoverMcpServer = (id: string) =>
   request<McpServerView>(`/mcp-servers/${encodeURIComponent(id)}/discover`, { method: 'POST' });
+export const testMcpServer = (id: string) =>
+  request<{ ok: boolean; tools: string[] }>(`/mcp-servers/${encodeURIComponent(id)}/test`, { method: 'POST' });
+
+// ── MCP gateways, their secrets and the server catalog ───────────────────────
+export interface McpGatewayBody {
+  id?: string;
+  label?: string;
+  enabled?: boolean;
+  access?: McpGatewayAccess;
+  /** Needed (true) to switch to open access: the operator confirms the risk. */
+  confirmOpen?: boolean;
+  exposes?: Record<string, string[]>;
+}
+export interface McpSecretBody {
+  name?: string;
+  expiresAt?: string | null;
+  scope?: Record<string, string[]> | null;
+  limits?: Limit[];
+}
+const gw = (id: string) => `/mcp-gateways/${encodeURIComponent(id)}`;
+export const getMcpGateways = () => request<McpGatewayView[]>('/mcp-gateways');
+export const getMcpGateway = (id: string) => request<McpGatewayView>(gw(id));
+export const createMcpGateway = (body: McpGatewayBody) =>
+  request<McpGatewayView>('/mcp-gateways', { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGateway = (id: string, body: McpGatewayBody) =>
+  request<McpGatewayView>(gw(id), { method: 'PUT', body: JSON.stringify(body) });
+export const deleteMcpGateway = (id: string) => request<void>(gw(id), { method: 'DELETE' });
+export const createMcpGatewaySecret = (id: string, body: McpSecretBody) =>
+  request<{ secret: McpGatewaySecretView; value: string }>(`${gw(id)}/secrets`, { method: 'POST', body: JSON.stringify(body) });
+export const updateMcpGatewaySecret = (id: string, secretId: string, body: Partial<Omit<McpSecretBody, 'expiresAt' | 'scope'>> & { expiresAt?: string | null; scope?: Record<string, string[]> | null }) =>
+  request<McpGatewaySecretView>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'PUT', body: JSON.stringify(body) });
+export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
+  request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
+export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');

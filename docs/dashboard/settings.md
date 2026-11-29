@@ -11,11 +11,11 @@ Open Settings from the **Settings** item in the sidebar.
 
 ---
 
-## General Tab
+## General tab
 
 ![Settings General tab showing server info, runtime settings, and anonymous metrics toggle](../assets/screenshot-settings.png)
 
-### Server Info
+### Server info
 
 Read-only block. It answers one question: where is this service reachable, and from where.
 
@@ -40,13 +40,13 @@ Below the list:
 
 Host and port come from the environment or the settings file and cannot be changed here; changing them requires a restart.
 
-### Runtime Settings
+### Runtime settings
 
-Everything in this block is editable and saved with **Save Settings**.
+Everything in this block is editable and saved with **Save settings**.
 
 | Field | Description |
 |-------|-------------|
-| **Log Level** | `trace` / `debug` / `info` / `warn` / `error`. Routerly prints the [full request trace](../concepts/architecture.md#the-trace-on-the-console) on stdout, with failures on stderr; at `warn` and `error` only the failures are printed |
+| **Log level** | `trace` / `debug` / `info` / `warn` / `error`. Routerly prints the [full request trace](../concepts/architecture.md#the-trace-on-the-console) on stdout, with failures on stderr; at `warn` and `error` only the failures are printed |
 | **Public URL** | The externally accessible URL of this Routerly instance. Shown in router connection snippets and by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser |
 | **Default language** (Internationalization) | Language for users who have not picked their own, in Profile → Preferences or the sidebar selector. A user's own choice is never overridden. Editable with `settings:write` |
 
@@ -58,13 +58,13 @@ Per-request timeouts are configured per router (see [Routers](./routers.md#gener
 
 ---
 
-## Security Tab {#security-tab}
+## Security tab {#security-tab}
 
 | Field | Description |
 |-------|-------------|
-| **Require Two-Factor Authentication for all users** | When enabled, users without 2FA are prompted to set it up right after login. Users enrol from their [Profile](./profile) page |
+| **Require two-factor authentication for all users** | When enabled, users without 2FA are prompted to set it up right after login. Users enrol from their [Profile](./profile) page |
 
-Press **Save Settings** to apply.
+Press **Save settings** to apply.
 
 ### Single sign-on
 
@@ -72,11 +72,11 @@ Moved to its own tab: see [Access](#access-tab).
 
 ---
 
-## Access Tab {#access-tab}
+## Access tab {#access-tab}
 
 Settings › **Access** lists the sign-in systems (single sign-on) and holds the **Only single sign-on** switch. Readable with `settings:read`, editable with `settings:write`; without it everything is shown read-only. Full guide: [Single sign-on](../guides/single-sign-on.md).
 
-The list is a table like [MCP servers](#mcp-servers-tab): name, type, state, linked accounts and the result of the last connection test. **Edit**, **Turn on / Turn off** and **Delete** are visible buttons on each row; deleting asks for confirmation and says how many accounts will be suspended.
+The list is a table like Integrations: name, type, state, linked accounts and the result of the last connection test. Each row has **Edit**, **Turn on / Turn off** and **Delete** icons with a tooltip, and a click on the row opens the system; deleting asks for confirmation and says how many accounts will be suspended.
 
 **Add sign-in system** opens its own page: pick the provider type from the grid (Cloud identity, Enterprise and self-hosted, Developers, Standard protocols), then fill the fields of the type:
 
@@ -96,7 +96,7 @@ The list is a table like [MCP servers](#mcp-servers-tab): name, type, state, lin
 
 ---
 
-## Notifications Tab {#notifications-tab}
+## Notifications tab {#notifications-tab}
 
 ![Settings Notifications tab showing configured channels list with type, events, and action buttons](../assets/screenshot-settings-notifications.png)
 
@@ -104,7 +104,7 @@ Configure notification channels. Each channel routes events to a delivery method
 
 The Notifications tab provides a **channel management interface** with a full list of configured channels and options to create, edit, test, and delete them.
 
-### Channel List
+### Channel list
 
 The list displays all configured channels in a table with:
 - **Name** - friendly label
@@ -115,9 +115,9 @@ The list displays all configured channels in a table with:
 
 Click a channel row to navigate to its **edit page** for detailed configuration.
 
-### Adding a Channel
+### Adding a channel
 
-1. Click **+ Add Channel** (or navigate to **Settings > Notifications > New Channel**)
+1. Click **+ Add channel** (or navigate to **Settings > Notifications > New channel**)
 2. Select the channel type: `Dashboard`, `SMTP`, `SES`, `SendGrid`, `Azure`, `Google`, `Webhook`, `Slack`, `Teams`, `PagerDuty`, or `Discord`
 3. Fill in the friendly **Name** and any required connection details:
    - **Dashboard**: name only (no credentials)
@@ -125,18 +125,18 @@ Click a channel row to navigate to its **edit page** for detailed configuration.
    - **Webhooks/Native** (Webhook, Slack, Teams, PagerDuty, Discord): integration URLs and keys
 4. (Optional) Filter by **Events** - select specific event types to route to this channel; required for external channels (no events = silent); `dashboard` channels receive all when empty
 5. (Optional) Set **Recipients / Targets** - pick roles, permissions, or individual users; leave empty for everyone
-6. Click **Create Channel**
-7. Use **Send Test** to verify the channel works before relying on it for real events
+6. Click **Create channel**
+7. Use **Send test** to verify the channel works before relying on it for real events
 
 See [Concepts: Notifications](../concepts/notifications.md) for the full event taxonomy and per-type configuration fields.
 
-Among the built-in events, the update checker raises **System – Update Available** whenever it finds a newer release on the configured update channel; it appears with that label in the Events dropdown here and in the routing-rule Events picker below, so it can be routed to any channel like any other event. It also lands in the in-app inbox for any `Dashboard` channel it matches.
+Among the built-in events, the update checker raises **System – Update available** whenever it finds a newer release on the configured update channel; it appears with that label in the Events dropdown here and in the routing-rule Events picker below, so it can be routed to any channel like any other event. It also lands in the in-app inbox for any `Dashboard` channel it matches.
 
 :::note Target scope
 **Recipients / Targets** control inbox visibility for the `Dashboard` channel and recipient resolution for email channels. Webhook and native channels (Slack, Teams, PagerDuty, Discord) deliver to a fixed endpoint - targets are stored but do not affect their delivery.
 :::
 
-### Editing a Channel
+### Editing a channel
 
 Click the channel row or the **Edit** button to open the edit page. You can change:
 - **Name** - friendly label
@@ -144,42 +144,42 @@ Click the channel row or the **Edit** button to open the edit page. You can chan
 - **Recipients / Targets** - audience filter
 - **Connection details** - provider-specific fields (host, API keys, etc.). Secret fields (passwords, API keys, tokens) show as masked (`***`) when present; clearing the field will leave it unchanged. To update a secret, re-enter it in the text field.
 
-After making changes, click **Update Channel** to save.
+After making changes, click **Update channel** to save.
 
-### Testing a Channel
+### Testing a channel
 
-On the channel list or edit page, click **Send Test**. Routerly sends a test message immediately. Check for a success toast or an error message with details about what went wrong.
+On the channel list or edit page, click **Send test**. Routerly sends a test message immediately. Check for a success toast or an error message with details about what went wrong.
 
 For email-provider channels, you can optionally override the recipient email address before sending the test.
 
-### Removing a Channel
+### Removing a channel
 
 Click the **Delete** button on the channel row or edit page. You will be asked to confirm deletion.
 
-### Routing Rules
+### Routing rules
 
 Routing rules map event patterns to one or more channels. When an event matches a rule's patterns, it is dispatched to the specified channels (in addition to any router-level overrides via the Notifications tab on the router page).
 
 By default, events are not routed to any channels — they are only recorded in the inbox. Add a rule to enable routing.
 
-**Adding a Rule:**
+**Adding a rule:**
 
-1. Scroll to the **Routing Rules** section
-2. Click **+ Add Rule**
+1. Scroll to the **Routing rules** section
+2. Click **+ Add rule**
 3. Select one or more **Events** from the dropdown (e.g. `Provider - Error`, `Budget - Threshold`)
 4. Select one or more **Channels** to route matching events to
 5. Click **Add**
 
 The rule is applied immediately.
 
-**Event Patterns:**
+**Event patterns:**
 
 Rules support three pattern types:
 - **Exact name** — e.g. `provider.error` (matches only that event)
 - **Wildcard** — `*` (matches all events)
 - **Prefix glob** — e.g. `budget.*` (matches `budget.threshold`, `budget.exhausted`, etc.)
 
-**Removing a Rule:**
+**Removing a rule:**
 
 Click the **×** icon next to a rule to delete it.
 
@@ -191,17 +191,17 @@ Cooldowns suppress repeated dispatches of the same event type within a specified
 
 This prevents alert fatigue when a system is repeatedly triggering the same issue.
 
-**Adding a Cooldown:**
+**Adding a cooldown:**
 
 1. Scroll to the **Cooldowns** section
-2. Click **+ Add Cooldown**
+2. Click **+ Add cooldown**
 3. Select an **Event** from the dropdown (e.g. `Provider - Degraded`)
 4. Enter a **Duration** in format: `15m`, `1h`, `30s`, `2d` (supports `s` / `m` / `h` / `d` suffixes)
 5. Click **Add**
 
 The cooldown is applied immediately.
 
-**Removing a Cooldown:**
+**Removing a cooldown:**
 
 Click the **×** icon next to a cooldown to delete it.
 
@@ -209,30 +209,17 @@ See [Concepts: Notifications — Cooldowns](../concepts/notifications.md#cooldow
 
 ---
 
-## MCP servers Tab {#mcp-servers-tab}
+## MCP servers
 
-Route: `/dashboard/settings/mcp-servers`. Needs `mcpgw:read`; adding, editing, turning on/off and removing needs `mcpgw:manage` (without it the page is read-only and says so). Concept: [MCP Gateway](../concepts/mcp-gateway.md).
+Moved to its own section: see [MCP gateway](./mcp-gateway.md). The old addresses `/dashboard/settings/mcp-servers…` redirect there.
 
-The table lists each upstream MCP server: name and identifier, URL, state, how many of its tools are on, and its calls limit. Each row has visible **Edit**, **Turn on/off** and **Delete** buttons (**View** only, without `mcpgw:manage`). **Add MCP server** opens `/dashboard/settings/mcp-servers/new`; **Edit** opens the server's own page `/dashboard/settings/mcp-servers/<id>`. After **Save** a new server opens on its page, where you discover its tools; leaving with unsaved changes asks first.
-
-| Field | Meaning |
-|---|---|
-| Name, Identifier | The identifier is fixed at creation and prefixes the tool names (`<id>__<tool>`) |
-| URL | Streamable HTTP endpoint |
-| Allow private network | Off by default; lets Routerly reach a loopback/LAN server |
-| Headers | Sent to the upstream; values are encrypted and never shown again (leave empty to keep) |
-| Timeout, Calls limit | Per call; the limit uses the same editor as model limits, `calls` only |
-| Tools | **Discover tools** lists what the upstream offers; each tool is Off / Read / Write. Off until you choose |
-
-An unreachable upstream shows an error under Tools, distinct from "the server offers no tools". Calls appear in the [Usage › Calls list](usage.md#calls) as their own rows, marked **MCP** with the `<server>__<tool>` name.
-
-## Provider Catalog Tab {#catalog-tab}
+## Provider catalog tab {#catalog-tab}
 
 Configure the provider and model catalog repositories. Routerly fetches the catalog dynamically from one or more remote repositories at runtime, enabling rapid updates without service restarts.
 
 The default catalog source is the official Inebrio repository. Add custom repositories to merge additional providers or override defaults.
 
-### Repository List
+### Repository list
 
 The table displays all configured repositories with the following columns:
 
@@ -240,14 +227,14 @@ The table displays all configured repositories with the following columns:
 - **URL** — Repository endpoint (full value in the tooltip when truncated)
 - **Channel** — Catalog channel set with `routerly catalog repos add --channel`; "Repository default" when none is set
 - **Updated** — Timestamp from the catalog registry, indicating when the snapshot was created (or `—`)
-- **Last Check** — When Routerly last attempted to fetch from this repo (or `—` if never checked)
+- **Last check** — When Routerly last attempted to fetch from this repo (or `—` if never checked)
 - **Status** — `Active` (green) for enabled repos, `Disabled` (muted) for disabled repos, or `Error` (red with tooltip showing details)
 
-### Reordering Repositories
+### Reordering repositories
 
 Click the up/down arrow buttons on each row to change priority. The first repo in the list wins on merge conflict. Up arrow is disabled on row 1 (topmost); down arrow is disabled on the last row.
 
-### Editing a Repository
+### Editing a repository
 
 Click **Edit** to modify:
 - **URL** — the repository endpoint (required)
@@ -255,15 +242,15 @@ Click **Edit** to modify:
 
 Click **Save** to persist changes or **Cancel** to discard.
 
-### Removing a Repository
+### Removing a repository
 
 Click the **Remove** (trash icon) button and confirm to delete a repository from the list. With no repository left the built-in default catalog is used, as the empty list says.
 
-### Adding a Repository
+### Adding a repository
 
-1. Scroll to the **Add Repository** form below the table
+1. Scroll to the **Add repository** form below the table
 2. Enter the repository **URL** (e.g. `https://your-org.com/catalog/`)
-3. Click **Add Repository**
+3. Click **Add repository**
 
 The new repo is appended at the end of the list (lowest priority). Enable/disable or reorder as needed.
 
@@ -280,36 +267,32 @@ Every module is core and always active, so the dashboard has no module controls.
 
 ---
 
-## Integrations Tab {#integrations-tab}
+## Integrations tab {#integrations-tab}
 
 Export Routerly metrics to external monitoring and observability systems. Integrations push metrics every 60 seconds to your chosen platform.
 
 Supports: **Prometheus** (pull), **OpenTelemetry**, **Datadog**, **Grafana Cloud**, **InfluxDB**, and **Webhook**.
 
-The Integrations tab provides a **management interface** with a list of configured integrations and options to create, edit, test, enable/disable, and delete them.
+The tab is a table of the configured integrations. Creating and editing happen on their own pages (`/dashboard/settings/integrations/new` and `/dashboard/settings/integrations/:id`). It needs the `settings:write` permission.
 
-### Integration List
+### Integration list
 
-The list displays all configured integrations in a table with:
-- **Name** — friendly label
-- **Type** — integration provider (Prometheus, Datadog, OpenTelemetry, etc.)
-- **Status** — enabled/disabled toggle
-- **Details** — endpoint, URL, or key identifier (truncated for readability)
-- **Actions** — buttons to edit, test, and delete
+- **Type**: Prometheus, OpenTelemetry, Datadog, Grafana Cloud, InfluxDB or Webhook
+- **Destination**: endpoint or URL; the site for Datadog; `/metrics` for Prometheus. A second Prometheus integration saved by an older version is marked *Not in use*: `/metrics` uses the first one.
+- **State**: on or off
+- **Traces**: for OpenTelemetry and Webhook, whether request traces are exported and at which rate; not available for the other types
+- Row actions: **Edit** (also a click on the row), **Turn on / Turn off**, **Delete** (asks for confirmation)
 
-Click a row to expand inline details (endpoint, protocol, headers, etc. depending on type).
+![Integrations tab: table of integrations with type, destination, state, traces and row actions](../assets/screenshot-settings-integrations.png)
 
-![Integrations tab showing configured integrations with enabled toggle, test button, and delete button](../assets/screenshot-settings-integrations.png)
+### Adding an integration
 
-### Adding an Integration
-
-1. Click **+ Add Integration** to open the create form
-2. Select the integration **Type**: `Prometheus`, `OpenTelemetry`, `Datadog`, `Grafana Cloud`, `InfluxDB`, or `Webhook`
-3. Enter a friendly **Name** (e.g. "Production Datadog")
-4. Fill in **type-specific configuration**:
+1. Click **Add integration**
+2. Pick the type. Only one Prometheus integration can exist: when there is one, the entry links to it.
+3. Fill in the configuration of the type:
 
    **Prometheus** (pull-based, no push):
-   - **Auth Token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
+   - **Bearer token** (optional) — if Routerly's `/metrics` endpoint requires bearer authentication
 
    **OpenTelemetry** (push):
    - **Endpoint URL** (required) — e.g. `http://localhost:4318`
@@ -317,13 +300,13 @@ Click a row to expand inline details (endpoint, protocol, headers, etc. dependin
    - **Headers** (optional) — one per line, format `Key: Value` (e.g. `Authorization: Bearer token`)
 
    **Datadog** (push):
-   - **API Key** (required) — your Datadog API key
+   - **API key** (required) — your Datadog API key
    - **Site** (required) — `datadoghq.com` (US East), `datadoghq.eu` (EU), `us3.datadoghq.com`, `us5.datadoghq.com`, or `ddog-gov.com`
 
    **Grafana Cloud** (push):
-   - **Remote Write URL** (required) — Prometheus remote_write endpoint from your Grafana Cloud instance
+   - **Remote write URL** (required) — Prometheus remote_write endpoint from your Grafana Cloud instance
    - **Username** (required) — numeric ID from Grafana Cloud
-   - **API Key** (required) — your Grafana Cloud API key
+   - **API key** (required) — your Grafana Cloud API key
 
    **InfluxDB** (push):
    - **URL** (required) — e.g. `http://localhost:8086`
@@ -337,37 +320,26 @@ Click a row to expand inline details (endpoint, protocol, headers, etc. dependin
    - **Headers** (optional) — custom headers to include with each request
 
 5. For **OpenTelemetry** and **Webhook**, optionally turn on [trace export](#exporting-traces)
-6. Check the **Enabled** toggle to activate immediately upon creation
-7. Click **Create Integration**
-8. Use **Test** to verify connectivity before relying on it for production metrics
+6. Leave **Enabled** on to activate it as soon as it is saved
+7. Click **Save**: the page of the new integration opens, where **Test** is available
 
-### Editing an Integration
+### Editing an integration
 
-Click the **Edit** button on an integration row to open the edit page. You can change:
-- **Name** — friendly label
-- **Enabled** toggle — pause/resume without deleting
-- **Type-specific config** — provider credentials and settings. Secret fields (API keys, tokens, auth token, secret) show as masked (`***`) when present; clearing the field will leave it unchanged. To update a secret, re-enter it in the text field.
+Click **Edit** or the row. Stored secrets and header values are never shown: leave the field empty to keep them, type to replace them. The optional secrets (Prometheus token, Webhook secret) have a **Remove** button. A rejected value is explained under its field. Leaving with unsaved changes asks for confirmation. The sample rate of the trace export is under **Advanced settings**.
 
-After making changes, click **Update Integration** to save.
+### Testing an integration
 
-### Testing an Integration
+On the page of a saved integration click **Test**. The test uses the saved configuration, so it is disabled while there are unsaved changes. It answers within 10 seconds: the destination answered or accepted a test write, the key or token was refused, the destination answered with an HTTP error, it did not answer in time, or it could not be reached.
 
-On the list or edit page, click **Test**. Routerly verifies connectivity to the external system and sends a test request if applicable.
+### Enabling and disabling
 
-- **Prometheus** — test is a no-op (always succeeds; Prometheus pulls metrics from `/metrics`, so outbound connectivity is not checked)
-- **Push types** — sends a real metrics payload and returns success or error details
+Use the **Turn on / Turn off** action of the row, or the **Enabled** switch on the page. For Prometheus this also turns `/metrics` on or off.
 
-A toast notification shows the result immediately.
+### Removing an integration
 
-### Enabling and Disabling
+Use the **Delete** action of the row and confirm.
 
-Use the **Enabled** toggle on the list view to pause metric export to an integration without deleting it. Disabled integrations do not receive metric pushes.
-
-### Removing an Integration
-
-Click the **Delete** button on a row. You will be asked to confirm deletion.
-
-### Metrics Exported
+### Metrics exported
 
 All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) receive the same metrics every 60 seconds:
 
@@ -387,7 +359,7 @@ Each platform receives metrics in its native format:
 - **InfluxDB** — InfluxDB v2 line protocol
 - **Webhook** — JSON POST with metric snapshot
 
-### Exporting Traces {#exporting-traces}
+### Exporting traces {#exporting-traces}
 
 Metrics are aggregates pushed every 60 seconds. A **trace** is the opposite: the
 full record of one proxied request, every phase it went through and every module
@@ -417,7 +389,7 @@ router edit <router> --trace-content`).
 
 ---
 
-## About Tab
+## About tab
 
 ### Application
 
@@ -430,9 +402,9 @@ System information about the running instance:
 | **Uptime** | How long the service has been running since last start |
 | **Node.js** | Node.js runtime version |
 | **Platform** | OS and architecture |
-| **Config Directory** | Path to `~/.routerly/config/` (or `$ROUTERLY_HOME/config/`) |
+| **Config directory** | Path to `~/.routerly/config/` (or `$ROUTERLY_HOME/config/`) |
 
-### Update Channel
+### Update channel
 
 The channel selector lets you choose which release stream Routerly follows when checking for updates. Each option shows the version the channel currently points to (for example `stable · 0.6.0`), and a note under the selector reminds you that `current` follows every new stable release while `stable` moves only when a release is promoted, so the two can differ:
 
@@ -460,7 +432,7 @@ routerly update channel current
 routerly update channel v0.2.0
 ```
 
-### Software Update
+### Software update
 
 Shows the current update status for the active channel. The service checks for new releases automatically every 24 hours.
 
@@ -490,17 +462,17 @@ docker compose up -d
 ```
 :::
 
-### Admin Update Banner
+### Admin update banner
 
 When a newer version is available on the active channel, a yellow banner appears at the top of every page for admin users. The banner links to this page and can be dismissed for the current browser session by clicking **×**.
 
 ---
 
-## Audit Log
+## Audit log
 
-**Settings → Audit Log**
+**Settings → Audit log**
 
-The Audit Log records every write operation performed on the Routerly instance: who did what, when, and whether it succeeded or was blocked.
+The Audit log records every write operation performed on the Routerly instance: who did what, when, and whether it succeeded or was blocked.
 
 ### What is recorded
 

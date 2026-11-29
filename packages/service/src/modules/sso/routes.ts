@@ -9,6 +9,7 @@ import { logAudit } from '../audit/logger.js'
 import { OidcError, pkcePair } from './oidc.js'
 import { resolveAccess } from './mapping.js'
 import { beginAuth, completeAuth, SsoRefusal, type Identity } from './identity.js'
+import { SSO_SERVICES } from './services/index.js'
 import { fail, providersRoutes, redirectUri } from './providers.js'
 import { localLoginRoutes } from './local-login.js'
 
@@ -68,7 +69,7 @@ type Refusal = { error: string; message: string }
  * The identity is the pair (system, id at the IdP). An email belongs to one account: it is never taken over.
  */
 async function provision(id: Identity, p: SsoProvider): Promise<{ user: UserConfig } | Refusal> {
-  const access = resolveAccess(id.groups, p)
+  const access = resolveAccess(id.groups, p, SSO_SERVICES[p.type].ignoreCase)
   const roles = getEffectiveRoles(await readConfig('roles'))
   const refusal: Refusal | undefined = !access
     ? { error: 'sso_no_group', message: 'Your identity provider groups are not mapped to any role' }

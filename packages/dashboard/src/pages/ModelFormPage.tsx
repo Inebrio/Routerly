@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, getConnectionModels, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
 import type { PrivacyMetadata } from '@routerly/shared';
 import { PrivacyEffects } from '../components/PrivacyEffects';
@@ -11,14 +11,17 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
-import { ConnectionCredentialsFields } from '../components/ConnectionCredentialsFields';
+import { ConnectionCredentialsFields, oauthTokenBlocksSave } from '../components/ConnectionCredentialsFields';
+import { useFieldErrors } from '../hooks/useFieldErrors';
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
+import { Toggle } from '../components/Toggle';
 
 type Provider = string;
 type ProviderModel = {
   id: string;
-  input: number;
-  output: number;
+  /** Absent = the catalog publishes no price: the model is "price not tracked" (ROUT-547). */
+  input?: number;
+  output?: number;
   cache?: number;
   cacheWrite?: number;
   contextWindow?: number;
@@ -227,58 +230,22 @@ function httpHost(url: string): string | null {
   }
 }
 
-type UpstreamState = { status: 'idle' | 'loading' | 'ok' | 'error'; models: { id: string; ownedBy?: string; configured: boolean }[]; error?: string };
-
-/** Model picker for OpenAI-compatible servers (custom, OmniRoute): the live /v1/models list, with manual entry as fallback. */
-function UpstreamModelField({ listUpstream, upstream, typeManually, value, onChange, onTypeManually, onRetry }: {
-  listUpstream: boolean; upstream: UpstreamState; typeManually: boolean; value: string;
-  onChange: (id: string) => void; onTypeManually: (v: boolean) => void; onRetry: () => void;
-}) {
+/** Upstream model id of an OpenAI-compatible server (custom, OmniRoute): typed by hand, nothing is read from the provider. */
+function UpstreamModelField({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { t } = useTranslation();
   return (
-    <>
-      {listUpstream && upstream.status === 'loading' && (
-        <div className="text-muted" role="status">{t('models.form.identification.upstreamLoading')}</div>
-      )}
-      {listUpstream && upstream.status === 'ok' && upstream.models.length > 0 && (
-        <SearchableSelect
-          ariaLabel={t('models.form.identification.model')}
-          options={[
-            ...upstream.models.map(m => ({
-              value: m.id, label: m.id,
-              ...(m.configured || m.ownedBy ? { description: [m.ownedBy, m.configured ? t('models.form.identification.upstreamRegistered') : ''].filter(Boolean).join(' · ') } : {}),
-            })),
-            { value: '__custom__', label: t('models.form.identification.customModelOption') },
-          ]}
-          value={typeManually ? '__custom__' : value}
-          onChange={v => { if (v === '__custom__') onTypeManually(true); else { onTypeManually(false); onChange(v); } }}
-          placeholder={t('models.form.identification.upstreamSelectPlaceholder')}
-        />
-      )}
-      {listUpstream && upstream.status === 'ok' && upstream.models.length === 0 && (
-        <div className="text-muted">{t('models.form.identification.upstreamEmpty')}</div>
-      )}
-      {listUpstream && upstream.status === 'error' && (
-        <div className="form-error" role="alert">
-          {t('models.form.identification.upstreamError', { message: upstream.error })}{' '}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>{t('models.form.identification.upstreamRetry')}</button>
-        </div>
-      )}
-      {(!listUpstream || upstream.status === 'error' || (upstream.status === 'ok' && (typeManually || upstream.models.length === 0))) && (
-        <input className="form-input" style={{ marginTop: listUpstream ? 6 : 0 }}
-          aria-label={t('models.form.identification.model')}
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          placeholder={t('models.form.identification.upstreamModelPlaceholder')}
-          required />
-      )}
-    </>
+    <input className="form-input"
+      aria-label={t('models.form.identification.model')}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={t('models.form.identification.upstreamModelPlaceholder')}
+      required />
   );
 }
 
 /** Dedicated page: create (`/models/new`) or edit (`/models/:id`). `?from=connection&connection=ID` returns to that connection. */
 export function ModelFormPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
   const id = routeId;
@@ -315,14 +282,17 @@ export function ModelFormPage() {
     // A model with no own limits can still have catalog-declared ones: open the section to show them.
     if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
   }, [editingModelId]);
-  const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string }>(null);
+  const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string; connection?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
+  // No tracked price (OmniRoute aliases...): the calls are not priced; different from a price of 0 (free).
+  const [priceUntracked, setPriceUntracked] = useState(false);
   const [tierRows, setTierRows] = useState<TierRow[]>([]);
   const [limitRows, setLimitRows] = useState<LimitRow[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showLimits, setShowLimits] = useState(false);
   const [saving, setSaving] = useState(false);
+  const fields = useFieldErrors();
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
@@ -335,14 +305,10 @@ export function ModelFormPage() {
   const [decisionProviders, setDecisionProviders] = useState<string[]>([]);
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
-  // Models the saved connection's upstream offers (custom endpoints have no built-in list).
-  const [upstream, setUpstream] = useState<UpstreamState>({ status: 'idle', models: [] });
-  const [upstreamTick, setUpstreamTick] = useState(0);
-  const [typeManually, setTypeManually] = useState(false);
-  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) have no built-in model list.
+  // OpenAI-compatible servers (descriptor supportLevel 'compatible': custom, OmniRoute) store the upstream id;
+  // with catalog models (OmniRoute aliases) the id is picked from the list like any catalog provider, else typed.
   const [compatibleProviders, setCompatibleProviders] = useState<string[]>([]);
   const isCompatible = compatibleProviders.includes(form.provider);
-  const listUpstream = isCompatible && connMode === 'preconfigured' && connectionId !== '' && can('connections:read');
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
@@ -394,9 +360,10 @@ export function ModelFormPage() {
           // Initialize new — honour ?provider=&modelId= from discovery, fall back to openai default
           // ponytail: reuse handleProviderChange logic inline to avoid calling a function that also resets form state mid-init
           const matchedConnection = prefillConnection ? conns.find(c => c.id === prefillConnection) : undefined;
+          // A connection's provider is kept even when the catalog lacks it (ROUT-858): the picker shows it.
           const provider: Provider = (prefillProvider && catProviders.includes(prefillProvider))
             ? prefillProvider
-            : (matchedConnection && catProviders.includes(matchedConnection.providerId))
+            : matchedConnection
               ? (matchedConnection.providerId as Provider)
               : 'openai';
 
@@ -420,10 +387,11 @@ export function ModelFormPage() {
             } else {
               // Non-preset: seed from catalog; pricing is per-1k tokens → ×1000 for per-million form fields
               setCaps(catalogEntry.embedding === true ? { embedding: true } : {});
+              setPriceUntracked(!catalogEntry.local && !catalogEntry.pricing);
               setForm(f => ({
                 ...f,
-                inputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.inputPer1kTokens * 1000),
-                outputPerMillion: catalogEntry.local ? '0' : String(catalogEntry.pricing.outputPer1kTokens * 1000),
+                inputPerMillion: catalogEntry.local ? '0' : catalogEntry.pricing ? String(catalogEntry.pricing.inputPer1kTokens * 1000) : '',
+                outputPerMillion: catalogEntry.local ? '0' : catalogEntry.pricing ? String(catalogEntry.pricing.outputPer1kTokens * 1000) : '',
                 contextWindow: catalogEntry.contextWindow > 0 ? String(catalogEntry.contextWindow) : '',
               }));
             }
@@ -462,7 +430,10 @@ export function ModelFormPage() {
     if (!hasCatalog && !overridden) return null;
 
     const fmtDefault = () => {
-      if (typeof defVal === 'number') return String(defVal);
+      const nf = new Intl.NumberFormat(i18n.language);
+      if (typeof defVal === 'number') return nf.format(defVal);
+      // Price tiers read as text ("Oltre 200.000: 2,5 / 15"), never as JSON.
+      if (Array.isArray(defVal)) return (defVal as Array<{ above: number; inputPerMillion: number; outputPerMillion: number }>).map(x => `${t('models.form.tiers.above')} ${nf.format(x.above)}: ${nf.format(x.inputPerMillion)} / ${nf.format(x.outputPerMillion)}`).join('; ');
       /* v8 ignore next */ if (typeof defVal === 'boolean') return defVal ? t('models.form.badge.yes') : t('models.form.badge.no');
       /* v8 ignore else */ if (typeof defVal === 'object') return JSON.stringify(defVal);
       /* v8 ignore next */ return String(defVal);
@@ -520,15 +491,16 @@ export function ModelFormPage() {
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      setCaps({});
+      setCaps({}); setPriceUntracked(false);
       return;
     }
     setCaps(editableCapabilities(preset.capabilities));
+    setPriceUntracked(preset.input === undefined || preset.output === undefined);
     setForm(f => ({
       ...f,
       id: modelId,
-      inputPerMillion: String(preset.input),
-      outputPerMillion: String(preset.output),
+      inputPerMillion: preset.input !== undefined ? String(preset.input) : '',
+      outputPerMillion: preset.output !== undefined ? String(preset.output) : '',
       cachePerMillion: preset.cache != null ? String(preset.cache) : '',
       cacheWritePerMillion: preset.cacheWrite != null ? String(preset.cacheWrite) : '',
       contextWindow: preset.contextWindow != null ? String(preset.contextWindow) : '',
@@ -547,22 +519,12 @@ export function ModelFormPage() {
     }
   }
 
-  useEffect(() => {
-    setTypeManually(false);
-    if (!listUpstream) { setUpstream({ status: 'idle', models: [] }); return; }
-    let live = true;
-    setUpstream({ status: 'loading', models: [] });
-    getConnectionModels(connectionId)
-      .then(r => { if (live) setUpstream({ status: 'ok', models: r.models }); })
-      .catch((e: Error) => { if (live) setUpstream({ status: 'error', models: [], error: e.message }); });
-    return () => { live = false; };
-  }, [listUpstream, connectionId, upstreamTick]);
-
   function handleProviderChange(provider: Provider) {
     const firstModel = PROVIDER_MODELS[provider]?.[0];
     setIsCustomModel(provider === 'custom');
     /* v8 ignore next */
     setForm({ ...EMPTY_FORM, provider, endpoint: ENDPOINT_DEFAULTS[provider] ?? '', id: firstModel?.id ?? '' });
+    setPriceUntracked(false);
     setTierRows([]); setShowAdvanced(false);
     // The preconfigured list is filtered by provider — the previous selection no longer applies.
     setConnectionId('');
@@ -573,6 +535,7 @@ export function ModelFormPage() {
     if (modelId === '__custom__') {
       setIsCustomModel(true);
       setForm(f => ({ ...f, id: '', inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '', customId: '' }));
+      setPriceUntracked(false);
       setTierRows([]); setShowAdvanced(false);
       return;
     }
@@ -635,10 +598,13 @@ export function ModelFormPage() {
     const presetInput = preset?.input ?? 0;
     /* v8 ignore next */
     const presetOutput = preset?.output ?? 0;
-    const inputPrice  = model.cost.inputPerMillion  > 0 ? model.cost.inputPerMillion  : presetInput;
-    const outputPrice = model.cost.outputPerMillion > 0 ? model.cost.outputPerMillion : presetOutput;
-    const cachePrice  = model.cost.cachePerMillion  != null ? model.cost.cachePerMillion : (preset?.cache ?? null);
-    const cacheWritePrice = model.cost.cacheWritePerMillion != null ? model.cost.cacheWritePerMillion : (preset?.cacheWrite ?? null);
+    // No stored cost = price not tracked: the form shows the switch on and empty fields, never a 0 or a preset price.
+    const untracked = !model.cost;
+    setPriceUntracked(untracked);
+    const inputPrice  = untracked ? '' : model.cost!.inputPerMillion  > 0 ? model.cost!.inputPerMillion  : presetInput;
+    const outputPrice = untracked ? '' : model.cost!.outputPerMillion > 0 ? model.cost!.outputPerMillion : presetOutput;
+    const cachePrice  = model.cost?.cachePerMillion  != null ? model.cost.cachePerMillion : (untracked ? null : preset?.cache ?? null);
+    const cacheWritePrice = model.cost?.cacheWritePerMillion != null ? model.cost.cacheWritePerMillion : (untracked ? null : preset?.cacheWrite ?? null);
     const ctxWindow   = model.contextWindow != null ? model.contextWindow : (preset?.contextWindow ?? null);
 
     setIsCustomModel(customModel);
@@ -693,7 +659,7 @@ export function ModelFormPage() {
     setLimitRows(resolvedLimits);
     setShowLimits(v => v || resolvedLimits.length > 0);
 
-    if (model.cost.pricingTiers?.length) {
+    if (model.cost?.pricingTiers?.length) {
       setTierRows(model.cost.pricingTiers.map(t => ({
         metric: t.metric,
         above: String(t.above),
@@ -749,6 +715,9 @@ export function ModelFormPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    // A token with a space inside is not sent: the field says why (ROUT-935).
+    if (oauthTokenBlocksSave(form.provider, form.apiKey)) return;
+    fields.reset();
     setErr(''); setSaving(true);
     const idPrefix = form.provider === 'custom' && form.customProviderName.trim()
       ? form.customProviderName.trim()
@@ -797,16 +766,21 @@ export function ModelFormPage() {
             }),
         // For custom provider, save the exact upstream model ID separately from the Routerly ID.
         ...((form.provider === 'custom' || isCompatible) && form.id.trim() ? { upstreamModelId: form.id.trim() } : {}),
-        inputPerMillion: parseFloat(form.inputPerMillion) || 0,
-        outputPerMillion: parseFloat(form.outputPerMillion) || 0,
-        // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
-        ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
-          : editingModelId && models.find(m => m.id === editingModelId)?.cost.cachePerMillion != null ? { cachePerMillion: null } : {}),
-        ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
+        // `cost: null` = price not tracked (a decision model with no price typed is the same state).
+        ...(priceUntracked || (isDecisionProvider && !form.inputPerMillion && !form.outputPerMillion)
+          ? { cost: null }
+          : {
+            inputPerMillion: parseFloat(form.inputPerMillion) || 0,
+            outputPerMillion: parseFloat(form.outputPerMillion) || 0,
+            // Omitted keeps the stored price on update: a field emptied on a model that had one is sent as null.
+            ...(form.cachePerMillion ? { cachePerMillion: parseFloat(form.cachePerMillion) }
+              : editingModelId && models.find(m => m.id === editingModelId)?.cost?.cachePerMillion != null ? { cachePerMillion: null } : {}),
+            ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
+            ...(pricingTiersPayload.length ? { pricingTiers: pricingTiersPayload } : {}),
+          }),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.
         ...(form.timeout ? { timeout: parseInt(form.timeout, 10) } : isEditing ? { timeout: null } : {}),
-        ...(pricingTiersPayload.length ? { pricingTiers: pricingTiersPayload } : {}),
         fieldOverrides,
         limits: limitRows
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
@@ -824,7 +798,8 @@ export function ModelFormPage() {
       }
       navigate(backTo);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
+      // The token field carries its own server message; anything else goes to the page.
+      if (!fields.fromError(e).includes('apiKey')) setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
@@ -897,19 +872,15 @@ export function ModelFormPage() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  <UpstreamModelField listUpstream={listUpstream} upstream={upstream} typeManually={typeManually}
-                    value={form.id} onChange={id => setForm(f => ({ ...f, id }))} onTypeManually={setTypeManually}
-                    onRetry={() => setUpstreamTick(n => n + 1)} />
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+                  <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
                 </div>
               </>
-            ) : isCompatible ? (
+            ) : isCompatible && providerModels.length === 0 ? (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                <UpstreamModelField listUpstream={listUpstream} upstream={upstream} typeManually={typeManually}
-                  value={form.id} onChange={id => setForm(f => ({ ...f, id }))} onTypeManually={setTypeManually}
-                  onRetry={() => setUpstreamTick(n => n + 1)} />
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')} {t('models.form.identification.upstreamPriceNote')}</div>
+                <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
               </div>
             ) : (
               <div className="form-group">
@@ -994,6 +965,7 @@ export function ModelFormPage() {
                   if ('apiKey' in patch && form.provider === 'openai-oauth') setOauthTest({ status: 'idle' });
                 }}
                 editing={Boolean(editingModelId || isCloning)}
+                tokenError={fields.errors['apiKey']}
                 oauthTest={form.provider === 'openai-oauth'
                   ? { status: oauthTest.status, msg: oauthTest.msg, onTest: handleTestOAuth }
                   : undefined}
@@ -1017,46 +989,54 @@ export function ModelFormPage() {
             ) : (
             <>
               <div className="capability-legend">
-                <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
                 <span><strong>{t('models.form.capabilities.yes')}</strong>: {t('models.form.capabilities.legendYes')}</span>
                 <span><strong>{t('models.form.capabilities.no')}</strong>: {t('models.form.capabilities.legendNo')}</span>
+                <span><strong>{t('models.form.capabilities.notDeclared')}</strong>: {t('models.form.capabilities.legendUnset')}</span>
                 <FieldBadge field="capabilities" />
               </div>
-              <ul className="capability-list">
-                {EDITABLE_CAPABILITY_KEYS.map(k => {
-                  const label = t(`models.form.capabilities.items.${k}.label`);
-                  const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : undefined;
-                  const proposed = catalogCaps && catalogCaps[k] !== undefined ? catalogCaps[k] : undefined;
-                  const src = catalogDefaults?.capabilitySources?.[k];
-                  const host = src ? httpHost(src) : null;
-                  return (
-                    <li className="capability-row" key={k} data-capability={k}>
-                      <div className="capability-text">
-                        <span className="capability-name">{label}</span>
-                        <span className="capability-hint">{t(`models.form.capabilities.items.${k}.hint`)}</span>
-                        {proposed !== undefined && (
-                          <span className="capability-source">
-                            {t('models.form.capabilities.catalog')}: <strong>{proposed ? t('models.form.capabilities.yes') : t('models.form.capabilities.no')}</strong>
-                            {' · '}
-                            {host
-                              ? <>{t('models.form.capabilities.source')}: <a href={src} title={src} target="_blank" rel="noopener noreferrer">{host} <ExternalLink size={11} aria-hidden /></a></>
-                              : <span>{t('models.form.capabilities.sourceUndeclared')}</span>}
-                          </span>
-                        )}
-                      </div>
-                      <TriStateToggle
-                        label={label}
-                        labels={{ unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') }}
-                        value={caps[k]}
-                        onChange={v => {
-                          setCaps(c => { const { [k]: _drop, ...rest } = c; return v === undefined ? rest : { ...rest, [k]: v }; });
-                          setOverride('capabilities', true);
-                        }}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
+              {(() => {
+                const catalogCaps = catalogDefaults?.capabilities ? editableCapabilities(catalogDefaults.capabilities) : {};
+                const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
+                return (
+                  <ul className="capability-list">
+                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                      const label = t(`models.form.capabilities.items.${k}.label`);
+                      const hint = t(`models.form.capabilities.items.${k}.hint`);
+                      const proposed = catalogCaps[k];
+                      const src = catalogDefaults?.capabilitySources?.[k] ?? '';
+                      return (
+                        <li className="capability-row" key={k}>
+                          <div className="capability-text">
+                            <span className="capability-name">
+                              {label}
+                              {proposed !== undefined && (
+                                <span className="capability-catalog" title={httpHost(src) ? src : t('models.form.capabilities.sourceUndeclared')}>
+                                  {t('models.form.capabilities.catalog')}: {proposed ? stateLabels.yes : stateLabels.no}
+                                  {httpHost(src) && <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${t('models.form.capabilities.source')}: ${httpHost(src)}`}><ExternalLink size={11} aria-hidden /></a>}
+                                </span>
+                              )}
+                            </span>
+                            <span className="capability-hint" title={hint}>{hint}</span>
+                          </div>
+                          <TriStateToggle
+                            label={label}
+                            labels={stateLabels}
+                            value={caps[k]}
+                            onChange={v => {
+                              setCaps(c => {
+                                const next = { ...c } as Record<string, boolean>;
+                                if (v === undefined) delete next[k]; else next[k] = v;
+                                return next as ModelCapabilities;
+                              });
+                              setOverride('capabilities', true);
+                            }}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                );
+              })()}
             </>
             )}
           </div>
@@ -1067,6 +1047,15 @@ export function ModelFormPage() {
             <p className="section-desc">{t('models.form.pricing.description')}</p>
 
             {isDecisionProvider && <p className="section-desc">{t('models.form.pricing.decisionHint')}</p>}
+            {!isDecisionProvider && (
+              <div className="form-group">
+                <Toggle checked={priceUntracked} onChange={setPriceUntracked}
+                  label={t('models.form.pricing.untracked')} hint={t('models.form.pricing.untrackedHint')} />
+              </div>
+            )}
+            {priceUntracked && !isDecisionProvider ? (
+              <p className="section-desc">{t('models.form.pricing.untrackedLimits')}</p>
+            ) : (<>
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.inputPerMillion')}<FieldBadge field="inputPerMillion" /></label>
@@ -1092,6 +1081,7 @@ export function ModelFormPage() {
                   onChange={e => { setForm(f => ({ ...f, cacheWritePerMillion: e.target.value })); setOverride('cacheWritePerMillion', true); }} placeholder="—" />
               </div>
             </div>
+            </>)}
 
             <div className="form-group">
               <label className="form-label">{t('models.form.pricing.contextWindow')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.pricing.contextWindowHint')}</span><FieldBadge field="contextWindow" /></label>
@@ -1107,7 +1097,7 @@ export function ModelFormPage() {
           </div>
 
           {/* ── Advanced: Pricing Tiers ─────────────────────────── */}
-          <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+          {!priceUntracked && <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
             <button type="button" onClick={() => setShowAdvanced(v => !v)}
               style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500, padding: '4px 0', userSelect: 'none' }}>
               <ChevronDown size={18} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
@@ -1176,7 +1166,7 @@ export function ModelFormPage() {
                 </button>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* ── Section: Limits ───────────────────────────────── */}
           <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
@@ -1340,7 +1330,7 @@ export function ModelFormPage() {
           {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-start', marginTop: err ? 12 : 32, paddingTop: 16, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={saving}>{t('common.cancel')}</button>
-            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving}>
+            {canWrite && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(form.provider, form.apiKey)}>
               {saving ? <span className="spinner" /> : (editingModelId ? t('models.form.saveChanges') : isCloning ? t('models.form.createClone') : t('models.form.createModel'))}
             </button>}
             {editingModelId && (
@@ -1352,7 +1342,7 @@ export function ModelFormPage() {
             )}
             {testState && testState !== 'loading' && (
               <span title={testState.error} style={{ fontSize: '0.82rem', color: testState.ok ? 'var(--success)' : 'var(--danger)' }}>
-                {testState.ok ? `✓ ${testState.latencyMs}ms` : `✗ ${testState.error?.slice(0, 200)}`}
+                {testState.ok ? `✓ ${testState.latencyMs}ms` : `✗ ${testState.connection ? t('models.table.test.oauthRejected', { connection: testState.connection }) : testState.error?.slice(0, 200)}`}
               </span>
             )}
           </div>

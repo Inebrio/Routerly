@@ -210,16 +210,15 @@ export function RouterUsersTab() {
                           fontSize: '0.75rem',
                           background: 'var(--surface-active)',
                           border: '1px solid var(--border)',
-                          textTransform: 'capitalize'
                         }}>
-                          {member.role}
+                          {t(`routers.users.roles.${member.role}`, { defaultValue: member.role })}
                         </span>
                       )}
                     </td>
                     <td data-testid="member-access" style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
                       {t(member.origin === 'creator' ? 'routers.users.access.creator' : 'routers.users.access.assigned')}
                     </td>
-                    {canWrite && <td style={{ textAlign: 'right', display: 'flex', justifyContent: 'flex-end', gap: 6 }} onClick={e => e.stopPropagation()}>
+                    {canWrite && <td className="cell-actions" onClick={e => e.stopPropagation()}>
                       {isEditing ? (
                         <>
                           <button className="btn-icon" onClick={() => handleUpdateMember(member.userId)} disabled={loading} title={t('routers.users.saveTitle')}>

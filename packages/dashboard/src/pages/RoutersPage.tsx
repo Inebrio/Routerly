@@ -58,15 +58,15 @@ export function RoutersPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('routers.list.title')}</h1>
         <p>{t('routers.list.subtitle')}</p>
         <RouterSectionTabs />
         <SubTabs label={t('routers.list.title')} value={tab} onChange={setTab}
-          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`) }))} />
+          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`), count: loading ? undefined : routers.filter(r => (r.kind ?? 'router') === k).length }))} />
       </div>
       {err && <div className="form-error" style={{ margin: '0 20px' }}>{err}</div>}
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         <div className="toolbar">
           <span className="toolbar-title">{visibleRouters.length === 1 ? t('routers.list.count') : t('routers.list.count_other', { count: visibleRouters.length })}</span>
           {canWrite && newButton && (
@@ -112,7 +112,7 @@ export function RoutersPage() {
                     <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
                       {p.models.map(m => m.modelId).join(', ')}
                     </td>
-                    <td style={{ display: 'flex', gap: 6 }} onClick={e => e.stopPropagation()}>
+                    <td className="cell-actions" onClick={e => e.stopPropagation()}>
                       {/* The row opens the router Dashboard; the pencil goes straight to the settings form. */}
                       <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/general`)} title={t('routers.list.editRouter')}>
                         <Pencil size={15} />

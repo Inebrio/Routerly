@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { localizeRuleText } from './TraceEntryRenderer';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
@@ -23,7 +24,7 @@ const KIND_BADGE: Record<string, string> = {
 
 const mutedStyle: React.CSSProperties = { color: 'var(--text-muted)' };
 
-function EventRow({ ev }: { ev: TimelineEvent }) {
+function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   const { t } = useTranslation();
   const label = ev.kind === 'attempt'
     ? t('timeline.event.attemptN', { n: ev.attempt ?? 1 })
@@ -36,6 +37,12 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
       {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
+      {ev.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{ev.gatewayId}</span>}
+      {ev.kind === 'mcp' && ev.gatewayId && (
+        <span style={{ color: 'var(--text-secondary)' }} data-testid="group-caller">
+          {ev.anonymous ? t('timeline.list.anonymous') : ev.secretName ?? (byUser ? t('timeline.list.byUser') : '')}
+        </span>
+      )}
       {ev.status != null && <span className="mono" style={mutedStyle}>{ev.status}</span>}
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
@@ -54,7 +61,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
       )}
       {(ev.blockedBy || ev.errorMessage) && (
         <div style={{ flexBasis: '100%', color: ev.outcome === 'success' ? 'var(--text-secondary)' : 'var(--danger)', wordBreak: 'break-word' }}>
-          {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: ev.blockedBy })}</span>}
+          {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: localizeRuleText(t, ev.blockedBy) })}</span>}
           {ev.blockedBy && ev.errorMessage && ' · '}
           {ev.errorMessage}
         </div>
@@ -80,7 +87,7 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
       </div>
       <div style={{ marginTop: 10 }}>
-        {g.events.map(ev => <EventRow key={ev.id} ev={ev} />)}
+        {g.events.map(ev => <EventRow key={ev.id} ev={ev} byUser={!!g.userId} />)}
       </div>
     </div>
   );

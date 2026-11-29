@@ -68,6 +68,16 @@ describe('connections list', () => {
     expect(out).toContain('ollama');
   });
 
+  it('a connection without endpoint shows the default the server resolved (ROUT-547)', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', resolvedEndpoint: 'http://localhost:20128/v1', enabled: true },
+    ]);
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'list']);
+    expect(lines.join('\n')).toContain('http://localhost:20128/v1');
+  });
+
   it('shows the upstream name next to the provider of a custom connection', async () => {
     mockApi.mockResolvedValueOnce([
       { id: 'c9', providerId: 'custom', providerName: 'deepseek', label: 'DeepSeek', enabled: true },
@@ -122,6 +132,14 @@ describe('connections add', () => {
     const cmd = makeConnectionsCommand();
     await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'omniroute', '--label', 'OmniRoute', '--api-key', 'sk-o']);
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'omniroute', credentials: { apiKey: 'sk-o' } }));
+  });
+
+  it('adds an ollama-cloud connection with its key; the service supplies the endpoint (ROUT-649)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c4', providerId: 'ollama-cloud', label: 'Ollama Cloud', enabled: true });
+    const cmd = makeConnectionsCommand();
+    await cmd.parseAsync(['node', 'routerly', 'add', '--provider-id', 'ollama-cloud', '--label', 'Ollama Cloud', '--api-key', 'k-oc']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ providerId: 'ollama-cloud', credentials: { apiKey: 'k-oc' } }));
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.not.objectContaining({ endpoint: expect.anything() }));
   });
 
   it('adds a connection with --endpoint', async () => {
@@ -523,32 +541,9 @@ describe('connections --catalog-sync', () => {
   });
 });
 
-describe('connections models', () => {
-  const models = { source: 'upstream', models: [{ id: 'auto', ownedBy: 'omniroute', configured: true }, { id: 'auto/best-coding', configured: false }] };
-
-  it('lists the upstream models of a connection resolved by label', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni']);
-    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/connections/c1/models');
-    expect(String(log.mock.calls[0]![0])).toContain('auto/best-coding');
-  });
-
-  it('--json prints the service answer', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockResolvedValueOnce(models);
-    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'c1', '--json']);
-    expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual(models);
-  });
-
-  it('prints the service message and exits 1 on an upstream error', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'omni' }]).mockRejectedValueOnce(new ApiError(502, 'Cannot reach http://x/v1'));
-    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'models', 'omni'])).rejects.toThrow('exit');
-    expect(String(err.mock.calls[0]![0])).toContain('502');
-    expect(exit).toHaveBeenCalledWith(1);
+describe('connections models (removed, ROUT-862)', () => {
+  it('has no models subcommand: nothing is read from the provider', () => {
+    expect(makeConnectionsCommand().commands.map(c => c.name())).not.toContain('models');
   });
 });
 
@@ -574,10 +569,41 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('3 models, 1 already on "openai"');
   });
 
+  it('catalog has no Verified column and the 422 says the provider has no models (ROUT-938)', async () => {
+    mockWithList(list, () => cat);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(out()).not.toContain('Verified');
+  });
+
+  it('catalog 422 for a provider with no model: the error says add by hand (ROUT-938)', async () => {
+    const errs: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errs.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockWithList(list, () => { throw new ApiError(422, 'The catalog has no models for provider "openai"; add the model by hand'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai'])).rejects.toThrow('exit');
+    const text = errs.join('\n');
+    expect(text).toContain('add the model by hand');
+  });
+
+
+  it('catalog has no Offered column: nothing says what the provider serves (ROUT-862)', async () => {
+    mockWithList(list, () => cat);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai']);
+    expect(out()).not.toContain('Offered');
+  });
+
   it('catalog --json prints the entries with present', async () => {
     mockWithList(list, () => cat);
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'openai', '--json']);
     expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])[0]).toMatchObject({ id: 'gpt-a', present: true });
+  });
+
+  it('import reports a model the catalog does not list as not_in_catalog (ROUT-938)', async () => {
+    mockWithList(list, () => ({ added: [], skipped: [{ upstreamModelId: 'x', reason: 'not_in_catalog' }] }));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'c1', 'x'])).rejects.toThrow('exit');
+    expect(out()).toContain('x (not_in_catalog)');
+    expect(out()).not.toMatch(/verified/i);
   });
 
   it('import posts the models enabled and prints added and skipped', async () => {

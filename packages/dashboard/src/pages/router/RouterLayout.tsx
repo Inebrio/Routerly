@@ -37,8 +37,6 @@ export function RouterLayout() {
   const tabs = [
     // Dashboard is the router landing page; a new router has no traffic yet,
     // so it starts on General instead.
-    // Connect is the first step of the flow (get a token, point the client at it), so it leads.
-    { id: 'connect', label: t('routers.layout.tabs.connect'), icon: <Plug size={16} />, disabled: isNew },
     ...(isNew ? [] : [{ id: 'dashboard', label: t('routers.layout.tabs.dashboard'), icon: <LayoutDashboard size={16} /> }]),
     { id: 'general', label: t('routers.layout.tabs.general'), icon: <Settings size={16} /> },
     ...(router?.kind === 'orchestrator' ? [{ id: 'orchestrator', label: t('routers.layout.tabs.orchestrator'), icon: <Shuffle size={16} /> }] : []),
@@ -50,6 +48,8 @@ export function RouterLayout() {
     { id: 'security', label: t('routers.layout.tabs.security'), icon: <Shield size={16} />, disabled: isNew },
     { id: 'token', label: t('routers.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
     { id: 'users', label: t('routers.layout.tabs.users'), icon: <Users size={16} />, disabled: isNew },
+    // Connect is the last tab, at the far right (Carlo decision 25/11, ROUT-883).
+    { id: 'connect', label: t('routers.layout.tabs.connect'), icon: <Plug size={16} />, disabled: isNew },
   ];
 
   if (err && !isNew) {
@@ -71,7 +71,7 @@ export function RouterLayout() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingBottom: 24 }}>
           <button className="btn-icon" onClick={() => navigate('/dashboard/routers')} title={t('routers.layout.backToRoutersTitle')}>
             <ArrowLeft size={18} />
@@ -79,8 +79,8 @@ export function RouterLayout() {
           <div>
             <h1 style={{ margin: 0 }}>
               {isNew
-                ? (newKind && newKind !== 'router'
-                    ? t('routers.layout.newKind', { kind: t(`routers.general.kind.${newKind}.label`) })
+                ? (newKind === 'orchestrator' ? t('routers.list.newOrchestrator')
+                    : newKind === 'passthrough' ? t('routers.list.newPassthrough')
                     : t('routers.layout.newRouter'))
                 : router?.name || t('routers.layout.loading')}
             </h1>

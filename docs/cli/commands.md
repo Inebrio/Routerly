@@ -3,7 +3,7 @@ title: Commands
 sidebar_position: 2
 ---
 
-# CLI Commands
+# CLI commands
 
 Complete reference for all `routerly` CLI commands.
 
@@ -76,7 +76,7 @@ Disable a repository without removing it from the list. Disabled repos are not f
 routerly catalog repos probe <url> [--json]
 ```
 
-Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. Same check as the dashboard "Test" button (`GET /api/catalog/probe`).
+Check that a URL serves a valid catalog without adding it. Prints `ok` or `error: <cause>`; exit code 1 when the probe fails. It reads the repository the way the sync does, with the same fallback rules (see [providers](../concepts/providers.md)); `--json` adds `errorCauses` (one `{ code, file, status?, version? }` per failed file). The dashboard runs the same probe when a repository is added (`GET /api/catalog/probe`); there is no separate Test button.
 
 ### `routerly catalog repos edit`
 
@@ -100,7 +100,15 @@ Reorder repositories. Order is priority: the first repository is checked first. 
 routerly catalog refresh [--json]
 ```
 
-Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error`). Useful after adding a new repo or when you know the catalog has been updated.
+Invalidate the in-memory catalog cache and fetch all enabled repositories immediately, then print one line per repository with its state (`ok`, `disabled` or `error: <cause>`) and its model count (`N models`, `1 model` for one). `--json` prints the status array returned by `POST /api/catalog/refresh` (`url`, `enabled`, `resolvedFile`, `updatedAt`, `lastChecked`, `error` and `totalModels`). Useful after adding a new repo or when you know the catalog has been updated.
+
+### `routerly catalog status`
+
+```
+routerly catalog status [--json]
+```
+
+Print one line per repository: URL, state, model count (`N models`, omitted for a disabled or never read repository) and last check. `--json` prints the array returned by `GET /api/catalog/status`.
 
 ---
 
@@ -174,11 +182,11 @@ routerly connections add --provider-id <id> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `custom`) - required |
+| `--provider-id <id>` | Provider ID (e.g. `openai`, `anthropic`, `ollama`, `ollama-cloud`, `custom`) - required |
 | `--label <label>` | Unique name for this connection. Omit it and the server names it after the provider: `openai`, then `openai-2`, `openai-3`, ... A `custom` connection is named after `--provider-name` instead. A name already used by another connection is rejected with `API error 400: Label "<name>" is already used by another connection` |
 | `--provider-name <name>` | Upstream provider behind a `custom` connection (e.g. `deepseek`); models on this connection use it as their ID prefix |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
-| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it) |
+| `--api-key <key>` | API key credential (stored plaintext; file permissions protect it). An OAuth token is pasted whole: spaces at the ends are removed, a space or line break inside is refused (`oauth_token_whitespace`) and nothing is saved |
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
@@ -188,6 +196,7 @@ routerly connections add --provider-id <id> [options]
 routerly connections add --provider-id openai --api-key sk-...
 routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
 routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>   # endpoint defaults to https://ollama.com/v1; the key is required
 routerly connections add --provider-id anthropic --label "Anthropic" \
   --credentials-json '{"apiKey":"sk-ant-..."}'
 routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \
@@ -232,19 +241,11 @@ routerly connections edit c1 --clear-privacy
 routerly connections sync <idOrLabel> [--json]
 ```
 
-Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable, restored and skipped. Fails with exit code 1 if catalog sync is off for the connection.
+Re-sync one connection with the provider catalog (needs `connections:manage`). Prints the models added (disabled, marked new), flagged unavailable (removed from the catalog, or of a kind no router can use), restored and skipped. The sync never asks the provider for its model list: new models come from the catalog only. A model the provider does not serve is marked by `model test` (see `not offered by the provider` in `model list`). Fails with exit code 1 if catalog sync is off for the connection.
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
 `connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
-
-### `routerly connections models`
-
-```
-routerly connections models <idOrLabel> [--json]
-```
-
-List the models the connection's upstream offers (`GET <endpoint>/models`, needs `connections:read`). The table shows the model id, the owner the upstream reports and whether the model is already registered on this connection. Use it before `routerly model add` on a `custom` connection. Fails with exit code 1 when the connection has no endpoint or the upstream is unreachable, rejects the key or does not answer with a model list. (`routerly model discover` browses the built-in catalog, not an endpoint.)
 
 ### `routerly connections catalog`
 
@@ -252,7 +253,7 @@ List the models the connection's upstream offers (`GET <endpoint>/models`, needs
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens and whether the model is already on **this** connection (`present` in `--json`). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: use `routerly connections models` for its upstream models.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
 
 ### `routerly connections import`
 
@@ -260,7 +261,7 @@ Lists the built-in catalog models of the connection's provider (needs `connectio
 routerly connections import <id|label> [model...] [--all] [--no-enable] [--json]
 ```
 
-Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
+Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog, deprecated or unpriced (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
 
 ### `routerly connections show`
 
@@ -423,13 +424,13 @@ routerly sso enable corp-kc
 ### `routerly model list`
 
 ```
-routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable>] [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--json]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--connection <idOrLabel>` | Only the models of this connection |
-| `--status <status>` | Only models in this state: `enabled` (routable), `disabled` (includes new models), `new` (loaded from the catalog and not yet enabled or disabled), `unavailable` (withdrawn from the catalog) |
+| `--status <status>` | Only models in this state (filtered by the service): `enabled` (can receive traffic), `disabled`, `new` (loaded from the catalog, not yet enabled; no longer part of `disabled`), `unavailable` (withdrawn by the catalog or by a test), `connection_disabled` (its connection is disabled), `orphan` (its connection was deleted) |
 | `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
 
 ```bash
@@ -492,10 +493,10 @@ routerly model conformance gpt-5-mini --json
 ### `routerly model test`
 
 ```bash
-routerly model test <id> [--json]
+routerly model test [ids...] [--connection <idOrLabel>] [--json]
 ```
 
-Probes a model with a minimal request and prints whether it answered and how long it took: a one-token ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. The probe is billed by the provider. Exit code 1 when it fails (wrong key, unreachable endpoint), with the provider's error. Needs `model:read`; same call as the **Test** button in the dashboard.
+Probes models with a minimal request and prints whether each answered and how long it took: a short ping for chat models, an embeddings call for embedding models, one yes/no question for decision models. Give several ids, or `--connection` for every model of that connection that is not unavailable (one call, 4 at a time). Models of a kind the gateway cannot call (audio, realtime, image, responses-only...) are **not called**: they print `not testable` with their kind, which is not a failure. A failure prints a readable reason first (the provider does not serve the model, not a chat model, credentials refused, rate limited...) and the provider's raw text only in brackets. The probe is billed by the provider. Exit code 1 when a probe fails, 0 when everything is ok or not testable. Needs `model:read`; same calls as **Test** in the dashboard.
 
 ### `routerly model add`
 
@@ -506,10 +507,11 @@ routerly model add --id <id> --provider <provider> [options]
 | Option | Description |
 |--------|-------------|
 | `--id <id>` | Model identifier (e.g. `gpt-5-mini`), required |
-| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
+| `--provider <provider>` | Provider: `openai`, `anthropic`, `anthropic-oauth`, `gemini`, `ollama`, `ollama-cloud`, `custom`, `azure-openai`, `bedrock`, `vertex`, required |
 | `--connection <id\|label>` | Bind to an existing provider connection by id or label (see `routerly connections list`); omits inline credentials |
 | `--endpoint <url>` | Custom API endpoint (uses provider default if omitted) |
 | `--api-key <key>` | API key (stored plaintext; file permissions protect it) |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD |
@@ -550,6 +552,7 @@ routerly model edit <id> [field options]
 | `--provider <provider>` | Change provider |
 | `--endpoint <url>` | Change API endpoint |
 | `--api-key <key>` | Update API key |
+| `--price-untracked` | No tracked price (virtual aliases such as OmniRoute `auto/*`): calls are not priced and not counted in cost limits; not the same as free (0). Excludes the price options |
 | `--input-price <usd>` | Cost per 1M input tokens in USD |
 | `--output-price <usd>` | Cost per 1M output tokens in USD |
 | `--cache-price <usd>` | Cache read cost per 1M tokens in USD (empty string resets to the catalog value) |
@@ -592,14 +595,14 @@ routerly model enable [ids...] [--connection <idOrLabel>] [--new] [--json]
 routerly model disable [ids...] [--connection <idOrLabel>] [--json]
 ```
 
-Enable or disable models for routing (needs `model:write`). `--connection` targets every model of that connection; with `--new` only the models loaded from the catalog and not yet reviewed. Acting on a model clears its "new" mark. All-or-nothing: an unknown id changes nothing.
+Enable or disable models for routing (needs `model:write`). `--connection` targets every model of that connection; with `--new` only the models loaded from the catalog and not yet reviewed (never the ones marked unavailable, such as a model the provider does not offer). Acting on a model clears its "new" mark. All-or-nothing: an unknown id changes nothing.
 
 ```bash
 routerly model enable --connection openai --new
 routerly model disable openai/gpt-4o
 ```
 
-`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `unavailable (removed|deprecated)`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
+`model list` and `model show` display a Status (`enabled`, `disabled`, `new`, `connection disabled`, `orphan (connection missing)`, `unavailable (removed|deprecated|not offered by the provider|kind no router can use)`; `model list` also has a **Type** column and `kind` in `--json`). `model edit --reset <fields>` returns catalog-tracked fields (`inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`; comma-separated) to the catalog value.
 
 ### `routerly model limits`
 
@@ -616,10 +619,10 @@ routerly model limits anthropic/claude-sonnet-5-5
 ### `routerly model remove`
 
 ```
-routerly model remove <id>
+routerly model remove <ids...> [--cascade]
 ```
 
-Fails with exit code `1` and `Error: Model "<id>" is used by router(s): <names>…` when a router or router token still references the model (nothing is removed).
+All or nothing: when one model is missing or in use, nothing is removed. A model still used by a router (any kind, also through a router token), a profile or an experiment is not removed: the command exits `1` and lists each use (`<model>  router "<name>" (<id>)`). With `--cascade` the models are first removed from those routers, profiles and experiments (a scoring or judge model is replaced by its first fallback when there is one; an experiment judge without a model is removed), then deleted, in one operation that leaves nothing half-changed. The detached uses are printed.
 
 ### `routerly model discover`
 
@@ -632,7 +635,7 @@ routerly model discover [options]
 | Option | Description |
 |--------|-------------|
 | `--provider <name>` | Filter by provider (`openai`, `anthropic`, `gemini`, `ollama`, …) |
-| `--connection <id|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
+| `--connection <id\|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
 Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
@@ -703,8 +706,13 @@ routerly router edit <router> [options]
 | `--timeout <ms>` | New time-to-first-token timeout per model attempt, in ms (`0` disables it). Without streaming it bounds the whole response |
 | `--trace-content` | Record prompts and answers in the router's traces |
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
-| `--honor-requested-model` | Always serve the model the client chose (id `provider/model`) when it is a model of the router; any other name gets a 404 `model_not_available` (for clients with a model picker, e.g. Claude Desktop Cowork) |
-| `--no-honor-requested-model` | Let routing choose; the client's name only counts if the routing profile has the `model-preference` policy (default) |
+| `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
+| `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
+| `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
+| `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
+| `--no-security` | Run no guardrail or PII on this router. On a router that is on, it shows how many rules and PII policies stop and asks to confirm (`--yes` skips the question; without a terminal and without `--yes` it fails and writes nothing). A refused question writes nothing, not even the other options of the command. Both flags together are an error |
+| `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
@@ -718,7 +726,7 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. `routerly router show` prints the current state
+leaves the stored value alone. To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 ```bash
@@ -727,7 +735,6 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
-routerly router edit my-api --honor-requested-model
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -760,7 +767,7 @@ Display the routing configuration (auto-routing flag, routing model, fallback mo
 - The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
 - The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
 
-`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
+`--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingDecision? (with `decision-model`), rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
 #### `routerly router routing update <router>`
 
@@ -773,7 +780,11 @@ routerly router routing update <router> [options]
 | `--routing-model <id>` | Model ID used for LLM-based routing decisions (must be in the model registry, otherwise the service answers 400) |
 | `--fallback-models <ids>` | Comma-separated fallback routing model IDs |
 | `--auto-routing` / `--no-auto-routing` | Enable or disable auto-routing |
-| `--ranking-algorithm <id>` | Ranking algorithm: how policy results become the candidate order. Only `default` exists today; any other value is rejected with exit code 1 |
+| `--ranking-algorithm <id>` | Ranking algorithm: how policy results become the candidate order: `default` or `decision-model`; any other value is rejected with exit code 1 |
+| `--ranking-model <id>` | Decision model used by `--ranking-algorithm decision-model` |
+| `--ranking-fallback-models <ids>` | Comma-separated reserve decision models, tried in order |
+| `--ranking-timeout-ms <ms>` | Time budget of the whole ranking decision (default 8000) |
+| `--ranking-min-confidence <0..1>` | Mean confidence below which the default algorithm ranks instead (default 0.5); outside 0..1 exits 1 without writing |
 
 If the router is bound to a routing profile, the profile's algorithm applies; the command still saves the router's value and prints `warning: router uses profile "<label>"; its ranking algorithm applies` to stderr.
 
@@ -785,13 +796,24 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`)
+
+The `decision` policy needs `mode` (`models` or `intents`) and `model` (a decision model); mode `intents` also needs `intents` (name → `examples` and `candidate_models`). See [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set), and the intents as `intents=<name> (<n> examples) -> <models>`. An invalid config is refused with the field that is wrong.
 
 ```bash
+routerly router routing policy enable my-api quota-first --config '{"onExhausted":"last-resort"}'
 routerly router routing policy enable my-api health
 routerly router routing policy enable my-api llm --config '{"memoryCount":3}'
+routerly router routing policy enable my-api decision --config '{"mode":"models","model":"typesafe/jev-latest","minConfidence":0.6,"timeoutMs":4000}'
+routerly router routing policy enable my-api decision --config '{"mode":"intents","model":"typesafe/jev-latest","intents":{"customer support":{"examples":["I want a refund"],"candidate_models":["openai/gpt-4o","openai/gpt-4o-mini"]}}}'
+routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
+routerly router routing policy enable my-api window-pacing --config '{"kinds":["session","weekly"],"gain":1.5,"nearReset":0.2}'
 ```
+
+`window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
+
+The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
 
 With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
 
@@ -883,6 +905,7 @@ Create or modify the rewrite. Only the options you pass change. At least one opt
 |--------|-------------|
 | `--enable` / `--disable` | Turn it on (needs `--model`) or off; the settings are kept |
 | `--model <id>` | Chat model that rewrites (local/Ollama or OpenAI-compatible, no watermark in its serving) |
+| `--fallback-models <ids>` | Comma-separated reserve models, tried in this order when the main one fails, is too slow or returns nothing (empty string clears) |
 | `--intensity <level>` | `light` (default), `medium`, `strong` |
 | `--timeout <ms>` | Model call timeout (default 30000) |
 | `--max-input <chars>` / `--max-output <chars>` | Longest answer rewritten (20000) / longest rewrite accepted (30000) |
@@ -902,16 +925,17 @@ Remove the rewrite settings of a router.
 
 ### Compactor - `routerly router compactor`
 
-Fit the request into the context window of the model of each attempt. Off by default. See [Concepts: Compactor](../concepts/compactor.md).
+Fit the request into the context window of the model of each attempt. Off by default. A saved compactor can be switched off and on without losing its configuration (`disable`, `enable`). See [Concepts: Compactor](../concepts/compactor.md).
 
 #### `routerly router compactor show <router>`
 
-Show the router's compactor. `--json` prints `{ "compactor": <config> }`, or `{ "compactor": null }` when none is set.
+Show the router's compactor, its `State` first (`on` or `off`). `--json` prints `{ "compactor": <config> }`, with `enabled` in the config, or `{ "compactor": null }` when none is set.
 
 ```
 $ routerly router compactor show my-api
 
 Compactor — my-api
+  State:         on
   Mode:          over-threshold
   Context check: on
   Target:        70% of the context window
@@ -926,13 +950,12 @@ Without a compactor: `Compactor not configured (mode never, context check on)`.
 
 #### `routerly router compactor set <router>`
 
-Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies. At least one option is required.
+Create or modify the compactor. Only the options you pass change; a router without a compactor starts from mode `never` and no policies, saved **off** (turn it on with `enable`). A stored compactor keeps its on/off state. At least one option is required.
 
 | Option | Description |
 |--------|-------------|
 | `--mode <mode>` | `never`, `if-needed`, `over-threshold` or `always` |
 | `--target <percent>` | Percent of the model's context window to aim for, integer 10 to 100 (default 80) |
-| `--classes <list>` | Comma-separated policy classes allowed to run: `lossless`, `recoverable`, `lossy` (default `lossless,recoverable`) |
 | `--summary-model <id>` | Model used by the `llm-summary` policy |
 | `--context-check <on\|off>` | Skip an attempt whose model cannot hold the request (default `on`) |
 | `--enable <policy>` | Enable a policy, appended to the list if absent. Repeatable. Policies: `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest` |
@@ -944,16 +967,24 @@ Create or modify the compactor. Only the options you pass change; a router witho
 ```bash
 routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
 routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
-routerly router compactor set my-api --classes lossless,recoverable,lossy --enable truncate-oldest
+routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
 ```
 
-Output: `✓ Compactor saved for "my-api" (mode if-needed).` Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` On a router without a compactor it adds `Saved off. Turn it on with: routerly router compactor enable my-api`. Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+
+#### `routerly router compactor enable <router>`
+
+Turns the saved compactor on, changing only its flag. Output: `✓ Compactor enabled for "my-api".` It fails with exit code 1 when the router has no compactor: `run "routerly router compactor set my-api" first`. If the mode is `never` or no policy is on, it succeeds and adds a note that nothing is compacted yet. Enabling an enabled compactor saves it again and succeeds. `--json` prints `{ "compactor": <config> }`.
+
+#### `routerly router compactor disable <router>`
+
+Turns the compactor off and keeps its configuration. The router then runs as if it had no compactor: no policy runs and the context check stays on. Output: `✓ Compactor disabled for "my-api".` Same exit codes and `--json` as `enable`.
 
 #### `routerly router compactor clear <router>`
 
-Removes the compactor. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`.
+Removes the compactor configuration, the saved block included. Output: `✓ Compactor cleared for "my-api".` With `--json`: `{ "compactor": null }`. Use `disable` to keep the configuration.
 
-`set` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
+`set`, `enable`, `disable` and `clear` require `router:write` and `optimizers:manage`; `show` requires `router:read`.
 
 ---
 
@@ -976,10 +1007,10 @@ routerly router call-config show my-api
 #### `routerly router call-config preview <router>`
 
 ```
-routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools]
+routerly router call-config preview <router> --tokens <n> [--output-tokens <n>] [--tools] [--json]
 ```
 
-Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
+With `--json` it prints `{ tier, applied, reason }`. When the configuration is off or no policy is enabled, `tier` and `applied` are `null`, `reason` is `off` or `no_policy` and the text says the request is sent unchanged. Says which tier a request of `--tokens` estimated input tokens falls in (with `--tools` it is at least medium; with `--output-tokens` and output thresholds set, the higher of the input and output tiers) and which settings it would be called with, using the configuration in force (the bound profile's, if any). Same rule as the dashboard Preview. Only the `tokens` policy is simulated: the `llm` and `decision` policies, in both modes, read the real request (see the Test page and Usage). Requires `router:read`.
 
 `show` prints the ordered policies (`llm=openai/gpt-5-nano>openai/gpt-5-mini@5000 (values) > tokens`, main model first, then the reserves), the input and output thresholds, client values and tiers. `show` and `set` also print a non-blocking warning for incoherent combinations (tier low with effort high, a smaller tier set higher than a larger one, a policy in values mode with nothing to propose or a single max output tokens value). `routerly router call-config --help` explains the feature.
 
@@ -1002,7 +1033,7 @@ Only the options you pass change. At least one option is required.
 | `--thresholds <medium>,<high>` | Estimated input tokens where each tier starts; medium below high. The output thresholds are kept |
 | `--medium-from-output-tokens <n\|none>` | Output tokens requested by the client (`max_tokens`) from which the tier is at least medium; `none` stops using it |
 | `--high-from-output-tokens <n\|none>` | Output tokens requested by the client from which the tier is high; `none` stops using it |
-| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `default` = `tokens` alone |
+| `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `none` = no policy (`default` is refused: no policy is on by default) |
 | `--policy-mode <list>` | Mode of the model policies, e.g. `llm=values,decision=tier`. `values` = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; `tier` = default. Only `llm` and `decision`, and only when listed in the policies |
 | `--from-file <path>` | Replace the whole configuration from a JSON file, before the other options apply |
 | `--json` | Print the saved router as JSON |
@@ -1010,6 +1041,7 @@ Only the options you pass change. At least one option is required.
 ```bash
 routerly router call-config set my-api --enable --tier low --effort low --max-output-tokens 512
 routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
+routerly router call-config set my-api --policies tokens
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserves after ">", tried in order
 routerly router call-config set my-api --high-from-output-tokens 16000
@@ -1067,6 +1099,12 @@ routerly router model add my-api anthropic/claude-opus-4-6 --prompt "Use for com
 | Option | Description |
 |--------|-------------|
 | `--prompt <text>` | Routing guidance for the LLM routing policy (not sent upstream) |
+
+A model that cannot receive traffic (disabled, new, unavailable, or on a disabled or deleted connection) cannot be added: exit code `1` with the reason and what to do. The same applies to every command that writes a model into a router, profile or experiment ([`model_not_selectable`](../api/management.md#selecting-a-model-model_not_selectable)). Models already saved there stay.
+
+```
+Error: Model "openai/gpt-5.1" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/gpt-5.1) or choose another model.
+```
 
 Rejects `__passthrough__` (exit 1) — the pass-through entry cannot be added
 manually. A model id that is not in the model registry is still added, with a
@@ -1377,7 +1415,7 @@ routerly router pii list my-api --json
 Output example:
 
 ```
-PII Policies - my-api
+PII policies - my-api
   #   Enabled   Target     Entities
   0   yes       both       EMAIL, PHONE, CREDIT_CARD, SSN, IBAN
   1   yes       request    EMAIL, PHONE
@@ -1765,11 +1803,11 @@ routerly resilience status [options]
 - **Level** - `provider` / `connection` / `model`
 - **ID** - the provider, connection, or model ID this entry tracks
 - **State** - `closed` (green, healthy) / `open` (red, tripped) / `half-open` (yellow, probing recovery)
-- **Last Fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
+- **Last fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
 - **Failures** - failure count contributing to the current state
-- **Opened At** - when the breaker left `closed`, or `-`
-- **Cooldown Until** - connection cooldown / rate-limit expiry, or `-`
-- **Lockout Until** - model-instance lockout expiry, or `-`
+- **Opened at** - when the breaker left `closed`, or `-`
+- **Cooldown until** - connection cooldown / rate-limit expiry, or `-`
+- **Lockout until** - model-instance lockout expiry, or `-`
 
 If no entries have been recorded yet, prints `No resilience entries recorded yet.` instead of an empty table.
 
@@ -1924,7 +1962,8 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 |--------|-------------|
 | `--kind <kind>` | `routing`, `optimizer` or `security` - required |
 | `--label <label>` | Label for the new profile - required |
-| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`); with another kind the command exits 1 |
+| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`, `decision-model`); with another kind the command exits 1 |
+| `--ranking-model`, `--ranking-fallback-models`, `--ranking-timeout-ms`, `--ranking-min-confidence` | Decision model, reserves, time budget and minimum confidence of `decision-model` (same as `router routing update`) |
 | `--selector <type>` | `routing` profiles only: `argmax` (default) or `weighted-random`, see [Selectors](../concepts/routing.md#selectors). With another kind the command exits 1 |
 | `--fallback-strategy <strategy>` | `next-best` (default), `retry-after-cooldown` or `abort`, `routing` profiles only; with another kind the command exits 1. `abort` prints a warning on stderr: the request fails at the first provider error. See [Fallback Strategies](../concepts/routing.md#fallback-strategies) |
 | `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path` |
@@ -1936,7 +1975,7 @@ routerly profiles create --kind routing --label "My Routing"
 routerly profiles create --kind routing --label "Spread" --selector weighted-random
 routerly profiles create --kind routing --label "My Routing" --ranking-algorithm default
 routerly profiles create --kind routing --label "Strict" --fallback-strategy abort
-routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"tiers":{"low":{"maxOutputTokens":512}}}'
+routerly profiles create --kind routing --label "Capped" --call-config '{"enabled":true,"policies":[{"type":"tokens","enabled":true}],"tiers":{"low":{"maxOutputTokens":512}}}'
 routerly profiles create --kind routing --label "EU only" --privacy-requirements '{"regions":["eu"],"noTraining":true}'
 routerly profiles create --kind security --label "My Guardrails" --json
 ```
@@ -1964,7 +2003,8 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--sele
 | Option | Description |
 |--------|-------------|
 | `--label <label>` | New label |
-| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`) |
+| `--ranking-algorithm <id>` | Ranking algorithm, `routing` profiles only (`default`, `decision-model`) |
+| `--ranking-model`, `--ranking-fallback-models`, `--ranking-timeout-ms`, `--ranking-min-confidence` | Decision model, reserves, time budget and minimum confidence of `decision-model`; reserves, timeout or confidence alone edit the stored settings |
 | `--selector <type>` | Selector, `routing` profiles only: `argmax` or `weighted-random`. Any other value exits 1 as for `create` |
 | `--fallback-strategy <strategy>` | `next-best`, `retry-after-cooldown` or `abort`, `routing` profiles only; `abort` prints a warning on stderr |
 | `--call-config <json\|@file>` | Replace the [call configuration](../concepts/call-configuration.md), `routing` profiles only |
@@ -2123,17 +2163,17 @@ routerly optimizers list
 ┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
 │ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ lossless    │ yes       │ -                            │
+│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
+│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ recoverable │ yes       │ -                            │
+│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context Headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
+│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON Table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
+│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance Filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
+│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
 │ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
 ├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
@@ -2154,14 +2194,14 @@ routerly optimizers list --json
     "id": "session-dedup",
     "klass": "lossless",
     "installed": true,
-    "label": "Session Dedup",
+    "label": "Session dedup",
     "description": "Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run."
   },
   {
     "id": "ccr",
     "klass": "recoverable",
     "installed": true,
-    "label": "Conversation Context Reduction",
+    "label": "Conversation context reduction",
     "description": "Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.",
     "threshold": {
       "label": "Recent turns to keep",
@@ -2323,15 +2363,15 @@ routerly optimizers config Test --order session-dedup,caveman,rtk,relevance,ccr
 ┌───┬───────────────┬────────────────────────────────┬─────────┬─────────────┬────────────┐
 │ # │ ID            │ Name                           │ Enabled │ Threshold   │ Checkpoint │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 1 │ session-dedup │ Session Dedup                  │ yes     │ -           │ -          │
+│ 1 │ session-dedup │ Session dedup                  │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
 │ 2 │ caveman       │ Caveman                        │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 3 │ rtk           │ Redundant Token Killer         │ yes     │ -           │ -          │
+│ 3 │ rtk           │ Redundant token killer         │ yes     │ -           │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 4 │ relevance     │ Relevance Filter               │ yes     │ 0.3         │ -          │
+│ 4 │ relevance     │ Relevance filter               │ yes     │ 0.3         │ -          │
 ├───┼───────────────┼────────────────────────────────┼─────────┼─────────────┼────────────┤
-│ 5 │ ccr           │ Conversation Context Reduction │ no      │ 3 (default) │ -          │
+│ 5 │ ccr           │ Conversation context reduction │ no      │ 3 (default) │ -          │
 └───┴───────────────┴────────────────────────────────┴─────────┴─────────────┴────────────┘
 ```
 
@@ -2417,15 +2457,15 @@ Saved:         14
 ┌───────────────┬────────────────────────────────┬────────┬───────┬───────┬───────────────────────────────────────────────────────────┐
 │ ID            │ Name                           │ Before │ After │ Saved │ Note                                                      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ ccr           │ Conversation Context Reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
+│ ccr           │ Conversation context reduction │ 46     │ 46    │ 0     │ Conversation has 2 turns; condensing starts above 3.      │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ session-dedup │ Session Dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
+│ session-dedup │ Session dedup                  │ 46     │ 46    │ 0     │ No message repeats three or more times in a row.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
 │ caveman       │ Caveman                        │ 46     │ 32    │ 14    │                                                           │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ rtk           │ Redundant Token Killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
+│ rtk           │ Redundant token killer         │ 32     │ 32    │ 0     │ No redundant whitespace or repeated block found.          │
 ├───────────────┼────────────────────────────────┼────────┼───────┼───────┼───────────────────────────────────────────────────────────┤
-│ headroom      │ Context Headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
+│ headroom      │ Context headroom               │ 32     │ 32    │ 0     │ No context window known for the requested model (unnamed).│
 └───────────────┴────────────────────────────────┴────────┴───────┴───────┴───────────────────────────────────────────────────────────┘
 ```
 
@@ -2519,28 +2559,63 @@ routerly spend-groups delete team-a
 
 ## `routerly mcp-server`
 
-Manage the upstream MCP servers reached through the [MCP gateway](../concepts/mcp-gateway.md) (not the client-facing `routerly mcp` tokens). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest.
+Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
+
+`--stdio <command>` creates a [local server](../concepts/mcp-gateway.md#transports): any program on the Routerly machine, with one `--arg` per argument (dashes included) and one `--env NAME=value` per variable. It excludes `--url`, `--header` and `--from-catalog`, and prints the risk notice. In `update`, `--arg` replaces all arguments, `--clear-args` removes them, `--env`/`--remove-env` keep the other stored variables. `list` and `show` print transport and command line.
+
+```bash
+routerly mcp-server add demo --stdio npx --arg -y --arg @modelcontextprotocol/server-everything --env API_TOKEN=abc
+```
 
 ```bash
 routerly mcp-server list [--json]
 routerly mcp-server show <id> [--json]
-routerly mcp-server add <id> --url <url> [--label <l>] [--header Name=value]... [--allow-private-network] [--timeout-ms <ms>] [--limit-calls <n> [--limit-period hourly|daily|weekly|monthly|yearly]]
-routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--allow-private-network|--no-private-network] [--limit-calls <n>] [--no-limit]
+routerly mcp-server add <id> [--url <url> | --from-catalog <entry> | --stdio <command>] [--label <l>] [--header Name=value]... [--arg <value>]... [--env NAME=value]... [--timeout-ms <ms>]
+routerly mcp-server update <id> [--label] [--url] [--enable|--disable] [--header Name=value]... [--remove-header Name]... [--stdio <command>] [--arg <value>]... [--clear-args] [--env NAME=value]... [--remove-env NAME]...
 routerly mcp-server remove <id>
 routerly mcp-server discover <id>
+routerly mcp-server test <id>
 routerly mcp-server tool enable <id> <tool> [--write]
 routerly mcp-server tool disable <id> <tool>
+routerly mcp-server catalog list|show <entry>|verify [entry]
+routerly mcp-server add <id> --url <url> --oauth [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server update <id> [--oauth|--no-oauth] [--oauth-client-id <id>] [--oauth-client-secret-stdin] [--oauth-scope <scope>]
+routerly mcp-server oauth connect <id> [--no-wait]          # prints the address to approve in a browser
+routerly mcp-server oauth status <id> [--json]
+routerly mcp-server oauth disconnect <id> [--yes]           # forgets and revokes; says so when there was nothing to forget
 ```
-
-Example:
 
 ```bash
-routerly mcp-server add files --url https://mcp.example.com/mcp --header "Authorization=Bearer abc" --limit-calls 500 --limit-period daily
-routerly mcp-server discover files
-routerly mcp-server tool enable files read_file
+routerly mcp-server add wiki --from-catalog deepwiki
+routerly mcp-server discover wiki
+routerly mcp-server tool enable wiki ask_wiki_question
+
+# A server that asks you to sign in
+routerly mcp-server add notes --url https://mcp.example.com/mcp --oauth
+routerly mcp-server oauth connect notes
+routerly mcp-server discover notes
 ```
 
-Clients then see `files__read_file` on `/mcp`.
+## `routerly mcp-gateway`
+
+Manage gateways and their secrets. Permissions as above. A secret value is printed **once**.
+
+```bash
+routerly mcp-gateway list|show <id> [--json]
+routerly mcp-gateway add <id> [--label <l>]                 # access with secrets; nothing exposed yet
+routerly mcp-gateway edit <id> [--label <l>] [--enable|--disable]
+routerly mcp-gateway remove <id>
+routerly mcp-gateway expose <id> <server/tool>...
+routerly mcp-gateway unexpose <id> <server/tool>...
+routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
+routerly mcp-gateway close <id>                             # back to secrets
+routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit <spec>]...
+routerly mcp-gateway secret list <id>
+routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit <spec>]... [--clear-limits]
+routerly mcp-gateway secret revoke <id> <secretId>
+```
+
+Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
@@ -3157,7 +3232,7 @@ Cline: is configured by hand
 Cline panel > settings (gear icon):
 1. API Provider: OpenAI Compatible.
 2. Base URL: http://localhost:3000/v1
-3. API Key: sk-rt-YOUR_ROUTER_TOKEN
+3. API key: sk-rt-YOUR_ROUTER_TOKEN
 4. Model ID: routerly/ada, or any model registered in your router.
 
 Docs: https://doc.routerly.ai/next/integrations/clients/cline
@@ -3396,7 +3471,7 @@ routerly mcp serve [--token <token>]
 Run the MCP server over stdio for local clients (Claude Desktop and similar).
 Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables).
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
 
 | Option | Description |
@@ -3535,7 +3610,7 @@ routerly report savings --router my-api --period weekly
 ```
 
 ```
-Savings Report — WEEKLY
+Savings report — WEEKLY
 
 Compared calls: 187
 Actual cost:    $0.114500
@@ -3562,9 +3637,9 @@ What the optimizers removed
 ┌───────────────┬────────────────────────────────┬───────────────┬──────────────┬────────────┬─────────────┐
 │ ID            │ Name                           │ Calls changed │ Tokens saved │ Cost saved │ Rolled back │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ session-dedup │ Session Dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
+│ session-dedup │ Session dedup                  │ 91            │ 18,442       │ $0.014120  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
-│ ccr           │ Conversation Context Reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
+│ ccr           │ Conversation context reduction │ 74            │ 126,905      │ $0.097180  │ 0           │
 ├───────────────┼────────────────────────────────┼───────────────┼──────────────┼────────────┼─────────────┤
 │ caveman       │ Caveman                        │ 12            │ 3,318        │ $0.002540  │ 5           │
 └───────────────┴────────────────────────────────┴───────────────┴──────────────┴────────────┴─────────────┘
@@ -3621,7 +3696,7 @@ routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: 
 
 ### `routerly report trace-content`
 
-Show the captured prompt and response text of a request, phase by phase, marking what each step changed. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. A step published by an orchestrator's candidate is headed with `router: <name>` (ROUT-945). Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
 
 ```
 routerly report trace-content <id> [--json]

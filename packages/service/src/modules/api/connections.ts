@@ -5,18 +5,18 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { connectionEndpoint } from '../provider/resolve.js';
-import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
-import { catalogFetcher } from '../catalog/fetcher.js';
+import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
+import { connectionEndpoint } from '../provider/resolve.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
@@ -62,7 +62,12 @@ function syncConnection(req: FastifyRequest, connectionId: string): Promise<Cata
   return syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId, actor: syncActor(req) }).catch(emptySync);
 }
 
-function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown> } {
+/** Endpoint the connection really talks to (its own, else its provider's default), for lists that show it. */
+function resolvedEndpoint(connection: ProviderConnection): string | undefined {
+  return connectionEndpoint(connection) || (providersConf as Record<string, { endpoint?: string }>)[connection.providerId]?.endpoint || undefined;
+}
+
+function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown>; resolvedEndpoint?: string } {
   const safe: Record<string, unknown> = {};
   for (const f of SAFE_CRED_FIELDS) {
     const v = connection.credentials?.[f];
@@ -70,7 +75,9 @@ function redactConnection(connection: ProviderConnection): Omit<ProviderConnecti
   }
   // With exactOptionalPropertyTypes an optional prop is cleared by dropping the
   // key, not by assigning undefined. Same JSON either way.
-  const { credentials: _secret, ...rest } = connection;
+  const { credentials: _secret, ...base } = connection;
+  const endpoint = resolvedEndpoint(connection);
+  const rest = endpoint ? { ...base, resolvedEndpoint: endpoint } : base;
   return Object.keys(safe).length > 0 ? { ...rest, credentials: safe } : rest;
 }
 
@@ -161,6 +168,17 @@ export function buildConnectionCredentials(
 ): Record<string, unknown> {
   const supportLevel = getProviderDescriptor(provider)?.supportLevel;
   const plain: Record<string, unknown> = {};
+  if (supportLevel === 'oauth') {
+    // Ends of an OAuth token are trimmed on save (ROUT-935); inner whitespace is refused before this.
+    const trim = (value: string | undefined) => value?.trim();
+    fields = {
+      ...fields,
+      apiKey: trim(fields.apiKey),
+      authFilePath: trim(fields.authFilePath),
+      oauthPlain: trim(fields.oauthPlain),
+      refreshPlain: trim(fields.refreshPlain),
+    };
+  }
   if (supportLevel === 'web') {
     if (fields.apiKey) plain.cookiePlain = fields.apiKey;
     if (fields.cfClearance) plain.cfClearancePlain = fields.cfClearance;
@@ -182,6 +200,33 @@ export function buildConnectionCredentials(
     if (typeof value === 'string' && value !== '') plain[key] = value;
   }
   return encryptConnectionCredentials(provider, plain);
+}
+
+/** Error body for an Ollama Cloud connection without its key (every request answers 401 without one). */
+export function apiKeyRequiredBody(): { error: 'api_key_required'; message: string; fields: { path: string; message: string }[] } {
+  const message = 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
+  return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
+}
+
+export const OAUTH_TOKEN_WHITESPACE_MESSAGE = 'The OAuth token contains spaces or line breaks inside. Paste the whole token again, without them.';
+
+/** Error body for an OAuth token input with whitespace inside (ROUT-935), or null when every input is clean.
+ *  Run before anything is written. `pathOf` names each input in `fields` (e.g. `credentials.oauthPlain`).
+ *  openai-oauth's apiKey is the Codex auth file path, not a token, so it is not checked. */
+export function oauthTokenWhitespaceBody(
+  providerId: string,
+  values: { apiKey?: string | undefined; oauthPlain?: string | undefined; refreshPlain?: string | undefined },
+  pathOf: (key: string) => string,
+  message = OAUTH_TOKEN_WHITESPACE_MESSAGE,
+): { error: 'oauth_token_whitespace'; message: string; fields: { path: string; message: string }[] } | null {
+  if (getProviderDescriptor(providerId)?.supportLevel !== 'oauth') return null;
+  const keys = providerId === 'openai-oauth' ? ['oauthPlain', 'refreshPlain'] : ['apiKey', 'oauthPlain', 'refreshPlain'];
+  const bad = keys.filter(key => {
+    const value = values[key as keyof typeof values];
+    return typeof value === 'string' && oauthTokenHasInnerWhitespace(value);
+  });
+  if (bad.length === 0) return null;
+  return { error: 'oauth_token_whitespace', message, fields: bad.map(key => ({ path: pathOf(key), message })) };
 }
 
 // ── Zod schemas ────────────────────────────────────────────────────────────────
@@ -226,6 +271,7 @@ export const connectionQuotaSchema = z.object({
   }).superRefine((w, ctx) => {
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
+  freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
 });
 
 const connectionSchema = z.object({
@@ -324,46 +370,6 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
   });
 
-  // Models the connection's upstream offers (GET <endpoint>/models, OpenAI-compatible). The key is read here,
-  // never returned. Upstream failures are 502, not 401: a 401 from the management API means "session expired".
-  fastify.get<{ Params: { id: string } }>('/api/connections/:id/models', async (req, reply) => {
-    if (!requirePerm(req, 'connections:read', reply)) return;
-    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
-    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    const endpoint = connectionEndpoint(connection);
-    if (!endpoint) {
-      return reply.status(422).send({ error: 'connection_has_no_endpoint', message: 'This connection has no endpoint to list models from' });
-    }
-    const apiKey = typeof connection.credentials?.apiKey === 'string' ? connection.credentials.apiKey : '';
-    let res: Response;
-    try {
-      res = await fetch(`${endpoint.replace(/\/+$/, '')}/models`, {
-        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch (err) {
-      req.log.warn({ connectionId: connection.id, err: err instanceof Error ? err.message : String(err) }, 'upstream model list failed');
-      return reply.status(502).send({ error: 'upstream_unreachable', message: `Cannot reach ${endpoint}: ${err instanceof Error ? err.message : String(err)}` });
-    }
-    if (res.status === 401 || res.status === 403) {
-      return reply.status(502).send({ error: 'upstream_unauthorized', message: `The upstream rejected the connection's key (HTTP ${res.status})` });
-    }
-    const body = res.ok ? await res.json().catch(() => undefined) as { data?: unknown } | undefined : undefined;
-    if (!body || !Array.isArray(body.data)) {
-      return reply.status(502).send({ error: 'upstream_invalid_response', message: `The upstream did not return an OpenAI-style model list (HTTP ${res.status})` });
-    }
-    const registered = new Set((await readConfig('instances')).filter(i => i.connectionId === connection.id)
-      .map(i => i.upstreamModelId ?? ''));
-    const models = (body.data as { id?: unknown; owned_by?: unknown }[])
-      .filter(m => typeof m.id === 'string' && m.id !== '')
-      .map(m => ({
-        id: m.id as string,
-        ...(typeof m.owned_by === 'string' ? { ownedBy: m.owned_by } : {}),
-        configured: registered.has(m.id as string),
-      }));
-    return reply.send({ models, source: 'upstream' });
-  });
-
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
@@ -375,12 +381,16 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     );
     if ('error' in resolved) return reply.status(400).send({ error: 'label_taken', message: resolved.error });
 
+    const badToken = oauthTokenWhitespaceBody(parsed.data.providerId, parsed.data.credentials ?? {}, key => `credentials.${key}`);
+    if (badToken) return reply.status(400).send(badToken);
     const credentials = buildConnectionCredentials(parsed.data.providerId, parsed.data.credentials ?? {});
     // An anthropic-oauth connection without its token can never work: reject it at creation.
     // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
     if (parsed.data.providerId === 'anthropic-oauth' && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
+    // Ollama Cloud rejects every request without a key (401): refuse the connection up front.
+    if (parsed.data.providerId === 'ollama-cloud' && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody());
     if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
       return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
     }
@@ -411,6 +421,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
     const effectiveProviderId = parsed.data.providerId ?? connections[index]!.providerId;
 
+    const badToken = parsed.data.credentials
+      ? oauthTokenWhitespaceBody(effectiveProviderId, parsed.data.credentials, key => `credentials.${key}`)
+      : null;
+    if (badToken) return reply.status(400).send(badToken);
+
     const patchData = { ...parsed.data } as Partial<ProviderConnection>;
     if (parsed.data.label !== undefined) {
       const others = connections.filter((_, i) => i !== index);
@@ -428,6 +443,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
+    // Ollama Cloud rejects every request without a key: a patch cannot leave the connection without one either.
+    if (updated.providerId === 'ollama-cloud' && !updated.credentials?.apiKey) {
+      return reply.status(400).send(apiKeyRequiredBody());
+    }
     if (parsed.data.privacy === null) delete updated.privacy;
     if (parsed.data.quota === null) delete updated.quota;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
@@ -476,13 +495,14 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   // Catalog of the connection's provider, with `present` = already on THIS connection (connection + upstream id).
   // A provider with no catalog (custom, azure-openai...) is a business-rule error: the models come from the upstream.
+  // Every proposable catalog model of the provider (see isProposable) is listed and importable.
   async function connectionCatalog(connectionId: string) {
     const connection = (await readConfig('connections')).find(c => c.id === connectionId);
     if (!connection) return { status: 404 as const, body: { error: 'not_found', message: 'Connection not found' } };
     const catalog = await catalogFetcher.get(PRODUCT_VERSION).catch(() => ({}) as ProviderCatalog);
-    const models = (catalog[connection.providerId]?.models ?? []).filter(m => !m.deprecated);
+    const models = (catalog[connection.providerId]?.models ?? []).filter(m => isProposable(connection.providerId, m));
     if (models.length === 0) {
-      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; list the upstream models with: routerly connections models ${connection.label}` } };
+      return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
     }
     return { connection, models };
   }
@@ -575,9 +595,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(updated);
   });
 
-  fastify.delete<{ Params: { id: string } }>('/api/instances/:id', async (req, reply) => {
+  fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const res = await deleteInstance(req.params.id);
+    const res = await deleteInstance(req.params.id, req.query.cascade === 'true' || req.query.cascade === '1');
     if (!res.ok) return reply.status(res.status).send(res.body);
     audit(req, 'instance:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

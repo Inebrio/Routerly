@@ -240,7 +240,7 @@ describe('RouterDashboardTab — what the optimizers removed', () => {
     }));
     renderTab();
     await waitFor(() => expect(screen.getByText('What the optimizers removed')).toBeInTheDocument());
-    expect(screen.getByText('Conversation Context Reduction')).toBeInTheDocument();
+    expect(screen.getByText('Conversation context reduction')).toBeInTheDocument();
     expect(screen.getByText('4,200')).toBeInTheDocument();
     expect(screen.getByText('Caveman')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
@@ -367,7 +367,7 @@ describe('RouterDashboardTab — empty period', () => {
       ? makeStats({ records: [{ timestamp: '2026-03-14T10:00:00Z' }] }) : noCalls()));
     expect(await screen.findByText('No requests in this period')).toBeInTheDocument();
     expect(screen.getByText(/the latest on .*2026/)).toBeInTheDocument();
-    expect(href('Open Usage')).toBe('/dashboard/usage');
+    expect(href('Open usage')).toBe('/dashboard/usage');
     const allCall = mockGetUsage.mock.calls.find(c => c[0] === 'all')!;
     expect(allCall.slice(1, 6)).toEqual(['proj-1', undefined, undefined, 1, 1]);
     mockGetUsage.mockResolvedValue(makeStats());
@@ -397,7 +397,7 @@ describe('RouterDashboardTab — partial and passthrough data', () => {
   });
 
   it('compactor on and idle: one compact line, no table', async () => {
-    renderTab({ ...baseRouter, compactor: { mode: 'if-needed', policies: [] } });
+    renderTab({ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [] } });
     expect(await screen.findByText('The compactor has not shrunk any request in this period.')).toBeInTheDocument();
     expect(document.querySelector('.empty-state')).toBeNull();
   });

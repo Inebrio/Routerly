@@ -3,7 +3,7 @@ title: CLI Overview
 sidebar_position: 1
 ---
 
-# CLI Overview
+# CLI overview
 
 The `routerly` CLI lets you manage all aspects of a Routerly instance from the terminal — models, routers, users, usage reports, and service configuration. It communicates with the running Routerly service via its management API.
 
@@ -29,7 +29,7 @@ routerly auth login --url http://localhost:3000 --email admin@example.com
 
 You will be prompted for your password. On success, a JWT session token is saved in `~/.routerly/cli/auth.json`.
 
-### Multiple Accounts
+### Multiple accounts
 
 You can manage multiple Routerly instances with named aliases:
 
@@ -72,7 +72,7 @@ routerly auth logout --alias production   # logs out a specific account
 
 ---
 
-## Current Service Status
+## Current service status
 
 ```bash
 routerly status
@@ -82,7 +82,7 @@ Prints: service URL, version, uptime, and whether the service is reachable. Add 
 
 ---
 
-## Global Options
+## Global options
 
 | Option | Description |
 |--------|-------------|
@@ -94,7 +94,7 @@ Prints: service URL, version, uptime, and whether the service is reachable. Add 
 
 ---
 
-## Command Groups
+## Command groups
 
 | Group | Description |
 |-------|-------------|

@@ -866,6 +866,17 @@ describe('routeRequest', () => {
     expect(result.models[0]!.model).toBe('m2')
   })
 
+  it('demotes: the demoted model goes last even with the best score, never removed (ROUT-571/573)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.2 }], demotes: ['m1'] })
+    const router = makeRouter(['m1', 'm2'], [{ type: 'cheapest', enabled: true }])
+    expect((await routeRequest(request, router)).models.map(m => m.model)).toEqual(['m2', 'm1'])
+    // every candidate demoted: normal ranking, nothing excluded
+    mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.2 }], demotes: ['m1', 'm2'] })
+    expect((await routeRequest(request, router)).models.map(m => m.model)).toEqual(['m1', 'm2'])
+  })
+
   it('policy with routing for excluded models only → eligible.length === 0 → abstain (line 237 true branch)', async () => {
     // m1 and m2 are candidates. Policy excludes m1. Policy also returns routing for m1
     // only (not m2). After exclusion, scoringCandidates = [m2].
@@ -1194,12 +1205,61 @@ describe('routeRequest: compactorActive for the context policy (ROUT-757)', () =
   it('is false without a compactor, in mode never, or with no enabled step', async () => {
     expect(await seen(undefined)).toBe(false)
     vi.clearAllMocks()
-    expect(await seen({ mode: 'never', policies: [step(true)] })).toBe(false)
+    expect(await seen({ enabled: true, mode: 'never', policies: [step(true)] })).toBe(false)
     vi.clearAllMocks()
-    expect(await seen({ mode: 'if-needed', policies: [step(false)] })).toBe(false)
+    expect(await seen({ enabled: true, mode: 'if-needed', policies: [step(false)] })).toBe(false)
   })
 
   it('is true when the mode is not never and a step is enabled', async () => {
-    expect(await seen({ mode: 'if-needed', policies: [step(true)] })).toBe(true)
+    expect(await seen({ enabled: true, mode: 'if-needed', policies: [step(true)] })).toBe(true)
+  })
+
+  it('is false when the saved compactor is switched off (enabled:false), whatever its mode and steps (ROUT-926)', async () => {
+    expect(await seen({ enabled: false, mode: 'always', policies: [step(true)] })).toBe(false)
+  })
+})
+
+describe('decision policy trace (ROUT-894)', () => {
+  it('returns the policy entries in the result trace (route preview), with score and confidence per candidate', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    const emit = vi.fn()
+    // No decision model configured: the policy abstains and says why.
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }]), undefined, emit)
+    const entry = result.trace.find(e => e.message === 'decision-policy:result')
+    expect(entry?.details).toMatchObject({ abstained: true, reason: 'skipped' })
+    expect(emit.mock.calls.filter((c: any) => c[0].message === 'decision-policy:result')).toHaveLength(1)
+  })
+})
+
+describe('yielding excludes (ROUT-895)', () => {
+  it('applies a yielding exclude while a candidate survives, and says so', async () => {
+    mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }], excludes: ['m2'], yieldingExcludes: true })
+    const result = await routeRequest(request, makeRouter(['m1', 'm2', 'm3'], [{ type: 'capability', enabled: true }]))
+    expect(result.models.map(m => m.model)).toEqual(expect.arrayContaining(['m1', 'm3']))
+    expect(result.models.map(m => m.model)).not.toContain('m2')
+    expect(result.trace.map(e => e.message)).not.toContain('router:excludes-ignored')
+  })
+
+  it('ignores a yielding exclude that would remove every candidate, and keeps serving; the trace says so', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [], excludes: ['m1', 'm2'], yieldingExcludes: true })
+    const emitted: { message: string; details: Record<string, unknown> }[] = []
+    const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }]), undefined, e => { emitted.push(e as never) })
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'm2'])
+    expect(emitted.map(e => e.message)).toContain('router:excludes-ignored')
+    expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toEqual({ policy: 'capability', models: ['m1', 'm2'], reason: 'would_exclude_all' })
+  })
+
+  it('a yielding exclude is judged after the hard excludes of other policies: what they left is never emptied', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCapabilityPolicy.mockResolvedValue({ routing: [], excludes: ['m1'] })
+    mockFairnessPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], yieldingExcludes: true })
+    const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
+    expect(result.models.map(m => m.model)).toEqual(['m2'])
+    expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
   })
 })

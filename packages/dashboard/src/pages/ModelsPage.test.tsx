@@ -6,7 +6,8 @@ import { ModelsPage } from './ModelsPage';
 
 vi.mock('../api', () => ({
   getModels: vi.fn(),
-  deleteModel: vi.fn(),
+  deleteModels: vi.fn(),
+  getModelUsages: vi.fn(),
   getProviderHealth: vi.fn(),
   testModel: vi.fn(),
   runModelConformance: vi.fn(),
@@ -15,6 +16,8 @@ vi.mock('../api', () => ({
   getProviderDescriptors: vi.fn(),
   getRouters: vi.fn(),
   setModelsEnabled: vi.fn(),
+  testModels: vi.fn(),
+  importCatalogModels: vi.fn(),
   routerReferencesModel: (r: { models: { modelId: string }[] }, id: string) => r.models.some(m => m.modelId === id),
 }));
 
@@ -62,21 +65,23 @@ vi.mock('react-router-dom', async (importActual) => {
 
 // ponytail: stub ConfirmDialog so it renders inline without portal issues
 vi.mock('../components/ConfirmDialog', () => ({
-  ConfirmDialog: ({ message, onConfirm, onCancel }: {
-    message: string; onConfirm: () => void; onCancel: () => void;
+  ConfirmDialog: ({ message, onConfirm, onCancel, confirmLabel, children }: {
+    message: string; onConfirm: () => void; onCancel: () => void; confirmLabel?: string; children?: import('react').ReactNode;
   }) => (
     <div data-testid="confirm-dialog">
       <span>{message}</span>
-      <button onClick={onConfirm}>Confirm</button>
+      {children}
+      <button onClick={onConfirm}>{confirmLabel ?? 'Confirm'}</button>
       <button onClick={onCancel}>Cancel</button>
     </div>
   ),
 }));
 
-import { getModels, deleteModel, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled } from '../api';
+import { getModels, deleteModels, getModelUsages, getProviderHealth, testModel, runModelConformance, resetResilience, getConnections, getProviderDescriptors, getRouters, setModelsEnabled, testModels } from '../api';
 
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
-const mockDeleteModel = vi.mocked(deleteModel as (id: string) => Promise<unknown>);
+const mockDeleteModel = vi.mocked(deleteModels as (...a: unknown[]) => Promise<unknown>);
+const mockGetModelUsages = vi.mocked(getModelUsages as (...a: unknown[]) => Promise<unknown>);
 const mockGetProviderHealth = vi.mocked(getProviderHealth as () => Promise<unknown>);
 const mockRunConformance = vi.mocked(runModelConformance as (id: string) => Promise<unknown>);
 const mockTestModel = vi.mocked(testModel as (id: string) => Promise<unknown>);
@@ -124,7 +129,8 @@ function renderPage(search = '') {
 
 beforeEach(() => {
   mockGetModels.mockResolvedValue([]);
-  mockDeleteModel.mockResolvedValue(undefined);
+  mockDeleteModel.mockImplementation(async (ids: unknown) => ({ deleted: ids, detached: [] }));
+  mockGetModelUsages.mockResolvedValue([]);
   mockGetProviderHealth.mockResolvedValue({ providers: [] });
   mockTestModel.mockResolvedValue({ ok: true, latencyMs: 120 });
   mockGetConnections.mockResolvedValue([]);
@@ -149,15 +155,22 @@ describe('ModelsPage — models list', () => {
     expect(screen.getAllByText('openai').length).toBeGreaterThan(0);
   });
 
-  it('links the model id to its own page and has no row click or per-row actions (ROUT-839)', async () => {
+  it('row click opens the model; row actions are icon buttons with a tooltip, as in Users and Routers (ROUT-862)', async () => {
     mockGetModels.mockResolvedValue([makeModel()]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     expect(screen.getByRole('link', { name: 'gpt-4o' }).getAttribute('href')).toBe('/dashboard/models/gpt-4o');
-    await userEvent.click(screen.getByText('gpt-4o').closest('tr')!);
+    await userEvent.click(screen.getByText('gpt-4o').closest('tr')!.querySelectorAll('td')[3]!);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models/gpt-4o');
+    mockNavigate.mockClear();
+    for (const t of ['Edit', 'Clone', 'Remove', 'Test']) {
+      const b = screen.getByTitle(t);
+      expect(b.className).toContain('btn-icon');
+      expect(b.textContent).toBe('');
+    }
+    await userEvent.click(screen.getByTitle('Clone'));
     expect(mockNavigate).not.toHaveBeenCalled();
-    for (const t of ['Edit', 'Clone', 'Remove', 'Test', 'Run conformance check']) expect(screen.queryByTitle(t)).toBeNull();
-    expect(screen.queryByRole('link', { name: /Add Model|Discover/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model|Discover/i })).toBeNull();
     expect(screen.getByText(/from its provider page/)).toBeTruthy();
   });
 
@@ -207,6 +220,21 @@ describe('ModelsPage — models list', () => {
     expect(screen.getByText('claude-3')).toBeTruthy();
   });
 
+  it('capability filter shows models with undeclared capabilities (ROUT-836)', async () => {
+    const all = { tools: true, thinking: false, vision: true, json: true, embedding: false, streaming: true, audio: false, reasoningEffort: true, verbosity: true };
+    mockGetModels.mockResolvedValue([
+      makeModel({ id: 'declared-all', capabilities: all }),
+      makeModel({ id: 'partial', capabilities: { vision: true } }),
+      makeModel({ id: 'bare', capabilities: null }),
+    ]);
+    renderPage();
+    await waitFor(() => screen.getByText('bare'));
+    await userEvent.selectOptions(screen.getByTestId('searchable-All capabilities'), 'undeclared');
+    await waitFor(() => expect(screen.queryByText('declared-all')).toBeNull());
+    expect(screen.getByText('partial')).toBeTruthy();
+    expect(screen.getByText('bare')).toBeTruthy();
+  });
+
   it('shows "X of Y models" when filter is active', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'gpt-4o', provider: 'openai' }),
@@ -250,6 +278,16 @@ describe('ModelsPage — models list', () => {
     await waitFor(() => screen.getByText('no-data'));
     const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
     expect(cells('no-data').slice(5, 9)).toEqual(['—', '—', '—', '—']);
+    expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
+  });
+
+  it('ROUT-547: a model without a tracked price says "Not tracked", not 0 and not a dash', async () => {
+    const { cost: _c, ...noCost } = makeModel({ id: 'untracked-alias' }) as Record<string, unknown>;
+    mockGetModels.mockResolvedValue([noCost, makeModel({ id: 'free', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: null } })]);
+    renderPage();
+    await waitFor(() => screen.getByText('untracked-alias'));
+    const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
+    expect(cells('untracked-alias').slice(5, 7)).toEqual(['Not tracked', 'Not tracked']);
     expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
@@ -358,6 +396,23 @@ describe('ModelsPage — conformance (ROUT-713)', () => {
   });
 });
 
+describe('ModelsPage — connection disabled (ROUT-897)', () => {
+  it('shows the state as a badge and filters on it, agreeing with the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=connection_disabled');
+    await waitFor(() => screen.getByText('parked-model'));
+    expect(screen.queryByText('gpt-4o')).toBeNull();
+    expect(screen.getByTitle(/connection of this model is disabled/i)).toHaveTextContent('Connection disabled');
+  });
+
+  it('leaves it out of the enabled filter', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'parked-model', connectionEnabled: false }), makeModel()]);
+    renderPage('?status=enabled');
+    await waitFor(() => screen.getByText('gpt-4o'));
+    expect(screen.queryByText('parked-model')).toBeNull();
+  });
+});
+
 describe('ModelsPage — delete with ConfirmDialog (orphans only)', () => {
   it('shows confirm dialog when delete button clicked', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
@@ -379,18 +434,17 @@ describe('ModelsPage — delete with ConfirmDialog (orphans only)', () => {
     expect(mockDeleteModel).not.toHaveBeenCalled();
   });
 
-  it('confirms dialog calls deleteModel and removes row', async () => {
+  it('confirms dialog deletes the unused model and removes row', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
     await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith('gpt-4o'));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledWith(['gpt-4o'], false));
     await waitFor(() => expect(screen.queryByText('gpt-4o')).toBeNull());
   });
 
-  it('shows the error and keeps the row when deleteModel is rejected', async () => {
+  it('shows the error and keeps the row when the delete is rejected', async () => {
     mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
     mockDeleteModel.mockRejectedValue(new Error('Model "gpt-4o" is used by router(s): r1.'));
     renderPage();
@@ -596,7 +650,7 @@ describe('ModelsPage — health columns (merged table)', () => {
 // ── Sortable health + endpoint columns ────────────────────────────────────────
 
 describe('ModelsPage — sortable health and endpoint columns', () => {
-  it('Endpoint header is sortable in Models tab (renders sort icon)', async () => {
+  it('Provider header sorts by provider then endpoint; the endpoint is shown under the provider (ROUT-862)', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'b-model', endpoint: 'https://z.com/v1' }),
       makeModel({ id: 'a-model', endpoint: 'https://a.com/v1' }),
@@ -604,8 +658,8 @@ describe('ModelsPage — sortable health and endpoint columns', () => {
     // Endpoint sort lives under the Models tab (default tab)
     renderPage();
     await waitFor(() => screen.getByText('b-model'));
-    const endpointHeader = screen.getByText('Endpoint');
-    await userEvent.click(endpointHeader);
+    expect(screen.getByText('https://a.com/v1').getAttribute('title')).toBe('https://a.com/v1');
+    await userEvent.click(within(document.querySelector('thead')!).getByText('Provider'));
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     // asc: a.com before z.com
     expect(rows[0]?.textContent).toContain('a-model');
@@ -736,14 +790,14 @@ describe('ModelsPage — models tab sort keys', () => {
     await waitFor(() => expect(screen.getByText('$0.75')).toBeTruthy());
   });
 
-  it('sorts by Context Size (numOrInfinity: null → Infinity sinks to bottom)', async () => {
+  it('sorts by Context size (numOrInfinity: null → Infinity sinks to bottom)', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'small-ctx', contextWindow: 8000 }),
       makeModel({ id: 'no-ctx', contextWindow: null }),
     ]);
     renderPage();
     await waitFor(() => screen.getByText('small-ctx'));
-    await userEvent.click(screen.getByText('Context Size')); // asc: small-ctx first
+    await userEvent.click(screen.getByText('Context size')); // asc: small-ctx first
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     expect(rows[0]?.textContent).toContain('small-ctx');
   });
@@ -1103,7 +1157,7 @@ describe('ModelsPage — numOrInfinity via cache/context sort', () => {
     ]);
     renderPage();
     await waitFor(() => screen.getByText('a'));
-    await userEvent.click(screen.getByText('Context Size'));
+    await userEvent.click(screen.getByText('Context size'));
     expect(document.querySelectorAll('tbody tr').length).toBe(2);
   });
 });
@@ -1170,7 +1224,6 @@ describe('ModelsPage — branch coverage', () => {
       makeModel({ id: `del-${String(i).padStart(2, '0')}`, provider: 'openai', orphan: true })
     );
     mockGetModels.mockResolvedValue(many);
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText(/Page 1 of 2/));
     await userEvent.click(screen.getByRole('button', { name: /Next/ }));
@@ -1359,7 +1412,6 @@ describe('ModelsPage — branch coverage', () => {
     );
     mockGetModels.mockResolvedValue(manyModels);
     mockGetProviderHealth.mockResolvedValue({ providers: [] });
-    mockDeleteModel.mockResolvedValue(undefined);
     renderPage();
     await waitFor(() => screen.getByText('hm-00'));
     // Go to health tab and navigate to page 2
@@ -1389,7 +1441,7 @@ describe('ModelsPage — permissions', () => {
     mockGetModels.mockResolvedValue([makeModel()]);
     renderPage();
     await waitFor(() => screen.getByText('gpt-4o'));
-    expect(screen.queryByRole('link', { name: /Add Model/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Add model/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /Discover/i })).toBeNull();
     expect(screen.queryByTitle('Remove')).toBeNull();
     expect(screen.queryByTitle('Clone')).toBeNull();
@@ -1504,9 +1556,13 @@ describe('ModelsPage — catalog status', () => {
       renderPage();
       await waitFor(() => expect(screen.getByText('fresh')).toBeTruthy());
       expect(within(document.querySelector('tbody')!).getByText('New')).toBeTruthy();
-      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+      // A viewer can still select rows to test them, but is offered nothing that writes.
       expect(screen.queryByRole('toolbar')).toBeNull();
       expect(screen.queryByRole('button', { name: /Enable all new/ })).toBeNull();
+      await userEvent.click(screen.getByLabelText('Select off'));
+      const bar = within(screen.getByRole('toolbar'));
+      expect(bar.getByRole('button', { name: 'Test' })).toBeTruthy();
+      expect(bar.queryByRole('button', { name: /Enable|Disable|Remove|conformance/i })).toBeNull();
       expect(screen.queryByTitle('Enable')).toBeNull();
       expect(screen.queryByTitle('Disable')).toBeNull();
     } finally {
@@ -1529,5 +1585,131 @@ describe('ModelsPage — accessibilità', () => {
     expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected')).toBe('false');
     expect(screen.getByRole('link', { name: 'gpt-4o' })).toBeTruthy();
+  });
+});
+
+
+// ─── ROUT-862: the shared model table, bulk actions, kinds ───────────────────
+
+describe('ModelsPage — shared model table (ROUT-862)', () => {
+  const mockTestModels = vi.mocked(testModels as (...a: unknown[]) => Promise<unknown>);
+  const kinds = () => [
+    makeModel({ id: 'chat-ok', upstreamModelId: 'gpt-5' }),
+    makeModel({ id: 'rt', upstreamModelId: 'gpt-realtime-2' }),
+    makeModel({ id: 'gone', upstreamModelId: 'gpt-6-cyber', enabled: false, isNew: true, source: 'catalog', unavailable: 'not_offered' }),
+    makeModel({ id: 'fresh', upstreamModelId: 'gpt-4o', enabled: false, isNew: true, source: 'catalog' }),
+  ];
+
+  it('shows the type of each model and marks an unusable kind and a model the provider does not offer', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    await screen.findByText('rt');
+    const row = (id: string) => within(screen.getByText(id).closest('tr') as HTMLElement);
+    expect(row('rt').getByText('Realtime')).toBeTruthy();
+    expect(row('rt').queryByRole('button', { name: /^Test rt/ })).toBeNull(); // no test for a kind the gateway cannot serve
+    expect(row('gone').getByText('not available at the provider')).toBeTruthy();
+    expect(row('gone').getByText('New')).toBeTruthy();
+  });
+
+  it('"Enable all new" skips a model the provider does not offer', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    expect(await screen.findByRole('button', { name: /Enable all new \(1\)/ })).toBeTruthy();
+  });
+
+  it('bulk test: one call for the selected models, results with a readable reason, raw text only as detail', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    mockTestModels.mockResolvedValue({ marked: [], endpointSuspect: [], results: [
+      { id: 'chat-ok', ok: true, latencyMs: 120 },
+      { id: 'fresh', ok: false, latencyMs: 80, code: 'model_not_offered', detail: '404 The model `x` does not exist' },
+    ] });
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select fresh'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    await waitFor(() => expect(mockTestModels).toHaveBeenCalledWith(['chat-ok', 'fresh']));
+    expect(await screen.findByText(/Works \(120 ms\)/)).toBeTruthy();
+    expect(screen.getByText('Not offered by the provider')).toBeTruthy();
+    expect(screen.getByText(/does not exist/).className).toContain('notice-detail');
+    expect(screen.getByText('Test finished: 1 working, 1 failed, 0 not testable.')).toBeTruthy();
+  });
+
+  it('bulk test reloads what the service disabled and says how many, and names a connection whose every model answered 404', async () => {
+    mockGetModels.mockResolvedValueOnce(kinds());
+    mockTestModels.mockResolvedValue({ marked: ['fresh'], endpointSuspect: ['openai'], results: [
+      { id: 'fresh', ok: false, latencyMs: 80, code: 'model_not_offered', missing: true, detail: '404 The model `x` does not exist' },
+    ] });
+    renderPage();
+    await screen.findByText('chat-ok');
+    mockGetModels.mockResolvedValue(kinds().map(m => (m.id === 'fresh' ? { ...m, enabled: false, isNew: false, unavailable: 'not_offered', unavailableBy: 'test' } : m)) as never);
+    await userEvent.click(screen.getByLabelText('Select fresh'));
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    expect(await screen.findByText(/Disabled by the test: 1\./)).toBeTruthy();
+    expect(screen.getByText(/Every model of openai answers 404/)).toBeTruthy();
+    expect(await screen.findByText(/detected by a test/)).toBeTruthy();
+  });
+
+  it('bulk test counts a selected model of an unusable kind as not testable instead of hiding it', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    mockTestModels.mockResolvedValue({ marked: [], endpointSuspect: [], results: [{ id: 'chat-ok', ok: true, latencyMs: 50 }] });
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select rt'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Test' }));
+    await waitFor(() => expect(mockTestModels).toHaveBeenCalledWith(['chat-ok']));
+    expect(await screen.findByText('Test finished: 1 working, 0 failed, 1 not testable.')).toBeTruthy();
+  });
+
+  it('bulk remove: one confirmation, one summary of the uses, one all-or-nothing cascade (ROUT-862)', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    mockGetModelUsages.mockResolvedValue([
+      { modelId: 'rt', type: 'router', id: 'r1', name: 'Assistente clienti' },
+      { modelId: 'rt', type: 'profile', id: 'p1', name: 'Economico' },
+    ]);
+    mockDeleteModel.mockResolvedValue({ deleted: ['chat-ok', 'rt'], detached: [{}, {}] });
+    renderPage();
+    await screen.findByText('chat-ok');
+    await userEvent.click(screen.getByLabelText('Select chat-ok'));
+    await userEvent.click(screen.getByLabelText('Select rt'));
+    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: /Remove/ }));
+    expect(screen.getByText(/Remove the 2 selected models/)).toBeTruthy();
+    await userEvent.click(screen.getByText('Confirm'));
+    expect(await screen.findByText('Selected models: 2; used here: 1. Remove them from these too and delete all the selected models?')).toBeTruthy();
+    expect(mockGetModelUsages).toHaveBeenCalledWith(['chat-ok', 'rt']);
+    expect(mockDeleteModel).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Assistente clienti' }).getAttribute('href')).toBe('/dashboard/routers/r1');
+    expect(screen.getByRole('link', { name: 'Economico' }).getAttribute('href')).toBe('/dashboard/routers/profiles/p1');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove everywhere and delete' }));
+    await waitFor(() => expect(mockDeleteModel).toHaveBeenCalledTimes(1));
+    expect(mockDeleteModel).toHaveBeenCalledWith(['chat-ok', 'rt'], true);
+    expect(await screen.findByText('Models removed: 2; uses removed: 2.')).toBeTruthy();
+    expect(screen.queryByText('chat-ok')).toBeNull();
+    expect(screen.queryByText('rt')).toBeNull();
+  });
+
+  it('a model in use: cancelling the second dialog deletes nothing', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ orphan: true })]);
+    mockGetModelUsages.mockResolvedValue([{ modelId: 'gpt-4o', type: 'orchestrator', id: 'o1', name: 'Smistatore' }]);
+    renderPage();
+    await waitFor(() => screen.getByText('gpt-4o'));
+    await userEvent.click(screen.getByLabelText('Remove gpt-4o'));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText('The model "gpt-4o" is used here. Remove it from these too and delete it?')).toBeTruthy();
+    expect(screen.getByText(/Orchestrator/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(mockDeleteModel).not.toHaveBeenCalled();
+    expect(screen.getByText('gpt-4o')).toBeTruthy();
+  });
+
+  it('filters by type', async () => {
+    mockGetModels.mockResolvedValue(kinds());
+    renderPage();
+    await screen.findByText('rt');
+    await userEvent.selectOptions(screen.getByTestId('searchable-All types'), 'realtime');
+    await waitFor(() => expect(screen.queryByText('chat-ok')).toBeNull());
+    expect(screen.getByText('rt')).toBeTruthy();
   });
 });

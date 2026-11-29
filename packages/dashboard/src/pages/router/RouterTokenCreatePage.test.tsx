@@ -72,14 +72,14 @@ describe('RouterTokenCreatePage — null router guard', () => {
 // ── Initial render ────────────────────────────────────────────────────────────
 
 describe('RouterTokenCreatePage — initial render', () => {
-  it('shows "New API Token" heading', () => {
+  it('shows "New API token" heading', () => {
     renderPage();
-    expect(screen.getByText('New API Token')).toBeTruthy();
+    expect(screen.getByText('New API token')).toBeTruthy();
   });
 
-  it('shows "Create Token" submit button', () => {
+  it('shows "Create token" submit button', () => {
     renderPage();
-    expect(screen.getByRole('button', { name: 'Create Token' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create token' })).toBeTruthy();
   });
 
   it('shows Cancel button', () => {
@@ -124,26 +124,26 @@ describe('RouterTokenCreatePage — navigation', () => {
 describe('RouterTokenCreatePage — token creation', () => {
   it('submitting form calls createRouterToken', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined));
   });
 
   it('shows revealed token after successful creation', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(screen.getByText('sk-rt-newtoken123')).toBeTruthy());
   });
 
   it('shows Copy button after token is revealed', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     expect(screen.getByRole('button', { name: /Copy/i })).toBeTruthy();
   });
 
   it('shows Done button after token is revealed', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
   });
@@ -152,7 +152,7 @@ describe('RouterTokenCreatePage — token creation', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true, writable: true });
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('sk-rt-newtoken123'));
@@ -162,7 +162,7 @@ describe('RouterTokenCreatePage — token creation', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true, writable: true });
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => expect(screen.getByText('Copied!')).toBeTruthy());
@@ -170,7 +170,7 @@ describe('RouterTokenCreatePage — token creation', () => {
 
   it('Done button navigates back to token list', async () => {
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByRole('button', { name: 'Done' }));
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.getByTestId('token-list')).toBeTruthy());
@@ -179,14 +179,14 @@ describe('RouterTokenCreatePage — token creation', () => {
   it('shows error when createRouterToken rejects', async () => {
     mockCreateRouterToken.mockRejectedValueOnce(new Error('Token creation failed'));
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(screen.getByText('Token creation failed')).toBeTruthy());
   });
 
   it('shows generic error on non-Error rejection', async () => {
     mockCreateRouterToken.mockRejectedValueOnce('oops');
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(screen.getByText('Error creating token')).toBeTruthy());
   });
 });
@@ -239,7 +239,7 @@ describe('RouterTokenCreatePage — tags', () => {
     await userEvent.type(keyInput, 'env');
     await userEvent.click(findAddTagButton()!);
     await waitFor(() => screen.getByText((_, el) => el?.tagName === 'SPAN' && el?.textContent === 'env='));
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       [],
@@ -262,7 +262,7 @@ describe('RouterTokenCreatePage scopes', () => {
     const scopeTextbox = screen.getAllByPlaceholderText('Search or create a label…')[1]!;
     await userEvent.type(scopeTextbox, 'mcp');
     await userEvent.keyboard('{Enter}');
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       [],
@@ -284,7 +284,7 @@ describe('RouterTokenCreatePage — clipboard fallback', () => {
     const execCommand = vi.spyOn(document, 'execCommand').mockReturnValue(true);
 
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => expect(execCommand).toHaveBeenCalledWith('copy'));
@@ -301,7 +301,7 @@ describe('RouterTokenCreatePage — clipboard fallback', () => {
     const execCommand = vi.spyOn(document, 'execCommand').mockReturnValue(false);
 
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => expect(execCommand).toHaveBeenCalledWith('copy'));
@@ -317,7 +317,7 @@ describe('RouterTokenCreatePage — clipboard fallback', () => {
     const execCommand = vi.spyOn(document, 'execCommand').mockImplementation(() => { throw new Error('no execCommand'); });
 
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => expect(execCommand).toHaveBeenCalledWith('copy'));
@@ -333,7 +333,7 @@ describe('RouterTokenCreatePage — no tokens property on router', () => {
   it('renders without crash when router has no tokens property', () => {
     const proj = { id: 'proj-2', name: 'NoTokens', models: [] };
     renderPage(proj as unknown as Record<string, unknown>);
-    expect(screen.getByText('New API Token')).toBeTruthy();
+    expect(screen.getByText('New API token')).toBeTruthy();
   });
 });
 
@@ -344,7 +344,7 @@ describe('RouterTokenCreatePage — copied feedback clears after timeout', () =>
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true, writable: true });
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => screen.getByText('sk-rt-newtoken123'));
     await userEvent.click(screen.getByRole('button', { name: /Copy/i }));
     await waitFor(() => screen.getByText('Copied!'));
@@ -376,7 +376,7 @@ describe('RouterTokenCreatePage — tokens without labels field', () => {
       tokens: [{ id: 'tok-nolabel', tokenSnippet: 'sk-rt-no', createdAt: '2024-01-01T00:00:00Z' }],
     };
     renderPage(proj);
-    expect(screen.getByText('New API Token')).toBeTruthy();
+    expect(screen.getByText('New API token')).toBeTruthy();
   });
 });
 
@@ -386,7 +386,7 @@ describe('RouterTokenCreatePage — setRouter null guard', () => {
   it('setRouter updater handles null router gracefully', async () => {
     // The setRouter mock captures the updater; call it with null to hit the p ? ... : p false branch
     const { setRouter } = renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalled());
     const updater = (setRouter.mock.calls[0] as [((p: unknown) => unknown)])[0];
     expect(typeof updater).toBe('function');
@@ -449,7 +449,7 @@ describe('RouterTokenCreatePage — missing routerId guard', () => {
         </Routes>
       </MemoryRouter>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Create Token' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await new Promise(r => setTimeout(r, 50));
     // With no :id param, routerId is undefined → early return before API call
     expect(mockCreateRouterToken).not.toHaveBeenCalled();

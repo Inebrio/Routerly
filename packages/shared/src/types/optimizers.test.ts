@@ -117,7 +117,7 @@ describe('OPTIMIZER_CATALOG', () => {
 
 describe('optimizerLabel', () => {
   it('returns the catalog label', () => {
-    expect(optimizerLabel('ccr')).toBe('Conversation Context Reduction');
+    expect(optimizerLabel('ccr')).toBe('Conversation context reduction');
   });
 
   it('degrades to the id itself for an unknown optimizer', () => {

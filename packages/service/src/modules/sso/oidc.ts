@@ -7,6 +7,7 @@ export interface OidcMetadata {
   authorization_endpoint: string
   token_endpoint: string
   jwks_uri: string
+  token_endpoint_auth_methods_supported?: string[]
 }
 
 const b64u = (b: Buffer) => b.toString('base64url')
@@ -61,16 +62,28 @@ export function authorizationUrl(meta: OidcMetadata, p: { clientId: string; redi
   return u.toString()
 }
 
-export async function exchangeCode(meta: OidcMetadata, p: { clientId: string; clientSecret?: string; redirectUri: string; code: string; verifier: string }): Promise<string> {
-  const body = new URLSearchParams({ grant_type: 'authorization_code', code: p.code, redirect_uri: p.redirectUri, client_id: p.clientId, code_verifier: p.verifier })
-  if (p.clientSecret) body.set('client_secret', p.clientSecret)
-  const res = await getJson(meta.token_endpoint, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body })
+/** A value as `application/x-www-form-urlencoded` sends it. */
+export const formEncode = (v: string) => new URLSearchParams({ v }).toString().slice(2)
+export const basicCredential = (id: string, secret: string) => Buffer.from(`${formEncode(id)}:${formEncode(secret)}`).toString('base64')
+
+/** Client authentication follows the discovery document: `client_secret_basic` is the OIDC default, `post` only when basic is not offered (RFC 6749 2.3.1). */
+export async function exchangeCode(meta: OidcMetadata, p: { clientId: string; clientSecret?: string; redirectUri: string; code: string; verifier: string }): Promise<{ idToken: string; accessToken?: string }> {
+  const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' }
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code: p.code, redirect_uri: p.redirectUri, code_verifier: p.verifier })
+  const methods = meta.token_endpoint_auth_methods_supported
+  if (p.clientSecret && (!methods || methods.includes('client_secret_basic'))) {
+    headers['authorization'] = `Basic ${basicCredential(p.clientId, p.clientSecret)}`
+  } else {
+    body.set('client_id', p.clientId)
+    if (p.clientSecret) body.set('client_secret', p.clientSecret)
+  }
+  const res = await getJson(meta.token_endpoint, { method: 'POST', headers, body })
   if (typeof res['id_token'] !== 'string') throw new OidcError('token endpoint returned no id_token')
-  return res['id_token']
+  return { idToken: res['id_token'], ...(typeof res['access_token'] === 'string' ? { accessToken: res['access_token'] } : {}) }
 }
 
 /** Verify signature (RS256 / ES256 against the JWKS), issuer, audience, expiry and nonce. Returns the claims. */
-export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { clientId: string; nonce: string }): Promise<Record<string, unknown>> {
+export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { clientId: string; nonce: string; extraIssuers?: string[] }): Promise<Record<string, unknown>> {
   const [h, c, s] = idToken.split('.')
   if (!h || !c || !s) throw new OidcError('malformed id_token')
   const header = JSON.parse(Buffer.from(h, 'base64url').toString()) as { alg?: string; kid?: string }
@@ -87,9 +100,12 @@ export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { cl
   })
   if (!ok) throw new OidcError('id_token signature is not valid')
   const claims = JSON.parse(Buffer.from(c, 'base64url').toString()) as Record<string, unknown>
-  if ((claims['iss'] as string | undefined)?.replace(/\/+$/, '') !== meta.issuer.replace(/\/+$/, '')) throw new OidcError('id_token issuer mismatch')
+  const iss = (claims['iss'] as string | undefined)?.replace(/\/+$/, '')
+  if (![meta.issuer, ...(p.extraIssuers ?? [])].some((i) => i.replace(/\/+$/, '') === iss)) throw new OidcError('id_token issuer mismatch')
   const aud = claims['aud']
   if (!(Array.isArray(aud) ? aud.includes(p.clientId) : aud === p.clientId)) throw new OidcError('id_token audience mismatch')
+  // OIDC Core 3.1.3.7: with several audiences, `azp` says who the token was issued to.
+  if (Array.isArray(aud) && aud.length > 1 && claims['azp'] !== p.clientId) throw new OidcError('id_token authorized party mismatch')
   if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 < Date.now()) throw new OidcError('id_token expired')
   if (claims['nonce'] !== p.nonce) throw new OidcError('id_token nonce mismatch')
   if (typeof claims['sub'] !== 'string' || !claims['sub']) throw new OidcError('id_token has no sub')

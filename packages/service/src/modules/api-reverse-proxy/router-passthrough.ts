@@ -15,6 +15,7 @@ import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail 
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
+import { applyProfiles } from '../routing/profiles/store.js';
 
 /** Where the raw forward reports what it did. `finish` is set only when the caller owns the trace (slug lane). */
 export interface PassthroughTrace {
@@ -394,7 +395,8 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const events = fastify.kernel?.events;
     const correlationId = correlationIdFrom(request.headers);
     const trace = events ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) }) : undefined;
-    await forwardPassthroughRaw(router, path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, trace);
+    // The unauthenticated lane applies the security switch and bound profile too (ROUT-924), as the pipeline does.
+    await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, trace);
     return reply;
   });
 };

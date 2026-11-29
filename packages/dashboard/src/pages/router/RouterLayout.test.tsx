@@ -74,7 +74,7 @@ describe('RouterLayout — loaded state', () => {
     await waitFor(() => expect(screen.getByText('proj-1')).toBeTruthy());
   });
 
-  it('renders all 8 tabs, Connect first, then Dashboard', async () => {
+  it('renders all 8 tabs, Dashboard first, Connect last (ROUT-883)', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => {
       expect(screen.getByText('Dashboard')).toBeTruthy();
@@ -85,7 +85,8 @@ describe('RouterLayout — loaded state', () => {
       expect(screen.getByText('Users')).toBeTruthy();
       const labels = Array.from(document.querySelectorAll('a:not(.btn), [title="Save the router first to unlock this tab"]'))
         .map(el => el.textContent?.trim());
-      expect(labels.slice(0, 2)).toEqual(['Connect', 'Dashboard']);
+      expect(labels.slice(0, 2)).toEqual(['Dashboard', 'General']);
+      expect(labels.filter(l => ['Connect', 'Users'].includes(l ?? ''))).toEqual(['Users', 'Connect']);
     });
   });
 
@@ -128,7 +129,7 @@ describe('RouterLayout — loaded state', () => {
 });
 
 describe('RouterLayout — new router (no id)', () => {
-  it('shows "New Router" heading on the router creation route', () => {
+  it('shows "New router" heading on the router creation route', () => {
     // no API call for new router
     render(
       <MemoryRouter initialEntries={['/dashboard/routers/new/router']}>
@@ -139,11 +140,11 @@ describe('RouterLayout — new router (no id)', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByText('New Router')).toBeTruthy();
+    expect(screen.getByText('New router')).toBeTruthy();
     expect(mockGetRouters).not.toHaveBeenCalled();
   });
 
-  it('shows "New Orchestrator" heading on the orchestrator creation route', () => {
+  it('shows "New orchestrator" heading on the orchestrator creation route', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard/routers/new/orchestrator']}>
         <Routes>
@@ -153,7 +154,7 @@ describe('RouterLayout — new router (no id)', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(screen.getByText('New Orchestrator')).toBeTruthy();
+    expect(screen.getByText('New orchestrator')).toBeTruthy();
   });
 
   it('disabled tabs show cursor:not-allowed title', () => {
@@ -325,5 +326,15 @@ describe('RouterLayout — rewrite tab (ROUT-562)', () => {
       expect(screen.queryByText('Rewrite')).toBeNull();
       unmount();
     }
+  });
+});
+
+describe('RouterLayout — Connect tab position (ROUT-883)', () => {
+  it('is the last tab, after Users', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    const hrefs = screen.getAllByRole('tab').map(tab => tab.getAttribute('href'));
+    expect(hrefs[hrefs.length - 1]).toBe('/dashboard/routers/proj-1/connect');
+    expect(hrefs[hrefs.length - 2]).toBe('/dashboard/routers/proj-1/users');
   });
 });

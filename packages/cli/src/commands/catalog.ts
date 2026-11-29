@@ -12,6 +12,14 @@ interface RepoStatus {
   updatedAt: string | null;
   lastChecked: string | null;
   error: string | null;
+  /** Proposable models of the last read; absent when the repository is disabled or never read. */
+  totalModels?: number;
+}
+
+/** "N models" (1 model at the singular), or nothing when the repository has no count. */
+function modelCount(s: RepoStatus): string {
+  if (s.totalModels === undefined) return '';
+  return `  ${s.totalModels} ${s.totalModels === 1 ? 'model' : 'models'}`;
 }
 
 async function getRepos(): Promise<ProviderRepo[]> {
@@ -153,7 +161,7 @@ export function makeCatalogCommand(): Command {
     .action(async (url: string, opts: { json?: boolean }) => {
       try {
         if (!isHttpUrl(url)) fail(`Invalid repository URL (http or https required): ${url}`);
-        const res = await api<{ ok: boolean; error?: string }>('GET', `/api/catalog/probe?url=${encodeURIComponent(url)}`);
+        const res = await api<{ ok: boolean; error?: string; errorCauses?: unknown[] }>('GET', `/api/catalog/probe?url=${encodeURIComponent(url)}`);
         if (opts.json) console.log(JSON.stringify(res, null, 2));
         else console.log(res.ok ? chalk.green('ok') : chalk.red(`error: ${res.error ?? 'unknown'}`));
         if (!res.ok) process.exit(1);
@@ -240,7 +248,24 @@ export function makeCatalogCommand(): Command {
         console.log(chalk.green('Catalog cache refreshed.'));
         for (const s of Array.isArray(status) ? status : []) {
           const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
-          console.log(`  ${s.url}  ${state}`);
+          console.log(`  ${s.url}  ${state}${modelCount(s)}`);
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  cmd.command('status')
+    .description('Show each catalog repository: URL, state and last check')
+    .option('--json', 'Output the repository status as JSON')
+    .action(async (opts: { json?: boolean }) => {
+      try {
+        const status = await api<RepoStatus[]>('GET', '/api/catalog/status');
+        if (opts.json) { console.log(JSON.stringify(status, null, 2)); return; }
+        for (const s of Array.isArray(status) ? status : []) {
+          const state = s.error ? chalk.red(`error: ${s.error}`) : s.enabled === false ? chalk.gray('disabled') : chalk.green('ok');
+          console.log(`${s.url}  ${state}${modelCount(s)}  checked ${s.lastChecked ?? '—'}`);
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

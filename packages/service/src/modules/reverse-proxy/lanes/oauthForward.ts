@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } from '@routerly/shared';
-import { protocolError } from '../../../lib/protocol-errors.js';
+import { protocolError, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
@@ -39,7 +39,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     message: 'model:success',
     details: {
       modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
-      latencyMs, totalCostUsd, inputPerMillion: model.cost.inputPerMillion, outputPerMillion: model.cost.outputPerMillion,
+      latencyMs, totalCostUsd, inputPerMillion: model.cost?.inputPerMillion, outputPerMillion: model.cost?.outputPerMillion,
     },
     ...(u.text ? { content: { responseText: u.text } } : {}),
   });
@@ -182,10 +182,15 @@ function networkFailure(err: unknown): UpstreamFailure {
   return { status: 502, body: { type: 'error', error: { type: 'api_error', message } }, message };
 }
 
-async function drainFailure(upstream: Response): Promise<UpstreamFailure & { text: string }> {
-  const text = await upstream.text().catch(() => '');
+async function drainFailure(upstream: Response, model?: { provider: string; connectionLabel?: string }): Promise<UpstreamFailure & { text: string }> {
+  let text = await upstream.text().catch(() => '');
   let body: unknown = text;
   try { body = JSON.parse(text); } catch { /* not JSON: keep the raw text */ }
+  // A 401 on an OAuth connection names the connection (ROUT-935): the client gets the same shape as any other failure.
+  if (upstream.status === 401 && model?.connectionLabel) {
+    body = upstreamErrorBodyFor(model.provider === 'anthropic-oauth' ? 'anthropic' : 'openai', model, 401, body);
+    text = JSON.stringify(body);
+  }
   const inner = (body as { error?: { message?: unknown } } | null)?.error?.message;
   const detail = typeof inner === 'string' ? inner : text.trim().slice(0, 500);
   return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}` };
@@ -277,7 +282,7 @@ export async function forwardAnthropicOAuth(
   };
 
   if (!upstream.ok) {
-    const failure = await drainFailure(upstream);
+    const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;
@@ -401,7 +406,7 @@ export async function forwardAnthropicApiKey(
   // A non-2xx answer is small: drain it so usage carries the reason and, when another candidate
   // remains, the caller can fall back instead of the client receiving this error.
   if (!upstream.ok && model.provider !== 'anthropic-web') {
-    const failure = await drainFailure(upstream);
+    const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
     if (deferFailure) return failure;

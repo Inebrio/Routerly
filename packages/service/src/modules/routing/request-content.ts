@@ -60,8 +60,30 @@ export function systemText(request: { messages?: { role?: string; content?: unkn
   return msg ? textOfContent(msg.content) : '';
 }
 
-/** True se un messaggio porta un'immagine (`image_url` chat, `image` Anthropic). */
+/** Immagini nei messaggi (`image_url` chat, `image` Anthropic). */
+export function imageCount(request: { messages?: { content?: unknown }[] }): number {
+  return (request.messages ?? []).reduce((n, m) => n + (Array.isArray(m.content)
+    ? (m.content as Block[]).filter(p => p?.type === 'image_url' || p?.type === 'image').length
+    : 0), 0);
+}
+
+/** True se un messaggio porta un'immagine. */
 export function hasImage(request: { messages?: { content?: unknown }[] }): boolean {
-  return (request.messages ?? []).some(m =>
-    Array.isArray(m.content) && (m.content as Block[]).some(p => p?.type === 'image_url' || p?.type === 'image'));
+  return imageCount(request) > 0;
+}
+
+/** File e documenti nei messaggi (`file`/`input_file` chat e Responses, `document` Anthropic). */
+export function attachmentCount(request: { messages?: { content?: unknown }[] }): number {
+  return (request.messages ?? []).reduce((n, m) => n + (Array.isArray(m.content)
+    ? (m.content as Block[]).filter(p => p?.type === 'file' || p?.type === 'input_file' || p?.type === 'document').length
+    : 0), 0);
+}
+
+const DIGEST_MAX_CHARS = 3000;
+
+/** La richiesta come la leggono i modelli che decidono (ranking e call configuration): conteggi e ultimo testo utente. */
+export function requestDigest(request: { messages?: { role?: string; content?: unknown }[]; tools?: unknown }): string {
+  const text = stripSystemReminders(lastUserText(request)).slice(0, DIGEST_MAX_CHARS);
+  const tools = Array.isArray(request.tools) ? request.tools.length : 0;
+  return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}`;
 }

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile, rename, unlink, chmod, stat } from 'node:fs
 import { dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import lockfile from 'proper-lockfile';
-import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, SsoProvider } from '@routerly/shared';
+import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, McpGatewayConfig, McpOAuthState, SsoProvider } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { notifyWrite } from './write-hooks.js';
 import { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson } from './usageNdjson.js';
@@ -49,6 +49,8 @@ const DEFAULTS: Record<string, unknown> = {
   experiments: [] as ExperimentConfig[],
   spendGroups: [] as SpendGroupConfig[],
   mcpServers: [] as McpServerConfig[],
+  mcpGateways: [] as McpGatewayConfig[],
+  mcpOauth: {} as Record<string, McpOAuthState>,
   ssoProviders: [] as SsoProvider[],
   connections: [] as ProviderConnection[],
   instances: [] as ModelInstance[],
@@ -71,6 +73,8 @@ type StoredTypeMap = {
   experiments: ExperimentConfig[];
   spendGroups: SpendGroupConfig[];
   mcpServers: McpServerConfig[];
+  mcpGateways: McpGatewayConfig[];
+  mcpOauth: Record<string, McpOAuthState>;
   ssoProviders: SsoProvider[];
   connections: ProviderConnection[];
   instances: ModelInstance[];

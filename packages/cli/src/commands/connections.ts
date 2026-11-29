@@ -2,9 +2,14 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import type { ProviderConnection, CatalogSyncSummary, QuotaWindowStatus } from '@routerly/shared';
+import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
+
+/** Endpoint the connection uses: its own, else the provider default the server resolved. */
+function endpointOf(c: { endpoint?: string; resolvedEndpoint?: string }): string {
+  return c.endpoint || c.resolvedEndpoint || chalk.gray('-');
+}
 
 // Canonical flat credential field set the server understands (all optional strings).
 // Keys are the camelCase Commander produces from the corresponding `--kebab` flags,
@@ -47,6 +52,7 @@ function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): v
 
 function printQuota(q: ProviderConnection['quota']): void {
   console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
+  if (q?.freeWindow) console.log(`  Free quota window: ${q.freeWindow}`);
   if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
   for (const w of q.declared) {
     console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);
@@ -58,7 +64,7 @@ const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
   return c
-    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it)')
+    .option('--api-key <key>', 'API key credential (stored plaintext; file permissions protect it). OAuth token: paste it whole, no spaces or line breaks inside')
     .option('--cf-clearance <value>', 'Cloudflare clearance token (web providers)')
     .option('--aws-region <region>', 'AWS region (Bedrock)')
     .option('--aws-access-key-id <id>', 'AWS access key ID (Bedrock)')
@@ -73,7 +79,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number }; present: boolean };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -115,7 +121,7 @@ Examples:
             c.id,
             c.providerName ? `${c.providerId} (${c.providerName})` : c.providerId,
             c.label,
-            c.endpoint ?? chalk.gray('-'),
+            endpointOf(c),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
             catalogSyncLabel(c),
           ]);
@@ -131,7 +137,7 @@ Examples:
   addCredentialOptions(
     cmd.command('add')
       .description('Add a provider connection')
-      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, bedrock, typesafe)')
+      .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, ollama-cloud, bedrock, typesafe)')
       .option('--label <label>', 'Unique name for this connection (default: generated from the provider, e.g. openai-2)')
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
@@ -148,6 +154,7 @@ Examples:
   routerly connections add --provider-id openai --api-key sk-...
   routerly connections add --provider-id openai --label "Main OpenAI" --api-key sk-...
   routerly connections add --provider-id ollama --label "Local Ollama" --endpoint http://localhost:11434/v1
+  routerly connections add --provider-id ollama-cloud --api-key <key from ollama.com/settings/keys>
   routerly connections add --provider-id bedrock --label "AWS Bedrock" \\
     --aws-region us-east-1 --aws-access-key-id AKIA... --aws-secret-access-key ...
   routerly connections add --provider-id anthropic --label "Anthropic" \\
@@ -357,7 +364,7 @@ Examples:
           { [chalk.cyan('Provider')]: safe.providerId },
           ...(safe.providerName ? [{ [chalk.cyan('Provider name')]: safe.providerName }] : []),
           { [chalk.cyan('Label')]: safe.label },
-          { [chalk.cyan('Endpoint')]: safe.endpoint ?? chalk.gray('-') },
+          { [chalk.cyan('Endpoint')]: endpointOf(safe) },
           { [chalk.cyan('Enabled')]: safe.enabled ? chalk.green('yes') : chalk.gray('no') },
           { [chalk.cyan('Catalog sync')]: catalogSyncLabel(safe as ProviderConnection) },
         );
@@ -411,39 +418,6 @@ Examples:
       }
     });
 
-  // ── connections models ──
-  cmd.command('models <idOrLabel>')
-    .description("List the models a connection's upstream offers (GET <endpoint>/models)")
-    .option('--json', 'Output as JSON')
-    .addHelpText('after', `
-Examples:
-  routerly connections models omniroute
-  routerly connections models omniroute --json
-Then register one: routerly model add --id <name>/<model> --provider <custom|omniroute> --connection <connection> --input-price 0 --output-price 0
-`)
-    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
-      try {
-        const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ models: { id: string; ownedBy?: string; configured: boolean }[]; source: string }>(
-          'GET', `/api/connections/${encodeURIComponent(conn.id)}/models`);
-        if (opts.json) {
-          console.log(JSON.stringify(res, null, 2));
-          return;
-        }
-        if (res.models.length === 0) {
-          console.log(chalk.yellow(`The upstream of "${conn.label ?? idOrLabel}" lists no models.`));
-          return;
-        }
-        const table = new Table({ head: ['Model', 'Owned by', 'Registered'].map(h => chalk.cyan(h)) });
-        for (const m of res.models) table.push([m.id, m.ownedBy ?? chalk.gray('-'), m.configured ? chalk.green('yes') : chalk.gray('no')]);
-        console.log(table.toString());
-      } catch (err) {
-        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
-        else console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
-    });
-
   // ── connections quota ──
   cmd.command('quota <idOrLabel>')
     .description('Show the real-quota windows of a connection with their source (header, declared, measured) and whether it is stale')
@@ -484,9 +458,11 @@ Sources are tried in order: header, declared, measured. A value past its validit
     .description("List the built-in catalog models of a connection's provider, marking those already on the connection")
     .option('--json', 'Output raw JSON (entries with `present`)')
     .addHelpText('after', `
-A provider without a catalog (custom, azure-openai...) answers with an error: list its upstream models with:
-  routerly connections models <connection>
-Import some of them with: routerly connections import <connection> <model...>
+A provider without a catalog (custom, azure-openai, deepinfra, zerogpu...) answers with an error: add its models by hand with:
+  routerly model add --id <name>/<model> --provider <provider> --connection <connection> --input-price <usd> --output-price <usd>
+  (<provider> is the connection's provider, e.g. deepinfra; use custom only for a custom connection.
+   or --price-untracked when the upstream publishes no price; 0 means free)
+Import catalog models with: routerly connections import <connection> <model...>
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
@@ -495,7 +471,7 @@ Import some of them with: routerly connections import <connection> <model...>
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
         const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', String(e.pricing.inputPer1kTokens), String(e.pricing.outputPer1kTokens), e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));

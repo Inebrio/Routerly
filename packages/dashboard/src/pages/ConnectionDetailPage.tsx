@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2, Edit2, RefreshCw, Telescope, Power, PowerOff, ShieldOff } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, syncConnection,
-  type Connection, type Model, type ProviderHealth,
+  getConnections, deleteConnection, updateConnection, getModels, getProviders, syncConnection,
+  type Connection, type Model,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
-import { ModelRows } from '../components/ModelRows';
+import { ProviderLogo } from '../components/ProviderLogo';
 import { useAuth } from '../AuthContext';
 
 /** One connection and its models (`/connections/:id`). Every action is a visible button; forms are separate pages. */
@@ -21,14 +22,13 @@ export function ConnectionDetailPage() {
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
   const canWriteModels = can('model:write');
-  const canReadHealth = can('report:read');
 
   const [conn, setConn] = useState<Connection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [models, setModels] = useState<Model[]>([]);
-  const [health, setHealth] = useState<Map<string, ProviderHealth>>(new Map());
+  const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>('');
   const [hasCatalog, setHasCatalog] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -47,8 +47,11 @@ export function ConnectionDetailPage() {
         const enrichFailed = () => live && setError(t('connections.tree.loadFailed'));
         if (found && canReadModels) {
           getModels().then(ms => live && setModels(ms)).catch(enrichFailed);
-          getProviders().then(p => live && setHasCatalog((p[found.providerId]?.models ?? []).some(m => !m.deprecated))).catch(() => {});
-          if (canReadHealth) getProviderHealth().then(({ providers }) => live && setHealth(new Map(providers.map(p => [p.modelId, p])))).catch(enrichFailed);
+          getProviders().then(p => {
+            if (!live) return;
+            const entries = (p[found.providerId]?.models ?? []).filter(m => !m.deprecated);
+            setHasCatalog(entries.length > 0);
+          }).catch(() => {});
         }
       })
       .catch(e => live && setError(e instanceof Error ? e.message : t('connections.list.errors.loadFailed')))
@@ -84,8 +87,6 @@ export function ConnectionDetailPage() {
   }
 
   const own = models.filter(m => m.connectionId === conn.id);
-  const fresh = own.filter(m => m.isNew).length;
-  const unavailable = own.filter(m => m.unavailable).length;
 
   async function handleSync(c: Connection) {
     setSyncing(true); setError(''); setNotice('');
@@ -130,8 +131,9 @@ export function ConnectionDetailPage() {
         {back}
         <h1>{conn.label}</h1>
         <p>
+          <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginInlineEnd: 8 }}><ProviderLogo id={conn.providerId} label={conn.label} size={20} /></span>
           <ProviderBadge providerId={conn.providerId} providerName={conn.providerName} />
-          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || '—'}</span>
+          <span className="mono tree-endpoint" style={{ marginInlineStart: 10 }}>{conn.endpoint || conn.resolvedEndpoint || '—'}</span>
           <span style={{ marginInlineStart: 10, color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
             {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
           </span>
@@ -159,21 +161,22 @@ export function ConnectionDetailPage() {
         {canReadModels && (
           <>
             <div className="toolbar">
-              <span className="toolbar-title">
-                {t('connections.tree.modelCount', { count: own.length })}
-                {fresh > 0 && <span style={{ color: 'var(--primary)' }}> · {t('connections.list.counts.new', { count: fresh })}</span>}
-                {unavailable > 0 && <span style={{ color: 'var(--danger)' }}> · {t('connections.list.counts.unavailable', { count: unavailable })}</span>}
-              </span>
-              {canWriteModels && (
-                <div className="toolbar-actions">
-                  <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>
-                  {hasCatalog && canManage && (
-                    <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
-                  )}
-                </div>
-              )}
+              <div className="toolbar-actions">
+                {canWriteModels && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(conn.id)}&from=connection`} className="btn btn-primary"><Plus size={14} /> {t('connections.tree.addModel')}</Link>}
+                {canWriteModels && hasCatalog && canManage && (
+                  <Link to={`/dashboard/models/discover?connection=${encodeURIComponent(conn.id)}`} className="btn btn-secondary"><Telescope size={14} /> {t('connections.tree.importFromCatalog')}</Link>
+                )}
+              </div>
             </div>
-            <ModelRows models={own} health={health} canWrite={canWriteModels} connectionId={conn.id} connectionEnabled={conn.enabled} onModelsChange={fn => setModels(fn)} onError={setError} />
+            <ModelTable
+              models={own}
+              statusFilter={statusFilter}
+              onStatusFilter={setStatusFilter}
+              canWrite={canWriteModels}
+              from={{ connectionId: conn.id }}
+              onModelsChange={fn => setModels(fn)}
+              onError={setError}
+            />
           </>
         )}
       </div>

@@ -742,9 +742,10 @@ describe('router show', () => {
     expect(out).toContain('prod');
     expect(out).toContain('health');
     // ROUT-864: plain wording, off by default
-    expect(out).toContain('Client-chosen model:');
     expect(out).toContain('Same model during tool use:');
     expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('Optimizers: ');
+    expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
 
   it('viewer without user:read: 403 on /api/users degrades to ids, exit 0 (ROUT-801)', async () => {
@@ -1143,7 +1144,88 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --honor-requested-model, --keep-model-in-tool-loop or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate'));
+  });
+
+  it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaPriority: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-quota-priority']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaPriority: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority', '--no-quota-priority'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-optimizers']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ optimizersEnabled: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--optimizers', '--no-optimizers'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  // ROUT-924: the security switch; turning it off from on is confirmed before anything is written.
+  describe('security switch', () => {
+    const onRouter = { ...baseRouter, securityEnabled: true };
+    const preview = { pipeline: { kind: 'custom', label: 'Custom' }, guardrails: { rules: [] }, pii: { policies: [] }, active: { rules: 2, piiPolicies: 1 } };
+    const putCalls = () => mockApi.mock.calls.filter(c => c[0] === 'PUT');
+    const setTty = (value: boolean | undefined) => Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
+    const savedTty = process.stdin.isTTY;
+    afterEach(() => { setTty(savedTty); vi.doUnmock('inquirer'); });
+
+    it('--security turns the switch on with no confirmation', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security']);
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: true }));
+      expect(mockApi).not.toHaveBeenCalledWith('POST', '/api/security/preview', expect.anything());
+    });
+
+    it('--no-security on a router that is off: no question, the flag only, no confirmation sent', async () => {
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security']);
+      const [, , body] = putCalls()[0]!;
+      expect(body).toEqual(expect.objectContaining({ securityEnabled: false }));
+      expect(body).not.toHaveProperty('confirmDisableSecurity');
+    });
+
+    it('--no-security --yes on a router that is on: shows what stops, sends the confirmation', async () => {
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--yes']);
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('stops 2 rule(s) and 1 PII policy'));
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/security/preview', { routerId: baseRouter.id });
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ securityEnabled: false, confirmDisableSecurity: true }));
+    });
+
+    it('without a terminal and without --yes: exits 1 and writes nothing', async () => {
+      setTty(false);
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('a refused confirmation prints Cancelled and writes nothing, not even the other options', async () => {
+      setTty(true);
+      vi.doMock('inquirer', () => ({ default: { prompt: vi.fn().mockResolvedValueOnce({ ok: false }) } }));
+      mockApi.mockResolvedValueOnce([onRouter]).mockResolvedValueOnce(preview);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-security', '--name', 'renamed']);
+      expect(console.log).toHaveBeenCalledWith('Cancelled.');
+      expect(putCalls()).toHaveLength(0);
+    });
+
+    it('--security and --no-security together are refused', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--security', '--no-security'])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
   });
 
   it('turns trace content capture on and back off', async () => {
@@ -1154,20 +1236,6 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-trace-content']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ traceContent: false }));
-  });
-
-  it('turns requested-model handling on and off, and leaves it untouched otherwise (ROUT-693)', async () => {
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--honor-requested-model']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ honorRequestedModel: true }));
-
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-honor-requested-model']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ honorRequestedModel: false }));
-
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ honorRequestedModel: expect.anything() }));
   });
 
   it('turns tool-loop model keeping on and off, and leaves it untouched otherwise (ROUT-764)', async () => {
@@ -1660,6 +1728,76 @@ describe('ranking algorithm (ROUT-298)', () => {
     expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(true);
   });
 
+  it('routing update sends the decision model, reserves and timeout (ROUT-299)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'decision-model', '--ranking-model', 'jev', '--ranking-fallback-models', 'jev2, jev3', '--ranking-timeout-ms', '4000']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev', fallbackModelIds: ['jev2', 'jev3'], timeoutMs: 4000 } });
+  });
+
+  it('routing update: reserves alone keep the stored decision model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rankingDecision: { model: 'jev' } }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-fallback-models', 'jev2']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } });
+  });
+
+  it('routing show --json and text carry the decision model', async () => {
+    const eff = { routingProfile: null, optimizerProfile: null, policies: [], policiesSource: 'router' as const, rankingAlgorithm: 'decision-model' as const, rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, effectiveRouting: eff }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev' } });
+  });
+
+  it('routing show text prints the decision model and its confidence threshold', async () => {
+    const eff = { routingProfile: null, optimizerProfile: null, policies: [], policiesSource: 'router' as const, rankingAlgorithm: 'decision-model' as const, rankingDecision: { model: 'jev', minConfidence: 0.3 } };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, effectiveRouting: eff }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
+    expect(lines.join('\n')).toMatch(/jev.*min confidence 0\.3/);
+  });
+
+  it.each(['passthrough', 'orchestrator'] as const)('routing show reads the decision model of a %s (no effectiveRouting from the service)', async (kind) => {
+    mockApi.mockResolvedValue([{ ...baseRouter, kind, rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev-latest' } }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ rankingAlgorithm: 'decision-model', rankingDecision: { model: 'jev-latest' } });
+    lines.length = 0;
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
+    expect(lines.join('\n')).toMatch(/Decision model:\s+jev-latest/);
+    expect(lines.join('\n')).not.toContain('the default algorithm ranks');
+  });
+
+  it('router show prints the decision model on its own line, without double parentheses', async () => {
+    mockApi.mockResolvedValue([{ ...baseRouter, kind: 'passthrough', rankingAlgorithm: 'decision-model' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toMatch(/Ranking:\s+decision-model\n/);
+    expect(out).toMatch(/Decision model:\s+\(not set: the default algorithm ranks\)/);
+    expect(out).not.toContain('((');
+  });
+
+  it('routing update sends the confidence threshold and keeps the stored model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'] } }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-min-confidence', '0.3']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ rankingDecision: { model: 'jev', fallbackModelIds: ['jev2'], minConfidence: 0.3 } });
+  });
+
+  it('routing update rejects a confidence threshold outside 0..1 without writing', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rankingDecision: { model: 'jev' } }]);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-min-confidence', '2'])).rejects.toThrow();
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
   it('routing update rejects an unknown algorithm without calling the API', async () => {
     await expect(
       makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--ranking-algorithm', 'jev']),
@@ -1753,6 +1891,20 @@ describe('routing policy enable', () => {
     expect(lines.join('\n')).toContain('enabled');
   });
 
+  it('decision: sends the config as given and the help lists the type with an example (ROUT-894)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    const config = { mode: 'models', model: 'typesafe/jev-latest' };
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'decision', '--config', JSON.stringify(config)]);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: unknown[] };
+    expect(body.policies).toContainEqual({ type: 'decision', enabled: true, config });
+
+    let help = '';
+    const enable = makeCmd().commands.find(c => c.name() === 'routing')!.commands.find(c => c.name() === 'policy')!.commands.find(c => c.name() === 'enable')!;
+    enable.configureOutput({ writeOut: (s: string) => { help += s; } }).outputHelp();
+    expect(help).toContain('quota-first, quota-reserve, decision');
+    expect(help).toContain(`policy enable my-api decision --config '{"mode":"models"`);
+  });
+
   it('rejects an unknown policy type before calling the API (ROUT-553)', async () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(
@@ -1760,6 +1912,28 @@ describe('routing policy enable', () => {
     ).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('window-pacing: a valid --config is sent (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"kinds":["session","weekly"],"gain":2}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'window-pacing', config: { kinds: ['session', 'weekly'], gain: 2 } });
+  });
+
+  it('window-pacing: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-572)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'window-pacing', '--config', '{"gain":-1,"gian":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
+    expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
   it('enables existing disabled policy', async () => {
@@ -1899,10 +2073,38 @@ describe('routing policy reorder', () => {
 
 // ─── model subcommands ─────────────────────────────────────────────────────────
 
+describe('model add of a model that cannot receive traffic (ROUT-897)', () => {
+  it('exits 1 and prints the service sentence, no raw JSON', async () => {
+    const message = 'Model "openai/off" cannot be selected: it is disabled. Enable it in Models (routerly model enable openai/off) or choose another model.';
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'PUT') throw Object.assign(new Error(message), { status: 400, code: 'model_not_selectable' });
+      return [{ ...baseRouter, models: [{ modelId: 'openai/ok' }] }];
+    });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const lines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/off']);
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(lines.join('\n')).toContain('Model "openai/off" cannot be selected: it is disabled.');
+    expect(lines.join('\n')).not.toContain('{');
+    mockApi.mockReset();
+  });
+
+  it('shows the connection state of a target', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) =>
+      url === '/api/models' ? [{ id: 'off/m', connectionEnabled: false }] : [{ ...baseRouter, models: [{ modelId: 'off/m' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    expect(lines.join('\n')).toContain('connection disabled');
+    mockApi.mockReset();
+  });
+});
+
 describe('model list status', () => {
   it('shows Unavailable for a router model the catalog dropped', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
-      url === '/api/instances'
+      url === '/api/models'
         ? [{ id: 'openai/gone', unavailable: 'removed', enabled: false }, { id: 'openai/ok' }]
         : [{ ...baseRouter, models: [{ modelId: 'openai/gone' }, { modelId: 'openai/ok' }] }]);
     const lines: string[] = [];
@@ -1918,7 +2120,7 @@ describe('model list status', () => {
 describe('model list type', () => {
   it('marks embedding models (ROUT-834)', async () => {
     mockApi.mockImplementation(async (_m: string, url: string) =>
-      url === '/api/instances'
+      url === '/api/models'
         ? [{ id: 'llama/emb', capabilities: { embedding: true } }, { id: 'openai/ok' }]
         : [{ ...baseRouter, models: [{ modelId: 'llama/emb' }, { modelId: 'openai/ok' }] }]);
     const lines: string[] = [];
@@ -4089,7 +4291,7 @@ describe('branch coverage extras', () => {
 // ─── router call-config ──────────────────────────────────────────────────────
 
 describe('router call-config', () => {
-  const cc = { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 512 } } };
+  const cc = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low', maxOutputTokens: 512 } } };
   let out: string[];
   let err: string[];
   let exitSpy: ReturnType<typeof vi.spyOn>;
@@ -4169,11 +4371,26 @@ describe('router call-config', () => {
     ]);
   });
 
-  it('set --policies default removes the list (back to the mechanical policy)', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'tokens', enabled: true }] } }]);
+  it('set --policies default is refused (no default policy any more), none saves an empty list (ROUT-306)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await expect(run('set', 'my-api', '--policies', 'default')).rejects.toThrow();
+    expect(err.join('\n')).toContain('no default policy any more');
+    expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
-    await run('set', 'my-api', '--policies', 'default');
-    expect(putBody().callConfig).not.toHaveProperty('policies');
+    await run('set', 'my-api', '--policies', 'none');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([]);
+    expect(out.join('\n')).toContain('no policy is enabled');
+  });
+
+  it('set on an enabled config saved without policies sends [] (never the API 400) and warns', async () => {
+    const { policies: _p, ...noPolicies } = cc;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: noPolicies }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--thresholds', '3000,20000');
+    expect((putBody().callConfig as { policies: unknown }).policies).toEqual([]);
+    expect(out.join('\n')).toContain('--policies tokens');
   });
 
   it('set --policies rejects an unknown policy without calling the service', async () => {
@@ -4182,10 +4399,16 @@ describe('router call-config', () => {
     expect(mockApi).not.toHaveBeenCalledWith('PUT', expect.anything(), expect.anything());
   });
 
-  it('show prints the policies in order, marking the default and the switched-off ones', async () => {
+  it('show prints the policies in order, marking the switched-off ones; no policy = "(none on)" with the warning', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     await run('show', 'my-api');
-    expect(out.join('\n')).toMatch(/Policies:\s+tokens.*\(default\)/);
+    expect(out.join('\n')).toMatch(/Policies:\s+tokens/);
+    expect(out.join('\n')).not.toContain('(default)');
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: undefined } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/Policies:\s+\(none on\)/);
+    expect(out.join('\n')).toContain('no policy is enabled');
     out.length = 0;
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, policies: [{ type: 'llm', enabled: false, config: { model: 'a/b' } }, { type: 'tokens', enabled: true }] } }]);
     await run('show', 'my-api');
@@ -4193,7 +4416,7 @@ describe('router call-config', () => {
   });
 
   it('preview says which tier a request of N tokens falls in and how it is called', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, medium: { effort: 'medium', maxOutputTokens: 2048 } } } }]);
     await run('preview', 'my-api', '--tokens', '100', '--tools');
     expect(out.join('\n')).toContain('is tier medium');
     expect(out.join('\n')).toContain('max-output-tokens=2048');
@@ -4247,6 +4470,28 @@ describe('router call-config', () => {
     expect(out.join('\n')).toContain('asking for 20000 output tokens is tier high');
   });
 
+  it('preview without a policy on or with the config off: says so, no tier; --json gives reason (ROUT-306)', async () => {
+    for (const [callConfig, reason, text] of [
+      [{ ...cc, policies: [] }, 'no_policy', 'No policy is enabled: the request is sent unchanged.'],
+      [{ ...cc, policies: undefined }, 'no_policy', 'No policy is enabled'],
+      [{ ...cc, enabled: false }, 'off', 'OFF'],
+    ] as const) {
+      out.length = 0;
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig }]);
+      await run('preview', 'my-api', '--tokens', '100');
+      expect(out.join('\n')).toContain(text);
+      expect(out.join('\n')).not.toContain('is tier');
+      out.length = 0;
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig }]);
+      await run('preview', 'my-api', '--tokens', '100', '--json');
+      expect(JSON.parse(out.join('\n'))).toEqual({ reason, tier: null, applied: null });
+    }
+    out.length = 0;
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await run('preview', 'my-api', '--tokens', '100', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ reason: null, tier: 'low', applied: cc.tiers.low });
+  });
+
   it('preview rejects a non numeric --tokens', async () => {
     await expect(run('preview', 'my-api', '--tokens', 'abc')).rejects.toThrow();
   });
@@ -4258,7 +4503,7 @@ describe('router call-config', () => {
     expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
-      callConfig: { enabled: true, tiers: { low: cc.tiers.low, high: { effort: 'high', verbosity: 'low' } } },
+      callConfig: { enabled: true, policies: cc.policies, tiers: { low: cc.tiers.low, high: { effort: 'high', verbosity: 'low' } } },
     });
   });
 
@@ -4268,6 +4513,7 @@ describe('router call-config', () => {
     await run('set', 'my-api', '--enable', '--tier', 'medium', '--max-output-tokens', '1024', '--client-values', 'effort=override, verbosity=keep', '--thresholds', '3000,20000');
     expect(putBody().callConfig).toEqual({
       enabled: true,
+      policies: [],
       tiers: { medium: { maxOutputTokens: 1024 } },
       clientValues: { effort: 'override', verbosity: 'keep' },
       thresholds: { mediumFromTokens: 3000, highFromTokens: 20000 },
@@ -4278,7 +4524,7 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--tier', 'low', '--effort', 'unset', '--max-output-tokens', 'unset', '--disable');
-    expect(putBody().callConfig).toEqual({ enabled: false, tiers: {} });
+    expect(putBody().callConfig).toEqual({ enabled: false, policies: cc.policies, tiers: {} });
   });
 
   it('set --from-file replaces the whole config', async () => {
@@ -4290,7 +4536,7 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--from-file', file);
-    expect(putBody().callConfig).toEqual({ enabled: true, tiers: { high: { effort: 'high' } } });
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: { high: { effort: 'high' } } });
   });
 
   it('set warns on stderr when a routing profile is bound, still saves', async () => {
@@ -4571,7 +4817,7 @@ describe('router passthrough exception', () => {
 
 describe('router compactor', () => {
   const comp = {
-    mode: 'if-needed',
+    enabled: true, mode: 'if-needed',
     targetPercent: 70,
     policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: false }],
   };
@@ -4608,13 +4854,14 @@ describe('router compactor', () => {
     expect(out.join('\n')).toContain('Compactor not configured (mode never, context check on)');
   });
 
-  it('show prints mode, target, classes and the ordered policies', async () => {
+  it('show prints mode, target and the ordered policies', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
     await run('show', 'my-api');
     const text = out.join('\n');
     expect(text).toContain('if-needed');
     expect(text).toContain('70%');
-    expect(text).toContain('lossless, recoverable');
+    expect(text).not.toContain('Classes');
+    expect(text).toContain('(recoverable)');
     expect(text.indexOf('clear-tool-results')).toBeLessThan(text.indexOf('condense'));
     expect(text).toContain('keep=5');
   });
@@ -4622,12 +4869,12 @@ describe('router compactor', () => {
   it('set starts from mode never and no policies, then applies the options', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
-    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--classes', 'lossless,lossy', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
+    await run('set', 'my-api', '--mode', 'always', '--target', '60', '--context-check', 'off', '--summary-model', 'openai/gpt-4o-mini', '--enable', 'condense', '--enable', 'truncate-oldest');
     expect(mockApi).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', expect.anything());
     expect(putBody()).toEqual({
       name: 'my-api', models: [],
       compactor: {
-        mode: 'always', targetPercent: 60, allowedClasses: ['lossless', 'lossy'], contextCheck: false,
+        enabled: false, mode: 'always', targetPercent: 60, contextCheck: false,
         summaryModelId: 'openai/gpt-4o-mini',
         policies: [{ id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }],
       },
@@ -4639,13 +4886,13 @@ describe('router compactor', () => {
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--enable', 'condense', '--disable', 'truncate-oldest', '--keep', 'condense=2');
     expect(putBody().compactor).toEqual({
-      mode: 'if-needed', targetPercent: 70,
+      enabled: true, mode: 'if-needed', targetPercent: 70,
       policies: [{ id: 'clear-tool-results', enabled: true, keep: 5 }, { id: 'condense', enabled: true, keep: 2 }, { id: 'truncate-oldest', enabled: false }],
     });
   });
 
   it('set --order puts the listed ids first and keeps the rest in relative order', async () => {
-    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }, { id: 'condense', enabled: true }, { id: 'truncate-oldest', enabled: true }] } }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--order', 'truncate-oldest,condense');
     expect((putBody().compactor as { policies: { id: string }[] }).policies.map(p => p.id)).toEqual(['truncate-oldest', 'condense', 'clear-tool-results']);
@@ -4677,7 +4924,6 @@ describe('router compactor', () => {
     [['--target', '5'], '--target must be an integer from 10 to 100'],
     [['--target', '101'], '--target must be an integer from 10 to 100'],
     [['--target', 'abc'], '--target must be an integer from 10 to 100'],
-    [['--classes', 'lossless,heavy'], '--classes must be'],
     [['--context-check', 'maybe'], '--context-check must be on or off'],
     [['--enable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
     [['--disable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
@@ -4713,6 +4959,65 @@ describe('router compactor', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('optimizers:manage');
     expect(out).toEqual([]);
+  });
+
+  it('enable PUTs the saved block with enabled true, only the flag changed', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: true } });
+    expect(out.join('\n')).toContain('Compactor enabled for "my-api"');
+  });
+
+  it('disable PUTs the saved block with enabled false, configuration kept', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('disable', 'my-api');
+    expect(putBody()).toEqual({ name: 'my-api', models: [], compactor: { ...comp, enabled: false } });
+    expect(out.join('\n')).toContain('Compactor disabled for "my-api"');
+  });
+
+  it('enable on a router without a compactor exits 1 and sends nothing', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('enable', 'my-api')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('run "routerly router compactor set my-api" first');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('enable warns when nothing would be compacted (mode never)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false, mode: 'never' } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('enable', 'my-api');
+    expect(out.join('\n')).toContain('nothing is compacted yet');
+  });
+
+  it('disable --json prints the stored compactor with enabled false', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, compactor: { ...comp, enabled: false } });
+    await run('disable', 'my-api', '--json');
+    expect(JSON.parse(out.join('\n'))).toMatchObject({ compactor: { enabled: false } });
+  });
+
+  it('show prints the state first', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/State:\s+off/);
+  });
+
+  it('set on a router without a compactor saves it off and says how to turn it on', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
+    expect(out.join('\n')).toContain('routerly router compactor enable my-api');
+  });
+
+  it('set keeps the stored on/off state', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--mode', 'always');
+    expect(putBody()).toMatchObject({ compactor: { enabled: false, mode: 'always' } });
   });
 
   it('clear PUTs compactor null', async () => {
@@ -4839,6 +5144,28 @@ describe('router rewrite', () => {
       await expect(run('set', 'my-api', ...args)).rejects.toThrow('exit');
       expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
     }
+  });
+
+  it('set --fallback-models stores the ordered reserves, shows them, and refuses duplicates or the main model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fallback-models', 'openai/gpt-4o, local/b');
+    expect(putBody().rewrite).toEqual({ ...rw, fallbackModelIds: ['openai/gpt-4o', 'local/b'] });
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: { ...rw, fallbackModelIds: ['openai/gpt-4o', 'local/b'] } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain('openai/gpt-4o > local/b');
+    for (const v of ['a,a', 'ollama/llama3']) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: rw }]);
+      await expect(run('set', 'my-api', '--fallback-models', v)).rejects.toThrow('exit');
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    }
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, rewrite: { ...rw, fallbackModelIds: ['x'] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fallback-models', '');
+    expect(putBody().rewrite).toEqual(rw);
   });
 
   it('set with no options fails', async () => {

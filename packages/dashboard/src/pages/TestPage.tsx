@@ -13,9 +13,16 @@ import { getRouters, getPlaygroundPresets, createPlaygroundPreset, deletePlaygro
 import { TraceLog } from '../components/TraceLog.js';
 import { TraceSummary } from '../components/TraceSummary.js';
 import { SearchableSelect } from '../components/SearchableSelect.js';
+import { Checkbox } from '../components/Checkbox';
+import { EmptyState } from '../components/EmptyState';
+import { Toggle } from '../components/Toggle';
 import { isCaptureMode } from '../utils/captureMode.js';
 import { uuid } from '../utils/uuid';
 import { clampDebugWidth, maxDebugWidth, minDebugWidth, DEBUG_DEFAULT } from '../utils/debugPanelLayout.js';
+import { useModelList } from '../hooks/useModelList.js';
+import { routerModelOptions } from '../utils/models.js';
+import { ModelListNotice } from '../components/BlockedModelNotice.js';
+import type { SelectOption } from '../components/SearchableSelect.js';
 
 // Fixed placeholder shown instead of the real measured per-message latency while capturing
 // documentation screenshots: the real value is wall-clock derived and differs between two
@@ -83,18 +90,16 @@ function ParamSlider({ label, value, min, max, step, onChange, onClear }: {
   onChange: (v: number) => void; onClear?: () => void;
 }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-      {onClear && (
-        <input type="checkbox" aria-label={label} checked={value !== null}
-          onChange={e => e.target.checked ? onChange((min + max) / 2) : onClear()} />
-      )}
-      {label}
-      <input type="range" min={min} max={max} step={step} value={value ?? (min + max) / 2}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+      {onClear
+        ? <Checkbox label={label} checked={value !== null} onChange={on => on ? onChange((min + max) / 2) : onClear()} />
+        : <span>{label}</span>}
+      <input type="range" aria-label={label} min={min} max={max} step={step} value={value ?? (min + max) / 2}
         onChange={e => onChange(parseFloat(e.target.value))}
         style={{ width: 80, accentColor: 'var(--primary)', opacity: value === null ? 0.4 : 1 }}
       />
       <span style={{ fontFamily: 'monospace', fontSize: '0.72rem', minWidth: 36 }}>{value ?? '—'}</span>
-    </label>
+    </div>
   );
 }
 
@@ -104,11 +109,12 @@ type PanelParams = { temperature: number | null; maxTokens: number; topP: number
 const DEFAULT_PARAMS: PanelParams = { temperature: null, maxTokens: 1024, topP: 1 };
 
 function ComparePanel({
-  apiKey, apiKeyB, systemPrompt, availableModels,
+  apiKey, apiKeyB, systemPrompt, modelChoices,
   compareModelA, compareModelB, setCompareModelA, setCompareModelB,
 }: {
   apiKey: string; apiKeyB: string; systemPrompt: string;
-  availableModels: Array<{ modelId: string }>;
+  /** Options for one panel, given its current value. */
+  modelChoices: (current: string) => SelectOption[];
   compareModelA: string; compareModelB: string;
   setCompareModelA: (v: string) => void; setCompareModelB: (v: string) => void;
 }) {
@@ -279,10 +285,11 @@ function ComparePanel({
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('playground.compare.modelLabel', { label })}</span>
                   <SearchableSelect
-                    options={[{ value: '', label: t('playground.compare.modelSelectPlaceholder') }, ...availableModels.map(m => ({ value: m.modelId, label: m.modelId }))]}
+                    options={[{ value: '', label: t('playground.compare.modelSelectPlaceholder') }, ...modelChoices(model)]}
                     value={model}
                     onChange={setModel}
                     placeholder={t('playground.compare.modelSelectPlaceholder')}
+                    ariaLabel={t('playground.compare.modelLabel', { label })}
                     style={{ flex: 1, fontSize: '0.78rem' }}
                   />
                 </div>
@@ -309,7 +316,7 @@ function ComparePanel({
                       <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '90%', display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
                         <div style={{
                           background: isAssistant ? 'var(--bg-elevated)' : 'var(--primary)',
-                          color: isAssistant ? 'var(--text-primary)' : '#fff',
+                          color: isAssistant ? 'var(--text-primary)' : 'var(--on-accent)',
                           padding: '8px 12px',
                           borderRadius: isAssistant ? '14px 14px 14px 4px' : '14px 14px 4px 14px',
                           border: isAssistant ? '1px solid var(--border)' : 'none',
@@ -394,12 +401,13 @@ function ComparePanel({
           className="form-input"
           rows={2}
           placeholder={t('playground.compare.inputPlaceholder')}
+          aria-label={t('playground.messageLabel')}
           style={{ flex: 1, resize: 'none', fontFamily: 'inherit' }}
           value={compareInput}
           onChange={e => setCompareInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
         />
-        <button className="btn btn-primary" onClick={handleSend} disabled={!compareInput.trim() || !apiKey || loadingA || loadingB}>
+        <button className="btn btn-primary" aria-label={t('playground.send')} onClick={handleSend} disabled={!compareInput.trim() || !apiKey || loadingA || loadingB}>
           <Send size={15} />
         </button>
       </div>
@@ -506,7 +514,13 @@ export function TestPage() {
   }, [apiKey, routers, preselectedId]);
   const canSend = !!apiKey;
 
-  const availableModels = useMemo(() => matchedRouter?.models ?? [], [matchedRouter]);
+  const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
+  const { models, state: modelsState } = useModelList();
+  // The routable chat targets of the router: without the list, its targets as they are.
+  const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);
+  const defaultTarget = routerModelOptions(models, targetIds, 'chat')[0]?.value;
+  // Nothing to send to: the request is known to fail, so it is not made.
+  const noTarget = !!models && targetIds.length > 0 && !selectedModelId && !defaultTarget;
 
   // ponytail: response-blocking rule => whole response must be buffered => no streaming
   const streamingDisabled = useMemo(
@@ -532,7 +546,7 @@ export function TestPage() {
   // ── Send ───────────────────────────────────────────────────────────────────
 
   async function handleSend() {
-    if ((!input.trim() && !attachedImage) || !canSend || loading) return;
+    if ((!input.trim() && !attachedImage) || !canSend || noTarget || loading) return;
 
     let userContent: string | ContentPart[] = input.trim();
     if (attachedImage) {
@@ -570,7 +584,7 @@ export function TestPage() {
     });
 
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
-    const modelToUse = selectedModelId || matchedRouter?.routingModelId || matchedRouter?.models?.[0]?.modelId || '';
+    const modelToUse = selectedModelId || (models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
 
     const payload = {
       model: modelToUse,
@@ -817,14 +831,10 @@ export function TestPage() {
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {/* Mode toggle */}
-            <div style={{ display: 'flex', borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
+            <div className="segmented" role="group" aria-label={t('playground.mode.label')}>
               {(['single', 'compare'] as Mode[]).map(m => (
-                <button key={m} onClick={() => setMode(m)} style={{
-                  padding: '6px 14px', border: 'none', cursor: 'pointer', fontSize: '0.8rem',
-                  background: mode === m ? 'var(--primary)' : 'var(--bg-surface)',
-                  color: mode === m ? '#fff' : 'var(--text-secondary)',
-                  display: 'flex', alignItems: 'center', gap: 5,
-                }}>
+                <button key={m} type="button" className={`segmented-item${mode === m ? ' is-active' : ''}`} aria-pressed={mode === m}
+                  onClick={() => setMode(m)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   {m === 'single' ? <MessageSquare size={13} /> : <SplitSquareHorizontal size={13} />}
                   {t(`playground.mode.${m}`)}
                 </button>
@@ -835,13 +845,14 @@ export function TestPage() {
             {mode === 'compare' ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 {([
-                  { label: t('playground.token.labelA'), placeholder: t('playground.token.placeholder'), value: apiKey, set: setApiKey, show: showKey, setShow: setShowKey },
-                  { label: t('playground.token.labelB'), placeholder: t('playground.token.placeholderB'), value: apiKeyB, set: setApiKeyB, show: showKeyB, setShow: setShowKeyB },
-                ]).map(({ label, placeholder, value, set, show, setShow }) => (
+                  { id: 'playground-token-a', label: t('playground.token.labelA'), placeholder: t('playground.token.placeholder'), value: apiKey, set: setApiKey, show: showKey, setShow: setShowKey },
+                  { id: 'playground-token-b', label: t('playground.token.labelB'), placeholder: t('playground.token.placeholderB'), value: apiKeyB, set: setApiKeyB, show: showKeyB, setShow: setShowKeyB },
+                ]).map(({ id, label, placeholder, value, set, show, setShow }) => (
                   <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{label}:</span>
+                    <label htmlFor={id} style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{label}:</label>
                     <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                       <input
+                        id={id}
                         type={show ? 'text' : 'password'}
                         className="form-input"
                         style={{ width: 180, padding: '5px 32px 5px 10px', fontSize: '0.82rem', fontFamily: 'monospace' }}
@@ -850,7 +861,7 @@ export function TestPage() {
                         onChange={e => set(e.target.value)}
                         autoComplete="new-password"
                       />
-                      <button type="button" onClick={() => setShow(!show)}
+                      <button type="button" onClick={() => setShow(!show)} aria-label={t(show ? 'playground.hideKey' : 'playground.showKey')}
                         style={{ position: 'absolute', right: 6, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}>
                         {show ? <EyeOff size={13} /> : <Eye size={13} />}
                       </button>
@@ -859,11 +870,11 @@ export function TestPage() {
                 ))}
                 {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--success)' }}>
                       <CheckCircle2 size={12} /> {matchedRouter.name}
                     </span>
                   ) : (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#f59e0b' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--warning)' }}>
                       <AlertCircle size={12} /> {t('playground.token.unknownToken')}
                     </span>
                   )
@@ -871,9 +882,10 @@ export function TestPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.token.label')}</span>
+                <label htmlFor="playground-token" style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.token.label')}</label>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                   <input
+                    id="playground-token"
                     type={showKey ? 'text' : 'password'}
                     className="form-input"
                     style={{ width: 220, padding: '5px 32px 5px 10px', fontSize: '0.82rem', fontFamily: 'monospace' }}
@@ -882,20 +894,20 @@ export function TestPage() {
                     onChange={e => setApiKey(e.target.value)}
                     autoComplete="new-password"
                   />
-                  <button type="button" onClick={() => setShowKey(!showKey)}
+                  <button type="button" onClick={() => setShowKey(!showKey)} aria-label={t(showKey ? 'playground.hideKey' : 'playground.showKey')}
                     style={{ position: 'absolute', right: 6, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}>
                     {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
                 </div>
                 {(apiKey.length >= 10 || matchedRouter) && (
                   matchedRouter ? (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#10b981' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--success)' }}>
                       <CheckCircle2 size={12} />
                       {matchedRouter.name}
                       {matchedToken?.labels?.length ? <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>({matchedToken.labels.join(', ')})</span> : null}
                     </span>
                   ) : (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#f59e0b' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--warning)' }}>
                       <AlertCircle size={12} /> {t('playground.token.unknownToken')}
                     </span>
                   )
@@ -984,14 +996,14 @@ export function TestPage() {
                   style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10,
                     padding: '10px 16px',
-                    background: 'color-mix(in srgb, #f59e0b 10%, transparent)',
-                    borderBottom: '1px solid color-mix(in srgb, #f59e0b 40%, transparent)',
+                    background: 'color-mix(in srgb, var(--warning) 10%, transparent)',
+                    borderBottom: '1px solid color-mix(in srgb, var(--warning) 40%, transparent)',
                     flexShrink: 0,
                   }}
                 >
-                  <AlertTriangle size={15} style={{ color: '#f59e0b', flexShrink: 0, marginTop: 1 }} />
+                  <AlertTriangle size={15} style={{ color: 'var(--warning)', flexShrink: 0, marginTop: 1 }} />
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                    <strong style={{ color: '#b45309' }}>{t('playground.streamingDisabled.banner')}</strong> — {t('playground.streamingDisabled.bannerBody')}
+                    <strong style={{ color: 'var(--warning-text)' }}>{t('playground.streamingDisabled.banner')}</strong> — {t('playground.streamingDisabled.bannerBody')}
                   </p>
                 </div>
               )}
@@ -1004,50 +1016,41 @@ export function TestPage() {
                 </button>
                 {systemPromptOpen && (
                   <div style={{ padding: '0 16px 10px' }}>
-                    <textarea className="form-input" rows={3}
+                    <textarea className="form-input" rows={3} aria-label={t('playground.systemPrompt')}
                       style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.85rem', boxSizing: 'border-box' }}
                       value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
                   </div>
                 )}
-                <div style={{ padding: '6px 16px 10px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div className="playground-params" style={{ padding: '6px 16px 10px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('playground.model')}</label>
                     <SearchableSelect
-                      options={[{ value: '', label: t('playground.modelPlaceholder') }, ...availableModels.map(m => ({ value: m.modelId, label: m.modelId }))]}
+                      ariaLabel={t('playground.model')}
+                      options={[{ value: '', label: t('playground.modelPlaceholder') }, ...modelChoices(selectedModelId)]}
                       value={selectedModelId}
                       onChange={setSelectedModelId}
                       placeholder={t('playground.modelPlaceholder')}
                       style={{ fontSize: '0.78rem', minWidth: 180 }}
                     />
                   </div>
+                  {noTarget && <ModelListNotice state={modelsState} empty />}
                   <ParamSlider label={t('playground.params.temp')} value={temperature} min={0} max={2} step={0.1} onChange={setTemperature} onClear={() => setTemperature(null)} />
                   <ParamSlider label={t('playground.params.maxTokens')} value={maxTokens} min={64} max={8192} step={64} onChange={setMaxTokens} />
                   <ParamSlider label={t('playground.params.topP')} value={topP} min={0} max={1} step={0.05} onChange={setTopP} />
-                  <label
-                    title={streamingDisabled ? t('playground.streamingDisabled.tooltip') : undefined}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 5,
-                      fontSize: '0.75rem',
-                      color: streamingDisabled ? 'var(--text-muted)' : 'var(--text-secondary)',
-                      cursor: streamingDisabled ? 'not-allowed' : 'pointer',
-                      opacity: streamingDisabled ? 0.55 : 1,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      data-testid="stream-toggle"
-                      checked={streamingDisabled ? false : streamEnabled}
-                      disabled={streamingDisabled}
-                      onChange={e => setStreamEnabled(e.target.checked)}
-                      style={{ width: 13, height: 13, accentColor: 'var(--primary)', cursor: streamingDisabled ? 'not-allowed' : 'pointer' }}
-                    />
-                    {t('playground.stream')}
-                    {streamingDisabled && (
-                      <AlertTriangle size={12} style={{ color: '#f59e0b' }} aria-label={t('playground.streamingDisabled.ariaLabel')} />
-                    )}
-                  </label>
+                  <Toggle
+                    testId="stream-toggle"
+                    checked={streamingDisabled ? false : streamEnabled}
+                    disabled={streamingDisabled}
+                    onChange={setStreamEnabled}
+                    label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
+                      {t('playground.stream')}
+                      {streamingDisabled && (
+                        <AlertTriangle size={12} style={{ color: 'var(--warning)' }} aria-label={t('playground.streamingDisabled.ariaLabel')} />
+                      )}
+                    </span>}
+                  />
                   {messages.length > 0 && (
-                    <button className="btn" style={{ fontSize: '0.73rem', marginLeft: 'auto' }} onClick={() => { setMessages([]); setShowRaw({}); setDebugTraceHistory([]); }}>{t('playground.clear')}</button>
+                    <button type="button" className="btn btn-secondary btn-sm" style={{ marginInlineStart: 'auto' }} onClick={() => { setMessages([]); setShowRaw({}); setDebugTraceHistory([]); }}>{t('playground.clear')}</button>
                   )}
                 </div>
               </div>
@@ -1055,9 +1058,8 @@ export function TestPage() {
               {/* Messages */}
               <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {displayMessages.length === 0 ? (
-                  <div className="empty-state" style={{ margin: 'auto' }}>
-                    <p style={{ margin: 0 }}>{t('playground.empty.noMessages')}</p>
-                    {!canSend && <p style={{ fontSize: '0.8rem', marginTop: 4, color: 'var(--text-secondary)' }}>{t('playground.empty.enterToken')}</p>}
+                  <div style={{ margin: 'auto' }}>
+                    <EmptyState compact title={t('playground.empty.noMessages')} {...(!canSend ? { description: t('playground.empty.enterToken') } : {})} />
                   </div>
                 ) : (
                   displayMessages.map((msg, i) => {
@@ -1077,7 +1079,7 @@ export function TestPage() {
                         )}
                         <div style={{
                           background: isAssistant ? 'var(--bg-elevated)' : 'var(--primary)',
-                          color: isAssistant ? 'var(--text-primary)' : '#fff',
+                          color: isAssistant ? 'var(--text-primary)' : 'var(--on-accent)',
                           padding: '10px 14px',
                           borderRadius: isAssistant ? '16px 16px 16px 4px' : '16px 16px 4px 16px',
                           border: isAssistant ? '1px solid var(--border)' : 'none',
@@ -1109,7 +1111,9 @@ export function TestPage() {
                           )}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: '0.7rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-                          <span style={{ textTransform: 'capitalize' }}>{isAssistant && msg.model ? msg.model : msg.role}</span>
+                          {isAssistant && msg.model
+                            ? <span>{msg.model}</span>
+                            : <span style={{ textTransform: 'capitalize' }}>{msg.role}</span>}
                           {isAssistant && (msg.inputTokens || msg.outputTokens) ? (
                             /* v8 ignore next 3 */
                             <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace' }}>
@@ -1129,10 +1133,10 @@ export function TestPage() {
                               data-testid="truncation-badge"
                               style={{
                                 display: 'inline-flex', alignItems: 'center', gap: 3,
-                                background: 'color-mix(in srgb, #f59e0b 12%, transparent)',
-                                border: '1px solid color-mix(in srgb, #f59e0b 40%, transparent)',
+                                background: 'color-mix(in srgb, var(--warning) 12%, transparent)',
+                                border: '1px solid color-mix(in srgb, var(--warning) 40%, transparent)',
                                 borderRadius: 4, padding: '1px 6px',
-                                color: '#b45309', fontWeight: 600,
+                                color: 'var(--warning-text)', fontWeight: 600,
                               }}
                             >
                               <AlertTriangle size={10} /> {t('playground.truncated')}
@@ -1144,13 +1148,13 @@ export function TestPage() {
                               data-testid="buffered-note"
                               style={{
                                 display: 'inline-flex', alignItems: 'center', gap: 3,
-                                background: 'color-mix(in srgb, #f59e0b 8%, transparent)',
-                                border: '1px solid color-mix(in srgb, #f59e0b 30%, transparent)',
+                                background: 'color-mix(in srgb, var(--warning) 8%, transparent)',
+                                border: '1px solid color-mix(in srgb, var(--warning) 30%, transparent)',
                                 borderRadius: 4, padding: '1px 6px',
                                 color: 'var(--text-muted)',
                               }}
                             >
-                              <AlertTriangle size={10} style={{ color: '#f59e0b' }} /> {t('playground.bufferedNote')}
+                              <AlertTriangle size={10} style={{ color: 'var(--warning)' }} /> {t('playground.bufferedNote')}
                             </span>
                           )}
                           {isAssistant && msg.rawJson && (
@@ -1172,7 +1176,7 @@ export function TestPage() {
                   </div>
                 )}
                 {error && (
-                  <div style={{ alignSelf: 'center', background: 'rgba(239,68,68,0.1)', color: 'var(--danger)', padding: '8px 12px', borderRadius: 8, fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, maxWidth: '100%', minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <div style={{ alignSelf: 'center', background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)', padding: '8px 12px', borderRadius: 8, fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, maxWidth: '100%', minWidth: 0, overflowWrap: 'anywhere' }}>
                     <AlertCircle size={14} style={{ flexShrink: 0 }} /> {error}
                   </div>
                 )}
@@ -1198,14 +1202,15 @@ export function TestPage() {
                     className="form-input"
                     rows={2}
                     placeholder={t('playground.inputPlaceholder')}
+                    aria-label={t('playground.messageLabel')}
                     style={{ flex: 1, resize: 'none', fontFamily: 'inherit' }}
                     value={input}
                     onChange={e => setInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                   />
                   {loading
-                    ? <button className="btn btn-danger" onClick={handleStop}><Square size={15} /></button>
-                    : <button className="btn btn-primary" data-testid="playground-send-button" onClick={handleSend} disabled={!input.trim() || !canSend}><Send size={15} /></button>
+                    ? <button className="btn btn-danger" onClick={handleStop} aria-label={t('playground.compare.stop')}><Square size={15} /></button>
+                    : <button className="btn btn-primary" data-testid="playground-send-button" aria-label={t('playground.send')} onClick={handleSend} disabled={!input.trim() || !canSend || noTarget} title={noTarget ? t('common.blockedModel.none') : undefined}><Send size={15} /></button>
                   }
                 </div>
               </div>
@@ -1291,7 +1296,7 @@ export function TestPage() {
             apiKey={apiKey}
             apiKeyB={apiKeyB}
             systemPrompt={systemPrompt}
-            availableModels={availableModels}
+            modelChoices={modelChoices}
             compareModelA={compareModelA}
             compareModelB={compareModelB}
             setCompareModelA={setCompareModelA}

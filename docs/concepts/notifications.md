@@ -14,7 +14,7 @@ Every channel supports two filtering dimensions:
 
 ---
 
-## Channel Types
+## Channel types
 
 ### Dashboard (in-app inbox)
 
@@ -175,7 +175,7 @@ Native integrations. Deliver to a fixed endpoint — `targets` is accepted but d
 
 ---
 
-## Notification Events
+## Notification events
 
 Every event carries the payload `{ event, severity, timestamp, details }`, where `severity` is one of `info`, `warning`, or `critical`.
 
@@ -208,15 +208,15 @@ An event that is not in this table still displays: its title is derived from the
 
 ---
 
-## Configuring Channels
+## Configuring channels
 
-Configure channels in **Settings > Notifications** or directly in `settings.json` under `notifications.channels`. See [Dashboard: Settings](../dashboard/settings.md#notifications-tab) for the UI and [API: Notification Channels](../api/management.md#notification-channels) for the HTTP API.
+Configure channels in **Settings > Notifications** or directly in `settings.json` under `notifications.channels`. See [Dashboard: Settings](../dashboard/settings.md#notifications-tab) for the UI and [API: Notification channels](../api/management.md#notification-channels) for the HTTP API.
 
-After saving, use the **Send Test** button (or `POST /api/notifications/channels/:id/test`) to verify the channel works before a real event is triggered.
+After saving, use the **Send test** button (or `POST /api/notifications/channels/:id/test`) to verify the channel works before a real event is triggered.
 
 ---
 
-## Routing Rules
+## Routing rules
 
 By default events are not dispatched to any external channel — they only land in the in-app inbox. To route events to channels, add `notificationRules` to the `notifications` config. Each rule maps event patterns to channel IDs.
 
@@ -252,7 +252,7 @@ Durations accept `s`, `m`, `h`, `d` suffixes. Cooldown state is held in memory (
 
 ---
 
-## In-App Inbox
+## In-app inbox
 
 Independently of external channels, every event matching a `dashboard` channel's `events` filter (or all events when no `dashboard` channel is configured) is appended to the inbox, persisted in `notifications.json`. Retention: last 200 events or 30 days, whichever is smaller.
 
@@ -267,19 +267,19 @@ Each user independently:
 - Marks items as read or unread (tracked per-user)
 - Archives items - removal is **per-user only**, never global. Other users' copies of the same notification remain in their inboxes unless they also archive it.
 
-Users access their inbox via the notification bell on the profile row in the sidebar, or the full **Notifications** tab under **My Profile** (`/dashboard/profile/notifications`).
+Users access their inbox via the notification bell on the profile row in the sidebar, or the full **Notifications** tab under **My profile** (`/dashboard/profile/notifications`).
 
-### Correlated Incidents
+### Correlated incidents
 
 Events emitted while serving the same request share a trace id. The inbox folds them into a single item carrying `traceId`, `eventCount` and, on the detail endpoint, the full `events` sequence. A request that fell back twice before failing is one incident in the list, not three lines. The detail view (dashboard drawer, `routerly notification show`) shows the sequence in the order it happened.
 
-### Reading an Item
+### Reading an item
 
 The list shows the title with the event name underneath. The detail view adds the **cause**: one line built from the item's details, ending with the provider's own error message when there is one, for example `ollama/qwen2.5:3b on ollama - TTFT timeout after 3000ms`.
 
 Ids in the details are links in the dashboard: `routerId` opens the router, `modelId` (also `primaryModelId` and `fallbackModelId`) opens the model, `traceId` opens the matching record in Usage.
 
-### Filtering and Pagination
+### Filtering and pagination
 
 The inbox supports filtering by:
 - **Severity** - `info`, `warning`, or `critical`
@@ -294,7 +294,7 @@ See the [Management API](../api/management.md#notifications-inbox) for the inbox
 
 ---
 
-## Per-Router Recipients
+## Per-router recipients
 
 A router can override which channels its own events go to by setting `notifications.channels` on the router. These channel IDs are merged with the global `notificationRules` matches for events emitted in that router's context.
 

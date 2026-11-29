@@ -71,25 +71,29 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
   const plainInput = params.inputTokens - (params.cachedInputTokens ?? 0) - (params.cacheCreationInputTokens ?? 0);
-  const priced = model === undefined ? undefined : {
+  const price = model?.cost;
+  const priced = price === undefined ? undefined : {
     costInput: Math.round((
-      (plainInput / 1_000_000) * model.cost.inputPerMillion +
-      ((params.cachedInputTokens ?? 0) / 1_000_000) * (model.cost.cachePerMillion ?? model.cost.inputPerMillion) +
-      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (model.cost.cacheWritePerMillion ?? model.cost.inputPerMillion)
+      (plainInput / 1_000_000) * price.inputPerMillion +
+      ((params.cachedInputTokens ?? 0) / 1_000_000) * (price.cachePerMillion ?? price.inputPerMillion) +
+      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (price.cacheWritePerMillion ?? price.inputPerMillion)
     ) * 1_000_000_000) / 1_000_000_000,
-    costOutput: Math.round(((params.outputTokens / 1_000_000) * model.cost.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
-    priceInput: model.cost.inputPerMillion,
-    priceOutput: model.cost.outputPerMillion,
+    costOutput: Math.round(((params.outputTokens / 1_000_000) * price.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
+    priceInput: price.inputPerMillion,
+    priceOutput: price.outputPerMillion,
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
   // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).
-  const cost = params.tokensUnknown ? null : model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
-    params.inputTokens,
-    params.outputTokens,
-    model,
-    params.cachedInputTokens,
-    params.cacheCreationInputTokens,
-  );
+  // A model with no tracked price (ROUT-547) has no cost either: null, counted in "calls without a price".
+  const cost = params.tokensUnknown ? null : model === undefined || price === undefined
+    ? (params.outcome === 'success' ? null : 0)
+    : calculateCost(
+      params.inputTokens,
+      params.outputTokens,
+      model,
+      params.cachedInputTokens,
+      params.cacheCreationInputTokens,
+    );
 
   const record: UsageRecord = {
     id: uuidv4(),

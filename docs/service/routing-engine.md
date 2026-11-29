@@ -3,13 +3,13 @@ title: Routing Engine
 sidebar_position: 3
 ---
 
-# Routing Engine
+# Routing engine
 
 The routing engine is the component responsible for selecting which model receives each request. It runs a configurable stack of **policies** that each score or filter the candidate model set. The highest-scoring model that passes all filters wins.
 
 ---
 
-## Request Selection Lifecycle
+## Request selection lifecycle
 
 For each incoming request the engine performs the following steps:
 
@@ -20,6 +20,7 @@ For each incoming request the engine performs the following steps:
 3. **Run policies in parallel** — All enabled policies run at the same time, not one after another. Each policy receives the full candidate set and returns:
    - A **score** for each model (`0.0` – `1.0`)
    - Optionally an **excludes** set (hard filters: excluded models are dropped from the candidate set entirely)
+   - Optionally a **demotes** set (the models go after every other candidate in the final order, never removed; excludes win over demotes)
 
 4. **Policy weights** — Each policy gets a weight from its position in the router's *policy* list (the position of a model in the model list has no effect):
    ```
@@ -37,7 +38,7 @@ For each incoming request the engine performs the following steps:
 
 On a router token the `model` field of the request body is **not** a selector: the engine ignores it and picks a candidate from the router's own model list, on every lane (`/v1/chat/completions`, `/v1/messages`, `/v1/responses`). A `model` that is unknown or not among the router's members therefore never produces a `404 model_not_found`; the request is served by the selected member. This keeps drop-in compatibility with clients that send a fixed model name (Cursor, Claude Code, SDK defaults). To force one model, use a `pinned` policy. Requests with an invalid or missing router token are still refused with `401`.
 
-### Optimizers and Context Window Fit
+### Optimizers and context window fit
 
 Prompt/context optimizers (see [Concepts: Optimizers](../concepts/optimizers.md))
 run earlier in request handling, in the `request.preprocess` pipeline phase,
@@ -59,11 +60,11 @@ resolved is a documented follow-up, not yet scheduled.
 
 ---
 
-## Privacy Filter
+## Privacy filter
 
 When the effective [privacy requirements](../concepts/privacy.md) are active, candidates that do not satisfy them are removed before resilience, limits and policies, and the trace records `router:privacy`. If none is left the request fails with `503` and the message `No destination of this router satisfies its privacy requirements.`; the passthrough raw-forward fallback is not used. Each attempt is checked again (`privacy:checked`), and internal calls (routing model, guardrail judge, embeddings) are checked before they are made (`privacy:blocked`).
 
-## Available Policies
+## Available policies
 
 ### `context`
 
@@ -220,6 +221,22 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `window-pacing`
+
+**Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).
+
+Per window `w` of the candidate's connection, filtered by `kinds`: `D` = length (suffix of the key, else kind), `left = resetsAt - now`, `expected = 1 - left / D`, `used = min(1, used / limit)`. The window is skipped, with a reason, when `D` is unknown (`unknown_length`), `resetsAt` is missing (`no_reset`), `limit <= 0` (`no_limit`), `left <= 0` or `left > D` (`inconsistent`) or `expected < minElapsed` (`too_early`). `gap = expected - used`, multiplied by `nearResetBoost` when `gap > 0` and `left <= nearReset x D`. Window score `clamp(0.5 + gain x gap, 0, 1)`. Candidate score: minimum over valid windows (the first wins a tie).
+
+A candidate without a valid window is not in `routing`: it goes in `PolicyOutput.unscored` with `no_connection`, `no_data`, `read_error` or `no_usable_window`, so it neither gains nor loses. `PolicyRoutingEntry.detail` (`window`, `kind`, `expected`, `used`, `quota_source`, `stale`, `config_invalid`) and `unscored` are copied by `router.ts` into the `policy:result:*` trace entry (live and final); `budget-remaining` reports `quota_source` and `stale` the same way. See [routing concepts](../concepts/routing.md#window-pacing).
+
+### `quota-first`
+
+**Type:** scoring (hard filter only when `onExhausted` is `exclude`)
+
+Reads the connection's free window (`quota.freeWindow`) through the quota source chain. Remaining quota: `0.9 + 0.1 x remaining/limit`; exhausted: `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, the engine `demotes` outcome (the model moves after all the others and stays servable; never `excludes`); no free window or no valid reading: `baseScore`. Trace fields: `quota_state` (`available | exhausted | unknown | none`), `quota_source`, `stale`, `remaining`, `limit`, `resetsAt`. See [Concepts: Routing](../concepts/routing.md#quota-first).
+
+---
+
 ### `semantic-intent`
 
 **Type:** hard filter (pool narrowing)
@@ -290,6 +307,7 @@ Intent names are normalised to `snake_case` (e.g. `"Customer Support"` → `cust
 - **What is compared:** only the **last user message** of the request (not the whole conversation, not the system prompt). An empty message means no classification and no filtering.
 - **What it returns:** every model in the matched pool gets score `1.0`; every other candidate gets `0.0` and is added to the policy's `excludes` list.
 - **Precedence:** the router applies `excludes` as a hard veto in the first phase, **before** the weighted score is computed. A model excluded by `semantic-intent` can never be chosen, whatever `cheapest`, `performance`, `llm` or `model-preference` would say. Those policies only pick a winner **inside** the allowed pool.
+- **Demotes (ROUT-573):** a policy may also return `demotes`, models that stay candidates but are ranked after all the others (the winner is chosen among the non-demoted ones, the demoted follow as fallbacks, in their own order). `excludes` win over `demotes`, and a policy that only demotes never reduces the pool, so it cannot cause `all_models_excluded_by_policies`; when every candidate is demoted the normal ranking applies. Trace entry `router:demotes`, `demoted: true` in `router:result`. Used by `quota-reserve`.
 - **No effect on ranking inside the pool:** all allowed models receive the same `1.0`, so the policy adds no preference between them (the router treats it as abstaining from the weighted average). The remaining policies decide.
 - **When it steps aside (all candidates pass, no filtering):** the config is incomplete, the embedding model is not in the model registry or its connection is disabled, the embedding model is excluded by the router's privacy requirements, the embedding call fails, the request has no user text, the status is `unknown`, or none of the intent's `candidate_models` is a candidate of this router.
 - **When the request fails:** if the pool removes every candidate you get `all_models_excluded_by_policies`. This can only happen when other policies exclude the remaining models, because a pool that matches nothing falls back to all candidates.
@@ -324,11 +342,11 @@ Request with last user message `"Can you review this TypeScript function for bug
 2. Pool = `claude-3-7-sonnet`. `gpt-4.1-mini` gets `0.0` and is excluded, even though `cheapest` prefers it.
 3. `cheapest` scores only the remaining model. The router selects `claude-3-7-sonnet`.
 
-The trace in the **Router Response** panel shows `policy:semantic-intent:classification` (`status: confident`, `topIntent: code_review`), `policy:semantic-intent:result` (`allowed: [claude-3-7-sonnet]`, `excluded: [gpt-4.1-mini]`) and `router:excludes`. A message like `"What is the weather?"` scores below the threshold, the status is `unknown`, and both models stay in play, so `cheapest` picks the cheaper one.
+The trace in the **Router response** panel shows `policy:semantic-intent:classification` (`status: confident`, `topIntent: code_review`), `policy:semantic-intent:result` (`allowed: [claude-3-7-sonnet]`, `excluded: [gpt-4.1-mini]`) and `router:excludes`. A message like `"What is the weather?"` scores below the threshold, the status is `unknown`, and both models stay in play, so `cheapest` picks the cheaper one.
 
 #### Trace entries
 
-The policy emits three trace entries visible in the **Router Response** panel of the dashboard:
+The policy emits three trace entries visible in the **Router response** panel of the dashboard:
 
 | Message | When | Details |
 |---|---|---|
@@ -350,7 +368,7 @@ Suggested order: `health` → `context` → `capability` → `budget-remaining` 
 
 ---
 
-## Routing Profiles
+## Routing profiles
 
 A **routing profile** (`RoutingProfile`, `kind: 'routing'`) packages a policy
 list, a **selector**, and a **fallback strategy** into one reusable, versioned
@@ -363,7 +381,7 @@ inline policies run through the default selector/fallback behaviour described
 above (argmax-equivalent selector, `next-best` fallback; see
 [Fallback Strategies](#fallback-strategies)).
 
-### Built-in Profiles
+### Built-in profiles
 
 4 routing built-ins ship as code constants (never persisted, never mutable):
 `auto`, `cheap`, `fast`, `coding`. Two retired presets, `balanced` and
@@ -398,7 +416,7 @@ A profile that still carries a removed value at runtime is ranked with `argmax`.
 Implemented in `packages/service/src/modules/routing/selectors/index.ts`
 (`SELECTOR_MAP`).
 
-### Fallback Strategies
+### Fallback strategies
 
 The routing profile's `fallbackStrategy` drives the retry loop of step 7
 (`runCandidateLoop`), in both the OpenAI and the Anthropic lane, streaming and
@@ -422,7 +440,7 @@ The strategies are declared in `packages/service/src/modules/routing/fallback/in
 
 ---
 
-## Policy Ordering and Weights
+## Policy ordering and weights
 
 Policies run in parallel. The position of a policy in the router's policy list sets only its weight (`total − index`), so policies near the top of the list weigh more in the final score (a weighted mean; abstaining policies are left out). Reorder policies via the dashboard (**Routers → your router → Routing**) or the CLI.
 
@@ -441,7 +459,7 @@ B ranks first. The order of the models in the router plays no part. If `cheapest
 
 ---
 
-## Routing Trace
+## Routing trace
 
 Every request produces a routing trace that records each policy's scores and decisions, alongside what the other modules did (guardrails, PII, budget, resilience, the upstream call). Each entry is stamped with the pipeline phase and the module that reported it.
 

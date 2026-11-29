@@ -5,6 +5,7 @@ import { isSsoAccount, normalizeSsoParams, ssoIdentityKeys, ssoProviderIdOf, sso
 import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
+import { localhostWarning, publicRedirectUri } from '../../lib/public-url.js'
 import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
 import { testProvider, clearMetaCache } from './identity.js'
@@ -14,15 +15,7 @@ import { testProvider, clearMetaCache } from './identity.js'
 export const fail = (reply: FastifyReply, status: number, error: string, message: string, fields?: Array<{ path: string; message: string }>) =>
   reply.status(status).send({ error, message, ...(fields ? { fields } : {}) })
 
-const isLoopback = (ip: string) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
-
-export async function redirectUri(): Promise<string> {
-  const base = ((await readConfig('settings')).publicUrl ?? 'http://localhost:3000').replace(/\/+$/, '')
-  return `${base}/api/auth/sso/callback`
-}
-
-/** The redirect URI points at localhost but the admin is not on this machine: the IdP would send users back to the wrong place. */
-const localhostWarning = (uri: string, req: FastifyRequest) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(uri) && !isLoopback(req.ip)
+export const redirectUri = () => publicRedirectUri('/api/auth/sso/callback')
 
 export const providerView = (p: SsoProvider, users: UserConfig[], uri: string, warn: boolean): SsoProviderView => {
   const { clientSecret, ...rest } = p
@@ -86,19 +79,19 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   const audit = (req: FastifyRequest, action: string, details: Record<string, unknown>) =>
     void logAudit({ userId: req.dashUser!.id, email: req.dashUser!.email, endpoint: `${req.method} ${req.url.split('?')[0]}`, action, result: 'success', details })
   const find = async (id: string) => (await readConfig('ssoProviders')).find((p) => p.id === id)
-  const present = async (req: FastifyRequest, p: SsoProvider) => { const uri = await redirectUri(); return providerView(p, await readConfig('users'), uri, localhostWarning(uri, req)) }
+  const present = async (req: FastifyRequest, p: SsoProvider) => { const uri = await redirectUri(); return providerView(p, await readConfig('users'), uri, localhostWarning(uri, req.ip)) }
 
   /** The address to register at the identity provider: needed before the first system exists (the form shows it). */
   fastify.get('/api/sso/redirect-uri', async (req, reply) => {
     if (!can(req, 'settings:read', reply)) return
     const uri = await redirectUri()
-    return reply.send({ redirectUri: uri, publicUrlWarning: localhostWarning(uri, req) })
+    return reply.send({ redirectUri: uri, publicUrlWarning: localhostWarning(uri, req.ip) })
   })
 
   fastify.get('/api/sso/providers', async (req, reply) => {
     if (!can(req, 'settings:read', reply)) return
     const [list, users, uri] = await Promise.all([readConfig('ssoProviders'), readConfig('users'), redirectUri()])
-    const warn = localhostWarning(uri, req)
+    const warn = localhostWarning(uri, req.ip)
     return reply.send(list.map((p) => providerView(p, users, uri, warn)))
   })
 

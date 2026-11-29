@@ -82,40 +82,40 @@ afterEach(() => vi.clearAllMocks());
 // ── Edit mode ────────────────────────────────────────────────────────────────
 
 describe('RouterGeneralTab — edit mode render', () => {
-  it('shows Save Changes button when editing', async () => {
+  it('shows Save changes button when editing', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Save changes/i })).toBeTruthy());
   });
 
   it('pre-fills name input from router', async () => {
     renderTab();
     await waitFor(() => {
-      const input = screen.getByPlaceholderText('My App') as HTMLInputElement;
+      const input = screen.getByPlaceholderText('My app') as HTMLInputElement;
       expect(input.value).toBe('Test Router');
     });
   });
 
-  it('Save Changes disabled when form is clean', async () => {
+  it('Save changes disabled when form is clean', async () => {
     renderTab();
     await waitFor(() => {
-      const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+      const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
     });
   });
 
-  it('Save Changes enabled when name is changed', async () => {
+  it('Save changes enabled when name is changed', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    const input = screen.getByPlaceholderText('My App');
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    const input = screen.getByPlaceholderText('My app');
     await userEvent.clear(input);
     await userEvent.type(input, 'New Name');
-    const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+    const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
   });
 
   it('does not hold the How to connect section (own tab, ROUT-840)', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
     expect(screen.queryByText('How to connect')).toBeNull();
     expect(mockGetSettings).not.toHaveBeenCalled();
   });
@@ -125,24 +125,24 @@ describe('RouterGeneralTab — edit mode render', () => {
     renderTab();
     const name = await screen.findByDisplayValue('Test Router');
     expect(name.closest('fieldset')?.disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: /Save Changes/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
   });
 
   it('calls updateRouter on save and updates form', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    const input = screen.getByPlaceholderText('My App');
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    const input = screen.getByPlaceholderText('My app');
     await userEvent.clear(input);
     await userEvent.type(input, 'Updated Name');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ name: 'Updated Name' })));
   });
 
   it('keeps per-model routing prompts when saving (ROUT-294)', async () => {
     renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o', prompt: 'hard tasks' }, { modelId: 'openai/gpt-4o-mini' }] });
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), '2');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), '2');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({
       models: [{ modelId: 'openai/gpt-4o', prompt: 'hard tasks' }, { modelId: 'openai/gpt-4o-mini' }],
     })));
@@ -151,29 +151,29 @@ describe('RouterGeneralTab — edit mode render', () => {
   it('shows error on updateRouter failure', async () => {
     mockUpdateRouter.mockRejectedValueOnce(new Error('Server error'));
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(screen.getByText('Server error')).toBeTruthy());
   });
 
   it('shows generic error when non-Error thrown on save', async () => {
     mockUpdateRouter.mockRejectedValueOnce('string error');
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(screen.getByText('Error saving router')).toBeTruthy());
   });
 
   it('includes payload with routingModelId when present', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'New');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'New');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith(
       'proj-1',
       expect.objectContaining({ routingModelId: 'openai/gpt-4o' })
@@ -183,10 +183,10 @@ describe('RouterGeneralTab — edit mode render', () => {
   it('omits routingModelId when not set on router', async () => {
     const proj = { ...mockRouter, routingModelId: undefined };
     renderTab(proj as never);
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0]!;
     expect(payload).not.toHaveProperty('routingModelId');
@@ -197,14 +197,14 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   it('advanced settings hidden by default', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
-    expect(screen.queryByText('TTFT Timeout (ms)')).toBeNull();
+    expect(screen.queryByText('TTFT timeout (ms)')).toBeNull();
   });
 
   it('shows TTFT timeout input after clicking Advanced settings', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
   });
 
   it('shows the local-provider timeout warning only for ollama models with low timeout', async () => {
@@ -218,7 +218,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab({ ...mockRouter, timeoutMs: 2000 });
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => screen.getByText('TTFT Timeout (ms)'));
+    await waitFor(() => screen.getByText('TTFT timeout (ms)'));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -226,9 +226,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).toBeNull());
   });
 
   it('saves the trace content opt-in', async () => {
@@ -238,7 +238,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     const checkbox = await screen.findByLabelText(/Capture prompts and answers/i);
     expect((checkbox as HTMLInputElement).checked).toBe(false);
     await userEvent.click(checkbox);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ traceContent: true })));
   });
 
@@ -249,19 +249,19 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     const checkbox = await screen.findByRole('switch', { name: /Switch model on moderation refusal/i }); // shared Toggle
     expect((checkbox as HTMLInputElement).checked).toBe(false);
     await userEvent.click(checkbox);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
-  it('saves the requested-model toggle (ROUT-693)', async () => {
+  it('saves the quota priority toggle (ROUT-573)', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Always use the model the client chose/i });
+    const sw = await screen.findByRole('switch', { name: /Priority router for the quota/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ honorRequestedModel: true })));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaPriority: true })));
   });
 
   it('saves the tool-loop toggle (ROUT-764)', async () => {
@@ -271,7 +271,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     const sw = await screen.findByRole('switch', { name: /Keep the same model for every round/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ keepModelInToolLoop: true })));
     // the saved value reaches the router context, so the form is not left "modified"
     await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ keepModelInToolLoop: true })));
@@ -342,11 +342,11 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
     const inputs = document.querySelectorAll('input[type="number"]');
     await userEvent.clear(inputs[0]!);
     await userEvent.type(inputs[0]!, '10000');
-    const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+    const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
   });
 });
@@ -356,17 +356,17 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
 describe('RouterGeneralTab — kind label', () => {
   it('shows the fixed kind label, never a selector', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
     expect(screen.getByText('Router')).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: /Kind/i })).toBeNull();
   });
 
   it('never sends a kind field on save', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0]!;
     expect(payload).not.toHaveProperty('kind');

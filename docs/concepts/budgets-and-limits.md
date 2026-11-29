@@ -3,13 +3,13 @@ title: Budgets & Limits
 sidebar_position: 6
 ---
 
-# Budgets & Limits
+# Budgets & limits
 
 Routerly has a three-level budget hierarchy that lets you control spending per model, per router and per individual token. Budgets can be configured for any metric — cost, call count, or token usage — over a rolling or calendar window.
 
 ---
 
-## Budget Hierarchy
+## Budget hierarchy
 
 ```
 Model budget (global)
@@ -37,7 +37,7 @@ A level with no limits and no mode is transparent: the limits of the level above
 
 ---
 
-## Budget Levels
+## Budget levels
 
 ### Global budget
 
@@ -94,7 +94,7 @@ Each budget limit tracks one metric:
 
 ---
 
-## Window Types
+## Window types
 
 Budgets reset based on the configured window type.
 
@@ -150,7 +150,7 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 
 ---
 
-## Limit Modes (per-router and per-token budgets)
+## Limit modes (per-router and per-token budgets)
 
 The `limitsMode` of a router entry or a token entry controls how its limits interact with the level above (model, then router). A level with no limits and no mode is transparent:
 
@@ -162,7 +162,7 @@ The `limitsMode` of a router entry or a token entry controls how its limits inte
 
 ---
 
-## Configuring Budgets
+## Configuring budgets
 
 ### Dashboard
 
@@ -196,7 +196,7 @@ The router level (`limits` on a router's model entry) is honoured at request tim
 
 ---
 
-## What Happens When a Budget Is Exhausted
+## What happens when a budget is exhausted
 
 Routerly skips a model that is over any applicable limit and tries the next one. When none is left it answers **HTTP 429** without calling a provider, in the error format of the lane:
 

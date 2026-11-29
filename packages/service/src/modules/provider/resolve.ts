@@ -23,8 +23,9 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   cerebras: 'https://api.cerebras.ai/v1',
   deepinfra: 'https://api.deepinfra.com/v1/openai',
   zerogpu: 'https://api.zerogpu.ai/v1',
-  typesafe: 'https://api.typesafe.ai/v1',
+  typesafe: providersConf.typesafe.endpoint,
   omniroute: providersConf.omniroute.endpoint,
+  'ollama-cloud': providersConf['ollama-cloud'].endpoint,
 };
 
 /** Endpoint a connection talks to: its own, or the default of its provider (CLI/API-created ones may have none). */
@@ -50,10 +51,13 @@ export function resolveEffectiveModel(
     name: upstreamModelId,
     provider: connection.providerId as Provider,
     connectionId: connection.id,
+    connectionEnabled: connection.enabled !== false,
+    // OAuth only: a 401 names the connection whose token was refused (ROUT-935). Derived, never stored.
+    ...(getProviderDescriptor(connection.providerId)?.supportLevel === 'oauth' ? { connectionLabel: connection.label } : {}),
     endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,
-    cost: instance.cost,
+    ...(instance.cost !== undefined ? { cost: instance.cost } : {}),
     contextWindow: instance.contextWindow,
   };
 
@@ -99,6 +103,7 @@ export function resolveEffectiveModel(
   if (instance.source !== undefined) result.source = instance.source;
   if (instance.isNew !== undefined) result.isNew = instance.isNew;
   if (instance.unavailable !== undefined) result.unavailable = instance.unavailable;
+  if (instance.unavailableBy !== undefined) result.unavailableBy = instance.unavailableBy;
 
   return result;
 }

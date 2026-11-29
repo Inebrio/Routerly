@@ -155,9 +155,9 @@ describe('NotificationChannelEditPage — form rendering', () => {
 
   it('shows 3 form tabs', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'connection' }));
-    expect(screen.getByRole('button', { name: 'routing' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'recipients' })).toBeTruthy();
+    await waitFor(() => screen.getByRole('tab', { name: 'Connection' }));
+    expect(screen.getByRole('tab', { name: 'Routing' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Recipients' })).toBeTruthy();
   });
 
   it('shows connection tab by default with ChannelEditFields', async () => {
@@ -167,15 +167,15 @@ describe('NotificationChannelEditPage — form rendering', () => {
 
   it('switches to routing tab', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     expect(screen.getByTestId('routing-edit-fields')).toBeTruthy();
   });
 
   it('switches to recipients tab', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     expect(screen.getByTestId('recipients-edit-fields')).toBeTruthy();
   });
 
@@ -203,15 +203,15 @@ describe('NotificationChannelEditPage — form rendering', () => {
     expect((input as HTMLInputElement).value).toBe('');
   });
 
-  it('shows Back to Notifications button', async () => {
+  it('shows Back to notifications button', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('Back to Notifications')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Back to notifications')).toBeTruthy());
   });
 
-  it('Back to Notifications button fires navigate (line 145 form view)', async () => {
+  it('Back to notifications button fires navigate (line 145 form view)', async () => {
     renderPage();
-    await waitFor(() => screen.getByText('Back to Notifications'));
-    await userEvent.click(screen.getByText('Back to Notifications'));
+    await waitFor(() => screen.getByText('Back to notifications'));
+    await userEvent.click(screen.getByText('Back to notifications'));
     // no error = navigate called
   });
 
@@ -228,7 +228,7 @@ describe('NotificationChannelEditPage — form rendering', () => {
     await waitFor(() => screen.getByTestId('channel-edit-fields'));
     // set-secret button fires onChange('password', 'new-pass') — proves onChange works
     await userEvent.click(screen.getByTestId('set-secret'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['password']).toBe('new-pass');
@@ -247,8 +247,8 @@ describe('NotificationChannelEditPage — form rendering', () => {
 describe('NotificationChannelEditPage — submit', () => {
   it('calls updateNotificationChannel on Save', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Save Changes/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith('ch-1', expect.any(Object)));
   });
 
@@ -257,7 +257,7 @@ describe('NotificationChannelEditPage — submit', () => {
     renderPage();
     await waitFor(() => screen.getByTestId('clear-secret'));
     await userEvent.click(screen.getByTestId('clear-secret')); // sets password = ''
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['password']).toBeUndefined(); // empty secret excluded
@@ -268,15 +268,15 @@ describe('NotificationChannelEditPage — submit', () => {
     renderPage();
     await waitFor(() => screen.getByTestId('remove-secret'));
     await userEvent.click(screen.getByTestId('remove-secret'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     expect((mockUpdate.mock.calls[0]![1] as Record<string, unknown>)['password']).toBeNull();
   });
 
   it('skips id and provider keys during patch build (line 72)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Save Changes/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['id']).toBeUndefined();
@@ -285,10 +285,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('deletes empty events array on submit (lines 79-80)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-empty'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['events']).toBeUndefined();
@@ -296,10 +296,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps non-empty events array (line 79 branch not taken)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'routing' }));
-    await userEvent.click(screen.getByRole('button', { name: 'routing' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Routing' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Routing' }));
     await userEvent.click(screen.getByTestId('set-events-full'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['events']).toEqual(['budget.exceeded']);
@@ -307,10 +307,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('sends targets: null when all inner arrays empty (clears recipients)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-empty'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect(patch['targets']).toBeNull();
@@ -318,10 +318,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when roles non-empty (lines 85, 88)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-full'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect((patch['targets'] as Record<string, unknown>)['roles']).toEqual(['admin']);
@@ -329,10 +329,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when permissions non-empty (line 86)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-permissions'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect((patch['targets'] as Record<string, unknown>)['permissions']).toEqual(['admin:read']);
@@ -340,10 +340,10 @@ describe('NotificationChannelEditPage — submit', () => {
 
   it('keeps targets when users non-empty (line 87)', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'recipients' }));
-    await userEvent.click(screen.getByRole('button', { name: 'recipients' }));
+    await waitFor(() => screen.getByRole('tab', { name: 'Recipients' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Recipients' }));
     await userEvent.click(screen.getByTestId('set-targets-users'));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const patch = mockUpdate.mock.calls[0]![1] as Record<string, unknown>;
     expect((patch['targets'] as Record<string, unknown>)['users']).toEqual(['user-1']);
@@ -352,16 +352,16 @@ describe('NotificationChannelEditPage — submit', () => {
   it('shows API error on save failure', async () => {
     mockUpdate.mockRejectedValue(new Error('Save failed'));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Save Changes/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(screen.getByText('Save failed')).toBeTruthy());
   });
 
   it('shows fallback error for non-Error save failure', async () => {
     mockUpdate.mockRejectedValue('fail');
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Save Changes/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/ }));
     await waitFor(() => expect(screen.getByText('Failed to save')).toBeTruthy());
   });
 });
@@ -369,14 +369,14 @@ describe('NotificationChannelEditPage — submit', () => {
 // ── Test section ─────────────────────────────────────────────────────────────
 
 describe('NotificationChannelEditPage — test section', () => {
-  it('shows Send Test button for non-email provider (webhook)', async () => {
+  it('shows Send test button for non-email provider (webhook)', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Send Test/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Send test/ })).toBeTruthy());
   });
 
   it('does NOT show recipient email input for webhook (non-email) provider', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
     expect(screen.queryByPlaceholderText('recipient@example.com')).toBeNull();
   });
 
@@ -398,32 +398,32 @@ describe('NotificationChannelEditPage — test section', () => {
   it('shows success status after successful test', async () => {
     mockTest.mockResolvedValue({ ok: true, message: 'Test delivered' });
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Send test/ }));
     await waitFor(() => expect(screen.getByText(/Test delivered/)).toBeTruthy());
   });
 
   it('shows error status after failed test', async () => {
     mockTest.mockResolvedValue({ ok: false, message: 'Connection refused' });
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Send test/ }));
     await waitFor(() => expect(screen.getByText(/Connection refused/)).toBeTruthy());
   });
 
   it('shows error status when testNotificationChannel throws Error', async () => {
     mockTest.mockRejectedValue(new Error('Timeout'));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Send test/ }));
     await waitFor(() => expect(screen.getByText(/Timeout/)).toBeTruthy());
   });
 
   it('shows error status when testNotificationChannel throws non-Error (line 110)', async () => {
     mockTest.mockRejectedValue('raw string error');
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Send test/ }));
     await waitFor(() => expect(screen.getByText(/raw string error/)).toBeTruthy());
   });
 
@@ -433,8 +433,8 @@ describe('NotificationChannelEditPage — test section', () => {
     const handler = vi.fn();
     window.addEventListener('routerly:notifications', handler);
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Send test/ }));
     await waitFor(() => expect(handler).toHaveBeenCalled());
     window.removeEventListener('routerly:notifications', handler);
   });
@@ -466,7 +466,7 @@ describe('NotificationChannelEditPage — test section', () => {
   it('non-email providers (slack) do not show recipient input', async () => {
     mockGet.mockResolvedValue(makeChannel({ provider: 'slack' }));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: /Send Test/ }));
+    await waitFor(() => screen.getByRole('button', { name: /Send test/ }));
     expect(screen.queryByPlaceholderText('recipient@example.com')).toBeNull();
   });
 });

@@ -147,7 +147,7 @@ describe('ModelDiscoveryPage — empty filtered state', () => {
 describe('ModelDiscoveryPage — loaded state', () => {
   it('renders page header', async () => {
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Model Discovery')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Model discovery')).not.toBeNull());
   });
 
   it('renders model row with id, provider, context', async () => {
@@ -156,6 +156,13 @@ describe('ModelDiscoveryPage — loaded state', () => {
     // 'openai' appears in both MultiSelect option and provider badge — either is fine
     expect(screen.queryAllByText('openai').length).toBeGreaterThan(0);
     expect(screen.queryByText('128k')).not.toBeNull();
+  });
+
+  it('shows no notice about the catalog: the page lists the models only (ROUT-938)', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry()]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('gpt-4o')).not.toBeNull());
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('shows total count when no filter active', async () => {
@@ -207,6 +214,13 @@ describe('ModelDiscoveryPage — loaded state', () => {
       const freeCells = screen.getAllByText('free');
       expect(freeCells.length).toBeGreaterThan(0);
     });
+  });
+
+  it('ROUT-547: an entry with no published price says "Not tracked" in both price columns, not 0 and not free', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'auto/best-coding', pricing: null })]);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('Not tracked')).toHaveLength(2));
+    expect(screen.queryByText('free')).toBeNull();
   });
 
   it('formats context as M when >= 1M', async () => {
@@ -781,6 +795,23 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(navigateFn).not.toHaveBeenCalled();
     expect(mockConnCatalog).toHaveBeenCalledTimes(2); // reloaded: stays in the catalog
     expect(screen.queryByText('2 selected')).toBeNull();
+  });
+
+  it('a provider with no catalog models is not an error: the localized empty state, no raw English message (ROUT-299)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('The catalog has no models for provider "x"; add the model by hand'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText('No models to offer')).toBeTruthy(); // models.discovery.empty.noneTitle
+    expect(screen.queryByText(/has no models/)).toBeNull();
+    expect(screen.queryByText(/Could not load|Failed to load/i)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('No models match your filters.')).toBeNull();
+  });
+
+  it('connection mode with no catalog models: the empty state says the catalog lists none for this provider (ROUT-953)', async () => {
+    mockConnCatalog.mockRejectedValue(Object.assign(new Error('x'), { status: 422, code: 'connection_without_catalog' }));
+    renderImport();
+    expect(await screen.findByText("The catalog lists no models for this provider: add the model by hand with the provider's id")).toBeTruthy();
+    expect(screen.queryByText('The catalog has no model to offer here. Add the model by hand.')).toBeNull();
   });
 
   it('"Enable right away" off imports the models disabled', async () => {

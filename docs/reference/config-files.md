@@ -3,13 +3,13 @@ title: Config Files
 sidebar_position: 1
 ---
 
-# Config Files
+# Config files
 
 Routerly stores all configuration as JSON files. The exact location depends on the **installation scope** chosen at install time. Files are written atomically and are human-readable.
 
 The service reads the root directory from the `ROUTERLY_HOME` environment variable (set automatically by the installer in the daemon unit). If the variable is not set, it falls back to `~/.routerly/`.
 
-## Directory Layout
+## Directory layout
 
 ### User scope (default)
 
@@ -168,7 +168,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 [
   {
     "id": "a1b2c3d4-e5f6-4a1b-8c2d-9e0f1a2b3c4d",
-    "name": "My App",
+    "name": "My app",
     "timeoutMs": 2000,
     "policies": [{ "type": "cheapest" }],
     "models": [{ "modelId": "gpt-5-mini" }, { "modelId": "claude-haiku-4-5" }],
@@ -186,7 +186,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 ]
 ```
 
-### Router Fields (kind `router`, the default)
+### Router fields (kind `router`, the default)
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -195,7 +195,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
 | `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
 | `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
@@ -204,7 +204,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 
 Budgets are not a top-level array on the Router: they live as `limits` on a model entry or on a token (see Token Fields below), not on the Router record itself.
 
-### Token Fields
+### Token fields
 
 | Field | Type | Description |
 |-------|------|-------------|

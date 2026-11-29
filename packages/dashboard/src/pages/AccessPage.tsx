@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Plus, ShieldOff, KeyRound, Edit2, Eye, Power, PowerOff, Trash2 } from 'lucide-react';
 import { ssoTypeOf } from '@routerly/shared';
 import type { SsoProviderView } from '@routerly/shared';
 import { getSsoProviders, updateSsoProvider, deleteSsoProvider, getLocalLogin, setLocalLogin, type LocalLoginState } from '../api';
 import { useAuth } from '../AuthContext';
+import { useRowLink } from '../hooks/useRowLink';
+import { RowAction } from '../components/RowAction';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { Toggle } from '../components/Toggle';
@@ -14,11 +16,11 @@ import { SsoTypeIcon } from '../components/SsoTypeIcon';
 const NEW = '/dashboard/settings/access/new';
 const pageOf = (p: SsoProviderView) => `/dashboard/settings/access/${encodeURIComponent(p.id)}`;
 
-/** Settings › Access: the sign-in systems (single sign-on) and the "only SSO" switch. Twin: McpServersPage (list, visible row actions, own pages for create and edit). */
+/** Settings › Access: the sign-in systems (single sign-on) and the "only SSO" switch. Twin: IntegrationsPage (list, `RowAction` icons, row click, own pages for create and edit). */
 export function AccessPage() {
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
-  const navigate = useNavigate();
+  const rowLink = useRowLink();
   const canRead = can('settings:read');
   const canManage = can('settings:write');
   const [providers, setProviders] = useState<SsoProviderView[] | null>(null);
@@ -102,9 +104,9 @@ export function AccessPage() {
             </thead>
             <tbody>
               {providers.map(p => (
-                <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => navigate(pageOf(p))}>
+                <tr key={p.id} {...rowLink(pageOf(p))}>
                   <td style={{ minWidth: 170, maxWidth: 260, overflowWrap: 'break-word' }}>
-                    <div><Link to={pageOf(p)} onClick={e => e.stopPropagation()}><strong style={{ color: 'var(--text-primary)' }}>{p.label}</strong></Link></div>
+                    <div><Link to={pageOf(p)}><strong style={{ color: 'var(--text-primary)' }}>{p.label}</strong></Link></div>
                     <code style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.id}</code>
                   </td>
                   <td><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><SsoTypeIcon type={p.type} /> {t(`access.type.${p.type}.name`, { defaultValue: ssoTypeOf(p.type)?.name ?? p.type })}</span></td>
@@ -113,20 +115,17 @@ export function AccessPage() {
                   <td>{!p.lastTest
                     ? <span className="badge-note">{t('access.test.never')}</span>
                     : <span title={p.lastTest.message}><span className={`badge ${p.lastTest.ok ? 'badge-success' : 'badge-error'}`}>{p.lastTest.ok ? t('access.test.ok') : t('access.test.failed')}</span> <span className="badge-note">{when(p.lastTest.at)}</span></span>}</td>
-                  <td style={{ textAlign: 'end' }} onClick={e => e.stopPropagation()}>
-                    <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
-                      {canManage ? (
-                        <>
-                          <Link to={pageOf(p)} className="btn btn-sm btn-secondary" aria-label={`${t('access.edit')} ${p.label}`}><Edit2 size={14} /> {t('access.edit')}</Link>
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => void toggleEnabled(p)} aria-label={`${p.enabled ? t('access.disable') : t('access.enable')} ${p.label}`}>
-                            {p.enabled ? <PowerOff size={14} /> : <Power size={14} />} {p.enabled ? t('access.disable') : t('access.enable')}
-                          </button>
-                          <button type="button" className="btn btn-sm btn-danger" onClick={() => setPendingDelete(p)} aria-label={`${t('access.delete')} ${p.label}`}><Trash2 size={14} /> {t('access.delete')}</button>
-                        </>
-                      ) : (
-                        <Link to={pageOf(p)} className="btn btn-sm btn-secondary" aria-label={`${t('access.view')} ${p.label}`}><Eye size={14} /> {t('access.view')}</Link>
-                      )}
-                    </div>
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                    {canManage ? (
+                      <>
+                        <RowAction to={pageOf(p)} icon={<Edit2 size={14} />} label={t('access.edit')} name={`${t('access.edit')} ${p.label}`} />
+                        <RowAction onClick={() => void toggleEnabled(p)} icon={p.enabled ? <PowerOff size={14} /> : <Power size={14} />}
+                          label={p.enabled ? t('access.disable') : t('access.enable')} name={`${p.enabled ? t('access.disable') : t('access.enable')} ${p.label}`} />
+                        <RowAction danger onClick={() => setPendingDelete(p)} icon={<Trash2 size={14} />} label={t('access.delete')} name={`${t('access.delete')} ${p.label}`} />
+                      </>
+                    ) : (
+                      <RowAction to={pageOf(p)} icon={<Eye size={14} />} label={t('access.view')} name={`${t('access.view')} ${p.label}`} />
+                    )}
                   </td>
                 </tr>
               ))}

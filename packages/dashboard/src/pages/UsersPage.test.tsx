@@ -222,16 +222,18 @@ describe('UsersPage — loaded state', () => {
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 describe('UsersPage — navigation', () => {
-  it('navigates to user edit page on pencil click', async () => {
+  it('opens the user on row click and Enter; the edit action is a labelled link', async () => {
     mockGetUsers.mockResolvedValue([makeUser({ id: 'u1' })]);
     renderPage();
     await waitFor(() => expect(screen.queryByText('alice@x.com')).not.toBeNull());
-    // Pencil button has no title; it is the btn-icon without danger class that wraps a Pencil icon
-    const btnIcons = Array.from(document.querySelectorAll('button.btn-icon:not(.danger)'))
-      .filter(b => !b.getAttribute('title'));
-    expect(btnIcons.length).toBeGreaterThan(0);
-    await userEvent.click(btnIcons[0] as HTMLElement);
+    await userEvent.click(screen.getByText('alice@x.com'));
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
+    navigateFn.mockClear();
+    const row = screen.getByText('alice@x.com').closest('tr') as HTMLElement;
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(navigateFn).toHaveBeenCalledWith('/dashboard/settings/users/u1');
+    expect(document.querySelector('a.btn-icon[href="/dashboard/settings/users/u1"]')).toBeTruthy();
   });
 
   it('opens the user edit page on row click', async () => {
@@ -245,17 +247,17 @@ describe('UsersPage — navigation', () => {
 
 // ── Add user modal ─────────────────────────────────────────────────────────────
 
-// ponytail: toolbar has the only "Add User" button before modal opens; after open,
+// ponytail: toolbar has the only "Add user" button before modal opens; after open,
 // two exist (toolbar + submit). Use toolbar scope to open; submit type to submit.
 function getToolbarAddBtn() {
-  return within(document.querySelector('.toolbar') as HTMLElement).getByRole('button', { name: /Add User/ });
+  return within(document.querySelector('.toolbar') as HTMLElement).getByRole('button', { name: /Add user/ });
 }
 function getModalSubmitBtn() {
   return document.querySelector('.modal button[type="submit"]') as HTMLElement;
 }
 
 describe('UsersPage — add user modal', () => {
-  it('shows modal when Add User clicked', async () => {
+  it('shows modal when Add user clicked', async () => {
     renderPage();
     await waitFor(() => getToolbarAddBtn());
     await userEvent.click(getToolbarAddBtn());
@@ -446,7 +448,7 @@ describe('UsersPage — permissions', () => {
     renderPage();
     await waitFor(() => screen.getByText(/don't have permission to view users/i));
     expect(mockGetUsers).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: /Add User/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add user/i })).toBeNull();
   });
 
   it('surfaces a load failure instead of rendering an empty list', async () => {

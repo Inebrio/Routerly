@@ -1,70 +1,103 @@
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import type { McpAuthContext, McpServerConfig, UsageRecord } from '@routerly/shared'
+import type { Limit, McpGatewayConfig, McpGatewaySecret, McpServerConfig, SpendGroupUsage, UsageRecord, UserConfig, Permission, ActivityRecord } from '@routerly/shared'
 import { MCP_GATEWAY_TOOL_SEPARATOR as SEP } from '@routerly/shared'
 import { readConfig } from '../../config/loader.js'
 import { snapshotLimits } from '../../budget/budget.js'
 import { appendActivity, readActivity } from '../../usage/activity.js'
 import { logAudit } from '../../audit/logger.js'
-import { callUpstreamTool, UpstreamError } from './upstream.js'
+import { callUpstreamTool, UpstreamBlockedError, UpstreamError } from './upstream.js'
+import { OAuthRequiredError } from './oauth.js'
 
 const validator = new AjvJsonSchemaValidator()
-const MAX_ARGS_BYTES = 100_000
-const MAX_INFLIGHT_PER_SERVER = 10
+/** Fixed values, shown read-only in the dashboard and documented (docs/guides/mcp-gateway.md). */
+export const MAX_ARGS_BYTES = 100_000
+export const MAX_INFLIGHT_PER_SERVER = 10
 const inflight = new Map<string, number>()
+
+/** Calls admitted under a secret's limit and not yet written to the activity log, per secret id. */
+const pending = new Map<string, number>()
+let gate: Promise<unknown> = Promise.resolve()
+/**
+ * One at a time: "read the log, compare, reserve" and "write the record, release" never interleave,
+ * so concurrent calls cannot pass a limit together.
+ * ponytail: one process-wide queue, only for calls that have a limit; per-key queues if it ever shows up.
+ */
+function exclusive<T>(fn: () => Promise<T>): Promise<T> {
+  const run = gate.then(fn, fn)
+  gate = run.catch(() => {})
+  return run
+}
 
 const fail = (text: string): CallToolResult => ({ content: [{ type: 'text', text }], isError: true })
 
-/** Tools of enabled servers that are switched on and that the caller may use. Absent = not offered. */
-export async function listGatewayTools(ctx: McpAuthContext) {
-  if (!ctx.permissions.includes('mcpgw:use')) return []
-  const servers = await readConfig('mcpServers')
-  return servers.filter((s) => s.enabled).flatMap((s) =>
-    (s.discovered?.tools ?? []).filter((t) => s.tools[t.name]?.enabled).map((t) => ({
-      name: `${s.id}${SEP}${t.name}`,
-      description: `[${s.label}] ${t.description ?? ''}`.trim(),
-      inputSchema: t.inputSchema as { type: 'object' },
-    })))
+/** Who is calling a gateway. A secret and an anonymous caller have no user. */
+export type GatewayCaller =
+  | { kind: 'secret'; secret: McpGatewaySecret }
+  | { kind: 'user'; user: UserConfig; tokenId: string; permissions: Permission[] }
+  | { kind: 'anonymous' }
+
+const toolsOf = (s: McpServerConfig) => s.discovered?.tools ?? []
+
+/** One tool as offered by a gateway: exposed ∩ switched on at the server ∩ discovered ∩ in the caller's scope. */
+function offered(gw: McpGatewayConfig, servers: McpServerConfig[], caller: GatewayCaller) {
+  const scope = caller.kind === 'secret' ? caller.secret.scope : undefined
+  return servers.filter((s) => s.enabled && gw.exposes[s.id]).flatMap((s) =>
+    toolsOf(s)
+      .filter((t) => s.tools[t.name]?.enabled && gw.exposes[s.id]!.includes(t.name) && (!scope || scope[s.id]?.includes(t.name)))
+      .map((t) => ({ server: s, tool: t })))
+}
+
+export async function listGatewayTools(gw: McpGatewayConfig, caller: GatewayCaller) {
+  if (caller.kind === 'user' && !caller.permissions.includes('mcpgw:use')) return []
+  return offered(gw, await readConfig('mcpServers'), caller).map(({ server: s, tool: t }) => ({
+    name: `${s.id}${SEP}${t.name}`,
+    description: `[${s.label}] ${t.description ?? ''}`.trim(),
+    inputSchema: t.inputSchema as { type: 'object' },
+  }))
 }
 
 /**
- * Runs a `<server>__<tool>` call. Returns undefined when `name` is not a gateway tool
- * (the caller then reports an unknown tool). Every call, allowed or not, ends in one
- * activity record (outcome + duration); arguments, results and headers are never recorded.
+ * Runs a `<server>__<tool>` call through a gateway. Every call, allowed or not, ends in one
+ * activity record (outcome, duration, gateway, caller); arguments, results, headers and secret
+ * values are never recorded.
  */
-export async function callGatewayTool(name: string, rawArgs: unknown, ctx: McpAuthContext): Promise<CallToolResult | undefined> {
-  const i = name.indexOf(SEP)
-  if (i < 1) return undefined
-  const serverId = name.slice(0, i)
-  const tool = name.slice(i + SEP.length)
-  const server = (await readConfig('mcpServers')).find((s) => s.id === serverId)
-  if (!server) return undefined
-
+export async function callGatewayTool(gw: McpGatewayConfig, caller: GatewayCaller, name: string, rawArgs: unknown): Promise<CallToolResult> {
   const startedAt = Date.now()
-  const record = (outcome: 'success' | 'error' | 'blocked', errorMessage?: string) =>
-    void appendActivity({
-      kind: 'mcp', outcome, durationMs: Date.now() - startedAt, name, serverId,
-      userId: ctx.user.id, tokenId: ctx.token.id,
+  const i = name.indexOf(SEP)
+  const serverId = i > 0 ? name.slice(0, i) : undefined
+  const tool = i > 0 ? name.slice(i + SEP.length) : name
+  const who = caller.kind === 'secret' ? { secretId: caller.secret.id, secretName: caller.secret.name }
+    : caller.kind === 'user' ? { userId: caller.user.id, tokenId: caller.tokenId } : { anonymous: true as const }
+  let written: Promise<unknown> = Promise.resolve()
+  const record = (outcome: 'success' | 'error' | 'blocked', errorMessage?: string) => {
+    written = appendActivity({
+      kind: 'mcp', outcome, durationMs: Date.now() - startedAt, name, gatewayId: gw.id, ...(serverId ? { serverId } : {}), ...who,
       ...(errorMessage ? { errorMessage: errorMessage.slice(0, 200) } : {}),
-    }).catch(() => {})
+    } as Omit<ActivityRecord, 'id' | 'timestamp'>).catch(() => {})
+  }
   const blocked = (msg: string) => { record('blocked', msg); return fail(msg) }
 
-  const cfg = server.tools[tool]
-  const known = server.discovered?.tools.find((t) => t.name === tool)
-  if (!ctx.permissions.includes('mcpgw:use')) return blocked('Permission denied: mcpgw:use is required to call this tool.')
-  if (!server.enabled || !cfg?.enabled || !known) return blocked(`Tool ${name} is not enabled on this gateway.`)
+  if (caller.kind === 'user' && !caller.permissions.includes('mcpgw:use')) return blocked('Permission denied: mcpgw:use is required to call this tool.')
+  const servers = await readConfig('mcpServers')
+  const hit = offered(gw, servers, caller).find(({ server: s, tool: t }) => s.id === serverId && t.name === tool)
+  if (!hit) return blocked(`Tool ${name} is not offered by this gateway.`)
+  const { server, tool: known } = hit
+  const cfg = server.tools[tool]!
 
   const args = (rawArgs ?? {}) as Record<string, unknown>
   if (Buffer.byteLength(JSON.stringify(args)) > MAX_ARGS_BYTES) return blocked('Arguments are too large.')
   const check = validator.getValidator(known.inputSchema as Record<string, unknown>)(args)
   if (!check.valid) return blocked(`Invalid arguments: ${check.errorMessage ?? 'schema mismatch'}`)
 
-  const exceeded = await violatedLimit(server)
-  if (exceeded) return blocked(`budget_exceeded: ${server.id} calls limit reached (${exceeded}).`)
-
   if ((inflight.get(server.id) ?? 0) >= MAX_INFLIGHT_PER_SERVER) return blocked('Too many concurrent calls to this server.')
   inflight.set(server.id, (inflight.get(server.id) ?? 0) + 1)
+  let reserved: string | undefined
   try {
+    const slot = await reserve(caller.kind === 'secret' ? caller.secret : undefined)
+    if ('exceeded' in slot) return blocked(`budget_exceeded: ${slot.exceeded}`)
+    reserved = slot.key
+
     const res = (await callUpstreamTool(server, tool, args)) as CallToolResult
     const content = res.content ?? []
     if (Buffer.byteLength(JSON.stringify(content)) > server.maxResponseBytes) {
@@ -73,28 +106,65 @@ export async function callGatewayTool(name: string, rawArgs: unknown, ctx: McpAu
     }
     record(res.isError ? 'error' : 'success', res.isError ? 'Upstream tool error' : undefined)
     if (cfg.scope === 'write') {
-      void logAudit({ userId: ctx.user.id, email: ctx.user.email, endpoint: `MCP tools/call ${name}`, action: `mcp:${name}`, result: res.isError ? 'error' : 'success', details: { serverId, tool } })
+      void logAudit({
+        userId: caller.kind === 'user' ? caller.user.id : caller.kind === 'secret' ? `secret:${caller.secret.id}` : 'anonymous',
+        email: caller.kind === 'user' ? caller.user.email : caller.kind === 'secret' ? caller.secret.name : 'anonymous',
+        endpoint: `MCP gateway ${gw.id} tools/call ${name}`, action: `mcp:${name}`, result: res.isError ? 'error' : 'success',
+        details: { gatewayId: gw.id, serverId, tool, caller: caller.kind },
+      })
     }
     return { content, ...(res.isError ? { isError: true } : {}) }
   } catch (err) {
-    const blockedByGuard = err instanceof UpstreamError && err.blocked
+    if (err instanceof UpstreamBlockedError) return blocked(err.message)
     const msg = err instanceof UpstreamError ? err.message : 'Upstream call failed.'
-    record(blockedByGuard ? 'blocked' : 'error', msg)
+    // Not authorized (yet, or any more): the call never left, so it does not count against limits.
+    if (err instanceof OAuthRequiredError) return blocked(msg)
+    record('error', msg)
     return fail(msg)
   } finally {
     inflight.set(server.id, (inflight.get(server.id) ?? 1) - 1)
+    if (reserved) {
+      const key = reserved
+      await exclusive(async () => {
+        await written
+        pending.set(key, (pending.get(key) ?? 1) - 1)
+      })
+    }
   }
 }
 
+/** A call counts once it reached the upstream: `blocked` ones never left. */
+const reachedUpstream = (a: ActivityRecord) => a.kind === 'mcp' && a.outcome !== 'blocked'
+
+const callsOnly = (limits: Limit[] | undefined) => (limits ?? []).filter((l) => l.metric === 'calls')
+const snapshot = (limits: Limit[], calls: ActivityRecord[], now: Date) => snapshotLimits(limits, calls as unknown as UsageRecord[], now)
+
 /**
- * Same limit machinery as model calls (`snapshotLimits`), counting this server's successful
- * calls from the activity log. Returns a short description of the exhausted limit, or null.
+ * Consumption of each secret's limits, in the order they are configured: same engine and same records
+ * the gateway enforces with, same shape as a spend group's `usage`.
+ */
+export async function secretUsage(secrets: McpGatewaySecret[]): Promise<Map<string, SpendGroupUsage[]>> {
+  const calls = secrets.some((s) => callsOnly(s.limits).length) ? (await readActivity()).filter(reachedUpstream) : []
+  const now = new Date()
+  return new Map(secrets.map((s) => [s.id, snapshot(callsOnly(s.limits), calls.filter((a) => a.secretId === s.id), now)
+    .map(({ metric, window, value, current, remaining, resetsAt }): SpendGroupUsage => ({ metric, window, value, current, remaining, ...(resetsAt ? { resetsAt } : {}) }))]))
+}
+
+/**
+ * Same limit machinery as model calls (`snapshotLimits`) over the activity log plus the calls still in
+ * flight, for the secret of the caller. Reserves a place, or says that the limit is exhausted.
  * ponytail: reads the whole activity file per call; add an index when volumes require it.
  */
-async function violatedLimit(server: McpServerConfig): Promise<string | null> {
-  const limits = (server.limits ?? []).filter((l) => l.metric === 'calls')
-  if (!limits.length) return null
-  const records = (await readActivity()).filter((a) => a.kind === 'mcp' && a.serverId === server.id && a.outcome === 'success')
-  const hit = snapshotLimits(limits, records as unknown as UsageRecord[], new Date()).find((s) => s.remaining <= 0)
-  return hit ? `${hit.current}/${hit.value} per ${hit.window}` : null
+async function reserve(secret: McpGatewaySecret | undefined): Promise<{ key?: string } | { exceeded: string }> {
+  const limits = callsOnly(secret?.limits)
+  if (!secret || !limits.length) return {}
+  return exclusive(async () => {
+    const now = new Date()
+    const calls = (await readActivity()).filter((a) => reachedUpstream(a) && a.secretId === secret.id)
+    const flying = Array.from({ length: pending.get(secret.id) ?? 0 }, () => ({ timestamp: now.toISOString() }) as ActivityRecord)
+    const out = snapshot(limits, [...calls, ...flying], now).find((s) => s.remaining <= 0)
+    if (out) return { exceeded: `secret "${secret.name}" calls limit reached (${out.current}/${out.value} per ${out.window}${out.resetsAt ? `, resets ${out.resetsAt}` : ''})` }
+    pending.set(secret.id, (pending.get(secret.id) ?? 0) + 1)
+    return { key: secret.id }
+  })
 }
