@@ -255,7 +255,7 @@
         "semantic-intent": "Classifie la requête par intention sémantique utilisant les incorporations, puis restreint le pool de candidats aux modèles mappés à cette intention. Les correspondances confiantes filtrent dur le pool ; les correspondances ambiguës fusionnent les 2 meilleurs pools ; les requêtes inconnues passent tous les candidats.",
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
         "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
-        "decision": "Un modèle de décision évalue la requête. En mode models, il note chaque candidat ; en mode intents, il reconnaît la catégorie et exclut les candidats hors de celle-ci. S'il est incertain ou ne répond pas, la politique n'agit pas.",
+        "decision": "Un modèle de décision évalue la requête. En mode $t(common.routingPolicies.settings.modeModels), il note chaque candidat ; en mode $t(common.routingPolicies.settings.modeIntents), il reconnaît la catégorie et exclut les candidats hors de celle-ci. S'il est incertain ou ne répond pas, la politique n'agit pas.",
         "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée."
       },
       "selectModel": "Sélectionner un modèle",
@@ -353,18 +353,18 @@
         "modePick": "Choisissez comment le modèle évalue la requête.",
         "modelsHint": "Il note chaque candidat du routeur. Ses notes sont pondérées avec celles des autres politiques.",
         "intentsModeHint": "Il reconnaît la catégorie de la requête et ne conserve que les candidats de cette catégorie.",
-        "intentsHint": "Chaque intention regroupe des exemples de phrases d'une catégorie. Définissez les modèles candidats de chaque intention dans l'onglet routing du routeur.",
-        "guidanceHint": "Les consignes par modèle (définition du prompt) sous les modèles cibles de l'onglet $t(routers.layout.tabs.routing) du routeur s'appliquent aussi à cette politique.",
+        "intentsHint": "Chaque intention regroupe des exemples de phrases d'une catégorie. Définissez les modèles candidats de chaque intention dans l'onglet $t(routers.layout.tabs.routing) du routeur.",
+        "guidanceHint": "Les consignes par modèle ($t(routers.routing.targetModels.promptDefinition)) sous les modèles cibles de l'onglet $t(routers.layout.tabs.routing) du routeur s'appliquent aussi à cette politique.",
         "minConfidenceHint": "En dessous de ce seuil de confiance, la politique n'agit pas.",
         "intentsProfileHint": "Chaque intention regroupe des exemples de phrases d'une même catégorie. Choisissez les modèles candidats de chaque intention dans sa carte.",
         "intentModels": "Modèles candidats",
         "errors": {
-          "mode": "Politique de décision : choisissez le mode de jugement (modèles ou intentions).",
-          "model": "Politique de décision : choisissez un modèle de décision.",
-          "intents": "Politique de décision : ajoutez au moins une intention.",
+          "mode": "$t(common.routingPolicies.labels.decision) : choisissez le mode de jugement ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision) : choisissez un modèle de décision.",
+          "intents": "$t(common.routingPolicies.labels.decision) : ajoutez au moins une intention.",
           "examples": "Intention {{intent}} : ajoutez au moins un exemple.",
           "models": "Intention {{intent}} : choisissez au moins un modèle candidat.",
-          "other": "Politique de décision : la valeur de {{field}} n'est pas valide."
+          "other": "$t(common.routingPolicies.labels.decision) : la valeur de {{field}} n'est pas valide."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "En-tête du fournisseur"
       },
       "decisionPolicy": {
-        "title": "Politique de décision",
         "abstained": "N'a pas agi",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Confiance / seuil",
         "intent": "Intention reconnue",
         "kept": "Modèles restants",

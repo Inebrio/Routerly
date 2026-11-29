@@ -255,7 +255,7 @@
         "semantic-intent": "Klassifiziert die Anfrage nach semantischem Intent mittels Embeddings und beschränkt den Kandidatenpool dann auf die diesem Intent zugeordneten Modelle. Sichere Treffer filtern den Pool hart; mehrdeutige Treffer vereinen die Top-2-Pools; unbekannte Anfragen lassen alle Kandidaten durch.",
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
-        "decision": "Ein Entscheidungsmodell beurteilt die Anfrage. Im Modus Modelle bewertet es jeden Kandidaten; im Modus intents erkennt es die Kategorie und schließt die Kandidaten außerhalb dieser aus. Wenn es unsicher ist oder nicht antwortet, greift die Policy nicht ein.",
+        "decision": "Ein Entscheidungsmodell beurteilt die Anfrage. Im Modus $t(common.routingPolicies.settings.modeModels) bewertet es jeden Kandidaten; im Modus $t(common.routingPolicies.settings.modeIntents) erkennt es die Kategorie und schließt die Kandidaten außerhalb dieser aus. Wenn es unsicher ist oder nicht antwortet, greift die Policy nicht ein.",
         "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
       },
       "selectModel": "Modell auswählen",
@@ -353,18 +353,18 @@
         "modePick": "Wählen Sie, wie das Modell die Anfrage beurteilt.",
         "modelsHint": "Es bewertet jeden Kandidaten des Routers. Seine Bewertungen fließen zusammen mit den anderen Policies ein.",
         "intentsModeHint": "Es erkennt die Kategorie der Anfrage und behält nur die Kandidaten dieser Kategorie bei.",
-        "intentsHint": "Jeder Intent gruppiert Beispielphrasen einer Kategorie. Legen Sie die Kandidatenmodelle jedes intents im Tab routing des Routers fest.",
-        "guidanceHint": "Die modellspezifische Anleitung (Prompt-Definition) unter den Zielmodellen im Tab $t(routers.layout.tabs.routing) des Routers gilt auch für diese Richtlinie.",
+        "intentsHint": "Jeder Intent gruppiert Beispielphrasen einer Kategorie. Legen Sie die Kandidatenmodelle jedes intents im Tab $t(routers.layout.tabs.routing) des Routers fest.",
+        "guidanceHint": "Die modellspezifische Anleitung ($t(routers.routing.targetModels.promptDefinition)) unter den Zielmodellen im Tab $t(routers.layout.tabs.routing) des Routers gilt auch für diese Richtlinie.",
         "minConfidenceHint": "Unterhalb dieser Konfidenz greift die Policy nicht ein.",
         "intentsProfileHint": "Jede Absicht gruppiert Beispielsätze einer Kategorie. Wähle die Kandidatenmodelle jeder Absicht in ihrer Karte aus.",
         "intentModels": "Kandidatenmodelle",
         "errors": {
-          "mode": "Entscheidungsrichtlinie: Wähle, wie das Modell entscheidet (Modelle oder Absichten).",
-          "model": "Entscheidungsrichtlinie: Wähle ein Entscheidungsmodell.",
-          "intents": "Entscheidungsrichtlinie: Füge mindestens eine Absicht hinzu.",
+          "mode": "$t(common.routingPolicies.labels.decision): Wähle, wie das Modell entscheidet ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): Wähle ein Entscheidungsmodell.",
+          "intents": "$t(common.routingPolicies.labels.decision): Füge mindestens eine Absicht hinzu.",
           "examples": "Absicht {{intent}}: Füge mindestens ein Beispiel hinzu.",
           "models": "Absicht {{intent}}: Wähle mindestens ein Kandidatenmodell.",
-          "other": "Entscheidungsrichtlinie: Der Wert von {{field}} ist ungültig."
+          "other": "$t(common.routingPolicies.labels.decision): Der Wert von {{field}} ist ungültig."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Anbieter-Header"
       },
       "decisionPolicy": {
-        "title": "Entscheidungs-Policy",
         "abstained": "Nicht eingegriffen",
-        "mode": {
-          "models": "Modelle",
-          "intents": "Intents"
-        },
         "confidence": "Konfidenz / Schwellenwert",
         "intent": "Erkannter Intent",
         "kept": "Verbleibende Modelle",

@@ -255,7 +255,7 @@
         "semantic-intent": "Clasifică cererea după intenție semantică folosind înglobări, apoi restricționează grupul de candidați la modelele mapate la acea intenție. Potriviri sigure filtrează greu grupul; potriviri ambigui fuzionează grupurile top-2; cererile necunoscute trec prin toți candidații.",
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
-        "decision": "Un model de decizie judecă cererea. În modul models punctează fiecare candidat; în modul intents recunoaște categoria și exclude candidații din afara ei. Dacă nu este sigur sau nu răspunde, politica nu acționează.",
+        "decision": "Un model de decizie judecă cererea. În modul $t(common.routingPolicies.settings.modeModels) punctează fiecare candidat; în modul $t(common.routingPolicies.settings.modeIntents) recunoaște categoria și exclude candidații din afara ei. Dacă nu este sigur sau nu răspunde, politica nu acționează.",
         "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
@@ -353,18 +353,18 @@
         "modePick": "Alege cum judecă modelul cererea.",
         "modelsHint": "Punctează fiecare candidat al routerului. Scorurile sale se cântăresc împreună cu celelalte politici.",
         "intentsModeHint": "Recunoaște categoria cererii și păstrează doar candidații din acea categorie.",
-        "intentsHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Setează modelele candidate pentru fiecare intenție în fila routing a routerului.",
-        "guidanceHint": "Ghidajul per model (definiția promptului) din modelele țintă de pe fila $t(routers.layout.tabs.routing) a routerului se aplică și acestei politici.",
+        "intentsHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Setează modelele candidate pentru fiecare intenție în fila $t(routers.layout.tabs.routing) a routerului.",
+        "guidanceHint": "Ghidajul per model ($t(routers.routing.targetModels.promptDefinition)) din modelele țintă de pe fila $t(routers.layout.tabs.routing) a routerului se aplică și acestei politici.",
         "minConfidenceHint": "Sub această încredere, politica nu acționează.",
         "intentsProfileHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Alege modelele candidate pentru fiecare intenție în cardul acesteia.",
         "intentModels": "Modele candidate",
         "errors": {
-          "mode": "Politica de decizie: alege modul în care modelul judecă (models sau intents).",
-          "model": "Politica de decizie: alege un model de decizie.",
-          "intents": "Politica de decizie: adaugă cel puțin o intenție.",
+          "mode": "$t(common.routingPolicies.labels.decision): alege modul în care modelul judecă ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): alege un model de decizie.",
+          "intents": "$t(common.routingPolicies.labels.decision): adaugă cel puțin o intenție.",
           "examples": "Intenția {{intent}}: adaugă cel puțin un exemplu.",
           "models": "Intenția {{intent}}: alege cel puțin un model candidat.",
-          "other": "Politica de decizie: valoarea pentru {{field}} nu este validă."
+          "other": "$t(common.routingPolicies.labels.decision): valoarea pentru {{field}} nu este validă."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Antet furnizorului"
       },
       "decisionPolicy": {
-        "title": "Politică de decizie",
         "abstained": "Nu a acționat",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Încredere / prag",
         "intent": "Intenție recunoscută",
         "kept": "Modele rămase",

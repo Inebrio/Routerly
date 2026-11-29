@@ -255,7 +255,7 @@
         "semantic-intent": "使用嵌入对请求进行语义意图分类，然后将候选池限制为映射到该意图的模型。置信度高的匹配对池进行硬过滤；模糊匹配合并前2个池；未知请求通过所有候选。",
         "model-preference": "当客户端请求特定模型(而非routerly/ada)时，为该模型授予可配置的奖励分数。当未表达偏好时，该策略弃权。列表中的位置控制偏好对其他策略的权重。",
         "quota-first": "优先选择其连接仍有免费额度的模型。额度用尽后，该模型获得基础分，或仅作为最后选择被尝试。",
-        "decision": "决策模型会对请求进行判断。在 models 模式下，它会为每个候选模型评分；在 intents 模式下，它会识别类别并排除该类别之外的候选模型。如果它不确定或未作答，该策略不会生效。",
+        "decision": "决策模型会对请求进行判断。在 $t(common.routingPolicies.settings.modeModels) 模式下，它会为每个候选模型评分；在 $t(common.routingPolicies.settings.modeIntents) 模式下，它会识别类别并排除该类别之外的候选模型。如果它不确定或未作答，该策略不会生效。",
         "quota-reserve": "为优先路由保留提供商配额的最后一部分。低于保留额度时，其他路由先尝试按使用付费的模型，然后才使用基于配额的模型；该模型永远不会被排除，也不会阻止任何请求。"
       },
       "selectModel": "选择模型",
@@ -353,18 +353,18 @@
         "modePick": "选择模型判断请求的方式。",
         "modelsHint": "它会为路由器的每个候选模型评分。其评分与其他策略共同加权。",
         "intentsModeHint": "它会识别请求的类别，并仅保留该类别中的候选模型。",
-        "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 routing 标签页中为每个意图设置候选模型。",
-        "guidanceHint": "路由器 $t(routers.layout.tabs.routing) 选项卡中目标模型下方的按模型指引（提示词定义）同样适用于此策略。",
+        "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 $t(routers.layout.tabs.routing) 标签页中为每个意图设置候选模型。",
+        "guidanceHint": "路由器 $t(routers.layout.tabs.routing) 选项卡中目标模型下方的按模型指引（$t(routers.routing.targetModels.promptDefinition)）同样适用于此策略。",
         "minConfidenceHint": "低于此置信度时，该策略不会生效。",
         "intentsProfileHint": "每个意图将同一类别的示例短语归为一组。请在其卡片中为每个意图选择候选模型。",
         "intentModels": "候选模型",
         "errors": {
-          "mode": "决策策略：选择模型的判断方式（models 或 intents）。",
-          "model": "决策策略：选择一个决策模型。",
-          "intents": "决策策略：至少添加一个意图。",
+          "mode": "$t(common.routingPolicies.labels.decision)：选择模型的判断方式（$t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)）。",
+          "model": "$t(common.routingPolicies.labels.decision)：选择一个决策模型。",
+          "intents": "$t(common.routingPolicies.labels.decision)：至少添加一个意图。",
           "examples": "意图 {{intent}}：至少添加一个示例。",
           "models": "意图 {{intent}}：至少选择一个候选模型。",
-          "other": "决策策略：{{field}} 的值无效。"
+          "other": "$t(common.routingPolicies.labels.decision)：{{field}} 的值无效。"
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "提供商头部"
       },
       "decisionPolicy": {
-        "title": "决策策略",
         "abstained": "未生效",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "置信度 / 阈值",
         "intent": "已识别意图",
         "kept": "保留的模型",

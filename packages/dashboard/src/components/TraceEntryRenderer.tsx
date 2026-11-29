@@ -1037,7 +1037,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         const intents: Array<{ intent: string; probability: number }> = Array.isArray(d.intents) ? d.intents : [];
         const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
         return (
-          <Box color={color} title={t('common.trace.decisionPolicy.title')} badge={<Pill text={abstained ? t('common.trace.decisionPolicy.abstained') : t(`common.trace.decisionPolicy.mode.${String(d.mode ?? 'models')}`)} color={color} />}>
+          <Box color={color} title={t('common.routingPolicies.labels.decision')} badge={<Pill text={abstained ? t('common.trace.decisionPolicy.abstained') : t(d.mode === 'intents' ? 'common.routingPolicies.settings.modeIntents' : 'common.routingPolicies.settings.modeModels')} color={color} />}>
             <Facts items={[
               ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
               ...(d.confidence != null ? [[t('common.trace.decisionPolicy.confidence'), `${PCT(d.confidence)} / ${PCT(d.minConfidence)}`] as [string, React.ReactNode]] : []),

@@ -255,7 +255,7 @@
         "semantic-intent": "Mengklasifikasikan permintaan berdasarkan niat semantik menggunakan embedding, kemudian membatasi kumpulan kandidat ke model yang dipetakan ke niat itu. Kecocokan percaya diri hard-filter kumpulan; kecocokan ambigu menggabungkan kumpulan top-2; permintaan yang tidak diketahui melewatkan semua kandidat.",
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
-        "decision": "Model keputusan menilai permintaan. Dalam mod models, ia menilai setiap calon; dalam mod intents, ia mengenal pasti kategori dan mengecualikan calon di luar kategori itu. Jika ia tidak pasti atau tidak menjawab, polisi tidak bertindak.",
+        "decision": "Model keputusan menilai permintaan. Dalam mod $t(common.routingPolicies.settings.modeModels), ia menilai setiap calon; dalam mod $t(common.routingPolicies.settings.modeIntents), ia mengenal pasti kategori dan mengecualikan calon di luar kategori itu. Jika ia tidak pasti atau tidak menjawab, polisi tidak bertindak.",
         "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat."
       },
       "selectModel": "Pilih model",
@@ -353,18 +353,18 @@
         "modePick": "Pilih cara model menilai permintaan.",
         "modelsHint": "Ia menilai setiap calon router. Skornya ditimbang bersama polisi lain.",
         "intentsModeHint": "Ia mengenal pasti kategori permintaan dan mengekalkan hanya calon daripada kategori itu.",
-        "intentsHint": "Setiap intent mengumpulkan frasa contoh bagi satu kategori. Tetapkan model calon bagi setiap intent pada tab routing router.",
-        "guidanceHint": "Panduan setiap model (definisi prompt) di bawah model sasaran pada tab $t(routers.layout.tabs.routing) router turut terpakai untuk polisi ini.",
+        "intentsHint": "Setiap intent mengumpulkan frasa contoh bagi satu kategori. Tetapkan model calon bagi setiap intent pada tab $t(routers.layout.tabs.routing) router.",
+        "guidanceHint": "Panduan setiap model ($t(routers.routing.targetModels.promptDefinition)) di bawah model sasaran pada tab $t(routers.layout.tabs.routing) router turut terpakai untuk polisi ini.",
         "minConfidenceHint": "Di bawah keyakinan ini polisi tidak bertindak.",
         "intentsProfileHint": "Setiap intent mengumpulkan frasa contoh bagi satu kategori. Pilih model calon bagi setiap intent dalam kadnya.",
         "intentModels": "Model calon",
         "errors": {
-          "mode": "Polisi keputusan: pilih cara model menilai (model atau intent).",
-          "model": "Polisi keputusan: pilih model keputusan.",
-          "intents": "Polisi keputusan: tambah sekurang-kurangnya satu intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): pilih cara model menilai ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): pilih model keputusan.",
+          "intents": "$t(common.routingPolicies.labels.decision): tambah sekurang-kurangnya satu intent.",
           "examples": "Intent {{intent}}: tambah sekurang-kurangnya satu contoh.",
           "models": "Intent {{intent}}: pilih sekurang-kurangnya satu model calon.",
-          "other": "Polisi keputusan: nilai {{field}} tidak sah."
+          "other": "$t(common.routingPolicies.labels.decision): nilai {{field}} tidak sah."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Header penyedia"
       },
       "decisionPolicy": {
-        "title": "Polisi keputusan",
         "abstained": "Tidak bertindak",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Keyakinan / ambang",
         "intent": "Intent dikenal pasti",
         "kept": "Model yang tinggal",

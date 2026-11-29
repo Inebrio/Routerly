@@ -255,7 +255,7 @@
         "semantic-intent": "임베딩을 사용하여 의미론적 의도로 요청을 분류하고 후보자 풀을 해당 의도로 매핑된 모델로 제한합니다. 신뢰도가 높은 일치는 풀을 하드 필터합니다. 모호한 일치는 상위 2개 풀을 병합합니다. 알 수 없는 요청은 모든 후보를 통과시킵니다.",
         "model-preference": "클라이언트가 특정 모델을 요청할 때(routerly/ada 아님) 해당 모델에 구성 가능한 보너스 점수를 부여합니다. 기본 설정이 표현되지 않으면 정책은 기권합니다. 리스트의 위치는 기본 설정이 다른 정책에 대해 얼마나 많은 무게를 가지는지를 제어합니다.",
         "quota-first": "연결에 무료 할당량이 남아 있는 모델을 우선합니다. 소진되면 모델은 기본 점수를 받거나 마지막 수단으로만 시도됩니다.",
-        "decision": "판단 모델이 요청을 평가합니다. models 모드에서는 각 후보의 점수를 매기고, intents 모드에서는 카테고리를 인식하여 해당 카테고리 밖의 후보를 제외합니다. 확신이 없거나 응답하지 않으면 정책은 작동하지 않습니다.",
+        "decision": "판단 모델이 요청을 평가합니다. $t(common.routingPolicies.settings.modeModels) 모드에서는 각 후보의 점수를 매기고, $t(common.routingPolicies.settings.modeIntents) 모드에서는 카테고리를 인식하여 해당 카테고리 밖의 후보를 제외합니다. 확신이 없거나 응답하지 않으면 정책은 작동하지 않습니다.",
         "quota-reserve": "공급자 쿼터의 마지막 부분을 우선 라우터용으로 남겨 둡니다. 리저브 아래에서는 다른 라우터가 pay-per-use 모델을 먼저 시도하고 그다음에 쿼터 기반 모델을 사용합니다. 모델은 제외되지 않으며 요청도 차단되지 않습니다."
       },
       "selectModel": "모델 선택",
@@ -353,18 +353,18 @@
         "modePick": "모델이 요청을 판단하는 방식을 선택하세요.",
         "modelsHint": "라우터의 각 후보에 점수를 매깁니다. 점수는 다른 정책들과 함께 가중치로 반영됩니다.",
         "intentsModeHint": "요청의 카테고리를 인식하고 해당 카테고리의 후보만 유지합니다.",
-        "intentsHint": "각 인텐트는 한 카테고리의 예시 문구를 묶습니다. 각 인텐트의 후보 모델은 라우터의 routing 탭에서 설정하세요.",
-        "guidanceHint": "라우터의 $t(routers.layout.tabs.routing) 탭에 있는 대상 모델별 안내(프롬프트 정의)가 이 정책에도 적용됩니다.",
+        "intentsHint": "각 인텐트는 한 카테고리의 예시 문구를 묶습니다. 각 인텐트의 후보 모델은 라우터의 $t(routers.layout.tabs.routing) 탭에서 설정하세요.",
+        "guidanceHint": "라우터의 $t(routers.layout.tabs.routing) 탭에 있는 대상 모델별 안내($t(routers.routing.targetModels.promptDefinition))가 이 정책에도 적용됩니다.",
         "minConfidenceHint": "이 신뢰도 미만이면 정책은 작동하지 않습니다.",
         "intentsProfileHint": "각 의도는 한 카테고리의 예시 문구를 그룹화합니다. 각 의도의 카드에서 후보 모델을 선택하세요.",
         "intentModels": "후보 모델",
         "errors": {
-          "mode": "결정 정책: 모델이 판단하는 방식(models 또는 intents)을 선택하세요.",
-          "model": "결정 정책: 결정 모델을 선택하세요.",
-          "intents": "결정 정책: 의도를 하나 이상 추가하세요.",
+          "mode": "$t(common.routingPolicies.labels.decision): 모델이 판단하는 방식($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents))을 선택하세요.",
+          "model": "$t(common.routingPolicies.labels.decision): 결정 모델을 선택하세요.",
+          "intents": "$t(common.routingPolicies.labels.decision): 의도를 하나 이상 추가하세요.",
           "examples": "의도 {{intent}}: 예시를 하나 이상 추가하세요.",
           "models": "의도 {{intent}}: 후보 모델을 하나 이상 선택하세요.",
-          "other": "결정 정책: {{field}}의 값이 유효하지 않습니다."
+          "other": "$t(common.routingPolicies.labels.decision): {{field}}의 값이 유효하지 않습니다."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "프로바이더 헤더"
       },
       "decisionPolicy": {
-        "title": "판단 정책",
         "abstained": "작동하지 않음",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "신뢰도 / 임계값",
         "intent": "인식된 인텐트",
         "kept": "남은 모델",

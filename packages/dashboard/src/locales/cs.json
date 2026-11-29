@@ -255,7 +255,7 @@
         "semantic-intent": "Klasifikuje požadavek podle sémantického záměru pomocí embeddingů, poté omezí pool kandidátů na modely mapované na tento záměr. Jisté shody pool tvrdě filtrují; nejednoznačné shody sloučí dva nejlepší pooly; neznámé požadavky propustí všechny kandidáty.",
         "model-preference": "Když klient požaduje konkrétní model (nikoli routerly/ada), udělí tomuto modelu konfigurovatelný bonus ke skóre. Když není vyjádřena žádná preference, politika se zdrží hlasování. Pozice v seznamu určuje, jak velkou váhu má preference oproti ostatním politikám.",
         "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
-        "decision": "Rozhodovací model posuzuje požadavek. V režimu models ohodnotí každého kandidáta; v režimu intents rozpozná kategorii a vyloučí kandidáty mimo ni. Pokud si není jistý nebo neodpoví, zásada nezasáhne.",
+        "decision": "Rozhodovací model posuzuje požadavek. V režimu $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režimu $t(common.routingPolicies.settings.modeIntents) rozpozná kategorii a vyloučí kandidáty mimo ni. Pokud si není jistý nebo neodpoví, zásada nezasáhne.",
         "quota-reserve": "Vyhrazuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use a teprve po nich model s kvótou; model není nikdy vyloučen a žádný požadavek není blokován."
       },
       "selectModel": "Vybrat model",
@@ -353,18 +353,18 @@
         "modePick": "Zvolte, jak model posuzuje požadavek.",
         "modelsHint": "Ohodnotí každého kandidáta routeru. Jeho skóre se sčítá s ostatními zásadami.",
         "intentsModeHint": "Rozpozná kategorii požadavku a ponechá pouze kandidáty této kategorie.",
-        "intentsHint": "Každý záměr seskupuje ukázkové fráze jedné kategorie. Kandidátní modely každého záměru nastavte na kartě routing routeru.",
-        "guidanceHint": "Pokyny pro jednotlivé modely (definice promptu) u cílových modelů na kartě $t(routers.layout.tabs.routing) routeru platí i pro tuto politiku.",
+        "intentsHint": "Každý záměr seskupuje ukázkové fráze jedné kategorie. Kandidátní modely každého záměru nastavte na kartě $t(routers.layout.tabs.routing) routeru.",
+        "guidanceHint": "Pokyny pro jednotlivé modely ($t(routers.routing.targetModels.promptDefinition)) u cílových modelů na kartě $t(routers.layout.tabs.routing) routeru platí i pro tuto politiku.",
         "minConfidenceHint": "Pod touto mírou jistoty zásada nezasáhne.",
         "intentsProfileHint": "Každý záměr seskupuje ukázkové fráze jedné kategorie. Kandidátní modely každého záměru vyberte v jeho kartě.",
         "intentModels": "Kandidátní modely",
         "errors": {
-          "mode": "Politika rozhodování: zvolte, jak má model rozhodovat (modely nebo záměry).",
-          "model": "Politika rozhodování: zvolte rozhodovací model.",
-          "intents": "Politika rozhodování: přidejte alespoň jeden záměr.",
+          "mode": "$t(common.routingPolicies.labels.decision): zvolte, jak má model rozhodovat ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): zvolte rozhodovací model.",
+          "intents": "$t(common.routingPolicies.labels.decision): přidejte alespoň jeden záměr.",
           "examples": "Záměr {{intent}}: přidejte alespoň jeden příklad.",
           "models": "Záměr {{intent}}: zvolte alespoň jeden kandidátní model.",
-          "other": "Politika rozhodování: hodnota {{field}} není platná."
+          "other": "$t(common.routingPolicies.labels.decision): hodnota {{field}} není platná."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Hlavička poskytovatele"
       },
       "decisionPolicy": {
-        "title": "Rozhodovací zásada",
         "abstained": "Nezasáhla",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Míra jistoty / prahová hodnota",
         "intent": "Rozpoznaný záměr",
         "kept": "Zbývající modely",

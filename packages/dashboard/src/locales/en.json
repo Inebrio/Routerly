@@ -255,7 +255,7 @@
         "semantic-intent": "Classifies the request by semantic intent using embeddings, then restricts the candidate pool to the models mapped to that intent. Confident matches hard-filter the pool; ambiguous matches merge top-2 pools; unknown requests pass all candidates through.",
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
-        "decision": "A decision model judges the request. In models mode it scores each candidate; in intents mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
+        "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
@@ -354,17 +354,17 @@
         "modelsHint": "It scores each candidate of the router. Its scores weigh together with the other policies.",
         "intentsModeHint": "It recognises the category of the request and keeps only the candidates of that category.",
         "intentsHint": "Each intent groups example phrases of one category. Set the candidate models of each intent on the router's $t(routers.layout.tabs.routing) tab.",
-        "guidanceHint": "The per-model guidance (prompt definition) under the target models on the router's $t(routers.layout.tabs.routing) tab applies to this policy too.",
+        "guidanceHint": "The per-model guidance ($t(routers.routing.targetModels.promptDefinition)) under the target models on the router's $t(routers.layout.tabs.routing) tab applies to this policy too.",
         "minConfidenceHint": "Below this confidence the policy does not act.",
         "intentsProfileHint": "Each intent groups example phrases of one category. Choose the candidate models of each intent in its card.",
         "intentModels": "Candidate models",
         "errors": {
-          "mode": "Decision policy: choose how the model judges (models or intents).",
-          "model": "Decision policy: choose a decision model.",
-          "intents": "Decision policy: add at least one intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): choose how the model judges ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): choose a decision model.",
+          "intents": "$t(common.routingPolicies.labels.decision): add at least one intent.",
           "examples": "Intent {{intent}}: add at least one example.",
           "models": "Intent {{intent}}: choose at least one candidate model.",
-          "other": "Decision policy: the value of {{field}} is not valid."
+          "other": "$t(common.routingPolicies.labels.decision): the value of {{field}} is not valid."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Provider header"
       },
       "decisionPolicy": {
-        "title": "Decision policy",
         "abstained": "Did not act",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Confidence / threshold",
         "intent": "Intent recognised",
         "kept": "Models left",

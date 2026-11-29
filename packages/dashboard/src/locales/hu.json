@@ -255,7 +255,7 @@
         "semantic-intent": "A kérést szemantikai szándék szerint osztályozza beágyazásokkal, majd az adott szándékra leképezett modellekre korlátozza a jelöltkészletet. A magabiztos egyezések kemény szűrőzésűek; a kétértelmű egyezések az első 2 készletet egyesítik; az ismeretlen kérések az összes jelöltet átmennek.",
         "model-preference": "Amikor az ügyfél egy adott modellt kér (nem routerly/ada), egy konfigurálható bónusz-pontszámot ad az adott modellnek. Ha semmilyen preferencia nincs kifejezve, a szabályzat tartózkodik. A lista pozíciója azt szabályozza, hogy a preferencia mennyire súlyozódik más szabályzatokkal szemben.",
         "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
-        "decision": "A döntési modell elbírálja a kérést. models módban minden jelöltet pontoz; intents módban felismeri a kategóriát, és kizárja az azon kívüli jelölteket. Ha bizonytalan vagy nem válaszol, a szabályzat nem lép működésbe.",
+        "decision": "A döntési modell elbírálja a kérést. $t(common.routingPolicies.settings.modeModels) módban minden jelöltet pontoz; $t(common.routingPolicies.settings.modeIntents) módban felismeri a kategóriát, és kizárja az azon kívüli jelölteket. Ha bizonytalan vagy nem válaszol, a szabályzat nem lép működésbe.",
         "quota-reserve": "A szolgáltatói kvóta utolsó részét a prioritásos routereknek tartja fenn. A tartalék alatt a többi router először a pay-per-use modelleket próbálja, és csak utánuk a kvótás modellt; a modell sosem kerül kizárásra, és egyetlen kérés sem blokkolódik."
       },
       "selectModel": "Modell kiválasztása",
@@ -353,18 +353,18 @@
         "modePick": "Válaszd ki, hogyan bírálja el a modell a kérést.",
         "modelsHint": "A router minden jelöltjét pontozza. Pontszámai a többi szabályzattal együtt számítanak.",
         "intentsModeHint": "Felismeri a kérés kategóriáját, és csak az adott kategória jelöltjeit tartja meg.",
-        "intentsHint": "Minden szándék egy kategória példamondatait csoportosítja. Állítsd be az egyes szándékok jelöltmodelljeit a router routing lapján.",
-        "guidanceHint": "A célmodellek alatti, modellenkénti útmutatás (promptdefiníció) a router $t(routers.layout.tabs.routing) lapján erre a szabályra is érvényes.",
+        "intentsHint": "Minden szándék egy kategória példamondatait csoportosítja. Állítsd be az egyes szándékok jelöltmodelljeit a router $t(routers.layout.tabs.routing) lapján.",
+        "guidanceHint": "A célmodellek alatti, modellenkénti útmutatás ($t(routers.routing.targetModels.promptDefinition)) a router $t(routers.layout.tabs.routing) lapján erre a szabályra is érvényes.",
         "minConfidenceHint": "E bizonyosság alatt a szabályzat nem lép működésbe.",
         "intentsProfileHint": "Minden szándék egy kategória példamondatait csoportosítja. Válaszd ki az egyes szándékokhoz tartozó jelöltmodelleket a kártyáján.",
         "intentModels": "Jelöltmodellek",
         "errors": {
-          "mode": "Döntési szabály: válaszd ki, hogyan döntsön a modell (modellek vagy szándékok).",
-          "model": "Döntési szabály: válassz egy döntési modellt.",
-          "intents": "Döntési szabály: adj hozzá legalább egy szándékot.",
+          "mode": "$t(common.routingPolicies.labels.decision): válaszd ki, hogyan döntsön a modell ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): válassz egy döntési modellt.",
+          "intents": "$t(common.routingPolicies.labels.decision): adj hozzá legalább egy szándékot.",
           "examples": "{{intent}} szándék: adj hozzá legalább egy példát.",
           "models": "{{intent}} szándék: válassz legalább egy jelöltmodellt.",
-          "other": "Döntési szabály: a(z) {{field}} értéke érvénytelen."
+          "other": "$t(common.routingPolicies.labels.decision): a(z) {{field}} értéke érvénytelen."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Szolgáltató fejléc"
       },
       "decisionPolicy": {
-        "title": "Döntési szabályzat",
         "abstained": "Nem lépett működésbe",
-        "mode": {
-          "models": "Modellek",
-          "intents": "Szándékok"
-        },
         "confidence": "Bizonyosság / küszöb",
         "intent": "Felismerett szándék",
         "kept": "Megmaradt modellek",

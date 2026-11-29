@@ -255,7 +255,7 @@
         "semantic-intent": "Classifica la richiesta per intent semantico usando gli embedding, poi restringe il pool di candidati ai modelli associati a quell'intent. Le corrispondenze certe filtrano il pool in modo rigido; quelle ambigue uniscono i primi due pool; le richieste sconosciute lasciano passare tutti i candidati.",
         "model-preference": "Se il client richiede un modello specifico (diverso da routerly/ada), assegna a quel modello un bonus configurabile. Se non viene espressa alcuna preferenza, la policy non interviene. La posizione nella lista determina quanto pesa la preferenza rispetto alle altre policy.",
         "quota-first": "Preferisce i modelli la cui connessione ha ancora quota gratuita. A quota esaurita il modello riceve il punteggio base oppure è tentato solo come ultima scelta.",
-        "decision": "Un modello decisionale giudica la richiesta. In modo modelli dà un punteggio a ogni candidato; in modo intenti riconosce la categoria ed esclude i modelli fuori categoria. Se è incerto o non risponde, la policy non interviene.",
+        "decision": "Un modello decisionale giudica la richiesta. In modo $t(common.routingPolicies.settings.modeModels) dà un punteggio a ogni candidato; in modo $t(common.routingPolicies.settings.modeIntents) riconosce la categoria ed esclude i modelli fuori categoria. Se è incerto o non risponde, la policy non interviene.",
         "quota-reserve": "Conserva l'ultima parte della quota del provider per i router prioritari. Sotto la riserva, gli altri router provano prima i modelli pay-per-use e solo dopo il modello a quota; il modello non viene mai escluso e nessuna richiesta viene bloccata."
       },
       "selectModel": "Seleziona modello",
@@ -353,18 +353,18 @@
         "modePick": "Scegli come il modello giudica la richiesta.",
         "modelsHint": "Dà un punteggio a ogni candidato del router. I punteggi pesano insieme alle altre policy.",
         "intentsModeHint": "Riconosce la categoria della richiesta e tiene solo i candidati di quella categoria.",
-        "intentsHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Imposta i modelli candidati di ogni intento nella scheda routing del router.",
-        "guidanceHint": "Le indicazioni per modello (definizione prompt) nei modelli di destinazione della scheda routing del router valgono anche per questa policy.",
+        "intentsHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Imposta i modelli candidati di ogni intento nella scheda $t(routers.layout.tabs.routing) del router.",
+        "guidanceHint": "Le indicazioni per modello ($t(routers.routing.targetModels.promptDefinition)) nei modelli di destinazione della scheda $t(routers.layout.tabs.routing) del router valgono anche per questa policy.",
         "minConfidenceHint": "Sotto questa confidenza la policy non interviene.",
         "intentsProfileHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Scegli i modelli candidati di ogni intento nella sua scheda.",
         "intentModels": "Modelli candidati",
         "errors": {
-          "mode": "Policy decisionale: scegli come giudica il modello (modelli o intenti).",
-          "model": "Policy decisionale: scegli un modello decisionale.",
-          "intents": "Policy decisionale: aggiungi almeno un intento.",
+          "mode": "$t(common.routingPolicies.labels.decision): scegli come giudica il modello ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): scegli un modello decisionale.",
+          "intents": "$t(common.routingPolicies.labels.decision): aggiungi almeno un intento.",
           "examples": "Intento {{intent}}: aggiungi almeno un esempio.",
           "models": "Intento {{intent}}: scegli almeno un modello candidato.",
-          "other": "Policy decisionale: il valore di {{field}} non è valido."
+          "other": "$t(common.routingPolicies.labels.decision): il valore di {{field}} non è valido."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Intestazione del provider"
       },
       "decisionPolicy": {
-        "title": "Policy decisionale",
         "abstained": "Non intervenuta",
-        "mode": {
-          "models": "Modelli",
-          "intents": "Intenti"
-        },
         "confidence": "Confidenza / soglia",
         "intent": "Intento riconosciuto",
         "kept": "Modelli rimasti",

@@ -255,7 +255,7 @@
         "semantic-intent": "Classificeert het verzoek op basis van semantische intentie met behulp van insluitingen, beperkt vervolgens de kandidaatpool tot de modellen die aan die intentie zijn gekoppeld. Zekere overeenkomsten hard-filteren de pool; dubbelzinnige overeenkomsten voegen top-2-pools samen; onbekende verzoeken geven alle kandidaten door.",
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
-        "decision": "Een beslissingsmodel beoordeelt het verzoek. In de modus modellen scoort het elke kandidaat; in de modus intenties herkent het de categorie en sluit het de kandidaten daarbuiten uit. Als het onzeker is of niet antwoordt, treedt het beleid niet op.",
+        "decision": "Een beslissingsmodel beoordeelt het verzoek. In de modus $t(common.routingPolicies.settings.modeModels) scoort het elke kandidaat; in de modus $t(common.routingPolicies.settings.modeIntents) herkent het de categorie en sluit het de kandidaten daarbuiten uit. Als het onzeker is of niet antwoordt, treedt het beleid niet op.",
         "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
       },
       "selectModel": "Model selecteren",
@@ -353,18 +353,18 @@
         "modePick": "Kies hoe het model het verzoek beoordeelt.",
         "modelsHint": "Het scoort elke kandidaat van de router. De scores wegen samen met de andere beleidsregels.",
         "intentsModeHint": "Het herkent de categorie van het verzoek en behoudt alleen de kandidaten van die categorie.",
-        "intentsHint": "Elke intentie groepeert voorbeeldzinnen van één categorie. Stel de kandidaatmodellen van elke intentie in op het tabblad routering van de router.",
-        "guidanceHint": "De per-model richtlijn (promptdefinitie) onder de doeleinden op het tabblad $t(routers.layout.tabs.routing) van de router geldt ook voor dit beleid.",
+        "intentsHint": "Elke intentie groepeert voorbeeldzinnen van één categorie. Stel de kandidaatmodellen van elke intentie in op het tabblad $t(routers.layout.tabs.routing) van de router.",
+        "guidanceHint": "De per-model richtlijn ($t(routers.routing.targetModels.promptDefinition)) onder de doeleinden op het tabblad $t(routers.layout.tabs.routing) van de router geldt ook voor dit beleid.",
         "minConfidenceHint": "Onder deze betrouwbaarheid treedt het beleid niet op.",
         "intentsProfileHint": "Elke intentie groepeert voorbeeldzinnen van één categorie. Kies de kandidaatmodellen van elke intentie in de bijbehorende kaart.",
         "intentModels": "Kandidaatmodellen",
         "errors": {
-          "mode": "Beslisbeleid: kies hoe het model beoordeelt (modellen of intenties).",
-          "model": "Beslisbeleid: kies een beslismodel.",
-          "intents": "Beslisbeleid: voeg minstens één intentie toe.",
+          "mode": "$t(common.routingPolicies.labels.decision): kies hoe het model beoordeelt ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): kies een beslismodel.",
+          "intents": "$t(common.routingPolicies.labels.decision): voeg minstens één intentie toe.",
           "examples": "Intentie {{intent}}: voeg minstens één voorbeeld toe.",
           "models": "Intentie {{intent}}: kies minstens één kandidaatmodel.",
-          "other": "Beslisbeleid: de waarde van {{field}} is niet geldig."
+          "other": "$t(common.routingPolicies.labels.decision): de waarde van {{field}} is niet geldig."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Provider-koptekst"
       },
       "decisionPolicy": {
-        "title": "Beslissingsbeleid",
         "abstained": "Niet opgetreden",
-        "mode": {
-          "models": "Modellen",
-          "intents": "Intenties"
-        },
         "confidence": "Betrouwbaarheid / drempel",
         "intent": "Herkende intentie",
         "kept": "Resterende modellen",

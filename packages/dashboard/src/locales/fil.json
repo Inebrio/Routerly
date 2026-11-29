@@ -255,7 +255,7 @@
         "semantic-intent": "Iniuri ang request ayon sa semantikong intent gamit ang embeddings, pagkatapos ay ipinipigil ang pool ng kandidato sa mga model na naka-map sa intent na iyon. Ang tiwalang tugma ay hard-filter sa pool; ang malabong tugma ay pinagsasama ang top-2 pools; ang hindi kilalang request ay pinapasa lahat ng kandidato.",
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
-        "decision": "Hinuhusgahan ng isang modelo ng desisyon ang kahilingan. Sa models mode, isinikor nito ang bawat kandidato; sa intents mode, kinikilala nito ang kategorya at inaalis ang mga kandidatong nasa labas nito. Kung hindi ito sigurado o hindi ito sumagot, hindi kumikilos ang patakaran.",
+        "decision": "Hinuhusgahan ng isang modelo ng desisyon ang kahilingan. Sa $t(common.routingPolicies.settings.modeModels) mode, isinikor nito ang bawat kandidato; sa $t(common.routingPolicies.settings.modeIntents) mode, kinikilala nito ang kategorya at inaalis ang mga kandidatong nasa labas nito. Kung hindi ito sigurado o hindi ito sumagot, hindi kumikilos ang patakaran.",
         "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
       },
       "selectModel": "Piliin ang model",
@@ -353,18 +353,18 @@
         "modePick": "Piliin kung paano hinuhusgahan ng modelo ang kahilingan.",
         "modelsHint": "Isinikor nito ang bawat kandidato ng router. Ang mga iskor nito ay tumitimbang kasama ng iba pang patakaran.",
         "intentsModeHint": "Kinikilala nito ang kategorya ng kahilingan at pinapanatili lamang ang mga kandidato ng kategoryang iyon.",
-        "intentsHint": "Ang bawat intent ay nagpapangkat ng mga halimbawang parirala ng isang kategorya. Itakda ang mga kandidatong modelo ng bawat intent sa routing tab ng router.",
-        "guidanceHint": "Nalalapat din sa policy na ito ang per-model na gabay (prompt definition) sa ilalim ng mga target model sa $t(routers.layout.tabs.routing) tab ng router.",
+        "intentsHint": "Ang bawat intent ay nagpapangkat ng mga halimbawang parirala ng isang kategorya. Itakda ang mga kandidatong modelo ng bawat intent sa $t(routers.layout.tabs.routing) tab ng router.",
+        "guidanceHint": "Nalalapat din sa policy na ito ang per-model na gabay ($t(routers.routing.targetModels.promptDefinition)) sa ilalim ng mga target model sa $t(routers.layout.tabs.routing) tab ng router.",
         "minConfidenceHint": "Sa ibaba ng kumpiyansang ito, hindi kumikilos ang patakaran.",
         "intentsProfileHint": "Pinagsasama-sama ng bawat intent ang mga halimbawang parirala ng isang kategorya. Piliin ang mga kandidatong model ng bawat intent sa card nito.",
         "intentModels": "Mga kandidatong model",
         "errors": {
-          "mode": "Decision policy: piliin kung paano maghuhusga ang model (models o intents).",
-          "model": "Decision policy: pumili ng decision model.",
-          "intents": "Decision policy: magdagdag ng kahit isang intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): piliin kung paano maghuhusga ang model ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): pumili ng decision model.",
+          "intents": "$t(common.routingPolicies.labels.decision): magdagdag ng kahit isang intent.",
           "examples": "Intent {{intent}}: magdagdag ng kahit isang halimbawa.",
           "models": "Intent {{intent}}: pumili ng kahit isang kandidatong model.",
-          "other": "Decision policy: hindi wasto ang halaga ng {{field}}."
+          "other": "$t(common.routingPolicies.labels.decision): hindi wasto ang halaga ng {{field}}."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Header ng provider"
       },
       "decisionPolicy": {
-        "title": "Patakaran sa desisyon",
         "abstained": "Hindi kumilos",
-        "mode": {
-          "models": "Mga modelo",
-          "intents": "Mga intent"
-        },
         "confidence": "Kumpiyansa / threshold",
         "intent": "Nakilalang intent",
         "kept": "Mga natirang modelo",

@@ -198,8 +198,8 @@ export function miscasedNames(value: string): string[] {
 /** Page or tab names as a locale writes them mid-sentence (inflected, suffixed or in English). Exempt only where the
  *  English value refers to a page with $t, and each form must still be there: lowering one fails the test. */
 const PAGE_MENTIONS: Record<string, string[]> = {
-  ar: ['Routing'],
-  az: ['Yönləndirmə', 'İstifadədə', 'Routing'],
+  ar: [],
+  az: ['Yönləndirmə', 'İstifadədə'],
   bg: ['Маршрутизиране'],
   bn: ['Models-এ', 'Settings-এ'],
   cs: ['Models', 'Modelech', 'Směrování'],
@@ -376,4 +376,30 @@ describe('ROUT-918 policy names in sentence case', () => {
       expect(t('routers.compactor.errors.summaryModelRequired'), code).toContain(t('routers.compactor.policy.llm-summary.label'));
     }
   });
+});
+
+// ROUT-896: the decision policy, its modes, the Routing tab and the Prompt definition field are
+// each named once; every other text refers to that key.
+describe('decision policy names come from their keys', () => {
+  const NAME = 'common.routingPolicies.labels.decision';
+  const MODES = ['common.routingPolicies.settings.modeModels', 'common.routingPolicies.settings.modeIntents'];
+  const D = 'common.routingPolicies.decision.';
+  const refs: Record<string, string[]> = {
+    [`${D}intentsHint`]: ['routers.layout.tabs.routing'],
+    [`${D}guidanceHint`]: ['routers.layout.tabs.routing', 'routers.routing.targetModels.promptDefinition'],
+    [`${D}errors.mode`]: [NAME, ...MODES],
+    [`${D}errors.model`]: [NAME],
+    [`${D}errors.intents`]: [NAME],
+    [`${D}errors.other`]: [NAME],
+    'common.routingPolicies.descriptions.decision': MODES,
+  };
+  for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {
+    it(file, () => {
+      const raw = JSON.parse(readFileSync(join(__dirname, 'locales', file), 'utf-8'));
+      for (const [key, wanted] of Object.entries(refs)) {
+        const text = key.split('.').reduce((o, k) => o?.[k], raw) as string;
+        for (const ref of wanted) expect(text, `${key} ${ref}`).toContain(`$t(${ref})`);
+      }
+    });
+  }
 });

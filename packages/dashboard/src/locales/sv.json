@@ -255,7 +255,7 @@
         "semantic-intent": "Klassificerar förfrågningen efter semantisk avsikt med inbäddningar, begränsar sedan kandidatpoolen till de modeller som är mappade till den avsikten. Säkra matchningar hårdfiltrerar poolen; tvetydiga matchningar sammanfogar top-2-pooler; okända förfrågningar passerar alla kandidater genom.",
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
-        "decision": "En beslutsmodell bedömer begäran. I läget models poängsätter den varje kandidat; i läget intents känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
+        "decision": "En beslutsmodell bedömer begäran. I läget $t(common.routingPolicies.settings.modeModels) poängsätter den varje kandidat; i läget $t(common.routingPolicies.settings.modeIntents) känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
         "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras."
       },
       "selectModel": "Välj modell",
@@ -353,18 +353,18 @@
         "modePick": "Välj hur modellen bedömer begäran.",
         "modelsHint": "Den poängsätter varje kandidat i routern. Dess poäng vägs samman med de andra policyerna.",
         "intentsModeHint": "Den känner igen kategorin för begäran och behåller endast kandidaterna i den kategorin.",
-        "intentsHint": "Varje intent grupperar exempelfraser från en kategori. Ange kandidatmodellerna för varje intent på routerns flik routing.",
-        "guidanceHint": "Den per-modell-vägledning (promptdefinition) som finns under målmodellerna på routerns flik $t(routers.layout.tabs.routing) gäller även för denna policy.",
+        "intentsHint": "Varje intent grupperar exempelfraser från en kategori. Ange kandidatmodellerna för varje intent på routerns flik $t(routers.layout.tabs.routing).",
+        "guidanceHint": "Den per-modell-vägledning ($t(routers.routing.targetModels.promptDefinition)) som finns under målmodellerna på routerns flik $t(routers.layout.tabs.routing) gäller även för denna policy.",
         "minConfidenceHint": "Under denna konfidens agerar policyn inte.",
         "intentsProfileHint": "Varje intent grupperar exempelfraser från en kategori. Välj kandidatmodellerna för varje intent i dess kort.",
         "intentModels": "Kandidatmodeller",
         "errors": {
-          "mode": "Beslutspolicy: välj hur modellen bedömer (modeller eller intents).",
-          "model": "Beslutspolicy: välj en beslutsmodell.",
-          "intents": "Beslutspolicy: lägg till minst en intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): välj hur modellen bedömer ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): välj en beslutsmodell.",
+          "intents": "$t(common.routingPolicies.labels.decision): lägg till minst en intent.",
           "examples": "Intent {{intent}}: lägg till minst ett exempel.",
           "models": "Intent {{intent}}: välj minst en kandidatmodell.",
-          "other": "Beslutspolicy: värdet för {{field}} är inte giltigt."
+          "other": "$t(common.routingPolicies.labels.decision): värdet för {{field}} är inte giltigt."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Leverantörsrubrik"
       },
       "decisionPolicy": {
-        "title": "Beslutspolicy",
         "abstained": "Agerade inte",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Konfidens / tröskel",
         "intent": "Intent igenkänd",
         "kept": "Modeller kvar",

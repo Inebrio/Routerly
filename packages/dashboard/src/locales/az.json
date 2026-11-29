@@ -255,7 +255,7 @@
         "semantic-intent": "Embeddinglərdən istifadə edərək sorğunu semantik niyyətə görə təsnif edir, sonra namizəd hovuzunu həmin niyyətə uyğunlaşdırılmış modellərlə məhdudlaşdırır. Əminlikli uyğunluqlar hovuzu sərt filtrləyir; qeyri-müəyyən uyğunluqlar ən yaxşı iki hovuzu birləşdirir; naməlum sorğular bütün namizədləri keçirir.",
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
-        "decision": "Qərar modeli sorğunu qiymətləndirir. models rejimində hər namizədi bal ilə qiymətləndirir; intents rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
+        "decision": "Qərar modeli sorğunu qiymətləndirir. $t(common.routingPolicies.settings.modeModels) rejimində hər namizədi bal ilə qiymətləndirir; $t(common.routingPolicies.settings.modeIntents) rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
@@ -353,18 +353,18 @@
         "modePick": "Modelin sorğunu necə qiymətləndirəcəyini seçin.",
         "modelsHint": "Router-in hər namizədini bal ilə qiymətləndirir. Balları digər siyasətlərlə birlikdə çəkilir.",
         "intentsModeHint": "Sorğunun kateqoriyasını tanıyır və yalnız həmin kateqoriyanın namizədlərini saxlayır.",
-        "intentsHint": "Hər intent bir kateqoriyanın nümunə ifadələrini qruplaşdırır. Hər intentin namizəd modellərini router-in Routing tabında təyin edin.",
-        "guidanceHint": "Routerin $t(routers.layout.tabs.routing) tabındakı hədəf modellər altındakı hər model üzrə təlimat (prompt tərifi) bu siyasətə də tətbiq olunur.",
+        "intentsHint": "Hər intent bir kateqoriyanın nümunə ifadələrini qruplaşdırır. Hər intentin namizəd modellərini router-in $t(routers.layout.tabs.routing) tabında təyin edin.",
+        "guidanceHint": "Routerin $t(routers.layout.tabs.routing) tabındakı hədəf modellər altındakı hər model üzrə təlimat ($t(routers.routing.targetModels.promptDefinition)) bu siyasətə də tətbiq olunur.",
         "minConfidenceHint": "Bu etimad səviyyəsindən aşağıda siyasət tətbiq olunmur.",
         "intentsProfileHint": "Hər niyyət bir kateqoriyadan nümunə ifadələri qruplaşdırır. Hər niyyətin namizəd modellərini onun kartında seçin.",
         "intentModels": "Namizəd modellər",
         "errors": {
-          "mode": "Qərar siyasəti: modelin necə mühakimə yürütəcəyini seçin (modellər və ya niyyətlər).",
-          "model": "Qərar siyasəti: qərar modeli seçin.",
-          "intents": "Qərar siyasəti: ən azı bir niyyət əlavə edin.",
+          "mode": "$t(common.routingPolicies.labels.decision): modelin necə mühakimə yürütəcəyini seçin ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): qərar modeli seçin.",
+          "intents": "$t(common.routingPolicies.labels.decision): ən azı bir niyyət əlavə edin.",
           "examples": "Niyyət {{intent}}: ən azı bir nümunə əlavə edin.",
           "models": "Niyyət {{intent}}: ən azı bir namizəd model seçin.",
-          "other": "Qərar siyasəti: {{field}} dəyəri etibarlı deyil."
+          "other": "$t(common.routingPolicies.labels.decision): {{field}} dəyəri etibarlı deyil."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Provayder başlığı"
       },
       "decisionPolicy": {
-        "title": "Qərar siyasəti",
         "abstained": "Tətbiq olunmadı",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Etimad / hədd",
         "intent": "Tanınan intent",
         "kept": "Qalan modellər",

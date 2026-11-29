@@ -255,7 +255,7 @@
         "semantic-intent": "Klasifikuje požiadavku podľa sémantického zámeru pomocou vkladania, potom obmedzuje pool kandidátov na modely mapované na ten zámer. Istý zhody tvrdý filter pool; neisté zhody spájajú najlepšie 2 poolya; neznáme požiadavky prechádzajú všetci kandidáti.",
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
         "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
-        "decision": "Rozhodovací model posudzuje požiadavku. V režime models ohodnotí každého kandidáta; v režime intents rozpozná kategóriu a vylúči kandidátov mimo nej. Ak si nie je istý alebo neodpovie, politika nezasiahne.",
+        "decision": "Rozhodovací model posudzuje požiadavku. V režime $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režime $t(common.routingPolicies.settings.modeIntents) rozpozná kategóriu a vylúči kandidátov mimo nej. Ak si nie je istý alebo neodpovie, politika nezasiahne.",
         "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná."
       },
       "selectModel": "Vybrať model",
@@ -353,18 +353,18 @@
         "modePick": "Vyberte, ako model posudzuje požiadavku.",
         "modelsHint": "Ohodnotí každého kandidáta routera. Jeho skóre sa váži spolu s ostatnými politikami.",
         "intentsModeHint": "Rozpozná kategóriu požiadavky a ponechá len kandidátov tejto kategórie.",
-        "intentsHint": "Každý zámer zoskupuje príkladové frázy jednej kategórie. Kandidátske modely každého zámeru nastavte na karte routing routera.",
-        "guidanceHint": "Usmernenie pre jednotlivé modely (definícia promptu) pod cieľovými modelmi na karte $t(routers.layout.tabs.routing) routera platí aj pre túto politiku.",
+        "intentsHint": "Každý zámer zoskupuje príkladové frázy jednej kategórie. Kandidátske modely každého zámeru nastavte na karte $t(routers.layout.tabs.routing) routera.",
+        "guidanceHint": "Usmernenie pre jednotlivé modely ($t(routers.routing.targetModels.promptDefinition)) pod cieľovými modelmi na karte $t(routers.layout.tabs.routing) routera platí aj pre túto politiku.",
         "minConfidenceHint": "Pod touto mierou istoty politika nezasiahne.",
         "intentsProfileHint": "Každý zámer zoskupuje príkladové frázy jednej kategórie. Kandidátske modely pre každý zámer vyberte v jeho karte.",
         "intentModels": "Kandidátske modely",
         "errors": {
-          "mode": "Politika rozhodovania: vyberte, ako má model rozhodovať (modely alebo zámery).",
-          "model": "Politika rozhodovania: vyberte rozhodovací model.",
-          "intents": "Politika rozhodovania: pridajte aspoň jeden zámer.",
+          "mode": "$t(common.routingPolicies.labels.decision): vyberte, ako má model rozhodovať ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): vyberte rozhodovací model.",
+          "intents": "$t(common.routingPolicies.labels.decision): pridajte aspoň jeden zámer.",
           "examples": "Zámer {{intent}}: pridajte aspoň jeden príklad.",
           "models": "Zámer {{intent}}: vyberte aspoň jeden kandidátsky model.",
-          "other": "Politika rozhodovania: hodnota {{field}} nie je platná."
+          "other": "$t(common.routingPolicies.labels.decision): hodnota {{field}} nie je platná."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Hlavička poskytovateľa"
       },
       "decisionPolicy": {
-        "title": "Rozhodovacia politika",
         "abstained": "Nezasiahla",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Miera istoty / prah",
         "intent": "Rozpoznaný zámer",
         "kept": "Zostávajúce modely",

@@ -255,7 +255,7 @@
         "semantic-intent": "Klasyfikuje żądanie według semantycznej intencji za pomocą osadzania, a następnie ogranicza pulę kandydatów do modeli mapowanych na tę intencję. Pewne dopasowania twardy-filtrują pulę; niewyraźne dopasowania łączą pule top-2; nieznane żądania przechodzą wszystkich kandydatów.",
         "model-preference": "Gdy klient prosi o określony model (nie routerly/ada), przyznaje konfigurowalną premię wynikową dla tego modelu. Gdy preferencja nie jest wyrażona, polityka wstrzymuje się. Pozycja na liście kontroluje, jak bardzo preferencja waży względem innych polityk.",
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
-        "decision": "Model decyzyjny ocenia żądanie. W trybie models ocenia każdego kandydata; w trybie intents rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
+        "decision": "Model decyzyjny ocenia żądanie. W trybie $t(common.routingPolicies.settings.modeModels) ocenia każdego kandydata; w trybie $t(common.routingPolicies.settings.modeIntents) rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
         "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
@@ -353,18 +353,18 @@
         "modePick": "Wybierz, jak model ocenia żądanie.",
         "modelsHint": "Ocenia każdego kandydata routera. Jego oceny są łączone z innymi politykami.",
         "intentsModeHint": "Rozpoznaje kategorię żądania i zachowuje tylko kandydatów z tej kategorii.",
-        "intentsHint": "Każdy intent grupuje przykładowe frazy jednej kategorii. Ustaw modele-kandydatów dla każdego intentu w zakładce routing routera.",
-        "guidanceHint": "Wskazówki per model (definicja promptu) w ramach modeli docelowych na karcie $t(routers.layout.tabs.routing) routera dotyczą również tej polityki.",
+        "intentsHint": "Każdy intent grupuje przykładowe frazy jednej kategorii. Ustaw modele-kandydatów dla każdego intentu w zakładce $t(routers.layout.tabs.routing) routera.",
+        "guidanceHint": "Wskazówki per model ($t(routers.routing.targetModels.promptDefinition)) w ramach modeli docelowych na karcie $t(routers.layout.tabs.routing) routera dotyczą również tej polityki.",
         "minConfidenceHint": "Poniżej tej pewności polityka nie działa.",
         "intentsProfileHint": "Każda intencja grupuje przykładowe frazy jednej kategorii. Wybierz modele kandydujące dla każdej intencji w jej karcie.",
         "intentModels": "Modele kandydujące",
         "errors": {
-          "mode": "Polityka decyzyjna: wybierz sposób oceny przez model (modele lub intencje).",
-          "model": "Polityka decyzyjna: wybierz model decyzyjny.",
-          "intents": "Polityka decyzyjna: dodaj co najmniej jedną intencję.",
+          "mode": "$t(common.routingPolicies.labels.decision): wybierz sposób oceny przez model ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): wybierz model decyzyjny.",
+          "intents": "$t(common.routingPolicies.labels.decision): dodaj co najmniej jedną intencję.",
           "examples": "Intencja {{intent}}: dodaj co najmniej jeden przykład.",
           "models": "Intencja {{intent}}: wybierz co najmniej jeden model kandydujący.",
-          "other": "Polityka decyzyjna: wartość {{field}} jest nieprawidłowa."
+          "other": "$t(common.routingPolicies.labels.decision): wartość {{field}} jest nieprawidłowa."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Nagłówek dostawcy"
       },
       "decisionPolicy": {
-        "title": "Polityka decyzyjna",
         "abstained": "Nie zadziałała",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Pewność / próg",
         "intent": "Rozpoznany intent",
         "kept": "Pozostałe modele",

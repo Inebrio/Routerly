@@ -335,7 +335,7 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
       { path: 'policies[0].config.intents.refunds.candidate_models', message: 'x' },
       { path: 'policies[0].config.timeoutMs', message: 'x' },
     ] });
-    expect(decisionErrorText(i18n.t, err)).toBe('Decision policy: choose how the model judges (models or intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
+    expect(decisionErrorText(i18n.t, err)).toBe('Decision policy: choose how the model judges (Models / Intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
     expect(decisionErrorText(i18n.t, new Error('other'))).toBeUndefined();
   });
 

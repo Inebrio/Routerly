@@ -255,7 +255,7 @@
         "semantic-intent": "Phân loại yêu cầu theo ý định ngữ nghĩa bằng cách sử dụng nhúng, sau đó giới hạn nhóm ứng cử viên cho các mô hình được ánh xạ tới ý định đó. Các trận đấu tự tin lọc cứng nhóm; các trận đấu không rõ ràng hợp nhất nhóm top-2; yêu cầu chưa biết vượt qua tất cả các ứng cử viên.",
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
-        "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ models, nó cho điểm từng ứng viên; ở chế độ intents, nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
+        "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ $t(common.routingPolicies.settings.modeModels), nó cho điểm từng ứng viên; ở chế độ $t(common.routingPolicies.settings.modeIntents), nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
         "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
@@ -353,18 +353,18 @@
         "modePick": "Chọn cách mô hình đánh giá yêu cầu.",
         "modelsHint": "Nó cho điểm từng ứng viên của router. Điểm số của nó được tính cùng với các chính sách khác.",
         "intentsModeHint": "Nó nhận diện danh mục của yêu cầu và chỉ giữ lại các ứng viên thuộc danh mục đó.",
-        "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab routing của router.",
-        "guidanceHint": "Hướng dẫn theo từng model (định nghĩa prompt) dưới các model đích trên tab $t(routers.layout.tabs.routing) của router cũng áp dụng cho chính sách này.",
+        "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab $t(routers.layout.tabs.routing) của router.",
+        "guidanceHint": "Hướng dẫn theo từng model ($t(routers.routing.targetModels.promptDefinition)) dưới các model đích trên tab $t(routers.layout.tabs.routing) của router cũng áp dụng cho chính sách này.",
         "minConfidenceHint": "Dưới mức độ tin cậy này, chính sách sẽ không hành động.",
         "intentsProfileHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Chọn các model ứng viên của từng intent trong thẻ của nó.",
         "intentModels": "Model ứng viên",
         "errors": {
-          "mode": "Chính sách quyết định: chọn cách model đánh giá (models hoặc intents).",
-          "model": "Chính sách quyết định: chọn một model quyết định.",
-          "intents": "Chính sách quyết định: thêm ít nhất một intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): chọn cách model đánh giá ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): chọn một model quyết định.",
+          "intents": "$t(common.routingPolicies.labels.decision): thêm ít nhất một intent.",
           "examples": "Intent {{intent}}: thêm ít nhất một ví dụ.",
           "models": "Intent {{intent}}: chọn ít nhất một model ứng viên.",
-          "other": "Chính sách quyết định: giá trị của {{field}} không hợp lệ."
+          "other": "$t(common.routingPolicies.labels.decision): giá trị của {{field}} không hợp lệ."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Tiêu đề nhà cung cấp"
       },
       "decisionPolicy": {
-        "title": "Chính sách quyết định",
         "abstained": "Đã không hành động",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Độ tin cậy / ngưỡng",
         "intent": "Intent được nhận diện",
         "kept": "Các mô hình còn lại",

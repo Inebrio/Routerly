@@ -255,7 +255,7 @@
         "semantic-intent": "Klassifiserer forespørselen etter semantisk intensjon ved hjelp av innbygginger, og begrenser deretter kandidatpoolen til modellene som er kartlagt til den intensjonen. Trygge kamper hard-filter poolen; tvetydige kamper slår sammen topp-2-pooler; ukjente forespørsler sender alle kandidater gjennom.",
         "model-preference": "Når klienten ber om en spesifikk modell (ikke routerly/ada), tildeler den en konfigurerbar bonuspoeng til den modellen. Når ingen preferanse er uttrykt, avstår policyen. Posisjon i listen kontrollerer hvor mye preferansen veier mot andre policyer.",
         "quota-first": "Foretrekker modeller hvis tilkobling fortsatt har gratis kvote. Når den er brukt opp, får modellen basispoengsummen eller forsøkes bare som siste utvei.",
-        "decision": "En beslutningsmodell vurderer forespørselen. I modus models scorer den hver kandidat; i modus intents gjenkjenner den kategorien og utelukker kandidatene utenfor den. Hvis den er usikker eller ikke svarer, handler ikke policyen.",
+        "decision": "En beslutningsmodell vurderer forespørselen. I modus $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i modus $t(common.routingPolicies.settings.modeIntents) gjenkjenner den kategorien og utelukker kandidatene utenfor den. Hvis den er usikker eller ikke svarer, handler ikke policyen.",
         "quota-reserve": "Reserverer den siste delen av en leverandørkvote for prioritets-routerne. Under reserven prøver de andre routerne pay-per-use-modellene først og den kvotebaserte modellen etterpå; modellen blir aldri utelukket, og ingen forespørsel blokkeres."
       },
       "selectModel": "Velg modell",
@@ -353,18 +353,18 @@
         "modePick": "Velg hvordan modellen vurderer forespørselen.",
         "modelsHint": "Den scorer hver kandidat i ruteren. Poengsummene veies sammen med de andre policyene.",
         "intentsModeHint": "Den gjenkjenner kategorien til forespørselen og beholder bare kandidatene i den kategorien.",
-        "intentsHint": "Hver intent grupperer eksempelfraser fra én kategori. Angi kandidatmodellene for hver intent i ruterens routing-fane.",
-        "guidanceHint": "Den per-modell veiledningen (prompt-definisjonen) under målmodellene på routerens $t(routers.layout.tabs.routing)-fane gjelder også for denne policyen.",
+        "intentsHint": "Hver intent grupperer eksempelfraser fra én kategori. Angi kandidatmodellene for hver intent i ruterens $t(routers.layout.tabs.routing)-fane.",
+        "guidanceHint": "Den per-modell veiledningen ($t(routers.routing.targetModels.promptDefinition)) under målmodellene på routerens $t(routers.layout.tabs.routing)-fane gjelder også for denne policyen.",
         "minConfidenceHint": "Under denne konfidensen handler ikke policyen.",
         "intentsProfileHint": "Hvert intent grupperer eksempelfraser i én kategori. Velg kandidatmodellene for hvert intent i kortet.",
         "intentModels": "Kandidatmodeller",
         "errors": {
-          "mode": "Beslutningspolicy: velg hvordan modellen vurderer (models eller intents).",
-          "model": "Beslutningspolicy: velg en beslutningsmodell.",
-          "intents": "Beslutningspolicy: legg til minst ett intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): velg hvordan modellen vurderer ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): velg en beslutningsmodell.",
+          "intents": "$t(common.routingPolicies.labels.decision): legg til minst ett intent.",
           "examples": "Intent {{intent}}: legg til minst ett eksempel.",
           "models": "Intent {{intent}}: velg minst én kandidatmodell.",
-          "other": "Beslutningspolicy: verdien til {{field}} er ikke gyldig."
+          "other": "$t(common.routingPolicies.labels.decision): verdien til {{field}} er ikke gyldig."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Leverandøroverskrift"
       },
       "decisionPolicy": {
-        "title": "Beslutningspolicy",
         "abstained": "Handlet ikke",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Konfidens / terskel",
         "intent": "Intent gjenkjent",
         "kept": "Modeller igjen",

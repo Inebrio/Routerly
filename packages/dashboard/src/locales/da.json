@@ -255,7 +255,7 @@
         "semantic-intent": "Klassificerer forespørgslen efter semantisk hensigt ved brug af embeddings og begrænser derefter kandidatpuljen til de modeller, der er tilknyttet den hensigt. Sikre match filtrerer puljen hårdt; tvetydige match sammenlægger de to bedste puljer; ukendte forespørgsler lader alle kandidater passere igennem.",
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
-        "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden modeller scorer den hver kandidat; i tilstanden intents genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
+        "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i tilstanden $t(common.routingPolicies.settings.modeIntents) genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
         "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres."
       },
       "selectModel": "Vælg model",
@@ -353,18 +353,18 @@
         "modePick": "Vælg, hvordan modellen vurderer forespørgslen.",
         "modelsHint": "Den scorer hver kandidat i routeren. Dens scorer vægtes sammen med de øvrige politikker.",
         "intentsModeHint": "Den genkender forespørgslens kategori og beholder kun kandidaterne i den kategori.",
-        "intentsHint": "Hvert intent grupperer eksempelfraser fra én kategori. Angiv kandidatmodellerne for hvert intent under routerens fane routing.",
-        "guidanceHint": "Vejledningen pr. model (promptdefinition) under målgruppemodellerne på routerens $t(routers.layout.tabs.routing)-fane gælder også for denne politik.",
+        "intentsHint": "Hvert intent grupperer eksempelfraser fra én kategori. Angiv kandidatmodellerne for hvert intent under routerens fane $t(routers.layout.tabs.routing).",
+        "guidanceHint": "Vejledningen pr. model ($t(routers.routing.targetModels.promptDefinition)) under målgruppemodellerne på routerens $t(routers.layout.tabs.routing)-fane gælder også for denne politik.",
         "minConfidenceHint": "Under denne sikkerhed handler politikken ikke.",
         "intentsProfileHint": "Hvert intent grupperer eksempelfraser fra én kategori. Vælg kandidatmodellerne for hvert intent i dets kort.",
         "intentModels": "Kandidatmodeller",
         "errors": {
-          "mode": "Beslutningspolitik: vælg, hvordan modellen vurderer (modeller eller intents).",
-          "model": "Beslutningspolitik: vælg en beslutningsmodel.",
-          "intents": "Beslutningspolitik: tilføj mindst ét intent.",
+          "mode": "$t(common.routingPolicies.labels.decision): vælg, hvordan modellen vurderer ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): vælg en beslutningsmodel.",
+          "intents": "$t(common.routingPolicies.labels.decision): tilføj mindst ét intent.",
           "examples": "Intent {{intent}}: tilføj mindst ét eksempel.",
           "models": "Intent {{intent}}: vælg mindst én kandidatmodel.",
-          "other": "Beslutningspolitik: værdien af {{field}} er ikke gyldig."
+          "other": "$t(common.routingPolicies.labels.decision): værdien af {{field}} er ikke gyldig."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Udbyder-header"
       },
       "decisionPolicy": {
-        "title": "Beslutningspolitik",
         "abstained": "Handlede ikke",
-        "mode": {
-          "models": "Modeller",
-          "intents": "Intents"
-        },
         "confidence": "Sikkerhed / tærskel",
         "intent": "Intent genkendt",
         "kept": "Modeller tilbage",

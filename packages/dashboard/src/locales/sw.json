@@ -255,7 +255,7 @@
         "semantic-intent": "Kigawa ombi kwa mujibu wa maana kwa kutumia kuingiza, kisha kuzuia anwani ya wagombea kwa modeli waliosema mujibu huo. Mamilano ya imani kuwa mgeuza ng'ombe-patu orodha; mamilano makali ya mkutano wa juu 2 omiato; maombi yasiyojulikana kupita wagombea wote kupitia.",
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
         "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
-        "decision": "Modeli ya maamuzi hutathmini ombi. Katika hali ya models hukadiria kila mteule; katika hali ya intents hutambua kategoria na kuondoa wateule walio nje yake. Ikiwa haina uhakika au haijibu, sera haifanyi kazi.",
+        "decision": "Modeli ya maamuzi hutathmini ombi. Katika hali ya $t(common.routingPolicies.settings.modeModels) hukadiria kila mteule; katika hali ya $t(common.routingPolicies.settings.modeIntents) hutambua kategoria na kuondoa wateule walio nje yake. Ikiwa haina uhakika au haijibu, sera haifanyi kazi.",
         "quota-reserve": "Huhifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa ajili ya router za kipaumbele. Chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use na baada ya hapo tu modeli inayotegemea quota; modeli haiondolewi kamwe na hakuna ombi linalozuiwa."
       },
       "selectModel": "Chagua modeli",
@@ -353,18 +353,18 @@
         "modePick": "Chagua jinsi modeli inavyotathmini ombi.",
         "modelsHint": "Hukadiria kila mteule wa router. Alama zake hupimwa pamoja na sera nyingine.",
         "intentsModeHint": "Hutambua kategoria ya ombi na kuweka tu wateule wa kategoria hiyo.",
-        "intentsHint": "Kila nia huunganisha misemo ya mfano ya kategoria moja. Weka modeli wateule wa kila nia kwenye kichupo cha routing cha router.",
-        "guidanceHint": "Mwongozo wa kila modeli (ufafanuzi wa prompt) chini ya modeli lengwa kwenye kichupo cha $t(routers.layout.tabs.routing) cha router unatumika pia kwa sera hii.",
+        "intentsHint": "Kila nia huunganisha misemo ya mfano ya kategoria moja. Weka modeli wateule wa kila nia kwenye kichupo cha $t(routers.layout.tabs.routing) cha router.",
+        "guidanceHint": "Mwongozo wa kila modeli ($t(routers.routing.targetModels.promptDefinition)) chini ya modeli lengwa kwenye kichupo cha $t(routers.layout.tabs.routing) cha router unatumika pia kwa sera hii.",
         "minConfidenceHint": "Chini ya uhakika huu sera haifanyi kazi.",
         "intentsProfileHint": "Kila nia huweka pamoja misemo ya mfano ya kundi moja. Chagua modeli zinazogombea za kila nia kwenye kadi yake.",
         "intentModels": "Modeli zinazogombea",
         "errors": {
-          "mode": "Sera ya uamuzi: chagua jinsi modeli inavyohukumu (modeli au nia).",
-          "model": "Sera ya uamuzi: chagua modeli ya uamuzi.",
-          "intents": "Sera ya uamuzi: ongeza angalau nia moja.",
+          "mode": "$t(common.routingPolicies.labels.decision): chagua jinsi modeli inavyohukumu ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): chagua modeli ya uamuzi.",
+          "intents": "$t(common.routingPolicies.labels.decision): ongeza angalau nia moja.",
           "examples": "Nia {{intent}}: ongeza angalau mfano mmoja.",
           "models": "Nia {{intent}}: chagua angalau modeli moja inayogombea.",
-          "other": "Sera ya uamuzi: thamani ya {{field}} si sahihi."
+          "other": "$t(common.routingPolicies.labels.decision): thamani ya {{field}} si sahihi."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Kichwa cha mtoa huduma"
       },
       "decisionPolicy": {
-        "title": "Sera ya maamuzi",
         "abstained": "Haikufanya kazi",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Uhakika / kiwango",
         "intent": "Nia iliyotambuliwa",
         "kept": "Modeli zilizobaki",

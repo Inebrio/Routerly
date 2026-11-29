@@ -255,7 +255,7 @@
         "semantic-intent": "Classifica a solicitação por intenção semântica usando embeddings, depois restringe o pool de candidatos aos modelos mapeados para essa intenção. Correspondências confiantes filtram rigidamente o pool; correspondências ambíguas mesclam os 2 principais pools; solicitações desconhecidas passam todos os candidatos.",
         "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), premia esse modelo com uma pontuação de bônus configurável. Quando nenhuma preferência é expressa, a política se abstém. A posição na lista controla o quanto a preferência pesa contra outras políticas.",
         "quota-first": "Prefere os modelos cuja conexão ainda tem cota gratuita. Ao esgotar, o modelo recebe a pontuação base ou só é tentado como último recurso.",
-        "decision": "Um modelo de decisão avalia a requisição. No modo models, ele pontua cada candidato; no modo intents, ele reconhece a categoria e exclui os candidatos fora dela. Se estiver em dúvida ou não responder, a política não age.",
+        "decision": "Um modelo de decisão avalia a requisição. No modo $t(common.routingPolicies.settings.modeModels), ele pontua cada candidato; no modo $t(common.routingPolicies.settings.modeIntents), ele reconhece a categoria e exclui os candidatos fora dela. Se estiver em dúvida ou não responder, a política não age.",
         "quota-reserve": "Mantém a última parte da quota do provedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhuma requisição é bloqueada."
       },
       "selectModel": "Selecionar modelo",
@@ -353,18 +353,18 @@
         "modePick": "Escolha como o modelo avalia a requisição.",
         "modelsHint": "Ele pontua cada candidato do router. Suas pontuações são ponderadas junto com as das outras políticas.",
         "intentsModeHint": "Ele reconhece a categoria da requisição e mantém apenas os candidatos dessa categoria.",
-        "intentsHint": "Cada intent agrupa frases de exemplo de uma categoria. Defina os modelos candidatos de cada intent na aba routing do router.",
-        "guidanceHint": "A orientação por modelo (definição do prompt) sob os modelos de destino na aba $t(routers.layout.tabs.routing) do router também se aplica a esta política.",
+        "intentsHint": "Cada intent agrupa frases de exemplo de uma categoria. Defina os modelos candidatos de cada intent na aba $t(routers.layout.tabs.routing) do router.",
+        "guidanceHint": "A orientação por modelo ($t(routers.routing.targetModels.promptDefinition)) sob os modelos de destino na aba $t(routers.layout.tabs.routing) do router também se aplica a esta política.",
         "minConfidenceHint": "Abaixo dessa confiança, a política não age.",
         "intentsProfileHint": "Cada intenção agrupa frases de exemplo de uma categoria. Escolha os modelos candidatos de cada intenção no respectivo card.",
         "intentModels": "Modelos candidatos",
         "errors": {
-          "mode": "Política de decisão: escolha como o modelo julga (modelos ou intenções).",
-          "model": "Política de decisão: escolha um modelo de decisão.",
-          "intents": "Política de decisão: adicione pelo menos uma intenção.",
+          "mode": "$t(common.routingPolicies.labels.decision): escolha como o modelo julga ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): escolha um modelo de decisão.",
+          "intents": "$t(common.routingPolicies.labels.decision): adicione pelo menos uma intenção.",
           "examples": "Intenção {{intent}}: adicione pelo menos um exemplo.",
           "models": "Intenção {{intent}}: escolha pelo menos um modelo candidato.",
-          "other": "Política de decisão: o valor de {{field}} não é válido."
+          "other": "$t(common.routingPolicies.labels.decision): o valor de {{field}} não é válido."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Cabeçalho do provedor"
       },
       "decisionPolicy": {
-        "title": "Política de decisão",
         "abstained": "Não agiu",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Confiança / limite",
         "intent": "Intent reconhecido",
         "kept": "Modelos restantes",

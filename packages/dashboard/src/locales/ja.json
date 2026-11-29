@@ -255,7 +255,7 @@
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
         "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
-        "decision": "判定モデルがリクエストを評価します。Models モードでは各候補をスコアリングし、Intents モードではカテゴリを認識して、そのカテゴリ外の候補を除外します。確信が持てない場合や応答がない場合、ポリシーは動作しません。",
+        "decision": "判定モデルがリクエストを評価します。$t(common.routingPolicies.settings.modeModels) モードでは各候補をスコアリングし、$t(common.routingPolicies.settings.modeIntents) モードではカテゴリを認識して、そのカテゴリ外の候補を除外します。確信が持てない場合や応答がない場合、ポリシーは動作しません。",
         "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。"
       },
       "selectModel": "モデルを選択",
@@ -353,18 +353,18 @@
         "modePick": "モデルがリクエストを判定する方法を選択してください。",
         "modelsHint": "ルーターの各候補をスコアリングします。そのスコアは他のポリシーと合わせて重み付けされます。",
         "intentsModeHint": "リクエストのカテゴリを認識し、そのカテゴリの候補のみを保持します。",
-        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの routing タブで設定します。",
-        "guidanceHint": "ルーターの$t(routers.layout.tabs.routing)タブにある対象モデルの下のモデルごとのガイダンス（プロンプト定義）もこのポリシーに適用されます。",
+        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの $t(routers.layout.tabs.routing) タブで設定します。",
+        "guidanceHint": "ルーターの$t(routers.layout.tabs.routing)タブにある対象モデルの下のモデルごとのガイダンス（$t(routers.routing.targetModels.promptDefinition)）もこのポリシーに適用されます。",
         "minConfidenceHint": "この信頼度を下回ると、ポリシーは動作しません。",
         "intentsProfileHint": "各インテントは1つのカテゴリの例文をまとめます。各インテントのカードで候補モデルを選択してください。",
         "intentModels": "候補モデル",
         "errors": {
-          "mode": "決定ポリシー: モデルの判定方法（modelsまたはintents）を選択してください。",
-          "model": "決定ポリシー: 決定モデルを選択してください。",
-          "intents": "決定ポリシー: インテントを少なくとも1つ追加してください。",
+          "mode": "$t(common.routingPolicies.labels.decision): モデルの判定方法（$t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)）を選択してください。",
+          "model": "$t(common.routingPolicies.labels.decision): 決定モデルを選択してください。",
+          "intents": "$t(common.routingPolicies.labels.decision): インテントを少なくとも1つ追加してください。",
           "examples": "インテント{{intent}}: 例を少なくとも1つ追加してください。",
           "models": "インテント{{intent}}: 候補モデルを少なくとも1つ選択してください。",
-          "other": "決定ポリシー: {{field}}の値が有効ではありません。"
+          "other": "$t(common.routingPolicies.labels.decision): {{field}}の値が有効ではありません。"
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "提供元ヘッダ"
       },
       "decisionPolicy": {
-        "title": "判定ポリシー",
         "abstained": "動作しませんでした",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "信頼度 / しきい値",
         "intent": "認識されたインテント",
         "kept": "残ったモデル",

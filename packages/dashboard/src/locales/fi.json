@@ -255,7 +255,7 @@
         "semantic-intent": "Luokittelee pyynnön semanttisen aikomuksen perusteella upotuksia käyttäen ja rajoittaa ehdokasjoukon tähän aikomukseen kartoitettuihin malleihin. Varmat osumat suodattavat joukon kovin; epäselvät osumat yhdistävät kaksi parasta joukkoa; tuntemattomat pyynnöt läpäisevät kaikki ehdokkaat.",
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
-        "decision": "Päätösmalli arvioi pyynnön. models-tilassa se pisteyttää jokaisen ehdokkaan; intents-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
+        "decision": "Päätösmalli arvioi pyynnön. $t(common.routingPolicies.settings.modeModels)-tilassa se pisteyttää jokaisen ehdokkaan; $t(common.routingPolicies.settings.modeIntents)-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
         "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
@@ -353,18 +353,18 @@
         "modePick": "Valitse, miten malli arvioi pyynnön.",
         "modelsHint": "Se pisteyttää reitittimen jokaisen ehdokkaan. Sen pisteet vaikuttavat yhdessä muiden käytäntöjen kanssa.",
         "intentsModeHint": "Se tunnistaa pyynnön kategorian ja säilyttää vain kyseisen kategorian ehdokkaat.",
-        "intentsHint": "Jokainen intentio ryhmittelee yhden kategorian esimerkkilauseet. Aseta kunkin intention ehdokasmallit reitittimen routing-välilehdellä.",
-        "guidanceHint": "Kohdemallien alla reitittimen $t(routers.layout.tabs.routing) -välilehdellä oleva mallikohtainen ohjeistus (kehote-määritelmä) koskee myös tätä käytäntöä.",
+        "intentsHint": "Jokainen intentio ryhmittelee yhden kategorian esimerkkilauseet. Aseta kunkin intention ehdokasmallit reitittimen $t(routers.layout.tabs.routing)-välilehdellä.",
+        "guidanceHint": "Kohdemallien alla reitittimen $t(routers.layout.tabs.routing) -välilehdellä oleva mallikohtainen ohjeistus ($t(routers.routing.targetModels.promptDefinition)) koskee myös tätä käytäntöä.",
         "minConfidenceHint": "Tämän varmuuden alapuolella käytäntö ei toimi.",
         "intentsProfileHint": "Jokainen intentti ryhmittelee yhden kategorian esimerkkilauseet. Valitse kunkin intentin ehdokasmallit sen kortissa.",
         "intentModels": "Ehdokasmallit",
         "errors": {
-          "mode": "Päätöskäytäntö: valitse, miten malli arvioi (models tai intents).",
-          "model": "Päätöskäytäntö: valitse päätösmalli.",
-          "intents": "Päätöskäytäntö: lisää vähintään yksi intentti.",
+          "mode": "$t(common.routingPolicies.labels.decision): valitse, miten malli arvioi ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)).",
+          "model": "$t(common.routingPolicies.labels.decision): valitse päätösmalli.",
+          "intents": "$t(common.routingPolicies.labels.decision): lisää vähintään yksi intentti.",
           "examples": "Intentti {{intent}}: lisää vähintään yksi esimerkki.",
           "models": "Intentti {{intent}}: valitse vähintään yksi ehdokasmalli.",
-          "other": "Päätöskäytäntö: kentän {{field}} arvo ei ole kelvollinen."
+          "other": "$t(common.routingPolicies.labels.decision): kentän {{field}} arvo ei ole kelvollinen."
         }
       }
     },
@@ -696,12 +696,7 @@
         "sourceHeader": "Tarjoajan otsikko"
       },
       "decisionPolicy": {
-        "title": "Päätöskäytäntö",
         "abstained": "Ei toiminut",
-        "mode": {
-          "models": "Models",
-          "intents": "Intents"
-        },
         "confidence": "Varmuus / kynnys",
         "intent": "Tunnistettu intentio",
         "kept": "Jäljelle jääneet mallit",
