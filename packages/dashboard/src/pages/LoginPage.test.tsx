@@ -460,6 +460,17 @@ describe('LoginPage — command line sign-in (?device)', () => {
     expect((await screen.findByRole('note')).textContent).toMatch(/Single sign-on is not enabled/);
   });
 
+  it.each([
+    ['sso_device_login_off', [{ id: 'kc', label: 'Corp Keycloak', type: 'keycloak', deviceLogin: false }], /turned off for this sign-in system/],
+    ['sso_disabled', [], /Single sign-on is not enabled/],
+  ])('refused with %s while it still applies: the reason shows once', async (reason, providers, shown) => {
+    mockSsoStatus.mockResolvedValue({ enabled: providers.length > 0, localLogin: 'enabled', providers });
+    renderLogin(`?device=&sso_error=${reason}`);
+    expect((await screen.findByRole('note')).textContent).toMatch(shown);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getAllByText(shown)).toHaveLength(1);
+  });
+
   it('back from the identity provider: approved', async () => {
     systems(true);
     signedIn();

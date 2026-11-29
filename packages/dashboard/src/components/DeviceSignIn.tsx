@@ -66,7 +66,7 @@ export function DeviceSignIn() {
         </div>
         {!approved && (
           <>
-            {error && <div className="form-error" role="alert">{error}</div>}
+            {error && !blocked && <div className="form-error" role="alert">{error}</div>}
             {blocked ? (
               <div className="notice-info" role="note">{blocked}</div>
             ) : request ? (
