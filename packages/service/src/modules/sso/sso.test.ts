@@ -26,7 +26,8 @@ vi.mock('../../lib/crypto-cred.js', () => ({ encryptCredential: (v: string) => `
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(async () => {}) }))
 
 import { apiRoutes } from '../api/api.js'
-import { validReturnTo, resetRateLimit, rateLimited, _pendingForTests } from './routes.js'
+import { validReturnTo, resetRateLimit, rateLimited, _pendingForTests, _devicesForTests, PENDING_MAX } from './routes.js'
+import { logAudit } from '../audit/logger.js'
 import { createHash } from 'node:crypto'
 
 // ─── a real, local IdP (discovery, JWKS, token endpoint signing RS256 id_tokens) ─────────────
@@ -73,6 +74,8 @@ async function app() {
 beforeEach(() => {
   resetRateLimit()
   _pendingForTests.clear()
+  _devicesForTests.clear()
+  vi.mocked(logAudit).mockClear()
   tokenFail = undefined
   for (const k of Object.keys(store)) delete store[k]
   store['users'] = [admin, viewerUser]
@@ -473,7 +476,7 @@ describe('several systems at once', () => {
     const a = await app()
     two()
     store['ssoProviders'].push(provider({ id: 'off', label: 'Off', enabled: false }))
-    expect((await a.inject({ method: 'GET', url: '/api/auth/sso/config' })).json()).toEqual({ enabled: true, localLogin: 'enabled', providers: [{ id: 'kc', label: 'Keycloak', type: 'oidc' }, { id: 'two', label: 'Second', type: 'oidc' }] })
+    expect((await a.inject({ method: 'GET', url: '/api/auth/sso/config' })).json()).toEqual({ enabled: true, localLogin: 'enabled', providers: [{ id: 'kc', label: 'Keycloak', type: 'oidc', deviceLogin: false }, { id: 'two', label: 'Second', type: 'oidc', deviceLogin: false }] })
     const r = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
     expect(r.statusCode).toBe(400)
     expect(r.json().fields[0].path).toBe('provider')
@@ -635,5 +638,187 @@ describe('redirect URI before the first system exists', () => {
     const r = await a.inject({ method: 'GET', url: '/api/sso/redirect-uri', headers: { authorization: 'Bearer jwt-v' } })
     expect(r.json()).toEqual({ redirectUri: 'http://rtr.test/api/auth/sso/callback', publicUrlWarning: false })
     expect((await a.inject({ method: 'GET', url: '/api/sso/redirect-uri' })).statusCode).toBe(401)
+  })
+})
+
+// ─── command line sign-in without a local browser (ROUT-827) ─────────────────
+type App = Awaited<ReturnType<typeof app>>
+const post = (a: App, url: string, payload: object, remoteAddress?: string) => a.inject({ method: 'POST', url, payload, ...(remoteAddress ? { remoteAddress } : {}) })
+const request = (a: App, extra: object = {}) => post(a, '/api/auth/sso/device', { client: { version: '1.2.3', host: 'ci-box' }, ...extra }, '10.0.0.1')
+/** One poll that is not too early. */
+const poll = (a: App, deviceCode: string) => {
+  const d = _devicesForTests.get(deviceCode)
+  if (d) d.nextPoll = 0
+  return post(a, '/api/auth/sso/device/token', { deviceCode })
+}
+const startDevice = async (a: App, userCode: string, extra = '') => a.inject({ method: 'GET', url: `/api/auth/sso/start?device=${userCode}${extra}`, remoteAddress: '10.0.0.2' })
+const backTo = (r: { headers: Record<string, unknown> }) => new URL(r.headers.location as string, 'http://x')
+async function callback(a: App, start: { headers: Record<string, unknown> }, claims: Record<string, unknown>, query = 'code=c1') {
+  const loc = backTo(start)
+  lastNonce = loc.searchParams.get('nonce')!
+  nextClaims = claims
+  return backTo(await a.inject({ method: 'GET', url: `/api/auth/sso/callback?${query}&state=${loc.searchParams.get('state')}`, remoteAddress: '10.0.0.2' }))
+}
+const ann = { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] }
+const audits = (action: string) => vi.mocked(logAudit).mock.calls.map((c) => c[0] as any).filter((e) => e.action === action)
+
+describe('device flow (ROUT-827)', () => {
+  beforeEach(() => { sso().deviceLogin = true })
+  const begin = async (a: App) => (await request(a)).json() as { deviceCode: string; userCode: string; verificationUri: string }
+
+  it('request, lookup, approval in the browser, one-time session for the command line', async () => {
+    const a = await app()
+    const r = await request(a)
+    expect(r.statusCode).toBe(200)
+    const d = r.json()
+    expect(d).toMatchObject({ verificationUri: 'http://rtr.test/dashboard/login?device', expiresIn: 600, interval: 5 })
+    expect(d.userCode).toMatch(/^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/)
+    expect(d.verificationUriComplete).toBeUndefined()
+    const seen = await post(a, '/api/auth/sso/device/lookup', { userCode: d.userCode.toLowerCase().replace('-', '') })
+    expect(seen.json()).toMatchObject({ providerId: 'kc', providerLabel: 'Keycloak', requestIp: '10.0.0.1', client: { version: '1.2.3', host: 'ci-box' } })
+    expect(seen.json().deviceCode).toBeUndefined()
+    const waiting = await poll(a, d.deviceCode)
+    expect([waiting.statusCode, waiting.json().error]).toEqual([400, 'sso_device_pending'])
+
+    const back = await callback(a, await startDevice(a, d.userCode), ann)
+    expect(back.pathname).toBe('/dashboard/login')
+    expect(back.searchParams.get('sso_device')).toBe('approved')
+    expect(back.searchParams.get('sso_ticket')).toBeNull()
+    expect(store['users'].find((x: any) => x.externalId === 'u-1').refreshTokens).toBeUndefined() // the session is born when the command line collects it
+
+    const done = await poll(a, d.deviceCode)
+    expect(done.statusCode).toBe(200)
+    expect(done.json()).toMatchObject({ token: expect.stringMatching(/^jwt-/), refreshToken: 'raw', user: { email: 'ann@corp.test', role: 'viewer', ssoProviderId: 'kc' } })
+    expect((await poll(a, d.deviceCode)).json().error).toBe('sso_device_expired')
+    expect((await post(a, '/api/auth/sso/device/lookup', { userCode: d.userCode })).statusCode).toBe(404)
+
+    expect(audits('sso:device_requested')[0].details).toMatchObject({ ip: '10.0.0.1', provider: 'kc', client: { host: 'ci-box' } })
+    expect(audits('sso:login')[0].details).toMatchObject({ via: 'device', ip: '10.0.0.2' })
+    const trail = JSON.stringify(vi.mocked(logAudit).mock.calls)
+    expect(trail).not.toContain(d.deviceCode)
+    expect(trail).not.toContain(d.userCode)
+  })
+
+  it('off by default: nothing absent turns it on; /config says which systems allow it', async () => {
+    const a = await app()
+    delete sso().deviceLogin
+    const r = await request(a)
+    expect([r.statusCode, r.json().error]).toEqual([422, 'sso_device_login_off'])
+    expect((await a.inject({ method: 'GET', url: '/api/auth/sso/config' })).json().providers).toEqual([{ id: 'kc', label: 'Keycloak', type: 'oidc', deviceLogin: false }])
+  })
+
+  it('/device chooses the system or says why not', async () => {
+    const a = await app()
+    expect((await request(a, { provider: 'nope' })).json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'provider' }] })
+    store['ssoProviders'].push(provider({ id: 'two' }))
+    expect((await request(a)).statusCode).toBe(200) // only one allows it
+    expect((await request(a, { provider: 'two' })).json().error).toBe('sso_device_login_off')
+    store['ssoProviders'][1].deviceLogin = true
+    const many = await request(a)
+    expect([many.statusCode, many.json().message]).toEqual([400, 'provider is required: kc, two'])
+    store['ssoProviders'] = store['ssoProviders'].map((p: any) => ({ ...p, enabled: false }))
+    expect([(await request(a)).statusCode, (await request(a)).json().error]).toEqual([404, 'sso_disabled'])
+  })
+
+  it('limits: 503 when too many are waiting, 429 with Retry-After per address on request and lookup', async () => {
+    const a = await app()
+    for (let i = 0; i < PENDING_MAX; i++) _devicesForTests.set(`x${i}`, { exp: Date.now() + 60_000, userCode: 'XXXX-XXXX' } as any)
+    expect([(await request(a)).statusCode, (await request(a)).json().error]).toEqual([503, 'sso_busy'])
+    _devicesForTests.clear()
+    resetRateLimit()
+    for (let i = 0; i < 30; i++) await post(a, '/api/auth/sso/device/lookup', { userCode: 'BBBB-BBBB' }, '10.0.0.9')
+    const r = await post(a, '/api/auth/sso/device/lookup', { userCode: 'BBBB-BBBB' }, '10.0.0.9')
+    expect([r.statusCode, r.json().error]).toEqual([429, 'rate_limited'])
+    expect(Number(r.headers['retry-after'])).toBeGreaterThan(0)
+    // polling is not limited per address
+    expect((await post(a, '/api/auth/sso/device/token', { deviceCode: 'zzz' }, '10.0.0.9')).json().error).toBe('sso_device_expired')
+  })
+
+  it('polling too fast: 429 sso_device_slow_down and the interval grows by 5 s', async () => {
+    const a = await app()
+    const d = await begin(a)
+    await post(a, '/api/auth/sso/device/token', { deviceCode: d.deviceCode })
+    const r = await post(a, '/api/auth/sso/device/token', { deviceCode: d.deviceCode })
+    expect([r.statusCode, r.json().error]).toEqual([429, 'sso_device_slow_down'])
+    expect(_devicesForTests.get(d.deviceCode)!.interval).toBe(10)
+  })
+
+  it('unknown and expired codes are indistinguishable; an expired one cannot be approved', async () => {
+    const a = await app()
+    const d = await begin(a)
+    const start = await startDevice(a, d.userCode)
+    _devicesForTests.get(d.deviceCode)!.exp = Date.now() - 1
+    for (const code of [d.userCode, 'BBBB-BBBB', '']) expect((await post(a, '/api/auth/sso/device/lookup', { userCode: code })).json().error).toBe('sso_device_expired')
+    expect((await callback(a, start, ann)).searchParams.get('sso_error')).toBe('sso_device_expired')
+    expect((await poll(a, d.deviceCode)).json().error).toBe('sso_device_expired')
+    expect(backTo(await startDevice(a, d.userCode)).searchParams.get('sso_error')).toBe('sso_device_expired')
+  })
+
+  it('start?device: not with return, not for another system, not once the switch is off', async () => {
+    const a = await app()
+    const d = await begin(a)
+    expect((await startDevice(a, d.userCode, '&return=/dashboard/login')).statusCode).toBe(400)
+    _pendingForTests.clear()
+    expect(backTo(await startDevice(a, d.userCode, '&provider=other')).searchParams.get('sso_error')).toBe('sso_device_provider_mismatch')
+    delete sso().deviceLogin
+    expect(backTo(await startDevice(a, d.userCode)).searchParams.get('sso_error')).toBe('sso_device_login_off')
+    expect(_pendingForTests.size).toBe(0)
+  })
+
+  const denied = async (a: App, deviceCode: string) => (await poll(a, deviceCode)).json()
+
+  it('a refused login denies the command line with the reason: unmapped group, IdP error, switch off, system deleted', async () => {
+    const a = await app()
+    for (const [claims, query, change, code] of [
+      [{ ...ann, groups: ['other'] }, 'code=c1', () => {}, 'sso_no_group'],
+      [ann, 'error=access_denied', () => {}, 'sso_failed'],
+      [ann, 'code=c1', () => { delete sso().deviceLogin }, 'sso_device_login_off'],
+      [ann, 'code=c1', () => { store['ssoProviders'] = [] }, 'sso_disabled'],
+    ] as const) {
+      store['ssoProviders'] = [provider({ deviceLogin: true })]
+      const d = await begin(a)
+      const start = await startDevice(a, d.userCode)
+      change()
+      expect((await callback(a, start, claims, query)).searchParams.get('sso_error')).toBe(code)
+      const r = await denied(a, d.deviceCode)
+      expect(r.error).toBe('sso_device_denied')
+      expect(r.message).toBeTruthy()
+    }
+    expect(audits('sso:device_denied')).toHaveLength(4)
+  })
+
+  it('two tabs on one code: the same account stays approved, another account cannot replace it', async () => {
+    const a = await app()
+    const d = await begin(a)
+    const [one, two, three] = [await startDevice(a, d.userCode), await startDevice(a, d.userCode), await startDevice(a, d.userCode)]
+    expect((await callback(a, one, ann)).searchParams.get('sso_device')).toBe('approved')
+    expect((await callback(a, two, ann)).searchParams.get('sso_device')).toBe('approved')
+    expect((await callback(a, three, { sub: 'u-9', email: 'zed@corp.test', groups: ['root'] })).searchParams.get('sso_error')).toBe('sso_device_expired')
+    expect((await poll(a, d.deviceCode)).json().user.email).toBe('ann@corp.test')
+  })
+
+  it('suspended between approval and collection: 401 account_suspended', async () => {
+    const a = await app()
+    const d = await begin(a)
+    await callback(a, await startDevice(a, d.userCode), ann)
+    store['users'] = store['users'].map((u: any) => (u.externalId === 'u-1' ? { ...u, suspendedAt: new Date().toISOString() } : u))
+    expect((await poll(a, d.deviceCode)).json().error).toBe('account_suspended')
+  })
+
+  it('deviceLogin: settings:write only, stored only when true, keeps the last connection test', async () => {
+    const a = await app()
+    const adm = { authorization: 'Bearer jwt-adm' }
+    const patch = (payload: object, headers = adm) => a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers, payload })
+    sso().lastTest = { ok: true, at: 'now', message: 'ok' }
+    expect((await patch({ deviceLogin: false }, { authorization: 'Bearer jwt-v' })).statusCode).toBe(403)
+    expect((await patch({ deviceLogin: false })).json().deviceLogin).toBeUndefined()
+    expect('deviceLogin' in sso()).toBe(false)
+    expect((await patch({ deviceLogin: true })).json().deviceLogin).toBe(true)
+    expect(sso().lastTest).toBeDefined()
+    expect((await patch({ label: 'K2' })).json().deviceLogin).toBe(true)
+    expect((await patch({ deviceLogin: 'on' })).statusCode).toBe(400)
+    const made = await a.inject({ method: 'POST', url: '/api/sso/providers', headers: adm, payload: { id: 'n', type: 'oidc', label: 'N', params: { issuer }, clientId: 'c', deviceLogin: false } })
+    expect(made.statusCode).toBe(201)
+    expect('deviceLogin' in store['ssoProviders'][1]).toBe(false)
   })
 })
