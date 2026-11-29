@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
 import type { SsoProvider, UserConfig } from '@routerly/shared'
 import { isSsoAccount, ssoPlaceholderEmail, ssoProviderIdOf } from '@routerly/shared'
 import { readConfig, updateConfig } from '../config/loader.js'
@@ -8,7 +9,8 @@ import { createSessionToken, generateRawToken } from '../auth/jwt.js'
 import { logAudit } from '../audit/logger.js'
 import { OidcError, pkcePair } from './oidc.js'
 import { resolveAccess } from './mapping.js'
-import { beginAuth, completeAuth, SsoRefusal, type Identity } from './identity.js'
+import { authenticatePassword, beginAuth, completeAuth, SsoRefusal, type Identity } from './identity.js'
+import { isPasswordService } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
 import { fail, providersRoutes, redirectUri } from './providers.js'
 import { localLoginRoutes } from './local-login.js'
@@ -24,6 +26,8 @@ export const _pendingForTests = pending
 const sweep = () => { const n = Date.now(); for (const m of [pending, tickets]) for (const [k, v] of m) if (v.exp < n) m.delete(k) }
 
 const PENDING_MAX = 10_000
+
+const passwordLogin = z.object({ provider: z.string().min(1).max(40), username: z.string().trim().min(1).max(256), password: z.string().min(1).max(1024) })
 
 // ponytail: fixed window per IP kept in memory (like `pending`), one service instance; a shared store if clustered.
 const RATE_LIMIT = 30
@@ -68,7 +72,7 @@ type Refusal = { error: string; message: string }
  * so clearing the list would be an escalation. Role and routers stay as history; the next good login lifts it.
  * The identity is the pair (system, id at the IdP). An email belongs to one account: it is never taken over.
  */
-async function provision(id: Identity, p: SsoProvider): Promise<{ user: UserConfig } | Refusal> {
+async function provision(id: Identity, p: SsoProvider, endpoint: string): Promise<{ user: UserConfig } | Refusal> {
   const access = resolveAccess(id.groups, p, SSO_SERVICES[p.type].ignoreCase)
   const roles = getEffectiveRoles(await readConfig('roles'))
   const refusal: Refusal | undefined = !access
@@ -81,7 +85,7 @@ async function provision(id: Identity, p: SsoProvider): Promise<{ user: UserConf
     if (refusal) {
       result = refusal
       if (i === -1 || users[i]!.suspendedAt) return users
-      void logAudit({ userId: users[i]!.id, email: users[i]!.email, endpoint: 'GET /api/auth/sso/callback', action: 'sso:suspend', result: 'success', details: { reason: refusal.error } })
+      void logAudit({ userId: users[i]!.id, email: users[i]!.email, endpoint, action: 'sso:suspend', result: 'success', details: { reason: refusal.error } })
       return users.map((u, j) => (j === i ? { ...u, suspendedAt: now } : u))
     }
     // Only a real email can collide; the service address of an account without email is unique per identity.
@@ -130,6 +134,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
         ? fail(reply, 404, 'sso_disabled', 'This sign-in system is not enabled')
         : fail(reply, 400, 'validation_failed', `provider is required: ${list.map((p) => p.id).join(', ')}`, [{ path: 'provider', message: 'required when several sign-in systems are active' }])
     }
+    if (isPasswordService(SSO_SERVICES[cfg.type])) return fail(reply, 400, 'validation_failed', 'This sign-in system takes a user name and password: use POST /api/auth/sso/login', [{ path: 'provider', message: 'not a redirect sign-in system' }])
     sweep()
     if (pending.size >= PENDING_MAX) return fail(reply, 503, 'sso_busy', 'Too many login attempts in progress: try again in a few minutes')
     try {
@@ -158,7 +163,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.query.error || !req.query.code) return refuse('sso_failed', 'The identity provider refused the login')
     try {
       const identity = await completeAuth(cfg, { redirectUri: await redirectUri(), code: req.query.code, verifier: p.verifier, nonce: p.nonce })
-      const res = await provision(identity, cfg)
+      const res = await provision(identity, cfg, 'GET /api/auth/sso/callback')
       if ('error' in res) return refuse(res.error, res.message)
       sweep()
       const ticket = randomBytes(24).toString('base64url')
@@ -172,20 +177,51 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     }
   })
 
-  // Same answer as POST /api/auth/login: the ticket is the proof the IdP login happened.
-  fastify.post<{ Body: { ticket?: string } }>('/api/auth/sso/exchange', async (req, reply) => {
-    if (throttled(req, reply)) return
-    const t = req.body?.ticket ? tickets.get(req.body.ticket) : undefined
-    if (!t || t.exp < Date.now()) return fail(reply, 401, 'sso_failed', 'Invalid or expired login ticket')
-    tickets.delete(req.body.ticket!)
+  /** Opens the dashboard session of an SSO account: same answer as POST /api/auth/login. */
+  const openSession = async (userId: string, reply: FastifyReply) => {
     const refreshToken = generateRawToken(40)
     let found: UserConfig | undefined
-    await updateConfig('users', (users) => users.map((u) => (u.id === t.userId ? (found = { ...u, refreshTokenHash: hashToken(refreshToken) }) : u)))
+    await updateConfig('users', (users) => users.map((u) => (u.id === userId ? (found = { ...u, refreshTokenHash: hashToken(refreshToken) }) : u)))
     if (!found) return fail(reply, 401, 'sso_failed', 'Account not found')
     if (found.suspendedAt) return fail(reply, 401, 'account_suspended', 'This account is suspended')
     const permissions = resolvePermissions(found.roleId, getEffectiveRoles(await readConfig('roles')))
     const providerId = ssoProviderIdOf(found)
     const label = (await readConfig('ssoProviders')).find((p) => p.id === providerId)?.label
     return reply.send({ token: createSessionToken(found.id, found.roleId), refreshToken, user: { id: found.id, email: found.email, role: found.roleId, permissions, totpEnabled: false, source: 'sso', ...(providerId ? { ssoProviderId: providerId } : {}), ...(label ? { ssoProviderLabel: label } : {}), ...(found.language ? { language: found.language } : {}) } })
+  }
+
+  // The ticket is the proof the IdP login happened.
+  fastify.post<{ Body: { ticket?: string } }>('/api/auth/sso/exchange', async (req, reply) => {
+    if (throttled(req, reply)) return
+    const t = req.body?.ticket ? tickets.get(req.body.ticket) : undefined
+    if (!t || t.exp < Date.now()) return fail(reply, 401, 'sso_failed', 'Invalid or expired login ticket')
+    tickets.delete(req.body.ticket!)
+    return openSession(t.userId, reply)
+  })
+
+  // Directory sign-in (LDAP): user name and password, no redirect.
+  fastify.post('/api/auth/sso/login', async (req, reply) => {
+    if (throttled(req, reply)) return
+    const parsed = passwordLogin.safeParse(req.body)
+    if (!parsed.success) return fail(reply, 400, 'validation_failed', 'provider, username and password are required', parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
+    const { provider, username, password } = parsed.data
+    const cfg = (await active()).find((p) => p.id === provider)
+    if (!cfg || !isPasswordService(SSO_SERVICES[cfg.type])) return fail(reply, 404, 'sso_disabled', 'This sign-in system is not enabled')
+    const endpoint = 'POST /api/auth/sso/login'
+    const refuse = (status: number, error: string, message: string) => {
+      void logAudit({ userId: '', email: '', endpoint, action: 'sso:login', result: 'error', details: { error, provider: cfg.id } })
+      return fail(reply, status, error, message)
+    }
+    try {
+      const res = await provision(await authenticatePassword(cfg, username, password), cfg, endpoint)
+      if ('error' in res) return refuse(403, res.error, res.message)
+      void logAudit({ userId: res.user.id, email: res.user.email, endpoint, action: 'sso:login', result: 'success', details: { provider: cfg.id, role: res.user.roleId, routers: res.user.routerIds.length } })
+      return openSession(res.user.id, reply)
+    } catch (err) {
+      req.log.warn({ err: (err as Error).message, provider: cfg.id }, 'sso password login failed')
+      if (err instanceof SsoRefusal) return refuse(err.code === 'sso_invalid_credentials' ? 401 : 403, err.code, err.message)
+      if (err instanceof OidcError) return refuse(502, err.code ?? 'sso_failed', err.message)
+      return refuse(502, 'sso_failed', 'Single sign-on failed')
+    }
   })
 }

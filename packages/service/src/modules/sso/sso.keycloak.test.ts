@@ -24,7 +24,7 @@ vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn(async () => {}) }))
 
 import { ssoRoutes, resetRateLimit } from './routes.js'
 import { SSO_SERVICES } from './services/index.js'
-import type { OidcService, OAuthService } from './services/base.js'
+import { isPasswordService, type OidcService, type OAuthService } from './services/base.js'
 import { startFakeIdp } from '../../test-support/sso-idp.js'
 
 const KC = process.env['SSO_KEYCLOAK_URL']?.replace(/\/+$/, '')
@@ -67,7 +67,7 @@ describe.skipIf(!KC)('login with a real Keycloak', () => {
     return new URL(res.headers.get('location')!)
   }
 
-  it.each(Object.keys(SSO_SERVICES))('%s', async (type) => {
+  it.each(Object.keys(SSO_SERVICES).filter((t) => !isPasswordService(SSO_SERVICES[t as 'oidc'])))('%s', async (type) => {
     resetRateLimit()
     store['users'] = []
     store['routers'] = []

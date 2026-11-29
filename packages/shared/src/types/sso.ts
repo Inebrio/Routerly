@@ -5,20 +5,24 @@
  */
 import type { UserConfig } from './config.js';
 
-export type SsoProtocol = 'oidc' | 'oauth2';
-export type SsoTypeId = 'oidc' | 'oauth2' | 'keycloak' | 'okta' | 'google' | 'microsoft' | 'azure-b2c' | 'cognito' | 'github';
+export type SsoProtocol = 'oidc' | 'oauth2' | 'ldap';
+export type SsoTypeId = 'oidc' | 'oauth2' | 'keycloak' | 'okta' | 'google' | 'microsoft' | 'azure-b2c' | 'cognito' | 'github' | 'ldap' | 'active-directory';
 export type SsoTypeGroup = 'cloud' | 'enterprise' | 'developer' | 'standard';
 
 export interface SsoGroupMapping { group: string; roleId: string; routerIds: string[] }
 
 export interface SsoFieldSpec {
   key: string;
-  kind: 'text' | 'url' | 'guid' | 'slug' | 'domains';
+  kind: 'text' | 'url' | 'guid' | 'slug' | 'domains' | 'ldap-url' | 'filter' | 'select' | 'pem';
   required: boolean;
   default?: string;
   /** Part of the identity at the IdP (issuer, tenant, endpoints): locked while accounts are linked. */
   identity: boolean;
   placeholder?: string;
+  /** Values of a `select` field. */
+  options?: readonly string[];
+  /** Shown under the advanced settings of the form. */
+  advanced?: boolean;
 }
 
 export interface SsoTypeDescriptor {
@@ -40,6 +44,19 @@ export interface SsoTypeDescriptor {
 
 const f = (key: string, kind: SsoFieldSpec['kind'], opts: Partial<SsoFieldSpec> = {}): SsoFieldSpec => ({ key, kind, required: true, identity: true, ...opts });
 
+/** LDAP and Active Directory differ only in the user filter and the stable id attribute. */
+const ldapFields = (userFilter: string, idField: string): SsoFieldSpec[] => [
+  f('serverUrl', 'ldap-url', { placeholder: 'ldaps://ldap.example.com' }),
+  f('baseDn', 'text', { placeholder: 'dc=example,dc=com' }),
+  f('userFilter', 'filter', { default: userFilter, identity: false, advanced: true }),
+  f('idField', 'text', { default: idField, advanced: true }),
+  f('emailField', 'text', { default: 'mail', identity: false, advanced: true }),
+  f('groupBaseDn', 'text', { identity: false, required: false, advanced: true, placeholder: 'ou=groups,dc=example,dc=com' }),
+  f('groupFilter', 'filter', { default: '(|(member={dn})(uniqueMember={dn}))', identity: false, advanced: true }),
+  f('security', 'select', { default: 'starttls', options: ['starttls', 'none'], identity: false, advanced: true }),
+  f('caCertificate', 'pem', { identity: false, required: false, advanced: true }),
+];
+
 export const SSO_PROVIDER_TYPES: readonly SsoTypeDescriptor[] = [
   { type: 'microsoft', protocol: 'oidc', group: 'cloud', name: 'Microsoft Entra ID', fields: [f('tenantId', 'guid', { placeholder: '00000000-0000-0000-0000-000000000000' })], defaultScopes: 'openid email profile', defaultGroupsClaim: 'groups', ruleKind: 'group', secretRequired: false, consoleUrl: 'https://entra.microsoft.com' },
   { type: 'azure-b2c', protocol: 'oidc', group: 'cloud', name: 'Azure AD B2C', fields: [f('tenant', 'slug', { placeholder: 'contoso' }), f('policy', 'text', { placeholder: 'B2C_1_signupsignin' })], defaultScopes: 'openid email profile', defaultGroupsClaim: 'groups', ruleKind: 'group', secretRequired: false, consoleUrl: 'https://portal.azure.com' },
@@ -47,6 +64,8 @@ export const SSO_PROVIDER_TYPES: readonly SsoTypeDescriptor[] = [
   { type: 'google', protocol: 'oidc', group: 'cloud', name: 'Google Workspace', fields: [f('allowedDomains', 'domains', { identity: false, placeholder: 'example.com, example.org' })], defaultScopes: 'openid email profile', defaultGroupsClaim: 'hd', ruleKind: 'domain', secretRequired: true, consoleUrl: 'https://console.cloud.google.com/apis/credentials' },
   { type: 'keycloak', protocol: 'oidc', group: 'enterprise', name: 'Keycloak', fields: [f('serverUrl', 'url', { placeholder: 'https://sso.example.com' }), f('realm', 'text', { placeholder: 'master' })], defaultScopes: 'openid email profile', defaultGroupsClaim: 'groups', ruleKind: 'group', secretRequired: false },
   { type: 'okta', protocol: 'oidc', group: 'enterprise', name: 'Okta', fields: [f('domain', 'text', { placeholder: 'example.okta.com' }), f('authServer', 'slug', { default: 'default' })], defaultScopes: 'openid email profile groups', defaultGroupsClaim: 'groups', ruleKind: 'group', secretRequired: false, consoleUrl: 'https://developer.okta.com' },
+  { type: 'ldap', protocol: 'ldap', group: 'enterprise', name: 'LDAP', fields: ldapFields('(uid={username})', 'entryUUID'), defaultScopes: '', defaultGroupsClaim: 'memberOf', ruleKind: 'group', secretRequired: true },
+  { type: 'active-directory', protocol: 'ldap', group: 'enterprise', name: 'Active Directory', fields: ldapFields('(sAMAccountName={username})', 'objectGUID'), defaultScopes: '', defaultGroupsClaim: 'memberOf', ruleKind: 'group', secretRequired: true },
   { type: 'github', protocol: 'oauth2', group: 'developer', name: 'GitHub', fields: [], defaultScopes: 'read:user user:email read:org', defaultGroupsClaim: 'groups', ruleKind: 'org', secretRequired: true, consoleUrl: 'https://github.com/settings/developers' },
   { type: 'oidc', protocol: 'oidc', group: 'standard', name: 'OpenID Connect', fields: [f('issuer', 'url', { placeholder: 'https://idp.example.com' })], defaultScopes: 'openid email profile', defaultGroupsClaim: 'groups', ruleKind: 'group', secretRequired: false },
   { type: 'oauth2', protocol: 'oauth2', group: 'standard', name: 'OAuth 2.0', fields: [
@@ -121,6 +140,8 @@ export const parseDomains = (v: string | undefined): string[] => (v ?? '').split
 
 const httpUrl = (v: string) => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) && !u.username && !u.hash; } catch { return false; } };
 
+const ldapUrl = (v: string) => { try { const u = new URL(v); return /^ldaps?:$/.test(u.protocol) && !!u.hostname && !u.username && !u.password && !u.search && !u.hash && (u.pathname === '' || u.pathname === '/'); } catch { return false; } };
+
 export interface SsoParamIssue { path: string; message: string }
 
 /** Validates and normalises the params of a type: defaults filled, unknown keys dropped. */
@@ -136,14 +157,20 @@ export function normalizeSsoParams(type: SsoTypeId, input: Record<string, string
     if (fs.kind === 'url' && !httpUrl(raw)) { bad('must be an http(s) URL'); continue; }
     if (fs.kind === 'guid' && !GUID.test(raw)) { bad('must be the tenant GUID (not "common", "organizations", "consumers" or a domain)'); continue; }
     if (fs.kind === 'slug' && !SLUG.test(raw)) { bad('invalid value'); continue; }
-    if (fs.kind === 'text' && raw.length > 200) { bad('too long'); continue; }
+    if (raw.length > (fs.kind === 'pem' ? 10_000 : 500)) { bad('too long'); continue; }
+    if (fs.kind === 'ldap-url' && !ldapUrl(raw)) { bad('must be an ldap:// or ldaps:// URL'); continue; }
+    const placeholder = fs.key === 'groupFilter' ? '{dn}' : '{username}';
+    if (fs.kind === 'filter' && !(raw.startsWith('(') && raw.endsWith(')') && raw.includes(placeholder))) { bad(`must be an LDAP filter in parentheses containing ${placeholder}`); continue; }
+    if (fs.kind === 'select' && !fs.options?.includes(raw)) { bad(`must be one of: ${fs.options?.join(', ')}`); continue; }
+    if (fs.kind === 'pem' && !/^-----BEGIN CERTIFICATE-----[\s\S]+-----END CERTIFICATE-----$/.test(raw)) { bad('must be a PEM certificate'); continue; }
+    if (fs.kind === 'text' && raw.length > 200 && !/Dn$/.test(fs.key)) { bad('too long'); continue; }
     if (fs.kind === 'domains') {
       const ds = parseDomains(raw);
       if (!ds.length || ds.some((x) => !DOMAIN.test(x))) { bad('must be a comma-separated list of domains'); continue; }
       params[fs.key] = ds.join(', ');
       continue;
     }
-    params[fs.key] = fs.kind === 'url' ? raw.replace(/\/+$/, '') : raw;
+    params[fs.key] = fs.kind === 'url' || fs.kind === 'ldap-url' ? raw.replace(/\/+$/, '') : raw;
   }
   if (type === 'okta' && params['domain'] && !HOST.test(params['domain'])) issues.push({ path: 'params.domain', message: 'must be a host name, for example example.okta.com' });
   if (type === 'cognito' && params['userPoolId'] && !/^[\w-]+_[A-Za-z0-9]+$/.test(params['userPoolId'])) issues.push({ path: 'params.userPoolId', message: 'must look like eu-west-1_AbCdEf123' });

@@ -2,7 +2,7 @@ import type { SsoProvider } from '@routerly/shared'
 import { normalizeSsoParams } from '@routerly/shared'
 import { redactSecrets } from '../../lib/redact-secrets.js'
 import { OidcError } from './oidc.js'
-import { SsoRefusal, type AuthCallback, type AuthRequest, type Identity } from './services/base.js'
+import { isPasswordService, SsoRefusal, type AuthCallback, type AuthRequest, type Hide, type Identity } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
 
 /** Entry point of the routes: picks the service of the sign-in system and keeps secrets out of its errors. */
@@ -10,21 +10,38 @@ import { SSO_SERVICES } from './services/index.js'
 export { SsoRefusal, clearMetaCache, type Identity } from './services/base.js'
 
 /** Where the browser goes to sign in. */
-export const beginAuth = (p: SsoProvider, c: AuthRequest): Promise<string> => SSO_SERVICES[p.type].begin(p, c)
+export function beginAuth(p: SsoProvider, c: AuthRequest): Promise<string> {
+  const s = SSO_SERVICES[p.type]
+  if (isPasswordService(s)) throw new Error(`Sign-in system "${p.id}" does not use a redirect`)
+  return s.begin(p, c)
+}
 
-/** Code → identity. Throws OidcError (IdP down or wrong) or SsoRefusal (IdP answered, login not allowed). */
-export async function completeAuth(p: SsoProvider, c: AuthCallback): Promise<Identity> {
+/** Runs a login step and strips every registered secret from its error: the other side may echo what we sent. */
+async function redacted(run: (hide: Hide) => Promise<Identity>): Promise<Identity> {
   const secrets: string[] = []
   try {
-    return await SSO_SERVICES[p.type].complete(p, c, (...values) => { for (const v of values) if (v) secrets.push(v, encodeURIComponent(v)) })
+    return await run((...values) => { for (const v of values) if (v) secrets.push(v, encodeURIComponent(v)) })
   } catch (err) {
-    // The IdP may echo what we sent in its error text, which goes to the log and to the login page.
     const clean = redactSecrets((err as Error).message, secrets)
     if (err instanceof SsoRefusal) throw new SsoRefusal(err.code, clean)
     if (err instanceof OidcError) throw new OidcError(clean, err.code)
     throw new Error(clean)
   }
 }
+
+/** Code → identity. Throws OidcError (IdP down or wrong) or SsoRefusal (IdP answered, login not allowed). */
+export const completeAuth = (p: SsoProvider, c: AuthCallback): Promise<Identity> => redacted((hide) => {
+  const s = SSO_SERVICES[p.type]
+  if (isPasswordService(s)) throw new Error(`Sign-in system "${p.id}" does not use a redirect`)
+  return s.complete(p, c, hide)
+})
+
+/** User name and password → identity, same errors as `completeAuth`. */
+export const authenticatePassword = (p: SsoProvider, username: string, password: string): Promise<Identity> => redacted((hide) => {
+  const s = SSO_SERVICES[p.type]
+  if (!isPasswordService(s)) throw new Error(`Sign-in system "${p.id}" does not take a password`)
+  return s.authenticate(p, username, password, hide)
+})
 
 /** Light reachability check for the form ("Test connection"). Says what it proved. */
 export async function testProvider(p: SsoProvider): Promise<{ ok: boolean; message: string }> {
