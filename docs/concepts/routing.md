@@ -358,9 +358,9 @@ candidate routers rather than models. Only the policies whose scoring is
 Router-attribute-based, not model-attribute-based, are supported:
 [`health`](#health), [`rate-limit`](#rate-limit), [`fairness`](#fairness),
 [`performance`](#performance), and [`budget-remaining`](#budget-remaining).
-The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
-`model-preference`) pick among a Router's own models, which an Orchestrator
-has none of.
+The others (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
+`model-preference`, `decision`) pick among a Router's own models, which an
+Orchestrator has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
 `rankingDecision`) that orders its candidate routers from the per-candidate scores. It is

@@ -3447,7 +3447,7 @@
         "totalCalls": "Celkovo volaní",
         "completionCalls": "Volania na doplnenie",
         "routerCalls": "Volania smerovaciho modulu",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)“, „$t(common.routingPolicies.labels.semantic-intent)“), not routed requests",
+        "routerCallsHint": "Volania modelov, ktoré Routerly robí na rozhodnutie o smerovaní, nie smerované požiadavky",
         "guardrailCalls": "Volania chránidla",
         "blockedCalls": "Zablokované volania",
         "errors": "Chyby"

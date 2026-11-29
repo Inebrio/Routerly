@@ -3447,7 +3447,7 @@
         "totalCalls": "총 호출",
         "completionCalls": "완료 호출",
         "routerCalls": "라우터 호출",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "Routerly가 라우팅을 결정하려고 호출하는 모델 호출이며, 라우팅된 요청은 아님",
         "guardrailCalls": "가드레일 호출",
         "blockedCalls": "차단된 호출",
         "errors": "오류"

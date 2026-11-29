@@ -1814,3 +1814,43 @@ describe('TraceEntryRenderer — real guardrail trace of a blocked request', () 
     expect(screen.queryByText('regex:competitor')).toBeNull();
   });
 });
+
+describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
+  it('shows a dash when the cost is null (price not tracked), not a missing row', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'decision:ok',
+        panel: 'router-response',
+        details: { model: 'jev', latencyMs: 812, totalCostUsd: null },
+      }} />
+    );
+    expect(container.textContent).toContain('—');
+    cleanup();
+  });
+
+  it('shows zero and a real cost as values', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'decision:ok',
+        panel: 'router-response',
+        details: { model: 'jev', totalCostUsd: 0.000011 },
+      }} />
+    );
+    expect(container.textContent).toContain('$0.000011');
+    expect(container.textContent).toContain('$0.000011');
+    expect(container.textContent).not.toContain('—');
+    cleanup();
+  });
+
+  it('shows nothing for an absent cost key', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'decision:ok',
+        panel: 'router-response',
+        details: { model: 'jev', latencyMs: 812 },
+      }} />
+    );
+    expect(container.textContent).not.toContain('—');
+    cleanup();
+  });
+});

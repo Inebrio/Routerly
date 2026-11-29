@@ -342,7 +342,6 @@ describe('ROUT-918 policy names in sentence case', () => {
     const R = 'privacy.eligibility.role.';
     const lists: Record<string, string[]> = {
       'common.rankingAlgorithm.options.decision-model.orchestratorDescription': ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'].map(x => P + x),
-      'usage.page.stats.routerCallsHint': [P + 'llm', P + 'semantic-intent'],
       'privacy.eligibility.otherExcluded': [R + 'routing-llm', R + 'guardrail', R + 'semantic-intent'],
     };
     for (const file of readdirSync(join(__dirname, 'locales')).filter(f => f.endsWith('.json'))) {

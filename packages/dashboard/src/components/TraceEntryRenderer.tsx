@@ -8,6 +8,7 @@ import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
+import { formatCallCost } from '../utils/traceUtils';
 import type { GuardrailRule } from '@routerly/shared';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
@@ -1055,7 +1056,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             )}
             {attempts.length > 0 && (
               <div data-testid="trace-decision-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
-                {attempts.map((a: any) => decisionAttemptText(t, a)).join(' → ')}
+                {attempts.map((a) => decisionAttemptText(t, a)).join(' → ')}
               </div>
             )}
           </Box>
@@ -1073,6 +1074,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
               ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
               ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
+              // Routing cost, never the client's spend (ROUT-246). Null = price not tracked: a dash, not a missing row.
+              ...('totalCostUsd' in (e.details ?? {}) ? [[t('usage.record.fields.costUsd'), formatCallCost(e.details?.totalCostUsd as number | null)] as [string, React.ReactNode]] : []),
             ]} />
             {/* The badge already says "too slow"; any other failure gets its cause in words. */}
             {failed && status !== 'timeout' && e.details?.error && (

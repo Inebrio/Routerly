@@ -3447,7 +3447,7 @@
         "totalCalls": "Összes hívás",
         "completionCalls": "Befejezési hívások",
         "routerCalls": "Útválasztó hívások",
-        "routerCallsHint": "Routing-policy decision calls („$t(common.routingPolicies.labels.llm)”, „$t(common.routingPolicies.labels.semantic-intent)”), not routed requests",
+        "routerCallsHint": "A Routerly által az útvonal eldöntéséhez végzett modellhívások, nem az útvonalazott kérések",
         "guardrailCalls": "Örtorny hívások",
         "blockedCalls": "Letiltott hívások",
         "errors": "Hibák"

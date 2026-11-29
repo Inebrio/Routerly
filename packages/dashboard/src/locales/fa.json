@@ -3447,7 +3447,7 @@
         "totalCalls": "کل فراخوانی‌ها",
         "completionCalls": "فراخوانی‌های تکمیل",
         "routerCalls": "فراخوانی‌های روتر",
-        "routerCallsHint": "Routing-policy decision calls («$t(common.routingPolicies.labels.llm)», «$t(common.routingPolicies.labels.semantic-intent)»), not routed requests",
+        "routerCallsHint": "فراخوانی مدل‌هایی که Routerly برای تصمیم‌گیری درباره مسیریابی انجام می‌دهد، نه درخواست‌های مسیریابی‌شده",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
         "errors": "خطاها"

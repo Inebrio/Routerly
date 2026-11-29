@@ -3447,7 +3447,7 @@
         "totalCalls": "รวมการโทร",
         "completionCalls": "การโทรเติมเต็ม",
         "routerCalls": "การโทรเราเตอร์",
-        "routerCallsHint": "Routing-policy decision calls (\"$t(common.routingPolicies.labels.llm)\", \"$t(common.routingPolicies.labels.semantic-intent)\"), not routed requests",
+        "routerCallsHint": "การเรียกโมเดลที่ Routerly ทำเพื่อตัดสินใจการกำหนดเส้นทาง ไม่ใช่คำขอที่ถูกกำหนดเส้นทางแล้ว",
         "guardrailCalls": "การโทรป้องกัน",
         "blockedCalls": "การโทรถูกบล็อก",
         "errors": "ข้อผิดพลาด"

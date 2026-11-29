@@ -3447,7 +3447,7 @@
         "totalCalls": "إجمالي الطلبات",
         "completionCalls": "طلبات الإكمال",
         "routerCalls": "طلبات الموجّه",
-        "routerCallsHint": "دعوات قرارات سياسة التوجيه (\"$t(common.routingPolicies.labels.llm)\"، \"$t(common.routingPolicies.labels.semantic-intent)\")، وليست الطلبات الموجهة",
+        "routerCallsHint": "مكالمات إلى النماذج التي تجريها Routerly لتحديد التوجيه، وليس الطلبات الموجّهة",
         "guardrailCalls": "طلبات الحاجز الأمني",
         "blockedCalls": "الطلبات المحظورة",
         "errors": "الأخطاء"

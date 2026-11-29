@@ -1725,7 +1725,7 @@ curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $T
 | `requirements.router` | The router's own, or `null` |
 | `requirements.profile` | Only when a routing profile is bound |
 | `requirements.active` | `false` means every destination is eligible |
-| `destinations[].role` | `candidate`, `routing-llm`, `guardrail` or `semantic-intent` |
+| `destinations[].role` | `candidate`, `routing-llm`, `guardrail`, `semantic-intent`, `decision-policy`, `ranking-decision` or `call-config` |
 | `destinations[].routerId` | Orchestrator only: the candidate router the model belongs to |
 | `destinations[].reasons` | Empty when eligible. See [reasons](../concepts/privacy.md#requirements) |
 | `destinations[].claims` | Effective claims, each with `origin` (`connection` or `model`) and `expired` |
@@ -2424,7 +2424,7 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | Field | Description |
 |-------|-------------|
 | `completionCalls` / `completionCost` | Main model inference calls |
-| `routingCalls` / `routingCost` | Model calls a routing policy makes to pick the model (`llm` decision call, `semantic-intent` embedding). Not the client requests that went through a router: those are `completionCalls` |
+| `routingCalls` / `routingCost` | Model calls Routerly makes to decide routing (routing policies, ranking and call configuration), with their cost. Not the client requests that went through a router: those are `completionCalls` |
 | `guardrailCalls` / `guardrailCost` | Model calls made by security rules (semantic embedding, topic judge, moderation judge) |
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
