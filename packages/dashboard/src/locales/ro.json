@@ -3242,10 +3242,14 @@
         "sso_failed": "Autentificarea SSO a eșuat.",
         "sso_domain_not_allowed": "Acest cont nu este permis: numai conturile Google Workspace din domeniile permise se pot autentifica.",
         "sso_groups_overage": "Apari în prea multe grupuri pentru ca furnizorul de identitate să le poată lista. Cereți administratorului să le reducă.",
-        "local_login_disabled": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO."
+        "local_login_disabled": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO.",
+        "sso_invalid_credentials": "Nume de utilizator sau parolă greșite.",
+        "rate_limited": "Prea multe încercări. Așteptați un minut și încercați din nou."
       },
       "signInWith": "Autentifică-te cu {{name}}",
-      "onlySso": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO."
+      "onlySso": "Autentificarea prin parolă este dezactivată: autentifică-te cu SSO.",
+      "username": "Nume utilizator",
+      "otherOptions": "Alte opțiuni de autentificare"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Un furnizor care folosește OAuth 2.0 simplu (fără ID token): persoana este identificată de endpoint-ul userinfo.",
         "register": "Înregistrați un client la furnizorul dumneavoastră cu această adresă ca redirect URI, apoi introduceți endpoint-urile authorization, token și userinfo și numele câmpurilor din răspunsul userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Autentificare cu numele de utilizator și parola dintr-un director LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Autentificare cu numele contului Windows și parola dintr-un domeniu Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Câmp ID",
       "emailField": "Câmp email",
       "nameField": "Câmp nume",
-      "groupsField": "Câmp groups"
+      "groupsField": "Câmp groups",
+      "baseDn": "DN de bază",
+      "userFilter": "Filtru utilizatori",
+      "groupBaseDn": "DN de bază pentru grupuri",
+      "groupFilter": "Filtru grupuri",
+      "security": "Securitatea conexiunii",
+      "caCertificate": "Certificat CA"
     },
     "fieldHint": {
       "tenantId": "GUID-ul tenant-ului, nu \"common\" sau un nume de domeniu.",
       "allowedDomains": "Separate prin virgulă. Doar conturile Google Workspace din aceste domenii se pot autentifica.",
       "idField": "Câmp din răspunsul userinfo care identifică persoana; nu se schimbă niciodată.",
-      "groupsField": "Opțional. Fără el se aplică doar rolul implicit."
+      "groupsField": "Opțional. Fără el se aplică doar rolul implicit.",
+      "ldap_serverUrl": "ldaps:// sau ldap://, cu portul dacă nu este cel standard.",
+      "ldap_userFilter": "Trebuie să conțină {username}, înlocuit cu numele introdus la autentificare.",
+      "ldap_idField": "Atributul care identifică persoana; nu se schimbă niciodată.",
+      "ldap_groupBaseDn": "Opțional. Completați pentru a căuta grupurile aici în loc să se citească atributul utilizatorului. Contează doar membrii direcți.",
+      "ldap_caCertificate": "Opțional. Certificat PEM al unei autorități de certificare private."
     },
     "form": {
       "back": "Înapoi la $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Separate prin spațiu. Lăsați gol pentru valoarea implicită a tipului.",
       "sessionMaxHours": "Durata sesiunii (ore)",
-      "sessionMaxHoursHint": "Cât timp poate fi reînnoită o sesiune după autentificarea la furnizorul de identitate, 1 până la 720. După aceea este necesară o nouă autentificare. Implicit 12."
+      "sessionMaxHoursHint": "Cât timp poate fi reînnoită o sesiune după autentificarea la furnizorul de identitate, 1 până la 720. După aceea este necesară o nouă autentificare. Implicit 12.",
+      "bindDn": "DN de bind",
+      "bindPassword": "Parolă de bind",
+      "securityNone": "Niciuna",
+      "plaintextWarning": "Fără criptare, parolele circulă în rețea ca text clar.",
+      "testHintLdap": "Se conectează, se autentifică cu DN-ul de bind și citește DN-ul de bază. Nu încearcă autentificarea unui utilizator.",
+      "testNeedsPassword": "Salvați sau tastați din nou parola de bind pentru a testa conexiunea.",
+      "groupsAttribute": "Atribut pentru grupuri",
+      "groupsAttributeHint": "Atributul utilizatorului care listează grupurile. Lăsați gol pentru memberOf. Ignorat când este setat un DN de bază pentru grupuri."
     }
   },
   "apiErrors": {

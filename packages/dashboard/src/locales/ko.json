@@ -3242,10 +3242,14 @@
         "sso_failed": "SSO 로그인에 실패했습니다.",
         "sso_domain_not_allowed": "이 계정은 허용되지 않습니다: 허용된 도메인의 Google Workspace 계정만 로그인할 수 있습니다.",
         "sso_groups_overage": "소속된 그룹이 너무 많아 신원 제공자가 모두 전송할 수 없습니다. 관리자에게 그룹 수를 줄여달라고 요청하세요.",
-        "local_login_disabled": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
+        "local_login_disabled": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요.",
+        "sso_invalid_credentials": "사용자명 또는 비밀번호가 잘못되었습니다.",
+        "rate_limited": "시도 횟수가 너무 많습니다. 1분 후 다시 시도하세요."
       },
       "signInWith": "{{name}}로 로그인",
-      "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요."
+      "onlySso": "비밀번호 로그인이 꺼져 있습니다: SSO로 로그인하세요.",
+      "username": "사용자명",
+      "otherOptions": "다른 로그인 방법"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "ID 토큰이 없는 순수 OAuth 2.0 제공자: 사용자는 userinfo 엔드포인트로 식별됩니다.",
         "register": "제공자에 이 주소를 redirect URI로 하는 클라이언트를 등록한 뒤, authorization, token, userinfo 엔드포인트와 userinfo 응답의 필드 이름들을 입력하세요."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP 디렉터리의 사용자명과 비밀번호로 로그인합니다."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory 도메인의 Windows 계정 이름과 비밀번호로 로그인합니다."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "ID 필드",
       "emailField": "이메일 필드",
       "nameField": "이름 필드",
-      "groupsField": "그룹 필드"
+      "groupsField": "그룹 필드",
+      "baseDn": "기본 DN",
+      "userFilter": "사용자 필터",
+      "groupBaseDn": "그룹 기본 DN",
+      "groupFilter": "그룹 필터",
+      "security": "연결 보안",
+      "caCertificate": "CA 인증서"
     },
     "fieldHint": {
       "tenantId": "테넌트 GUID('common' 또는 도메인 이름이 아님).",
       "allowedDomains": "쉼표로 구분. 이 도메인들에 속한 Google Workspace 계정만 로그인할 수 있습니다.",
       "idField": "사용자를 식별하는 userinfo 응답의 필드; 절대 변경되지 않습니다.",
-      "groupsField": "선택 사항입니다. 없으면 기본 역할만 적용됩니다."
+      "groupsField": "선택 사항입니다. 없으면 기본 역할만 적용됩니다.",
+      "ldap_serverUrl": "ldaps:// 또는 ldap://. 표준 포트가 아니면 포트를 포함하세요.",
+      "ldap_userFilter": "{username}을(를) 포함해야 하며, 로그인할 때 입력한 이름으로 바뀝니다.",
+      "ldap_idField": "사용자를 식별하는 속성이며 절대 바뀌지 않습니다.",
+      "ldap_groupBaseDn": "선택 사항. 입력하면 사용자 속성을 읽는 대신 여기에서 그룹을 검색합니다. 직접 구성원만 포함됩니다.",
+      "ldap_caCertificate": "선택 사항. 사설 인증 기관의 PEM 인증서입니다."
     },
     "form": {
       "back": "액세스로 돌아가기",
@@ -4836,7 +4859,15 @@
       "scopes": "스코프",
       "scopesHint": "공백으로 구분. 비워두면 유형의 기본값을 사용합니다.",
       "sessionMaxHours": "세션 지속 시간(시간)",
-      "sessionMaxHoursHint": "신원 제공자 로그인 후 세션을 갱신할 수 있는 기간(1~720시간). 이후엔 새 로그인이 필요합니다. 기본값 12."
+      "sessionMaxHoursHint": "신원 제공자 로그인 후 세션을 갱신할 수 있는 기간(1~720시간). 이후엔 새 로그인이 필요합니다. 기본값 12.",
+      "bindDn": "바인드 DN",
+      "bindPassword": "바인드 비밀번호",
+      "securityNone": "없음",
+      "plaintextWarning": "암호화하지 않으면 비밀번호가 네트워크에서 평문으로 전송됩니다.",
+      "testHintLdap": "연결한 뒤 바인드 DN으로 로그인하고 기본 DN을 읽습니다. 사용자 로그인은 시도하지 않습니다.",
+      "testNeedsPassword": "연결을 테스트하려면 저장하거나 바인드 비밀번호를 다시 입력하세요.",
+      "groupsAttribute": "그룹 속성",
+      "groupsAttributeHint": "그룹을 나열하는 사용자 속성입니다. memberOf를 사용하려면 비워 두세요. 그룹 기본 DN이 설정되면 무시됩니다."
     }
   },
   "apiErrors": {

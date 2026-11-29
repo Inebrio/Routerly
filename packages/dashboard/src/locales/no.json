@@ -3242,10 +3242,14 @@
         "sso_failed": "SSO mislyktes.",
         "sso_domain_not_allowed": "Denne kontoen er ikke tillatt: kun Google Workspace-kontoer fra de tillatte domenene kan logge inn.",
         "sso_groups_overage": "Du tilhører for mange grupper til at identitetsleverandøren kan liste dem. Be administratoren om å redusere dem.",
-        "local_login_disabled": "Pålogging med passord er slått av: logg inn med SSO."
+        "local_login_disabled": "Pålogging med passord er slått av: logg inn med SSO.",
+        "sso_invalid_credentials": "Feil brukernavn eller passord.",
+        "rate_limited": "For mange forsøk. Vent et minutt og prøv igjen."
       },
       "signInWith": "Logg inn med {{name}}",
-      "onlySso": "Pålogging med passord er slått av: logg inn med SSO."
+      "onlySso": "Pålogging med passord er slått av: logg inn med SSO.",
+      "username": "Brukernavn",
+      "otherOptions": "Andre påloggingsalternativer"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "En leverandør som bruker ren OAuth 2.0 (uten ID-token): personen identifiseres via userinfo-endpointen.",
         "register": "Registrer en client hos leverandøren med denne adressen som redirect URI, og fyll deretter inn autorisasjons-, token- og userinfo-endepunktene og navnene på feltene i userinfo-svaret."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Logg inn med brukernavn og passord fra en LDAP-katalog."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Logg inn med Windows-kontonavn og passord fra et Active Directory-domene."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "ID-felt",
       "emailField": "E-postfelt",
       "nameField": "Navnefelt",
-      "groupsField": "Groups-felt"
+      "groupsField": "Groups-felt",
+      "baseDn": "Basis-DN",
+      "userFilter": "Brukerfilter",
+      "groupBaseDn": "Basis-DN for grupper",
+      "groupFilter": "Gruppefilter",
+      "security": "Tilkoblingssikkerhet",
+      "caCertificate": "CA-sertifikat"
     },
     "fieldHint": {
       "tenantId": "Tenantens GUID, ikke \"common\" eller et domenenavn.",
       "allowedDomains": "Komma-separert. Kun Google Workspace-kontoer fra disse domenene kan logge inn.",
       "idField": "Feltet i userinfo-svaret som identifiserer personen; det endres aldri.",
-      "groupsField": "Valgfritt. Uten dette gjelder kun standardrollen."
+      "groupsField": "Valgfritt. Uten dette gjelder kun standardrollen.",
+      "ldap_serverUrl": "ldaps:// eller ldap://, med porten hvis den ikke er standard.",
+      "ldap_userFilter": "Må inneholde {username}, som erstattes med navnet som skrives ved innlogging.",
+      "ldap_idField": "Attributt som identifiserer personen; det endres aldri.",
+      "ldap_groupBaseDn": "Valgfritt. Fyll ut for å søke etter gruppene her i stedet for å lese brukerattributtet. Bare direkte medlemmer teller.",
+      "ldap_caCertificate": "Valgfritt. PEM-sertifikat fra en privat sertifikatutsteder."
     },
     "form": {
       "back": "Tilbake til $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Mellomromseparert. La stå tomt for typens standard.",
       "sessionMaxHours": "Sesjonsvarighet (timer)",
-      "sessionMaxHoursHint": "Hvor lenge en sesjon kan fornyes etter innlogging hos identitetsleverandøren, 1 til 720. Deretter kreves ny innlogging. Standard 12."
+      "sessionMaxHoursHint": "Hvor lenge en sesjon kan fornyes etter innlogging hos identitetsleverandøren, 1 til 720. Deretter kreves ny innlogging. Standard 12.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-passord",
+      "securityNone": "Ingen",
+      "plaintextWarning": "Uten kryptering sendes passord i klartekst over nettverket.",
+      "testHintLdap": "Kobler til, logger inn med bind-DN og leser basis-DN. Den prøver ikke en brukerinnlogging.",
+      "testNeedsPassword": "Lagre, eller skriv inn bind-passordet på nytt, for å teste tilkoblingen.",
+      "groupsAttribute": "Gruppeattributt",
+      "groupsAttributeHint": "Brukerattributt som lister gruppene. La stå tomt for memberOf. Ignoreres når det er angitt et basis-DN for grupper."
     }
   },
   "apiErrors": {

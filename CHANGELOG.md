@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- LDAP and Active Directory sign-in (ROUT-825): two new sign-in system types with group-to-role mapping, STARTTLS and `ldaps://` with a private CA, `POST /api/auth/sso/login`, `routerly auth login --sso --username`, and a user name and password form on the dashboard login page. Direct group membership only; Active Directory is not tried on a real domain controller.
+
 ### Fixed
 - `routerly user list` shows suspended SSO accounts (`(suspended)` in the Access column, `suspendedAt` in `--json`), and the Only SSO refusal message is also correct when disabling or deleting the last sign-in system (ROUT-626).
 - Select controls show a saved value that has no matching option (list not readable or entry deleted) instead of the empty placeholder; the Access page of a read-only user now shows the stored roles. Missing translations of the sign-in system form added (ROUT-877).

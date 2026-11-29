@@ -3242,10 +3242,14 @@
         "sso_failed": "SSO epäonnistui.",
         "sso_domain_not_allowed": "Tämä tili ei ole sallittu: vain sallitun domainin Google Workspace -tilit voivat kirjautua.",
         "sso_groups_overage": "Kuulut liian moneen ryhmään, jotta identiteetin tarjoaja voisi listata ne. Pyydä ylläpitäjää vähentämään ryhmiä.",
-        "local_login_disabled": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
+        "local_login_disabled": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla.",
+        "sso_invalid_credentials": "Väärä käyttäjätunnus tai salasana.",
+        "rate_limited": "Liian monta yritystä. Odota minuutti ja yritä uudelleen."
       },
       "signInWith": "Kirjaudu palvelulla {{name}}",
-      "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla."
+      "onlySso": "Salasanakirjautuminen on pois päältä: kirjaudu SSO:lla.",
+      "username": "Käyttäjätunnus",
+      "otherOptions": "Muut kirjautumistavat"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Tarjoaja, joka käyttää pelkkää OAuth 2.0:aa (ei ID-tokenia): käyttäjä tunnistetaan userinfo-endpointin avulla.",
         "register": "Rekisteröi tarjoajallasi client ja anna tämä osoite redirect URI:ksi, sitten syötä sen authorization-, token- ja userinfo-endpointit sekä userinfo-vastauksen kenttien nimet."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Kirjaudu LDAP-hakemiston käyttäjätunnuksella ja salasanalla."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Kirjaudu Active Directory -toimialueen Windows-tilin nimellä ja salasanalla."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "ID-kenttä",
       "emailField": "Sähköpostikenttä",
       "nameField": "Nimikenttä",
-      "groupsField": "Ryhmät-kenttä"
+      "groupsField": "Ryhmät-kenttä",
+      "baseDn": "Perus-DN",
+      "userFilter": "Käyttäjäsuodatin",
+      "groupBaseDn": "Ryhmien perus-DN",
+      "groupFilter": "Ryhmäsuodatin",
+      "security": "Yhteyden suojaus",
+      "caCertificate": "CA-varmenne"
     },
     "fieldHint": {
       "tenantId": "Vuokralaisen GUID, ei \"common\" tai verkkotunnus.",
       "allowedDomains": "Pilkuin eroteltu. Vain näiden domainien Google Workspace -tilit voivat kirjautua.",
       "idField": "Userinfo-vastauksen kenttä, joka tunnistaa henkilön; se ei muutu koskaan.",
-      "groupsField": "Valinnainen. Ilman sitä käytössä on vain oletusrooli."
+      "groupsField": "Valinnainen. Ilman sitä käytössä on vain oletusrooli.",
+      "ldap_serverUrl": "ldaps:// tai ldap://, portin kanssa, jos se ei ole vakioportti.",
+      "ldap_userFilter": "Täytyy sisältää {username}, joka korvataan kirjautuessa kirjoitetulla nimellä.",
+      "ldap_idField": "Henkilön yksilöivä attribuutti; se ei koskaan muutu.",
+      "ldap_groupBaseDn": "Valinnainen. Täytä, jos ryhmät haetaan täältä käyttäjän attribuutin lukemisen sijaan. Vain suorat jäsenet lasketaan.",
+      "ldap_caCertificate": "Valinnainen. Yksityisen varmentajan PEM-varmenne."
     },
     "form": {
       "back": "Takaisin käyttöoikeuksiin",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Välilyönnillä eroteltu. Jätä tyhjäksi tyyppikohtaisen oletuksen käyttämiseksi.",
       "sessionMaxHours": "Istunnon kesto (tunteina)",
-      "sessionMaxHoursHint": "Kuinka pitkään istunto voidaan uusia identiteetin tarjoajan kirjautumisen jälkeen, 1–720 tuntia. Tämän jälkeen vaaditaan uusi kirjautuminen. Oletus 12."
+      "sessionMaxHoursHint": "Kuinka pitkään istunto voidaan uusia identiteetin tarjoajan kirjautumisen jälkeen, 1–720 tuntia. Tämän jälkeen vaaditaan uusi kirjautuminen. Oletus 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Bind-salasana",
+      "securityNone": "Ei mitään",
+      "plaintextWarning": "Ilman salausta salasanat kulkevat verkossa selväkielisinä.",
+      "testHintLdap": "Muodostaa yhteyden, kirjautuu bind DN:llä ja lukee perus-DN:n. Käyttäjän kirjautumista ei kokeilla.",
+      "testNeedsPassword": "Testaa yhteys tallentamalla tai kirjoittamalla bind-salasana uudelleen.",
+      "groupsAttribute": "Ryhmäattribuutti",
+      "groupsAttributeHint": "Käyttäjän attribuutti, jossa ryhmät luetellaan. Jätä tyhjäksi, jos käytössä on memberOf. Ohitetaan, kun ryhmien perus-DN on asetettu."
     }
   },
   "apiErrors": {

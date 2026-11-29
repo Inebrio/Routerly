@@ -3242,10 +3242,14 @@
         "sso_failed": "Connexion SSO échouée.",
         "sso_domain_not_allowed": "Ce compte n'est pas autorisé : seuls les comptes Google Workspace des domaines autorisés peuvent se connecter.",
         "sso_groups_overage": "Vous appartenez à trop de groupes pour que le fournisseur d'identité puisse les lister. Demandez à l'administrateur de les réduire.",
-        "local_login_disabled": "La connexion par mot de passe est désactivée : utilisez le SSO."
+        "local_login_disabled": "La connexion par mot de passe est désactivée : utilisez le SSO.",
+        "sso_invalid_credentials": "Nom d'utilisateur ou mot de passe incorrect.",
+        "rate_limited": "Trop de tentatives. Attendez une minute et réessayez."
       },
       "signInWith": "Se connecter avec {{name}}",
-      "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO."
+      "onlySso": "La connexion par mot de passe est désactivée : connectez-vous via SSO.",
+      "username": "Nom d'utilisateur",
+      "otherOptions": "Autres options de connexion"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Un fournisseur compatible OAuth 2.0 (sans ID token) : la personne est identifiée via l'endpoint userinfo.",
         "register": "Enregistrez un client chez votre fournisseur avec cette adresse comme redirect URI, puis indiquez ses endpoints authorization, token et userinfo et les noms des champs dans la réponse userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Connexion avec le nom d'utilisateur et le mot de passe d'un annuaire LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Connexion avec le nom de compte Windows et le mot de passe d'un domaine Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Champ ID",
       "emailField": "Champ e-mail",
       "nameField": "Champ nom",
-      "groupsField": "Champ groupes"
+      "groupsField": "Champ groupes",
+      "baseDn": "DN de base",
+      "userFilter": "Filtre utilisateur",
+      "groupBaseDn": "DN de base des groupes",
+      "groupFilter": "Filtre de groupes",
+      "security": "Sécurité de la connexion",
+      "caCertificate": "Certificat CA"
     },
     "fieldHint": {
       "tenantId": "Le GUID du tenant, pas \"common\" ni un nom de domaine.",
       "allowedDomains": "Séparés par des virgules. Seuls les comptes Google Workspace de ces domaines peuvent se connecter.",
       "idField": "Champ de la réponse userinfo qui identifie la personne ; il ne change jamais.",
-      "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique."
+      "groupsField": "Optionnel. Sans cela, seul le rôle par défaut s'applique.",
+      "ldap_serverUrl": "ldaps:// ou ldap://, avec le port s'il n'est pas standard.",
+      "ldap_userFilter": "Doit contenir {username}, remplacé par le nom saisi à la connexion.",
+      "ldap_idField": "Attribut qui identifie la personne ; il ne change jamais.",
+      "ldap_groupBaseDn": "Facultatif. Renseignez-le pour chercher les groupes ici au lieu de lire l'attribut de l'utilisateur. Seuls les membres directs comptent.",
+      "ldap_caCertificate": "Facultatif. Certificat PEM d'une autorité de certification privée."
     },
     "form": {
       "back": "Retour à la page $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Séparés par des espaces. Laisser vide pour la valeur par défaut du type.",
       "sessionMaxHours": "Durée de session (heures)",
-      "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12."
+      "sessionMaxHoursHint": "Durée maximale de renouvellement d'une session après la connexion au fournisseur d'identité, de 1 à 720 heures. Ensuite, une nouvelle connexion est requise. Par défaut : 12.",
+      "bindDn": "DN de liaison",
+      "bindPassword": "Mot de passe de liaison",
+      "securityNone": "Aucune",
+      "plaintextWarning": "Sans chiffrement, les mots de passe circulent en clair sur le réseau.",
+      "testHintLdap": "Se connecte, s'authentifie avec le DN de liaison et lit le DN de base. Aucune connexion utilisateur n'est essayée.",
+      "testNeedsPassword": "Enregistrez, ou saisissez à nouveau le mot de passe de liaison, pour tester la connexion.",
+      "groupsAttribute": "Attribut des groupes",
+      "groupsAttributeHint": "Attribut utilisateur qui liste les groupes. Laissez vide pour memberOf. Ignoré si un DN de base des groupes est défini."
     }
   },
   "apiErrors": {

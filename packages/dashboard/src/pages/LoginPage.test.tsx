@@ -8,6 +8,7 @@ vi.mock('../api', () => ({
   verify2fa: vi.fn(),
   getSsoStatus: vi.fn(),
   ssoExchange: vi.fn(),
+  ssoPasswordLogin: vi.fn(),
 }));
 
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
@@ -15,7 +16,7 @@ vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('../components/Logo', () => ({ Logo: () => <span>Logo</span> }));
 
 import { LoginPage } from './LoginPage';
-import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
+import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogin } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockCheckSetup = vi.mocked(checkSetupStatus as () => Promise<unknown>);
@@ -385,5 +386,41 @@ describe('single sign-on (ROUT-626)', () => {
     renderLogin();
     expect(await screen.findByText(msg)).toBeTruthy();
     expect(sessionStorage.getItem('lr_sso_notice')).toBeNull();
+  });
+});
+
+describe('LoginPage: directory (LDAP) sign-in (ROUT-825)', () => {
+  const providers = [{ id: 'dir', label: 'Corp directory', type: 'ldap' }, { id: 'kc', label: 'Corp SSO', type: 'keycloak' }];
+  beforeEach(() => { mockSsoStatus.mockResolvedValue({ enabled: true, localLogin: 'enabled', providers }); vi.mocked(ssoPasswordLogin).mockReset(); loginDirectFn.mockReset(); });
+
+  it('its button opens a user name form in place of the other options, and signs in', async () => {
+    vi.mocked(ssoPasswordLogin).mockResolvedValue({ token: 't', refreshToken: 'r', user: { id: 'u', email: 'a@x', role: 'viewer', permissions: [] } });
+    renderLogin();
+    await userEvent.click(await screen.findByRole('link', { name: /Sign in with Corp directory/ }));
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(screen.queryByRole('link', { name: /Corp SSO/ })).toBeNull();
+    await userEvent.type(screen.getByLabelText('User name'), 'ann');
+    await userEvent.type(screen.getByLabelText('Password'), 'pw');
+    await userEvent.click(screen.getByRole('button', { name: /Sign in/ }));
+    await waitFor(() => expect(loginDirectFn).toHaveBeenCalledWith('t', expect.anything(), 'r'));
+    expect(ssoPasswordLogin).toHaveBeenCalledWith('dir', 'ann', 'pw');
+  });
+
+  it('shows the translated refusal, and goes back to the other options', async () => {
+    vi.mocked(ssoPasswordLogin).mockRejectedValue(Object.assign(new Error('Wrong user name or password'), { code: 'sso_invalid_credentials' }));
+    renderLogin('?via=dir');
+    await userEvent.type(await screen.findByLabelText('User name'), 'ann');
+    await userEvent.type(screen.getByLabelText('Password'), 'no');
+    await userEvent.click(screen.getByRole('button', { name: /Sign in/ }));
+    expect(await screen.findByText('Wrong user name or password.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Other sign-in options' }));
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByText('Wrong user name or password.')).toBeNull();
+  });
+
+  it('an unknown or non-directory ?via= shows the normal view', async () => {
+    renderLogin('?via=kc');
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByLabelText('User name')).toBeNull();
   });
 });

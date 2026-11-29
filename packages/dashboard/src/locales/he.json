@@ -3242,10 +3242,14 @@
         "sso_failed": "SSO נכשל.",
         "sso_domain_not_allowed": "חשבון זה אינו מורשה: רק חשבונות Google Workspace של הדומיינים המותרים יכולים להיכנס.",
         "sso_groups_overage": "אתה שייך להרבה מדי קבוצות מכדי שהספק יוכל לרשמן. בקש מהמנהל לצמצם אותן.",
-        "local_login_disabled": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO."
+        "local_login_disabled": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO.",
+        "sso_invalid_credentials": "שם משתמש או סיסמה שגויים.",
+        "rate_limited": "יותר מדי ניסיונות. המתן דקה ונסה שוב."
       },
       "signInWith": "התחבר עם {{name}}",
-      "onlySso": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO."
+      "onlySso": "כניסה באמצעות סיסמה כבויה — היכנס באמצעות SSO.",
+      "username": "שם משתמש",
+      "otherOptions": "אפשרויות כניסה נוספות"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "ספק המדבר OAuth 2.0 נקי (ללא טוקן ID): המשתמש מזוהה דרך נקודת ה‑userinfo.",
         "register": "רשום client אצל הספק עם הכתובת הזו כ‑redirect URI, ואז הזן את נקודות הקצה authorization, token ו‑userinfo ואת שמות השדות בתשובת ה‑userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "כניסה עם שם המשתמש והסיסמה של ספריית LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "כניסה עם שם חשבון Windows והסיסמה של דומיין Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "שדה ID",
       "emailField": "שדה דוא\"ל",
       "nameField": "שדה שם",
-      "groupsField": "שדה קבוצות"
+      "groupsField": "שדה קבוצות",
+      "baseDn": "DN בסיס",
+      "userFilter": "מסנן משתמשים",
+      "groupBaseDn": "DN בסיס לקבוצות",
+      "groupFilter": "מסנן קבוצות",
+      "security": "אבטחת החיבור",
+      "caCertificate": "אישור CA"
     },
     "fieldHint": {
       "tenantId": "ה‑tenant GUID, לא \"common\" או שם דומיין.",
       "allowedDomains": "מופרד בפסיקים. רק חשבונות Google Workspace של דומיינים אלה יכולים להיכנס.",
       "idField": "שדה בתשובת ה‑userinfo שמזהה את המשתמש; הוא לעולם לא משתנה.",
-      "groupsField": "אופציונלי. בלעדיו יחול רק התפקיד ברירת המחדל."
+      "groupsField": "אופציונלי. בלעדיו יחול רק התפקיד ברירת המחדל.",
+      "ldap_serverUrl": "ldaps:// או ldap://, עם הפורט אם אינו הפורט הסטנדרטי.",
+      "ldap_userFilter": "חייב להכיל {username}, שיוחלף בשם שהוקלד בכניסה.",
+      "ldap_idField": "אטריבוט שמזהה את האדם; הוא לעולם לא משתנה.",
+      "ldap_groupBaseDn": "אופציונלי. מלא כדי לחפש את הקבוצות כאן במקום לקרוא את אטריבוט המשתמש. רק חברים ישירים נספרים.",
+      "ldap_caCertificate": "אופציונלי. אישור PEM של רשות אישורים פרטית."
     },
     "form": {
       "back": "חזרה ל׳$t(settings.tabs.access)׳",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "מופרד ברווח. השאר ריק כדי להשתמש בברירת המחדל של הסוג.",
       "sessionMaxHours": "משך הסשן (שעות)",
-      "sessionMaxHoursHint": "כמה זמן ניתן לחדש את הסשן לאחר כניסת ספק הזהות, 1 עד 720 שעות. לאחר מכן נדרשת כניסה מחדש. ברירת המחדל 12."
+      "sessionMaxHoursHint": "כמה זמן ניתן לחדש את הסשן לאחר כניסת ספק הזהות, 1 עד 720 שעות. לאחר מכן נדרשת כניסה מחדש. ברירת המחדל 12.",
+      "bindDn": "DN לקישור (bind)",
+      "bindPassword": "סיסמת קישור (bind)",
+      "securityNone": "ללא",
+      "plaintextWarning": "ללא הצפנה, סיסמאות עוברות ברשת כטקסט גלוי.",
+      "testHintLdap": "מתחבר, נכנס עם DN הקישור וקורא את DN הבסיס. לא מנסה כניסה של משתמש.",
+      "testNeedsPassword": "שמור, או הקלד שוב את סיסמת הקישור, כדי לבדוק את החיבור.",
+      "groupsAttribute": "אטריבוט קבוצות",
+      "groupsAttributeHint": "אטריבוט של המשתמש שמפרט את הקבוצות. השאר ריק עבור memberOf. מתעלמים ממנו כאשר מוגדר DN בסיס לקבוצות."
     }
   },
   "apiErrors": {

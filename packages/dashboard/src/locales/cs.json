@@ -3242,10 +3242,14 @@
         "sso_failed": "Přihlášení přes SSO selhalo.",
         "sso_domain_not_allowed": "Tento účet není povolen: přihlásit se mohou pouze účty Google Workspace z povolených domén.",
         "sso_groups_overage": "Patříte do příliš mnoha skupin, takže je poskytovatel identity nemůže vypsat. Požádejte administrátora, aby je zredukoval.",
-        "local_login_disabled": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO."
+        "local_login_disabled": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO.",
+        "sso_invalid_credentials": "Nesprávné uživatelské jméno nebo heslo.",
+        "rate_limited": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu."
       },
       "signInWith": "Přihlásit se přes {{name}}",
-      "onlySso": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO."
+      "onlySso": "Přihlášení heslem je vypnuto: použijte přihlášení přes SSO.",
+      "username": "Uživatelské jméno",
+      "otherOptions": "Další možnosti přihlášení"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Poskytovatel, který mluví čistým OAuth 2.0 (bez ID tokenu): osoba je identifikována přes userinfo endpoint.",
         "register": "Zaregistrujte u poskytovatele clienta s touto adresou jako redirect URI, pak zadejte jeho authorization, token a userinfo endpoints a názvy polí v odpovědi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Přihlášení uživatelským jménem a heslem z adresáře LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Přihlášení názvem účtu Windows a heslem z domény Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Pole ID",
       "emailField": "Pole e‑mailu",
       "nameField": "Pole jména",
-      "groupsField": "Pole skupin"
+      "groupsField": "Pole skupin",
+      "baseDn": "Základní DN",
+      "userFilter": "Filtr uživatelů",
+      "groupBaseDn": "Základní DN skupin",
+      "groupFilter": "Filtr skupin",
+      "security": "Zabezpečení připojení",
+      "caCertificate": "Certifikát CA"
     },
     "fieldHint": {
       "tenantId": "GUID tenanta, ne \"common\" nebo název domény.",
       "allowedDomains": "Oddělené čárkou. Přihlásit se mohou pouze účty Google Workspace z těchto domén.",
       "idField": "Pole v odpovědi userinfo, které identifikuje osobu; nikdy se nemění.",
-      "groupsField": "Volitelné. Bez něj platí pouze výchozí role."
+      "groupsField": "Volitelné. Bez něj platí pouze výchozí role.",
+      "ldap_serverUrl": "ldaps:// nebo ldap://, s portem, pokud není standardní.",
+      "ldap_userFilter": "Musí obsahovat {username}, které se nahradí jménem zadaným při přihlášení.",
+      "ldap_idField": "Atribut, který osobu identifikuje; nikdy se nemění.",
+      "ldap_groupBaseDn": "Volitelné. Vyplňte, aby se skupiny hledaly zde, místo čtení atributu uživatele. Počítají se jen přímí členové.",
+      "ldap_caCertificate": "Volitelné. Certifikát PEM soukromé certifikační autority."
     },
     "form": {
       "back": "Zpět na $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Oddělené mezerou. Nechte prázdné pro výchozí hodnotu typu.",
       "sessionMaxHours": "Doba trvání relace (hodiny)",
-      "sessionMaxHoursHint": "Jak dlouho lze obnovovat relaci po přihlášení přes poskytovatele identity, 1 až 720 hodin. Poté je vyžadováno nové přihlášení. Výchozí 12."
+      "sessionMaxHoursHint": "Jak dlouho lze obnovovat relaci po přihlášení přes poskytovatele identity, 1 až 720 hodin. Poté je vyžadováno nové přihlášení. Výchozí 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Heslo pro bind",
+      "securityNone": "Žádné",
+      "plaintextWarning": "Bez šifrování putují hesla sítí jako prostý text.",
+      "testHintLdap": "Připojí se, přihlásí se pomocí bind DN a přečte základní DN. Nezkouší přihlášení uživatele.",
+      "testNeedsPassword": "Chcete-li otestovat připojení, uložte, nebo znovu zadejte heslo pro bind.",
+      "groupsAttribute": "Atribut skupin",
+      "groupsAttributeHint": "Atribut uživatele se seznamem skupin. Pro memberOf ponechte prázdné. Ignoruje se, když je nastaveno základní DN skupin."
     }
   },
   "apiErrors": {

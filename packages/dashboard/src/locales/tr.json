@@ -3242,10 +3242,14 @@
         "sso_failed": "Tek oturum açma başarısız oldu.",
         "sso_domain_not_allowed": "Bu hesap izinli değil: yalnızca izin verilen alanlardaki Google Workspace hesapları giriş yapabilir.",
         "sso_groups_overage": "Kimlik sağlayıcı grup listesini gösterecek kadar az sayıda değil. Yöneticiden grupları azaltmasını isteyin.",
-        "local_login_disabled": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
+        "local_login_disabled": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın.",
+        "sso_invalid_credentials": "Kullanıcı adı veya parola yanlış.",
+        "rate_limited": "Çok fazla deneme. Bir dakika bekleyip tekrar deneyin."
       },
       "signInWith": "{{name}} ile giriş yap",
-      "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın."
+      "onlySso": "Parola ile giriş kapalı: tek oturum açma ile giriş yapın.",
+      "username": "Kullanıcı adı",
+      "otherOptions": "Diğer giriş seçenekleri"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Düz OAuth 2.0 konuşan bir sağlayıcı (ID token yok): kişi userinfo endpoint'i ile tanımlanır.",
         "register": "Sağlayıcınızda bu adresi redirect URI olarak kullanacak bir client kaydedin, ardından yetkilendirme, token ve userinfo uç noktalarını ve userinfo yanıtındaki alan adlarını girin."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Bir LDAP dizinindeki kullanıcı adı ve parolayla giriş yapın."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Bir Active Directory etki alanındaki Windows hesap adı ve parolayla giriş yapın."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Id alanı",
       "emailField": "E-posta alanı",
       "nameField": "Ad alanı",
-      "groupsField": "Gruplar alanı"
+      "groupsField": "Gruplar alanı",
+      "baseDn": "Temel DN",
+      "userFilter": "Kullanıcı filtresi",
+      "groupBaseDn": "Grup temel DN'si",
+      "groupFilter": "Grup filtresi",
+      "security": "Bağlantı güvenliği",
+      "caCertificate": "CA sertifikası"
     },
     "fieldHint": {
       "tenantId": "Tenant GUID'si, \"common\" veya bir alan adı değil.",
       "allowedDomains": "Virgülle ayrılmış. Yalnızca bu alanlardaki Google Workspace hesapları giriş yapabilir.",
       "idField": "Kişiyi tanımlayan userinfo yanıtındaki alan; asla değişmez.",
-      "groupsField": "İsteğe bağlı. Yoksa yalnızca varsayılan rol uygulanır."
+      "groupsField": "İsteğe bağlı. Yoksa yalnızca varsayılan rol uygulanır.",
+      "ldap_serverUrl": "ldaps:// veya ldap://, standart değilse bağlantı noktasıyla.",
+      "ldap_userFilter": "{username} içermelidir; girişte yazılan adla değiştirilir.",
+      "ldap_idField": "Kişiyi tanımlayan öznitelik; hiç değişmez.",
+      "ldap_groupBaseDn": "İsteğe bağlı. Kullanıcı özniteliğini okumak yerine grupları burada aramak için doldurun. Yalnızca doğrudan üyeler sayılır.",
+      "ldap_caCertificate": "İsteğe bağlı. Özel bir sertifika yetkilisinin PEM sertifikası."
     },
     "form": {
       "back": "Erişime geri dön",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Boşlukla ayrılmış. Türün varsayılanı için boş bırakın.",
       "sessionMaxHours": "Oturum süresi (saat)",
-      "sessionMaxHoursHint": "Kimlik sağlayıcı girişi sonrası bir oturumun yenilenebileceği süre, 1 ile 720 arası. Sonrasında yeni bir giriş gerekir. Varsayılan 12."
+      "sessionMaxHoursHint": "Kimlik sağlayıcı girişi sonrası bir oturumun yenilenebileceği süre, 1 ile 720 arası. Sonrasında yeni bir giriş gerekir. Varsayılan 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Bind parolası",
+      "securityNone": "Yok",
+      "plaintextWarning": "Şifreleme olmadan parolalar ağda düz metin olarak iletilir.",
+      "testHintLdap": "Bağlanır, bind DN ile giriş yapar ve temel DN'yi okur. Kullanıcı girişi denemez.",
+      "testNeedsPassword": "Bağlantıyı test etmek için kaydedin veya bind parolasını yeniden yazın.",
+      "groupsAttribute": "Grup özniteliği",
+      "groupsAttributeHint": "Grupları listeleyen kullanıcı özniteliği. memberOf için boş bırakın. Grup temel DN'si ayarlıysa yok sayılır."
     }
   },
   "apiErrors": {

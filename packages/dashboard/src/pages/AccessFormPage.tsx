@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2, Zap } from 'lucide-react';
-import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, type SsoGroupMapping, type SsoProviderView, type SsoTypeId } from '@routerly/shared';
+import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, type SsoGroupMapping, type SsoFieldSpec, type SsoProviderView, type SsoTypeId } from '@routerly/shared';
 import { getSsoProvider, createSsoProvider, updateSsoProvider, testSsoProvider, testSsoDraft, getSsoRedirectUri, getRoles, getRouters, type SsoProviderBody, type SsoTestResult } from '../api';
 import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
@@ -89,10 +89,13 @@ export function AccessFormPage() {
     setDirty(true); setTestResult(null); setFieldErrors({});
   }
 
+  // LDAP: client id and secret are the bind DN and bind password; no redirect, no scopes.
+  const ldap = desc?.protocol === 'ldap';
+
   async function test() {
     if (!draft.type) return;
     setTesting(true); setTestResult(null); setError('');
-    try { setTestResult(creating || dirty ? await testSsoDraft(draft.type, draft.params) : await testSsoProvider(id!)); }
+    try { setTestResult(creating || dirty ? await testSsoDraft(draft.type, draft.params, ...(ldap ? [{ clientId: draft.clientId.trim(), clientSecret: draft.clientSecret }] : [])) : await testSsoProvider(id!)); }
     catch (e) { setTestResult({ ok: false, message: e instanceof Error ? e.message : t('access.errors.testFailed'), at: new Date().toISOString() }); }
     finally { setTesting(false); }
   }
@@ -105,7 +108,7 @@ export function AccessFormPage() {
     const body: SsoProviderBody = {
       label: draft.label.trim(), enabled: draft.enabled, params: draft.params, clientId: draft.clientId.trim(),
       mappings: draft.mappings.map(({ key: _k, ...m }) => ({ ...m, group: m.group.trim() })),
-      defaultRoleId: draft.defaultRoleId || null, groupsClaim: draft.groupsClaim.trim() || null, scopes: draft.scopes.trim() || null, sessionMaxHours: hours,
+      defaultRoleId: draft.defaultRoleId || null, groupsClaim: draft.groupsClaim.trim() || null, scopes: ldap ? null : draft.scopes.trim() || null, sessionMaxHours: hours,
       ...(draft.clearSecret ? { clientSecret: '' } : draft.clientSecret ? { clientSecret: draft.clientSecret } : {}),
     };
     try {
@@ -132,9 +135,48 @@ export function AccessFormPage() {
   const uri = current?.redirectUri ?? redirect?.redirectUri;
   const warn = current?.publicUrlWarning ?? redirect?.publicUrlWarning;
   const ruleKind = desc?.ruleKind ?? 'group';
-  const advancedNeedsAttention = !!(draft.groupsClaim || draft.scopes || draft.sessionMaxHours || fieldErrors['groupsClaim'] || fieldErrors['scopes'] || fieldErrors['sessionMaxHours']);
+  const advancedFields = desc?.fields.filter(f => f.advanced) ?? [];
+  const advancedNeedsAttention = !!(draft.groupsClaim || draft.scopes || draft.sessionMaxHours || fieldErrors['groupsClaim'] || fieldErrors['scopes'] || fieldErrors['sessionMaxHours']
+    || advancedFields.some(f => fieldErrors[`params.${f.key}`] || (draft.params[f.key] ?? '') !== (f.default ?? '')));
+  /** LDAP tests an unsaved form only with the password typed: a stored one is never sent to a changed server. */
+  const testNeedsPassword = ldap && (creating || dirty) && !draft.clientSecret;
   const secretRequired = !!desc?.secretRequired;
-  const fieldHelp = (k: string) => (i18n.exists(`access.fieldHint.${k}`) ? t(`access.fieldHint.${k}`) : '');
+  const fieldHelp = (k: string) => {
+    const key = `access.fieldHint.${ldap ? 'ldap_' : ''}${k}`;
+    return i18n.exists(key) ? t(key) : '';
+  };
+
+  const paramField = (f: SsoFieldSpec) => {
+    // ldaps:// is TLS from the start: the choice does not apply.
+    if (f.key === 'security' && /^\s*ldaps:/i.test(draft.params['serverUrl'] ?? '')) return null;
+    const inputId = `acc-f-${f.key}`;
+    const value = draft.params[f.key] ?? '';
+    const disabled = ro || locked(f.identity);
+    const required = f.required && !f.default;
+    const label = `${t(`access.field.${f.key}`)}${required ? ' *' : ''}`;
+    return (
+      <div className="form-group" key={f.key}>
+        {f.kind === 'select' ? <span className="form-label">{label}</span> : <label className="form-label" htmlFor={inputId}>{label}</label>}
+        {f.kind === 'select' ? (
+          <div className="segmented" role="group" aria-label={label}>
+            {f.options!.map(o => (
+              <button key={o} type="button" className={`segmented-item${(value || f.default) === o ? ' is-active' : ''}`} aria-pressed={(value || f.default) === o} disabled={disabled} onClick={() => setParam(f.key, o)}>
+                {o === 'none' ? t('access.form.securityNone') : 'STARTTLS'}
+              </button>
+            ))}
+          </div>
+        ) : f.kind === 'pem' ? (
+          <textarea id={inputId} className="form-input mono" dir="ltr" rows={5} value={value} disabled={disabled} placeholder="-----BEGIN CERTIFICATE-----" onChange={e => setParam(f.key, e.target.value)} />
+        ) : (
+          <input id={inputId} className="form-input" value={value} required={required} disabled={disabled} placeholder={f.default ?? f.placeholder} onChange={e => setParam(f.key, e.target.value)} />
+        )}
+        {f.key === 'security' && value === 'none' && <div className="notice-warning" role="alert" style={{ marginTop: 8 }}>{t('access.form.plaintextWarning')}</div>}
+        {locked(f.identity) && <p className="form-hint">{t('access.form.lockedHint')}</p>}
+        {fieldHelp(f.key) && <p className="form-hint">{fieldHelp(f.key)}</p>}
+        {err(`params.${f.key}`)}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -189,25 +231,16 @@ export function AccessFormPage() {
               </div>
             )}
 
-            {desc.fields.map(f => (
-              <div className="form-group" key={f.key}>
-                <label className="form-label" htmlFor={`acc-f-${f.key}`}>{t(`access.field.${f.key}`)}{f.required && !f.default ? ' *' : ''}</label>
-                <input id={`acc-f-${f.key}`} className="form-input" value={draft.params[f.key] ?? ''} required={f.required && !f.default}
-                  disabled={ro || locked(f.identity)} placeholder={f.default ?? f.placeholder} onChange={e => setParam(f.key, e.target.value)} />
-                {locked(f.identity) && <p className="form-hint">{t('access.form.lockedHint')}</p>}
-                {fieldHelp(f.key) && <p className="form-hint">{fieldHelp(f.key)}</p>}
-                {err(`params.${f.key}`)}
-              </div>
-            ))}
+            {desc.fields.filter(f => !f.advanced).map(paramField)}
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label" htmlFor="acc-client-id">{t('access.form.clientId')}</label>
+                <label className="form-label" htmlFor="acc-client-id">{t(ldap ? 'access.form.bindDn' : 'access.form.clientId')}</label>
                 <input id="acc-client-id" className="form-input" value={draft.clientId} required disabled={ro} onChange={e => patch({ clientId: e.target.value })} />
                 {err('clientId')}
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="acc-secret">{t('access.form.clientSecret')}{secretRequired ? ' *' : ''}</label>
+                <label className="form-label" htmlFor="acc-secret">{t(ldap ? 'access.form.bindPassword' : 'access.form.clientSecret')}{secretRequired ? ' *' : ''}</label>
                 <input id="acc-secret" type="password" className="form-input" autoComplete="new-password" value={draft.clientSecret} disabled={ro || draft.clearSecret} required={secretRequired && !current?.clientSecretSet}
                   placeholder={current?.clientSecretSet ? t('access.form.secretKept') : secretRequired ? '' : t('access.form.secretNone')} onChange={e => patch({ clientSecret: e.target.value })} />
                 {current?.clientSecretSet && !ro && !secretRequired && (
@@ -219,12 +252,12 @@ export function AccessFormPage() {
               </div>
             </div>
 
-            <div className="form-group">
+            {!ldap && <div className="form-group">
               <label className="form-label">{t('access.form.redirectUri')}</label>
               {uri && <CopyBlock text={uri} />}
               <p className="form-hint">{t(`access.type.${desc.type}.register`)}</p>
               {warn && <div className="notice-warning" role="alert">{t('access.form.publicUrlWarning')}</div>}
-            </div>
+            </div>}
 
             <div className="form-group">
               <Toggle checked={draft.enabled} onChange={v => patch({ enabled: v })} disabled={ro} label={t('access.form.enabled')} hint={t('access.form.enabledHint')} />
@@ -232,9 +265,9 @@ export function AccessFormPage() {
             </div>
 
             <div className="form-group">
-              <button type="button" className="btn btn-secondary" disabled={testing || ro} onClick={() => void test()}><Zap size={15} /> {testing ? t('access.form.testing') : t('access.form.test')}</button>
+              <button type="button" className="btn btn-secondary" disabled={testing || ro || testNeedsPassword} onClick={() => void test()}><Zap size={15} /> {testing ? t('access.form.testing') : t('access.form.test')}</button>
               {testResult && <div className={testResult.ok ? 'notice-info' : 'form-error'} role="status" style={{ marginTop: 8 }}>{testResult.ok ? t('access.form.testOk') : t('access.form.testFailed')}: {testResult.message}</div>}
-              <p className="form-hint">{t(desc.protocol === 'oidc' ? 'access.form.testHintOidc' : 'access.form.testHintOauth')}</p>
+              <p className="form-hint">{t(testNeedsPassword ? 'access.form.testNeedsPassword' : ({ oidc: 'access.form.testHintOidc', oauth2: 'access.form.testHintOauth', ldap: 'access.form.testHintLdap' } as const)[desc.protocol])}</p>
             </div>
 
             <h4 style={{ margin: '20px 0 4px' }}>{t('access.form.mappings')}</h4>
@@ -284,18 +317,19 @@ export function AccessFormPage() {
             </div>
 
             <AdvancedSettings forceOpen={advancedNeedsAttention} testId="access-advanced">
+              {advancedFields.map(paramField)}
               <div className="form-group">
-                <label className="form-label" htmlFor="acc-claim">{t('access.form.groupsClaim')}</label>
+                <label className="form-label" htmlFor="acc-claim">{t(ldap ? 'access.form.groupsAttribute' : 'access.form.groupsClaim')}</label>
                 <input id="acc-claim" className="form-input" value={draft.groupsClaim} disabled={ro} placeholder={desc.defaultGroupsClaim} onChange={e => patch({ groupsClaim: e.target.value })} />
-                <p className="form-hint">{t('access.form.groupsClaimHint')}</p>
+                <p className="form-hint">{t(ldap ? 'access.form.groupsAttributeHint' : 'access.form.groupsClaimHint')}</p>
                 {err('groupsClaim')}
               </div>
-              <div className="form-group">
+              {!ldap && <div className="form-group">
                 <label className="form-label" htmlFor="acc-scopes">{t('access.form.scopes')}</label>
                 <input id="acc-scopes" className="form-input" value={draft.scopes} disabled={ro} placeholder={desc.defaultScopes} onChange={e => patch({ scopes: e.target.value })} />
                 <p className="form-hint">{t('access.form.scopesHint')}</p>
                 {err('scopes')}
-              </div>
+              </div>}
               <div className="form-group">
                 <label className="form-label" htmlFor="acc-hours">{t('access.form.sessionMaxHours')}</label>
                 <input id="acc-hours" type="number" min={1} max={720} step={1} className="form-input" style={{ maxWidth: 160 }} value={draft.sessionMaxHours} disabled={ro} placeholder="12" onChange={e => patch({ sessionMaxHours: e.target.value })} />

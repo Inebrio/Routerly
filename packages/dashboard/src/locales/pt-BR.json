@@ -3242,10 +3242,14 @@
         "sso_failed": "Falha no single sign-on.",
         "sso_domain_not_allowed": "Esta conta não tem permissão: apenas contas do Google Workspace dos domínios permitidos podem fazer login.",
         "sso_groups_overage": "Você pertence a grupos demais para o provedor de identidade listá-los. Peça ao administrador que os reduza.",
-        "local_login_disabled": "Login por senha está desativado: faça login via SSO."
+        "local_login_disabled": "Login por senha está desativado: faça login via SSO.",
+        "sso_invalid_credentials": "Usuário ou senha incorretos.",
+        "rate_limited": "Muitas tentativas. Aguarde um minuto e tente novamente."
       },
       "signInWith": "Entrar com {{name}}",
-      "onlySso": "Login por senha está desativado: faça login via SSO."
+      "onlySso": "Login por senha está desativado: faça login via SSO.",
+      "username": "Usuário",
+      "otherOptions": "Outras opções de login"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Um provedor que usa OAuth 2.0 puro (sem ID token): a pessoa é identificada pelo endpoint userinfo.",
         "register": "Registre um cliente no seu provedor com este endereço como redirect URI, então informe seus endpoints authorization, token e userinfo e os nomes dos campos na resposta do userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Entre com o usuário e a senha de um diretório LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Entre com o nome da conta Windows e a senha de um domínio Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Campo ID",
       "emailField": "Campo de e-mail",
       "nameField": "Campo nome",
-      "groupsField": "Campo de grupos"
+      "groupsField": "Campo de grupos",
+      "baseDn": "DN base",
+      "userFilter": "Filtro de usuários",
+      "groupBaseDn": "DN base de grupos",
+      "groupFilter": "Filtro de grupos",
+      "security": "Segurança da conexão",
+      "caCertificate": "Certificado de CA"
     },
     "fieldHint": {
       "tenantId": "O GUID do tenant, não \"common\" nem um nome de domínio.",
       "allowedDomains": "Separados por vírgula. Apenas contas Google Workspace desses domínios podem entrar.",
       "idField": "Campo na resposta do userinfo que identifica a pessoa; ele nunca muda.",
-      "groupsField": "Opcional. Sem ele, aplica-se apenas a função padrão."
+      "groupsField": "Opcional. Sem ele, aplica-se apenas a função padrão.",
+      "ldap_serverUrl": "ldaps:// ou ldap://, com a porta se não for a padrão.",
+      "ldap_userFilter": "Deve conter {username}, substituído pelo nome digitado no login.",
+      "ldap_idField": "Atributo que identifica a pessoa; nunca muda.",
+      "ldap_groupBaseDn": "Opcional. Preencha para buscar os grupos aqui em vez de ler o atributo do usuário. Só contam os membros diretos.",
+      "ldap_caCertificate": "Opcional. Certificado PEM de uma autoridade certificadora privada."
     },
     "form": {
       "back": "Voltar para $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Separados por espaço. Deixe vazio para o padrão do tipo.",
       "sessionMaxHours": "Duração da sessão (horas)",
-      "sessionMaxHoursHint": "Por quanto tempo uma sessão pode ser renovada após o login no provedor de identidade, 1 a 720. Depois disso um novo login é necessário. Padrão 12."
+      "sessionMaxHoursHint": "Por quanto tempo uma sessão pode ser renovada após o login no provedor de identidade, 1 a 720. Depois disso um novo login é necessário. Padrão 12.",
+      "bindDn": "DN de bind",
+      "bindPassword": "Senha de bind",
+      "securityNone": "Nenhuma",
+      "plaintextWarning": "Sem criptografia, as senhas trafegam pela rede em texto puro.",
+      "testHintLdap": "Conecta, entra com o DN de bind e lê o DN base. Não testa o login de um usuário.",
+      "testNeedsPassword": "Salve, ou digite novamente a senha de bind, para testar a conexão.",
+      "groupsAttribute": "Atributo de grupos",
+      "groupsAttributeHint": "Atributo do usuário que lista os grupos. Deixe vazio para memberOf. Ignorado quando há um DN base de grupos."
     }
   },
   "apiErrors": {

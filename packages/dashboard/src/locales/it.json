@@ -3242,10 +3242,14 @@
         "sso_failed": "Single sign-on non riuscito.",
         "sso_domain_not_allowed": "Questo account non è consentito: possono entrare solo gli account Google Workspace dei domini autorizzati.",
         "sso_groups_overage": "Appartieni a troppi gruppi perché il provider di identità possa elencarli. Chiedi all'amministratore di ridurli.",
-        "local_login_disabled": "L'accesso con password è disattivato: entra con il single sign-on."
+        "local_login_disabled": "L'accesso con password è disattivato: entra con il single sign-on.",
+        "sso_invalid_credentials": "Nome utente o password errati.",
+        "rate_limited": "Troppi tentativi. Aspetta un minuto e riprova."
       },
       "signInWith": "Accedi con {{name}}",
-      "onlySso": "L'accesso con password è disattivato: entra con il single sign-on."
+      "onlySso": "L'accesso con password è disattivato: entra con il single sign-on.",
+      "username": "Nome utente",
+      "otherOptions": "Altre opzioni di accesso"
     }
   },
   "setup": {
@@ -4764,6 +4768,14 @@
         "name": "OAuth 2.0",
         "description": "Un provider che parla OAuth 2.0 semplice (senza ID token): la persona viene identificata dall'endpoint userinfo.",
         "register": "Registra un client presso il provider con questo indirizzo come URI di reindirizzamento, poi inserisci gli endpoint di autorizzazione, token e userinfo e i nomi dei campi della risposta userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Accesso con nome utente e password di una directory LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Accesso con nome account Windows e password di un dominio Active Directory."
       }
     },
     "field": {
@@ -4784,13 +4796,24 @@
       "idField": "Campo id",
       "emailField": "Campo email",
       "nameField": "Campo nome",
-      "groupsField": "Campo gruppi"
+      "groupsField": "Campo gruppi",
+      "baseDn": "DN di base",
+      "userFilter": "Filtro utente",
+      "groupBaseDn": "DN di base dei gruppi",
+      "groupFilter": "Filtro gruppi",
+      "security": "Sicurezza della connessione",
+      "caCertificate": "Certificato CA"
     },
     "fieldHint": {
       "tenantId": "Il GUID del tenant, non «common» né un nome di dominio.",
       "allowedDomains": "Separati da virgola. Possono entrare solo gli account Google Workspace di questi domini.",
       "idField": "Campo della risposta userinfo che identifica la persona; non cambia mai.",
-      "groupsField": "Facoltativo. Senza, vale solo il ruolo predefinito."
+      "groupsField": "Facoltativo. Senza, vale solo il ruolo predefinito.",
+      "ldap_serverUrl": "ldaps:// o ldap://, con la porta se diversa da quella standard.",
+      "ldap_userFilter": "Deve contenere {username}, sostituito con il nome scritto al login.",
+      "ldap_idField": "Attributo che identifica la persona; non cambia mai.",
+      "ldap_groupBaseDn": "Facoltativo. Compilalo per cercare i gruppi qui invece di leggere l'attributo dell'utente. Conta solo l'appartenenza diretta.",
+      "ldap_caCertificate": "Facoltativo. Certificato PEM di una autorità di certificazione privata."
     },
     "form": {
       "back": "Torna ad $t(settings.tabs.access)",
@@ -4837,7 +4860,15 @@
       "scopes": "Scope",
       "scopesHint": "Separati da spazio. Lascia vuoto per il valore predefinito del tipo.",
       "sessionMaxHours": "Durata della sessione (ore)",
-      "sessionMaxHoursHint": "Per quanto tempo una sessione si può rinnovare dopo l'accesso all'identity provider, da 1 a 720. Poi serve un nuovo accesso. Predefinito 12."
+      "sessionMaxHoursHint": "Per quanto tempo una sessione si può rinnovare dopo l'accesso all'identity provider, da 1 a 720. Poi serve un nuovo accesso. Predefinito 12.",
+      "bindDn": "DN di bind",
+      "bindPassword": "Password di bind",
+      "securityNone": "Nessuna",
+      "plaintextWarning": "Senza cifratura le password viaggiano in chiaro sulla rete.",
+      "testHintLdap": "Si connette, accede con il DN di bind e legge il DN di base. Non prova il login di un utente.",
+      "testNeedsPassword": "Salva, o ridigita la password di bind, per provare la connessione.",
+      "groupsAttribute": "Attributo dei gruppi",
+      "groupsAttributeHint": "Attributo dell'utente che elenca i gruppi. Vuoto: memberOf. Ignorato se è impostato il DN di base dei gruppi."
     }
   },
   "apiErrors": {

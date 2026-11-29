@@ -3242,10 +3242,14 @@
         "sso_failed": "Single sign-on gagal.",
         "sso_domain_not_allowed": "Akun ini tidak diizinkan: hanya akun Google Workspace dari domain yang diizinkan yang dapat masuk.",
         "sso_groups_overage": "Anda berada di terlalu banyak grup sehingga penyedia identitas tidak dapat mendaftarkannya. Minta administrator menguranginya.",
-        "local_login_disabled": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
+        "local_login_disabled": "Login dengan kata sandi dimatikan: masuk menggunakan SSO.",
+        "sso_invalid_credentials": "Nama pengguna atau kata sandi salah.",
+        "rate_limited": "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi."
       },
       "signInWith": "Masuk dengan {{name}}",
-      "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO."
+      "onlySso": "Login dengan kata sandi dimatikan: masuk menggunakan SSO.",
+      "username": "Nama pengguna",
+      "otherOptions": "Opsi masuk lainnya"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Penyedia yang menggunakan OAuth 2.0 biasa (tanpa ID token): identitas orang diperoleh dari endpoint userinfo.",
         "register": "Daftarkan client di penyedia Anda dengan alamat ini sebagai redirect URI, lalu masukkan endpoint authorization, token, dan userinfo serta nama-nama field di jawaban userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Masuk dengan nama pengguna dan kata sandi dari direktori LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Masuk dengan nama akun Windows dan kata sandi dari domain Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Field ID",
       "emailField": "Field email",
       "nameField": "Field nama",
-      "groupsField": "Field groups"
+      "groupsField": "Field groups",
+      "baseDn": "DN dasar",
+      "userFilter": "Filter pengguna",
+      "groupBaseDn": "DN dasar grup",
+      "groupFilter": "Filter grup",
+      "security": "Keamanan koneksi",
+      "caCertificate": "Sertifikat CA"
     },
     "fieldHint": {
       "tenantId": "GUID tenant, bukan \"common\" atau nama domain.",
       "allowedDomains": "Dipisah koma. Hanya akun Google Workspace dari domain-domain ini yang dapat masuk.",
       "idField": "Field dari jawaban userinfo yang mengidentifikasi orang; nilainya tidak pernah berubah.",
-      "groupsField": "Opsional. Tanpanya hanya peran default yang berlaku."
+      "groupsField": "Opsional. Tanpanya hanya peran default yang berlaku.",
+      "ldap_serverUrl": "ldaps:// atau ldap://, dengan port jika bukan port standar.",
+      "ldap_userFilter": "Harus berisi {username}, yang diganti dengan nama yang diketik saat login.",
+      "ldap_idField": "Atribut yang mengidentifikasi orang; tidak pernah berubah.",
+      "ldap_groupBaseDn": "Opsional. Isi untuk mencari grup di sini alih-alih membaca atribut pengguna. Hanya anggota langsung yang dihitung.",
+      "ldap_caCertificate": "Opsional. Sertifikat PEM dari otoritas sertifikat privat."
     },
     "form": {
       "back": "Kembali ke $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Dipisah spasi. Kosongkan untuk default tipe ini.",
       "sessionMaxHours": "Durasi sesi (jam)",
-      "sessionMaxHoursHint": "Berapa lama sesi dapat diperpanjang setelah login penyedia identitas, 1 sampai 720. Setelah itu diperlukan login baru. Default 12."
+      "sessionMaxHoursHint": "Berapa lama sesi dapat diperpanjang setelah login penyedia identitas, 1 sampai 720. Setelah itu diperlukan login baru. Default 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Kata sandi bind",
+      "securityNone": "Tidak ada",
+      "plaintextWarning": "Tanpa enkripsi, kata sandi dikirim melalui jaringan sebagai teks biasa.",
+      "testHintLdap": "Menghubungkan, masuk dengan bind DN, dan membaca DN dasar. Tidak mencoba login pengguna.",
+      "testNeedsPassword": "Simpan, atau ketik ulang kata sandi bind, untuk menguji koneksi.",
+      "groupsAttribute": "Atribut grup",
+      "groupsAttributeHint": "Atribut pengguna yang mencantumkan grup. Kosongkan untuk memberOf. Diabaikan jika DN dasar grup diatur."
     }
   },
   "apiErrors": {

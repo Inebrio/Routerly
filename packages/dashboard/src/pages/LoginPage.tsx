@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange } from '../api';
-import type { SsoPublicProvider } from '@routerly/shared';
+import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogin, type ApiError } from '../api';
+import { ssoTypeOf, type SsoPublicProvider } from '@routerly/shared';
 import { Logo } from '../components/Logo';
 import { SsoTypeIcon } from '../components/SsoTypeIcon';
 
@@ -31,6 +31,14 @@ export function LoginPage() {
   const [checkingSetup, setCheckingSetup] = useState(true);
   const [ssoProviders, setSsoProviders] = useState<SsoPublicProvider[]>([]);
   const [onlySso, setOnlySso] = useState(false);
+
+  const [username, setUsername] = useState('');
+
+  const isDirectory = (p: SsoPublicProvider) => ssoTypeOf(p.type)?.protocol === 'ldap';
+  /** `?via=<id>`: the user name and password form of a directory system, in place of the other options. */
+  const via = ssoProviders.find(p => p.id === new URLSearchParams(location.search).get('via') && isDirectory(p));
+  const loginPath = (id?: string) => `/dashboard/login?${new URLSearchParams({ ...(id ? { via: id } : {}), to: redirectTo })}`;
+  function switchForm() { setError(''); setPassword(''); }
 
   // 2FA step state
   const [totpUserId, setTotpUserId] = useState<string | null>(null);
@@ -77,6 +85,22 @@ export function LoginPage() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t('login.errors.loginFailed'));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDirectorySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const r = await ssoPasswordLogin(via!.id, username, password);
+      loginDirect(r.token, r.user, r.refreshToken);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      const e = err as ApiError;
+      setError(e.code ? ssoMessage(e.code, e.message) : e.message);
     } finally {
       setLoading(false);
     }
@@ -161,8 +185,27 @@ export function LoginPage() {
           <p>{t('app.tagline')}</p>
         </div>
         {error && <div className="form-error">{error}</div>}
-        {onlySso && <div className="notice-info" role="note" style={{ marginBottom: 12 }}>{t('login.sso.onlySso')}</div>}
-        {!onlySso && (
+        {via && (
+          <form onSubmit={handleDirectorySubmit}>
+            <h2 style={{ fontSize: '1rem', margin: '0 0 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><SsoTypeIcon type={via.type} /> {via.label}</h2>
+            <div className="form-group">
+              <label className="form-label" htmlFor="sso-username">{t('login.sso.username')}</label>
+              <input id="sso-username" className="form-input" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" autoFocus required />
+            </div>
+            <div className="form-group">
+              <label className="form-label" htmlFor="sso-password">{t('login.passwordLabel')}</label>
+              <input id="sso-password" type="password" className="form-input" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
+            </div>
+            <button type="submit" className="btn btn-primary" disabled={loading} style={{ width: '100%', justifyContent: 'center', marginTop: 8 }}>
+              {loading ? <span className="spinner" /> : t('login.signIn')}
+            </button>
+            <Link to={loginPath()} className="btn btn-ghost" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={switchForm}>
+              {t('login.sso.otherOptions')}
+            </Link>
+          </form>
+        )}
+        {!via && onlySso && <div className="notice-info" role="note" style={{ marginBottom: 12 }}>{t('login.sso.onlySso')}</div>}
+        {!via && !onlySso && (
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label className="form-label" htmlFor="email">{t('login.emailLabel')}</label>
@@ -198,11 +241,15 @@ export function LoginPage() {
             </button>
           </form>
         )}
-        {ssoProviders.length > 0 && (
+        {!via && ssoProviders.length > 0 && (
           <>
             {!onlySso && <div className="login-divider" role="separator">{t('login.sso.or')}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {ssoProviders.map(p => (
+              {ssoProviders.map(p => isDirectory(p) ? (
+                <Link key={p.id} to={loginPath(p.id)} className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }} onClick={switchForm}>
+                  <SsoTypeIcon type={p.type} /> {t('login.sso.signInWith', { name: p.label })}
+                </Link>
+              ) : (
                 <a
                   key={p.id}
                   className="btn btn-secondary"

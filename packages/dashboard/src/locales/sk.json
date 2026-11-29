@@ -3242,10 +3242,14 @@
         "sso_failed": "Jednotné prihlásenie zlyhalo.",
         "sso_domain_not_allowed": "Tento účet nie je povolený: prihlásiť sa môžu len účty Google Workspace z povolených domén.",
         "sso_groups_overage": "Patríte do príliš veľa skupín, identita ich nemôže vypísať. Požiadajte administrátora o ich zredukovanie.",
-        "local_login_disabled": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie."
+        "local_login_disabled": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie.",
+        "sso_invalid_credentials": "Nesprávne používateľské meno alebo heslo.",
+        "rate_limited": "Príliš veľa pokusov. Počkajte minútu a skúste to znova."
       },
       "signInWith": "Prihlásiť sa cez {{name}}",
-      "onlySso": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie."
+      "onlySso": "Prihlásenie heslom je vypnuté: prihláste sa cez jednotné prihlásenie.",
+      "username": "Používateľské meno",
+      "otherOptions": "Ďalšie možnosti prihlásenia"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Poskytovateľ hovoriaci čisté OAuth 2.0 (bez ID tokenu): osobu identifikuje userinfo endpoint.",
         "register": "Zaregistrujte klienta u poskytovateľa s touto adresou ako redirect URI, potom zadajte jeho authorization, token a userinfo endpointy a názvy polí v odpovedi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Prihlásenie používateľským menom a heslom z adresára LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Prihlásenie názvom konta Windows a heslom z domény Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Pole ID",
       "emailField": "Pole email",
       "nameField": "Pole meno",
-      "groupsField": "Pole skupiny"
+      "groupsField": "Pole skupiny",
+      "baseDn": "Základné DN",
+      "userFilter": "Filter používateľov",
+      "groupBaseDn": "Základné DN skupín",
+      "groupFilter": "Filter skupín",
+      "security": "Zabezpečenie pripojenia",
+      "caCertificate": "Certifikát CA"
     },
     "fieldHint": {
       "tenantId": "GUID tenanta, nie \"common\" ani názov domény.",
       "allowedDomains": "Oddelené čiarkami. Prihlásiť sa môžu len Google Workspace účty z týchto domén.",
       "idField": "Pole v userinfo odpovedi, ktoré identifikuje osobu; nemení sa.",
-      "groupsField": "Nepovinné. Bez toho platí iba predvolená rola."
+      "groupsField": "Nepovinné. Bez toho platí iba predvolená rola.",
+      "ldap_serverUrl": "ldaps:// alebo ldap://, s portom, ak nie je štandardný.",
+      "ldap_userFilter": "Musí obsahovať {username}, ktoré sa nahradí menom zadaným pri prihlásení.",
+      "ldap_idField": "Atribút, ktorý identifikuje osobu; nikdy sa nemení.",
+      "ldap_groupBaseDn": "Voliteľné. Vyplňte, aby sa skupiny hľadali tu namiesto čítania atribútu používateľa. Počítajú sa len priami členovia.",
+      "ldap_caCertificate": "Voliteľné. Certifikát PEM súkromnej certifikačnej autority."
     },
     "form": {
       "back": "Späť na $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Oddelené medzerou. Nechajte prázdne pre predvolené hodnoty typu.",
       "sessionMaxHours": "Trvanie relácie (hodiny)",
-      "sessionMaxHoursHint": "Ako dlho je reláciu možné obnovovať po prihlásení u poskytovateľa identity, 1 až 720. Potom je potrebné nové prihlásenie. Predvolené 12."
+      "sessionMaxHoursHint": "Ako dlho je reláciu možné obnovovať po prihlásení u poskytovateľa identity, 1 až 720. Potom je potrebné nové prihlásenie. Predvolené 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Heslo pre bind",
+      "securityNone": "Žiadne",
+      "plaintextWarning": "Bez šifrovania putujú heslá sieťou ako obyčajný text.",
+      "testHintLdap": "Pripojí sa, prihlási sa pomocou bind DN a prečíta základné DN. Neskúša prihlásenie používateľa.",
+      "testNeedsPassword": "Ak chcete otestovať pripojenie, uložte alebo znova zadajte heslo pre bind.",
+      "groupsAttribute": "Atribút skupín",
+      "groupsAttributeHint": "Atribút používateľa so zoznamom skupín. Pre memberOf nechajte prázdne. Ignoruje sa, keď je nastavené základné DN skupín."
     }
   },
   "apiErrors": {

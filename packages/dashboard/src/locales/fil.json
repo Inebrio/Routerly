@@ -3242,10 +3242,14 @@
         "sso_failed": "Bigo ang single sign-on.",
         "sso_domain_not_allowed": "Hindi pinapayagan ang account na ito: tanging Google Workspace accounts mula sa pinapayagang mga domain ang maaaring mag-sign in.",
         "sso_groups_overage": "Sobra ang bilang ng iyong mga grupo para maipakita ng identity provider. Hilingin sa administrator na bawasan ang mga ito.",
-        "local_login_disabled": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on."
+        "local_login_disabled": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
+        "sso_invalid_credentials": "Maling username o password.",
+        "rate_limited": "Masyadong maraming pagsubok. Maghintay ng isang minuto at subukang muli."
       },
       "signInWith": "Mag-sign in gamit ang {{name}}",
-      "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on."
+      "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
+      "username": "Username",
+      "otherOptions": "Iba pang paraan ng pag-sign in"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Isang provider na gumagamit ng plain OAuth 2.0 (walang ID token): kinikilala ang tao mula sa userinfo endpoint.",
         "register": "Magrehistro ng client sa iyong provider na may address na ito bilang redirect URI, pagkatapos ilagay ang authorization, token at userinfo endpoints at ang mga pangalan ng field sa userinfo response."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Mag-sign in gamit ang username at password ng isang LDAP directory."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Mag-sign in gamit ang pangalan ng Windows account at password ng isang Active Directory domain."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Field ng ID",
       "emailField": "Field ng email",
       "nameField": "Field ng pangalan",
-      "groupsField": "Field ng mga grupo"
+      "groupsField": "Field ng mga grupo",
+      "baseDn": "Base DN",
+      "userFilter": "Filter ng user",
+      "groupBaseDn": "Base DN ng grupo",
+      "groupFilter": "Filter ng grupo",
+      "security": "Seguridad ng koneksyon",
+      "caCertificate": "CA certificate"
     },
     "fieldHint": {
       "tenantId": "Ang tenant GUID, hindi \"common\" o isang domain name.",
       "allowedDomains": "Hiwa-hiwalay na may kuwit. Tanging Google Workspace accounts mula sa mga domain na ito ang maaaring mag-sign in.",
       "idField": "Field ng userinfo response na tumutukoy sa tao; hindi ito nagbabago.",
-      "groupsField": "Opsyonal. Kung wala nito, default role lamang ang ilalapat."
+      "groupsField": "Opsyonal. Kung wala nito, default role lamang ang ilalapat.",
+      "ldap_serverUrl": "ldaps:// o ldap://, kasama ang port kung hindi ito ang karaniwan.",
+      "ldap_userFilter": "Dapat may {username}, na papalitan ng pangalang na-type sa login.",
+      "ldap_idField": "Attribute na tumutukoy sa tao; hindi ito nagbabago.",
+      "ldap_groupBaseDn": "Opsyonal. Punan ito para hanapin ang mga grupo rito sa halip na basahin ang attribute ng user. Mga direktang miyembro lang ang binibilang.",
+      "ldap_caCertificate": "Opsyonal. PEM certificate ng pribadong certificate authority."
     },
     "form": {
       "back": "Bumalik sa access",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Pinaghiwalay ng espasyo. Iwanang walang laman para sa default ng uri.",
       "sessionMaxHours": "Haba ng session (oras)",
-      "sessionMaxHoursHint": "Gaano katagal maaaring i-renew ang session pagkatapos ng identity provider login, 1 hanggang 720. Pagkatapos nito kailangan ng bagong login. Default 12."
+      "sessionMaxHoursHint": "Gaano katagal maaaring i-renew ang session pagkatapos ng identity provider login, 1 hanggang 720. Pagkatapos nito kailangan ng bagong login. Default 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Password ng bind",
+      "securityNone": "Wala",
+      "plaintextWarning": "Kung walang encryption, dumadaan ang mga password sa network bilang plain text.",
+      "testHintLdap": "Kumokonekta, nagsa-sign in gamit ang bind DN at binabasa ang base DN. Hindi nito sinusubukan ang login ng user.",
+      "testNeedsPassword": "I-save, o i-type muli ang password ng bind, para subukan ang koneksyon.",
+      "groupsAttribute": "Attribute ng mga grupo",
+      "groupsAttributeHint": "Attribute ng user na naglilista ng mga grupo. Iwanang blangko para sa memberOf. Binabalewala kapag may nakatakdang base DN ng grupo."
     }
   },
   "apiErrors": {

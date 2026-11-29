@@ -3242,10 +3242,14 @@
         "sso_failed": "Single sign-on mislukt.",
         "sso_domain_not_allowed": "Dit account is niet toegestaan: alleen Google Workspace-accounts van de toegestane domeinen kunnen inloggen.",
         "sso_groups_overage": "Je behoort tot te veel groepen om door de identity provider te worden opgesomd. Vraag de beheerder het aantal te verminderen.",
-        "local_login_disabled": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on."
+        "local_login_disabled": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
+        "sso_invalid_credentials": "Gebruikersnaam of wachtwoord is onjuist.",
+        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
       },
       "signInWith": "Aanmelden met {{name}}",
-      "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on."
+      "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
+      "username": "Gebruikersnaam",
+      "otherOptions": "Andere inlogopties"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Een provider die puur OAuth 2.0 spreekt (geen ID-token): de persoon wordt geïdentificeerd via de userinfo-endpoint.",
         "register": "Registreer een client bij je provider met dit adres als redirect URI, en vul daarna de authorization-, token- en userinfo-endpoints in en de namen van de velden in het userinfo-antwoord."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Inloggen met de gebruikersnaam en het wachtwoord van een LDAP-directory."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Inloggen met de Windows-accountnaam en het wachtwoord van een Active Directory-domein."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Id-veld",
       "emailField": "E-mailveld",
       "nameField": "Naamveld",
-      "groupsField": "Groepenveld"
+      "groupsField": "Groepenveld",
+      "baseDn": "Basis-DN",
+      "userFilter": "Gebruikersfilter",
+      "groupBaseDn": "Basis-DN voor groepen",
+      "groupFilter": "Groepsfilter",
+      "security": "Verbindingsbeveiliging",
+      "caCertificate": "CA-certificaat"
     },
     "fieldHint": {
       "tenantId": "De tenant-GUID, niet \"common\" of een domeinnaam.",
       "allowedDomains": "Komma-gescheiden. Alleen Google Workspace-accounts van deze domeinen kunnen inloggen.",
       "idField": "Veld uit het userinfo-antwoord dat de persoon identificeert; dit verandert nooit.",
-      "groupsField": "Optioneel. Zonder dit geldt alleen de standaardrol."
+      "groupsField": "Optioneel. Zonder dit geldt alleen de standaardrol.",
+      "ldap_serverUrl": "ldaps:// of ldap://, met de poort als die niet de standaardpoort is.",
+      "ldap_userFilter": "Moet {username} bevatten, dat wordt vervangen door de naam die bij het inloggen is getypt.",
+      "ldap_idField": "Attribuut dat de persoon identificeert; het verandert nooit.",
+      "ldap_groupBaseDn": "Optioneel. Vul dit in om de groepen hier te zoeken in plaats van het gebruikersattribuut te lezen. Alleen directe leden tellen mee.",
+      "ldap_caCertificate": "Optioneel. PEM-certificaat van een private certificeringsinstantie."
     },
     "form": {
       "back": "Terug naar $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Gescheiden door spaties. Laat leeg voor de standaardwaarde van het type.",
       "sessionMaxHours": "Sessieduur (uren)",
-      "sessionMaxHoursHint": "Hoe lang een sessie na de login bij de identiteitsprovider verlengd kan worden, 1 tot 720 uur. Daarna is een nieuwe login vereist. Standaard 12."
+      "sessionMaxHoursHint": "Hoe lang een sessie na de login bij de identiteitsprovider verlengd kan worden, 1 tot 720 uur. Daarna is een nieuwe login vereist. Standaard 12.",
+      "bindDn": "Bind-DN",
+      "bindPassword": "Bind-wachtwoord",
+      "securityNone": "Geen",
+      "plaintextWarning": "Zonder versleuteling gaan wachtwoorden als leesbare tekst over het netwerk.",
+      "testHintLdap": "Maakt verbinding, logt in met de bind-DN en leest de basis-DN. Er wordt geen gebruikerslogin geprobeerd.",
+      "testNeedsPassword": "Sla op, of typ het bind-wachtwoord opnieuw, om de verbinding te testen.",
+      "groupsAttribute": "Groepenattribuut",
+      "groupsAttributeHint": "Gebruikersattribuut met de lijst van groepen. Laat leeg voor memberOf. Genegeerd als er een basis-DN voor groepen is ingesteld."
     }
   },
   "apiErrors": {

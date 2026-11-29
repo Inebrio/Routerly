@@ -3242,10 +3242,14 @@
         "sso_failed": "Single sign-on failed.",
         "sso_domain_not_allowed": "This account is not allowed: only Google Workspace accounts of the allowed domains can sign in.",
         "sso_groups_overage": "You belong to too many groups for the identity provider to list them. Ask the administrator to reduce them.",
-        "local_login_disabled": "Password login is turned off: sign in with single sign-on."
+        "local_login_disabled": "Password login is turned off: sign in with single sign-on.",
+        "sso_invalid_credentials": "Wrong user name or password.",
+        "rate_limited": "Too many attempts. Wait a minute and try again."
       },
       "signInWith": "Sign in with {{name}}",
-      "onlySso": "Password login is turned off: sign in with single sign-on."
+      "onlySso": "Password login is turned off: sign in with single sign-on.",
+      "username": "User name",
+      "otherOptions": "Other sign-in options"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "A provider that speaks plain OAuth 2.0 (no ID token): the person is identified by the userinfo endpoint.",
         "register": "Register a client at your provider with this address as redirect URI, then enter its authorization, token and userinfo endpoints and the names of the fields in the userinfo answer."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Sign in with the user name and password of an LDAP directory."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Sign in with the Windows account name and password of an Active Directory domain."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Id field",
       "emailField": "Email field",
       "nameField": "Name field",
-      "groupsField": "Groups field"
+      "groupsField": "Groups field",
+      "baseDn": "Base DN",
+      "userFilter": "User filter",
+      "groupBaseDn": "Group base DN",
+      "groupFilter": "Group filter",
+      "security": "Connection security",
+      "caCertificate": "CA certificate"
     },
     "fieldHint": {
       "tenantId": "The tenant GUID, not \"common\" or a domain name.",
       "allowedDomains": "Comma-separated. Only Google Workspace accounts of these domains can sign in.",
       "idField": "Field of the userinfo answer that identifies the person; it never changes.",
-      "groupsField": "Optional. Without it only the default role applies."
+      "groupsField": "Optional. Without it only the default role applies.",
+      "ldap_serverUrl": "ldaps:// or ldap://, with the port if it is not the standard one.",
+      "ldap_userFilter": "Must contain {username}, replaced with the name typed at login.",
+      "ldap_idField": "Attribute that identifies the person; it never changes.",
+      "ldap_groupBaseDn": "Optional. Fill it to search the groups here instead of reading the user attribute. Only direct members count.",
+      "ldap_caCertificate": "Optional. PEM certificate of a private certificate authority."
     },
     "form": {
       "back": "Back to $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Space-separated. Leave empty for the type's default.",
       "sessionMaxHours": "Session duration (hours)",
-      "sessionMaxHoursHint": "How long a session can be renewed after the identity provider login, 1 to 720. Then a new login is required. Default 12."
+      "sessionMaxHoursHint": "How long a session can be renewed after the identity provider login, 1 to 720. Then a new login is required. Default 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Bind password",
+      "securityNone": "None",
+      "plaintextWarning": "Without encryption, passwords travel over the network in clear text.",
+      "testHintLdap": "Connects, signs in with the bind DN and reads the base DN. It does not try a user login.",
+      "testNeedsPassword": "Save, or type the bind password again, to test the connection.",
+      "groupsAttribute": "Groups attribute",
+      "groupsAttributeHint": "User attribute that lists the groups. Leave empty for memberOf. Ignored when a group base DN is set."
     }
   },
   "apiErrors": {

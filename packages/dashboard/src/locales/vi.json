@@ -3242,10 +3242,14 @@
         "sso_failed": "Đăng nhập SSO thất bại.",
         "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
         "sso_groups_overage": "Bạn thuộc quá nhiều nhóm để nhà cung cấp danh tính liệt kê. Yêu cầu quản trị viên giảm số lượng.",
-        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
+        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+        "sso_invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng.",
+        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại."
       },
       "signInWith": "Đăng nhập với {{name}}",
-      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO."
+      "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
+      "username": "Tên người dùng",
+      "otherOptions": "Tùy chọn đăng nhập khác"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Nhà cung cấp dùng OAuth 2.0 thuần túy (không có ID token): người dùng được nhận dạng qua userinfo endpoint.",
         "register": "Đăng ký một client tại nhà cung cấp của bạn với địa chỉ này làm redirect URI, sau đó nhập authorization, token và userinfo endpoints và tên các trường trong phản hồi userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Đăng nhập bằng tên người dùng và mật khẩu của thư mục LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Đăng nhập bằng tên tài khoản Windows và mật khẩu của miền Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Trường ID",
       "emailField": "Trường email",
       "nameField": "Trường tên",
-      "groupsField": "Trường groups"
+      "groupsField": "Trường groups",
+      "baseDn": "DN cơ sở",
+      "userFilter": "Bộ lọc người dùng",
+      "groupBaseDn": "DN cơ sở của nhóm",
+      "groupFilter": "Bộ lọc nhóm",
+      "security": "Bảo mật kết nối",
+      "caCertificate": "Chứng chỉ CA"
     },
     "fieldHint": {
       "tenantId": "GUID của tenant, không phải \"common\" hoặc tên miền.",
       "allowedDomains": "Ngăn cách bằng dấu phẩy. Chỉ các tài khoản Google Workspace của các miền này mới có thể đăng nhập.",
       "idField": "Trường trong phản hồi userinfo dùng để định danh người dùng; nó không thay đổi.",
-      "groupsField": "Tùy chọn. Nếu không có, chỉ vai trò mặc định được áp dụng."
+      "groupsField": "Tùy chọn. Nếu không có, chỉ vai trò mặc định được áp dụng.",
+      "ldap_serverUrl": "ldaps:// hoặc ldap://, kèm cổng nếu không phải cổng tiêu chuẩn.",
+      "ldap_userFilter": "Phải chứa {username}, được thay bằng tên nhập khi đăng nhập.",
+      "ldap_idField": "Thuộc tính định danh người dùng; không bao giờ thay đổi.",
+      "ldap_groupBaseDn": "Không bắt buộc. Điền để tìm nhóm tại đây thay vì đọc thuộc tính của người dùng. Chỉ tính thành viên trực tiếp.",
+      "ldap_caCertificate": "Không bắt buộc. Chứng chỉ PEM của tổ chức cấp chứng chỉ riêng."
     },
     "form": {
       "back": "Quay lại $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Ngăn cách bằng khoảng trắng. Để trống để dùng mặc định theo loại.",
       "sessionMaxHours": "Thời lượng phiên (giờ)",
-      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12."
+      "sessionMaxHoursHint": "Khoảng thời gian một phiên có thể được gia hạn sau khi đăng nhập qua nhà cung cấp danh tính, từ 1 đến 720. Sau đó cần đăng nhập lại. Mặc định 12.",
+      "bindDn": "DN bind",
+      "bindPassword": "Mật khẩu bind",
+      "securityNone": "Không",
+      "plaintextWarning": "Nếu không mã hóa, mật khẩu được truyền qua mạng dưới dạng văn bản thuần.",
+      "testHintLdap": "Kết nối, đăng nhập bằng DN bind và đọc DN cơ sở. Không thử đăng nhập của người dùng.",
+      "testNeedsPassword": "Lưu, hoặc nhập lại mật khẩu bind, để kiểm tra kết nối.",
+      "groupsAttribute": "Thuộc tính nhóm",
+      "groupsAttributeHint": "Thuộc tính người dùng liệt kê các nhóm. Để trống để dùng memberOf. Bị bỏ qua khi đã đặt DN cơ sở của nhóm."
     }
   },
   "apiErrors": {

@@ -257,6 +257,8 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Dashboard — the "never used" next step is derived from the router's own configuration and the counts the pages already read; it does not check provider credentials or that a model is enabled, so a router with a disabled target is offered "Send a test request". Status: open.
 
 ## Added by ROUT-626 (single sign-on, 20/11/2026, catalogue 24/11/2026)
+
+- LDAP sign-in (ROUT-825) — only direct group membership: no nested groups and no Active Directory primary group. Active Directory is covered by unit tests only, not by a real domain controller. Failed attempts are limited per IP only (lockout stays with the directory). *Require 2FA* does not apply to SSO accounts and a directory login asks for no second factor. Where: `modules/sso/services/ldap.ts`. Status: open (documented in the guide).
 - i18n — the `access.*`, `login.sso.*`, `users.sso*`, `users.noEmail`, `userEdit.ssoManaged` keys. Status: resolved 24/11/2026 (ROUT-626): translated in every locale (it and en written by hand, the others by an LLM pass: a native review is still welcome).
 - Single sign-on — no de-provisioning: Routerly never asks the provider after the login, so a user disabled or removed there is only cut off when the session limit is reached (the system's `sessionMaxHours`, default 12 h, plus up to 1 h of access token); a refused login for an existing account suspends it. Status: open (by design).
 - Single sign-on — login attempts, one-time tickets and the per-IP request counters (30/min on start, callback, exchange; 10,000 logins in progress) are in memory (one service instance); clustered runs need a shared store. Where: `modules/sso/routes.ts`. Status: open.

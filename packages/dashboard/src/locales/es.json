@@ -3242,10 +3242,14 @@
         "sso_failed": "Error en el inicio de sesión único.",
         "sso_domain_not_allowed": "Esta cuenta no está permitida: solo las cuentas de Google Workspace de los dominios permitidos pueden iniciar sesión.",
         "sso_groups_overage": "Perteneces a demasiados grupos para que el proveedor de identidad los liste. Pide al administrador que los reduzca.",
-        "local_login_disabled": "El inicio de sesión con contraseña está desactivado: inicia sesión con SSO."
+        "local_login_disabled": "El inicio de sesión con contraseña está desactivado: inicia sesión con SSO.",
+        "sso_invalid_credentials": "Usuario o contraseña incorrectos.",
+        "rate_limited": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
       },
       "signInWith": "Iniciar sesión con {{name}}",
-      "onlySso": "El inicio de sesión con contraseña está desactivado: inicia sesión con SSO."
+      "onlySso": "El inicio de sesión con contraseña está desactivado: inicia sesión con SSO.",
+      "username": "Usuario",
+      "otherOptions": "Otras opciones de inicio de sesión"
     }
   },
   "setup": {
@@ -4763,6 +4767,14 @@
         "name": "OAuth 2.0",
         "description": "Un proveedor que usa OAuth 2.0 puro (sin ID token): la persona se identifica mediante el endpoint userinfo.",
         "register": "Registra un cliente en tu proveedor con esta dirección como redirect URI, luego introduce sus endpoints de authorization, token y userinfo y los nombres de los campos en la respuesta userinfo."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "Inicia sesión con el usuario y la contraseña de un directorio LDAP."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Inicia sesión con el nombre de cuenta de Windows y la contraseña de un dominio Active Directory."
       }
     },
     "field": {
@@ -4783,13 +4795,24 @@
       "idField": "Campo ID",
       "emailField": "Campo de correo electrónico",
       "nameField": "Campo nombre",
-      "groupsField": "Campo de grupos"
+      "groupsField": "Campo de grupos",
+      "baseDn": "DN base",
+      "userFilter": "Filtro de usuarios",
+      "groupBaseDn": "DN base de grupos",
+      "groupFilter": "Filtro de grupos",
+      "security": "Seguridad de la conexión",
+      "caCertificate": "Certificado de CA"
     },
     "fieldHint": {
       "tenantId": "El GUID del tenant, no \"common\" ni un nombre de dominio.",
       "allowedDomains": "Separados por comas. Solo las cuentas de Google Workspace de estos dominios pueden iniciar sesión.",
       "idField": "Campo de la respuesta userinfo que identifica a la persona; no cambia nunca.",
-      "groupsField": "Opcional. Sin él solo se aplica el rol predeterminado."
+      "groupsField": "Opcional. Sin él solo se aplica el rol predeterminado.",
+      "ldap_serverUrl": "ldaps:// o ldap://, con el puerto si no es el estándar.",
+      "ldap_userFilter": "Debe contener {username}, que se sustituye por el nombre escrito al iniciar sesión.",
+      "ldap_idField": "Atributo que identifica a la persona; nunca cambia.",
+      "ldap_groupBaseDn": "Opcional. Rellénalo para buscar los grupos aquí en lugar de leer el atributo del usuario. Solo cuentan los miembros directos.",
+      "ldap_caCertificate": "Opcional. Certificado PEM de una autoridad de certificación privada."
     },
     "form": {
       "back": "Volver a $t(settings.tabs.access)",
@@ -4836,7 +4859,15 @@
       "scopes": "Scopes",
       "scopesHint": "Separados por espacios. Déjalo vacío para el valor predeterminado del tipo.",
       "sessionMaxHours": "Duración de la sesión (horas)",
-      "sessionMaxHoursHint": "Tiempo durante el cual se puede renovar una sesión tras el inicio de sesión del proveedor de identidad, 1 a 720. Después se requerirá un nuevo inicio de sesión. Por defecto 12."
+      "sessionMaxHoursHint": "Tiempo durante el cual se puede renovar una sesión tras el inicio de sesión del proveedor de identidad, 1 a 720. Después se requerirá un nuevo inicio de sesión. Por defecto 12.",
+      "bindDn": "DN de enlace",
+      "bindPassword": "Contraseña de enlace",
+      "securityNone": "Ninguna",
+      "plaintextWarning": "Sin cifrado, las contraseñas viajan por la red en texto sin cifrar.",
+      "testHintLdap": "Se conecta, inicia sesión con el DN de enlace y lee el DN base. No prueba el inicio de sesión de un usuario.",
+      "testNeedsPassword": "Guarda, o vuelve a escribir la contraseña de enlace, para probar la conexión.",
+      "groupsAttribute": "Atributo de grupos",
+      "groupsAttributeHint": "Atributo del usuario que enumera los grupos. Déjalo vacío para usar memberOf. Se ignora si hay un DN base de grupos."
     }
   },
   "apiErrors": {

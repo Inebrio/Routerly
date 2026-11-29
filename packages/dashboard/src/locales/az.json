@@ -3242,10 +3242,14 @@
         "sso_failed": "Tək giriş uğursuz oldu.",
         "sso_domain_not_allowed": "Bu hesab icazəli deyil: yalnız icazə verilmiş domenlərə aid Google Workspace hesabları daxil ola bilər.",
         "sso_groups_overage": "Siz çox sayda qrupa aitsiniz, identitet təminatçısı onları siyahıya ala bilmir. Administratordan sayını azaltmasını xahiş edin.",
-        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
+        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
+        "sso_invalid_credentials": "İstifadəçi adı və ya şifrə yanlışdır.",
+        "rate_limited": "Həddindən çox cəhd. Bir dəqiqə gözləyin və yenidən cəhd edin."
       },
       "signInWith": "{{name}} ilə daxil olun",
-      "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun."
+      "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
+      "username": "İstifadəçi adı",
+      "otherOptions": "Digər giriş seçimləri"
     }
   },
   "setup": {
@@ -4762,6 +4766,14 @@
         "name": "OAuth 2.0",
         "description": "Sadə OAuth 2.0 (ID token olmadan) danışan təminatçı: şəxs userinfo endpoint-i ilə müəyyən edilir.",
         "register": "Təminatçınızda bu ünvanı redirect URI kimi istifadə edərək client qeyd edin, sonra onun authorization, token və userinfo endpoint-lərini və userinfo cavabındakı sahə adlarını daxil edin."
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP kataloqunun istifadəçi adı və şifrəsi ilə daxil olun."
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory domeninin Windows hesab adı və şifrəsi ilə daxil olun."
       }
     },
     "field": {
@@ -4782,13 +4794,24 @@
       "idField": "Id sahəsi",
       "emailField": "E-poçt sahəsi",
       "nameField": "Ad sahəsi",
-      "groupsField": "Qruplar sahəsi"
+      "groupsField": "Qruplar sahəsi",
+      "baseDn": "Əsas DN",
+      "userFilter": "İstifadəçi filtri",
+      "groupBaseDn": "Qrupların əsas DN-i",
+      "groupFilter": "Qrup filtri",
+      "security": "Bağlantı təhlükəsizliyi",
+      "caCertificate": "CA sertifikatı"
     },
     "fieldHint": {
       "tenantId": "Tenant-in GUID-i, \"common\" və ya domen adı deyil.",
       "allowedDomains": "Virgüllə ayrılmışdır. Yalnız bu domenlərin Google Workspace hesabları daxil ola bilər.",
       "idField": "Userinfo cavabındakı şəxsi müəyyən edən sahə; heç vaxt dəyişmir.",
-      "groupsField": "İstəyə bağlıdır. Olmazsa yalnız varsayılan rol tətbiq olunur."
+      "groupsField": "İstəyə bağlıdır. Olmazsa yalnız varsayılan rol tətbiq olunur.",
+      "ldap_serverUrl": "ldaps:// və ya ldap://, port standart deyilsə, port ilə.",
+      "ldap_userFilter": "{username} olmalıdır; girişdə yazılan adla əvəz olunur.",
+      "ldap_idField": "Şəxsi müəyyən edən atribut; heç vaxt dəyişmir.",
+      "ldap_groupBaseDn": "İstəyə bağlı. Qrupları istifadəçi atributundan oxumaq əvəzinə burada axtarmaq üçün doldurun. Yalnız birbaşa üzvlər sayılır.",
+      "ldap_caCertificate": "İstəyə bağlı. Özəl sertifikat mərkəzinin PEM sertifikatı."
     },
     "form": {
       "back": "Girişə geri qayıt",
@@ -4835,7 +4858,15 @@
       "scopes": "Scopes",
       "scopesHint": "Boşluqla ayrılmışdır. Tipin varsayılanı üçün boş saxlayın.",
       "sessionMaxHours": "Sessiyanın müddəti (saat)",
-      "sessionMaxHoursHint": "Identitet təminatçısının girişindən sonra sessiyanın nə qədər müddət üçün yenilənə biləcəyi, 1-dən 720-yə qədər. Ondan sonra yeni giriş tələb olunur. Varsayılan 12."
+      "sessionMaxHoursHint": "Identitet təminatçısının girişindən sonra sessiyanın nə qədər müddət üçün yenilənə biləcəyi, 1-dən 720-yə qədər. Ondan sonra yeni giriş tələb olunur. Varsayılan 12.",
+      "bindDn": "Bind DN",
+      "bindPassword": "Bind şifrəsi",
+      "securityNone": "Yoxdur",
+      "plaintextWarning": "Şifrələmə olmadan şifrələr şəbəkədə açıq mətn kimi ötürülür.",
+      "testHintLdap": "Qoşulur, bind DN ilə daxil olur və əsas DN-i oxuyur. İstifadəçi girişini yoxlamır.",
+      "testNeedsPassword": "Bağlantını yoxlamaq üçün yadda saxlayın və ya bind şifrəsini yenidən yazın.",
+      "groupsAttribute": "Qrup atributu",
+      "groupsAttributeHint": "Qrupları sadalayan istifadəçi atributu. memberOf üçün boş saxlayın. Qrupların əsas DN-i təyin edildikdə nəzərə alınmır."
     }
   },
   "apiErrors": {
