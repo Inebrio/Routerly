@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "İşe yaradığını kontrol et",
       "restart": "{{client}} yeniden başlatın, ona bir istem gönderin, sonra çağrıyı görüntüleyin",
+      "restartAgent": "Aracıyı yeniden başlatın, Microsoft 365 Copilot'tan ona bir mesaj gönderin, ardından çağrıyı şurada arayın:",
       "usageLink": "Kullanım",
       "cliReports": "Aynı makineden CLI bulduğu şeyi bildir:"
     }

@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "機能することを確認",
       "restart": "{{client}}を再起動し、プロンプトを送信してから、",
+      "restartAgent": "エージェントを再起動し、Microsoft 365 Copilot からメッセージを送信してから、次の画面で呼び出しを確認してください:",
       "usageLink": "使用状況",
       "cliReports": "同じマシンから、CLIは見つかったものを報告します:"
     }

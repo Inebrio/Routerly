@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "작동했는지 확인하세요",
       "restart": "{{client}}을 다시 시작하고, 메시지를 보낸 다음",
+      "restartAgent": "에이전트를 다시 시작하고 Microsoft 365 Copilot에서 메시지를 보낸 다음, 여기에서 호출을 확인하세요:",
       "usageLink": "사용량",
       "cliReports": "동일한 컴퓨터에서 CLI는 찾는 것을 보고합니다:"
     }

@@ -3965,6 +3965,7 @@
     "checkItWorked": {
       "title": "Kiểm tra nó đã hoạt động",
       "restart": "Khởi động lại {{client}}, gửi cho nó một nhắc, sau đó tìm cuộc gọi trong",
+      "restartAgent": "Khởi động lại tác nhân, gửi cho nó một tin nhắn từ Microsoft 365 Copilot, sau đó tìm cuộc gọi trong",
       "usageLink": "Mức sử dụng",
       "cliReports": "Từ cùng một máy, CLI báo cáo những gì nó tìm thấy:"
     }
