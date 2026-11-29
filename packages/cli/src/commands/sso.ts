@@ -1,145 +1,244 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { api } from '../api.js';
-import type { SsoGroupMapping } from '@routerly/shared';
+import { api, ApiError } from '../api.js';
+import { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, type SsoProviderView } from '@routerly/shared';
 
-interface SsoView {
-  enabled: boolean;
-  issuer: string;
-  clientId: string;
-  clientSecretSet: boolean;
-  groupsClaim: string;
-  defaultRoleId?: string;
-  mappings: SsoGroupMapping[];
-  redirectUri: string;
-  sessionMaxHours: number;
-  /** The redirect URI points at localhost but the caller is not on the service machine. */
-  publicUrlWarning?: boolean;
-}
-
-/** The PUT takes the whole config: read it, change one thing, write it back (the secret is kept when omitted). */
-async function update(change: (c: Omit<SsoView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'>) => object): Promise<SsoView> {
-  const { clientSecretSet: _s, redirectUri: _r, publicUrlWarning: _w, ...base } = await api<SsoView>('GET', '/api/sso/config');
-  return api<SsoView>('PUT', '/api/sso/config', change(base));
-}
+// `routerly sso`: sign-in systems (OIDC / OAuth 2.0 identity providers) and the mapping of their groups to roles and routers.
+// Same names and fields as the API (`/api/sso/providers`) and the dashboard (Settings > Access).
 
 const fail = (err: unknown): never => {
-  console.error(chalk.red(`Error: ${(err as Error).message}`));
+  console.error(chalk.red(err instanceof ApiError ? `Error: ${err.message}` : `Error: ${(err as Error).message}`));
   process.exit(1);
 };
 
-export function makeSsoCommand(): Command {
-  const cmd = new Command('sso').description('Single sign-on (OIDC): identity provider and group mapping to roles and routers');
+const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const fieldKeys = [...new Set(SSO_PROVIDER_TYPES.flatMap((t) => t.fields.map((f) => f.key)))];
 
-  cmd.command('show')
-    .description('Show the single sign-on configuration and the group mapping')
-    .addHelpText('after', `
-Examples:
-  routerly sso show
-`)
-    .action(async () => {
+type Opts = Record<string, string | boolean | undefined> & { type?: string; label?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; scopes?: string; defaultRole?: string | false; sessionMaxHours?: string; json?: boolean };
+
+/** The type's fields given as options (`--tenant-id ...`), or `--param key=value`. Only keys that were given. */
+function paramsFrom(o: Opts, extra: string[] = []): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of fieldKeys) if (typeof o[k] === 'string') out[k] = o[k] as string;
+  for (const e of extra) { const i = e.indexOf('='); if (i < 1) fail(new Error(`Invalid --param "${e}". Expected key=value.`)); out[e.slice(0, i)] = e.slice(i + 1); }
+  return out;
+}
+const collect = (v: string, prev: string[] = []) => [...prev, v];
+
+function withFieldOptions(c: Command): Command {
+  for (const k of fieldKeys) c.option(`--${kebab(k)} <value>`, `Type field "${k}" (see: routerly sso types)`);
+  return c.option('--param <key=value>', 'Type field by name (repeatable)', collect);
+}
+
+function hours(v: string | undefined): number | undefined {
+  if (v === undefined) return undefined;
+  const n = Number(v);
+  if (!(Number.isInteger(n) && n >= 1 && n <= 720)) fail(new Error('--session-max-hours must be a whole number from 1 to 720'));
+  return n;
+}
+
+const stateText = (p: SsoProviderView) => (p.enabled ? chalk.green('enabled') : chalk.yellow('disabled'));
+const testText = (p: SsoProviderView) => (!p.lastTest ? chalk.gray('never') : p.lastTest.ok ? chalk.green(`ok ${p.lastTest.at.slice(0, 16).replace('T', ' ')}`) : chalk.red(`failed ${p.lastTest.at.slice(0, 16).replace('T', ' ')}`));
+
+function describeProvider(p: SsoProviderView): void {
+  const d = ssoTypeOf(p.type);
+  console.log(`${chalk.bold(p.label)} (${p.id}) ${stateText(p)}`);
+  console.log(`${chalk.cyan('Type')}          ${d?.name ?? p.type}`);
+  for (const [k, v] of Object.entries(p.params)) console.log(`${chalk.cyan(k.padEnd(13))} ${v}`);
+  console.log(`${chalk.cyan('Client ID')}     ${p.clientId}`);
+  console.log(`${chalk.cyan('Client secret')} ${p.clientSecretSet ? 'set' : chalk.gray('none (public client, PKCE)')}`);
+  console.log(`${chalk.cyan('Groups')}        ${p.groupsClaim ?? d?.defaultGroupsClaim ?? 'groups'}`);
+  console.log(`${chalk.cyan('Default role')}  ${p.defaultRoleId ?? chalk.gray('none (users with no mapped group are refused)')}`);
+  console.log(`${chalk.cyan('Session')}       ${p.sessionMaxHours ?? 12} h after the identity provider login, then sign in again`);
+  console.log(`${chalk.cyan('Last test')}     ${testText(p)}${p.lastTest ? chalk.gray(`  ${p.lastTest.message}`) : ''}`);
+  console.log(`${chalk.cyan('Accounts')}      ${p.linkedAccounts}`);
+  console.log(`${chalk.cyan('Redirect URI')}  ${p.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
+  if (p.publicUrlWarning) console.log(chalk.yellow('Warning: the redirect URI uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
+  if (p.mappings.length === 0) { console.log(chalk.gray('\nNo group mapping.')); return; }
+  const table = new Table({ head: ['IdP group', 'Role', 'Routers'].map((h) => chalk.cyan(h)) });
+  for (const m of p.mappings) table.push([m.group, m.roleId, m.routerIds.join(', ') || chalk.gray('all routers')]);
+  console.log('\n' + table.toString());
+}
+
+export function makeSsoCommand(): Command {
+  const cmd = new Command('sso').description('Single sign-on: sign-in systems (OIDC, OAuth 2.0) and group mapping to roles and routers');
+  const url = (id: string) => `/api/sso/providers/${encodeURIComponent(id)}`;
+
+  cmd.command('types')
+    .description('List the provider types and the fields each one needs')
+    .option('--json', 'Output raw JSON')
+    .action((o: { json?: boolean }) => {
+      if (o.json) return void console.log(JSON.stringify(SSO_PROVIDER_TYPES, null, 2));
+      const table = new Table({ head: ['Type', 'Name', 'Protocol', 'Fields (* required)', 'Groups'].map((h) => chalk.cyan(h)) });
+      for (const g of SSO_TYPE_GROUPS) for (const t of SSO_PROVIDER_TYPES.filter((x) => x.group === g)) {
+        table.push([t.type, t.name, t.protocol, t.fields.map((f) => `--${kebab(f.key)}${f.required && !f.default ? '*' : ''}`).join(' ') || '-', t.defaultGroupsClaim]);
+      }
+      console.log(table.toString());
+      console.log(chalk.gray('\nroutery sso add <id> --type <type> --client-id <id> [--client-secret <secret>] [fields]'.replace('routery', 'routerly')));
+    });
+
+  cmd.command('list')
+    .description('List the sign-in systems')
+    .option('--json', 'Output raw JSON')
+    .action(async (o: { json?: boolean }) => {
       try {
-        const c = await api<SsoView>('GET', '/api/sso/config');
-        console.log(`${chalk.cyan('Status')}        ${c.enabled ? chalk.green('enabled') : chalk.yellow('disabled')}`);
-        console.log(`${chalk.cyan('Issuer')}        ${c.issuer || chalk.gray('(not set)')}`);
-        console.log(`${chalk.cyan('Client ID')}     ${c.clientId || chalk.gray('(not set)')}`);
-        console.log(`${chalk.cyan('Client secret')} ${c.clientSecretSet ? 'set' : chalk.gray('none (public client, PKCE)')}`);
-        console.log(`${chalk.cyan('Groups claim')}  ${c.groupsClaim}`);
-        console.log(`${chalk.cyan('Default role')}  ${c.defaultRoleId ?? chalk.gray('none (users with no mapped group are refused)')}`);
-        console.log(`${chalk.cyan('Session')}       ${c.sessionMaxHours} h after the identity provider login, then sign in again`);
-        console.log(`${chalk.cyan('Redirect URI')}  ${c.redirectUri}  ${chalk.gray('(register it at the identity provider)')}`);
-        if (c.publicUrlWarning) console.log(chalk.yellow('Warning: the redirect URI uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
-        if (c.mappings.length === 0) { console.log(chalk.gray('\nNo group mapping.')); return; }
-        const table = new Table({ head: ['IdP group', 'Role', 'Routers'].map(h => chalk.cyan(h)) });
-        for (const m of c.mappings) table.push([m.group, m.roleId, m.routerIds.join(', ') || chalk.gray('all routers')]);
-        console.log('\n' + table.toString());
+        const list = await api<SsoProviderView[]>('GET', '/api/sso/providers');
+        if (o.json) return void console.log(JSON.stringify(list, null, 2));
+        if (!list.length) return void console.log(chalk.yellow('No sign-in system configured. Add one: routerly sso add <id> --type oidc ...  (types: routerly sso types)'));
+        const table = new Table({ head: ['ID', 'Name', 'Type', 'State', 'Accounts', 'Last test'].map((h) => chalk.cyan(h)) });
+        for (const p of list) table.push([p.id, p.label, ssoTypeOf(p.type)?.name ?? p.type, stateText(p), p.linkedAccounts, testText(p)]);
+        console.log(table.toString());
       } catch (err) { fail(err); }
     });
 
-  cmd.command('set')
-    .description('Set the identity provider (only the options given change)')
-    .addHelpText('after', `
-Examples:
-  routerly sso set --issuer https://idp.example.com/realms/corp --client-id routerly --client-secret s3cret
-  routerly sso set --groups-claim roles --default-role viewer
-  routerly sso set --session-max-hours 8
-  routerly sso set --enable
-  routerly sso set --no-default-role
+  cmd.command('show <id>')
+    .description('Show a sign-in system and its group mapping')
+    .option('--json', 'Output raw JSON')
+    .action(async (id: string, o: { json?: boolean }) => {
+      try {
+        const p = await api<SsoProviderView>('GET', url(id));
+        if (o.json) return void console.log(JSON.stringify(p, null, 2));
+        describeProvider(p);
+      } catch (err) { fail(err); }
+    });
 
-Note: the groups must be in the ID token (claim "groups" by default).
-`)
-    .option('--issuer <url>', 'Issuer URL (the discovery document must be reachable)')
-    .option('--client-id <id>', 'OIDC client id')
-    .option('--client-secret <secret>', 'OIDC client secret; empty string removes it')
-    .option('--groups-claim <name>', 'ID token claim that lists the groups')
+  const common = (c: Command) => withFieldOptions(c)
+    .option('--label <name>', 'Name shown on the login button')
+    .option('--client-id <id>', 'Client id registered at the identity provider')
+    .option('--client-secret <secret>', 'Client secret; empty string removes it')
+    .option('--groups-claim <name>', 'Claim (or userinfo field) that lists the groups')
+    .option('--scopes <scopes>', 'Scopes, space separated (default depends on the type)')
     .option('--default-role <role>', 'Role for users with no mapped group')
     .option('--no-default-role', 'Refuse users with no mapped group')
-    .option('--session-max-hours <hours>', 'Hours a session can be refreshed after the identity provider login (1-720, default 12)')
-    .option('--enable', 'Turn single sign-on on')
-    .option('--disable', 'Turn single sign-on off')
-    .action(async (o: { issuer?: string; clientId?: string; clientSecret?: string; groupsClaim?: string; defaultRole?: string | false; sessionMaxHours?: string; enable?: boolean; disable?: boolean }) => {
-      if (o.enable && o.disable) { console.error(chalk.red('Error: --enable and --disable cannot be used together')); process.exit(1); }
-      const hours = o.sessionMaxHours === undefined ? undefined : Number(o.sessionMaxHours);
-      if (hours !== undefined && !(Number.isInteger(hours) && hours >= 1 && hours <= 720)) { console.error(chalk.red('Error: --session-max-hours must be a whole number from 1 to 720')); process.exit(1); }
+    .option('--session-max-hours <hours>', 'Hours a session can be refreshed after the identity provider login (1-720, default 12)');
+
+  common(cmd.command('add <id>').description('Add a sign-in system (disabled until you enable it)')
+    .requiredOption('--type <type>', `Provider type: ${SSO_PROVIDER_TYPES.map((t) => t.type).join(', ')}`)
+    .option('--enable', 'Turn it on right away')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly sso add corp-kc --type keycloak --server-url https://sso.example.com --realm corp --client-id routerly --client-secret s3cret
+  routerly sso add entra --type microsoft --tenant-id 11111111-2222-3333-4444-555555555555 --client-id <app-id> --client-secret <secret>
+  routerly sso add google --type google --allowed-domains example.com --client-id <id> --client-secret <secret>
+  routerly sso add gh --type github --client-id <id> --client-secret <secret>
+
+Then: routerly sso test <id>, routerly sso map add <id> <group> --role <role>, routerly sso enable <id>.
+Register the redirect URI shown by "routerly sso show <id>" at the identity provider.
+`))
+    .action(async (id: string, o: Opts & { enable?: boolean }) => {
       try {
-        const saved = await update(c => {
-          const { defaultRoleId: oldDefault, ...rest } = c;
-          const defaultRoleId = o.defaultRole === false ? undefined : (o.defaultRole ?? oldDefault);
-          return {
-            ...rest,
-            ...(o.issuer !== undefined ? { issuer: o.issuer } : {}),
-            ...(o.clientId !== undefined ? { clientId: o.clientId } : {}),
-            ...(o.clientSecret !== undefined ? { clientSecret: o.clientSecret } : {}),
-            ...(o.groupsClaim !== undefined ? { groupsClaim: o.groupsClaim } : {}),
-            ...(hours !== undefined ? { sessionMaxHours: hours } : {}),
-            ...(defaultRoleId ? { defaultRoleId } : {}),
-            ...(o.enable ? { enabled: true } : o.disable ? { enabled: false } : {}),
-          };
-        });
-        console.log(chalk.green(`✓ Single sign-on ${saved.enabled ? 'enabled' : 'saved (disabled)'}.`));
-        console.log(chalk.gray(`  Redirect URI to register at the identity provider: ${saved.redirectUri}`));
-        if (saved.publicUrlWarning) console.log(chalk.yellow('  Warning: this address uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
+        if (!o.clientId) fail(new Error('--client-id is required'));
+        const body = {
+          id, type: o.type, label: o.label ?? ssoTypeOf(o.type!)?.name ?? id, params: paramsFrom(o, (o['param'] as unknown as string[] | undefined) ?? []), clientId: o.clientId,
+          ...(o.clientSecret ? { clientSecret: o.clientSecret } : {}), ...(o.groupsClaim ? { groupsClaim: o.groupsClaim } : {}), ...(o.scopes ? { scopes: o.scopes } : {}),
+          ...(typeof o.defaultRole === 'string' ? { defaultRoleId: o.defaultRole } : {}), ...(hours(o.sessionMaxHours) ? { sessionMaxHours: hours(o.sessionMaxHours) } : {}),
+          ...(o.enable ? { enabled: true } : {}),
+        };
+        const p = await api<SsoProviderView>('POST', '/api/sso/providers', body);
+        if (o.json) return void console.log(JSON.stringify(p, null, 2));
+        console.log(chalk.green(`✓ Sign-in system "${p.id}" added${p.enabled ? '' : ' (disabled)'}.`));
+        console.log(chalk.gray(`  Redirect URI to register at the identity provider: ${p.redirectUri}`));
+        if (p.publicUrlWarning) console.log(chalk.yellow('  Warning: this address uses localhost. Set the public URL first: routerly service configure --public-url https://routerly.example.com'));
       } catch (err) { fail(err); }
     });
 
-  cmd.command('test')
-    .description('Check that the identity provider answers with a valid discovery document')
-    .option('--issuer <url>', 'Issuer to test (default: the configured one)')
-    .action(async (o: { issuer?: string }) => {
+  common(cmd.command('set <id>').description('Change a sign-in system (only the options given change)')
+    .option('--enable', 'Turn it on').option('--disable', 'Turn it off')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly sso set entra --label "Microsoft" --default-role viewer
+  routerly sso set corp-kc --groups-claim roles --session-max-hours 8
+  routerly sso set corp-kc --enable
+
+The identity fields (issuer, tenant, endpoints) are locked while accounts are linked: add a new system instead.
+`))
+    .action(async (id: string, o: Opts & { enable?: boolean; disable?: boolean }) => {
+      if (o.enable && o.disable) fail(new Error('--enable and --disable cannot be used together'));
       try {
-        const r = await api<{ issuer: string; authorizationEndpoint: string }>('POST', '/api/sso/test', o.issuer ? { issuer: o.issuer } : {});
-        console.log(chalk.green(`✓ ${r.issuer} answers (authorization endpoint ${r.authorizationEndpoint})`));
+        const params = paramsFrom(o, (o['param'] as unknown as string[] | undefined) ?? []);
+        const body = {
+          ...(o.label !== undefined ? { label: o.label } : {}), ...(o.clientId !== undefined ? { clientId: o.clientId } : {}),
+          ...(o.clientSecret !== undefined ? { clientSecret: o.clientSecret } : {}), ...(o.groupsClaim !== undefined ? { groupsClaim: o.groupsClaim } : {}),
+          ...(o.scopes !== undefined ? { scopes: o.scopes } : {}),
+          ...(o.defaultRole === false ? { defaultRoleId: null } : typeof o.defaultRole === 'string' ? { defaultRoleId: o.defaultRole } : {}),
+          ...(hours(o.sessionMaxHours) ? { sessionMaxHours: hours(o.sessionMaxHours) } : {}),
+          ...(Object.keys(params).length ? { params } : {}),
+          ...(o.enable ? { enabled: true } : o.disable ? { enabled: false } : {}),
+        };
+        if (!Object.keys(body).length) fail(new Error('Nothing to change. Pass at least one option.'));
+        const p = await api<SsoProviderView>('PATCH', url(id), body);
+        if (o.json) return void console.log(JSON.stringify(p, null, 2));
+        console.log(chalk.green(`✓ Sign-in system "${p.id}" saved (${p.enabled ? 'enabled' : 'disabled'}).`));
       } catch (err) { fail(err); }
     });
 
-  const map = cmd.command('map').description('Map identity provider groups to a role and routers');
+  for (const [name, enabled] of [['enable', true], ['disable', false]] as const) {
+    cmd.command(`${name} <id>`).description(`Turn a sign-in system ${enabled ? 'on' : 'off'}`)
+      .action(async (id: string) => {
+        try {
+          await api('PATCH', url(id), { enabled });
+          console.log(chalk.green(`✓ Sign-in system "${id}" ${enabled ? 'enabled' : 'disabled'}.`));
+        } catch (err) { fail(err); }
+      });
+  }
 
-  map.command('add <group>')
+  cmd.command('remove <id>')
+    .description('Delete a sign-in system: its linked accounts are suspended')
+    .option('--yes', 'Do not ask for confirmation')
+    .action(async (id: string, o: { yes?: boolean }) => {
+      try {
+        const p = await api<SsoProviderView>('GET', url(id));
+        if (!o.yes) {
+          console.error(chalk.yellow(`"${p.label}" has ${p.linkedAccounts} linked account(s): they will be suspended. Run again with --yes to delete it.`));
+          process.exit(1);
+        }
+        await api('DELETE', url(id));
+        console.log(chalk.green(`✓ Sign-in system "${id}" deleted${p.linkedAccounts ? `; ${p.linkedAccounts} account(s) suspended` : ''}.`));
+      } catch (err) { fail(err); }
+    });
+
+  cmd.command('test <id>')
+    .description('Check that the identity provider answers (OIDC: discovery document; OAuth 2.0 and GitHub: reachability only). The result is saved.')
+    .action(async (id: string) => {
+      try {
+        const r = await api<{ ok: boolean; message: string }>('POST', `${url(id)}/test`, {});
+        if (!r.ok) { console.error(chalk.red(`✗ ${r.message}`)); process.exit(1); }
+        console.log(chalk.green(`✓ ${r.message}`));
+      } catch (err) { fail(err); }
+    });
+
+  const map = cmd.command('map').description('Map identity provider groups to a role and routers (per sign-in system)');
+
+  map.command('add <id> <group>')
     .description('Add or replace the rule of an IdP group')
     .requiredOption('--role <role>', 'Role given to the members')
     .option('--router <id...>', 'Routers the members can reach (default: all routers)')
     .addHelpText('after', `
 Rules are checked in the order they were added: the first match gives the role, all matches together give the routers.
+The group is what the type reports: a group, a Google Workspace domain, a GitHub org or "org/team".
 
 Examples:
-  routerly sso map add platform-admins --role admin
-  routerly sso map add team-support --role operator --router support
+  routerly sso map add corp-kc platform-admins --role admin
+  routerly sso map add corp-kc team-support --role operator --router support
 `)
-    .action(async (group: string, o: { role: string; router?: string[] }) => {
+    .action(async (id: string, group: string, o: { role: string; router?: string[] }) => {
       try {
-        await update(c => ({ ...c, mappings: [...c.mappings.filter(m => m.group !== group), { group, roleId: o.role, routerIds: o.router ?? [] }] }));
-        console.log(chalk.green(`✓ Group "${group}" → role ${o.role}, ${o.router?.length ? `routers ${o.router.join(', ')}` : 'all routers'}.`));
+        const cur = await api<SsoProviderView>('GET', url(id));
+        await api('PATCH', url(id), { mappings: [...cur.mappings.filter((m) => m.group !== group), { group, roleId: o.role, routerIds: o.router ?? [] }] });
+        console.log(chalk.green(`✓ ${id}: group "${group}" → role ${o.role}, ${o.router?.length ? `routers ${o.router.join(', ')}` : 'all routers'}.`));
       } catch (err) { fail(err); }
     });
 
-  map.command('remove <group>')
+  map.command('remove <id> <group>')
     .description('Remove the rule of an IdP group')
-    .action(async (group: string) => {
+    .action(async (id: string, group: string) => {
       try {
-        const cur = await api<SsoView>('GET', '/api/sso/config');
-        if (!cur.mappings.some(m => m.group === group)) { console.error(chalk.red(`Error: no rule for group "${group}"`)); process.exit(1); }
-        await update(c => ({ ...c, mappings: c.mappings.filter(m => m.group !== group) }));
+        const cur = await api<SsoProviderView>('GET', url(id));
+        if (!cur.mappings.some((m) => m.group === group)) fail(new Error(`no rule for group "${group}"`));
+        await api('PATCH', url(id), { mappings: cur.mappings.filter((m) => m.group !== group) });
         console.log(chalk.green(`✓ Rule for "${group}" removed. Existing accounts keep their role until their next login.`));
       } catch (err) { fail(err); }
     });

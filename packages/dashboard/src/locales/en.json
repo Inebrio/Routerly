@@ -1675,46 +1675,8 @@
       "users": "Users",
       "roles": "Roles",
       "audit": "Audit log",
-      "about": "About"
-    },
-    "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Let people sign in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. Local accounts keep working.",
-      "enabled": "Enable single sign-on",
-      "enabledHint": "Adds a “Sign in with single sign-on” button to the login page.",
-      "issuer": "Issuer URL",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Saved — leave empty to keep it",
-      "secretNone": "None (public client, PKCE)",
-      "removeSecret": "Remove the saved secret",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Register this address at the identity provider as an allowed redirect.",
-      "groupsClaim": "Groups claim",
-      "groupsClaimHint": "Claim of the ID token that lists the user's groups.",
-      "defaultRole": "Role when no group matches",
-      "defaultRoleNone": "None — refuse the login",
-      "defaultRoleHint": "With a role set, users with no mapped group get it on every router.",
-      "mappings": "Group mapping",
-      "mappingsHint": "The first matching rule gives the role; all matching rules together give the routers. A rule with no router gives every router. Role and routers are updated at each login.",
-      "noMappings": "No rule yet: nobody can sign in unless a default role is set.",
-      "group": "Identity provider group",
-      "role": "Role",
-      "allRouters": "All routers",
-      "addRule": "Add rule",
-      "removeRule": "Remove the rule for {{group}}",
-      "save": "Save",
-      "test": "Test connection",
-      "saved": "Single sign-on settings saved.",
-      "testOk": "{{issuer}} answers and publishes a valid discovery document.",
-      "errors": {
-        "loadFailed": "Could not load the single sign-on settings",
-        "saveFailed": "Could not save the single sign-on settings",
-        "testFailed": "The identity provider could not be reached"
-      },
-      "sessionMaxHours": "Session length (hours)",
-      "sessionMaxHoursHint": "After this many hours from the identity provider login, people must sign in there again. Group changes and removals at the provider take effect then (the session already open can last up to one hour more). From 1 to 720.",
-      "publicUrlWarning": "The redirect URI uses localhost, but you are not on this machine. Set the public URL first in $t(app.nav.settings) › General (CLI: routerly service configure --public-url), then register the redirect URI shown here at the identity provider."
+      "about": "About",
+      "access": "Access"
     }
   },
   "routers": {
@@ -3289,8 +3251,14 @@
         "sso_no_group": "Your identity provider groups are not mapped to any role. Ask your administrator to give you access.",
         "sso_disabled": "Single sign-on is not enabled.",
         "sso_reauth_required": "Your single sign-on session has ended. Sign in again with your identity provider.",
-        "account_suspended": "This account is suspended: its identity provider groups no longer match any role. Ask your administrator."
-      }
+        "account_suspended": "This account is suspended: its identity provider groups no longer match any role. Ask your administrator.",
+        "sso_failed": "Single sign-on failed.",
+        "sso_domain_not_allowed": "This account is not allowed: only Google Workspace accounts of the allowed domains can sign in.",
+        "sso_groups_overage": "You belong to too many groups for the identity provider to list them. Ask the administrator to reduce them.",
+        "local_login_disabled": "Password login is turned off: sign in with single sign-on."
+      },
+      "signInWith": "Sign in with {{name}}",
+      "onlySso": "Password login is turned off: sign in with single sign-on."
     }
   },
   "setup": {
@@ -3765,6 +3733,9 @@
     "ssoBadgeHint": "Created by single sign-on: it cannot sign in with a password.",
     "suspendedBadge": "Suspended",
     "suspendedHint": "Its identity provider groups no longer match any role. It cannot use Routerly until it signs in again with a mapped group.",
+    "ssoProviderDeleted": "Sign-in system deleted",
+    "ssoProviderOff": "(off)",
+    "noEmail": "no email from the sign-in system",
     "actions": {
       "edit": "Edit",
       "delete": "Remove"
@@ -3784,7 +3755,7 @@
       "loadFailed": "Failed to load user",
       "saveFailed": "Failed to save"
     },
-    "ssoManaged": "This account is managed by single sign-on. Email, role and routers follow the identity provider groups at each login; change the group mapping in $t(app.nav.settings) › Security.",
+    "ssoManaged": "This account is managed by {{name}}. Email, role and routers follow the identity provider groups at each login; change the group mapping in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "This account is suspended: the last single sign-on login was refused because its groups match no role. Role and routers shown are the last known ones. It works again after the next successful single sign-on login."
   },
   "roles": {
@@ -4008,6 +3979,7 @@
     "checkItWorked": {
       "title": "Check it worked",
       "restart": "Restart {{client}}, send it a prompt, then look for the call in",
+      "restartAgent": "Restart the agent, send it a message from Microsoft 365 Copilot, then look for the call in",
       "usageLink": "Usage",
       "cliReports": "From the same machine, the CLI reports what it finds:"
     }
@@ -4689,6 +4661,191 @@
       "loadFailed": "Failed to load spend groups",
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
+    }
+  },
+  "access": {
+    "title": "Access",
+    "intro": "Sign-in systems (single sign-on) let people log in with your identity provider. Accounts are created at the first login; role and routers come from the groups the provider sends. You can keep several systems active at once.",
+    "add": "Add sign-in system",
+    "readOnly": "Read only: you need the $t(app.nav.settings) write permission to change this.",
+    "noPermission": "You do not have permission to see the sign-in systems.",
+    "emptyTitle": "No sign-in system yet",
+    "empty": "Add one to let people sign in with Keycloak, Microsoft Entra ID, Google, GitHub or any OpenID Connect provider.",
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "state": "State",
+      "accounts": "Accounts",
+      "lastTest": "Last test"
+    },
+    "state": {
+      "enabled": "Active",
+      "disabled": "Off"
+    },
+    "test": {
+      "never": "Never tested",
+      "ok": "Passed",
+      "failed": "Failed"
+    },
+    "edit": "Edit",
+    "view": "View",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "delete": "Delete",
+    "close": "Close",
+    "save": "Save",
+    "saving": "Saving…",
+    "confirmDelete": "Delete the sign-in system \"{{name}}\"? Its {{count}} linked account(s) will be suspended and can no longer sign in.",
+    "errors": {
+      "loadFailed": "Could not load the sign-in systems.",
+      "saveFailed": "Could not save.",
+      "deleteFailed": "Could not delete the sign-in system.",
+      "testFailed": "The test could not run."
+    },
+    "local": {
+      "title": "Sign in with email and password",
+      "on": "On",
+      "off": "Off",
+      "toggle": "Only single sign-on",
+      "toggleHint": "Turn off the email and password login: only the sign-in systems below can sign in.",
+      "reason": {
+        "providers": "Not available yet: turn on a sign-in system and run its connection test first.",
+        "accounts": "Not available yet: an administrator (with the $t(app.nav.settings) write permission) must have signed in through an active, tested sign-in system, so someone can still turn the password login back on."
+      },
+      "recovery": "If the identity provider stops working, turn the password login back on from the machine where the service runs:",
+      "confirm": "Local accounts will no longer be able to sign in with email and password, only through: {{systems}}. If the identity provider fails you can turn the password login back on from the service machine with \"routerly auth local-login enable --recovery\". Continue?",
+      "confirmLabel": "Turn off password login"
+    },
+    "group": {
+      "cloud": "Cloud identity",
+      "enterprise": "Enterprise and self-hosted",
+      "developer": "Developers",
+      "standard": "Standard protocols"
+    },
+    "ruleKind": {
+      "group": "IdP group",
+      "domain": "Google Workspace domain",
+      "org": "GitHub organization or org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Sign in with work accounts of a Microsoft Entra ID (Azure AD) tenant.",
+        "register": "In the Microsoft Entra admin center: App registrations › New registration, platform Web, and paste this address as redirect URI. Create a client secret under Certificates & secrets. Under Token configuration add the groups claim (security groups): the rules match the group object IDs. The redirect URI must use https; http works only for localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Customer sign-in through an Azure AD B2C user flow.",
+        "register": "In your B2C tenant register a web application with this address as redirect URI and create a client secret. B2C does not send groups by itself: add a custom attribute to the user flow and enter its claim name under Advanced settings; without it, only the default role applies. The redirect URI must use https; http works only for localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Sign in with an Amazon Cognito user pool.",
+        "register": "In the user pool: App integration › App client, with the authorization code grant and this address as callback URL. Groups arrive in the cognito:groups claim. The redirect URI must use https; http works only for localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Sign in with Google accounts of your company domains. Personal Google accounts are always refused.",
+        "register": "In the Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application), and paste this address as authorized redirect URI. The rules match the Workspace domain of the account. The redirect URI must use https; http works only for localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Sign in with a realm of your Keycloak server.",
+        "register": "In the realm: Clients › Create client (OpenID Connect), Client authentication on for a secret, and add this address to Valid redirect URIs. To send groups add the mapper \"Group Membership\" with \"Full group path\" off."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Sign in with an Okta authorization server.",
+        "register": "In Okta: Applications › Create App Integration (OIDC, Web application) with this address as sign-in redirect URI. Add a groups claim to the authorization server (filter by regex) so groups reach the token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Sign in with GitHub. The rules match organizations (\"org\") and teams (\"org/team\"); the account needs a verified primary email.",
+        "register": "In GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, with this address as authorization callback URL, and create a client secret. Organizations that restrict OAuth apps are not visible to the login unless they approve this app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Any identity provider that publishes an OpenID Connect discovery document.",
+        "register": "Register a confidential or public client at your provider with this address as redirect URI. The groups must be in the ID token (claim \"groups\" by default)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "A provider that speaks plain OAuth 2.0 (no ID token): the person is identified by the userinfo endpoint.",
+        "register": "Register a client at your provider with this address as redirect URI, then enter its authorization, token and userinfo endpoints and the names of the fields in the userinfo answer."
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta domain",
+      "authServer": "Authorization server",
+      "allowedDomains": "Allowed domains",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C tenant name",
+      "policy": "User flow (policy)",
+      "region": "AWS region",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id field",
+      "emailField": "Email field",
+      "nameField": "Name field",
+      "groupsField": "Groups field"
+    },
+    "fieldHint": {
+      "tenantId": "The tenant GUID, not \"common\" or a domain name.",
+      "allowedDomains": "Comma-separated. Only Google Workspace accounts of these domains can sign in.",
+      "idField": "Field of the userinfo answer that identifies the person; it never changes.",
+      "groupsField": "Optional. Without it only the default role applies."
+    },
+    "form": {
+      "back": "Back to $t(settings.tabs.access)",
+      "titleNew": "Add sign-in system",
+      "titleEdit": "Sign-in system {{name}}",
+      "pickType": "Provider type",
+      "pickTypeFirst": "Choose a provider type first.",
+      "label": "Name",
+      "labelHint": "Shown on the login button, for example \"Sign in with Company SSO\".",
+      "id": "Identifier",
+      "idHint": "Lowercase letters, digits and dashes. It cannot be changed later.",
+      "lockedHint": "Locked while accounts are linked. To connect a different identity provider, create a new sign-in system.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Stored: leave empty to keep it",
+      "secretNone": "None (public client, PKCE)",
+      "removeSecret": "Remove the stored secret",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "This address uses localhost, so the provider would send people back to the wrong place. Set the public URL of the service first (Settings › General).",
+      "enabled": "Active",
+      "enabledHint": "Adds a button for this system to the login page.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testOk": "Connection OK",
+      "testFailed": "Connection failed",
+      "testHintOidc": "Reads the provider's discovery document. It does not try a login.",
+      "testHintOauth": "Only checks that the provider's endpoints answer. It does not try a login.",
+      "mappings": "Group mapping",
+      "mappingsHint": {
+        "group": "Members of an IdP group get a role and routers. Rules are checked in this order: the first match gives the role, all matches together give the routers.",
+        "domain": "People of a Google Workspace domain get a role and routers. Rules are checked in this order: the first match gives the role, all matches together give the routers.",
+        "org": "Members of a GitHub organization (\"org\") or team (\"org/team\") get a role and routers. Rules are checked in this order: the first match gives the role, all matches together give the routers."
+      },
+      "noMappings": "No rule yet.",
+      "addRule": "Add rule",
+      "removeRule": "Remove the rule for {{group}}",
+      "role": "Role",
+      "allRouters": "All routers",
+      "defaultRole": "Default role",
+      "defaultRoleNone": "None: refuse people with no matching rule",
+      "defaultRoleHint": "A person with no matching rule gets this role on every router; without it the login is refused.",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Claim (or userinfo field) that lists the groups. Leave empty for the type's default.",
+      "scopes": "Scopes",
+      "scopesHint": "Space-separated. Leave empty for the type's default.",
+      "sessionMaxHours": "Session duration (hours)",
+      "sessionMaxHoursHint": "How long a session can be renewed after the identity provider login, 1 to 720. Then a new login is required. Default 12."
     }
   },
   "apiErrors": {

@@ -41,24 +41,37 @@ POST /api/auth/login
 
 ### Single sign-on
 
-OIDC login (authorization code + PKCE). Public routes, enabled by [`PUT /api/sso/config`](#sso-config):
+OIDC and OAuth 2.0 login (authorization code + PKCE) with several sign-in systems active at once. Public routes:
 
 | Route | Description |
 |-------|-------------|
-| `GET /api/auth/sso/config` | `{ "enabled": true }`: whether to show the SSO button |
-| `GET /api/auth/sso/start?return=<url>` | Redirects to the identity provider. `return` is a dashboard path (`/dashboard/...`) or a loopback address (`http://127.0.0.1:PORT/...`, for the CLI); nothing else is accepted |
-| `GET /api/auth/sso/callback` | Registered at the provider. Checks state, signature (RS256/ES256 against the provider's JWKS), issuer, audience, expiry and nonce, creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` |
-| `POST /api/auth/sso/exchange` `{ "ticket" }` | Single use, 60 seconds. Same answer as login (`token`, `refreshToken`, `user`) |
+| `GET /api/auth/sso/config` | `{ "enabled", "localLogin": "enabled"\|"disabled", "providers": [{ "id", "label", "type" }] }`: active systems only, one login button each (`enabled` is true when there is at least one) |
+| `GET /api/auth/sso/start?return=<url>&provider=<id>` | Redirects to the identity provider. `return` is a dashboard path (`/dashboard/...`) or a loopback address (`http://127.0.0.1:PORT/...`, for the CLI); nothing else is accepted. `provider` is optional only when exactly one system is active (otherwise 400 on the field `provider`); an off or unknown system is 404 `sso_disabled` |
+| `GET /api/auth/sso/callback` | Registered at the provider (the same address for every system; the `state` tells them apart). Checks state and the identity (ID token signature, issuer, audience, expiry, nonce; or the userinfo answer for OAuth 2.0 and GitHub), creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` |
+| `POST /api/auth/sso/exchange` `{ "ticket" }` | Single use, 60 seconds. Same answer as login (`token`, `refreshToken`, `user`), with `user.source: "sso"`, `ssoProviderId` and `ssoProviderLabel` |
 
-Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`), `sso_busy` (503: too many logins in progress).
+Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`), `sso_busy` (503: too many logins in progress). `sso_domain_not_allowed` (a Google account outside the allowed domains, or a personal one), `sso_groups_overage` (Microsoft Entra: too many groups for the token), `sso_provider_exists` (409), `sso_provider_not_found` (404), `sso_identity_locked` (422: issuer, tenant or endpoints changed while accounts are linked), `sso_api_moved` (410: the old `/api/sso/config` and `/api/sso/test`), `local_login_disabled` (403 login, 401 refresh), `local_login_unsafe` (422).
 
-#### SSO configuration {#sso-config}
+#### Sign-in systems {#sso-providers}
+
+`settings:read` to read, `settings:write` to change. The secret is stored encrypted and never returned (`clientSecretSet`).
+
+| Route | Description |
+|-------|-------------|
+| `GET /api/sso/providers`, `GET /api/sso/providers/:id` | The system with `type`, `params`, `mappings`, `defaultRoleId`, `groupsClaim`, `scopes`, `sessionMaxHours`, `lastTest` `{ ok, at, message }`, `redirectUri`, `publicUrlWarning` (`true` when the redirect URI uses localhost and the caller is not on the service machine) and `linkedAccounts` |
+| `GET /api/sso/redirect-uri` | `{ redirectUri, publicUrlWarning }`: the address to register, also before the first system exists |
+| `POST /api/sso/providers` | `id` (`[a-z0-9-]`, never reused once accounts cite it: 409 `sso_provider_exists`), `type` (`microsoft`, `azure-b2c`, `cognito`, `google`, `keycloak`, `okta`, `github`, `oidc`, `oauth2`), `label`, `params` (the fields of the type, see the [guide](../guides/single-sign-on.md#provider-types)), `clientId`, `clientSecret` (required for `google` and `github`), `mappings[{ group, roleId, routerIds }]`, `defaultRoleId`, `groupsClaim`, `scopes`, `sessionMaxHours` (1-720), `enabled` (default false). 422 with `fields[]` for invalid params, an unknown role or router, or a role with permissions the caller does not hold. Audit `sso:provider_create` |
+| `PATCH /api/sso/providers/:id` | Any of the above except `id` and `type`; `clientSecret` omitted = keep, `""` = remove; `null` clears an optional field. Identity params change only with no linked account (422 `sso_identity_locked`). A change of identity, client or secret clears `lastTest`. Audit `sso:provider_update` |
+| `DELETE /api/sso/providers/:id` | 204. Linked accounts are suspended (`sso_provider_deleted`, audit `sso:suspend`). Audit `sso:provider_delete` |
+| `POST /api/sso/providers/:id/test` | Tests and stores `lastTest`. OIDC types: the discovery document (3 s); OAuth 2.0 and GitHub: the endpoints answer (reachability only). Answers `{ ok, at, message }` |
+| `POST /api/sso/providers/test` `{ type, params }` | Same test for a form not saved yet; nothing is stored |
+
+#### Password login {#local-login}
 
 | Route | Permission | Description |
 |-------|-----------|-------------|
-| `GET /api/sso/config` | `settings:read` | Config without the secret (`clientSecretSet`), plus `redirectUri`, `sessionMaxHours` (default 12) and `publicUrlWarning` (`true` when the redirect URI uses localhost and the caller is not on the service machine) |
-| `PUT /api/sso/config` | `settings:write` | Whole config: `enabled`, `issuer`, `clientId`, `clientSecret` (omitted = keep, `""` = remove), `groupsClaim`, `defaultRoleId`, `sessionMaxHours` (1-720), `mappings[{ group, roleId, routerIds }]`. 422 with `fields[]` for an unknown role or router, or a role with permissions the caller does not hold. Audit `sso:config` |
-| `POST /api/sso/test` `{ issuer? }` | `settings:write` | Fetches the discovery document (3 s). Provider down: 502 `sso_unreachable` |
+| `GET /api/auth/local-login` | `settings:read` | `{ localLogin, canDisable, reason?, reasonField? }` |
+| `PUT /api/auth/local-login` `{ localLogin: "enabled"\|"disabled" }` | `settings:write` | "Only SSO". Turning it off is refused with 422 `local_login_unsafe` unless a system is active and tested and a non-suspended account of such a system has `settings:write`; the same check refuses turning off or deleting the last valid system while it is on. With it off, `POST /api/auth/login` answers 403 `local_login_disabled` and local sessions are no longer refreshed. Audit `auth:local_login_disabled` / `auth:local_login_enabled` |
 
 ### Refresh
 
@@ -165,7 +178,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the non-deprecated catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the proposed catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### Probe a catalog repository
 
@@ -547,7 +560,7 @@ For `github-copilot` the entries are the chat models of the account's subscripti
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
-The non-deprecated catalog models of the connection's provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
+The proposed catalog models of the connection's provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each in the shape of `GET /api/models/catalog` but with `present` (boolean) instead of `isConfigured`: `true` when **this** connection already has that upstream model.
 
 **Errors**: `404` `not_found` · `422` `connection_without_catalog` (the provider has no catalog models: `custom`, `azure-openai`, or a provider the catalog does not list; add its models by hand with `POST /api/models`) · `403`
 
@@ -561,7 +574,7 @@ POST /api/connections/:id/models/import
 
 Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
-**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` (unknown or deprecated) | `already_present` | `id_taken`.
+**Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` (unknown, deprecated, or not proposed: no price, or a kind no router serves) | `already_present` | `id_taken`.
 
 **Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
@@ -2926,7 +2939,7 @@ GET /api/catalog/status
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `settings:read`)
 
-Returns per-repository status information: URL, enabled, resolved file, update time, last check, error (with `errorCauses`) and `totalModels`: the number of proposed (non-deprecated) models of the last read, absent when the repository is disabled or was never read.
+Returns per-repository status information: URL, enabled, resolved file, update time, last check, error (with `errorCauses`) and `totalModels`: the number of proposed models of the last read, absent when the repository is disabled or was never read.
 
 **Response `200`:**
 ```json

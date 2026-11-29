@@ -196,25 +196,31 @@ export const login = (email: string, password: string) =>
   );
 
 // ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
-export interface SsoMapping { group: string; roleId: string; routerIds: string[] }
-export interface SsoConfigView {
-  enabled: boolean; issuer: string; clientId: string; clientSecretSet: boolean; groupsClaim: string;
-  defaultRoleId?: string; mappings: SsoMapping[]; redirectUri: string;
-  /** Hours a session can be refreshed after the identity provider login (1-720, default 12). */
-  sessionMaxHours: number;
-  /** The redirect URI points at localhost but the admin is on another machine: set the public URL. */
-  publicUrlWarning?: boolean;
+export type { SsoProvider, SsoProviderView, SsoPublicProvider, SsoGroupMapping as SsoMapping, SsoTypeId } from '@routerly/shared';
+import type { SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTypeId } from '@routerly/shared';
+/** Body of create (with `id` and `type`) and update. A null value clears an optional field; `clientSecret` omitted keeps the stored one, '' removes it. */
+export interface SsoProviderBody {
+  id?: string; type?: SsoTypeId; label?: string; enabled?: boolean; params?: Record<string, string>; clientId?: string; clientSecret?: string;
+  mappings?: SsoGroupMapping[]; defaultRoleId?: string | null; groupsClaim?: string | null; scopes?: string | null; sessionMaxHours?: number | null;
 }
-export type SsoConfigInput = Omit<SsoConfigView, 'clientSecretSet' | 'redirectUri' | 'publicUrlWarning'> & { clientSecret?: string };
-export const getSsoStatus = () => request<{ enabled: boolean }>('/auth/sso/config');
+export interface SsoTestResult { ok: boolean; message: string; at: string }
+export const getSsoStatus = () => request<{ enabled: boolean; localLogin: 'enabled' | 'disabled'; providers: SsoPublicProvider[] }>('/auth/sso/config');
 export const ssoExchange = (ticket: string) =>
-  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[] } }>(
+  request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[]; source?: string; ssoProviderId?: string; ssoProviderLabel?: string } }>(
     '/auth/sso/exchange', { method: 'POST', body: JSON.stringify({ ticket }) }
   );
-export const getSsoConfig = () => request<SsoConfigView>('/sso/config');
-export const saveSsoConfig = (c: SsoConfigInput) => request<SsoConfigView>('/sso/config', { method: 'PUT', body: JSON.stringify(c) });
-export const testSso = (issuer: string) =>
-  request<{ ok: true; issuer: string; authorizationEndpoint: string }>('/sso/test', { method: 'POST', body: JSON.stringify({ issuer }) });
+export const getSsoProviders = () => request<SsoProviderView[]>('/sso/providers');
+export const getSsoProvider = (id: string) => request<SsoProviderView>(`/sso/providers/${encodeURIComponent(id)}`);
+export const createSsoProvider = (b: SsoProviderBody) => request<SsoProviderView>('/sso/providers', { method: 'POST', body: JSON.stringify(b) });
+export const updateSsoProvider = (id: string, b: SsoProviderBody) => request<SsoProviderView>(`/sso/providers/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(b) });
+export const deleteSsoProvider = (id: string) => request<void>(`/sso/providers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Test a saved system (the result is stored) or, with a draft, a form that is not saved yet. */
+export const testSsoProvider = (id: string) => request<SsoTestResult>(`/sso/providers/${encodeURIComponent(id)}/test`, { method: 'POST', body: '{}' });
+export const testSsoDraft = (type: SsoTypeId, params: Record<string, string>) => request<SsoTestResult>('/sso/providers/test', { method: 'POST', body: JSON.stringify({ type, params }) });
+export const getSsoRedirectUri = () => request<{ redirectUri: string; publicUrlWarning: boolean }>('/sso/redirect-uri');
+export interface LocalLoginState { localLogin: 'enabled' | 'disabled'; canDisable: boolean; reason?: string; reasonField?: 'providers' | 'accounts' }
+export const getLocalLogin = () => request<LocalLoginState>('/auth/local-login');
+export const setLocalLogin = (localLogin: 'enabled' | 'disabled') => request<LocalLoginState>('/auth/local-login', { method: 'PUT', body: JSON.stringify({ localLogin }) });
 
 // ── 2FA ───────────────────────────────────────────────────────────────────
 export const verify2fa = (userId: string, token?: string, backupCode?: string) =>
@@ -628,8 +634,10 @@ export interface User {
   id: string; email: string; roleId: string; routerIds: string[];
   permissions?: string[];
   totpEnabled?: boolean;
-  /** `oidc` = created and kept in sync by single sign-on (role, routers and email follow the identity provider). */
-  source?: 'local' | 'oidc';
+  /** `sso` = created and kept in sync by a sign-in system (role, routers and email follow the identity provider); `oidc` is the pre-migration value. */
+  source?: 'local' | 'sso' | 'oidc';
+  /** SSO accounts: the sign-in system they belong to (kept when the system is deleted). */
+  ssoProviderId?: string;
   /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
   suspendedAt?: string;
 }

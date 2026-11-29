@@ -44,13 +44,24 @@ describe('user list', () => {
     expect(lines.join('\n')).toContain('alice@example.com');
   });
 
+  it('shows the sign-in system of an SSO account, "local" otherwise', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseUser, source: 'sso', ssoProviderId: 'keycloak-a' }, { ...baseUser, id: 'u2', email: 'b@example.com', source: 'oidc' }, { ...baseUser, id: 'u3', email: 'c@example.com' }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'user', 'list']);
+    const out = lines.join('\n');
+    expect(out).toContain('SSO: keycloak-a');
+    expect(out).toContain('SSO: oidc');
+    expect(out).toContain('local');
+  });
+
   it('--json prints only whitelisted fields', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseUser, language: 'it', passwordHash: 'secret' }, baseUser]);
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'user', 'list', '--json']);
     const out = JSON.parse(lines.join('\n'));
-    expect(out[0]).toEqual({ id: 'u1', email: 'alice@example.com', roleId: 'viewer', routerIds: [], language: 'it' });
+    expect(out[0]).toEqual({ id: 'u1', email: 'alice@example.com', roleId: 'viewer', routerIds: [], language: 'it', source: 'local', ssoProviderId: null });
     expect(out[1].language).toBeNull();
     expect(lines.join('\n')).not.toContain('secret');
   });

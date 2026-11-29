@@ -146,7 +146,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
 | MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |
-| SSO | OIDC (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
+| SSO | OIDC and OAuth 2.0: Entra ID, Google Workspace, Keycloak, Okta, Cognito, Azure AD B2C, GitHub or any OIDC provider, several at once (group mapping to roles and routers) | Enterprise | OAuth/OIDC, enterprise | not stated | not stated |
 | Published latency overhead | none | not stated | 11 µs at 5k RPS (own benchmark) | not stated | not stated |
 | Source | this repo | [docs](https://docs.litellm.ai/docs/simple_proxy) | [repo](https://github.com/maximhq/bifrost) | [repo](https://github.com/Portkey-AI/gateway) | [docs](https://openrouter.ai/docs/features/provider-routing) |
 
@@ -156,7 +156,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 
 ## Known limits
 
-- SSO is OIDC only (authorization code + PKCE): no SAML or LDAP, and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
+- SSO is OIDC and OAuth 2.0 (authorization code + PKCE): no SAML or LDAP; the login with a real Google, Entra, Okta, Cognito, B2C and GitHub account is verified separately (ROUT-877), and no provider callback for removed users (the SSO session can be refreshed for 12 hours by default after the provider login, then the provider decides again; delete the account in Users to close it at once).
 - No organization or team budgets. A team is a router with its tokens. Budget groups are under verification.
 - PII scrubbing in `redact` mode is one-way: values are not restored in the response. It covers 5 built-in entities and custom regex on string message content, request and response, streaming and not; array content, tool calls and extra choices are not scanned in that mode ([coverage matrix](docs/concepts/security.md#coverage)). The `reversible` mode (restores values, covers array text parts and tool-call arguments) is on `release/0.6.1`, not in a published release yet.
 - No published measure of the latency Routerly adds.

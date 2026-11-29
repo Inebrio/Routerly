@@ -1675,46 +1675,8 @@
       "users": "Gebruikers",
       "roles": "Rollen",
       "audit": "Audit-logboek",
-      "about": "Over"
-    },
-    "sso": {
-      "title": "Eenmalige aanmelding (OIDC)",
-      "intro": "Laat mensen inloggen met uw identiteitsprovider. Accounts worden bij de eerste aanmelding aangemaakt; rol en routers komen uit de groepen die de provider doorgeeft. Lokale accounts blijven werken.",
-      "enabled": "Eenmalige aanmelding inschakelen",
-      "enabledHint": "Voegt een knop “Aanmelden met eenmalige aanmelding” toe aan de aanmeldpagina.",
-      "issuer": "Issuer-URL",
-      "clientId": "Client-ID",
-      "clientSecret": "Clientgeheim",
-      "secretKept": "Opgeslagen — laat leeg om het te behouden",
-      "secretNone": "Geen (publieke client, PKCE)",
-      "removeSecret": "Het opgeslagen geheim verwijderen",
-      "redirectUri": "Redirect-URI",
-      "redirectUriHint": "Registreer dit adres bij de identiteitsprovider als toegestane redirect.",
-      "groupsClaim": "Groepenclaim",
-      "groupsClaimHint": "Claim van het ID-token die de groepen van de gebruiker vermeldt.",
-      "defaultRole": "Rol als geen groep overeenkomt",
-      "defaultRoleNone": "Geen — aanmelding weigeren",
-      "defaultRoleHint": "Als er een rol is ingesteld, krijgen gebruikers zonder gekoppelde groep die op elke router.",
-      "mappings": "Groepskoppeling",
-      "mappingsHint": "De eerste overeenkomende regel geeft de rol; alle overeenkomende regels samen geven de routers. Een regel zonder router geeft alle routers. Rol en routers worden bij elke aanmelding bijgewerkt.",
-      "noMappings": "Nog geen regel: niemand kan inloggen tenzij er een standaardrol is ingesteld.",
-      "group": "Groep van de identiteitsprovider",
-      "role": "Rol",
-      "allRouters": "Alle routers",
-      "addRule": "Regel toevoegen",
-      "removeRule": "De regel voor {{group}} verwijderen",
-      "save": "Opslaan",
-      "test": "Verbinding testen",
-      "saved": "Instellingen voor eenmalige aanmelding opgeslagen.",
-      "testOk": "{{issuer}} reageert en publiceert een geldig discovery-document.",
-      "errors": {
-        "loadFailed": "Kan de instellingen voor eenmalige aanmelding niet laden",
-        "saveFailed": "Kan de instellingen voor eenmalige aanmelding niet opslaan",
-        "testFailed": "De identiteitsprovider kon niet worden bereikt"
-      },
-      "sessionMaxHours": "Sessieduur (uren)",
-      "sessionMaxHoursHint": "Na dit aantal uren sinds de aanmelding bij de identiteitsprovider moeten mensen daar opnieuw inloggen. Groepswijzigingen en verwijderingen bij de provider gelden dan (de reeds geopende sessie kan nog maximaal een uur langer duren). Van 1 tot 720.",
-      "publicUrlWarning": "De redirect-URI gebruikt localhost, maar u bevindt zich niet op deze machine. Stel eerst de publieke URL in via Instellingen › Algemeen (CLI: routerly service configure --public-url) en registreer daarna de hier getoonde redirect-URI bij de identiteitsprovider."
+      "about": "Over",
+      "access": "Toegang"
     }
   },
   "routers": {
@@ -3289,8 +3251,14 @@
         "sso_no_group": "De groepen van uw identiteitsprovider zijn aan geen enkele rol gekoppeld. Vraag uw beheerder om u toegang te geven.",
         "sso_disabled": "Eenmalige aanmelding is niet ingeschakeld.",
         "sso_reauth_required": "Uw sessie voor eenmalige aanmelding is beëindigd. Meld u opnieuw aan bij uw identiteitsprovider.",
-        "account_suspended": "Dit account is geblokkeerd: de groepen van de identiteitsprovider komen niet meer overeen met een rol. Neem contact op met uw beheerder."
-      }
+        "account_suspended": "Dit account is geblokkeerd: de groepen van de identiteitsprovider komen niet meer overeen met een rol. Neem contact op met uw beheerder.",
+        "sso_failed": "Single sign-on mislukt.",
+        "sso_domain_not_allowed": "Dit account is niet toegestaan: alleen Google Workspace-accounts van de toegestane domeinen kunnen inloggen.",
+        "sso_groups_overage": "Je behoort tot te veel groepen om door de identity provider te worden opgesomd. Vraag de beheerder het aantal te verminderen.",
+        "local_login_disabled": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on."
+      },
+      "signInWith": "Aanmelden met {{name}}",
+      "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on."
     }
   },
   "setup": {
@@ -3765,6 +3733,9 @@
     "ssoBadgeHint": "Aangemaakt via eenmalige aanmelding: kan niet inloggen met een wachtwoord.",
     "suspendedBadge": "Geblokkeerd",
     "suspendedHint": "De groepen van de identiteitsprovider komen niet meer overeen met een rol. Het account kan Routerly niet gebruiken totdat het opnieuw inlogt met een gekoppelde groep.",
+    "ssoProviderDeleted": "Aanmeldsysteem verwijderd",
+    "ssoProviderOff": "(uit)",
+    "noEmail": "geen e-mail van het aanmeldsysteem",
     "actions": {
       "edit": "Bewerken",
       "delete": "Verwijderen"
@@ -3784,7 +3755,7 @@
       "loadFailed": "Kan gebruiker niet laden",
       "saveFailed": "Kan niet opslaan"
     },
-    "ssoManaged": "Dit account wordt beheerd via eenmalige aanmelding. E-mail, rol en routers volgen bij elke aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in Instellingen › Beveiliging.",
+    "ssoManaged": "Dit account wordt beheerd door {{name}}. E-mail, rol en routers volgen bij iedere aanmelding de groepen van de identiteitsprovider; wijzig de groepskoppeling in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Dit account is geblokkeerd: de laatste aanmelding via eenmalige aanmelding is geweigerd omdat de groepen met geen enkele rol overeenkomen. De getoonde rol en routers zijn de laatst bekende. Het account werkt weer na de volgende geslaagde aanmelding via eenmalige aanmelding."
   },
   "roles": {
@@ -4008,6 +3979,7 @@
     "checkItWorked": {
       "title": "Controleer of het werkte",
       "restart": "Herstart {{client}}, verzend het een prompt, zoek vervolgens naar de oproep in",
+      "restartAgent": "Herstart de agent, stuur hem een bericht vanuit Microsoft 365 Copilot en zoek vervolgens de aanroep in",
       "usageLink": "Gebruik",
       "cliReports": "Van dezelfde machine rapporteert de CLI wat het vindt:"
     }
@@ -4689,6 +4661,191 @@
       "loadFailed": "Uitgaven groepen laden mislukt",
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
+    }
+  },
+  "access": {
+    "title": "Toegang",
+    "intro": "Aanmeldsystemen (single sign-on) laten mensen inloggen met jouw identiteitsprovider. Accounts worden bij de eerste aanmelding aangemaakt; rol en routers komen uit de groepen die de provider doorgeeft. Je kunt meerdere systemen tegelijk actief houden.",
+    "add": "Aanmeldsysteem toevoegen",
+    "readOnly": "Alleen-lezen: je hebt de schrijfrechten voor $t(app.nav.settings) nodig om dit te wijzigen.",
+    "noPermission": "Je hebt geen toestemming om de aanmeldsystemen te zien.",
+    "emptyTitle": "Nog geen aanmeldsysteem",
+    "empty": "Voeg er een toe zodat mensen kunnen inloggen met Keycloak, Microsoft Entra ID, Google, GitHub of een OpenID Connect-provider.",
+    "columns": {
+      "name": "Naam",
+      "type": "Type",
+      "state": "Status",
+      "accounts": "Accounts",
+      "lastTest": "Laatste test"
+    },
+    "state": {
+      "enabled": "Actief",
+      "disabled": "Uit"
+    },
+    "test": {
+      "never": "Nooit getest",
+      "ok": "Geslaagd",
+      "failed": "Mislukt"
+    },
+    "edit": "Bewerken",
+    "view": "Bekijken",
+    "enable": "Inschakelen",
+    "disable": "Uitschakelen",
+    "delete": "Verwijderen",
+    "close": "Sluiten",
+    "save": "Opslaan",
+    "saving": "Opslaan…",
+    "confirmDelete": "Het aanmeldsysteem \"{{name}}\" verwijderen? De {{count}} gekoppelde account(s) worden opgeschort en kunnen niet meer inloggen.",
+    "errors": {
+      "loadFailed": "Kon de aanmeldsystemen niet laden.",
+      "saveFailed": "Kon niet opslaan.",
+      "deleteFailed": "Kon het aanmeldsysteem niet verwijderen.",
+      "testFailed": "De test kon niet worden uitgevoerd."
+    },
+    "local": {
+      "title": "Inloggen met e-mail en wachtwoord",
+      "on": "Aan",
+      "off": "Uit",
+      "toggle": "Alleen single sign-on",
+      "toggleHint": "Schakel e-mail- en wachtwoordlogin uit: alleen de onderstaande aanmeldsystemen kunnen nog inloggen.",
+      "reason": {
+        "providers": "Nog niet beschikbaar: schakel eerst een aanmeldsysteem in en voer de verbindingstest uit.",
+        "accounts": "Nog niet beschikbaar: een beheerder (met schrijfrecht voor instellingen) moet ingelogd hebben via een actief, getest aanmeldsysteem, zodat iemand het wachtwoordinloggen kan herstellen."
+      },
+      "recovery": "Als de identiteitsprovider uitvalt, zet het wachtwoordinloggen vanaf de machine waar de service draait weer aan:",
+      "confirm": "Lokale accounts kunnen niet meer inloggen met e-mail en wachtwoord, alleen via: {{systems}}. Als de identiteitsprovider uitvalt kun je het wachtwoordinloggen vanaf de servicemachine weer inschakelen met \"routerly auth local-login enable --recovery\". Doorgaan?",
+      "confirmLabel": "Wachtwoordinloggen uitschakelen"
+    },
+    "group": {
+      "cloud": "Cloud-identiteit",
+      "enterprise": "Enterprise en zelfgehost",
+      "developer": "Ontwikkelaars",
+      "standard": "Standaardprotocollen"
+    },
+    "ruleKind": {
+      "group": "IdP-groep",
+      "domain": "Google Workspace-domein",
+      "org": "GitHub-organisatie of org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Inloggen met werkaccounts van een Microsoft Entra ID (Azure AD) tenant.",
+        "register": "In de Microsoft Entra-beheerconsole: App registrations › New registration, platform Web, en plak dit adres als redirect URI. Maak een client secret aan onder Certificates & secrets. Voeg onder Token configuration de groups-claim toe (security groups): de regels matchen de group object IDs. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Klanteninlog via een Azure AD B2C user flow.",
+        "register": "Registreer in je B2C-tenant een webapplicatie met dit adres als redirect URI en maak een client secret aan. B2C stuurt groepen niet standaard mee: voeg een custom attribute toe aan de user flow en vul de claimnaam in onder Advanced settings; zonder deze is alleen de standaardrol van toepassing. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Inloggen met een Amazon Cognito user pool.",
+        "register": "In de user pool: App integration › App client, met de authorization code grant en dit adres als callback URL. Groepen komen in de cognito:groups claim. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Inloggen met Google-accounts van je bedrijfsdomeinen. Persoonlijke Google-accounts worden altijd geweigerd.",
+        "register": "In de Google Cloud Console: APIs & Services › Credentials › OAuth client ID (Web application), en plak dit adres als geautoriseerde redirect URI. De regels matchen het Workspace-domein van het account. De redirect-URI moet https gebruiken; http werkt alleen voor localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Inloggen met een realm van je Keycloak-server.",
+        "register": "In de realm: Clients › Create client (OpenID Connect), Client authentication aan voor een secret, en voeg dit adres toe aan Valid redirect URIs. Om groepen mee te sturen voeg de mapper \"Group Membership\" toe met \"Full group path\" uit."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Inloggen met een Okta authorization server.",
+        "register": "In Okta: Applications › Create App Integration (OIDC, Web application) met dit adres als sign-in redirect URI. Voeg een groups-claim toe aan de authorization server (filter met regex) zodat groepen in het token komen."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Inloggen met GitHub. De regels matchen organisaties (\"org\") en teams (\"org/team\"); het account moet een geverifieerd primair e-mailadres hebben.",
+        "register": "In GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, met dit adres als authorization callback URL, en maak een client secret aan. Organisaties die OAuth-apps beperken zijn niet zichtbaar bij de login tenzij ze deze app goedkeuren."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Elke identiteitsprovider die een OpenID Connect discovery-document publiceert.",
+        "register": "Registreer bij je provider een confidential of public client met dit adres als redirect URI. Groepen moeten in het ID-token staan (claim \"groups\" standaard)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Een provider die puur OAuth 2.0 spreekt (geen ID-token): de persoon wordt geïdentificeerd via de userinfo-endpoint.",
+        "register": "Registreer een client bij je provider met dit adres als redirect URI, en vul daarna de authorization-, token- en userinfo-endpoints in en de namen van de velden in het userinfo-antwoord."
+      }
+    },
+    "field": {
+      "issuer": "Issuer-URL",
+      "serverUrl": "Server-URL",
+      "realm": "Realm",
+      "domain": "Okta-domein",
+      "authServer": "Authorization server",
+      "allowedDomains": "Toegestane domeinen",
+      "tenantId": "Tenant-ID",
+      "tenant": "B2C-tenantnaam",
+      "policy": "Gebruikersstroom (policy)",
+      "region": "AWS-regio",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization-URL",
+      "tokenUrl": "Token-URL",
+      "userinfoUrl": "Userinfo-URL",
+      "idField": "Id-veld",
+      "emailField": "E-mailveld",
+      "nameField": "Naamveld",
+      "groupsField": "Groepenveld"
+    },
+    "fieldHint": {
+      "tenantId": "De tenant-GUID, niet \"common\" of een domeinnaam.",
+      "allowedDomains": "Komma-gescheiden. Alleen Google Workspace-accounts van deze domeinen kunnen inloggen.",
+      "idField": "Veld uit het userinfo-antwoord dat de persoon identificeert; dit verandert nooit.",
+      "groupsField": "Optioneel. Zonder dit geldt alleen de standaardrol."
+    },
+    "form": {
+      "back": "Terug naar $t(settings.tabs.access)",
+      "titleNew": "Aanmeldsysteem toevoegen",
+      "titleEdit": "Aanmeldsysteem {{name}}",
+      "pickType": "Provider-type",
+      "pickTypeFirst": "Kies eerst een providertype.",
+      "label": "Naam",
+      "labelHint": "Wordt op de login-knop weergegeven, bijvoorbeeld \"Sign in with Company SSO\".",
+      "id": "Id",
+      "idHint": "Kleine letters, cijfers en streepjes. Kan later niet worden gewijzigd.",
+      "lockedHint": "Vergrendeld zolang accounts gekoppeld zijn. Om een andere identiteitsprovider te koppelen, maak een nieuw aanmeldsysteem aan.",
+      "clientId": "Client-ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Opgeslagen: laat leeg om te behouden",
+      "secretNone": "Geen (public client, PKCE)",
+      "removeSecret": "Verwijder de opgeslagen secret",
+      "redirectUri": "Redirect-URI",
+      "publicUrlWarning": "Dit adres gebruikt localhost, dus de provider stuurt mensen terug naar de verkeerde plek. Stel eerst de publieke URL van de service in (Instellingen › Algemeen).",
+      "enabled": "Actief",
+      "enabledHint": "Voegt een knop voor dit systeem toe aan de login-pagina.",
+      "test": "Verbinding testen",
+      "testing": "Testen…",
+      "testOk": "Verbinding OK",
+      "testFailed": "Verbinding mislukt",
+      "testHintOidc": "Leest het discovery-document van de provider. Probeert niet om in te loggen.",
+      "testHintOauth": "Controleert alleen of de endpoints van de provider antwoorden. Probeert niet om in te loggen.",
+      "mappings": "Groepskoppeling",
+      "mappingsHint": {
+        "group": "Leden van een IdP-groep krijgen een rol en routers. Regels worden in deze volgorde gecontroleerd: de eerste match geeft de rol, alle matches samen geven de routers.",
+        "domain": "Gebruikers van een Google Workspace-domein krijgen een rol en routers. Regels worden in deze volgorde gecontroleerd: de eerste match geeft de rol, alle matches samen geven de routers.",
+        "org": "Leden van een GitHub-organisatie (\"org\") of team (\"org/team\") krijgen een rol en routers. Regels worden in deze volgorde gecontroleerd: de eerste match geeft de rol, alle matches samen geven de routers."
+      },
+      "noMappings": "Nog geen regel.",
+      "addRule": "Regel toevoegen",
+      "removeRule": "Verwijder regel voor {{group}}",
+      "role": "Rol",
+      "allRouters": "Alle routers",
+      "defaultRole": "Standaardrol",
+      "defaultRoleNone": "Geen: weiger personen zonder overeenkomende regel",
+      "defaultRoleHint": "Iemand zonder overeenkomende regel krijgt deze rol op elke router; zonder deze wordt de login geweigerd.",
+      "groupsClaim": "Groups-claim",
+      "groupsClaimHint": "Claim (of userinfo-veld) dat de groepen opsomt. Laat leeg voor de standaardwaarde van het type.",
+      "scopes": "Scopes",
+      "scopesHint": "Gescheiden door spaties. Laat leeg voor de standaardwaarde van het type.",
+      "sessionMaxHours": "Sessieduur (uren)",
+      "sessionMaxHoursHint": "Hoe lang een sessie na de login bij de identiteitsprovider verlengd kan worden, 1 tot 720 uur. Daarna is een nieuwe login vereist. Standaard 12."
     }
   },
   "apiErrors": {

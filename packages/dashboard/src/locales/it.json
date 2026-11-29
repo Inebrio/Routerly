@@ -1675,46 +1675,8 @@
       "users": "Utenti",
       "roles": "Ruoli",
       "audit": "Log di audit",
-      "about": "Informazioni"
-    },
-    "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Permette di accedere con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Gli account locali continuano a funzionare.",
-      "enabled": "Attiva il single sign-on",
-      "enabledHint": "Aggiunge il pulsante «Accedi con single sign-on» alla pagina di accesso.",
-      "issuer": "URL dell'issuer",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Salvato — lascia vuoto per mantenerlo",
-      "secretNone": "Nessuno (client pubblico, PKCE)",
-      "removeSecret": "Rimuovi il secret salvato",
-      "redirectUri": "Redirect URI",
-      "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
-      "groupsClaim": "Claim dei gruppi",
-      "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
-      "defaultRole": "Ruolo se nessun gruppo corrisponde",
-      "defaultRoleNone": "Nessuno — rifiuta l'accesso",
-      "defaultRoleHint": "Con un ruolo impostato, chi non ha gruppi mappati lo riceve su tutti i router.",
-      "mappings": "Mappatura dei gruppi",
-      "mappingsHint": "La prima regola che corrisponde dà il ruolo; tutte le regole che corrispondono insieme danno i router. Una regola senza router dà tutti i router. Ruolo e router si aggiornano a ogni accesso.",
-      "noMappings": "Nessuna regola: nessuno può accedere se non c'è un ruolo predefinito.",
-      "group": "Gruppo dell'identity provider",
-      "role": "Ruolo",
-      "allRouters": "Tutti i router",
-      "addRule": "Aggiungi regola",
-      "removeRule": "Rimuovi la regola per {{group}}",
-      "save": "Salva",
-      "test": "Prova la connessione",
-      "saved": "Impostazioni del single sign-on salvate.",
-      "testOk": "{{issuer}} risponde e pubblica un documento di discovery valido.",
-      "errors": {
-        "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
-        "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
-        "testFailed": "Impossibile raggiungere l'identity provider"
-      },
-      "sessionMaxHours": "Durata della sessione (ore)",
-      "sessionMaxHoursHint": "Passate queste ore dal login sul provider di identità, la persona deve rifare l'accesso lì. Le modifiche ai gruppi e le rimozioni sul provider valgono da quel momento (la sessione già aperta può durare fino a un'ora in più). Da 1 a 720.",
-      "publicUrlWarning": "La redirect URI usa localhost, ma non sei su questa macchina. Imposta prima l'URL pubblico in $t(app.nav.settings) › Generale (CLI: routerly service configure --public-url), poi registra qui sul provider di identità la redirect URI mostrata sopra."
+      "about": "Informazioni",
+      "access": "Accesso"
     }
   },
   "routers": {
@@ -3289,8 +3251,14 @@
         "sso_no_group": "I gruppi del tuo provider di identità non sono associati a nessun ruolo. Chiedi all'amministratore di darti l'accesso.",
         "sso_disabled": "Il single sign-on non è attivo.",
         "sso_reauth_required": "La sessione di single sign-on è terminata. Accedi di nuovo con il tuo provider di identità.",
-        "account_suspended": "Questo account è sospeso: i gruppi del provider di identità non corrispondono più a nessun ruolo. Chiedi all'amministratore."
-      }
+        "account_suspended": "Questo account è sospeso: i gruppi del provider di identità non corrispondono più a nessun ruolo. Chiedi all'amministratore.",
+        "sso_failed": "Single sign-on non riuscito.",
+        "sso_domain_not_allowed": "Questo account non è consentito: possono entrare solo gli account Google Workspace dei domini autorizzati.",
+        "sso_groups_overage": "Appartieni a troppi gruppi perché il provider di identità possa elencarli. Chiedi all'amministratore di ridurli.",
+        "local_login_disabled": "L'accesso con password è disattivato: entra con il single sign-on."
+      },
+      "signInWith": "Accedi con {{name}}",
+      "onlySso": "L'accesso con password è disattivato: entra con il single sign-on."
     }
   },
   "setup": {
@@ -3765,6 +3733,9 @@
     "ssoBadgeHint": "Creato dal single sign-on: non può accedere con una password.",
     "suspendedBadge": "Sospeso",
     "suspendedHint": "I suoi gruppi sul provider di identità non corrispondono più a nessun ruolo. Non può usare Routerly finché non rifà l'accesso con un gruppo associato.",
+    "ssoProviderDeleted": "Sistema di accesso eliminato",
+    "ssoProviderOff": "(disattivato)",
+    "noEmail": "nessuna email dal sistema di accesso",
     "actions": {
       "edit": "Modifica",
       "delete": "Rimuovi"
@@ -3784,7 +3755,7 @@
       "loadFailed": "Impossibile caricare l'utente",
       "saveFailed": "Salvataggio non riuscito"
     },
-    "ssoManaged": "Questo account è gestito dal single sign-on. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; modifica la mappatura dei gruppi in $t(app.nav.settings) › Sicurezza.",
+    "ssoManaged": "Questo account è gestito da {{name}}. Email, ruolo e router seguono i gruppi dell'identity provider a ogni accesso; cambia la mappatura dei gruppi in $t(app.nav.settings) › $t(settings.tabs.access).",
     "suspended": "Questo account è sospeso: l'ultimo login single sign-on è stato rifiutato perché i suoi gruppi non corrispondono a nessun ruolo. Ruolo e router mostrati sono gli ultimi noti. Torna a funzionare al prossimo login single sign-on riuscito."
   },
   "roles": {
@@ -4008,6 +3979,7 @@
     "checkItWorked": {
       "title": "Verifica se ha funzionato",
       "restart": "Riavvia {{client}}, invia un prompt e poi cerca la chiamata in",
+      "restartAgent": "Riavvia l'agente, inviagli un messaggio da Microsoft 365 Copilot e poi cerca la chiamata in",
       "usageLink": "Utilizzo",
       "cliReports": "Dalla stessa macchina, la CLI segnala cosa trova:"
     }
@@ -4690,6 +4662,191 @@
       "loadFailed": "Caricamento dei gruppi di spesa non riuscito",
       "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
+    }
+  },
+  "access": {
+    "title": "Accesso",
+    "intro": "I sistemi di accesso (single sign-on) permettono di entrare con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Potete tenere attivi più sistemi insieme.",
+    "add": "Aggiungi sistema di accesso",
+    "readOnly": "Sola lettura: per modificare serve il permesso di scrittura sulle impostazioni.",
+    "noPermission": "Non hai il permesso di vedere i sistemi di accesso.",
+    "emptyTitle": "Nessun sistema di accesso",
+    "empty": "Aggiungine uno per far entrare le persone con Keycloak, Microsoft Entra ID, Google, GitHub o qualsiasi provider OpenID Connect.",
+    "columns": {
+      "name": "Nome",
+      "type": "Tipo",
+      "state": "Stato",
+      "accounts": "Account",
+      "lastTest": "Ultima prova"
+    },
+    "state": {
+      "enabled": "Attivo",
+      "disabled": "Disattivato"
+    },
+    "test": {
+      "never": "Mai provato",
+      "ok": "Riuscita",
+      "failed": "Fallita"
+    },
+    "edit": "Modifica",
+    "view": "Visualizza",
+    "enable": "Attiva",
+    "disable": "Disattiva",
+    "delete": "Elimina",
+    "close": "Chiudi",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "confirmDelete": "Eliminare il sistema di accesso «{{name}}»? I suoi {{count}} account collegati verranno sospesi e non potranno più entrare.",
+    "errors": {
+      "loadFailed": "Impossibile caricare i sistemi di accesso.",
+      "saveFailed": "Impossibile salvare.",
+      "deleteFailed": "Impossibile eliminare il sistema di accesso.",
+      "testFailed": "Impossibile eseguire la prova."
+    },
+    "local": {
+      "title": "Accesso con email e password",
+      "on": "Attivo",
+      "off": "Disattivato",
+      "toggle": "Solo SSO",
+      "toggleHint": "Disattiva l'accesso con email e password: potranno entrare solo i sistemi di accesso qui sotto.",
+      "reason": {
+        "providers": "Non ancora disponibile: attiva un sistema di accesso ed esegui prima la prova della connessione.",
+        "accounts": "Non ancora disponibile: un amministratore (con il permesso di scrittura sulle impostazioni) deve aver già effettuato l'accesso tramite un sistema attivo e provato, così qualcuno potrà riattivare l'accesso con password."
+      },
+      "recovery": "Se l'identity provider smette di funzionare, riattiva l'accesso con password dalla macchina dove gira il servizio:",
+      "confirm": "Gli account locali non potranno più entrare con email e password, ma solo tramite: {{systems}}. Se l'identity provider si guasta potrai riattivare l'accesso con password dalla macchina del servizio con «routerly auth local-login enable --recovery». Continuare?",
+      "confirmLabel": "Disattiva accesso con password"
+    },
+    "group": {
+      "cloud": "Identità cloud",
+      "enterprise": "Enterprise e self-hosted",
+      "developer": "Sviluppatori",
+      "standard": "Protocolli standard"
+    },
+    "ruleKind": {
+      "group": "Gruppo IdP",
+      "domain": "Dominio Google Workspace",
+      "org": "Organizzazione GitHub oppure org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Accesso con gli account aziendali di un tenant Microsoft Entra ID (Azure AD).",
+        "register": "Nell'interfaccia di amministrazione di Microsoft Entra: Registrazioni app › Nuova registrazione, piattaforma Web, e incolla questo indirizzo come URI di reindirizzamento. Crea un segreto client in Certificati e segreti. In Configurazione token aggiungi la dichiarazione dei gruppi (gruppi di sicurezza): le regole corrispondono agli ID oggetto dei gruppi. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Accesso dei clienti tramite un flusso utente di Azure AD B2C.",
+        "register": "Nel tuo tenant B2C registra un'applicazione web con questo indirizzo come URI di reindirizzamento e crea un segreto client. B2C non invia i gruppi da solo: aggiungi un attributo personalizzato al flusso utente e inserisci il nome della dichiarazione in Impostazioni avanzate; senza, vale solo il ruolo predefinito. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Accesso con un user pool di Amazon Cognito.",
+        "register": "Nello user pool: Integrazione app › Client app, con il flusso authorization code e questo indirizzo come URL di callback. I gruppi arrivano nella dichiarazione cognito:groups. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "Accesso con gli account Google dei domini della tua azienda. Gli account Google personali vengono sempre rifiutati.",
+        "register": "Nella console Google Cloud: API e servizi › Credenziali › ID client OAuth (Applicazione web) e incolla questo indirizzo come URI di reindirizzamento autorizzato. Le regole corrispondono al dominio Workspace dell'account. L’URI di reindirizzamento deve usare https; http funziona solo per localhost."
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Accesso con un realm del tuo server Keycloak.",
+        "register": "Nel realm: Clients › Create client (OpenID Connect), Client authentication attiva per avere un segreto, e aggiungi questo indirizzo a Valid redirect URIs. Per inviare i gruppi aggiungi il mapper «Group Membership» con «Full group path» disattivato."
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Accesso con un authorization server di Okta.",
+        "register": "In Okta: Applications › Create App Integration (OIDC, Web application) con questo indirizzo come sign-in redirect URI. Aggiungi una dichiarazione dei gruppi all'authorization server (filtro con regex) perché i gruppi arrivino nel token."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Accesso con GitHub. Le regole corrispondono a organizzazioni («org») e team («org/team»); l'account deve avere un'email principale verificata.",
+        "register": "In GitHub: Settings › Developer settings › OAuth Apps › New OAuth App, con questo indirizzo come authorization callback URL, e crea un client secret. Le organizzazioni che limitano le OAuth App non sono visibili all'accesso finché non approvano questa app."
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "Qualsiasi identity provider che pubblica un documento di discovery OpenID Connect.",
+        "register": "Registra un client riservato o pubblico presso il provider con questo indirizzo come URI di reindirizzamento. I gruppi devono essere nell'ID token (dichiarazione «groups» per impostazione predefinita)."
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "Un provider che parla OAuth 2.0 semplice (senza ID token): la persona viene identificata dall'endpoint userinfo.",
+        "register": "Registra un client presso il provider con questo indirizzo come URI di reindirizzamento, poi inserisci gli endpoint di autorizzazione, token e userinfo e i nomi dei campi della risposta userinfo."
+      }
+    },
+    "field": {
+      "issuer": "URL dell'issuer",
+      "serverUrl": "URL del server",
+      "realm": "Realm",
+      "domain": "Dominio Okta",
+      "authServer": "Authorization server",
+      "allowedDomains": "Domini consentiti",
+      "tenantId": "Tenant ID",
+      "tenant": "Nome del tenant B2C",
+      "policy": "Flusso utente (policy)",
+      "region": "Regione AWS",
+      "userPoolId": "ID dello user pool",
+      "authorizationUrl": "URL di autorizzazione",
+      "tokenUrl": "URL del token",
+      "userinfoUrl": "URL userinfo",
+      "idField": "Campo id",
+      "emailField": "Campo email",
+      "nameField": "Campo nome",
+      "groupsField": "Campo gruppi"
+    },
+    "fieldHint": {
+      "tenantId": "Il GUID del tenant, non «common» né un nome di dominio.",
+      "allowedDomains": "Separati da virgola. Possono entrare solo gli account Google Workspace di questi domini.",
+      "idField": "Campo della risposta userinfo che identifica la persona; non cambia mai.",
+      "groupsField": "Facoltativo. Senza, vale solo il ruolo predefinito."
+    },
+    "form": {
+      "back": "Torna ad $t(settings.tabs.access)",
+      "titleNew": "Aggiungi sistema di accesso",
+      "titleEdit": "Sistema di accesso {{name}}",
+      "pickType": "Tipo di provider",
+      "pickTypeFirst": "Scegli prima il tipo di provider.",
+      "label": "Nome",
+      "labelHint": "Compare sul pulsante di accesso, ad esempio «Accedi con SSO aziendale».",
+      "id": "Identificativo",
+      "idHint": "Lettere minuscole, cifre e trattini. Non si può cambiare in seguito.",
+      "lockedHint": "Bloccato finché ci sono account collegati. Per collegare un altro identity provider crea un nuovo sistema di accesso.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "Memorizzato: lascia vuoto per mantenerlo",
+      "secretNone": "Nessuno (client pubblico, PKCE)",
+      "removeSecret": "Rimuovi il secret memorizzato",
+      "redirectUri": "URI di reindirizzamento",
+      "publicUrlWarning": "Questo indirizzo usa localhost: il provider riporterebbe le persone nel posto sbagliato. Imposta prima l'URL pubblico del servizio (Impostazioni › Generale).",
+      "enabled": "Attivo",
+      "enabledHint": "Aggiunge alla pagina di accesso un pulsante per questo sistema.",
+      "test": "Prova connessione",
+      "testing": "Prova in corso…",
+      "testOk": "Connessione riuscita",
+      "testFailed": "Connessione fallita",
+      "testHintOidc": "Legge il documento di discovery del provider. Non prova un accesso.",
+      "testHintOauth": "Controlla solo che gli endpoint del provider rispondano. Non prova un accesso.",
+      "mappings": "Mappatura dei gruppi",
+      "mappingsHint": {
+        "group": "I membri di un gruppo dell'IdP ricevono un ruolo e dei router. Le regole si controllano in quest'ordine: la prima che corrisponde dà il ruolo, tutte quelle che corrispondono insieme danno i router.",
+        "domain": "Le persone di un dominio Google Workspace ricevono un ruolo e dei router. Le regole si controllano in quest'ordine: la prima che corrisponde dà il ruolo, tutte quelle che corrispondono insieme danno i router.",
+        "org": "I membri di un'organizzazione («org») o di un team («org/team») GitHub ricevono un ruolo e dei router. Le regole si controllano in quest'ordine: la prima che corrisponde dà il ruolo, tutte quelle che corrispondono insieme danno i router."
+      },
+      "noMappings": "Nessuna regola.",
+      "addRule": "Aggiungi regola",
+      "removeRule": "Rimuovi la regola per {{group}}",
+      "role": "Ruolo",
+      "allRouters": "Tutti i router",
+      "defaultRole": "Ruolo predefinito",
+      "defaultRoleNone": "Nessuno: rifiuta chi non ha una regola",
+      "defaultRoleHint": "Chi non corrisponde a nessuna regola riceve questo ruolo su tutti i router; senza, l'accesso viene rifiutato.",
+      "groupsClaim": "Dichiarazione dei gruppi",
+      "groupsClaimHint": "Dichiarazione (o campo userinfo) che elenca i gruppi. Lascia vuoto per il valore predefinito del tipo.",
+      "scopes": "Scope",
+      "scopesHint": "Separati da spazio. Lascia vuoto per il valore predefinito del tipo.",
+      "sessionMaxHours": "Durata della sessione (ore)",
+      "sessionMaxHoursHint": "Per quanto tempo una sessione si può rinnovare dopo l'accesso all'identity provider, da 1 a 720. Poi serve un nuovo accesso. Predefinito 12."
     }
   },
   "apiErrors": {
