@@ -18,7 +18,7 @@ import {
   PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
 } from '../../components/PrivacyRequirementsEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
-import { policiesConfigError } from '../../components/routingPolicyValidation';
+import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
 import { profileLabel } from '../../utils/profiles';
@@ -345,7 +345,7 @@ export function RouterRoutingTab() {
     } catch (err) {
       const fields = (err as { fields?: { path: string; message: string }[] }).fields;
       if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
-      setErr(err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed'));
+      setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -369,7 +369,9 @@ export function RouterRoutingTab() {
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
-  const showPromptInput = isAiRoutingEnabled && !isAutoRoutingEnabled;
+  // The decision policy reads the same per-model guidance when it scores candidates (mode models, ROUT-896).
+  const decisionReadsPrompt = effectivePolicies.some(p => p.type === 'decision' && p.enabled && p.config?.mode === 'models');
+  const showPromptInput = (isAiRoutingEnabled && !isAutoRoutingEnabled) || decisionReadsPrompt;
 
   // Intent chips edit the policy config, so they only show for this router's own policies.
   const semanticIntentPolicy = profileAssigned ? undefined : policies.find(isIntentPolicy);

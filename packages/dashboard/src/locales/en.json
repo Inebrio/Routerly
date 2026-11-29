@@ -354,8 +354,18 @@
         "modelsHint": "It scores each candidate of the router. Its scores weigh together with the other policies.",
         "intentsModeHint": "It recognises the category of the request and keeps only the candidates of that category.",
         "intentsHint": "Each intent groups example phrases of one category. Set the candidate models of each intent on the router's $t(routers.layout.tabs.routing) tab.",
-        "guidanceHint": "The per-model guidance of the models tab applies to this policy too.",
-        "minConfidenceHint": "Below this confidence the policy does not act."
+        "guidanceHint": "The per-model guidance (prompt definition) under the target models on the router's $t(routers.layout.tabs.routing) tab applies to this policy too.",
+        "minConfidenceHint": "Below this confidence the policy does not act.",
+        "intentsProfileHint": "Each intent groups example phrases of one category. Choose the candidate models of each intent in its card.",
+        "intentModels": "Candidate models",
+        "errors": {
+          "mode": "Decision policy: choose how the model judges (models or intents).",
+          "model": "Decision policy: choose a decision model.",
+          "intents": "Decision policy: add at least one intent.",
+          "examples": "Intent {{intent}}: add at least one example.",
+          "models": "Intent {{intent}}: choose at least one candidate model.",
+          "other": "Decision policy: the value of {{field}} is not valid."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "no quota data",
           "read_error": "quota could not be read",
           "no_usable_window": "no window to compare"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confidence"
       },
       "decisionCode": {
         "no_model": "no decision model configured",

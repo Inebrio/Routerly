@@ -354,8 +354,18 @@
         "modelsHint": "Yönlendiricinin her adayını puanlar. Puanları diğer politikaların puanlarıyla birlikte ağırlıklandırılır.",
         "intentsModeHint": "İsteğin kategorisini tanır ve yalnızca o kategorideki adayları tutar.",
         "intentsHint": "Her niyet, bir kategorinin örnek ifadelerini gruplar. Her niyetin aday modellerini yönlendiricinin yönlendirme sekmesinde ayarlayın.",
-        "guidanceHint": "Modeller sekmesindeki model başına yönlendirme bu politika için de geçerlidir.",
-        "minConfidenceHint": "Bu güvenin altında politika devreye girmez."
+        "guidanceHint": "Router'ın $t(routers.layout.tabs.routing) sekmesindeki hedef modeller altındaki model başına yönlendirme (istem tanımı) bu politika için de geçerlidir.",
+        "minConfidenceHint": "Bu güvenin altında politika devreye girmez.",
+        "intentsProfileHint": "Her niyet, bir kategorinin örnek ifadelerini gruplar. Her niyetin kartında aday modellerini seçin.",
+        "intentModels": "Aday modeller",
+        "errors": {
+          "mode": "Karar politikası: modelin nasıl karar vereceğini seçin (modeller veya niyetler).",
+          "model": "Karar politikası: bir karar modeli seçin.",
+          "intents": "Karar politikası: en az bir niyet ekleyin.",
+          "examples": "Niyet {{intent}}: en az bir örnek ekleyin.",
+          "models": "Niyet {{intent}}: en az bir aday model seçin.",
+          "other": "Karar politikası: {{field}} değeri geçerli değil."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "kota verisi yok",
           "read_error": "kota okunamadı",
           "no_usable_window": "karşılaştırılacak pencere yok"
-        }
+        },
+        "score": "Puan",
+        "confidence": "Güven"
       },
       "decisionCode": {
         "no_model": "yapılandırılmış karar modeli yok",

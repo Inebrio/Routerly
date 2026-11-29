@@ -354,8 +354,18 @@
         "modelsHint": "Es bewertet jeden Kandidaten des Routers. Seine Bewertungen fließen zusammen mit den anderen Policies ein.",
         "intentsModeHint": "Es erkennt die Kategorie der Anfrage und behält nur die Kandidaten dieser Kategorie bei.",
         "intentsHint": "Jeder Intent gruppiert Beispielphrasen einer Kategorie. Legen Sie die Kandidatenmodelle jedes intents im Tab routing des Routers fest.",
-        "guidanceHint": "Die modellspezifische Anleitung des Tabs Modelle gilt auch für diese Policy.",
-        "minConfidenceHint": "Unterhalb dieser Konfidenz greift die Policy nicht ein."
+        "guidanceHint": "Die modellspezifische Anleitung (Prompt-Definition) unter den Zielmodellen im Tab $t(routers.layout.tabs.routing) des Routers gilt auch für diese Richtlinie.",
+        "minConfidenceHint": "Unterhalb dieser Konfidenz greift die Policy nicht ein.",
+        "intentsProfileHint": "Jede Absicht gruppiert Beispielsätze einer Kategorie. Wähle die Kandidatenmodelle jeder Absicht in ihrer Karte aus.",
+        "intentModels": "Kandidatenmodelle",
+        "errors": {
+          "mode": "Entscheidungsrichtlinie: Wähle, wie das Modell entscheidet (Modelle oder Absichten).",
+          "model": "Entscheidungsrichtlinie: Wähle ein Entscheidungsmodell.",
+          "intents": "Entscheidungsrichtlinie: Füge mindestens eine Absicht hinzu.",
+          "examples": "Absicht {{intent}}: Füge mindestens ein Beispiel hinzu.",
+          "models": "Absicht {{intent}}: Wähle mindestens ein Kandidatenmodell.",
+          "other": "Entscheidungsrichtlinie: Der Wert von {{field}} ist ungültig."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "keine Kontingentdaten",
           "read_error": "Kontingentdaten konnten nicht gelesen werden",
           "no_usable_window": "kein Fenster zum Vergleichen"
-        }
+        },
+        "score": "Bewertung",
+        "confidence": "Konfidenz"
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",

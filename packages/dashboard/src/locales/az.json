@@ -354,8 +354,18 @@
         "modelsHint": "Router-in hər namizədini bal ilə qiymətləndirir. Balları digər siyasətlərlə birlikdə çəkilir.",
         "intentsModeHint": "Sorğunun kateqoriyasını tanıyır və yalnız həmin kateqoriyanın namizədlərini saxlayır.",
         "intentsHint": "Hər intent bir kateqoriyanın nümunə ifadələrini qruplaşdırır. Hər intentin namizəd modellərini router-in Routing tabında təyin edin.",
-        "guidanceHint": "Models tabının hər model üzrə göstərişi bu siyasətə də aiddir.",
-        "minConfidenceHint": "Bu etimad səviyyəsindən aşağıda siyasət tətbiq olunmur."
+        "guidanceHint": "Routerin $t(routers.layout.tabs.routing) tabındakı hədəf modellər altındakı hər model üzrə təlimat (prompt tərifi) bu siyasətə də tətbiq olunur.",
+        "minConfidenceHint": "Bu etimad səviyyəsindən aşağıda siyasət tətbiq olunmur.",
+        "intentsProfileHint": "Hər niyyət bir kateqoriyadan nümunə ifadələri qruplaşdırır. Hər niyyətin namizəd modellərini onun kartında seçin.",
+        "intentModels": "Namizəd modellər",
+        "errors": {
+          "mode": "Qərar siyasəti: modelin necə mühakimə yürütəcəyini seçin (modellər və ya niyyətlər).",
+          "model": "Qərar siyasəti: qərar modeli seçin.",
+          "intents": "Qərar siyasəti: ən azı bir niyyət əlavə edin.",
+          "examples": "Niyyət {{intent}}: ən azı bir nümunə əlavə edin.",
+          "models": "Niyyət {{intent}}: ən azı bir namizəd model seçin.",
+          "other": "Qərar siyasəti: {{field}} dəyəri etibarlı deyil."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "kvota məlumatı yoxdur",
           "read_error": "kvota oxuna bilmədi",
           "no_usable_window": "müqayisə üçün pəncərə yoxdur"
-        }
+        },
+        "score": "Bal",
+        "confidence": "Etibarlılıq"
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",

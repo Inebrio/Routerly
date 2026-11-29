@@ -354,8 +354,18 @@
         "modelsHint": "Hukadiria kila mteule wa router. Alama zake hupimwa pamoja na sera nyingine.",
         "intentsModeHint": "Hutambua kategoria ya ombi na kuweka tu wateule wa kategoria hiyo.",
         "intentsHint": "Kila nia huunganisha misemo ya mfano ya kategoria moja. Weka modeli wateule wa kila nia kwenye kichupo cha routing cha router.",
-        "guidanceHint": "Mwongozo wa kila modeli wa kichupo cha models unatumika pia kwa sera hii.",
-        "minConfidenceHint": "Chini ya uhakika huu sera haifanyi kazi."
+        "guidanceHint": "Mwongozo wa kila modeli (ufafanuzi wa prompt) chini ya modeli lengwa kwenye kichupo cha $t(routers.layout.tabs.routing) cha router unatumika pia kwa sera hii.",
+        "minConfidenceHint": "Chini ya uhakika huu sera haifanyi kazi.",
+        "intentsProfileHint": "Kila nia huweka pamoja misemo ya mfano ya kundi moja. Chagua modeli zinazogombea za kila nia kwenye kadi yake.",
+        "intentModels": "Modeli zinazogombea",
+        "errors": {
+          "mode": "Sera ya uamuzi: chagua jinsi modeli inavyohukumu (modeli au nia).",
+          "model": "Sera ya uamuzi: chagua modeli ya uamuzi.",
+          "intents": "Sera ya uamuzi: ongeza angalau nia moja.",
+          "examples": "Nia {{intent}}: ongeza angalau mfano mmoja.",
+          "models": "Nia {{intent}}: chagua angalau modeli moja inayogombea.",
+          "other": "Sera ya uamuzi: thamani ya {{field}} si sahihi."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "hakuna data ya kikomo",
           "read_error": "data ya kikomo haikuweza kusomwa",
           "no_usable_window": "hakuna dirisha la kulinganisha"
-        }
+        },
+        "score": "Alama",
+        "confidence": "Uhakika"
       },
       "decisionCode": {
         "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",

@@ -1667,6 +1667,14 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
     expect(screen.queryByText(/"confidence"/)).toBeNull();
   });
 
+  it('labels score and confidence of a decision row, confidence as a percentage', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:decision', details: { type: 'decision', routing: [{ model: 'm', point: 1, score: 8, confidence: 0.6 }] } }} />);
+    expect(screen.getByText('Score')).toBeTruthy();
+    expect(screen.getByText('Confidence')).toBeTruthy();
+    expect(screen.getByText('60%')).toBeTruthy();
+    expect(screen.queryByText('confidence')).toBeNull();
+  });
+
   it('says in words why the policy abstained, and the attempts of the decision model', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'uncertain', message: 'confidence 0.4 below 0.6', model: 'typesafe/jev', confidence: 0.4, minConfidence: 0.6, attempts: [{ model: 'typesafe/jev', status: 'ok' }] } }} />);
     expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain: the policy did not act.');

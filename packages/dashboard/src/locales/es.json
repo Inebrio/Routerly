@@ -354,8 +354,18 @@
         "modelsHint": "Puntúa cada candidato del router. Sus puntuaciones se ponderan junto con las demás políticas.",
         "intentsModeHint": "Reconoce la categoría de la solicitud y conserva solo los candidatos de esa categoría.",
         "intentsHint": "Cada intención agrupa frases de ejemplo de una categoría. Define los modelos candidatos de cada intención en la pestaña routing del router.",
-        "guidanceHint": "La guía por modelo de la pestaña models también se aplica a esta política.",
-        "minConfidenceHint": "Por debajo de esta confianza la política no actúa."
+        "guidanceHint": "La guía por modelo (definición del prompt) bajo los modelos de destino en la pestaña $t(routers.layout.tabs.routing) del router también se aplica a esta política.",
+        "minConfidenceHint": "Por debajo de esta confianza la política no actúa.",
+        "intentsProfileHint": "Cada intención agrupa frases de ejemplo de una categoría. Elige los modelos candidatos de cada intención en su tarjeta.",
+        "intentModels": "Modelos candidatos",
+        "errors": {
+          "mode": "Política de decisión: elige cómo juzga el modelo (modelos o intenciones).",
+          "model": "Política de decisión: elige un modelo de decisión.",
+          "intents": "Política de decisión: añade al menos una intención.",
+          "examples": "Intención {{intent}}: añade al menos un ejemplo.",
+          "models": "Intención {{intent}}: elige al menos un modelo candidato.",
+          "other": "Política de decisión: el valor de {{field}} no es válido."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "sin datos de cuota",
           "read_error": "no se pudo leer la cuota",
           "no_usable_window": "no hay ventana para comparar"
-        }
+        },
+        "score": "Puntuación",
+        "confidence": "Confianza"
       },
       "decisionCode": {
         "no_model": "ningún modelo de decisión configurado",

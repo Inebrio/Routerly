@@ -354,8 +354,18 @@
         "modelsHint": "Dà un punteggio a ogni candidato del router. I punteggi pesano insieme alle altre policy.",
         "intentsModeHint": "Riconosce la categoria della richiesta e tiene solo i candidati di quella categoria.",
         "intentsHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Imposta i modelli candidati di ogni intento nella scheda routing del router.",
-        "guidanceHint": "Le indicazioni per modello della scheda modelli valgono anche per questa policy.",
-        "minConfidenceHint": "Sotto questa confidenza la policy non interviene."
+        "guidanceHint": "Le indicazioni per modello (definizione prompt) nei modelli di destinazione della scheda routing del router valgono anche per questa policy.",
+        "minConfidenceHint": "Sotto questa confidenza la policy non interviene.",
+        "intentsProfileHint": "Ogni intento raggruppa frasi d'esempio di una categoria. Scegli i modelli candidati di ogni intento nella sua scheda.",
+        "intentModels": "Modelli candidati",
+        "errors": {
+          "mode": "Policy decisionale: scegli come giudica il modello (modelli o intenti).",
+          "model": "Policy decisionale: scegli un modello decisionale.",
+          "intents": "Policy decisionale: aggiungi almeno un intento.",
+          "examples": "Intento {{intent}}: aggiungi almeno un esempio.",
+          "models": "Intento {{intent}}: scegli almeno un modello candidato.",
+          "other": "Policy decisionale: il valore di {{field}} non è valido."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "nessun dato di quota",
           "read_error": "quota non leggibile",
           "no_usable_window": "nessuna finestra da confrontare"
-        }
+        },
+        "score": "Punteggio",
+        "confidence": "Confidenza"
       },
       "decisionCode": {
         "no_model": "nessun modello decisionale configurato",
@@ -4207,7 +4219,7 @@
       "invalid_max_output_tokens": "I token massimi in output devono essere un intero compreso tra {{min}} e {{max}}.",
       "invalid_thresholds": "La soglia media deve essere inferiore alla soglia alta.",
       "duplicate_policy": "Ogni regola può comparire una sola volta.",
-      "policy_model_required": "Scegli un modello per ogni regola basata su modello abilitata.",
+      "policy_model_required": "Scegli un modello per ogni regola attiva basata su un modello.",
       "invalid_policy_timeout": "Il tempo di attesa deve essere tra 500 e 60000 ms.",
       "invalid_policy_mode": "La modalità avanzata è disponibile solo per le regole basate su modello.",
       "invalid_policy_fallback": "I modelli di riserva devono essere diversi tra loro e dal modello principale."

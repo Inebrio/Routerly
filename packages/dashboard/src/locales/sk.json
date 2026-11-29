@@ -354,8 +354,18 @@
         "modelsHint": "Ohodnotí každého kandidáta routera. Jeho skóre sa váži spolu s ostatnými politikami.",
         "intentsModeHint": "Rozpozná kategóriu požiadavky a ponechá len kandidátov tejto kategórie.",
         "intentsHint": "Každý zámer zoskupuje príkladové frázy jednej kategórie. Kandidátske modely každého zámeru nastavte na karte routing routera.",
-        "guidanceHint": "Usmernenie pre jednotlivé modely z karty models platí aj pre túto politiku.",
-        "minConfidenceHint": "Pod touto mierou istoty politika nezasiahne."
+        "guidanceHint": "Usmernenie pre jednotlivé modely (definícia promptu) pod cieľovými modelmi na karte $t(routers.layout.tabs.routing) routera platí aj pre túto politiku.",
+        "minConfidenceHint": "Pod touto mierou istoty politika nezasiahne.",
+        "intentsProfileHint": "Každý zámer zoskupuje príkladové frázy jednej kategórie. Kandidátske modely pre každý zámer vyberte v jeho karte.",
+        "intentModels": "Kandidátske modely",
+        "errors": {
+          "mode": "Politika rozhodovania: vyberte, ako má model rozhodovať (modely alebo zámery).",
+          "model": "Politika rozhodovania: vyberte rozhodovací model.",
+          "intents": "Politika rozhodovania: pridajte aspoň jeden zámer.",
+          "examples": "Zámer {{intent}}: pridajte aspoň jeden príklad.",
+          "models": "Zámer {{intent}}: vyberte aspoň jeden kandidátsky model.",
+          "other": "Politika rozhodovania: hodnota {{field}} nie je platná."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "žiadne údaje o kvóte",
           "read_error": "kvótu nebolo možné prečítať",
           "no_usable_window": "žiadne okno na porovnanie"
-        }
+        },
+        "score": "Skóre",
+        "confidence": "Spoľahlivosť"
       },
       "decisionCode": {
         "no_model": "nie je nastavený žiadny rozhodovací model",

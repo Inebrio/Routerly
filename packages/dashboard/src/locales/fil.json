@@ -354,8 +354,18 @@
         "modelsHint": "Isinikor nito ang bawat kandidato ng router. Ang mga iskor nito ay tumitimbang kasama ng iba pang patakaran.",
         "intentsModeHint": "Kinikilala nito ang kategorya ng kahilingan at pinapanatili lamang ang mga kandidato ng kategoryang iyon.",
         "intentsHint": "Ang bawat intent ay nagpapangkat ng mga halimbawang parirala ng isang kategorya. Itakda ang mga kandidatong modelo ng bawat intent sa routing tab ng router.",
-        "guidanceHint": "Nalalapat din sa patakarang ito ang gabay kada modelo ng models tab.",
-        "minConfidenceHint": "Sa ibaba ng kumpiyansang ito, hindi kumikilos ang patakaran."
+        "guidanceHint": "Nalalapat din sa policy na ito ang per-model na gabay (prompt definition) sa ilalim ng mga target model sa $t(routers.layout.tabs.routing) tab ng router.",
+        "minConfidenceHint": "Sa ibaba ng kumpiyansang ito, hindi kumikilos ang patakaran.",
+        "intentsProfileHint": "Pinagsasama-sama ng bawat intent ang mga halimbawang parirala ng isang kategorya. Piliin ang mga kandidatong model ng bawat intent sa card nito.",
+        "intentModels": "Mga kandidatong model",
+        "errors": {
+          "mode": "Decision policy: piliin kung paano maghuhusga ang model (models o intents).",
+          "model": "Decision policy: pumili ng decision model.",
+          "intents": "Decision policy: magdagdag ng kahit isang intent.",
+          "examples": "Intent {{intent}}: magdagdag ng kahit isang halimbawa.",
+          "models": "Intent {{intent}}: pumili ng kahit isang kandidatong model.",
+          "other": "Decision policy: hindi wasto ang halaga ng {{field}}."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "walang datos ng quota",
           "read_error": "hindi mabasa ang quota",
           "no_usable_window": "walang window na maihahambing"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confidence"
       },
       "decisionCode": {
         "no_model": "walang naka-configure na decision model",

@@ -354,8 +354,18 @@
         "modelsHint": "Den scorer hver kandidat i ruteren. Poengsummene veies sammen med de andre policyene.",
         "intentsModeHint": "Den gjenkjenner kategorien til forespørselen og beholder bare kandidatene i den kategorien.",
         "intentsHint": "Hver intent grupperer eksempelfraser fra én kategori. Angi kandidatmodellene for hver intent i ruterens routing-fane.",
-        "guidanceHint": "Veiledningen per modell i models-fanen gjelder også for denne policyen.",
-        "minConfidenceHint": "Under denne konfidensen handler ikke policyen."
+        "guidanceHint": "Den per-modell veiledningen (prompt-definisjonen) under målmodellene på routerens $t(routers.layout.tabs.routing)-fane gjelder også for denne policyen.",
+        "minConfidenceHint": "Under denne konfidensen handler ikke policyen.",
+        "intentsProfileHint": "Hvert intent grupperer eksempelfraser i én kategori. Velg kandidatmodellene for hvert intent i kortet.",
+        "intentModels": "Kandidatmodeller",
+        "errors": {
+          "mode": "Beslutningspolicy: velg hvordan modellen vurderer (models eller intents).",
+          "model": "Beslutningspolicy: velg en beslutningsmodell.",
+          "intents": "Beslutningspolicy: legg til minst ett intent.",
+          "examples": "Intent {{intent}}: legg til minst ett eksempel.",
+          "models": "Intent {{intent}}: velg minst én kandidatmodell.",
+          "other": "Beslutningspolicy: verdien til {{field}} er ikke gyldig."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "ingen kvotedata",
           "read_error": "kvoten kunne ikke leses",
           "no_usable_window": "inget vindu å sammenligne med"
-        }
+        },
+        "score": "Poengsum",
+        "confidence": "Konfidens"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodell konfigurert",

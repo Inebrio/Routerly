@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
-import { contextPolicyError, policiesConfigError } from './routingPolicyValidation';
+import { contextPolicyError, decisionErrorText, decisionPolicyProblems, policiesConfigError } from './routingPolicyValidation';
+import i18n from '../i18n';
 
 let latest: PolicyItem[] = [];
 
@@ -314,5 +315,41 @@ describe('decision policy form (ROUT-896)', () => {
   it('shows the egress notice of the decision model', () => {
     renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
     expect(screen.getByText(/external service/i)).toBeTruthy();
+  });
+});
+
+describe('decision policy: what is missing, said where it is (ROUT-896)', () => {
+  const item = (config: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'decision', enabled: true, config });
+  const incomplete = { model: 'typesafe/jev', mode: 'intents', intents: { refunds: { examples: [], candidate_models: [] } } };
+
+  it('lists each missing piece with its field', () => {
+    expect(decisionPolicyProblems(undefined).map(p => p.field)).toEqual(['model', 'mode']);
+    expect(decisionPolicyProblems({ model: 'm', mode: 'intents' }).map(p => p.field)).toEqual(['intents']);
+    expect(decisionPolicyProblems(incomplete).map(p => [p.field, p.intent])).toEqual([['examples', 'refunds'], ['models', 'refunds']]);
+    expect(decisionPolicyProblems({ model: 'm', mode: 'models' })).toEqual([]);
+  });
+
+  it('translates the 400 of the service into field and reason', () => {
+    const err = Object.assign(new Error('Invalid decision policy config'), { fields: [
+      { path: 'policies[0].config.mode', message: 'x' },
+      { path: 'policies[0].config.intents.refunds.candidate_models', message: 'x' },
+      { path: 'policies[0].config.timeoutMs', message: 'x' },
+    ] });
+    expect(decisionErrorText(i18n.t, err)).toBe('Decision policy: choose how the model judges (models or intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
+    expect(decisionErrorText(i18n.t, new Error('other'))).toBeUndefined();
+  });
+
+  it('shows the errors next to the fields, and picks the intent models in the card on a profile', () => {
+    let captured: PolicyItem[] = [];
+    const Host = () => {
+      const [policies, setPolicies] = useState([item(incomplete)]);
+      captured = policies;
+      return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={[{ id: 'p/chat', provider: 'p' }] as never} modelsState="loaded" pickIntentModels />;
+    };
+    render(<MemoryRouter><Host /></MemoryRouter>);
+    expect(screen.getByText(/Intent refunds: add at least one example/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Candidate models: refunds' }));
+    fireEvent.click(screen.getByRole('option', { name: /p\/chat/ }));
+    expect((captured[0]!.config as typeof incomplete).intents.refunds.candidate_models).toEqual(['p/chat']);
   });
 });

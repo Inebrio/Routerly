@@ -354,8 +354,18 @@
         "modelsHint": "Ohodnotí každého kandidáta routeru. Jeho skóre se sčítá s ostatními zásadami.",
         "intentsModeHint": "Rozpozná kategorii požadavku a ponechá pouze kandidáty této kategorie.",
         "intentsHint": "Každý záměr seskupuje ukázkové fráze jedné kategorie. Kandidátní modely každého záměru nastavte na kartě routing routeru.",
-        "guidanceHint": "Pokyny pro jednotlivé modely na kartě models platí i pro tuto zásadu.",
-        "minConfidenceHint": "Pod touto mírou jistoty zásada nezasáhne."
+        "guidanceHint": "Pokyny pro jednotlivé modely (definice promptu) u cílových modelů na kartě $t(routers.layout.tabs.routing) routeru platí i pro tuto politiku.",
+        "minConfidenceHint": "Pod touto mírou jistoty zásada nezasáhne.",
+        "intentsProfileHint": "Každý záměr seskupuje ukázkové fráze jedné kategorie. Kandidátní modely každého záměru vyberte v jeho kartě.",
+        "intentModels": "Kandidátní modely",
+        "errors": {
+          "mode": "Politika rozhodování: zvolte, jak má model rozhodovat (modely nebo záměry).",
+          "model": "Politika rozhodování: zvolte rozhodovací model.",
+          "intents": "Politika rozhodování: přidejte alespoň jeden záměr.",
+          "examples": "Záměr {{intent}}: přidejte alespoň jeden příklad.",
+          "models": "Záměr {{intent}}: zvolte alespoň jeden kandidátní model.",
+          "other": "Politika rozhodování: hodnota {{field}} není platná."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "žádná data o kvótě",
           "read_error": "kvótu se nepodařilo načíst",
           "no_usable_window": "žádné okno ke srovnání"
-        }
+        },
+        "score": "Skóre",
+        "confidence": "Spolehlivost"
       },
       "decisionCode": {
         "no_model": "není nastaven žádný rozhodovací model",

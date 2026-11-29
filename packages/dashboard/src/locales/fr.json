@@ -354,8 +354,18 @@
         "modelsHint": "Il note chaque candidat du routeur. Ses notes sont pondérées avec celles des autres politiques.",
         "intentsModeHint": "Il reconnaît la catégorie de la requête et ne conserve que les candidats de cette catégorie.",
         "intentsHint": "Chaque intention regroupe des exemples de phrases d'une catégorie. Définissez les modèles candidats de chaque intention dans l'onglet routing du routeur.",
-        "guidanceHint": "Les consignes par modèle de l'onglet models s'appliquent aussi à cette politique.",
-        "minConfidenceHint": "En dessous de ce seuil de confiance, la politique n'agit pas."
+        "guidanceHint": "Les consignes par modèle (définition du prompt) sous les modèles cibles de l'onglet $t(routers.layout.tabs.routing) du routeur s'appliquent aussi à cette politique.",
+        "minConfidenceHint": "En dessous de ce seuil de confiance, la politique n'agit pas.",
+        "intentsProfileHint": "Chaque intention regroupe des exemples de phrases d'une même catégorie. Choisissez les modèles candidats de chaque intention dans sa carte.",
+        "intentModels": "Modèles candidats",
+        "errors": {
+          "mode": "Politique de décision : choisissez le mode de jugement (modèles ou intentions).",
+          "model": "Politique de décision : choisissez un modèle de décision.",
+          "intents": "Politique de décision : ajoutez au moins une intention.",
+          "examples": "Intention {{intent}} : ajoutez au moins un exemple.",
+          "models": "Intention {{intent}} : choisissez au moins un modèle candidat.",
+          "other": "Politique de décision : la valeur de {{field}} n'est pas valide."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "pas de données de quota",
           "read_error": "le quota n'a pas pu être lu",
           "no_usable_window": "aucune fenêtre pour comparer"
-        }
+        },
+        "score": "Score",
+        "confidence": "Confiance"
       },
       "decisionCode": {
         "no_model": "aucun modèle de décision configuré",

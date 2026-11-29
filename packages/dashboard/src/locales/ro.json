@@ -354,8 +354,18 @@
         "modelsHint": "Punctează fiecare candidat al routerului. Scorurile sale se cântăresc împreună cu celelalte politici.",
         "intentsModeHint": "Recunoaște categoria cererii și păstrează doar candidații din acea categorie.",
         "intentsHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Setează modelele candidate pentru fiecare intenție în fila routing a routerului.",
-        "guidanceHint": "Îndrumările per model din fila models se aplică și acestei politici.",
-        "minConfidenceHint": "Sub această încredere, politica nu acționează."
+        "guidanceHint": "Ghidajul per model (definiția promptului) din modelele țintă de pe fila $t(routers.layout.tabs.routing) a routerului se aplică și acestei politici.",
+        "minConfidenceHint": "Sub această încredere, politica nu acționează.",
+        "intentsProfileHint": "Fiecare intenție grupează exemple de fraze dintr-o categorie. Alege modelele candidate pentru fiecare intenție în cardul acesteia.",
+        "intentModels": "Modele candidate",
+        "errors": {
+          "mode": "Politica de decizie: alege modul în care modelul judecă (models sau intents).",
+          "model": "Politica de decizie: alege un model de decizie.",
+          "intents": "Politica de decizie: adaugă cel puțin o intenție.",
+          "examples": "Intenția {{intent}}: adaugă cel puțin un exemplu.",
+          "models": "Intenția {{intent}}: alege cel puțin un model candidat.",
+          "other": "Politica de decizie: valoarea pentru {{field}} nu este validă."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "fără date despre cotă",
           "read_error": "cota nu a putut fi citită",
           "no_usable_window": "nicio fereastră pentru comparare"
-        }
+        },
+        "score": "Scor",
+        "confidence": "Încredere"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",

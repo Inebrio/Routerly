@@ -354,8 +354,18 @@
         "modelsHint": "Ocenia każdego kandydata routera. Jego oceny są łączone z innymi politykami.",
         "intentsModeHint": "Rozpoznaje kategorię żądania i zachowuje tylko kandydatów z tej kategorii.",
         "intentsHint": "Każdy intent grupuje przykładowe frazy jednej kategorii. Ustaw modele-kandydatów dla każdego intentu w zakładce routing routera.",
-        "guidanceHint": "Wskazówki dla poszczególnych modeli z zakładki models dotyczą również tej polityki.",
-        "minConfidenceHint": "Poniżej tej pewności polityka nie działa."
+        "guidanceHint": "Wskazówki per model (definicja promptu) w ramach modeli docelowych na karcie $t(routers.layout.tabs.routing) routera dotyczą również tej polityki.",
+        "minConfidenceHint": "Poniżej tej pewności polityka nie działa.",
+        "intentsProfileHint": "Każda intencja grupuje przykładowe frazy jednej kategorii. Wybierz modele kandydujące dla każdej intencji w jej karcie.",
+        "intentModels": "Modele kandydujące",
+        "errors": {
+          "mode": "Polityka decyzyjna: wybierz sposób oceny przez model (modele lub intencje).",
+          "model": "Polityka decyzyjna: wybierz model decyzyjny.",
+          "intents": "Polityka decyzyjna: dodaj co najmniej jedną intencję.",
+          "examples": "Intencja {{intent}}: dodaj co najmniej jeden przykład.",
+          "models": "Intencja {{intent}}: wybierz co najmniej jeden model kandydujący.",
+          "other": "Polityka decyzyjna: wartość {{field}} jest nieprawidłowa."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "brak danych o limicie",
           "read_error": "nie można odczytać limitu",
           "no_usable_window": "brak okna do porównania"
-        }
+        },
+        "score": "Wynik",
+        "confidence": "Pewność"
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",

@@ -122,7 +122,7 @@ function Pill({ text, color }: { text: string; color: string }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind']);
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -131,6 +131,9 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   const { t } = useTranslation();
   const d = (k: string) => t(`common.trace.policyDetail.${k}`);
   const items: Array<[string, React.ReactNode]> = [];
+  if (detail.score != null) items.push([d('score'), String(detail.score)]);
+  if (detail.confidence != null) items.push([d('confidence'), PCT(detail.confidence)]);
+  if (detail.intent != null) items.push([t('common.trace.decisionPolicy.intent'), String(detail.intent)]);
   if (detail.window != null) items.push([d('window'), String(detail.window)]);
   if (detail.expected != null) items.push([d('expected'), PCT(detail.expected)]);
   if (detail.used != null) items.push([d('used'), PCT(detail.used)]);

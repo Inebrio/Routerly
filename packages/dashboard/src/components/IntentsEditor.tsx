@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from './EmptyState';
+import { MultiSelect } from './MultiSelect';
+import type { Model } from '../api';
+import { modelOptions } from '../utils/models';
 
 /** One intent: example phrases and the router models that serve it (`candidate_models` is set on the router's routing tab). */
 export type IntentDef = { examples: string[]; candidate_models: string[] };
@@ -15,6 +18,10 @@ interface IntentsEditorProps {
   testId?: string;
   /** Hint shown under the label (what the intents are for in this policy). */
   hint: React.ReactNode;
+  /** Given on profiles only: each card picks its candidate models among these. On a router the chips of its Routing tab do it. */
+  modelPool?: Model[] | undefined;
+  /** What each intent still misses, by intent name. */
+  errors?: Record<string, string>;
 }
 
 const PAGE = 5;
@@ -23,7 +30,7 @@ const PAGE = 5;
  * The editor of intents shared by the `semantic-intent` and `decision` (mode intents) policies: one open card per intent
  * with its example phrases, an input to add an intent and one to add an example. Parent holds the config; this only edits it.
  */
-export function IntentsEditor({ intents, onChange, testId = 'intents-editor', hint }: IntentsEditorProps) {
+export function IntentsEditor({ intents, onChange, testId = 'intents-editor', hint, modelPool, errors }: IntentsEditorProps) {
   const { t } = useTranslation();
   const [addIntentInput, setAddIntentInput] = useState('');
   const [addExampleInputs, setAddExampleInputs] = useState<Record<string, string>>({});
@@ -146,6 +153,18 @@ export function IntentsEditor({ intents, onChange, testId = 'intents-editor', hi
                     }}
                   />
                 </div>
+                {modelPool && (
+                  <div style={{ marginTop: 8 }}>
+                    <label className="form-label">{t('common.routingPolicies.decision.intentModels')}</label>
+                    <MultiSelect
+                      ariaLabel={`${t('common.routingPolicies.decision.intentModels')}: ${intentName}`}
+                      options={modelOptions(modelPool, 'chat', intentDef.candidate_models ?? [])}
+                      value={intentDef.candidate_models ?? []}
+                      onChange={ids => onChange({ ...intents, [intentName]: { ...intentDef, candidate_models: ids } })}
+                    />
+                  </div>
+                )}
+                {errors?.[intentName] && <div className="form-error" role="alert">{errors[intentName]}</div>}
               </div>
             </div>
           );

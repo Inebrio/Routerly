@@ -354,8 +354,18 @@
         "modelsHint": "라우터의 각 후보에 점수를 매깁니다. 점수는 다른 정책들과 함께 가중치로 반영됩니다.",
         "intentsModeHint": "요청의 카테고리를 인식하고 해당 카테고리의 후보만 유지합니다.",
         "intentsHint": "각 인텐트는 한 카테고리의 예시 문구를 묶습니다. 각 인텐트의 후보 모델은 라우터의 routing 탭에서 설정하세요.",
-        "guidanceHint": "Models 탭의 모델별 가이드는 이 정책에도 적용됩니다.",
-        "minConfidenceHint": "이 신뢰도 미만이면 정책은 작동하지 않습니다."
+        "guidanceHint": "라우터의 $t(routers.layout.tabs.routing) 탭에 있는 대상 모델별 안내(프롬프트 정의)가 이 정책에도 적용됩니다.",
+        "minConfidenceHint": "이 신뢰도 미만이면 정책은 작동하지 않습니다.",
+        "intentsProfileHint": "각 의도는 한 카테고리의 예시 문구를 그룹화합니다. 각 의도의 카드에서 후보 모델을 선택하세요.",
+        "intentModels": "후보 모델",
+        "errors": {
+          "mode": "결정 정책: 모델이 판단하는 방식(models 또는 intents)을 선택하세요.",
+          "model": "결정 정책: 결정 모델을 선택하세요.",
+          "intents": "결정 정책: 의도를 하나 이상 추가하세요.",
+          "examples": "의도 {{intent}}: 예시를 하나 이상 추가하세요.",
+          "models": "의도 {{intent}}: 후보 모델을 하나 이상 선택하세요.",
+          "other": "결정 정책: {{field}}의 값이 유효하지 않습니다."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "쿼터 데이터 없음",
           "read_error": "쿼터를 읽을 수 없음",
           "no_usable_window": "비교할 윈도우 없음"
-        }
+        },
+        "score": "점수",
+        "confidence": "신뢰도"
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",

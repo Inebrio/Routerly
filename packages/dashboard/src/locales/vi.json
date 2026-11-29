@@ -354,8 +354,18 @@
         "modelsHint": "Nó cho điểm từng ứng viên của router. Điểm số của nó được tính cùng với các chính sách khác.",
         "intentsModeHint": "Nó nhận diện danh mục của yêu cầu và chỉ giữ lại các ứng viên thuộc danh mục đó.",
         "intentsHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Đặt các mô hình ứng viên cho mỗi intent trong tab routing của router.",
-        "guidanceHint": "Hướng dẫn theo từng mô hình trong tab models cũng áp dụng cho chính sách này.",
-        "minConfidenceHint": "Dưới mức độ tin cậy này, chính sách sẽ không hành động."
+        "guidanceHint": "Hướng dẫn theo từng model (định nghĩa prompt) dưới các model đích trên tab $t(routers.layout.tabs.routing) của router cũng áp dụng cho chính sách này.",
+        "minConfidenceHint": "Dưới mức độ tin cậy này, chính sách sẽ không hành động.",
+        "intentsProfileHint": "Mỗi intent nhóm các cụm từ ví dụ của một danh mục. Chọn các model ứng viên của từng intent trong thẻ của nó.",
+        "intentModels": "Model ứng viên",
+        "errors": {
+          "mode": "Chính sách quyết định: chọn cách model đánh giá (models hoặc intents).",
+          "model": "Chính sách quyết định: chọn một model quyết định.",
+          "intents": "Chính sách quyết định: thêm ít nhất một intent.",
+          "examples": "Intent {{intent}}: thêm ít nhất một ví dụ.",
+          "models": "Intent {{intent}}: chọn ít nhất một model ứng viên.",
+          "other": "Chính sách quyết định: giá trị của {{field}} không hợp lệ."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "không có dữ liệu hạn mức",
           "read_error": "không thể đọc hạn mức",
           "no_usable_window": "không có cửa sổ để so sánh"
-        }
+        },
+        "score": "Điểm số",
+        "confidence": "Độ tin cậy"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",

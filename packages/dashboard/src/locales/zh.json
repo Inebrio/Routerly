@@ -354,8 +354,18 @@
         "modelsHint": "它会为路由器的每个候选模型评分。其评分与其他策略共同加权。",
         "intentsModeHint": "它会识别请求的类别，并仅保留该类别中的候选模型。",
         "intentsHint": "每个意图汇总一个类别的示例短语。请在路由器的 routing 标签页中为每个意图设置候选模型。",
-        "guidanceHint": "Models 标签页中按模型设置的指引同样适用于此策略。",
-        "minConfidenceHint": "低于此置信度时，该策略不会生效。"
+        "guidanceHint": "路由器 $t(routers.layout.tabs.routing) 选项卡中目标模型下方的按模型指引（提示词定义）同样适用于此策略。",
+        "minConfidenceHint": "低于此置信度时，该策略不会生效。",
+        "intentsProfileHint": "每个意图将同一类别的示例短语归为一组。请在其卡片中为每个意图选择候选模型。",
+        "intentModels": "候选模型",
+        "errors": {
+          "mode": "决策策略：选择模型的判断方式（models 或 intents）。",
+          "model": "决策策略：选择一个决策模型。",
+          "intents": "决策策略：至少添加一个意图。",
+          "examples": "意图 {{intent}}：至少添加一个示例。",
+          "models": "意图 {{intent}}：至少选择一个候选模型。",
+          "other": "决策策略：{{field}} 的值无效。"
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "无配额数据",
           "read_error": "无法读取配额",
           "no_usable_window": "无可比较的窗口"
-        }
+        },
+        "score": "得分",
+        "confidence": "置信度"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",

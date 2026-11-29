@@ -354,8 +354,18 @@
         "modelsHint": "Het scoort elke kandidaat van de router. De scores wegen samen met de andere beleidsregels.",
         "intentsModeHint": "Het herkent de categorie van het verzoek en behoudt alleen de kandidaten van die categorie.",
         "intentsHint": "Elke intentie groepeert voorbeeldzinnen van één categorie. Stel de kandidaatmodellen van elke intentie in op het tabblad routering van de router.",
-        "guidanceHint": "De richtlijnen per model van het tabblad modellen gelden ook voor dit beleid.",
-        "minConfidenceHint": "Onder deze betrouwbaarheid treedt het beleid niet op."
+        "guidanceHint": "De per-model richtlijn (promptdefinitie) onder de doeleinden op het tabblad $t(routers.layout.tabs.routing) van de router geldt ook voor dit beleid.",
+        "minConfidenceHint": "Onder deze betrouwbaarheid treedt het beleid niet op.",
+        "intentsProfileHint": "Elke intentie groepeert voorbeeldzinnen van één categorie. Kies de kandidaatmodellen van elke intentie in de bijbehorende kaart.",
+        "intentModels": "Kandidaatmodellen",
+        "errors": {
+          "mode": "Beslisbeleid: kies hoe het model beoordeelt (modellen of intenties).",
+          "model": "Beslisbeleid: kies een beslismodel.",
+          "intents": "Beslisbeleid: voeg minstens één intentie toe.",
+          "examples": "Intentie {{intent}}: voeg minstens één voorbeeld toe.",
+          "models": "Intentie {{intent}}: kies minstens één kandidaatmodel.",
+          "other": "Beslisbeleid: de waarde van {{field}} is niet geldig."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "geen quotagegevens",
           "read_error": "Quota kon niet worden gelezen",
           "no_usable_window": "geen venster om mee te vergelijken"
-        }
+        },
+        "score": "Score",
+        "confidence": "Betrouwbaarheid"
       },
       "decisionCode": {
         "no_model": "geen beslissingsmodel geconfigureerd",

@@ -48,6 +48,8 @@ interface RoutingPoliciesEditorProps {
   allowedTypes?: readonly string[];
   /** Where the editor is used; orchestrators do not expose the context compaction settings. */
   kind?: 'router' | 'orchestrator';
+  /** Choose each intent's candidate models inside the intent card (profiles: no router rows to do it on). */
+  pickIntentModels?: boolean;
 }
 
 /**
@@ -55,7 +57,7 @@ interface RoutingPoliciesEditorProps {
  * the router routing tab (inline router policies) and the profile form page
  * (profile policies), so both edit routing the exact same way.
  */
-export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router' }: RoutingPoliciesEditorProps) {
+export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router', pickIntentModels = false }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
   // Drag state
   const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
@@ -347,6 +349,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         intents={(policy.config?.intents ?? {}) as IntentsMap}
                         onChange={intents => updatePolicyConfig(idx, { intents })}
                         hint={t('common.routingPolicies.intentsHint')}
+                        {...(pickIntentModels && { modelPool: models })}
                       />
 
                       {/* --- Advanced (thresholds) --- */}
@@ -382,6 +385,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
                       <DecisionPolicyFields
                         idx={idx}
+                        pickIntentModels={pickIntentModels}
                         config={(policy.config ?? {}) as Partial<DecisionPolicyConfig>}
                         onChange={patch => updatePolicyConfig(idx, patch)}
                         models={models}

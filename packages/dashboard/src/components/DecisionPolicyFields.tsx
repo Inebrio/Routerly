@@ -12,6 +12,7 @@ import DecisionEgressNotice from './DecisionEgressNotice';
 import { EmptyState } from './EmptyState';
 import { FormField } from './FormField';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
+import { decisionPolicyProblems } from './routingPolicyValidation';
 
 const MODE_LABEL_KEY: Record<DecisionPolicyMode, string> = {
   models: 'common.routingPolicies.settings.modeModels',
@@ -26,20 +27,26 @@ interface DecisionPolicyFieldsProps {
   models: Model[] | undefined;
   modelsState: ModelsState;
   idx: number;
+  /** Profiles: the intents pick their candidate models here. */
+  pickIntentModels?: boolean;
 }
 
 /**
  * Form of the `decision` routing policy (ROUT-896). In view: the decision model, the way it judges (Models / Intents
  * segmented control) and what that way needs. Reserves, confidence threshold and wait time sit in Advanced settings
- * (L13). The per-model guidance is set on the router's Models tab and applies to this policy too.
+ * (L13). The per-model guidance is set on the target models of the router's Routing tab and is read in mode models.
  */
-export function DecisionPolicyFields({ config, onChange, models, modelsState, idx }: DecisionPolicyFieldsProps) {
+export function DecisionPolicyFields({ config, onChange, models, modelsState, idx, pickIntentModels = false }: DecisionPolicyFieldsProps) {
   const { t } = useTranslation();
   const mode = config.mode;
   const reserves = config.fallbackModelIds ?? [];
   const hasDecisionModels = modelsOfKind(models ?? [], 'decision').length > 0;
   const modelOpts = modelOptions(models, 'decision', [config.model ?? '', ...reserves].filter(Boolean));
   const customised = config.timeoutMs !== undefined || config.minConfidence !== undefined || reserves.length > 0;
+  const problems = decisionPolicyProblems(config);
+  const errorOf = (field: string) => problems.filter(p => p.field === field).map(p => <div key={field} className="form-error" role="alert">{t(p.key, p.params)}</div>);
+  const intentErrors: Record<string, string> = {};
+  for (const p of problems) if (p.intent !== undefined) intentErrors[p.intent] = [intentErrors[p.intent], t(p.key, p.params)].filter(Boolean).join(' ');
   const percent = Math.round((config.minConfidence ?? DECISION_POLICY_MIN_CONFIDENCE) * 100);
 
   return (
@@ -64,7 +71,7 @@ export function DecisionPolicyFields({ config, onChange, models, modelsState, id
               options={modelOpts.filter(o => !reserves.includes(o.value))}
             />
             <ModelListNotice state={modelsState} empty={modelOpts.length === 0} />
-            {!config.model && <div className="form-error" role="alert">{t('callConfig.error.policy_model_required')}</div>}
+            {errorOf('model')}
             <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
           </>
         )}
@@ -88,16 +95,22 @@ export function DecisionPolicyFields({ config, onChange, models, modelsState, id
         <p className="form-hint">
           {mode === 'intents' ? t('common.routingPolicies.decision.intentsModeHint') : mode === 'models' ? t('common.routingPolicies.decision.modelsHint') : t('common.routingPolicies.decision.modePick')}
         </p>
-        <p className="form-hint">{t('common.routingPolicies.decision.guidanceHint')}</p>
+        {mode === 'models' && <p className="form-hint">{t('common.routingPolicies.decision.guidanceHint')}</p>}
+        {errorOf('mode')}
       </div>
 
       {mode === 'intents' && (
-        <IntentsEditor
-          testId={`decision-intents-${idx}`}
-          intents={(config.intents ?? {}) as IntentsMap}
-          onChange={intents => onChange({ intents })}
-          hint={t('common.routingPolicies.decision.intentsHint')}
-        />
+        <div>
+          <IntentsEditor
+            testId={`decision-intents-${idx}`}
+            intents={(config.intents ?? {}) as IntentsMap}
+            onChange={intents => onChange({ intents })}
+            hint={t(pickIntentModels ? 'common.routingPolicies.decision.intentsProfileHint' : 'common.routingPolicies.decision.intentsHint')}
+            errors={intentErrors}
+            {...(pickIntentModels && { modelPool: models })}
+          />
+          {errorOf('intents')}
+        </div>
       )}
 
       <AdvancedSettings testId={`decision-advanced-${idx}`} forceOpen={customised}>

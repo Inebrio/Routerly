@@ -354,8 +354,18 @@
         "modelsHint": "Se pisteyttää reitittimen jokaisen ehdokkaan. Sen pisteet vaikuttavat yhdessä muiden käytäntöjen kanssa.",
         "intentsModeHint": "Se tunnistaa pyynnön kategorian ja säilyttää vain kyseisen kategorian ehdokkaat.",
         "intentsHint": "Jokainen intentio ryhmittelee yhden kategorian esimerkkilauseet. Aseta kunkin intention ehdokasmallit reitittimen routing-välilehdellä.",
-        "guidanceHint": "Models-välilehden mallikohtainen ohjeistus koskee myös tätä käytäntöä.",
-        "minConfidenceHint": "Tämän varmuuden alapuolella käytäntö ei toimi."
+        "guidanceHint": "Kohdemallien alla reitittimen $t(routers.layout.tabs.routing) -välilehdellä oleva mallikohtainen ohjeistus (kehote-määritelmä) koskee myös tätä käytäntöä.",
+        "minConfidenceHint": "Tämän varmuuden alapuolella käytäntö ei toimi.",
+        "intentsProfileHint": "Jokainen intentti ryhmittelee yhden kategorian esimerkkilauseet. Valitse kunkin intentin ehdokasmallit sen kortissa.",
+        "intentModels": "Ehdokasmallit",
+        "errors": {
+          "mode": "Päätöskäytäntö: valitse, miten malli arvioi (models tai intents).",
+          "model": "Päätöskäytäntö: valitse päätösmalli.",
+          "intents": "Päätöskäytäntö: lisää vähintään yksi intentti.",
+          "examples": "Intentti {{intent}}: lisää vähintään yksi esimerkki.",
+          "models": "Intentti {{intent}}: valitse vähintään yksi ehdokasmalli.",
+          "other": "Päätöskäytäntö: kentän {{field}} arvo ei ole kelvollinen."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "ei kiintiötietoja",
           "read_error": "kiintiötä ei voitu lukea",
           "no_usable_window": "ei vertailtavaa ikkunaa"
-        }
+        },
+        "score": "Pisteet",
+        "confidence": "Luottamus"
       },
       "decisionCode": {
         "no_model": "päätösmallia ei ole määritetty",

@@ -391,8 +391,10 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Fixed with ROUT-829 (return 3): `mcpServers.form.commandChanged` in `it` and the Italian guide `docs/guides/mcp-gateway.it.md` named the button «Scopri strumenti» instead of «Rileva strumenti».
 
 ## Added by ROUT-896 (decision policy dashboard, 27/11/2026)
-- Intents of a `decision` policy in mode intents cannot be associated with candidate models on a routing profile: the chips live on the router's Routing tab only (a profile is applied to many routers, so no router set is known there). A profile with mode intents saves without candidates, and the router's validation then asks for them. Where: `pages/router/RouterRoutingTab.tsx` (`isIntentPolicy`), `components/IntentsEditor.tsx`. Status: open.
-- Routing policy form — the `semantic-intent` and `decision` intents rows are one shared component (`IntentsEditor`), but the per-candidate chips are not part of it: they stay in the router tab. Where: `components/IntentsEditor.tsx`. Status: open.
+- Intents on a routing profile had no way to pick candidate models, so a `decision` profile in mode intents could not be saved. Status: fixed in ROUT-896 (**Candidate models** inside each intent card, `IntentsEditor` `modelPool`).
+- Routing policy form — a router picks intent candidate models with chips on its target model rows, a profile with a `MultiSelect` in each intent card: two controls for one association. Where: `pages/router/RouterRoutingTab.tsx`, `components/IntentsEditor.tsx`. Status: open.
+- Trace, generic rows — `excludes`, `router:abstained policies [...]` and the `router:policies` JSON are shown raw. Where: `components/TraceEntryRenderer.tsx`. Found by the test of ROUT-896. Status: open.
+- Decision policy form — with only a disabled decision model the select is empty with a link, not the empty state. Where: `components/DecisionPolicyFields.tsx`. Status: open.
 ## Found during ROUT-588 (27/11/2026)
 - Usage Calls list: dates follow the browser locale, not the dashboard language (`CallsList` uses `toLocaleString()`), and the period preset reads "This month" in Italian. Evidence: `/opt/routerly/evidence/ROUT-588/dev-r3-usage-mcp-it-dark.png`. Status: open. (Outcome badges in English: fixed in ROUT-588.)
 - Usage Calls list: an MCP call is headed "No router" and "Uncorrelated", labels that describe model requests. Status: open.

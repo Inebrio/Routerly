@@ -866,6 +866,12 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     await waitFor(() => expect(screen.getAllByRole('button').find(b => b.textContent === 'support')!.getAttribute('style')).toContain('var(--primary)'));
   });
 
+  it.each([['models', true], ['intents', false]])('decision policy in mode %s: per-model prompt field shown = %s (ROUT-896)', async (mode, shown) => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }], policies: [{ type: 'decision' as const, enabled: true, config: { model: 'typesafe/jev', mode } }] });
+    await waitFor(() => screen.getByText('Target models'));
+    expect(screen.queryByText('Prompt definition') !== null).toBe(shown);
+  });
+
   it('toggle intent association for a model', async () => {
     renderTab(mockRouterWithSemanticIntent);
     await waitFor(() => expect(screen.queryAllByText('technical').length).toBeGreaterThan(0));

@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- Decision policy in the dashboard (ROUT-896): policy form (decision model, models or intents, reserves, minimum confidence and wait time in Advanced settings) and a readable trace. Routing profiles pick each intent's candidate models inside its card, for `decision` and `semantic-intent`. The per-model prompt definition shows on the Routing tab when the `decision` policy in mode models reads it. Missing or rejected settings are named in the user's language.
 - LDAP and Active Directory sign-in (ROUT-825): two new sign-in system types with group-to-role mapping, STARTTLS and `ldaps://` with a private CA, `POST /api/auth/sso/login`, `routerly auth login --sso --username`, and a user name and password form on the dashboard login page. Direct group membership only; Active Directory is not tried on a real domain controller.
 - Single sign-on from the command line without a local browser (ROUT-827): `routerly auth login --sso --device` prints an address and a code to approve on any device (SSH, containers, CI). Off until a sign-in system turns on **Command line sign-in without a browser** (API `deviceLogin`, CLI `sso set <id> --device-login on`). New public routes `POST /api/auth/sso/device`, `/device/lookup`, `/device/token`.
 

@@ -354,8 +354,18 @@
         "modelsHint": "Ia menilai setiap calon router. Skornya ditimbang bersama polisi lain.",
         "intentsModeHint": "Ia mengenal pasti kategori permintaan dan mengekalkan hanya calon daripada kategori itu.",
         "intentsHint": "Setiap intent mengumpulkan frasa contoh bagi satu kategori. Tetapkan model calon bagi setiap intent pada tab routing router.",
-        "guidanceHint": "Panduan setiap model pada tab models turut terpakai pada polisi ini.",
-        "minConfidenceHint": "Di bawah keyakinan ini polisi tidak bertindak."
+        "guidanceHint": "Panduan setiap model (definisi prompt) di bawah model sasaran pada tab $t(routers.layout.tabs.routing) router turut terpakai untuk polisi ini.",
+        "minConfidenceHint": "Di bawah keyakinan ini polisi tidak bertindak.",
+        "intentsProfileHint": "Setiap intent mengumpulkan frasa contoh bagi satu kategori. Pilih model calon bagi setiap intent dalam kadnya.",
+        "intentModels": "Model calon",
+        "errors": {
+          "mode": "Polisi keputusan: pilih cara model menilai (model atau intent).",
+          "model": "Polisi keputusan: pilih model keputusan.",
+          "intents": "Polisi keputusan: tambah sekurang-kurangnya satu intent.",
+          "examples": "Intent {{intent}}: tambah sekurang-kurangnya satu contoh.",
+          "models": "Intent {{intent}}: pilih sekurang-kurangnya satu model calon.",
+          "other": "Polisi keputusan: nilai {{field}} tidak sah."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "tiada data kuota",
           "read_error": "kuota tidak dapat dibaca",
           "no_usable_window": "tiada tetingkap untuk dibandingkan"
-        }
+        },
+        "score": "Skor",
+        "confidence": "Keyakinan"
       },
       "decisionCode": {
         "no_model": "tiada model keputusan dikonfigurasikan",

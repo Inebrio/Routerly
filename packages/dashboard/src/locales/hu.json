@@ -354,8 +354,18 @@
         "modelsHint": "A router minden jelöltjét pontozza. Pontszámai a többi szabályzattal együtt számítanak.",
         "intentsModeHint": "Felismeri a kérés kategóriáját, és csak az adott kategória jelöltjeit tartja meg.",
         "intentsHint": "Minden szándék egy kategória példamondatait csoportosítja. Állítsd be az egyes szándékok jelöltmodelljeit a router routing lapján.",
-        "guidanceHint": "A models lap modellenkénti útmutatója erre a szabályzatra is vonatkozik.",
-        "minConfidenceHint": "E bizonyosság alatt a szabályzat nem lép működésbe."
+        "guidanceHint": "A célmodellek alatti, modellenkénti útmutatás (promptdefiníció) a router $t(routers.layout.tabs.routing) lapján erre a szabályra is érvényes.",
+        "minConfidenceHint": "E bizonyosság alatt a szabályzat nem lép működésbe.",
+        "intentsProfileHint": "Minden szándék egy kategória példamondatait csoportosítja. Válaszd ki az egyes szándékokhoz tartozó jelöltmodelleket a kártyáján.",
+        "intentModels": "Jelöltmodellek",
+        "errors": {
+          "mode": "Döntési szabály: válaszd ki, hogyan döntsön a modell (modellek vagy szándékok).",
+          "model": "Döntési szabály: válassz egy döntési modellt.",
+          "intents": "Döntési szabály: adj hozzá legalább egy szándékot.",
+          "examples": "{{intent}} szándék: adj hozzá legalább egy példát.",
+          "models": "{{intent}} szándék: válassz legalább egy jelöltmodellt.",
+          "other": "Döntési szabály: a(z) {{field}} értéke érvénytelen."
+        }
       }
     },
     "securityRules": {
@@ -649,7 +659,9 @@
           "no_data": "nincs kvótaadat",
           "read_error": "A kvótát nem sikerült beolvasni",
           "no_usable_window": "nincs összehasonlítható ablak"
-        }
+        },
+        "score": "Pontszám",
+        "confidence": "Megbízhatóság"
       },
       "decisionCode": {
         "no_model": "nincs beállított döntési modell",
