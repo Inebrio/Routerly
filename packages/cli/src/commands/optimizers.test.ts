@@ -517,13 +517,12 @@ describe('optimizer display edge cases', () => {
     expect(lines.join('\n')).toContain('no');
   });
 
-  // Skipped after the release/0.6.1 merge (ROUT-977): this branch prints
-  // `runtime: not installed` and drops `runtimeError`, which this case expects.
-  // Open in QUALITY-DEBT.md (optimizer display). Re-enable when that is fixed.
-  it.skip('shows checkpoint progress, ready state and failures', async () => {
+  it('shows checkpoint progress, ready state and failures', async () => {
     mockApi.mockResolvedValueOnce({
-      runtimeInstalled: false,
-      runtimeError: 'runtime missing',
+      runtimeInstalled: true,
+      runtimeUsable: false,
+      runtimeReason: 'load_failed',
+      runtimeDetail: 'runtime missing',
       checkpoints: [
         { key: 'one', label: 'One', sizeMb: 10, state: 'downloading', progress: 50, totalBytes: 10000000, loadedBytes: 5000000, note: 'first', isDefault: true },
         { key: 'two', label: 'Two', sizeMb: 20, state: 'ready', note: 'second' },
