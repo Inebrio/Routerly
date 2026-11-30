@@ -105,8 +105,20 @@ function eventFrame(eventType, payload) {
 
 // ── per-provider handlers ─────────────────────────────────────────────────
 
+/**
+ * Token usage of a chat answer. A model name with `usage-<prompt>[-<cached>]` (ROUT-974, pricing tiers) answers
+ * exactly that usage, so tests can place a call above or below a tier; any other name gets 7 in / 5 out.
+ */
+function chatUsage(name) {
+  const u = /usage-(\d+)(?:-(\d+))?/.exec(String(name ?? ''));
+  if (!u) return { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 };
+  const prompt = Number(u[1]);
+  return { prompt_tokens: prompt, completion_tokens: 5, total_tokens: prompt + 5, prompt_tokens_details: { cached_tokens: Number(u[2] ?? 0) } };
+}
+
 function openAIChat(res, body, m, model) {
   const id = `chatcmpl-${randomUUID()}`, created = Math.floor(Date.now() / 1000);
+  const usage = chatUsage(body?.model ?? model);
   if (m === 'refusal' && !body?.stream) {
     return json(res, 200, {
       id, object: 'chat.completion', created, model,
@@ -118,13 +130,13 @@ function openAIChat(res, body, m, model) {
     return json(res, 200, {
       id, object: 'chat.completion', created, model,
       choices: [{ index: 0, message: { role: 'assistant', content: TEXT }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 },
+      usage,
     });
   }
   sseStart(res);
-  const chunk = (delta, finish) => `data: ${JSON.stringify({
+  const chunk = (delta, finish, extra = {}) => `data: ${JSON.stringify({
     id, object: 'chat.completion.chunk', created, model,
-    choices: [{ index: 0, delta, finish_reason: finish }],
+    choices: [{ index: 0, delta, finish_reason: finish }], ...extra,
   })}\n\n`;
   if (m === 'refusal') {
     res.write(chunk({ role: 'assistant' }, null));
@@ -138,7 +150,7 @@ function openAIChat(res, body, m, model) {
   }
   if (m === 'cut') return cut(res);
   for (const t of REPLY.slice(1)) res.write(chunk({ content: t }, null));
-  res.write(chunk({}, 'stop'));
+  res.write(chunk({}, 'stop', { usage }));
   res.end('data: [DONE]\n\n');
 }
 

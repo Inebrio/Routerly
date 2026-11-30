@@ -122,6 +122,24 @@ describe('trackUsage', () => {
     expect(record.cacheCreationInputTokens).toBe(200)
   })
 
+  it('prices the record at the pricing tier the call input reaches (ROUT-974)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const model = { ...makeModel(), cost: {
+      inputPerMillion: 1, outputPerMillion: 2,
+      pricingTiers: [
+        { metric: 'context_tokens', above: 2_000_000, inputPerMillion: 5, outputPerMillion: 10 },
+        { metric: 'context_tokens', above: 500_000, inputPerMillion: 3, outputPerMillion: 6 },
+      ],
+    } }
+    await trackUsage({ routerId: 'proj-1', model: model as any, inputTokens: 600_000, outputTokens: 1_000_000, latencyMs: 500, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.priceInput).toBe(3)
+    expect(record.priceOutput).toBe(6)
+    expect(record.costInput).toBeCloseTo(1.8, 9)
+    expect(record.costOutput).toBeCloseTo(6, 9)
+    expect(record.cost).toBeCloseTo(7.8, 9)
+  })
+
   it('includes tokensPerSec when latency > 0', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({

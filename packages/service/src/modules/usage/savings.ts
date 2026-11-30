@@ -9,7 +9,7 @@ import type {
   UsageSeriesPoint,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
-import { calculateCost } from '../../lib/cost.js';
+import { calculateCost, ratesFor } from '../../lib/cost.js';
 
 /** Median of a list. Returns 0 on an empty list, which every caller treats as "no estimate". */
 function median(values: number[]): number {
@@ -84,7 +84,8 @@ function computeOptimizerSavings(
   };
 
   for (const r of compared) {
-    const inputPerMillion = byId.get(r.modelId)?.cost?.inputPerMillion ?? 0;
+    const price = byId.get(r.modelId)?.cost;
+    const inputPerMillion = price ? ratesFor(price, r.inputTokens).inputPerMillion : 0;
     for (const stat of r.optimizers ?? []) {
       const entry = entryFor(stat.id);
       if (stat.rolledBack) {
@@ -171,8 +172,9 @@ export function computeSavings(
     if (cached > 0) {
       const model = byId.get(r.modelId);
       if (model?.cost) {
-        const full = model.cost.inputPerMillion ?? 0;
-        const cachedRate = model.cost.cachePerMillion ?? full;
+        const rates = ratesFor(model.cost, r.inputTokens);
+        const full = rates.inputPerMillion ?? 0;
+        const cachedRate = rates.cachePerMillion ?? full;
         cacheTokens += cached;
         cacheCost += (cached / 1_000_000) * (full - cachedRate);
       }

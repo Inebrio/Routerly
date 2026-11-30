@@ -8,7 +8,7 @@ import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
-import { calculateCost } from '../../../lib/cost.js';
+import { calculateCost, ratesFor } from '../../../lib/cost.js';
 import { handleProviderResult } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import type { FastifyBaseLogger } from 'fastify';
@@ -34,12 +34,13 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     return;
   }
   const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, u.cachedInputTokens, u.cacheCreationInputTokens);
+  const rates = model.cost && ratesFor(model.cost, u.inputTokens);
   trace.emit({
     panel: 'response',
     message: 'model:success',
     details: {
       modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
-      latencyMs, totalCostUsd, inputPerMillion: model.cost?.inputPerMillion, outputPerMillion: model.cost?.outputPerMillion,
+      latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
     },
     ...(u.text ? { content: { responseText: u.text } } : {}),
   });

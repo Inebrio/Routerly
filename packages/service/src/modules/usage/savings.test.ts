@@ -437,3 +437,39 @@ describe('computeSeries', () => {
     expect(s.points).toEqual([])
   })
 })
+
+describe('computeSavings — pricing tiers (ROUT-974)', () => {
+  // tiered: $1/$2 base, $3/$6 above 500k input tokens, $0.3 cache read in that tier
+  const tiered = {
+    ...model('tiered', 1, 2, 0.1),
+    cost: {
+      inputPerMillion: 1, outputPerMillion: 2, cachePerMillion: 0.1,
+      pricingTiers: [{ metric: 'context_tokens', above: 500_000, inputPerMillion: 3, outputPerMillion: 6, cachePerMillion: 0.3 }],
+    },
+  } as ModelConfig
+
+  it('prices optimizer savings at the tier the call input reaches', () => {
+    const s = computeSavings(
+      [record({ modelId: 'tiered', inputTokens: 600_000, optimizers: [{ id: 'ccr', tokensBefore: 1000, tokensAfter: 400 }] })],
+      [...MODELS, tiered],
+      ['cheap'],
+    )
+    // 600 tokens at $3/1M (tier), not $1/1M (base)
+    expect(s.optimizers.find(o => o.id === 'ccr')!.costSaved).toBeCloseTo(0.0018, 9)
+  })
+
+  it('prices the cache saving at the tier cache rate', () => {
+    const s = computeSavings(
+      [record({ modelId: 'tiered', inputTokens: 600_000, outputTokens: 0, cachedInputTokens: 100_000, cost: 0 })],
+      [...MODELS, tiered],
+      ['cheap'],
+    )
+    // 100k cached: tier input 3 - tier cache 0.3 = 2.7 per 1M
+    expect(s.cache.cost).toBeCloseTo(0.27, 9)
+  })
+
+  it('reprices a baseline model with its tier', () => {
+    const s = computeSavings([record({ inputTokens: 600_000, outputTokens: 0, cost: 0 })], [...MODELS, tiered], ['tiered'])
+    expect(s.baselines.find(b => b.modelId === 'tiered')!.cost).toBeCloseTo(1.8, 9)
+  })
+})

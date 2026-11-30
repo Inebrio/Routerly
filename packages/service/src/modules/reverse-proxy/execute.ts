@@ -34,7 +34,7 @@ import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
 import { recordProviderQuota } from '../budget/provider-quota.js';
 import { trackUsage } from '../usage/tracker.js';
-import { calculateCost } from '../../lib/cost.js';
+import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
 import { resolveEffectiveModel } from '../provider/resolve.js';
@@ -547,8 +547,9 @@ export async function llmChat(
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
     // ponytail: input/output splits below are display-only for the trace panel; the
     // authoritative total is calculateCost (single cost implementation, cache-creation aware).
-    const inputCostUsd = model.cost ? (plainInput / 1_000_000) * model.cost.inputPerMillion : undefined;
-    const outputCostUsd = model.cost ? (outputTokens / 1_000_000) * model.cost.outputPerMillion : undefined;
+    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
+    const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedTokens, cacheCreationTokens);
 
     emit?.({
@@ -563,8 +564,8 @@ export async function llmChat(
           : { inputTokens, cachedInputTokens: cachedTokens, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
         latencyMs,
         ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
-        inputPerMillion: model.cost?.inputPerMillion,
-        outputPerMillion: model.cost?.outputPerMillion,
+        inputPerMillion: rates?.inputPerMillion,
+        outputPerMillion: rates?.outputPerMillion,
       },
       // Answer text: dropped by publishTrace unless the router opted in.
       ...(responseText != null || responseJSON != null
@@ -861,8 +862,9 @@ export async function llmStream(
 
         // Calculate costs
         const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
-        const inputCostUsd = model.cost ? (plainInput / 1_000_000) * model.cost.inputPerMillion : undefined;
-        const outputCostUsd = model.cost ? (outputTokens / 1_000_000) * model.cost.outputPerMillion : undefined;
+        const rates = model.cost && ratesFor(model.cost, inputTokens);
+        const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
+        const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
         const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
 
         emit?.({
@@ -883,8 +885,8 @@ export async function llmStream(
                 }),
             latencyMs,
             ttftMs,
-            inputPerMillion: model.cost?.inputPerMillion,
-            outputPerMillion: model.cost?.outputPerMillion,
+            inputPerMillion: rates?.inputPerMillion,
+            outputPerMillion: rates?.outputPerMillion,
           },
           // Streamed answer text: the only place a stream's answer is captured
           // (nothing is buffered on the client path). Dropped by publishTrace unless opted in.
@@ -970,8 +972,9 @@ export async function llmMessages(
     const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
-    const inputCostUsd = model.cost ? (plainInput / 1_000_000) * model.cost.inputPerMillion : undefined;
-    const outputCostUsd = model.cost ? (outputTokens / 1_000_000) * model.cost.outputPerMillion : undefined;
+    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
+    const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
 
     emit?.({
@@ -988,8 +991,8 @@ export async function llmMessages(
         inputCostUsd,
         outputCostUsd,
         totalCostUsd,
-        inputPerMillion: model.cost?.inputPerMillion,
-        outputPerMillion: model.cost?.outputPerMillion,
+        inputPerMillion: rates?.inputPerMillion,
+        outputPerMillion: rates?.outputPerMillion,
       },
     });
 
