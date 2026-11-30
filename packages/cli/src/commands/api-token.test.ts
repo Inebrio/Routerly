@@ -108,3 +108,44 @@ describe('api-token revoke', () => {
     exitSpy.mockRestore();
   });
 });
+
+describe('api-token additional behavior', () => {
+  it('lists token details', async () => {
+    mockApi.mockResolvedValueOnce([{ ...row, lastUsedAt: '2026-02-01T00:00:00.000Z' }]);
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'api-token', 'list']);
+    expect(lines.join('\n')).toContain('tok-1');
+    expect(lines.join('\n')).toContain('model:read');
+    expect(lines.join('\n')).toContain('sk-rt-api-abc');
+  });
+
+  it('outputs the created token as JSON when requested', async () => {
+    const created = { ...row, token: 'sk-rt-api-raw' };
+    mockApi.mockResolvedValueOnce(created);
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'api-token', 'create', 'ci', '--permissions', 'model:read', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toEqual(created);
+  });
+
+  it('reports an API error when listing tokens', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    try {
+      await expect(makeCmd().parseAsync(['node', 'api-token', 'list'])).rejects.toThrow('exit');
+      expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Forbidden'));
+      expect(exit).toHaveBeenCalledWith(1);
+    } finally { exit.mockRestore(); }
+  });
+
+  it('reports non-404 errors when revoking a token', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(500, 'Server failure'));
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    try {
+      await expect(makeCmd().parseAsync(['node', 'api-token', 'revoke', 'tok-1'])).rejects.toThrow('exit');
+      expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Server failure'));
+      expect(exit).toHaveBeenCalledWith(1);
+    } finally { exit.mockRestore(); }
+  });
+});

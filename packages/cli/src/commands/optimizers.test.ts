@@ -451,3 +451,76 @@ describe('optimizers preview', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('bad preview'));
   });
 });
+
+describe('optimizer display edge cases', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('shows unknown and uninstalled optimizers', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'custom-optimizer', klass: 'custom', installed: false }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'list']);
+    expect(lines.join('\n')).toContain('custom-optimizer');
+    expect(lines.join('\n')).toContain('no');
+  });
+
+  it('shows checkpoint progress, ready state and failures', async () => {
+    mockApi.mockResolvedValueOnce({
+      runtimeInstalled: false,
+      runtimeError: 'runtime missing',
+      checkpoints: [
+        { key: 'one', label: 'One', sizeMb: 10, state: 'downloading', progress: 50, totalBytes: 10000000, loadedBytes: 5000000, note: 'first', isDefault: true },
+        { key: 'two', label: 'Two', sizeMb: 20, state: 'ready', note: 'second' },
+        { key: 'three', label: 'Three', sizeMb: 30, state: 'absent', error: 'download failed', note: 'third' },
+        { key: 'four', label: 'Four', sizeMb: 40, state: 'downloading', note: 'fourth' },
+      ],
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    const out = lines.join('\n');
+    expect(out).toContain('runtime missing');
+    expect(out).toContain('ready');
+    expect(out).toContain('failed');
+    expect(out).toContain('Downloading.');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('download failed'));
+  });
+
+  it('shows an empty optimizer pipeline without writing', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api']);
+    expect(lines.join('\n')).toContain('(no steps)');
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes a selected model in an empty pipeline preview', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({
+      pipeline: { kind: 'profile', label: 'Balanced' },
+      estimatedTokensBefore: 10,
+      estimatedTokensAfter: 10,
+      perStep: [],
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hello', '--model', 'example']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/optimizers/preview', expect.objectContaining({ model: 'example' }));
+    expect(lines.join('\n')).toContain('No optimizer steps configured');
+  });
+});
+
+it('reports an unavailable runtime and an absent checkpoint', async () => {
+  mockApi.mockResolvedValueOnce({
+    runtimeInstalled: false,
+    checkpoints: [{ key: 'missing', label: 'Missing', sizeMb: 12, state: 'absent', note: '' }],
+  });
+  const lines: string[] = [];
+  vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+  await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+  expect(lines.join('\n')).toContain('not installed');
+  expect(lines.join('\n')).toContain('absent');
+});
