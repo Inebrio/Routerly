@@ -23,3 +23,11 @@ paths = [
   '''packages/service/src/modules/provider/anthropic-oauth\.ts$''',
   '''packages/shared/src/types/optimizers\.ts$''',
 ]
+
+[[allowlists]]
+description = "Historical README localhost example placeholder"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+regexTarget = "match"
+paths = ['''^README\.md$''']
+regexes = ['''YOUR_PROJECT_TOKEN''']
