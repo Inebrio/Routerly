@@ -85,6 +85,7 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   }
 
   async function copyToken(token: string) {
+    setErr('');
     try {
       await writeToClipboard(token);
       setCopied(true);
@@ -95,6 +96,7 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   if (revealedToken) {
     return (
       <div style={{ maxWidth: 480 }}>
+        {err && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{err}</div>}
         <div style={{ display: 'flex', gap: 10, padding: '10px 14px', marginBottom: 16, background: 'color-mix(in srgb, var(--color-warning, #f59e0b) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-warning, #f59e0b) 40%, transparent)', borderRadius: 8 }}>
           <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠️</span>
           <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-primary)' }}>
