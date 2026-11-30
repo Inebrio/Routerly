@@ -3,7 +3,7 @@ title: VS Code
 sidebar_label: VS Code
 ---
 
-# VS Code
+# VS code
 
 [VS Code](https://code.visualstudio.com) offers two main paths to bring LLM features into the editor: **GitHub Copilot** (built-in, OAuth-only) and **third-party AI extensions** such as Continue and Cline that support custom OpenAI-compatible endpoints.
 
@@ -32,6 +32,6 @@ Entrambe seguono lo stesso schema: imposta il **base URL** su `http://localhost:
 
 ---
 
-## Language Model API (vscode.lm)
+## Language model API (vscode.lm)
 
 Le estensioni VS Code che usano la [Language Model API](https://code.visualstudio.com/api/extension-guides/language-model) built-in instradano le richieste attraverso il backend di Copilot e sono quindi soggette alla stessa limitazione OAuth descritta sopra. Le estensioni custom-endpoint come Continue e Cline bypassano questa API e chiamano Routerly direttamente.

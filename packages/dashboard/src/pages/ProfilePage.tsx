@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Link, NavLink, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SectionTabs } from '../components/SectionTabs';
 import QRCode from 'qrcode';
 import { User, Lock, ShieldCheck, ShieldOff, CheckCheck, Circle, RefreshCw, X, Archive } from 'lucide-react';
 import {
@@ -11,8 +12,7 @@ import { updateMe, setup2fa, confirm2fa, disable2fa, regenerateBackupCodes, getN
 import { useAuth } from '../AuthContext';
 import { severityIcon, timeAgo } from '../components/NotificationBell';
 import { useFilterState } from '../hooks/useFilterState';
-import { ProfileMcpTab } from './ProfileMcpTab';
-import { ProfileApiTokensTab } from './ProfileApiTokensTab';
+import { ProfileTokensTab } from './ProfileTokensTab';
 import { ProfilePreferencesTab } from './ProfilePreferencesTab';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { writeToClipboard } from '../utils/clipboard';
@@ -1023,8 +1023,7 @@ function useTabs(t: (k: string) => string) {
   return [
     { id: 'profile', label: t('profile.tabs.profile'), to: '/dashboard/profile' },
     { id: 'notifications', label: t('profile.tabs.notifications'), to: '/dashboard/profile/notifications' },
-    { id: 'mcp', label: t('profile.tabs.mcp'), to: '/dashboard/profile/mcp' },
-    { id: 'api-tokens', label: t('profile.tabs.apiTokens'), to: '/dashboard/profile/api-tokens' },
+    { id: 'tokens', label: t('profile.tabs.tokens'), to: '/dashboard/profile/tokens' },
     { id: 'preferences', label: t('profile.tabs.preferences'), to: '/dashboard/profile/preferences' },
   ] as const;
 }
@@ -1057,44 +1056,16 @@ export function ProfilePage({ initialTab = 'profile' }: { initialTab?: TabId }) 
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
-        <div style={{ paddingBottom: 24 }}>
-          <h1 style={{ margin: 0 }}>{t('profile.header.title')}</h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            {t('profile.header.subtitle')}
-          </p>
-        </div>
+      <div className="page-header">
+        <h1>{t('profile.header.title')}</h1>
+        <p>{t('profile.header.subtitle')}</p>
 
-        {/* Tab navigation - same pattern as RouterLayout */}
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)' }}>
-          {tabs.map(tab => {
-            const isActive = activeTab === tab.id;
-            return (
-              <NavLink
-                key={tab.id}
-                to={tab.to}
-                style={{
-                  padding: '0 4px 12px',
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  fontSize: '0.9rem', fontWeight: 500,
-                  color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                  borderBottom: isActive ? '2px solid var(--primary)' : '2px solid transparent',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                  marginBottom: -1,
-                }}
-              >
-                {tab.label}
-              </NavLink>
-            );
-          })}
-        </div>
+        <SectionTabs label={t('profile.header.title')} tabs={tabs.map(tab => ({ to: tab.to, label: tab.label, end: true, active: activeTab === tab.id }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>
         {activeTab === 'notifications' && <ProfileNotificationsTab />}
-        {activeTab === 'mcp' && <ProfileMcpTab />}
-        {activeTab === 'api-tokens' && <ProfileApiTokensTab />}
+        {activeTab === 'tokens' && <ProfileTokensTab />}
         {activeTab === 'preferences' && <ProfilePreferencesTab />}
         {activeTab === 'profile' && <ProfileSecurityTab />}
       </div>

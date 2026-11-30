@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterTokenEditPage } from './RouterTokenEditPage';
 
+let mockCan = true;
+vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+
 vi.mock('../../api', () => ({
   updateRouterToken: vi.fn(),
   getModels: vi.fn(),
@@ -27,7 +30,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
       onChange={e => onChange(e.target.value)}
     >
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -70,6 +73,11 @@ const mockModel = {
   cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: null },
 };
 
+// Limit-row selects only: the per-model Limits mode select is not part of a row.
+function limitSelects() {
+  return Array.from(document.querySelectorAll('select')).filter(sel => !Array.from(sel.options).some(o => o.value === 'extend'));
+}
+
 function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok-1') {
   const setRouter = vi.fn();
   function LayoutWrapper() {
@@ -91,7 +99,8 @@ function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok
 }
 
 beforeEach(() => {
-  mockGetModels.mockResolvedValue([mockModel]);
+  mockCan = true;
+  mockGetModels.mockResolvedValue([mockModel, { ...mockModel, id: 'openai/gpt-3.5', name: 'GPT-3.5' }]);
   mockUpdateRouterToken.mockResolvedValue({ ...mockToken, labels: ['staging'] });
 });
 
@@ -125,9 +134,9 @@ describe('RouterTokenEditPage — null guard', () => {
 // ── Initial render ────────────────────────────────────────────────────────────
 
 describe('RouterTokenEditPage — initial render', () => {
-  it('shows "Edit Token" heading', async () => {
+  it('shows "Edit token" heading', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 
   it('shows token snippet in read-only field', async () => {
@@ -135,9 +144,9 @@ describe('RouterTokenEditPage — initial render', () => {
     await waitFor(() => expect(screen.getByText('sk-rt-abcd••••••••')).toBeTruthy());
   });
 
-  it('shows "Save Changes" button', async () => {
+  it('shows "Save changes" button', async () => {
     renderPage();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy());
   });
 
   it('shows Back to tokens button', async () => {
@@ -235,8 +244,8 @@ describe('RouterTokenEditPage — navigation', () => {
 
   it('successful save navigates to token list', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByTestId('token-list')).toBeTruthy());
   });
 });
@@ -246,8 +255,8 @@ describe('RouterTokenEditPage — navigation', () => {
 describe('RouterTokenEditPage — save', () => {
   it('calls updateRouterToken on submit', async () => {
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
@@ -261,11 +270,11 @@ describe('RouterTokenEditPage — save', () => {
   it('sends and reloads the per-model limitsMode', async () => {
     const tok = { ...mockToken, models: [{ modelId: 'gpt-4', limitsMode: 'extend' as const, limits: [] }] };
     renderPage({ ...mockRouter, models: [{ modelId: 'gpt-4' }], tokens: [tok] } as unknown as typeof mockRouter);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    const modeSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    const modeSelect = document.querySelector('select') as HTMLSelectElement;
     expect(modeSelect.value).toBe('extend');
     await userEvent.selectOptions(modeSelect, 'disable');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1', 'tok-1',
       [{ modelId: 'gpt-4', limitsMode: 'disable', limits: [] }],
@@ -277,9 +286,9 @@ describe('RouterTokenEditPage — save', () => {
     const scopedToken = { ...mockToken, scopes: ['mcp', 'mcp:write'] };
     const scopedRouter = { ...mockRouter, tokens: [scopedToken] };
     renderPage(scopedRouter);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('mcp:write')).toBeTruthy());
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
@@ -293,16 +302,16 @@ describe('RouterTokenEditPage — save', () => {
   it('shows error on updateRouterToken failure', async () => {
     mockUpdateRouterToken.mockRejectedValueOnce(new Error('Save failed'));
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Save failed')).toBeTruthy());
   });
 
   it('shows generic error on non-Error rejection', async () => {
     mockUpdateRouterToken.mockRejectedValueOnce('oops');
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(screen.getByText('Error saving token')).toBeTruthy());
   });
 });
@@ -348,7 +357,7 @@ describe('RouterTokenEditPage — model override toggle', () => {
     expect((addBtn as HTMLButtonElement).disabled).toBe(false);
     await userEvent.click(addBtn);
     await waitFor(() => {
-      const metricSelects = document.querySelectorAll('select');
+      const metricSelects = limitSelects();
       // At least 2 metric selects now (2 limit rows × metric select)
       expect(metricSelects.length).toBeGreaterThan(1);
     });
@@ -425,7 +434,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
   it('changing metric select updates the row', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     await userEvent.selectOptions(metricSelect, 'calls');
     expect(metricSelect.value).toBe('calls');
   });
@@ -433,7 +442,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
   it('changing window type to rolling shows rolling fields', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     // Second select in the grid is window type
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
@@ -444,7 +453,7 @@ describe('RouterTokenEditPage — limit row selects', () => {
     renderPage();
     // 'Period' appears in both a column label and a <option> element; use Metric label as load indicator
     await waitFor(() => screen.getByText('Metric'));
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     await userEvent.selectOptions(periodSelect, 'daily');
     expect(periodSelect.value).toBe('daily');
   });
@@ -538,7 +547,7 @@ describe('RouterTokenEditPage — rolling window field interactions', () => {
   it('changing rollingAmount input updates the value', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
     await waitFor(() => expect(screen.getByText('Every')).toBeTruthy());
@@ -552,7 +561,7 @@ describe('RouterTokenEditPage — rolling window field interactions', () => {
   it('changing rollingUnit select updates the unit', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Type'));
-    const typeSelects = document.querySelectorAll('select');
+    const typeSelects = limitSelects();
     const typeSelect = typeSelects[1] as HTMLSelectElement;
     await userEvent.selectOptions(typeSelect, 'rolling');
     await waitFor(() => expect(screen.getByText('Every')).toBeTruthy());
@@ -600,7 +609,7 @@ describe('RouterTokenEditPage — limitToRow legacy window field', () => {
     renderPage(proj);
     await waitFor(() => screen.getByText('Metric'));
     // The period should have been resolved to 'monthly'
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     expect(periodSelect.value).toBe('monthly');
   });
 });
@@ -639,8 +648,8 @@ describe('RouterTokenEditPage — rolling limit in token models (lines 67, 79)',
       }],
     };
     renderPage(proj);
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
     // rowToLimit rolling was called → the saved limit should have rollingAmount
@@ -835,8 +844,8 @@ describe('RouterTokenEditPage — fmtLimit period fallback', () => {
 describe('RouterTokenEditPage — setRouter updater branches', () => {
   it('setRouter updater handles null router and missing tokens', async () => {
     const { setRouter } = renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const updater = (setRouter.mock.calls[0] as [((p: unknown) => unknown)])[0];
     expect(typeof updater).toBe('function');
@@ -873,7 +882,7 @@ describe('RouterTokenEditPage — updateLimitRow duplicate prevention', () => {
     };
     renderPage(proj);
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
-    const selects = document.querySelectorAll('select');
+    const selects = limitSelects();
     // First metric select: 'calls' would duplicate the second row (calls/monthly), so the
     // option is filtered out of the SearchableSelect's option list — duplicate blocked by omission.
     const firstMetricSelect = selects[0] as HTMLSelectElement;
@@ -891,7 +900,7 @@ describe('RouterTokenEditPage — updateLimitRow candidate undefined guard', () 
     // by testing a normal update that goes through the candidate check path
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     await userEvent.selectOptions(metricSelect, 'calls');
     expect(metricSelect.value).toBe('calls');
   });
@@ -907,7 +916,7 @@ describe('RouterTokenEditPage — limitRowsToLimits filters empty values', () =>
     // Clear the value input to make it empty
     const valueInput = document.querySelector('input[type="number"]:not([placeholder="24"])') as HTMLInputElement;
     await userEvent.clear(valueInput);
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
     // Empty value → filtered out → no limits passed
@@ -997,7 +1006,7 @@ describe('RouterTokenEditPage — rowToLimit rollingAmount NaN fallback (line 67
     // Clear the rollingAmount input → parseInt('') = NaN → falls back to 1
     const rollingInput = document.querySelector('input[type="number"][placeholder="24"]') as HTMLInputElement;
     await userEvent.clear(rollingInput);
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
     expect(cleanedModels[0]!.limits[0]!.rollingAmount).toBe(1);
@@ -1126,7 +1135,7 @@ describe('RouterTokenEditPage — tokens labels || [] fallback (line 161)', () =
     };
     renderPage(proj);
     // allLabels computation: t.labels || [] → [] branch hit
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1137,7 +1146,7 @@ describe('RouterTokenEditPage — editingToken.models undefined fallback (line 1
     const tokenNoModels = { ...mockToken, models: undefined as unknown as typeof mockToken.models };
     const proj = { ...mockRouter, tokens: [tokenNoModels] };
     renderPage(proj);
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1149,7 +1158,7 @@ describe('RouterTokenEditPage — editingToken labels/tags undefined fallbacks',
     const proj = { ...mockRouter, tokens: [tokenNoLabels] };
     renderPage(proj);
     // labels || [] → [], tags || {} → {} both branches hit
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
   });
 });
 
@@ -1168,8 +1177,8 @@ describe('RouterTokenEditPage — handleUpdate early return guard (line 181)', (
     // when router gets cleared (line 181 branch 0 = all truthy = normal path).
     // This test is a placeholder to confirm no crash occurs.
     renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Save Changes' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
     expect(screen.getByTestId('token-list')).toBeTruthy();
   });
@@ -1217,7 +1226,7 @@ describe('RouterTokenEditPage — updateLimitRow isDup blocks update (lines 222,
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
     // First row metric select: cost → calls (duplicate of second row's calls/monthly)
     // Use fireEvent.change + act to bypass disabled option and flush React state
-    const metricSelects = document.querySelectorAll('select');
+    const metricSelects = limitSelects();
     await act(async () => {
       fireEvent.change(metricSelects[0] as HTMLSelectElement, { target: { value: 'calls' } });
     });
@@ -1232,7 +1241,7 @@ describe('RouterTokenEditPage — updateLimitRow candidate undefined guard (line
   it('changing metric select exercises candidate defined path', async () => {
     renderPage();
     await waitFor(() => screen.getByText('Metric'));
-    const metricSelect = document.querySelectorAll('select')[0] as HTMLSelectElement;
+    const metricSelect = limitSelects()[0] as HTMLSelectElement;
     // Change to a non-duplicate metric to hit the non-duplicate path
     await userEvent.selectOptions(metricSelect, 'input_tokens');
     expect(metricSelect.value).toBe('input_tokens');
@@ -1262,7 +1271,7 @@ describe('RouterTokenEditPage — removeLimitRow model mismatch (line 229)', () 
       await userEvent.click(xBtn);
     }
     // Page didn't crash
-    expect(screen.getByText('Edit Token')).toBeTruthy();
+    expect(screen.getByText('Edit token')).toBeTruthy();
   });
 });
 
@@ -1324,7 +1333,7 @@ describe('RouterTokenEditPage — updateLimitRow model mismatch path (line 217)'
     await waitFor(() => screen.getAllByText('Metric').length >= 2);
     // Now change metric on gpt-4o's limit row (first metric select)
     // Use fireEvent.change + act to flush React's setState callback
-    const metricSelects = document.querySelectorAll('select');
+    const metricSelects = limitSelects();
     await act(async () => {
       fireEvent.change(metricSelects[0] as HTMLSelectElement, { target: { value: 'input_tokens' } });
     });
@@ -1350,7 +1359,7 @@ describe('RouterTokenEditPage — limitToRow period undefined with no legacyWind
     };
     renderPage(proj);
     await waitFor(() => screen.getByText('Metric'));
-    const periodSelect = document.querySelectorAll('select')[2] as HTMLSelectElement;
+    const periodSelect = limitSelects()[2] as HTMLSelectElement;
     expect(periodSelect.value).toBe('monthly');
   });
 });
@@ -1458,9 +1467,9 @@ describe('RouterTokenEditPage — getModels rejection catch (line 149)', () => {
     mockGetModels.mockRejectedValueOnce(new Error('getModels failed'));
     renderPage();
     // Wait for the component to render and getModels to reject
-    await waitFor(() => expect(screen.getByText('Edit Token')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Edit token')).toBeTruthy());
     // No crash; the catch(() => {}) swallows the error
-    expect(screen.getByText('Edit Token')).toBeTruthy();
+    expect(screen.getByText('Edit token')).toBeTruthy();
   });
 });
 
@@ -1484,5 +1493,43 @@ describe('RouterTokenEditPage — router.tokens undefined fallback (line 159)', 
     );
     // editingToken not found → returns null
     expect(container.firstChild).toBeNull();
+  });
+});
+
+describe('RouterTokenEditPage — read-only user', () => {
+  it('shows the reason, offers no Save and locks the limits controls', () => {
+    mockCan = false;
+    renderPage({ ...mockRouter, tokens: [{ ...mockToken, models: [{ modelId: 'openai/gpt-4o', limitsMode: 'extend' }] }] });
+    expect(screen.getByText(/You can view this token but not change it/)).toBeTruthy();
+    expect(screen.queryByText('Save changes')).toBeNull();
+    expect(document.querySelector('fieldset')?.disabled).toBe(true);
+  });
+});
+
+describe('RouterTokenEditPage model rows (ROUT-899)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra });
+  const router = {
+    ...mockRouter,
+    models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'ok' }, { modelId: 'off' }, { modelId: 'emb' }],
+  };
+
+  it('lists routable targets (embedding too); a disabled one only when it has a saved override, with the notice', async () => {
+    mockGetModels.mockResolvedValue([m('openai/gpt-4o', { enabled: false }), m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })]);
+    renderPage(router);
+    await waitFor(() => expect(screen.queryByText('off')).toBeNull());
+    expect(screen.getByText('ok')).toBeInTheDocument();
+    expect(screen.getByText('emb')).toBeInTheDocument();
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    // unticking keeps the row until the save
+    fireEvent.click(screen.getAllByRole('checkbox', { name: /openai\/gpt-4o/ })[0]!);
+    expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
+  });
+
+  it('no selectable target: the shared notice', async () => {
+    mockGetModels.mockResolvedValue([m('off', { enabled: false })]);
+    renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
+    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
+    expect(screen.queryByText('off')).toBeNull();
   });
 });

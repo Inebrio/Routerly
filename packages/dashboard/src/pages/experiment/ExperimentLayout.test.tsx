@@ -62,16 +62,16 @@ describe('ExperimentLayout', () => {
   it('links the tabs to the experiment routes', async () => {
     renderAt('/dashboard/experiments/exp-1/config');
     await waitFor(() => expect(screen.getByTestId('probe')).toBeInTheDocument());
-    expect(screen.getByRole('link', { name: /metrics/i })).toHaveAttribute('href', '/dashboard/experiments/exp-1/metrics');
-    expect(screen.getByRole('link', { name: /token/i })).toHaveAttribute('href', '/dashboard/experiments/exp-1/token');
+    expect(screen.getByRole('tab', { name: /metrics/i })).toHaveAttribute('href', '/dashboard/experiments/exp-1/metrics');
+    expect(screen.getByRole('tab', { name: /token/i })).toHaveAttribute('href', '/dashboard/experiments/exp-1/token');
   });
 
   it('creates without loading anything and locks the tabs that need a saved experiment', () => {
     renderAt('/dashboard/experiments/new');
     expect(mockGet).not.toHaveBeenCalled();
-    expect(screen.getByRole('heading', { name: 'New Experiment' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'New experiment' })).toBeInTheDocument();
     expect(screen.getByTestId('probe')).toHaveTextContent('no experiment');
-    expect(screen.queryByRole('link', { name: /metrics/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /metrics/i })).toHaveAttribute('aria-disabled', 'true');
     // Metrics and Token both need a saved experiment; only Configuration stays live.
     expect(screen.getAllByTitle('Save the experiment first to unlock this tab')).toHaveLength(2);
   });

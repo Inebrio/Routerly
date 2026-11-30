@@ -30,7 +30,6 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Whether -Channel was explicitly supplied on the command line (vs. the default).
-$ChannelExplicit = $PSBoundParameters.ContainsKey('Channel')
 
 # ── Distribution config ───────────────────────────────────────────────────────
 $GITHUB_OWNER = "Inebrio"
@@ -181,11 +180,8 @@ function Resolve-DownloadUrl {
     if ($Version) {
       Die "Could not find release '$Version' on GitHub. Check the version tag and retry."
     }
-    if ($ChannelExplicit) {
-      Die "Could not fetch channel '$Channel' from the GitHub API. Check your network and retry."
-    }
-    Write-Warn "Could not fetch release from GitHub API. Falling back to main branch..."
-    return @{ TarballUrl = ""; Tag = "" }
+    # Never fall back to the main branch: that would install unreleased code without saying so.
+    Die "Could not fetch channel '$Channel' from the GitHub API (network error or API rate limit). Check your network and retry, or pass -Version vX.Y.Z."
   }
 }
 
@@ -193,10 +189,6 @@ function Resolve-DownloadUrl {
 $resolved    = Resolve-DownloadUrl
 $tarballUrl  = $resolved.TarballUrl
 $resolvedTag = $resolved.Tag
-
-if (-not $tarballUrl) {
-  $tarballUrl = "https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/archive/refs/heads/main.zip"
-}
 
 Write-Info "Downloading Routerly from: $tarballUrl"
 

@@ -35,14 +35,16 @@ vi.mock('recharts', () => ({
 }));
 
 let mockCan = true;
+let mockDenied: string[] = [];
 vi.mock('../AuthContext', () => ({
-  useAuth: () => ({ can: () => mockCan }),
+  useAuth: () => ({ can: (p: string) => mockCan && !mockDenied.includes(p) }),
 }));
 
 vi.mock('../api', () => ({
   getUsage: vi.fn(),
   getModels: vi.fn(),
   getRouters: vi.fn(),
+  getConnections: vi.fn(),
   getClients: vi.fn(),
 }));
 
@@ -53,7 +55,7 @@ vi.mock('../ThemeContext.js', () => ({
 
 import { OverviewPage } from './OverviewPage';
 import { compactCost } from '../components/savings';
-import { getUsage, getModels, getRouters, getClients } from '../api';
+import { getUsage, getModels, getRouters, getConnections, getClients } from '../api';
 
 /** "This month", the window the page opens on. */
 // Local calendar days, like the picker: toISOString() is UTC, so east of Greenwich
@@ -72,6 +74,7 @@ const openPicker = () => userEvent.click(document.querySelector('button.btn-seco
 const mockGetUsage    = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels   = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
+const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
 const mockGetClients  = vi.mocked(getClients as () => Promise<unknown>);
 
 function makeStats(overrides: Record<string, unknown> = {}) {
@@ -100,10 +103,12 @@ function renderPage() {
 
 beforeEach(() => {
   mockCan = true;
+  mockDenied = [];
   mockUseTheme.mockReturnValue({ theme: 'light', setTheme: vi.fn() });
   mockGetUsage.mockResolvedValue(makeStats());
   mockGetModels.mockResolvedValue([{ id: 'm1' }, { id: 'm2' }]);
   mockGetRouters.mockResolvedValue([{ id: 'p1' }]);
+  mockGetConnections.mockResolvedValue([{ id: 'c1' }]);
   mockGetClients.mockResolvedValue({ enabled: true, advertisedAddresses: [], clients: [] });
 });
 
@@ -139,6 +144,11 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(container.querySelector('.overview-split')?.children).toHaveLength(2));
   });
 
+  it('ROUT-419 calls-by-model table uses the compact layout so all columns fit on a phone', async () => {
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelector('.overview-split table.table-compact')).not.toBeNull());
+  });
+
   it('renders page header', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
@@ -147,27 +157,19 @@ describe('OverviewPage — loaded state', () => {
   it('renders total cost stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('$1.2345')).not.toBeNull());
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 
   it('renders total calls stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('100')).not.toBeNull());
-    expect(screen.queryByText('Total Calls')).not.toBeNull();
+    expect(screen.queryByText('Total calls')).not.toBeNull();
   });
 
   it('renders success rate stat card', async () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('95.0%')).not.toBeNull());
-    expect(screen.queryByText('Success Rate')).not.toBeNull();
-  });
-
-  it('renders — for success rate when totalCalls is 0', async () => {
-    mockGetUsage.mockResolvedValue(makeStats({
-      summary: { totalCost: 0, totalCalls: 0, routingCalls: 0, completionCalls: 0, successCalls: 0, errorCalls: 0 },
-    }));
-    renderPage();
-    await waitFor(() => expect(screen.queryByText('—')).not.toBeNull());
+    expect(screen.queryByText('Success rate')).not.toBeNull();
   });
 
   it('renders errors stat card', async () => {
@@ -181,6 +183,16 @@ describe('OverviewPage — loaded state', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('2')).not.toBeNull());
     expect(screen.queryByText('Models')).not.toBeNull();
+  });
+
+  it('counts only routable models (disabled and unavailable catalog models are left out)', async () => {
+    mockGetModels.mockResolvedValue([
+      { id: 'm1' }, { id: 'm2', enabled: true }, { id: 'm3' },
+      { id: 'm4', enabled: false }, { id: 'm5', unavailable: 'removed' }, { id: 'm6', enabled: false, isNew: true },
+    ]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('3')).not.toBeNull());
+    expect(screen.queryByText('6')).toBeNull();
   });
 
   it('renders router count from getRouters', async () => {
@@ -206,7 +218,7 @@ describe('OverviewPage — loaded state', () => {
 
   it('shows an empty token card when all tokens are 0', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText('0 in · 0 out')).not.toBeNull();
   });
 
@@ -219,6 +231,18 @@ describe('OverviewPage — loaded state', () => {
     renderPage();
     await waitFor(() => expect(screen.queryByText('1.5k')).not.toBeNull());
     expect(screen.queryByText('1.0k in · 500 out')).not.toBeNull();
+  });
+
+  it('marks a deleted model in the calls-by-model table (ROUT-292)', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      byModel: {
+        'old-model': { calls: 3, errors: 0, cost: 0.2, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+        'live-model': { calls: 2, errors: 0, cost: 0.1, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0 },
+      },
+      deletedModelIds: ['old-model'],
+    }));
+    renderPage();
+    await waitFor(() => expect(screen.queryAllByText('deleted')).toHaveLength(1));
   });
 
   it('adds the cached share to the token card when there is one', async () => {
@@ -239,14 +263,14 @@ describe('OverviewPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('No cost recorded this period.')).not.toBeNull());
   });
 
-  it('renders Calls by Model table with rows', async () => {
+  it('renders Calls by model table with rows', async () => {
     mockGetUsage.mockResolvedValue(makeStats({
       byModel: {
         'openai/gpt-4o': { calls: 50, errors: 2, cost: 1.5, inputTokens: 5000, outputTokens: 2500, cachedInputTokens: 0 },
       },
     }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Calls by Model')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Calls by model')).not.toBeNull());
     // The stubbed tooltip renders the same model id, hence the plural query.
     expect(screen.queryAllByText('openai/gpt-4o').length).toBeGreaterThan(0);
     expect(screen.queryByText('50')).not.toBeNull();
@@ -259,7 +283,7 @@ describe('OverviewPage — loaded state', () => {
       },
     }));
     renderPage();
-    await waitFor(() => screen.queryByText('3'));
+    await waitFor(() => expect(screen.queryByText('3')).not.toBeNull());
     const errCell = screen.getByText('3').closest('td') as HTMLElement;
     expect(errCell.style.color).toContain('danger');
   });
@@ -271,7 +295,7 @@ describe('OverviewPage — loaded state', () => {
       },
     }));
     renderPage();
-    await waitFor(() => screen.queryByText('Calls by Model'));
+    await waitFor(() => expect(screen.queryByText('Calls by model')).not.toBeNull());
     // errors=0 → renders '—' in the errors column
     const dashCells = Array.from(document.querySelectorAll('td')).filter(td => td.textContent === '—');
     expect(dashCells.length).toBeGreaterThan(0);
@@ -291,7 +315,7 @@ describe('OverviewPage — period selector', () => {
 
   it('picking a preset re-reads that window', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('This month'));
+    await waitFor(() => expect(screen.queryByText('This month')).not.toBeNull());
     await openPicker();
     await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
     const from = daysAgo(6);
@@ -302,7 +326,7 @@ describe('OverviewPage — period selector', () => {
 
   it('an open-ended window falls back to the whole history', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('This month'));
+    await waitFor(() => expect(screen.queryByText('This month')).not.toBeNull());
     await openPicker();
     await userEvent.click(screen.getByRole('button', { name: 'All time' }));
     await waitFor(() => expect(mockGetUsage).toHaveBeenCalledWith(
@@ -339,15 +363,15 @@ describe('OverviewPage — cost by model', () => {
   it('getModels error is caught silently (console.error)', async () => {
     mockGetModels.mockRejectedValue(new Error('models error'));
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     // Page still renders without crash
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 
   it('does not call getModels without model:read', async () => {
     mockCan = false;
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
     expect(mockGetModels).not.toHaveBeenCalled();
   });
 
@@ -358,11 +382,25 @@ describe('OverviewPage — cost by model', () => {
     expect(vi.mocked(getUsage)).not.toHaveBeenCalled();
   });
 
+  it('without report:read still renders Models/Routers cards, no usage cards, no usage link', async () => {
+    mockDenied = ['report:read'];
+    mockGetModels.mockResolvedValue([]);
+    mockGetRouters.mockResolvedValue([{ id: 'r1' }]);
+    const { container } = renderPage();
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
+    expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull();
+    expect(screen.queryByText('Total cost')).toBeNull();
+    expect(container.querySelector('a[href="/dashboard/usage"]')).toBeNull();
+    expect(container.querySelector('a[href="/dashboard/models"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/dashboard/routers"]')).not.toBeNull();
+    expect(vi.mocked(getUsage)).not.toHaveBeenCalled();
+  });
+
   it('getRouters error is caught silently', async () => {
     mockGetRouters.mockRejectedValue(new Error('routers error'));
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
-    expect(screen.queryByText('Total Cost')).not.toBeNull();
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
+    expect(screen.queryByText('Total cost')).not.toBeNull();
   });
 });
 
@@ -436,7 +474,7 @@ describe('OverviewPage — savings over time', () => {
 
   it('stays hidden when the service returned no series', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Overview'));
+    await waitFor(() => expect(screen.queryByText('Overview')).not.toBeNull());
     expect(screen.queryByText('What routing saved')).toBeNull();
   });
 
@@ -486,13 +524,13 @@ describe('OverviewPage — savings over time', () => {
     expect(middle.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('carries the money saved on the Total Cost card, anchored on the costliest baseline', async () => {
+  it('carries the money saved on the Total cost card, anchored on the costliest baseline', async () => {
     mockGetUsage.mockResolvedValue(makeStats({ series: SERIES, savings: SAVINGS }));
     renderPage();
     await waitFor(() => expect(screen.queryByText('$0.0810 saved (90%) vs always gpt-4o')).not.toBeNull());
     // No card of its own: the saving belongs to the number it changes (T201).
     expect(screen.queryByText('Cost saved')).toBeNull();
-    const card = screen.getByText('Total Cost').closest('.stat-card')!;
+    const card = screen.getByText('Total cost').closest('.stat-card')!;
     expect(card.textContent).toContain('$1.2345');
   });
 
@@ -584,16 +622,16 @@ describe('OverviewPage — savings over time', () => {
 describe('OverviewPage — stat card links', () => {
   it('points each stat at the section that explains it', async () => {
     renderPage();
-    await waitFor(() => screen.queryByText('Total Cost'));
+    await waitFor(() => expect(screen.queryByText('Total cost')).not.toBeNull());
     const links = Object.fromEntries(
       [...document.querySelectorAll('a.stat-card')]
         .map(a => [a.querySelector('.stat-label')?.textContent, a.getAttribute('href')]),
     );
     expect(links).toEqual({
-      'Total Cost': '/dashboard/usage',
+      'Total cost': '/dashboard/usage',
       Tokens: '/dashboard/usage',
-      'Total Calls': '/dashboard/usage',
-      'Success Rate': '/dashboard/usage',
+      'Total calls': '/dashboard/usage',
+      'Success rate': '/dashboard/usage',
       Errors: '/dashboard/usage',
       Models: '/dashboard/models',
       Routers: '/dashboard/routers',
@@ -618,5 +656,110 @@ describe('compactCost', () => {
 
   it('caps the decimals so a tick still fits the axis gutter', () => {
     expect(compactCost(0.00000001)).toBe('$0.000000');
+  });
+});
+
+// ── ROUT-635 (419): phone Y axis labels ───────────────────────────────────────
+describe('narrowAxisLabel', () => {
+  it('keeps short model names and shortens long ones with an ellipsis', async () => {
+    const { narrowAxisLabel } = await import('./OverviewPage');
+    expect(narrowAxisLabel('gpt-4o')).toBe('gpt-4o');
+    expect(narrowAxisLabel('mistral-large-latest')).toBe('mistral-l…');
+    expect(narrowAxisLabel('mistral-large-latest').length).toBe(10);
+  });
+});
+
+// ── Empty states (ROUT-863) ───────────────────────────────────────────────────
+
+const emptyStats = () => makeStats({ summary: { totalCost: 0, totalCalls: 0, routingCalls: 0, completionCalls: 0, successCalls: 0, errorCalls: 0 } });
+const linkHref = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+
+describe('OverviewPage — no data', () => {
+  beforeEach(() => { mockGetUsage.mockResolvedValue(emptyStats()); });
+
+  it('replaces zero cards, charts and tables with one explained state and no period picker', async () => {
+    mockGetModels.mockResolvedValue([{ id: 'm1', enabled: true }]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Routerly has not handled any requests yet')).not.toBeNull());
+    expect(screen.getByText(/costs, tokens, savings, reliability/)).toBeInTheDocument();
+    expect(screen.queryByText('Total calls')).toBeNull();
+    expect(screen.queryByText('Errors')).toBeNull();
+    expect(document.querySelector('table')).toBeNull();
+    expect(screen.queryByTestId('bar-chart')).toBeNull();
+    expect(document.querySelector('button.btn-secondary')).toBeNull();
+    // Models and Routers count configuration, not traffic: they stay
+    expect(screen.getByText('Routers')).toBeInTheDocument();
+  });
+
+  it('points to the first missing step, in order: provider, models, router, test request', async () => {
+    mockGetConnections.mockResolvedValue([]);
+    mockGetModels.mockResolvedValue([]);
+    mockGetRouters.mockResolvedValue([]);
+    const { unmount } = renderPage();
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Add a provider' })).not.toBeNull());
+    expect(linkHref('Add a provider')).toBe('/dashboard/connections/new');
+    unmount();
+    mockGetConnections.mockResolvedValue([{ id: 'c' }]);
+    const r2 = renderPage();
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Add models' })).not.toBeNull());
+    expect(linkHref('Add models')).toBe('/dashboard/models/discover');
+    r2.unmount();
+    mockGetModels.mockResolvedValue([{ id: 'm', enabled: true }]);
+    const r3 = renderPage();
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Create a router' })).not.toBeNull());
+    expect(linkHref('Create a router')).toBe('/dashboard/routers/new');
+    r3.unmount();
+    mockGetRouters.mockResolvedValue([{ id: 'p' }]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Send a test request' })).not.toBeNull());
+    expect(linkHref('Send a test request')).toBe('/dashboard/test');
+  });
+
+  it('offers no step button without its permission and says so', async () => {
+    mockGetConnections.mockResolvedValue([]);
+    mockDenied = ['connections:manage'];
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Routerly has not handled any requests yet')).not.toBeNull());
+    expect(screen.queryByRole('link', { name: 'Add a provider' })).toBeNull();
+    expect(screen.getByText(/do not have the permission for this step/)).toBeInTheDocument();
+  });
+
+  it('does not report providers as missing when the user cannot read them', async () => {
+    mockDenied = ['connections:read'];
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Routerly has not handled any requests yet')).not.toBeNull());
+    expect(mockGetConnections).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: 'Add a provider' })).toBeNull();
+  });
+
+  it('an empty period with history says when the last request was and offers all time', async () => {
+    mockGetUsage.mockImplementation((...a: unknown[]) => Promise.resolve(a[0] === 'all'
+      ? makeStats({ records: [{ timestamp: '2026-03-14T10:00:00Z' }] }) : emptyStats()));
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('No requests in this period')).not.toBeNull());
+    expect(screen.getByText(/the latest on .*2026/)).toBeInTheDocument();
+    expect(linkHref('Open usage')).toBe('/dashboard/usage');
+    expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
+  });
+
+  it('an empty period with no history at all is "never used"', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Routerly has not handled any requests yet')).not.toBeNull());
+    expect(mockGetUsage.mock.calls.some(c => c[0] === 'all')).toBe(true);
+  });
+});
+
+describe('OverviewPage — errors card colour', () => {
+  const errorsValue = async () => (await screen.findAllByText('Errors'))[0]!.closest('.stat-card')!.querySelector('.stat-value') as HTMLElement;
+
+  it('is neutral at zero errors', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({ summary: { ...makeStats().summary, errorCalls: 0 } }));
+    renderPage();
+    expect((await errorsValue()).style.color).toBe('');
+  });
+
+  it('is red when there are errors', async () => {
+    renderPage();
+    expect((await errorsValue()).style.color).not.toBe('');
   });
 });

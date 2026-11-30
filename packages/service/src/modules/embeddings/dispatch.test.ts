@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getEmbeddingProvider } from './dispatch.js'
+import { getEmbeddingProvider, embeddingTypeFor } from './dispatch.js'
 
 describe('getEmbeddingProvider', () => {
   it('returns OpenAI provider for type=openai', () => {
@@ -26,5 +26,14 @@ describe('getEmbeddingProvider', () => {
   it('creates Ollama provider without optional params', () => {
     const provider = getEmbeddingProvider('ollama')
     expect(provider).toBeDefined()
+  })
+})
+
+describe('embeddingTypeFor (ROUT-649)', () => {
+  it('uses the Ollama dialect for local and cloud Ollama, OpenAI-compatible otherwise', () => {
+    expect(embeddingTypeFor('ollama')).toBe('ollama')
+    expect(embeddingTypeFor('ollama-cloud')).toBe('ollama')
+    expect(embeddingTypeFor('openai')).toBe('openai')
+    expect(embeddingTypeFor('omniroute')).toBe('openai')
   })
 })

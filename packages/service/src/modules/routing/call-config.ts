@@ -1,9 +1,15 @@
 import { z } from 'zod';
 import {
-  CALL_DEFAULT_THRESHOLDS,
+  callSettingSupport,
+  callTierFor,
+  requestedOutputTokens,
+  CALL_POLICY_MODES,
+  effectiveCallThresholds,
+  validateCallConfig,
   CALL_MAX_OUTPUT_TOKENS_MAX,
   CALL_MAX_OUTPUT_TOKENS_MIN,
   CALL_SETTINGS,
+  CALL_POLICY_TYPES,
   type AppliedCallConfig,
   type CallConfig,
   type CallSettingId,
@@ -13,8 +19,10 @@ import {
   type ChatCompletionRequest,
   type ModelConfig,
   type RoutingProfile,
+  callConfigInactiveReason,
 } from '@routerly/shared';
-import { estimateInputTokens } from './policies/context.js';
+import { estimateInputTokens } from './request-content.js';
+import type { CallPolicyOutcome } from './call-config-policies.js';
 
 /**
  * Call configuration: per router / routing profile, opt-in choice of reasoning effort,
@@ -62,29 +70,33 @@ export const callConfigSchema = z
         high: settingsSchema.optional(),
       })
       .strict(),
+    policies: z
+      .array(
+        z
+          .object({
+            type: z.enum(CALL_POLICY_TYPES),
+            enabled: z.boolean(),
+            config: z.object({ model: z.string().min(1).optional(), fallbackModelIds: z.array(z.string().min(1)).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
     thresholds: z
-      .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional() })
+      .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional(), mediumFromOutputTokens: thresholdSchema.optional(), highFromOutputTokens: thresholdSchema.optional() })
       .strict()
       .optional(),
   })
   .strict()
   .superRefine((cfg, ctx) => {
-    const { mediumFromTokens, highFromTokens } = effectiveThresholds(cfg);
-    if (mediumFromTokens >= highFromTokens) {
+    if (cfg.enabled && cfg.policies === undefined) {
       ctx.addIssue({
         code: 'custom',
-        path: ['thresholds'],
-        message: `mediumFromTokens (${mediumFromTokens}) must be lower than highFromTokens (${highFromTokens})`,
+        path: ['policies'],
+        message: 'policies is required when the call configuration is enabled: there is no default policy any more. Send [] for none or list the policies to use.',
       });
     }
+    for (const i of validateCallConfig(cfg as CallConfig)) ctx.addIssue({ code: 'custom', path: i.path.split('.'), message: i.message });
   });
-
-export function effectiveThresholds(cfg: { thresholds?: { mediumFromTokens?: number | undefined; highFromTokens?: number | undefined } | undefined }): { mediumFromTokens: number; highFromTokens: number } {
-  return {
-    mediumFromTokens: cfg.thresholds?.mediumFromTokens ?? CALL_DEFAULT_THRESHOLDS.mediumFromTokens,
-    highFromTokens: cfg.thresholds?.highFromTokens ?? CALL_DEFAULT_THRESHOLDS.highFromTokens,
-  };
-}
 
 // ─── Decision (per request) ──────────────────────────────────────────────────
 
@@ -94,8 +106,19 @@ export interface CallDecision {
   config: CallConfig;
   /** The tier's configured settings. */
   desired: CallSettings;
-  signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number };
-  thresholds: { mediumFromTokens: number; highFromTokens: number };
+  signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number; requestedOutputTokens?: number };
+  thresholds: { mediumFromTokens: number; highFromTokens: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number };
+  /** What each policy answered (ROUT-841); absent when the decision came from the mechanical tier alone. */
+  policies?: CallPolicyOutcome[];
+  /** Weighted-mean score per tier. */
+  scores?: Record<string, number>;
+  abstained?: string[];
+  /** No policy gave a usable answer: the mechanical tier was used as is. */
+  fallback?: true;
+  /** At least one policy in `values` mode answered: `desired` is the weighted combination, not the tier's column. */
+  valuesCombined?: true;
+  /** Non-blocking advice on the final result (same codes as the configuration screen). */
+  warnings?: 'low_tier_high_effort'[];
 }
 
 /**
@@ -105,7 +128,8 @@ export interface CallDecision {
  */
 export function pickCallConfig(profile: RoutingProfile): { config: CallConfig; source: 'router' | 'profile' } | undefined {
   const config = profile.callConfig;
-  if (!config?.enabled) return undefined;
+  // Off, or on with no policy turned on (ROUT-306): the request goes through untouched, like a disabled config.
+  if (!config || callConfigInactiveReason(config) !== null) return undefined;
   return { config, source: profile.id === 'custom' ? 'router' : 'profile' };
 }
 
@@ -115,59 +139,30 @@ export function decideCallTier(
   config: CallConfig,
   source: 'router' | 'profile',
 ): CallDecision {
-  const thresholds = effectiveThresholds(config);
+  const { mediumFromOutputTokens, highFromOutputTokens } = config.thresholds ?? {};
+  const thresholds = {
+    ...effectiveCallThresholds(config),
+    ...(mediumFromOutputTokens !== undefined ? { mediumFromOutputTokens } : {}),
+    ...(highFromOutputTokens !== undefined ? { highFromOutputTokens } : {}),
+  };
   const estimatedInputTokens = estimateInputTokens(request);
   const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
-  const tier: CallTier =
-    estimatedInputTokens >= thresholds.highFromTokens
-      ? 'high'
-      : estimatedInputTokens >= thresholds.mediumFromTokens || hasTools
-        ? 'medium'
-        : 'low';
+  const requested = requestedOutputTokens(request);
+  const tier = callTierFor(estimatedInputTokens, hasTools, config, requested);
   return {
     tier,
     source,
     config,
     desired: config.tiers[tier] ?? {},
-    signals: { estimatedInputTokens, hasTools, messageCount: request.messages?.length ?? 0 },
+    signals: { estimatedInputTokens, hasTools, messageCount: request.messages?.length ?? 0, ...(requested !== undefined ? { requestedOutputTokens: requested } : {}) },
     thresholds,
   };
 }
 
 // ─── Capability gating (per candidate model) ─────────────────────────────────
 
-/** Upstream model name, same derivation the verbatim forwarders use for the `model` field. */
-function upstreamName(model: ModelConfig): string {
-  const raw = model.upstreamModelId ?? model.id;
-  const prefix = `${model.id.split('/')[0]}/`;
-  return (raw.startsWith(prefix) ? raw.slice(prefix.length) : raw) || model.id;
-}
-
-// Anthropic models documented to accept `output_config.effort`
-// (https://platform.claude.com/docs/en/build-with-claude/effort, 2026-11-04).
-const ANTHROPIC_EFFORT_MODEL =
-  /^(claude-(fable-5(-1)?|mythos-5(-1)?|mythos-preview|opus-5(-5)?|sonnet-5(-5)?|haiku-5-5|opus-4-[678]|sonnet-4-6)(-\d{8})?|claude-opus-4-5-20251101)$/;
-const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth']);
-// Adapters that honour the canonical `max_tokens`. Web providers and the Codex backend
-// (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
-const MAX_TOKENS_PROVIDERS = new Set([
-  'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'custom',
-  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity',
-]);
-
 function supports(setting: CallSettingId, model: ModelConfig): boolean {
-  const name = upstreamName(model);
-  switch (setting) {
-    case 'effort':
-      if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return ANTHROPIC_EFFORT_MODEL.test(name);
-      return OPENAI_FAMILIES.has(model.provider) && /^(o[1-9]|gpt-5)/.test(name) && !/^o1-(mini|preview)/.test(name) && !/-chat/.test(name);
-    case 'verbosity':
-      return OPENAI_FAMILIES.has(model.provider) && /^gpt-5/.test(name) && !/-chat/.test(name);
-    case 'maxOutputTokens':
-      return MAX_TOKENS_PROVIDERS.has(model.provider);
-    default:
-      return false;
-  }
+  return callSettingSupport(setting, model).supported;
 }
 
 function validValue(setting: CallSettingId, value: unknown): boolean {
@@ -248,6 +243,7 @@ export function resolveAttemptCallConfig(ctx: CallDecisionContext): AppliedCallC
     tier: decision.tier,
     source: decision.source,
     ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model),
+    ...(decision.valuesCombined ? { valuesCombined: true as const } : {}),
   };
 }
 
@@ -263,9 +259,24 @@ export function callConfigTraceDetails(
     source: decision.source,
     signals: decision.signals,
     thresholds: decision.thresholds,
+    ...(decision.policies ? { policies: decision.policies } : {}),
+    ...(decision.scores ? { scores: decision.scores } : {}),
+    ...(decision.abstained ? { abstained: decision.abstained } : {}),
+    ...(decision.fallback ? { fallback: true } : {}),
+    ...(decision.valuesCombined ? { valuesCombined: true } : {}),
+    ...(decision.warnings ? { warnings: decision.warnings } : {}),
     desired: decision.desired,
     perModel: ranked.flatMap(({ id, model }) =>
       model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],
     ),
+  };
+}
+
+/** 400 body for an invalid callConfig, in the management API error contract (ARCHITECTURE §4). */
+export function invalidCallConfigBody(error: z.ZodError): { error: 'invalid_call_config'; message: string; fields: { path: string; message: string }[] } {
+  return {
+    error: 'invalid_call_config',
+    message: 'Invalid callConfig',
+    fields: error.issues.map(i => ({ path: i.path.join('.'), message: i.message })),
   };
 }

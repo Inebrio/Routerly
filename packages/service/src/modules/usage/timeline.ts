@@ -12,7 +12,7 @@ const byTime = (a: TimelineEvent, b: TimelineEvent) => a.timestamp.localeCompare
 
 function usageKind(r: UsageRecord): TimelineEventKind {
   // Records written before callType existed were all completions.
-  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge');
+  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite');
 }
 
 function usageEvent(r: UsageRecord): TimelineEvent {
@@ -29,8 +29,10 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     cost: r.cost ?? null,
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
+    ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
+    ...(r.clientAborted ? { clientAborted: true as const } : {}),
   };
 }
 
@@ -44,6 +46,10 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     durationMs: a.durationMs,
     cost: null,
     ...(a.status !== undefined ? { status: a.status } : {}),
+    ...(a.gatewayId !== undefined ? { gatewayId: a.gatewayId } : {}),
+    ...(a.serverId !== undefined ? { serverId: a.serverId } : {}),
+    ...(a.secretName !== undefined ? { secretName: a.secretName } : {}),
+    ...(a.anonymous ? { anonymous: true } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
   };
 }
@@ -89,6 +95,7 @@ function buildGroup(
     outcome,
     attempts: attempts.length,
     fallback: attempts.length > 1,
+    ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
     cost: sumCost(events),
     events,
@@ -147,17 +154,60 @@ export function filterGroups(groups: TimelineGroup[], f: { kind?: string | undef
   return out;
 }
 
-/** Totals over the groups; `cost` follows /api/usage `summary.totalCost` (successful calls, unknown = 0). */
+/**
+ * Cost of a set of successful calls, the one rule /api/usage and the timeline
+ * share (ROUT-778): the known costs summed, null when there are calls and none
+ * of them has a known cost. A zero there would claim the traffic was free.
+ */
+export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): number | null {
+  let sum = 0;
+  let known = false;
+  for (const c of calls) {
+    if (c.cost == null) continue;
+    sum += c.cost;
+    known = true;
+  }
+  return known || calls.length === 0 ? sum : null;
+}
+
+/**
+ * Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so).
+ * A call whose tokens the provider did not report (ROUT-663) also has no cost, but the cause is the
+ * missing token count, not the price: it is counted by `unknownTokenCalls`, never here.
+ */
+export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.cost == null && !c.tokensUnknown).length;
+}
+
+/** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
+export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.tokensUnknown).length;
+}
+
+/**
+ * Totals over the groups. `requests`, `cost` and `unpricedCalls` cover model
+ * traffic only (usage records), as /api/usage `summary` does: activity events
+ * (MCP tool calls, proxy routes) have no tokens and no price, so they are
+ * counted in `events` / `eventsByKind` but never as requests or unpriced calls.
+ */
 export function timelineTotals(groups: TimelineGroup[]) {
   const eventsByKind: Partial<Record<TimelineEventKind, number>> = {};
   let events = 0;
-  let cost = 0;
+  let requests = 0;
+  const succeeded: TimelineEvent[] = [];
   for (const g of groups) {
+    let model = false;
     for (const e of g.events) {
       events++;
       eventsByKind[e.kind] = (eventsByKind[e.kind] ?? 0) + 1;
-      if (e.outcome === 'success') cost += e.cost ?? 0;
+      if (e.recordId === undefined) continue; // activity event
+      model = true;
+      if (e.outcome === 'success') succeeded.push(e);
     }
+    if (model) requests++;
   }
-  return { groups: groups.length, events, cost, eventsByKind };
+  return {
+    groups: groups.length, requests, events, cost: knownCost(succeeded),
+    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+  };
 }

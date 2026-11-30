@@ -11,7 +11,7 @@ The CLI and the dashboard both communicate with the running service over HTTP �
 
 ---
 
-## Startup Sequence
+## Startup sequence
 
 When the service starts it performs the following steps in order:
 
@@ -31,7 +31,7 @@ When the service starts it performs the following steps in order:
 
 ---
 
-## Running Manually
+## Running manually
 
 The service is normally managed as a background daemon by the installer. You can also start it directly:
 
@@ -46,11 +46,11 @@ npm run dev --workspace packages/service
 ROUTERLY_HOME=/opt/routerly ~/.routerly/app/routerly-service
 ```
 
-Environment variables override `settings.json` — see [Environment Variables](../reference/environment-variables) for the full list.
+Environment variables override `settings.json` — see [Environment variables](../reference/environment-variables) for the full list.
 
 ---
 
-## Health Check
+## Health check
 
 The service exposes a lightweight health endpoint at `GET /health`:
 
@@ -70,7 +70,7 @@ Returns HTTP 200 when the process is up and accepting connections. This endpoint
 
 ---
 
-## Configuration Storage
+## Configuration storage
 
 All state is stored as JSON files on disk — there is no external database. The base directory defaults to `~/.routerly/` and can be overridden with `$ROUTERLY_HOME`.
 
@@ -91,7 +91,7 @@ All writes to config files use a file lock (`proper-lockfile`) to prevent concur
 
 ---
 
-## Process Signals
+## Process signals
 
 | Signal | Behaviour |
 |--------|-----------|
@@ -112,7 +112,7 @@ The service uses [pino](https://getpino.io/) via Fastify's built-in logger.
 | development | pretty-printed with colours (`pino-pretty`) | `info` |
 | production | JSON (one object per line) | `info` |
 
-Change the log level in `settings.json`, via the dashboard (**Settings → General → Log Level**), or with the `ROUTERLY_LOG_LEVEL` environment variable.
+Change the log level in `settings.json`, via the dashboard (**Settings → General → Log level**), or with the `ROUTERLY_LOG_LEVEL` environment variable.
 
 ---
 
@@ -122,4 +122,4 @@ Change the log level in `settings.json`, via the dashboard (**Settings → Gener
 - [Service — Routing Engine](./routing-engine) — how model selection works
 - [Service — Provider Adapters](./providers) — how requests are forwarded to providers
 - [Reference — Configuration Files](../reference/config-files)
-- [Reference — Environment Variables](../reference/environment-variables)
+- [Reference — Environment variables](../reference/environment-variables)

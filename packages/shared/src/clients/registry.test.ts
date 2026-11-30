@@ -18,6 +18,7 @@ describe('CLIENT_REGISTRY', () => {
       'claude-code',
       'claude-desktop',
       'codex',
+      'chatgpt-desktop',
       'opencode',
       'openclaw',
       'continue',
@@ -26,6 +27,7 @@ describe('CLIENT_REGISTRY', () => {
       'zed',
       'generic-openai',
       'generic-anthropic',
+      'microsoft-copilot',
     ]);
   });
 
@@ -49,8 +51,8 @@ describe('CLIENT_REGISTRY', () => {
     expect(anthropic).toEqual(['claude-code', 'claude-desktop', 'generic-anthropic']);
   });
 
-  it('claude-desktop is MCP only: it has no base URL override to configure', () => {
-    expect(meta('claude-desktop').modes).toEqual(['mcp']);
+  it('claude-desktop has both modes: Cowork 3P gateway and MCP', () => {
+    expect(meta('claude-desktop').modes).toEqual(['llm', 'mcp']);
   });
 
   it('ids are unique', () => {
@@ -94,6 +96,12 @@ describe('buildSnippet', () => {
     // Regression guard: the old fabricated generic shape must never come back.
     expect(parsed).not.toHaveProperty('opencode');
     expect(parsed.provider.routerly).not.toHaveProperty('baseUrl');
+  });
+
+  it('chatgpt-desktop: auto-configurable with the same Codex-mode LLM block', () => {
+    expect(meta('chatgpt-desktop').supportState).toBe('auto-configurable');
+    expect(meta('chatgpt-desktop').modes).toEqual(['llm', 'mcp']);
+    expect(buildSnippet(meta('chatgpt-desktop'), BASE_URL, TOKEN)).toBe(buildSnippet(meta('codex'), BASE_URL, TOKEN));
   });
 
   it('codex: model_provider selector, [model_providers.routerly] table, /v1 base_url, literal bearer token', () => {
@@ -161,10 +169,18 @@ describe('buildSnippet', () => {
     }
   });
 
-  it('claude-desktop: says plainly that chat traffic cannot be routed', () => {
+  it('claude-desktop: Cowork 3P steps with the gateway root (no /v1) and the router token', () => {
     const snippet = buildSnippet(meta('claude-desktop'), BASE_URL, TOKEN);
-    expect(snippet).toContain('no base URL override');
-    expect(snippet).not.toContain(TOKEN);
+    expect(snippet).toContain(`Gateway base URL: ${BASE_URL}\n`);
+    expect(snippet).not.toContain(`${BASE_URL}/v1`);
+    expect(snippet).toContain(TOKEN);
+  });
+
+  it('microsoft-copilot: the agent variables, gateway root without /v1, auto model', () => {
+    expect(buildSnippet(meta('microsoft-copilot'), BASE_URL, TOKEN)).toBe(
+      `ROUTERLY_BASE_URL=${BASE_URL}\nROUTERLY_TOKEN=${TOKEN}\nROUTERLY_MODEL=routerly/ada`
+    );
+    expect(meta('microsoft-copilot').modes).toEqual(['llm']);
   });
 
   it('generic clients: the environment variables their own SDK reads', () => {
@@ -196,6 +212,15 @@ describe('buildMcpSnippet', () => {
     expect(parsed.mcpServers.routerly.command).toBe('routerly');
     expect(parsed.mcpServers.routerly.args).toEqual(['mcp', 'serve']);
     expect(parsed.mcpServers.routerly.env.ROUTERLY_MCP_TOKEN).toBe(MCP_TOKEN);
+  });
+
+  it('chatgpt-desktop: same config.toml as codex, static Bearer header in http_headers', () => {
+    expect(meta('chatgpt-desktop').configPathHint).toBe(meta('codex').configPathHint);
+    const lines = buildMcpSnippet(meta('chatgpt-desktop'), BASE_URL, MCP_TOKEN).split('\n');
+    expect(lines).toContain('[mcp_servers.routerly]');
+    expect(lines).toContain(`url = "${BASE_URL}/mcp"`);
+    expect(lines).toContain(`http_headers = { Authorization = "Bearer ${MCP_TOKEN}" }`);
+    expect(lines.join('\n')).not.toContain('bearer_token_env_var');
   });
 
   it('codex: mcp_servers table reading the token from the environment', () => {

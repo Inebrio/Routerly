@@ -7,6 +7,9 @@ vi.mock('../../config/loader.js', () => ({
 vi.mock('../../routing/router.js', () => ({
   routeRequest: vi.fn(),
 }))
+vi.mock('../../routing/orchestrate.js', () => ({
+  scoreOrchestratorCandidates: vi.fn(),
+}))
 vi.mock('../../usage/usageStore.js', () => ({
   readUsageRecords: vi.fn(),
 }))
@@ -21,6 +24,7 @@ vi.mock('../../observability/metrics-snapshot.js', async (orig) => ({
 
 import { readConfig } from '../../config/loader.js'
 import { routeRequest } from '../../routing/router.js'
+import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot } from '../../observability/metrics-snapshot.js'
@@ -104,9 +108,30 @@ describe('listModelsTool', () => {
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000 },
-      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000 },
+      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000, enabled: true, status: 'enabled' },
+      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000, enabled: true, status: 'enabled' },
     ])
+  })
+
+  it('reports enabled and status for disabled, new and unavailable models (ROUT-437)', async () => {
+    mockModels([
+      model({ id: 'a/on' }),
+      model({ id: 'a/off', enabled: false }),
+      model({ id: 'a/new', enabled: false, isNew: true, source: 'catalog' }),
+      model({ id: 'a/gone', source: 'catalog', unavailable: 'removed' }),
+      model({ id: 'a/dep', enabled: false, isNew: true, source: 'catalog', unavailable: 'deprecated' }),
+    ])
+
+    const res = await listModelsTool.handler({}, emptyAuthCtx)
+
+    const byId = Object.fromEntries(
+      (JSON.parse(res.content[0]!.text) as Array<{ id: string; enabled: boolean; status: string }>).map((m) => [m.id, m]),
+    )
+    expect(byId['a/on']).toMatchObject({ enabled: true, status: 'enabled' })
+    expect(byId['a/off']).toMatchObject({ enabled: false, status: 'disabled' })
+    expect(byId['a/new']).toMatchObject({ enabled: false, status: 'new' })
+    expect(byId['a/gone']).toMatchObject({ enabled: false, status: 'unavailable (removed)' })
+    expect(byId['a/dep']).toMatchObject({ enabled: false, status: 'unavailable (deprecated)' })
   })
 
   it('never leaks provider secrets in the output text', async () => {
@@ -137,8 +162,18 @@ describe('getModelInstanceTool', () => {
       id: 'openai/gpt-4o',
       provider: 'openai',
       contextWindow: 128000,
+      enabled: true,
+      status: 'enabled',
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('returns enabled and status for a disabled model (ROUT-437)', async () => {
+    mockModels([model({ enabled: false, isNew: true, source: 'catalog' })])
+
+    const res = await getModelInstanceTool.handler({ id: 'openai/gpt-4o' }, emptyAuthCtx)
+
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ enabled: false, status: 'new' })
   })
 
   it('returns an isError result when the model is not found', async () => {
@@ -161,6 +196,7 @@ describe('routePreviewTool', () => {
   })
 
   it('returns ordered candidate ids/weights and the trace for the auth router', async () => {
+    mockModels([model()])
     mockRouteRequest.mockResolvedValue({
       models: [
         { model: 'openai/gpt-4o', weight: 2 },
@@ -176,7 +212,7 @@ describe('routePreviewTool', () => {
 
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
-    expect(parsed.models).toEqual([
+    expect(parsed.models.map((m: { model: string; weight: number }) => ({ model: m.model, weight: m.weight }))).toEqual([
       { model: 'openai/gpt-4o', weight: 2 },
       { model: 'anthropic/claude', weight: 1 },
     ])
@@ -184,6 +220,88 @@ describe('routePreviewTool', () => {
     // routeRequest is called with the resolved router, minimal request.
     const call = mockRouteRequest.mock.calls[0]!
     expect(call[1]).toBe(router)
+  })
+
+  describe('compactor dry decision', () => {
+    const big = 'x'.repeat(40_000) // ~10k estimated tokens
+    const messages = [{ role: 'user', content: big }]
+    const compactingRouter = {
+      ...router,
+      compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
+    } as unknown as RouterConfig
+
+    beforeEach(() => {
+      mockModels([
+        model({ id: 'small', contextWindow: 4000 }),
+        model({ id: 'large', contextWindow: 128000 }),
+        { ...model({ id: 'nowin' }), contextWindow: undefined } as unknown as ModelConfig,
+      ])
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'small', weight: 2 }, { model: 'large', weight: 1 }, { model: 'nowin', weight: 0 }],
+        trace: [],
+      } as never)
+    })
+
+    it('adds a per-candidate decision from the candidate window, keeping the candidate fields', async () => {
+      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [compactingRouter] }))
+      const { models } = JSON.parse(res.content[0]!.text)
+      expect(models[0]).toMatchObject({ model: 'small', weight: 2, compactor: { decision: 'would-compact', fits: false, wouldCompact: true, estimatedTokens: 10000, window: 4000, target: 3200 } })
+      expect(models[1]).toMatchObject({ model: 'large', compactor: { decision: 'fits', fits: true, wouldCompact: false, window: 128000 } })
+      expect(models[2].compactor).toEqual({ decision: 'unchecked', fits: true, wouldCompact: false, estimatedTokens: 10000 })
+    })
+
+    it('without a compactor, an over-window candidate would be skipped unless it is the last one', async () => {
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'small', weight: 2 }, { model: 'small', weight: 1 }],
+        trace: [],
+      } as never)
+      const res = await routePreviewTool.handler({ messages }, authCtx)
+      const { models } = JSON.parse(res.content[0]!.text)
+      expect(models.map((m: { compactor: { decision: string } }) => m.compactor.decision)).toEqual(['would-skip', 'unchecked'])
+    })
+
+    it('omits the field for passthrough routers', async () => {
+      for (const kind of ['passthrough']) {
+        const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [{ ...router, kind } as unknown as RouterConfig] }))
+        const { models } = JSON.parse(res.content[0]!.text)
+        expect(models.every((m: Record<string, unknown>) => !('compactor' in m))).toBe(true)
+      }
+    })
+  })
+
+  describe('orchestrator', () => {
+    const orch = {
+      id: 'orc', name: 'Orc', kind: 'orchestrator', models: [],
+      candidates: [{ routerId: 'r2' }, { routerId: 'r1' }, { routerId: 'gone' }, { routerId: 'o2' }],
+    } as unknown as RouterConfig
+
+    it('returns ranked candidate routers and skipped ones, without calling routeRequest', async () => {
+      mockReadConfig.mockResolvedValue([
+        { id: 'r1', name: 'One', kind: 'router', models: [] },
+        { id: 'r2', name: 'Two', kind: 'router', models: [] },
+        { id: 'o2', name: 'Orc2', kind: 'orchestrator', models: [] },
+      ] as never)
+      vi.mocked(scoreOrchestratorCandidates).mockImplementation(async (_id, _c, _l, _p, _a, onRanked) => {
+        const ranked = [{ candidate: { routerId: 'r1' }, quality: 0.91234567, index: 1 }, { candidate: { routerId: 'r2' }, quality: 0.5, index: 0 }]
+        onRanked?.(ranked as never)
+        return ranked.map((r) => r.candidate) as never
+      })
+      const res = await routePreviewTool.handler({ messages: [] }, mcpAuthContext({ routers: [orch] }))
+      expect(res.isError).toBeUndefined()
+      expect(JSON.parse(res.content[0]!.text)).toEqual({
+        kind: 'orchestrator',
+        rankingAlgorithm: 'default',
+        candidates: [
+          { rank: 1, routerId: 'r1', name: 'One', score: 0.9123 },
+          { rank: 2, routerId: 'r2', name: 'Two', score: 0.5 },
+        ],
+        skipped: [
+          { routerId: 'gone', reason: 'router not found' },
+          { routerId: 'o2', reason: 'not a router' },
+        ],
+      })
+      expect(mockRouteRequest).not.toHaveBeenCalled()
+    })
   })
 
   it('resolves an explicit routerId against the accessible routers only', async () => {
@@ -249,14 +367,17 @@ describe('usageSummaryTool', () => {
 
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
-    mockReadUsageRecords.mockResolvedValue([
+    const fixture = [
       { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, outputTokens: 40 },
       { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
       { routerId: 'proj-1', timestamp: new Date(now - 48 * 3_600_000).toISOString(), cost: 9, inputTokens: 9, outputTokens: 9 },
-    ] as never)
+    ] as unknown as Array<{ timestamp: string }>
+    // the real store applies the window; the mock must too
+    mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
+      fixture.filter((r) => opts?.sinceMs === undefined || new Date(r.timestamp).getTime() >= opts.sinceMs)) as never)
 
     const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx)
 

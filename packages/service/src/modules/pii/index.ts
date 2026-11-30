@@ -3,6 +3,7 @@ import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import { activePolicies, mergePolicies, scrubMessages } from './piiScrubber.js'
+import { PlaceholderMap, maskMessages, restoreBody, wrapWithStreamingRestorer } from './reversible.js'
 import { applyResponseScrub, wrapWithStreamingScrubber } from '../reverse-proxy/helpers.js'
 
 const input: Processor<ProxyContext> = {
@@ -13,9 +14,21 @@ const input: Processor<ProxyContext> = {
     if (ctx.result) return
     const policies = ctx.router.pii?.policies
     if (!policies?.length) return
+    if (!Array.isArray(ctx.request.messages)) return
+    // Redaction first (irreversible, wins on overlap), then reversible masking on what is left.
+    const rev = mergePolicies(policies, 'input', 'reversible')
+    if (rev.entities?.length || rev.customPatterns?.length) {
+      // One map per request: an orchestrator candidate continues the numbering of the orchestrator's placeholders (ROUT-943).
+      const map = ctx.piiMap ?? new PlaceholderMap()
+      const r = maskMessages(ctx.request.messages, rev, map)
+      ctx.piiMap = map
+      ;(ctx.request as { messages?: unknown[] }).messages = r.messages as ChatCompletionRequest['messages']
+      // Types and counts only: the map and the values never reach the trace.
+      ctx.emit?.({ panel: 'request', message: 'pii:scrubbed', details: { mode: 'reversible', entities: r.redacted, counts: r.counts, scanned: r.scanned } })
+      ctx.piiRedacted = [...new Set([...(ctx.piiRedacted ?? []), ...r.redacted])]
+    }
     const effective = mergePolicies(policies, 'input')
     if (!(effective.entities?.length || effective.customPatterns?.length)) return
-    if (!Array.isArray(ctx.request.messages)) return
     ctx.piiInput = effective
     const startedAt = Date.now()
     const { messages, redacted, counts, scanned } = scrubMessages(ctx.request.messages, effective)
@@ -37,9 +50,31 @@ const input: Processor<ProxyContext> = {
     })
     if (redacted.length > 0) {
       ;(ctx.request as { messages?: unknown[] }).messages = messages as ChatCompletionRequest['messages']
-      ctx.piiRedacted = redacted
+      ctx.piiRedacted = [...new Set([...(ctx.piiRedacted ?? []), ...redacted])]
       ctx.emit?.({ panel: 'request', message: 'pii:scrubbed', details: { entities: redacted, counts } })
     }
+  },
+}
+
+/**
+ * Last step of the response: puts the original values back. Weight 100 makes it the
+ * OUTERMOST wrapper, after pii.output redaction and guardrail.response (which may call an
+ * external judge and so only ever sees placeholders). What it restores is never touched again.
+ */
+const restore: Processor<ProxyContext> = {
+  id: 'pii.restore',
+  phase: 'response.postprocess',
+  weight: 100,
+  run(ctx) {
+    const map = ctx.piiMap
+    if (!map) return
+    if (ctx.result?.kind === 'json') {
+      restoreBody(ctx.result.body, map)
+      ctx.emit?.({ panel: 'response', message: 'pii:restored', details: { mode: 'json', restored: map.restored } })
+      map.clear()
+    } else if (ctx.result?.kind === 'stream') {
+      ctx.result.body = wrapWithStreamingRestorer(ctx.result.body as AsyncIterable<unknown>, map)
+    } else map.clear()
   },
 }
 
@@ -88,10 +123,11 @@ const output: Processor<ProxyContext> = {
 }
 
 export const piiModule: RouterlyModule = defineModule({
-  manifest: { id: 'pii', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'pii', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(input)
     pipeline.contribute(output)
+    pipeline.contribute(restore)
   },
 })

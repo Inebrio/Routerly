@@ -38,13 +38,13 @@ The session cookie expires when your browser session ends or after a period of i
 
 ### Via the dashboard
 
-Go to **Models > Add Model** and fill in:
+Go to **Models > Add model** and fill in:
 
 | Field | Value |
 |-------|-------|
 | Provider | Claude (browser session) |
 | Model ID | `anthropic-web/claude-opus-4-5` (or any model slug) |
-| Session Token | paste the `sessionKey` cookie value |
+| Session token | paste the `sessionKey` cookie value |
 
 ### Via the CLI
 

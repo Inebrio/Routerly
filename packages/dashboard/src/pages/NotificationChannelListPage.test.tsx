@@ -58,7 +58,7 @@ vi.mock('./notificationChannelFields', () => ({
     { key: 'dashboard', label: 'Dashboard', description: 'In-app inbox' },
     { key: 'smtp',      label: 'SMTP',      description: 'Custom mail server' },
     { key: 'webhook',   label: 'Webhook',   description: 'HTTP webhook' },
-    { key: 'slack',     label: 'Slack',     description: 'Slack Bot API' },
+    { key: 'slack',     label: 'Slack',     description: 'Slack bot API' },
   ],
   summariseChannel: (ch: { name?: string; provider: string }) => ch.name ?? ch.provider,
   providerLabel: (p: string) => p.charAt(0).toUpperCase() + p.slice(1),
@@ -391,13 +391,13 @@ describe('NotificationChannelListPage — test', () => {
   });
 });
 
-// ── Add Channel picker ────────────────────────────────────────────────────────
+// ── Add channel picker ────────────────────────────────────────────────────────
 
 describe('NotificationChannelListPage — add picker', () => {
-  it('opens add picker on Add Channel click', async () => {
+  it('opens add picker on Add channel click', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     // Picker dropdown renders provider entries
     await waitFor(() => expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0));
   });
@@ -405,14 +405,14 @@ describe('NotificationChannelListPage — add picker', () => {
   it('shows search input in picker', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     await waitFor(() => expect(screen.getByPlaceholderText('Search channels…')).toBeTruthy());
   });
 
   it('filters provider entries by search text', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     await waitFor(() => screen.getByPlaceholderText('Search channels…'));
     await userEvent.type(screen.getByPlaceholderText('Search channels…'), 'slack');
     await waitFor(() => expect(screen.queryByText('SMTP')).toBeNull());
@@ -422,7 +422,7 @@ describe('NotificationChannelListPage — add picker', () => {
   it('shows No results when search matches nothing', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     await waitFor(() => screen.getByPlaceholderText('Search channels…'));
     await userEvent.type(screen.getByPlaceholderText('Search channels…'), 'zzzmatch');
     await waitFor(() => expect(screen.getByText('No results')).toBeTruthy());
@@ -431,7 +431,7 @@ describe('NotificationChannelListPage — add picker', () => {
   it('closes picker when clicking outside', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     await waitFor(() => screen.getByPlaceholderText('Search channels…'));
     // Click outside the picker (document body)
     fireEvent.mouseDown(document.body);
@@ -441,7 +441,7 @@ describe('NotificationChannelListPage — add picker', () => {
   it('clicking a provider entry closes the picker', async () => {
     renderPage();
     await waitFor(() => screen.getByText(/No notification channels/));
-    await userEvent.click(screen.getByRole('button', { name: /Add Channel/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     await waitFor(() => expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0));
 
     // Click the first provider button in the picker — it closes the picker
@@ -600,7 +600,7 @@ describe('NotificationChannelListPage — without notification:write', () => {
     render(<MemoryRouter><NotificationChannelListPage /></MemoryRouter>);
     expect(screen.getByText(/permission to view notification channels/i)).toBeInTheDocument();
     expect(screen.queryByText(/0 channels/i)).toBeNull();
-    expect(screen.queryByText('Add Channel')).toBeNull();
+    expect(screen.queryByText('Add channel')).toBeNull();
     expect(screen.queryByText(/No notification channels configured/i)).toBeNull();
     expect(getNotificationChannels).not.toHaveBeenCalled();
   });

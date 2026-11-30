@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { api } from '../api.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
+import { ask } from '../prompt.js';
 
 export function makePermissionsCommand(): Command {
   const cmd = new Command('permissions').description('Inspect and fix unsafe permissions on Routerly configuration files');
@@ -43,8 +44,7 @@ Examples:
             process.exit(1);
           }
 
-          const { default: inquirer } = await import('inquirer');
-          const { confirm } = await inquirer.prompt([{
+          const { confirm } = await ask([{
             type: 'confirm',
             name: 'confirm',
             message: 'Fix these permissions now?',

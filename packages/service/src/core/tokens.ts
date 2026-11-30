@@ -15,6 +15,7 @@ import type {
   UpdateInfo,
   AvailableReleases,
   ResilienceStore,
+  PrivacyRequirements,
 } from '@routerly/shared';
 
 // Each token wraps existing functions/types. Modules register these; processors
@@ -83,6 +84,8 @@ export const ROUTER = token<{
     token?: RouterToken,
     traceId?: string,
     conversationId?: string,
+    store?: ResilienceStore,
+    privacyExtra?: PrivacyRequirements,
   ): Promise<RouteResult>;
 }>('routing.router');
 

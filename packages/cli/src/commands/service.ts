@@ -52,7 +52,7 @@ Examples:
           api<unknown[]>('GET', '/api/routers'),
         ]);
 
-        console.log(chalk.bold('\nRouterly Service Status\n'));
+        console.log(chalk.bold('\nRouterly service status\n'));
         console.log(`  ${chalk.cyan('Server:')}        ${account.serverUrl}`);
         if (info) {
           console.log(`  ${chalk.cyan('Version:')}       ${info.version}`);
@@ -67,6 +67,7 @@ Examples:
         if (retention?.maxAgeDays !== undefined) retentionParts.push(`${retention.maxAgeDays}d`);
         if (retention?.maxSizeMb !== undefined) retentionParts.push(`${retention.maxSizeMb}MB`);
         console.log(`  ${chalk.cyan('Usage retention:')} ${retentionParts.length > 0 ? retentionParts.join(', ') : chalk.gray('not configured')}`);
+        console.log(`  ${chalk.cyan('Trace text kept:')} ${settings.traceContentRetentionHours ?? 24}h`);
         console.log(`  ${chalk.cyan('Default language:')} ${settings.defaultLanguage ?? chalk.gray('en (default)')}`);
         console.log(`  ${chalk.cyan('Models:')}        ${models.length}`);
         console.log(`  ${chalk.cyan('Routers:')}      ${routers.length}`);
@@ -131,12 +132,13 @@ Examples:
     .option('--require-mfa <bool>', 'Require two-factor authentication for all users (true|false)')
     .option('--usage-retention-days <n>', 'Drop usage history records older than N days (empty string clears it)')
     .option('--usage-retention-max-mb <n>', 'Cap usage history file size in MB, dropping oldest records first (empty string clears it)')
+    .option('--trace-content-retention-hours <n>', 'Hours captured prompt/response text is kept (default 24, 0 = never stored; lowering it deletes older text within a minute). Needs settings:write and trace:capture')
     .option('--default-language <code>', 'Instance-wide default dashboard language for users who haven\'t picked their own yet')
     .action(async (opts: {
       port?: string; host?: string; dashboard?: string;
       logLevel?: string; metrics?: string; metricsToken?: string;
       publicUrl?: string; requireMfa?: string;
-      usageRetentionDays?: string; usageRetentionMaxMb?: string;
+      usageRetentionDays?: string; usageRetentionMaxMb?: string; traceContentRetentionHours?: string;
       defaultLanguage?: string;
     }) => {
       const patch: Partial<Settings> = {};
@@ -164,6 +166,13 @@ Examples:
       if (opts.publicUrl !== undefined) patch.publicUrl = opts.publicUrl;
       if (opts.requireMfa !== undefined) patch.requireMfa = parseBool('--require-mfa', opts.requireMfa);
       if (opts.defaultLanguage !== undefined) patch.defaultLanguage = opts.defaultLanguage;
+      if (opts.traceContentRetentionHours !== undefined) {
+        if (!/^\d+$/.test(opts.traceContentRetentionHours)) {
+          console.error(chalk.red(`Error: --trace-content-retention-hours must be a non-negative integer (got "${opts.traceContentRetentionHours}")`));
+          process.exit(1);
+        }
+        patch.traceContentRetentionHours = parseInt(opts.traceContentRetentionHours, 10);
+      }
 
       try {
         if (opts.usageRetentionDays !== undefined || opts.usageRetentionMaxMb !== undefined) {
@@ -183,7 +192,7 @@ Examples:
         }
 
         if (Object.keys(patch).length === 0) {
-          console.log(chalk.yellow('No settings provided. Use --port, --host, --dashboard, --log-level, --metrics, --metrics-token, --public-url, --require-mfa, --usage-retention-days, --usage-retention-max-mb, or --default-language.'));
+          console.log(chalk.yellow('No settings provided. Use --port, --host, --dashboard, --log-level, --metrics, --metrics-token, --public-url, --require-mfa, --usage-retention-days, --usage-retention-max-mb, --trace-content-retention-hours, or --default-language.'));
           return;
         }
 
@@ -209,15 +218,15 @@ Examples:
     .option('--json', 'Output as JSON')
     .action(async (opts: { json?: boolean }) => {
       try {
-        const data = await api<Array<{
+        const { providers: data } = await api<{ providers: Array<{
           modelId: string;
           provider: string;
-          status: 'healthy' | 'degraded' | 'unavailable';
+          status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
           errorRate?: number;
-          p95LatencyMs?: number;
-          requestsPerHour?: number;
-          lastSuccess?: string;
-        }>>('GET', '/api/health/providers');
+          p95LatencyMs?: number | null;
+          requestsLastHour?: number;
+          lastSuccessAt?: string | null;
+        }> }>('GET', '/api/health/providers');
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
 
@@ -227,7 +236,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Model', 'Provider', 'Status', 'Error Rate', 'P95 Latency', 'Req/hr', 'Last Success'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Provider', 'Status', 'Error rate', 'P95 latency', 'Req/hr', 'Last success'].map(h => chalk.cyan(h)),
         });
 
         for (const p of data) {
@@ -235,15 +244,17 @@ Examples:
             ? chalk.green(p.status)
             : p.status === 'degraded'
               ? chalk.yellow(p.status)
-              : chalk.red(p.status);
+              : p.status === 'nodata'
+                ? chalk.gray('no data')
+                : chalk.red(p.status);
           table.push([
             p.modelId,
             p.provider,
             status,
             p.errorRate != null ? `${(p.errorRate * 100).toFixed(1)}%` : chalk.gray('—'),
             p.p95LatencyMs != null ? `${p.p95LatencyMs}ms` : chalk.gray('—'),
-            p.requestsPerHour ?? chalk.gray('—'),
-            p.lastSuccess ? new Date(p.lastSuccess).toLocaleString() : chalk.gray('—'),
+            p.requestsLastHour ?? chalk.gray('—'),
+            p.lastSuccessAt ? new Date(p.lastSuccessAt).toLocaleString() : chalk.gray('—'),
           ]);
         }
         console.log(table.toString());
@@ -258,6 +269,11 @@ Examples:
     .description('Show Prometheus metrics summary')
     .option('--raw', 'Print raw Prometheus text output')
     .option('--token <token>', 'Prometheus Bearer token (default: $ROUTERLY_METRICS_TOKEN, else the account token)')
+    .addHelpText('after', `
+Examples:
+  # Raw Prometheus text, authenticated with the metrics token (as a scraper would)
+  routerly service metrics --raw --token "$ROUTERLY_METRICS_TOKEN"
+`)
     .action(async (opts: { raw?: boolean; token?: string }) => {
       try {
         const account = await requireAccount();

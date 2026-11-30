@@ -48,6 +48,7 @@ vi.mock('../store.js', () => ({
   renameAccount: mockRenameAccount,
   switchAccount: mockSwitchAccount,
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
+  getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
 import { makeAuthCommand } from './auth.js';
@@ -202,10 +203,27 @@ describe('auth login', () => {
       '--email', 'new@x.com',
       '--password', 'p',
       '--alias', 'staging',
+      '--overwrite',
     ]);
 
     expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }));
     vi.doUnmock('inquirer');
+  });
+
+  it('scripted login (--email + --password) never prompts and fails on duplicate email without --overwrite', async () => {
+    mockListAccounts.mockResolvedValue([{ ...baseAccount, email: 'admin@example.com', alias: 'work' }]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u1', email: 'admin@example.com', role: 'admin' } });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'admin@example.com', '--password', 's'])).rejects.toThrow('exit');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+    exit.mockRestore();
+  });
+
+  it('scripted login activates the new alias', async () => {
+    mockListAccounts.mockResolvedValue([{ ...baseAccount, email: 'other@x.com', alias: 'staging' }]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u2', email: 'new@x.com', role: 'viewer' } });
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'new@x.com', '--password', 'p', '--alias', 'prod']);
+    expect(mockSwitchAccount).toHaveBeenCalledWith('prod');
   });
 
   it('new email with conflicting --alias: add generates next-free alias', async () => {
@@ -219,14 +237,14 @@ describe('auth login', () => {
 
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn().mockResolvedValueOnce({ action: 'add' }),
+        prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' }).mockResolvedValueOnce({ action: 'add' }),
       },
     }));
 
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'new@x.com',
-      '--password', 'p',
       '--alias', 'staging',
     ]);
 
@@ -254,6 +272,7 @@ describe('auth login', () => {
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
       '--password', 'secret',
+      '--overwrite',
     ]);
 
     expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'work' }));
@@ -270,6 +289,7 @@ describe('auth login', () => {
     vi.doMock('inquirer', () => ({
       default: {
         prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' })
           .mockResolvedValueOnce({ action: 'add' }),
       },
     }));
@@ -277,7 +297,6 @@ describe('auth login', () => {
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
-      '--password', 'secret',
     ]);
 
     // emailBase='admin' is taken → 'admin-2'
@@ -410,6 +429,7 @@ describe('auth login', () => {
     vi.doMock('inquirer', () => ({
       default: {
         prompt: vi.fn()
+          .mockResolvedValueOnce({ password: 'secret' })
           // same-email conflict → add as new
           .mockResolvedValueOnce({ action: 'add' }),
       },
@@ -418,7 +438,6 @@ describe('auth login', () => {
     await makeCmd().parseAsync([
       'node', 'auth', 'login',
       '--email', 'admin@example.com',
-      '--password', 'secret',
       '--alias', 'home',
     ]);
 
@@ -916,7 +935,14 @@ describe('auth whoami', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'auth', 'whoami']);
     expect(lines.join('\n')).toContain('Not logged in');
-    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('shows active home when not logged in', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(null);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'auth', 'whoami']);
+    expect(lines.join('\n')).toContain('/tmp/h');
   });
 
   it('--json prints machine-readable output with language', async () => {
@@ -962,5 +988,92 @@ describe('auth whoami', () => {
     await expect(makeCmd().parseAsync(['node', 'auth', 'whoami'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('network failure'));
+  });
+});
+
+describe('auth login --sso on an LDAP system (ROUT-825)', () => {
+  const config = { providers: [{ id: 'dir', label: 'Directory', type: 'ldap' }] };
+  const session = { token: makeToken(futureExp), refreshToken: 'rt', user: { id: 'u', email: 'ann@corp.test', role: 'viewer' } };
+  const tty = process.stdin.isTTY;
+  beforeEach(() => { vi.spyOn(console, 'log').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); mockGetDefaultServiceUrl.mockResolvedValue(null); process.stdin.isTTY = false; });
+  afterEach(() => { process.stdin.isTTY = tty; });
+
+  it('sends user name and password and saves the session', async () => {
+    mockApiWith.mockResolvedValueOnce(config).mockResolvedValueOnce(session);
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--sso', '--username', 'ann', '--password', 'pw']);
+    expect(mockApiWith.mock.calls[1]!.slice(1)).toEqual(['POST', '/api/auth/sso/login', { provider: 'dir', username: 'ann', password: 'pw' }]);
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'ann', email: 'ann@corp.test', refreshToken: 'rt' }));
+  });
+
+  it('--device on a directory system is refused: the password is typed here, no browser is needed', async () => {
+    mockApiWith.mockResolvedValueOnce(config);
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--sso', '--device', '--provider', 'dir', '--username', 'ann', '--password', 'pw'])).rejects.toThrow('exit');
+    expect(vi.mocked(console.error).mock.calls.join(' ')).toContain('--device is not needed');
+    expect(mockApiWith).toHaveBeenCalledTimes(1);
+    exit.mockRestore();
+  });
+
+  it('without a terminal and without the values exits 1 with the options to pass', async () => {
+    mockApiWith.mockResolvedValueOnce(config);
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--sso'])).rejects.toThrow('exit');
+    expect(vi.mocked(console.error).mock.calls.join(' ')).toContain('--username');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+    exit.mockRestore();
+  });
+});
+
+// ── auth login --sso --device (ROUT-827) ──────────────────────────────────────
+
+describe('auth login --sso --device', () => {
+  const lines: string[] = [];
+  const systems = (...on: boolean[]) => ({ providers: on.map((deviceLogin, i) => ({ id: `p${i}`, label: `P${i}`, deviceLogin })) });
+  const start = { deviceCode: 'secret-code', userCode: 'BCDF-GHJK', verificationUri: 'http://localhost:3000/dashboard/login?device', expiresIn: 600, interval: 0 };
+  const run = (...a: string[]) => makeCmd().parseAsync(['node', 'auth', 'login', '--url', 'http://svc:3000', ...a]);
+  const exit = () => vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+
+  beforeEach(() => {
+    lines.length = 0;
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    mockGetDefaultServiceUrl.mockResolvedValue(null);
+    mockSaveAccount.mockResolvedValue(undefined);
+  });
+
+  it('shows address and code, then saves the account like --sso; only systems that allow it count', async () => {
+    mockApiWith.mockResolvedValueOnce(systems(false, true)).mockResolvedValueOnce(start)
+      .mockResolvedValueOnce({ token: makeToken(futureExp), refreshToken: 'rt', user: { id: 'u', email: 'ann@corp.test', role: 'viewer' } });
+    await run('--sso', '--device');
+    expect(mockApiWith.mock.calls[1]![3]).toMatchObject({ provider: 'p1' });
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'ann', email: 'ann@corp.test', role: 'viewer', refreshToken: 'rt', expiresAt: futureExp }));
+    expect(mockSwitchAccount).toHaveBeenCalledWith('ann');
+    const text = lines.join('\n');
+    expect(text).toContain('BCDF-GHJK');
+    expect(text).toContain('dashboard/login?device');
+    expect(text).toContain('--public-url');
+    expect(text).not.toContain('secret-code');
+  });
+
+  it('no system allows it: says where to turn it on and exits 1', async () => {
+    exit();
+    mockApiWith.mockResolvedValueOnce(systems(false));
+    await expect(run('--sso', '--device')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('--device-login on');
+    expect(mockSaveAccount).not.toHaveBeenCalled();
+  });
+
+  it('--provider of a system that is off: server message plus the way to turn it on', async () => {
+    exit();
+    mockApiWith.mockRejectedValueOnce(Object.assign(new ApiError(422, 'turned off'), { code: 'sso_device_login_off' }));
+    await expect(run('--sso', '--device', '--provider', 'p0')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toMatch(/turned off.*--device-login on/);
+  });
+
+  it('--device without --sso is an error', async () => {
+    exit();
+    await expect(run('--device')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('--device works only with --sso');
+    expect(mockApiWith).not.toHaveBeenCalled();
   });
 });

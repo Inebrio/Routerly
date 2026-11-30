@@ -1,10 +1,14 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Trash2, FolderOpen, Pencil } from 'lucide-react';
-import { getRouters, deleteRouter, getProfiles, type Router, type RouterKind, type Profile } from '../api';
+import { Plus, Trash2, FolderOpen, Pencil, Plug } from 'lucide-react';
+import { getRouters, deleteRouter, type Router, type RouterKind } from '../api';
+import { EffectivePolicies } from '../components/EffectivePolicies';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAuth } from '../AuthContext';
+import { SubTabs } from '../components/SubTabs';
+import { RouterSectionTabs } from '../components/RouterSectionTabs';
+import { profileLabel } from '../utils/profiles';
 
 const KIND_TABS: RouterKind[] = ['router', 'orchestrator', 'passthrough'];
 
@@ -14,7 +18,6 @@ export function RoutersPage() {
   const { can } = useAuth();
   const canWrite = can('router:write');
   const [routers, setRouters] = useState<Router[]>([]);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
@@ -23,24 +26,7 @@ export function RoutersPage() {
   const setTab = (next: RouterKind) => setSearchParams(next === 'router' ? {} : { tab: next }, { replace: true });
   const visibleRouters = routers.filter(r => (r.kind ?? 'router') === tab);
 
-  const tabStyle = (target: RouterKind): CSSProperties => ({
-    padding: '0 4px 12px',
-    fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
-    color: tab === target ? 'var(--primary)' : 'var(--text-secondary)',
-    borderBottom: tab === target ? '2px solid var(--primary)' : '2px solid transparent',
-    transition: 'color 0.15s',
-    marginBottom: -1,
-  });
-
   useEffect(() => { load(); }, []);
-  // Routers bound to a routing profile have no policies of their own; without profiles:read the column falls back to those.
-  useEffect(() => { getProfiles('routing').then(setProfiles).catch(() => setProfiles([])); }, []);
-
-  function effectivePolicies(r: Router) {
-    const bound = r.routingProfileId ? profiles.find(x => x.id === r.routingProfileId) : undefined;
-    return (bound?.kind === 'routing' ? bound.policies : r.policies ?? []).filter(pol => pol.enabled);
-  }
-
   async function load() {
     setLoading(true);
     try {
@@ -72,19 +58,15 @@ export function RoutersPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
+      <div className="page-header">
         <h1>{t('routers.list.title')}</h1>
         <p>{t('routers.list.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
-          {KIND_TABS.map(k => (
-            <button key={k} style={tabStyle(k)} onClick={() => setTab(k)}>
-              {t(`routers.general.kind.${k}.label`)}
-            </button>
-          ))}
-        </div>
+        <RouterSectionTabs />
+        <SubTabs label={t('routers.list.title')} value={tab} onChange={setTab}
+          tabs={KIND_TABS.map(k => ({ key: k, label: t(`routers.general.kind.${k}.label`), count: loading ? undefined : routers.filter(r => (r.kind ?? 'router') === k).length }))} />
       </div>
       {err && <div className="form-error" style={{ margin: '0 20px' }}>{err}</div>}
-      <div className="page-body" style={{ paddingTop: 24 }}>
+      <div className="page-body">
         <div className="toolbar">
           <span className="toolbar-title">{visibleRouters.length === 1 ? t('routers.list.count') : t('routers.list.count_other', { count: visibleRouters.length })}</span>
           {canWrite && newButton && (
@@ -116,25 +98,27 @@ export function RoutersPage() {
                       </span>
                     </td>
                     <td>
-                      {effectivePolicies(p).length > 0 ? (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                          {effectivePolicies(p).map(pol => (
-                            <span key={pol.type} style={{ fontSize: '0.72rem', fontWeight: 500, padding: '2px 7px', borderRadius: 4, background: 'var(--bg-secondary)', border: '1px solid var(--border)', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                              {pol.type}
-                            </span>
-                          ))}
-                        </div>
+                      {p.effectiveRouting ? (
+                        <>
+                          <EffectivePolicies compact policies={p.effectiveRouting.policies} />
+                          {p.effectiveRouting.routingProfile && (
+                            <div className="text-muted" style={{ fontSize: '0.75rem', marginTop: 4 }}>{t('routers.effective.routingProfile')}: {profileLabel(t, p.effectiveRouting.routingProfile)}</div>
+                          )}
+                        </>
                       ) : (
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
                     <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
                       {p.models.map(m => m.modelId).join(', ')}
                     </td>
-                    <td style={{ display: 'flex', gap: 6 }} onClick={e => e.stopPropagation()}>
+                    <td className="cell-actions" onClick={e => e.stopPropagation()}>
                       {/* The row opens the router Dashboard; the pencil goes straight to the settings form. */}
                       <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/general`)} title={t('routers.list.editRouter')}>
                         <Pencil size={15} />
+                      </button>
+                      <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/${p.id}/connect`)} title={t('routers.list.connectRouter')}>
+                        <Plug size={15} />
                       </button>
                       {canWrite && (
                         <button className="btn-icon danger" onClick={() => handleDelete(p.id)} title={t('routers.list.deleteRouter')}>

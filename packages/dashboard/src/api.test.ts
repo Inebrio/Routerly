@@ -81,6 +81,26 @@ describe('processResponse — 204', () => {
   });
 });
 
+describe('network failure', () => {
+  it('names the host and the cause instead of "Failed to fetch"', async () => {
+    const { getModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(getModels()).rejects.toThrow(`Cannot reach the service at ${window.location.host} (Failed to fetch)`);
+  });
+});
+
+describe('403 mfa_required', () => {
+  it('announces lr-mfa-required so App can redirect to 2FA enrolment (ROUT-633)', async () => {
+    const { getModels } = await api();
+    const seen = vi.fn();
+    window.addEventListener('lr-mfa-required', seen);
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 403, ok: false, text: vi.fn().mockResolvedValue(JSON.stringify({ error: 'mfa_required', message: 'Two-factor authentication is required' })) } as unknown as Response);
+    await expect(getModels()).rejects.toMatchObject({ status: 403, code: 'mfa_required' });
+    window.removeEventListener('lr-mfa-required', seen);
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('processResponse — empty body', () => {
   it('returns undefined when body is empty and ok', async () => {
     const { checkSetupStatus } = await api();
@@ -181,6 +201,21 @@ describe('Content-Type header', () => {
 });
 
 // ── proactive refresh (token expiring soon) ───────────────────────────────────
+
+describe('SSO session ended (ROUT-626)', () => {
+  it.each(['sso_reauth_required', 'account_suspended'])('a 401 on a call whose refresh answers %s leaves the reason for the login page', async (code) => {
+    const sess: Record<string, string> = {};
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => sess[k] ?? null, setItem: (k: string, v: string) => { sess[k] = v; }, removeItem: (k: string) => { delete sess[k]; } });
+    storage['lr_token'] = 'old'; storage['lr_refresh_token'] = 'ref';
+    (fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(mockRes(401, { error: code }))   // the call
+      .mockResolvedValueOnce(mockRes(401, { error: code }));  // the refresh
+    const { getModels } = await api();
+    await expect(getModels()).rejects.toThrow('Unauthorized');
+    expect(sess['lr_sso_notice']).toBe(code);
+    expect(storage['lr_token']).toBeUndefined();
+  });
+});
 
 describe('proactive token refresh', () => {
   it('refreshes when token expires within 5 minutes', async () => {
@@ -654,12 +689,21 @@ describe('updateModel', () => {
   });
 });
 
-describe('deleteModel', () => {
-  it('DELETE /models/:id', async () => {
-    const { deleteModel } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 204, ok: true, text: vi.fn() } as unknown as Response);
-    await deleteModel('m1');
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('DELETE');
+describe('deleteModels / getModelUsages', () => {
+  it('POST /models/delete with ids and cascade', async () => {
+    const { deleteModels } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { deleted: ['m1'], detached: [] }));
+    await deleteModels(['m1'], true);
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toContain('/models/delete');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ ids: ['m1'], cascade: true });
+  });
+
+  it('POST /models/usages returns the usages list', async () => {
+    const { getModelUsages } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { usages: [{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }] }));
+    expect(await getModelUsages(['m1'])).toEqual([{ modelId: 'm1', type: 'router', id: 'r1', name: 'R' }]);
   });
 });
 
@@ -1443,6 +1487,32 @@ describe('unhandledrejection for mfa_required', () => {
   });
 });
 
+describe('model_not_selectable (ROUT-897)', () => {
+  it('says which models and why in the operator language', async () => {
+    const { getModels } = await api();
+    const body = { error: 'model_not_selectable', message: 'Model "openai/a" cannot be selected', fields: [
+      { path: 'models[0].modelId', message: 'model disabled', modelId: 'openai/a', status: 'disabled' },
+      { path: 'models[1].modelId', message: 'connection disabled', modelId: 'x/b', status: 'connection_disabled' },
+    ] };
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 400, ok: false, text: vi.fn().mockResolvedValue(JSON.stringify(body)) } as unknown as Response);
+    await expect(getModels()).rejects.toMatchObject({
+      code: 'model_not_selectable',
+      message: 'These models cannot receive traffic: openai/a (Disabled), x/b (Connection disabled). Enable them in Models or choose others.',
+    });
+  });
+});
+
+describe('GitHub Copilot account errors (ROUT-655)', () => {
+  it.each([
+    ['authorization_expired', 422, 'The GitHub authorization has expired or was revoked. Authorize again.'],
+    ['github_unreachable', 502, 'GitHub could not be reached. Try again.'],
+  ])('translates %s instead of showing the service sentence', async (code, status, message) => {
+    const { getConnectionCatalog } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(status, { error: code, message: 'service text' }));
+    await expect(getConnectionCatalog('c1')).rejects.toMatchObject({ code, message });
+  });
+});
+
 describe('connection, token and profile API contracts', () => {
   it('sends the correct method, encoded path and body for management actions', async () => {
     const a = await api();
@@ -1453,12 +1523,9 @@ describe('connection, token and profile API contracts', () => {
       { run: () => a.updateConnection('a/b', { enabled: false }), path: '/connections/a%2Fb', method: 'PATCH', body: { enabled: false } },
       { run: () => a.deleteConnection('a/b'), path: '/connections/a%2Fb', method: 'DELETE' },
       { run: () => a.getMyMcpTools(), path: '/me/mcp-tools' },
-      { run: () => a.getMyMcpTokens(), path: '/me/mcp-tokens' },
-      { run: () => a.createMyMcpToken({ name: 'automation' }), path: '/me/mcp-tokens', method: 'POST', body: { name: 'automation' } },
-      { run: () => a.deleteMyMcpToken('a/b'), path: '/me/mcp-tokens/a%2Fb', method: 'DELETE' },
-      { run: () => a.getMyApiTokens(), path: '/me/api-tokens' },
-      { run: () => a.createMyApiToken({ name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/api-tokens', method: 'POST', body: { name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] } },
-      { run: () => a.deleteMyApiToken('a/b'), path: '/me/api-tokens/a%2Fb', method: 'DELETE' },
+      { run: () => a.getMyAccessTokens(), path: '/me/access-tokens' },
+      { run: () => a.createMyAccessToken({ name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/access-tokens', method: 'POST', body: { name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] } },
+      { run: () => a.deleteMyAccessToken('a/b'), path: '/me/access-tokens/a%2Fb', method: 'DELETE' },
       { run: () => a.getInstances(), path: '/instances' },
       { run: () => a.createInstance({ connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 }), path: '/instances', method: 'POST', body: { connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 } },
       { run: () => a.updateInstance('a/b', { contextWindow: 8192 }), path: '/instances/a%2Fb', method: 'PATCH', body: { contextWindow: 8192 } },
