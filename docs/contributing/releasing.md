@@ -170,7 +170,8 @@ channels above, and keeps only two live states, not three:
 | Docs version | Label | What it tracks |
 |---|---|---|
 | Docusaurus's own unversioned `current` | "next" | The live `docs/` tree as committed — not frozen to any release, and can be ahead of the newest cut snapshot. |
-| Newest entry in `website/versions.json` | default landing page | The most recently cut documentation snapshot. |
+| First entry in `website/versions.json` | default landing page (`/`) | The newest stable documentation cut. It stays the default while an unstable one exists. |
+| Newest `vX.Y.Z` tag above that cut, when one exists | "X.Y.Z (unstable)", second in the menu | The docs of that tag, built at deploy time by `scripts/docs-prerelease.mjs` (ROUT-977). Its banner says it is not a stable release and links to the default. It is never saved to `docs-versions`. |
 
 Only the `current` channel (`main`) ever cuts a documentation version — the
 `docs` job in `release.yml` runs only when `channel == 'current'`. Neither
@@ -444,6 +445,34 @@ half-cut version behind.
 | Version already cut | `Version 1.4.0 is already cut (present in website/versions.json).` | This is not a re-run path. If the cut version's content is wrong, fix it by hand in `website/versioned_docs/version-1.4.0/` (or remove the version and cut again), not by re-running this command. |
 | Dependency install fails | `Failed to install website dependencies (npm ci --prefix website).` | Only shown when `website/node_modules` is missing. Run `npm ci --prefix website` yourself and inspect its output; the underlying npm error prints above this line. |
 | Docusaurus CLI itself fails | `Docusaurus CLI failed to cut version <X.Y.Z>.` | The Docusaurus CLI's own output prints above this line; the version was not added to `website/versions.json`. |
+
+### Unstable release documentation
+
+A release that is tagged but not yet promoted to `main` (for example
+`v0.6.1` while `0.6.0` is the stable cut) can be read on the documentation
+site without becoming the default. The `docs-deploy` workflow runs
+`node scripts/docs-prerelease.mjs` before the build. The script looks at
+the `vX.Y.Z` tags on `origin`, and when the highest one is newer than the
+first entry of `website/versions.json`, it:
+
+1. fetches that tag and cuts its `docs/` (with `scripts/docs-version.mjs`,
+   the same code path as a stable cut, assets included), the worktree's
+   `docs/` and `website/sidebars.ts` are put back afterwards;
+2. puts the cut second in `website/versions.json`, after the stable one;
+3. writes `website/prerelease.json` (ignored by git), which
+   `docusaurus.config.ts` reads to label the version `X.Y.Z (unstable)`.
+
+Nothing is committed and nothing is pushed to `docs-versions`: the unstable
+version exists only in the built site. Whatever the newest tag is, the stable
+cut is unchanged. When the next stable version is cut and tagged, it becomes
+the default and the unstable one is no longer above it, so it is not shown.
+If the cut fails, the site build fails and the deploy does not happen. The
+`ci` workflow builds the site without this step, so a broken page stops the
+release before the tag exists.
+
+Promoting a version to stable is still a `docs:cut` (see below): the new
+cut becomes the first entry and the old unstable entry disappears on the next
+build.
 
 ### Verifying a cut locally
 

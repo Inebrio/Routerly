@@ -123,6 +123,11 @@ jobs:
       - name: Install website dependencies (required by the docs-version suite)
         run: npm ci --prefix website
 
+      # A broken docs page (MDX, broken link or anchor) stops the release here,
+      # before the tag exists; docs-deploy would otherwise fail after it.
+      - name: Build documentation site
+        run: npm run build --prefix website
+
       - name: Release tooling
         run: npx vitest run --exclude test/e2e.test.ts
 

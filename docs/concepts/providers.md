@@ -115,8 +115,8 @@ A connection can declare whether its plan retains prompts, trains on them and wh
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
 | OmniRoute | `omniroute` | API key (optional) | Gateway to many providers; endpoint defaults to `http://localhost:20128/v1`, see the OmniRoute guide |
-| Ollama Cloud | `ollama-cloud` | API key (required) | Models hosted on ollama.com; default endpoint `https://ollama.com/v1`; create the key at <https://ollama.com/settings/keys> |
-| MiniMax | `minimax` | API key (required) | OpenAI-compatible endpoint `https://api.minimax.io/v1`; create the key at <https://platform.minimax.io> |
+| Ollama Cloud | `ollama-cloud` | API key (required) | Models hosted on ollama.com; default endpoint `https://ollama.com/v1`; create the key at [ollama.com/settings/keys](https://ollama.com/settings/keys) |
+| MiniMax | `minimax` | API key (required) | OpenAI-compatible endpoint `https://api.minimax.io/v1`; create the key at [platform.minimax.io](https://platform.minimax.io) |
 | TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
 

@@ -1,6 +1,16 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+
+// Unstable release docs: written by scripts/docs-prerelease.mjs at build time
+// (absent when the newest tag is not ahead of the last stable cut). The
+// stable version stays first in versions.json, so it remains the default.
+const prereleasePath = path.join(__dirname, 'prerelease.json');
+const prerelease: {version: string} | null = fs.existsSync(prereleasePath)
+  ? JSON.parse(fs.readFileSync(prereleasePath, 'utf-8'))
+  : null;
 
 const config: Config = {
   title: 'Routerly',
@@ -67,6 +77,13 @@ const config: Config = {
               label: 'next',
               badge: true,
             },
+            ...(prerelease && {
+              [prerelease.version]: {
+                label: `${prerelease.version} (unstable)`,
+                banner: 'unreleased',
+                badge: true,
+              },
+            }),
           },
         },
         blog: false,
