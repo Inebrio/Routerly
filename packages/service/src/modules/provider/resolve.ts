@@ -26,6 +26,7 @@ const DEFAULT_ENDPOINTS: Partial<Record<string, string>> = {
   typesafe: providersConf.typesafe.endpoint,
   omniroute: providersConf.omniroute.endpoint,
   'ollama-cloud': providersConf['ollama-cloud'].endpoint,
+  minimax: providersConf.minimax.endpoint,
 };
 
 /** Endpoint a connection talks to: its own, or the default of its provider (CLI/API-created ones may have none). */

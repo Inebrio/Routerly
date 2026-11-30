@@ -501,6 +501,10 @@
         "copyLabel": "Kopyala"
       },
       "apiKeyTokenLabel": "API anahtarı / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API anahtarı",
+        "keyInstructions": "<site>platform.minimax.io</site> adresinde bir anahtar oluşturun. Varsayılan uç nokta: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API anahtarı",
         "keyInstructions": "<site>ollama.com/settings/keys</site> adresinden bir anahtar oluşturun. Varsayılan uç nokta: https://ollama.com/v1"

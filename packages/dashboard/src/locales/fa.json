@@ -501,6 +501,10 @@
         "copyLabel": "کپی"
       },
       "apiKeyTokenLabel": "کلید API / توکن",
+      "minimax": {
+        "keyPlaceholder": "کلید API مربوط به MiniMax",
+        "keyInstructions": "کلید را در <site>platform.minimax.io</site> بسازید. نقطه پایانی پیش‌فرض: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "کلید API ‏Ollama Cloud",
         "keyInstructions": "کلید را در <site>ollama.com/settings/keys</site> بسازید. نقطه پایانی پیش‌فرض: https://ollama.com/v1"

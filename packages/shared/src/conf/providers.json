@@ -525,6 +525,10 @@
     "endpoint": "https://ollama.com/v1",
     "models": []
   },
+  "minimax": {
+    "endpoint": "https://api.minimax.io/v1",
+    "models": []
+  },
   "ollama": {
     "endpoint": "http://localhost:11434/v1",
     "models": [

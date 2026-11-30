@@ -501,6 +501,10 @@
         "copyLabel": "Kopioi"
       },
       "apiKeyTokenLabel": "API-avain / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax-API-avain",
+        "keyInstructions": "Luo avain osoitteessa <site>platform.minimax.io</site>. Oletusosoite: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud -API-avain",
         "keyInstructions": "Luo avain osoitteessa <site>ollama.com/settings/keys</site>. Oletusrajapinta: https://ollama.com/v1"

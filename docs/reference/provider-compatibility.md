@@ -11,7 +11,7 @@ Conventions:
 
 - Every claim cites a source code (for example `[OA1]`). The Sources section maps each code to its URL. All pages were consulted on **2026-11-11**.
 - Cell values: `yes`, `no`, `partial`, `?` (not confirmed in official docs, see Gaps).
-- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, zerogpu, deepinfra, omniroute) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
+- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, zerogpu, deepinfra, omniroute, minimax) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
 
 ## Standards considered
 
@@ -278,6 +278,11 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - `n` must be 1. Images must be base64 PNG/JPEG data URIs. `[CB1]`
 - Do not send `tools` with `response_format` on `gpt-oss-120b`. `[CB1]`
 - Do not send `disable_reasoning`, `enable_thinking`, `thinking_budget`, `preserve_thinking`. `[CB5]`
+
+### minimax
+- OpenAI-compatible endpoint `https://api.minimax.io/v1` (ROUT-975). `reasoning_split: true` is sent by default (`bodyDefaults`: only when the client did not send the field); the reasoning comes back in `reasoning_content` and is handed back on tool turns (`reasoningPassback`). The reasoning is not translated to Anthropic-style messages (see ROUT-704).
+- Errors: a `base_resp` with a non-zero `status_code` and no `choices` is an error even with HTTP 200 (`1002` → 429, `1008` → 402, `1004`/`2049` → 401, `2013` → 400, `2022`/`2069` → 404, other → 502). Chat, stream and Anthropic-style lanes all check it. Not run against a live account (no credentials).
+- Models: `MiniMax-M3` and `MiniMax-M3.1-Flash` from the built-in catalog, with the price tier above 512k input tokens for M3.
 
 ### deepinfra
 - OpenAI-compatible endpoint `https://api.deepinfra.com/v1/openai`; no provider-specific request rewrites are applied. Not run against a live account (no credentials).

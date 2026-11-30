@@ -501,6 +501,10 @@
         "copyLabel": "Salin"
       },
       "apiKeyTokenLabel": "Kunci API / token",
+      "minimax": {
+        "keyPlaceholder": "Kunci API MiniMax",
+        "keyInstructions": "Cipta kunci di <site>platform.minimax.io</site>. Titik akhir lalai: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Kunci API Ollama Cloud",
         "keyInstructions": "Buat kunci di <site>ollama.com/settings/keys</site>. Endpoint lalai: https://ollama.com/v1"

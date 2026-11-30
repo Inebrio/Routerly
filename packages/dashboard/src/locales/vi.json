@@ -501,6 +501,10 @@
         "copyLabel": "Sao chép"
       },
       "apiKeyTokenLabel": "Khóa API / token",
+      "minimax": {
+        "keyPlaceholder": "Khóa API MiniMax",
+        "keyInstructions": "Tạo khóa tại <site>platform.minimax.io</site>. Endpoint mặc định: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Khóa API Ollama Cloud",
         "keyInstructions": "Tạo khóa tại <site>ollama.com/settings/keys</site>. Endpoint mặc định: https://ollama.com/v1"

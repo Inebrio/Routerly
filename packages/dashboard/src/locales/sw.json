@@ -501,6 +501,10 @@
         "copyLabel": "Nakili"
       },
       "apiKeyTokenLabel": "Ufunguo wa API / tokeni",
+      "minimax": {
+        "keyPlaceholder": "Ufunguo wa API wa MiniMax",
+        "keyInstructions": "Unda ufunguo kwenye <site>platform.minimax.io</site>. Endpoint chaguo-msingi: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ufunguo wa API wa Ollama Cloud",
         "keyInstructions": "Tengeneza ufunguo kwenye <site>ollama.com/settings/keys</site>. Endpoint chaguo-msingi: https://ollama.com/v1"

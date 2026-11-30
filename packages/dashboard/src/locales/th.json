@@ -501,6 +501,10 @@
         "copyLabel": "คัดลอก"
       },
       "apiKeyTokenLabel": "คีย์ API / โทเคน",
+      "minimax": {
+        "keyPlaceholder": "คีย์ API ของ MiniMax",
+        "keyInstructions": "สร้างคีย์ที่ <site>platform.minimax.io</site> endpoint เริ่มต้น: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "คีย์ API ของ Ollama Cloud",
         "keyInstructions": "สร้างคีย์ที่ <site>ollama.com/settings/keys</site> ปลายทางเริ่มต้น: https://ollama.com/v1"

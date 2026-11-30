@@ -253,6 +253,24 @@ describe('POST /api/connections', () => {
     expect(res.json().fields[0].path).toBe('credentials.apiKey')
   })
 
+  it('minimax requires an API key (400, MiniMax message) and accepts one (ROUT-975)', async () => {
+    const app = await buildApp()
+    const missing = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'minimax', label: 'mm', credentials: {}, enabled: true },
+    })
+    const ok = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'minimax', label: 'mm', credentials: { apiKey: 'k-secret' }, enabled: true },
+    })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(missing.json().error).toBe('api_key_required')
+    expect(missing.json().message).toContain('MiniMax')
+    expect(ok.statusCode).toBe(201)
+    expect(JSON.stringify(ok.json())).not.toContain('k-secret')
+  })
+
   it('rejects a web provider connection without a token (400 cookie_required)', async () => {
     const app = await buildApp()
     const res = await app.inject({

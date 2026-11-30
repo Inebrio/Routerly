@@ -501,6 +501,10 @@
         "copyLabel": "Kopyala"
       },
       "apiKeyTokenLabel": "API açarı / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API açarı",
+        "keyInstructions": "<site>platform.minimax.io</site> saytında açar yaradın. Standart endpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API açarı",
         "keyInstructions": "<site>ollama.com/settings/keys</site> ünvanında açar yaradın. Standart endpoint: https://ollama.com/v1"

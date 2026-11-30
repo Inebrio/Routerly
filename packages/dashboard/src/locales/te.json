@@ -501,6 +501,10 @@
         "copyLabel": "కాపీ చేయండి"
       },
       "apiKeyTokenLabel": "API కీ / టోకెన్",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API కీ",
+        "keyInstructions": "<site>platform.minimax.io</site> లో కీని సృష్టించండి. డిఫాల్ట్ endpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API కీ",
         "keyInstructions": "<site>ollama.com/settings/keys</site> లో కీని సృష్టించండి. డిఫాల్ట్ ఎండ్‌పాయింట్: https://ollama.com/v1"

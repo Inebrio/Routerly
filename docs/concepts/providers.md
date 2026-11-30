@@ -116,6 +116,7 @@ A connection can declare whether its plan retains prompts, trains on them and wh
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
 | OmniRoute | `omniroute` | API key (optional) | Gateway to many providers; endpoint defaults to `http://localhost:20128/v1`, see the OmniRoute guide |
 | Ollama Cloud | `ollama-cloud` | API key (required) | Models hosted on ollama.com; default endpoint `https://ollama.com/v1`; create the key at <https://ollama.com/settings/keys> |
+| MiniMax | `minimax` | API key (required) | OpenAI-compatible endpoint `https://api.minimax.io/v1`; create the key at <https://platform.minimax.io> |
 | TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
 
@@ -222,6 +223,10 @@ Prices are per 1 million tokens unless otherwise noted.
 | `ollama/deepseek-r1:7b` | DeepSeek R1, 7B |
 
 Ollama models require a running Ollama server. The default base URL is `http://localhost:11434`. Override it per-model in the dashboard with the **Base URL** field.
+
+### MiniMax
+
+The `minimax` provider speaks the OpenAI-compatible Chat Completions API at `https://api.minimax.io/v1` through the shared `CustomAdapter` (ROUT-975). The key is mandatory and is sent as `Authorization: Bearer`. Models and prices come from the catalog (MiniMax-M3 and MiniMax-M3.1-Flash; M3 costs more above 512k input tokens), with the context window of 1M tokens. Requests ask for `reasoning_split: true` unless the client sends that field itself, so the reasoning comes back in `reasoning_content`; the gateway hands it back on the next tool turn. Some failures come as HTTP 200 with a `base_resp` error: the gateway turns them into an error with the matching status (for example `1002` → `429`), so fallback works as for any HTTP failure. Temperature and top_p have no effect upstream. Chinese-platform endpoints need the URL changed on the connection.
 
 ### Ollama Cloud
 

@@ -23,6 +23,11 @@ export interface CompatProfile {
   toolsDefaults?: { modelPattern: string; unlessClientFields: string[]; set: Record<string, unknown> };
   /** Top-level request params the provider rejects. */
   dropParams?: string[];
+  /**
+   * Top-level params the provider needs to answer in its documented format (ROUT-975). Set only where the client
+   * did not send them: a client value always wins, and the router never turns on a feature the client did not ask for.
+   */
+  bodyDefaults?: Record<string, unknown>;
 }
 
 export interface ProviderDescriptor {
@@ -128,6 +133,28 @@ providerDescriptorRegistry.contribute({
     supportLevel: 'native',
     nativeCapabilities: {
       tools: true,
+    },
+  },
+});
+
+// MiniMax (ROUT-975): OpenAI-compatible API on the shared CustomAdapter. The reasoning comes back in
+// `reasoning_content` only with `reasoning_split: true`; the gateway hands it back on tool turns.
+// https://platform.minimax.io/docs/api-reference/text-openai-api
+providerDescriptorRegistry.contribute({
+  id: 'minimax',
+  value: {
+    id: 'minimax',
+    label: 'MiniMax',
+    protocol: 'openai',
+    supportLevel: 'native',
+    nativeCapabilities: {
+      vision: true,
+      tools: true,
+    },
+    hosts: ['api.minimax.io'],
+    compat: {
+      bodyDefaults: { reasoning_split: true },
+      reasoningPassback: { field: 'reasoning_content', clientFields: ['reasoning_split', 'thinking'] },
     },
   },
 });

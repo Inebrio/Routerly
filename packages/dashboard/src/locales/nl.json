@@ -501,6 +501,10 @@
         "copyLabel": "Kopiëren"
       },
       "apiKeyTokenLabel": "API-sleutel / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax-API-sleutel",
+        "keyInstructions": "Maak een sleutel aan op <site>platform.minimax.io</site>. Standaardendpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud-API-sleutel",
         "keyInstructions": "Maak een sleutel aan op <site>ollama.com/settings/keys</site>. Standaardendpoint: https://ollama.com/v1"

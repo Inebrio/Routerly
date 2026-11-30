@@ -80,6 +80,8 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     name: m.notes ?? m.id,
     contextWindow: m.contextWindow ?? 0,
     pricing: m.input !== undefined && m.output !== undefined ? { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 } : null,
+    // Price tiers by input size (ROUT-975: MiniMax-M3 above 512k input tokens), listed so the tier is visible before import.
+    ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
     local: provider === 'ollama',
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),

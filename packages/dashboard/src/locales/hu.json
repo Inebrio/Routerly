@@ -501,6 +501,10 @@
         "copyLabel": "Másolás"
       },
       "apiKeyTokenLabel": "API-kulcs / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API-kulcs",
+        "keyInstructions": "Hozzon létre kulcsot itt: <site>platform.minimax.io</site>. Alapértelmezett végpont: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API-kulcs",
         "keyInstructions": "Kulcsot a <site>ollama.com/settings/keys</site> oldalon hozhat létre. Alapértelmezett végpont: https://ollama.com/v1"
