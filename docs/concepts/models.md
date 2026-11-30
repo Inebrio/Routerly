@@ -67,16 +67,22 @@ You can also **Clone** an existing model entry to register a fine-tune or varian
 
 ## Pricing tiers
 
-Some models have different prices for long-context requests. You can configure a pricing tier that applies above a token threshold.
+Some models have different prices for long-context requests. A pricing tier sets the prices that apply when the input of a call is larger than its `above` threshold.
 
-**Example — Anthropic claude-opus-4-6:**
+**Example — Google gemini-2.5-pro (catalog):**
 
-| Range | Input | Output |
-|-------|-------|--------|
-| ≤ 200k tokens | $5 / 1M | $25 / 1M |
-| > 200k tokens | $10 / 1M | $37.5 / 1M |
+| Input tokens | Input | Output | Cache read |
+|--------------|-------|--------|------------|
+| up to 200k | $1.25 / 1M | $10 / 1M | $0.125 / 1M |
+| above 200k | $2.5 / 1M | $15 / 1M | $0.25 / 1M |
 
-When Routerly calculates cost for a request, it checks the total token count and applies the appropriate tier automatically.
+How the tier is chosen:
+
+- The input token count of the call is the total, cached tokens included. A call of exactly `above` tokens stays on the base price.
+- When several tiers apply, the one with the highest `above` wins, whatever the order in which they are stored.
+- Input, output and cache read use the rates of the chosen tier. A tier without a cache read price bills cache reads at its input price, and cache writes at its input price too: the base cache write price does not apply above the threshold.
+- Only tiers with `metric: "context_tokens"` are used. Other metrics are ignored.
+- Usage, budgets and spend limits all count the tier price. Records written before a tier was changed keep their recorded cost.
 
 ---
 

@@ -1,7 +1,7 @@
 import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
-import { calculateCost } from '../../lib/cost.js';
+import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
@@ -72,15 +72,16 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
   const plainInput = params.inputTokens - (params.cachedInputTokens ?? 0) - (params.cacheCreationInputTokens ?? 0);
   const price = model?.cost;
-  const priced = price === undefined ? undefined : {
+  const rates = price === undefined ? undefined : ratesFor(price, params.inputTokens);
+  const priced = rates === undefined ? undefined : {
     costInput: Math.round((
-      (plainInput / 1_000_000) * price.inputPerMillion +
-      ((params.cachedInputTokens ?? 0) / 1_000_000) * (price.cachePerMillion ?? price.inputPerMillion) +
-      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (price.cacheWritePerMillion ?? price.inputPerMillion)
+      (plainInput / 1_000_000) * rates.inputPerMillion +
+      ((params.cachedInputTokens ?? 0) / 1_000_000) * (rates.cachePerMillion ?? rates.inputPerMillion) +
+      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (rates.cacheWritePerMillion ?? rates.inputPerMillion)
     ) * 1_000_000_000) / 1_000_000_000,
-    costOutput: Math.round(((params.outputTokens / 1_000_000) * price.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
-    priceInput: price.inputPerMillion,
-    priceOutput: price.outputPerMillion,
+    costOutput: Math.round(((params.outputTokens / 1_000_000) * rates.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
+    priceInput: rates.inputPerMillion,
+    priceOutput: rates.outputPerMillion,
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
   // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).

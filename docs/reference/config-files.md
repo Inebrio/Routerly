@@ -146,7 +146,7 @@ Array of registered LLM model configurations.
 | `cachePrice` | `number` | Cost per 1,000 cached/read tokens in USD (optional). If omitted, cache reads are billed at `inputPrice` (the service logs a one-time warning) |
 | `contextWindow` | `number` | Maximum context window in tokens |
 | `capabilities` | `string[]` | Supported capabilities: `"chat"`, `"vision"`, `"tools"`, `"json_mode"` |
-| `pricingTiers` | `array` | Volume-based pricing tiers (optional) |
+| `pricingTiers` | `array` | Pricing tiers by input size (optional): `metric: "context_tokens"`, `above`, `inputPerMillion`, `outputPerMillion`, `cachePerMillion` (optional). Above `above` input tokens the tier prices replace the base prices; see [Pricing tiers](../concepts/models.md#pricing-tiers) |
 | `enabled` | `boolean` | Whether the model is available for routing |
 | `baseUrl` | `string` | Custom base URL — required for `custom` provider, used for non-default Ollama hosts |
 
