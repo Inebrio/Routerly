@@ -9,15 +9,17 @@
  * stays in the log, inside the phase that produced it.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
-const PANEL_LABELS: Record<string, string> = {
-  'router-request':  'Router Request',
-  'router-response': 'Router Response',
-  'request':         'Model Request',
-  'response':        'Model Response',
+// Panel names are i18n keys under common.trace.panel (translated in every locale).
+const PANEL_LABEL_KEYS: Record<string, string> = {
+  'router-request':  'routerRequest',
+  'router-response': 'routerResponse',
+  'request':         'modelRequest',
+  'response':        'modelResponse',
 };
 
 const PANEL_COLORS: Record<string, string> = {
@@ -32,31 +34,77 @@ function phaseLabel(phase: string): string {
   return phase.split('.').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' · ');
 }
 
+/** What a pre/post-processing step changed in the text, versus the previous snapshot of the same side. */
+interface SnapshotDiff { changed: boolean; removed: string[]; added: string[] }
+
+const lines = (c: unknown): string[] => JSON.stringify(c, null, 2).split('\n');
+
+/**
+ * Consecutive `content:*` snapshots (prompt side, response side) are compared in
+ * the order they were emitted; the first one of each side has nothing to compare to.
+ * Two fallback candidates (ROUT-945) each publish their own snapshots: when the previous
+ * snapshot came from another candidate, the base is the last snapshot with no router
+ * on that side, so a candidate is not shown as changing what the previous one wrote.
+ */
+function snapshotDiffs(entries: TraceEntry[]): Map<TraceEntry, SnapshotDiff> {
+  const out = new Map<TraceEntry, SnapshotDiff>();
+  const prev: Record<string, TraceEntry> = {};
+  const plain: Record<string, TraceEntry> = {};
+  for (const e of entries) {
+    if (!e.message.startsWith('content:') || !e.content) continue;
+    let before = prev[e.panel];
+    if (before?.router && e.router && before.router.id !== e.router.id) before = plain[e.panel];
+    prev[e.panel] = e;
+    if (!e.router) plain[e.panel] = e;
+    if (!before?.content) continue;
+    const a = lines(before.content), b = lines(e.content);
+    const inA = new Set(a), inB = new Set(b);
+    const removed = a.filter(l => !inB.has(l)), added = b.filter(l => !inA.has(l));
+    out.set(e, { changed: removed.length + added.length > 0 || a.length !== b.length, removed, added });
+  }
+  return out;
+}
+
+function SnapshotDiffView({ diff }: { diff: SnapshotDiff | undefined }) {
+  const { t } = useTranslation();
+  if (!diff) return null;
+  if (!diff.changed) return <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '2px 0 6px' }}>{t('common.trace.noChange')}</div>;
+  return (
+    <pre style={{ margin: '2px 0 6px', padding: 8, fontSize: '0.75rem', whiteSpace: 'pre-wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }} aria-label={t('common.trace.changesFromPrevious')}>
+      {diff.removed.map((l, i) => <div key={`r${i}`} style={{ color: 'var(--danger)' }}>- {l}</div>)}
+      {diff.added.map((l, i) => <div key={`a${i}`} style={{ color: '#10b981' }}>+ {l}</div>)}
+    </pre>
+  );
+}
+
 /**
  * The entries of one pipeline phase, in the order the modules emitted them, each
  * stamped with the module that spoke and how far into the request it was.
  */
-function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
-  phase: string; entries: TraceEntry[]; startedAt: number; defaultOpen: boolean;
+function PhaseSection({ phase, entries, startedAt, foldable, diffs }: {
+  phase: string; entries: TraceEntry[]; startedAt: number; foldable: boolean; diffs: Map<TraceEntry, SnapshotDiff>;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const { t } = useTranslation();
+  const [folded, setFolded] = useState(foldable);
+  const open = !folded;
   const modules = [...new Set(entries.map(e => e.module).filter(Boolean))] as string[];
   const last = entries[entries.length - 1]?.at;
   const first = entries[0]?.at;
+  const Head = foldable ? 'button' : 'div';
   const spanMs = first != null && last != null ? last - first : null;
 
   return (
     <div>
-      <button
-        onClick={() => setOpen(o => !o)}
+      <Head
+        {...(foldable ? { type: 'button' as const, 'aria-expanded': open, onClick: () => setFolded(f => !f) } : {})}
         style={{
-          display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: 0,
-          background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left',
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, width: '100%', padding: 0,
+          background: 'none', border: 'none', cursor: foldable ? 'pointer' : 'default', textAlign: 'left',
           fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase',
           letterSpacing: '0.06em', marginBottom: 8, color: 'var(--text-secondary)',
         }}
       >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        {foldable && (open ? <ChevronDown size={12} /> : <ChevronRight size={12} />)}
         <span>{phaseLabel(phase)}</span>
         {modules.map(m => (
           <span key={m} style={{
@@ -66,9 +114,9 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
           }}>{m}</span>
         ))}
         <span style={{ marginLeft: 'auto', fontWeight: 500, textTransform: 'none', letterSpacing: 0, color: 'var(--text-muted)' }}>
-          {entries.length} event{entries.length !== 1 ? 's' : ''}{spanMs ? ` · ${spanMs} ms` : ''}
+          {t('usage.record.eventCount', { count: entries.length })}{spanMs ? ` · ${spanMs} ms` : ''}
         </span>
-      </button>
+      </Head>
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingLeft: 16, borderLeft: '2px solid var(--border)' }}>
           {entries.map((e, i) => (
@@ -79,6 +127,7 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
                 </span>
               )}
               <TraceEntryRenderer entry={e} />
+              <SnapshotDiffView diff={diffs.get(e)} />
             </div>
           ))}
         </div>
@@ -88,10 +137,12 @@ function PhaseSection({ phase, entries, startedAt, defaultOpen }: {
 }
 
 /**
- * @param collapsed start every phase closed — the playground shows the log next to
- * the conversation, where an open log would push the answer off screen.
+ * @param collapsed start every phase closed and let the user open them. Only the Playground uses it: its log
+ * sits next to the conversation, where an open log would push the answer off screen. Usage never folds a
+ * phase (ROUT-855): the header is plain text and every entry is visible.
  */
 export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]; collapsed?: boolean }) {
+  const { t } = useTranslation();
   const detail = entries.filter(e => e.message !== 'trace:recap');
   if (detail.length === 0) return null;
 
@@ -99,6 +150,7 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
   // carry no phase, so those fall back to the panel grouping below.
   const phases = [...new Set(detail.map(e => e.phase).filter(Boolean))] as string[];
   if (phases.length > 0) {
+    const diffs = snapshotDiffs(detail);
     const startedAt = detail.find(e => e.at != null)?.at ?? 0;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -107,7 +159,8 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
             key={phase}
             phase={phase}
             startedAt={startedAt}
-            defaultOpen={!collapsed}
+            foldable={collapsed}
+            diffs={diffs}
             entries={detail.filter(e => e.phase === phase)}
           />
         ))}
@@ -126,13 +179,14 @@ export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]
         const panelEntries = detail.filter(e => e.panel === panel);
         if (panelEntries.length === 0) return null;
         /* v8 ignore next */ const color = PANEL_COLORS[panel] ?? '#6b7280';
-        /* v8 ignore next */ const label = PANEL_LABELS[panel] ?? panel;
+        /* v8 ignore next */ const labelKey = PANEL_LABEL_KEYS[panel];
+        /* v8 ignore next */ const label = labelKey ? t(`common.trace.panel.${labelKey}`) : panel;
         return (
           <div key={panel}>
             <div style={{
               fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase',
               letterSpacing: '0.06em', marginBottom: 8,
-              display: 'flex', alignItems: 'center', gap: 8,
+              display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8,
             }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0, display: 'inline-block' }} />
               <span style={{ color }}>{label}</span>

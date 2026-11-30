@@ -2,13 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check, ChevronDown, ChevronRight, GripVertical } from 'lucide-react';
 import { getRouters, updateRouter, type Router } from '../../api';
-import { DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from '../../components/LimitRowsEditor';
+import { RankingAlgorithmField, rankingDecisionDiffers } from '../../components/RankingAlgorithmField';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 
 // An Orchestrator scores a candidate Router as a whole (weight/health/rate-limit/
@@ -45,6 +46,7 @@ export function RouterOrchestratorTab() {
   const [rows, setRows] = useState<CandidateRow[]>([]);
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
 
   useEffect(() => {
     getRouters()
@@ -63,6 +65,7 @@ export function RouterOrchestratorTab() {
       internalId: mkId(), routerId: c.routerId, limitRows: limitsToRows(c.limits),
     })));
     setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+    setRankingDecision(router.rankingDecision);
     setPolicies((router.policies ?? []).map(p => ({ ...p, internalId: mkPolicyId() })));
   }, [router]);
 
@@ -77,6 +80,7 @@ export function RouterOrchestratorTab() {
     )) return true;
 
     if (rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM)) return true;
+    if (rankingAlgorithm === 'decision-model' && rankingDecisionDiffers(rankingDecision, router.rankingDecision)) return true;
 
     const savedPolicies = router.policies ?? [];
     if (policies.length !== savedPolicies.length) return true;
@@ -165,6 +169,7 @@ export function RouterOrchestratorTab() {
           return rest;
         }),
         ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
+        ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, router.rankingDecision) && { rankingDecision }),
       };
       const updated = await updateRouter(router.id, payload);
       setRouter(updated);
@@ -205,14 +210,14 @@ export function RouterOrchestratorTab() {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
             {t('routers.orchestrator.routingPoliciesHint')}
           </p>
+          <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} context="orchestrator" />
           <RoutingPoliciesEditor
             policies={policies}
             setPolicies={setPolicies}
-            availableModels={[]}
+            models={[]}
+            modelsState="loaded"
             allowedTypes={ORCHESTRATOR_POLICY_TYPES}
-            rankingAlgorithm={rankingAlgorithm}
-            onRankingAlgorithmChange={setRankingAlgorithm}
-            rankingAlgorithmContext="orchestrator"
+            kind="orchestrator"
           />
         </div>
 

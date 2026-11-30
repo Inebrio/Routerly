@@ -53,6 +53,7 @@ describe('OptimizerStepsEditor', () => {
 
   it('renders the threshold control inside the row body, not a side column', () => {
     render(<OptimizerStepsEditor rows={rows} setRows={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
     const input = screen.getByLabelText('Recent turns to keep');
     const body = document.querySelector('[data-testid="optimizer-row-body-ccr"]');
     expect(body).toContainElement(input as HTMLElement);
@@ -92,32 +93,35 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetModel.mockResolvedValue({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'absent' }] });
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'absent' }] });
   });
 
   it('reports a missing runtime instead of offering a download', async () => {
-    mockGetModel.mockResolvedValue({ runtimeInstalled: false, checkpoints: [{ ...checkpoint, state: 'absent' }] });
+    mockGetModel.mockResolvedValue({ runtimeInstalled: false, runtimeUsable: false, runtimeReason: 'not_installed', checkpoints: [{ ...checkpoint, state: 'absent' }] });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
     await waitFor(() => expect(screen.getByText(/is not installed on the service host/i)).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /download/i })).not.toBeInTheDocument();
   });
 
-  it('shows the real runtime error when the native library cannot load', async () => {
-    mockGetModel.mockResolvedValue({ runtimeInstalled: false, runtimeError: 'onnxruntime-node cannot be loaded on this host (ERR_DLOPEN_FAILED)', checkpoints: [{ ...checkpoint, state: 'absent' }] });
+  it('says the library cannot load, not "not installed", and shows the raw error as detail', async () => {
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: Error loading shared library ld-linux', checkpoints: [{ ...checkpoint, state: 'absent' }] });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
     await waitFor(() => expect(screen.getByText(/ERR_DLOPEN_FAILED/)).toBeInTheDocument());
+    expect(screen.getByText(/native library cannot be loaded/i)).toBeInTheDocument();
+    expect(screen.queryByText(/is not installed on the service host/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /download/i })).not.toBeInTheDocument();
   });
 
   it('keeps the step disabled until a checkpoint is downloaded', async () => {
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
     await waitFor(() => expect(screen.getByRole('button', { name: /download/i })).toBeInTheDocument());
-    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByRole('switch')).toBeDisabled();
   });
 
   it('enables the step once a checkpoint is on the host', async () => {
-    mockGetModel.mockResolvedValue({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'ready' }] });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
-    await waitFor(() => expect(screen.getByRole('checkbox')).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('switch')).toBeEnabled());
     expect(screen.getByText('Downloaded')).toBeInTheDocument();
   });
 
@@ -125,10 +129,12 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     const user = userEvent.setup();
     mockGetModel.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'ready' }, { ...other, state: 'absent' }],
     });
     mockInstall.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'ready' }, { ...other, state: 'downloading', progress: 12 }],
     });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
@@ -139,6 +145,7 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
   it('shows how far a download has got, on a page loaded while it runs', async () => {
     mockGetModel.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'downloading', progress: 42, loadedBytes: 76_000_000, totalBytes: 182_000_000 }],
     });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
@@ -150,6 +157,7 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
   it('surfaces the error the host reported, and offers a retry', async () => {
     mockGetModel.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'absent', error: 'disk full' }],
     });
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
@@ -162,6 +170,7 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     const setRows = vi.fn();
     mockGetModel.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'ready' }, { ...other, state: 'ready' }],
     });
     render(<OptimizerStepsEditor rows={[{ id: 'llmlingua-2', enabled: true }]} setRows={setRows} />);
@@ -175,6 +184,7 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
   it('warns when the step points at a checkpoint that is not downloaded', async () => {
     mockGetModel.mockResolvedValue({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'absent' }, { ...other, state: 'ready' }],
     });
     render(<OptimizerStepsEditor rows={[{ id: 'llmlingua-2', enabled: true }]} setRows={vi.fn()} />);
@@ -187,6 +197,15 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     render(<OptimizerStepsEditor rows={llmRows} setRows={vi.fn()} />);
     await waitFor(() => expect(screen.getByText(/checkpoints on the service host/i)).toBeInTheDocument());
     expect(screen.queryByLabelText('LLMLingua-2 checkpoint')).not.toBeInTheDocument();
+  });
+
+  it('read-only (viewer): still explains why the runtime cannot load, with no control to act on it', async () => {
+    mockGetModel.mockResolvedValue({ runtimeInstalled: true, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: Error loading shared library ld-linux', checkpoints: [{ ...checkpoint, state: 'absent' }] });
+    render(<OptimizerStepsEditor rows={[{ id: 'llmlingua-2', enabled: true }]} setRows={vi.fn()} disabled />);
+    await waitFor(() => expect(screen.getByText(/ERR_DLOPEN_FAILED/)).toBeInTheDocument());
+    expect(screen.getByText(/native library cannot be loaded/i)).toBeInTheDocument();
+    expect(screen.getByRole('switch')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /download/i })).not.toBeInTheDocument();
   });
 
   it('gives up the download button in read-only mode', async () => {

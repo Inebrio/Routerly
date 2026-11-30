@@ -37,13 +37,13 @@ export function requestTypeFromPath(path: string): RequestType | undefined {
 /**
  * Display label for a request type, for tables and filter buttons.
  *
- * `completion` reads as "Text Completion" so it never collides with the
+ * `completion` reads as "Text completion" so it never collides with the
  * `callType` label "completion", which means something else entirely (the
  * client's own call, as opposed to an internal routing or guardrail call).
  */
 const REQUEST_TYPE_LABELS: Record<RequestType, string> = {
   chat: 'Chat',
-  completion: 'Text Completion',
+  completion: 'Text completion',
   embedding: 'Embedding',
   rerank: 'Rerank',
   image: 'Image',
@@ -179,4 +179,6 @@ export interface SavingsSummary {
    * stats: records written before 0.4.0 never do (T63).
    */
   optimizers: SavingsOptimizerEntry[];
+  /** Compactor totals over the compared window. Separate from `optimizers`. Absent when no record carries compactor stats. */
+  compactor?: { calls: number; tokensSaved: number; summaryCostUsd: number };
 }

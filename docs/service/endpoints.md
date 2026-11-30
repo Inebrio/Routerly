@@ -3,7 +3,7 @@ title: HTTP Endpoints
 sidebar_position: 2
 ---
 
-# HTTP Endpoints
+# HTTP endpoints
 
 The service exposes five groups of HTTP endpoints on the same port (default: `3000`):
 
@@ -12,7 +12,7 @@ The service exposes five groups of HTTP endpoints on the same port (default: `30
 | [LLM Proxy](#llm-proxy) | `/v1/*` | Bearer router token (`sk-rt-…`) | Forward requests to LLM providers |
 | [Pass-Through Proxy](#pass-through-proxy) | any other path | Bearer router token (`sk-rt-…`) | Transparently forward any unhandled provider endpoint |
 | [Management API](#management-api) | `/api/*` | Bearer JWT (dashboard session) | Configure models, routers, users |
-| [MCP Server](#mcp-server) | `/mcp` | Bearer personal MCP token (`sk-rt-mcp-…`) | Model Context Protocol tools for MCP clients |
+| [MCP server](#mcp-server) | `/mcp` | Bearer personal MCP token (`sk-rt-mcp-…`) | Model Context Protocol tools for MCP clients |
 | [Dashboard](#dashboard) | `/dashboard/*` | Browser session (cookie) | Serve the React web UI |
 | [Health](#health-check) | `/health` | None | Liveness probe |
 
@@ -20,7 +20,7 @@ For the full request/response schemas of each route, see [API — LLM Proxy](../
 
 ---
 
-## LLM Proxy
+## LLM proxy
 
 These routes accept the same request bodies as the original provider APIs. Authentication is via a **router token** (`Authorization: Bearer sk-rt-…`).
 
@@ -95,9 +95,8 @@ All LLM Proxy errors follow the OpenAI error envelope:
 ```json
 {
   "error": {
-    "message": "Budget exceeded for model gpt-5-mini",
-    "type": "budget_exceeded",
-    "code": "budget_exceeded"
+    "message": "Usage limit exceeded for every model of this router.",
+    "type": "insufficient_quota"
   }
 }
 ```
@@ -107,13 +106,13 @@ Common status codes:
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
-| `503` | No model passed all routing filters (all excluded or over budget) |
-| `503` | Budget exhausted for the router or token |
+| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) |
+| `503` | No model passed the routing filters (all excluded, for example by capability or health) |
 | `504` | Provider timeout |
 
 ---
 
-## Pass-Through Proxy
+## Pass-through proxy
 
 Any path that Routerly does not explicitly handle is transparently forwarded to the router's upstream provider. Only the API key is swapped — method, headers, body, and query string are passed through verbatim. This makes Routerly a true drop-in replacement for the full provider API surface, not just chat completions.
 
@@ -160,6 +159,17 @@ Content-Type: application/json
 
 Routerly finds the configured model matching `text-embedding-3-small`, injects the upstream API key, and forwards the request to `https://api.openai.com/v1/embeddings`. The response is streamed back as-is.
 
+The `model` field accepts either the provider's bare name (as above) or the registered Routerly id (e.g. `vendor/text-embedding-3-small`): the id is replaced with the upstream model name before forwarding, as on the chat lane.
+
+#### Adding an embedding model to a router
+
+`/v1/embeddings` only finds models that are in the router's model list, so the embedding model must be added to the router first. This is for clients that call the endpoint themselves (for example to fill a vector database). It is different from the embedding model used by the internal `semantic-intent` policy, which is chosen in that policy's settings and does not need to be in the router's list.
+
+- **Dashboard:** open the router, go to **Routing**, and use **Embedding models for clients** (below the chat target models). Pick a model with the embedding capability and save. Embedding models are listed only there: they are not offered as chat targets.
+- **CLI:** `routerly router model add my-router vendor/my-embedding-model`. `routerly router model list my-router` shows a `Type` column (`chat` or `embedding`).
+
+An embedding model in a router is never selected for chat requests. If a router contains only embedding models, a chat request fails with `no_models_available: router has only embedding models`. Add a chat model to serve chat.
+
 ### Error codes
 
 | Code | Cause |
@@ -195,26 +205,24 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `GET` | `/api/notifications/inbox` | List the current user's in-app notifications |
 | `POST` | `/api/notifications/inbox/read` | Mark notifications as read (`ids[]` or `all`) |
 | `GET` | `/api/me/mcp-tools` | List the MCP tools the caller's own tokens expose |
-| `GET` | `/api/me/mcp-tokens` | List the caller's personal MCP tokens |
-| `POST` | `/api/me/mcp-tokens` | Create a personal MCP token (raw value returned once) |
-| `DELETE` | `/api/me/mcp-tokens/:id` | Revoke a personal MCP token |
-| `GET` | `/api/me/api-tokens` | List the caller's management API tokens (no hash) |
-| `POST` | `/api/me/api-tokens` | Create a management API token (raw value returned once) |
-| `DELETE` | `/api/me/api-tokens/:id` | Revoke a management API token |
+| `GET` | `/api/me/access-tokens` | List the caller's personal access tokens (no hash) |
+| `POST` | `/api/me/access-tokens` | Create a token, for the management API (`api`) or MCP (`mcp`); raw value returned once |
+| `DELETE` | `/api/me/access-tokens/:id` | Revoke a token |
+| `GET` `POST` `DELETE` | `/api/me/mcp-tokens[/:id]` | Deprecated aliases of the above, fixed to `mcp` |
 
-#### Management API tokens
+#### Personal access tokens
 
-Long-lived tokens for automations. Send one as `Authorization: Bearer sk-rt-api-…` to any management route; it replaces the JWT.
+Long-lived tokens for automations. Send an `sk-rt-api-…` token as `Authorization: Bearer …` to any management route; it replaces the JWT. An `sk-rt-mcp-…` token is accepted only by `/mcp`, and an `api` token only by `/api`.
 
-- `POST /api/me/api-tokens` takes `{ "name", "expiresAt", "permissions": [...] }`. `expiresAt` is mandatory (ISO instant, in the future, at most 365 days away) and `permissions` must be a non-empty subset of the creator's own permissions. Returns `201` with the token once; `400` on a bad expiry or body, `403` when a permission is not held, `409` on a duplicate name.
-- Effective permissions are the token's scope intersected with the owner's current role: demoting the user narrows the token at once.
+- An `api` token has a mandatory expiry (at most 365 days) and a permission scope that is a non-empty subset of the creator's own. Effective permissions are the scope intersected with the owner's current role: demoting the user narrows the token at once.
 - A token cannot reach `/api/auth/*` or any `/api/me*` route except `GET /api/me`, so it cannot mint tokens, change credentials or touch 2FA. `GET /api/me` also returns `tokenExpiresAt`.
 - Only the SHA-256 hash is stored. An expired, revoked or unknown token gets `401`.
-- Every request made with a token writes an audit entry with action `api_token:use` and the token name. The service logs a warning at startup and daily for tokens expiring within 7 days.
+- Every request made with a token writes an audit entry with action `access_token:use` and the token name. The service logs a warning at startup and daily for tokens expiring within 7 days.
+- Errors follow the management contract (`{ error, message, fields? }`); see [Personal Access tokens](../api/management.md#personal-access-tokens).
 
 ---
 
-## MCP Server
+## MCP server
 
 Routerly's `mcp` module exposes the gateway's own management API as tools to
 [Model Context Protocol](https://modelcontextprotocol.io/) clients (Claude
@@ -222,7 +230,7 @@ Code, Claude Desktop, Codex, OpenCode, OpenClaw, and similar). This is a
 distinct surface from the LLM Proxy: `/mcp` never forwards anything to an
 upstream provider, it only reads and writes Routerly's own configuration and
 usage data through a fixed set of built-in tools. See
-[Concepts: MCP Server](../concepts/mcp.md) for the full tool list and both
+[Concepts: MCP server](../concepts/mcp.md) for the full tool list and both
 transports.
 
 ### `POST /mcp`
@@ -274,7 +282,7 @@ service binary with `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>`
 set, which starts only the stdio MCP server bound to that token owner's
 identity. The identity is resolved once at startup, so a role change reaches
 a running session only after a restart. See
-[Reference: Environment Variables](../reference/environment-variables.md#mcp-server-variables)
+[Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables)
 if you are connecting a real MCP client directly to the service binary
 instead of via the CLI.
 
@@ -312,7 +320,7 @@ To disable the dashboard (e.g. in a headless production deployment):
 
 ---
 
-## Health Check
+## Health check
 
 ```http
 GET /health
@@ -357,4 +365,4 @@ the usage record, and the dashboard shows it in Usage and in the Playground.
 - [API — LLM Proxy](../api/llm-proxy) — full request/response schemas
 - [API — Management](../api/management) — full management endpoint catalogue
 - [Service — Routing Engine](./routing-engine) — how the model is selected for each request
-- [Concepts: MCP Server](../concepts/mcp): MCP tools, transports, and personal tokens
+- [Concepts: MCP server](../concepts/mcp): MCP tools, transports, and personal tokens

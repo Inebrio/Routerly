@@ -9,7 +9,7 @@ export interface Invoker {
   stream(request: ConformanceRequest): AsyncIterable<StreamChunk>;
 }
 
-export type ConformanceCapability = keyof Pick<ModelCapabilities, 'thinking' | 'vision' | 'functionCalling' | 'json'> | 'streaming' | 'base';
+export type ConformanceCapability = keyof Pick<ModelCapabilities, 'thinking' | 'vision' | 'tools' | 'json'> | 'streaming' | 'base';
 
 export interface ConformanceCase {
   id: string;
@@ -88,8 +88,8 @@ export const CORPUS: ConformanceCase[] = [
     },
   },
   {
-    id: 'tool-call', capability: 'functionCalling',
-    requires: caps => caps?.functionCalling !== false,
+    id: 'tool-call', capability: 'tools',
+    requires: caps => caps?.tools !== false,
     async run(i) {
       const r = await i.chat({
         messages: [user('Look up the record with code ABC using the tool.')],
@@ -101,8 +101,8 @@ export const CORPUS: ConformanceCase[] = [
     },
   },
   {
-    id: 'tool-result-continuation', capability: 'functionCalling',
-    requires: caps => caps?.functionCalling !== false,
+    id: 'tool-result-continuation', capability: 'tools',
+    requires: caps => caps?.tools !== false,
     async run(i) {
       const first = await i.chat({
         messages: [user('Look up the record with code ABC using the tool.')],
@@ -124,8 +124,8 @@ export const CORPUS: ConformanceCase[] = [
     },
   },
   {
-    id: 'tool-result-continuation-client-stripped', capability: 'functionCalling',
-    requires: caps => caps?.functionCalling !== false,
+    id: 'tool-result-continuation-client-stripped', capability: 'tools',
+    requires: caps => caps?.tools !== false,
     async run(i) {
       // A client that drops provider-specific fields from the assistant message must still work.
       const r = await i.chat({
@@ -148,6 +148,20 @@ export const CORPUS: ConformanceCase[] = [
         response_format: { type: 'json_object' }, max_tokens: 1024,
       });
       JSON.parse(text(r));
+    },
+  },
+  {
+    id: 'json-schema', capability: 'json',
+    requires: caps => caps?.json !== false,
+    async run(i) {
+      const r = await i.chat({
+        messages: [user('Return a JSON object with key "a" set to 1.')],
+        response_format: { type: 'json_schema', json_schema: { name: 'a_one', strict: true,
+          schema: { type: 'object', properties: { a: { type: 'integer' } }, required: ['a'], additionalProperties: false } } },
+        max_tokens: 1024,
+      });
+      const v = JSON.parse(text(r));
+      expect(v && typeof v === 'object' && typeof v.a === 'number', 'json_schema reply does not match the schema');
     },
   },
   {

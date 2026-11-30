@@ -11,13 +11,13 @@ Conventions:
 
 - Every claim cites a source code (for example `[OA1]`). The Sources section maps each code to its URL. All pages were consulted on **2026-11-11**.
 - Cell values: `yes`, `no`, `partial`, `?` (not confirmed in official docs, see Gaps).
-- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
+- Provider names are Routerly provider ids. Providers that share Routerly's `CustomAdapter` (deepseek, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, zerogpu, deepinfra, omniroute, minimax) speak OpenAI-style Chat Completions. `gemini` and `ollama` use their OpenAI-compatible endpoints. `openai-web` and `anthropic-web` are out of scope.
 
 ## Standards considered
 
 | Standard | Used by | Notes |
 |---|---|---|
-| OpenAI Chat Completions (`/v1/chat/completions`) | openai, azure-openai, gemini (compat), ollama (compat), deepseek, groq, together, perplexity, xai, mistral, cohere (compat), fireworks, cerebras | De facto baseline. Each provider is a subset or superset; see matrices. `[OA1]` |
+| OpenAI Chat Completions (`/v1/chat/completions`) | openai, azure-openai, gemini (compat), ollama (compat), deepseek, groq, together, perplexity, xai, mistral, cohere (compat), fireworks, cerebras, omniroute (a gateway: its models depend on the upstreams it routes to) | De facto baseline. Each provider is a subset or superset; see matrices. `[OA1]` |
 | OpenAI Responses (`/v1/responses`) | openai-oauth (Codex backend); optional on openai, azure-openai, xai, groq | Items-based input/output, reasoning items, `function_call_output`. `[OA4]` `[OA2]` |
 | Anthropic Messages (`/v1/messages`) | anthropic, anthropic-oauth (also vertex Claude models, bedrock Claude models) | Top-level `system`, user/assistant roles only, content blocks. `[AN1]` |
 | Provider-native APIs | gemini (`generateContent`), bedrock (Converse), vertex (`generateContent`), ollama (`/api/chat`) | Used by Routerly adapters for bedrock and vertex. `[GE2]` `[BR1]` `[VX1]` |
@@ -28,7 +28,7 @@ The JSON Schema specification and the WHATWG SSE specification pages themselves 
 
 ## Capability matrices
 
-### 1. Tool parameter JSON Schema subset
+### 1. Tool parameter JSON schema subset
 
 Routerly forwards `tools[].function.parameters` (or the provider equivalent). "Strict" means constrained-decoding mode.
 
@@ -80,11 +80,11 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 |---|---|---|---|---|
 | openai | `reasoning_effort`: none, minimal, low, medium, high, xhigh, max (model-dependent; GPT-6 Astra rejects `none` with 400) | Responses: reasoning items with tool outputs; `store:false` returns `encrypted_content`; reuse only within same model family | `max_tokens` (use `max_completion_tokens`, counts reasoning tokens); `stop` unsupported on o3 and o4-mini | `[OA1]` `[OA3]` |
 | openai-oauth | `reasoning.effort`; `include:["reasoning.encrypted_content"]` for stateless use | Resend reasoning items; resend `phase` on assistant messages for gpt-5.3-codex and later | `max_output_tokens` includes reasoning | `[OA3]` `[OA4]` |
-| anthropic / anthropic-oauth | `thinking:{type:enabled,budget_tokens}`; `thinking:{type:disabled}` where accepted | `thinking` / `redacted_thinking` blocks (with `signature` / `data`) passed back unmodified, required within a tool-use turn | Manual thinking: `tool_choice` only auto/none. Newer models (Opus 4.7/4.8, 5.x, Sonnet 5, Fable, Mythos, Haiku 5.5): non-default `temperature`/`top_p`/`top_k` return 400. Prefill rejected on 4.6+. | `[AN3]` `[AN1]` |
+| anthropic / anthropic-oauth | `thinking:{type:adaptive}` (+ `output_config.effort`) on Claude 4.6+ and 5.x, which reject `enabled`; `thinking:{type:enabled,budget_tokens}` on Claude 3.x and 4.0-4.5; `thinking:{type:disabled}` where accepted. The adapter picks the form from the upstream model id (unknown ids get adaptive) | `thinking` / `redacted_thinking` blocks (with `signature` / `data`) passed back unmodified, required within a tool-use turn | Manual thinking: `tool_choice` only auto/none. Newer models (Opus 4.7/4.8, 5.x, Sonnet 5, Fable, Mythos, Haiku 5.5): non-default `temperature`/`top_p`/`top_k` return 400. Prefill rejected on 4.6+. | `[AN3]` `[AN1]` |
 | gemini | OpenAI compat `reasoning_effort`: minimal/low -> low, medium, high; `none` disables only on 2.5; cannot disable on 2.5 Pro, Gemini 3, Gemini 4 | ? | ? | `[GE1]` |
 | vertex | thinking config: ? | Thought signatures returned unmodified with function result; signed and unsigned parts not merged | ? | `[VX1]` |
 | ollama | `reasoning_effort` / `reasoning.effort` on compat endpoint; native `think` true/false/level, output in `message.thinking` | ? | ? | `[OL1]` `[OL2]` |
-| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400 | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
+| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400. Routerly restores it from the response it remembered (ROUT-704) and disables thinking only when it is no longer available | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
 | groq | `reasoning_effort` per model (Qwen 3.8 27B: none, default, low, medium, high; GPT-OSS: low, medium, high; Muse Spark Open: low..xhigh, cannot disable); `include_reasoning` (GPT-OSS) | Not stated | `reasoning_format` and `include_reasoning` mutually exclusive; `raw` format with JSON mode or tools returns 400; `reasoning_format` unsupported on GPT-OSS | `[GQ4]` |
 | together | ? | ? | ? | - |
 | perplexity | Sonar `reasoning_effort`: not confirmed. Agent API has `effort`. | ? | ? | `[PX3]` |
@@ -203,6 +203,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### openai-oauth (Responses via Codex backend)
 - Map `max_tokens` / `max_completion_tokens` to `max_output_tokens`. `[OA3]` `[OA4]`
 - Keep reasoning items and `function_call_output.call_id` pairing on tool continuations; request `include:["reasoning.encrypted_content"]` for stateless use. `[OA2]` `[OA4]`
+- Tool `parameters`: the `pattern` keyword is removed at any depth (the backend rejects valid ECMA patterns such as `^[^\\0]*$` with 400 "is not a regex"; observed ROUT-703). Other keywords (`format`, `$ref`, `oneOf`, `anyOf`, `const`, `additionalProperties`, length limits) forwarded as is: accepted in the ROUT-703 test with Claude Code's `Artifact` schema; no other rejection observed.
 - Codex-backend restrictions: (gap).
 
 ### anthropic / anthropic-oauth
@@ -213,15 +214,19 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Newer models: drop non-default `temperature`/`top_p`/`top_k`. `[AN3]`
 - Do not send assistant prefill on Claude 4.6 and later. `[AN1]`
 - Strict schemas: drop minimum/maximum/multipleOf, minLength/maxLength, array constraints beyond `minItems` 0/1, external `$ref`; set `additionalProperties:false`. `[AN2]`
+- `response_format: json_object` has no Anthropic equivalent (structured outputs need a schema): Routerly appends a "single valid JSON object, no markdown" instruction to `system` and, because models can still wrap the reply, removes one markdown code fence that encloses the whole reply (chat and streaming). The fence is only removed when the client sent `json_object`. (ROUT-728)
+- `response_format: json_schema` maps to native structured output `output_config.format: {type:"json_schema", schema}`; Routerly sets `additionalProperties:false` on every object in the schema that does not declare it, as Anthropic requires. A thinking `effort` is merged into the same `output_config`. (ROUT-730)
 
 ### gemini (OpenAI compat)
 - `reasoning_effort`: `minimal` and `low` both mean low; `none` only on 2.5 (drop elsewhere). `[GE1]`
 - Images: convert URLs to base64 data URIs. `[GE1]`
+- `response_format` (`json_object`, `json_schema`): forwarded as is to the compat endpoint; json-mode and json-schema conformance pass (ROUT-730, gemini-3.5-flash).
 - Function-schema keyword drops: (gap).
 
 ### vertex
 - Function declarations: keep only type, nullable, required, format, description, properties, items, enum, anyOf, `$ref`, `$defs`; limit nesting to 32 levels and recursion to two levels. `[VX1]`
 - Return all parallel function responses in one turn, in order; return thought signatures unmodified. `[VX1]`
+- `response_format`: forwarded as is to the OpenAI-compatible endpoint, no translation. Not yet verified with real credentials (ROUT-730).
 
 ### ollama
 - Drop `tool_choice`, `logit_bias`, `user`, `n`, logprobs. `[OL1]`
@@ -232,6 +237,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Thinking mode: pass back `reasoning_content` on assistant turns when tools are present. `[DS1]`
 - Thinking mode: drop `required`/named `tool_choice`. `[DS2]`
 - `response_format`: only text/json_object. `[DS2]`
+- Tool `parameters`: drop `pattern`. Real 400 `is not a "regex"` on `^[^\0]*$` (box 31, 2026-11-16, model registered as `custom` on `https://api.deepseek.com/v1`). Other keywords (`format`, `$ref`/`$defs`, `oneOf`, `const`, `additionalProperties:false`, `minLength`/`maxLength`, `patternProperties`) answered 200 on the same run. The profile also applies to a `custom` connection whose host is `api.deepseek.com` (descriptor `hosts`).
 - Strict beta schemas: drop minLength, maxLength, minItems, maxItems; all properties required. `[DS3]`
 
 ### groq
@@ -273,6 +279,15 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Do not send `tools` with `response_format` on `gpt-oss-120b`. `[CB1]`
 - Do not send `disable_reasoning`, `enable_thinking`, `thinking_budget`, `preserve_thinking`. `[CB5]`
 
+### minimax
+- OpenAI-compatible endpoint `https://api.minimax.io/v1` (ROUT-975). `reasoning_split: true` is sent by default (`bodyDefaults`: only when the client did not send the field); the reasoning comes back in `reasoning_content` and is handed back on tool turns (`reasoningPassback`). The reasoning is not translated to Anthropic-style messages (see ROUT-704).
+- Errors: a `base_resp` with a non-zero `status_code` and no `choices` is an error even with HTTP 200 (`1002` → 429, `1008` → 402, `1004`/`2049` → 401, `2013` → 400, `2022`/`2069` → 404, other → 502). Chat, stream and Anthropic-style lanes all check it. Not run against a live account (no credentials).
+- Models: `MiniMax-M3` and `MiniMax-M3.1-Flash` from the built-in catalog, with the price tier above 512k input tokens for M3.
+
+### deepinfra
+- OpenAI-compatible endpoint `https://api.deepinfra.com/v1/openai`; no provider-specific request rewrites are applied. Not run against a live account (no credentials).
+- Model catalog: the remote Routerly-Providers catalog has no deepinfra models, so the connection shows no catalog models. Add models by hand on the connection page or with `routerly model add --provider deepinfra --connection <connection>` (ROUT-858).
+
 ### azure-openai
 - Reasoning deployments: `max_tokens` to `max_completion_tokens`; drop temperature, top_p, presence_penalty, frequency_penalty, logprobs, top_logprobs, logit_bias. `[AZ2]`
 - Do not send both `system` and `developer`. `[AZ2]`
@@ -282,6 +297,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 ### bedrock (Converse)
 - System prompt as `system: [{text}]`; sampling params into `inferenceConfig`; other model fields into `additionalModelRequestFields`. `[BR1]`
 - Reasoning: return `reasoningContent` (with signature) and all prior messages unchanged. `[BR1]`
+- `response_format`: Converse has no JSON mode uniform across models. For `json_object` and `json_schema` Routerly appends the "single valid JSON object" instruction to `system` (with `json_schema`, the schema is embedded in the instruction) and removes one markdown fence that encloses the whole reply, in chat and streaming. The schema is a request to the model, not a constraint enforced by the provider. (ROUT-730)
 
 ## Gaps and unconfirmed items
 
@@ -373,10 +389,12 @@ Result of `routerly model conformance` (corpus in `packages/service/src/modules/
 | deepseek | deepseek-chat | conformant | none |
 | deepseek | deepseek-reasoner | conformant | none |
 | openai | gpt-5-nano | conformant | none |
-| anthropic | claude-haiku-4-5 | limited | `json-mode`: `response_format: json_object` is ignored, JSON comes back in a markdown fence (ROUT-728) |
-| anthropic-oauth | claude-haiku-4-5 | limited | `json-mode`: same as above (ROUT-728) |
+| anthropic | claude-haiku-4-5 | conformant | none (`json-mode` failed on the first run, fixed by ROUT-728 and re-run on 2026-11-12) |
+| anthropic-oauth | claude-haiku-4-5 | conformant | none (same as above, re-run on 2026-11-12) |
 | ollama | nemotron-3.5-bolt:e4b | conformant | none |
 
 Not run (no credentials or no reachable account): gemini, azure-openai, bedrock, vertex, groq, together, perplexity, xai, mistral, cohere, fireworks, cerebras, openai-oauth. Vision and thinking cases run only on models that declare the capability (gpt-5-nano: vision and thinking; deepseek-reasoner: thinking; Anthropic models: vision).
+
+Notes from the test-phase re-run (build 8e4a6d36): `openai/gpt-4.1-nano` is `limited` only because the account answers 404 (model deprecated). Ollama models registered but not installed on the host answer 404 `model not found`: that `limited` result says nothing about the model, so register only installed models before running the suite. `openai-oauth` and `anthropic-oauth` need a stored subscription token and stay `unverified` without one.
 
 First-run lesson: reasoning models spend a small `max_tokens` budget on reasoning and return empty content. The corpus uses 1024 so a failure means the provider, not the budget.

@@ -27,12 +27,12 @@ Or follow the [full n8n installation guide](https://docs.n8n.io/hosting/).
 
 1. In n8n, go to **Credentials** → **New** → **OpenAI API**.
 2. Set:
-   - **API Key** → `sk-rt-YOUR_ROUTER_TOKEN`
+   - **API key** → `sk-rt-YOUR_ROUTER_TOKEN`
    - **Base URL** → `http://localhost:3000/v1`
 3. Save the credential with a recognisable name (e.g. *Routerly*).
 4. Add an **OpenAI** node to your workflow and select the new credential.
 
-### Option B — HTTP Request node
+### Option B — HTTP request node
 
 For full control over the request body:
 

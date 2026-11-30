@@ -24,7 +24,10 @@ import {
   AnthropicOAuthAdapter,
   resolveAnthropicOAuthCredential,
   refreshAnthropicOAuthToken,
+  CLAUDE_CODE_IDENTITY,
+  withClaudeCodeIdentity,
 } from './anthropic-oauth.js'
+import { AnthropicAdapter } from './anthropic.js'
 import type { ModelConfig, ProviderConnection } from '@routerly/shared'
 import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js'
 import { loadCredentialKey, encryptCredential, decryptCredential } from '../../lib/crypto-cred.js'
@@ -344,5 +347,61 @@ describe('refreshAnthropicOAuthToken', () => {
   it('throws when both endpoints fail', async () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401 }) as any
     await expect(refreshAnthropicOAuthToken('old-refresh')).rejects.toThrow('anthropic oauth refresh failed')
+  })
+})
+
+describe('AnthropicOAuthAdapter — Claude Code identity first (ROUT-936)', () => {
+  const ok = {
+    id: 'msg-1',
+    model: 'claude-sonnet-5-5',
+    content: [{ type: 'text', text: 'ok' }],
+    stop_reason: 'end_turn',
+    usage: { input_tokens: 5, output_tokens: 2 },
+  }
+  const identity = { type: 'text', text: CLAUDE_CODE_IDENTITY }
+  const sent = () => mockCreate.mock.calls[0]![0]
+
+  it('chat: identity is the first system block, caller system follows with its cache breakpoint', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicOAuthAdapter().chatCompletion(
+      { model: 'x', messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never,
+      makeModel(),
+    )
+    expect(sent().system).toEqual([identity, { type: 'text', text: 'sys', cache_control: { type: 'ephemeral' } }])
+  })
+
+  it('chat without caller system (model Test ping): system is the identity only', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicOAuthAdapter().chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'ping' }] } as never, makeModel())
+    expect(sent().system).toEqual([identity])
+  })
+
+  it('stream: identity first', async () => {
+    mockCreate.mockResolvedValue((async function* () {})())
+    const it = new AnthropicOAuthAdapter().streamCompletion(
+      { model: 'x', stream: true, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never,
+      makeModel(),
+    )
+    for await (const _ of it) { /* drain */ }
+    expect(sent().system[0]).toEqual(identity)
+    expect(sent().system[1].text).toBe('sys')
+  })
+
+  it('messages: a client that already sends the identity first is not changed (no duplicate)', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const system = [{ type: 'text', text: `${CLAUDE_CODE_IDENTITY} extra` }, { type: 'text', text: 'rest' }]
+    await new AnthropicOAuthAdapter().messages({ model: 'x', max_tokens: 5, system, messages: [{ role: 'user', content: 'hi' }] } as never, makeModel())
+    expect(sent().system).toEqual(system)
+  })
+
+  it('withClaudeCodeIdentity: string system becomes a block after the identity', () => {
+    expect(withClaudeCodeIdentity('be brief')).toEqual([identity, { type: 'text', text: 'be brief' }])
+    expect(withClaudeCodeIdentity(undefined)).toEqual([identity])
+  })
+
+  it('API-key AnthropicAdapter keeps the caller system unchanged', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }] } as never, makeModel({ provider: 'anthropic' }))
+    expect(sent().system).toBeUndefined()
   })
 })

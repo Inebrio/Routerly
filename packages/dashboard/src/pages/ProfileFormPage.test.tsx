@@ -24,13 +24,16 @@ vi.mock('../AuthContext', () => ({
 // The three config editors are covered by their own tests; here they only need
 // to prove the right one is mounted for the selected kind.
 vi.mock('../components/RoutingPoliciesEditor', () => ({
-  RoutingPoliciesEditor: ({ rankingAlgorithm, onRankingAlgorithmChange }: { rankingAlgorithm?: string; onRankingAlgorithmChange?: (v: string) => void }) => (
-    <div data-testid="routing-editor">
-      <span data-testid="ranking">{rankingAlgorithm}</span>
-      <button type="button" onClick={() => onRankingAlgorithmChange?.('alt')}>pick-alt</button>
+  RoutingPoliciesEditor: () => <div data-testid="routing-editor" />,
+  mkPolicyId: () => 'pid',
+}));
+vi.mock('../components/RankingAlgorithmField', () => ({
+  RankingAlgorithmField: ({ value, onChange }: { value?: string; onChange?: (v: string) => void }) => (
+    <div>
+      <span data-testid="ranking">{value}</span>
+      <button type="button" onClick={() => onChange?.('alt')}>pick-alt</button>
     </div>
   ),
-  mkPolicyId: () => 'pid',
 }));
 vi.mock('../components/OptimizerStepsEditor', () => ({
   OptimizerStepsEditor: () => <div data-testid="optimizer-editor" />,
@@ -106,8 +109,8 @@ function renderPage(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/dashboard/profiles/new" element={<ProfileFormPage />} />
-        <Route path="/dashboard/profiles/:id" element={<ProfileFormPage />} />
+        <Route path="/dashboard/routers/profiles/new" element={<ProfileFormPage />} />
+        <Route path="/dashboard/routers/profiles/:id" element={<ProfileFormPage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -126,49 +129,50 @@ afterEach(() => vi.clearAllMocks());
 
 describe('ProfileFormPage — create', () => {
   it('starts empty on the routing kind', async () => {
-    renderPage('/dashboard/profiles/new');
-    await waitFor(() => expect(screen.getByText('New Routing Profile')).toBeInTheDocument());
+    renderPage('/dashboard/routers/profiles/new');
+    await waitFor(() => expect(screen.getByText('New routing profile')).toBeInTheDocument());
     expect(screen.getByLabelText('Label')).toHaveValue('');
     expect(screen.getByTestId('routing-editor')).toBeInTheDocument();
   });
 
   it('is one form per kind, with no kind to pick', async () => {
-    const { unmount } = renderPage('/dashboard/profiles/new?kind=optimizer');
-    await waitFor(() => expect(screen.getByText('New Optimizer Profile')).toBeInTheDocument());
+    const { unmount } = renderPage('/dashboard/routers/profiles/new?kind=optimizer');
+    await waitFor(() => expect(screen.getByText('New optimizer profile')).toBeInTheDocument());
     expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument();
     expect(screen.queryByTestId('routing-editor')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
     unmount();
 
-    renderPage('/dashboard/profiles/new?kind=security');
-    await waitFor(() => expect(screen.getByText('New Security Profile')).toBeInTheDocument());
+    renderPage('/dashboard/routers/profiles/new?kind=security');
+    await waitFor(() => expect(screen.getByText('New security profile')).toBeInTheDocument());
     expect(screen.getByTestId('security-editor')).toBeInTheDocument();
     expect(screen.queryByLabelText('Kind')).not.toBeInTheDocument();
   });
 
-  it('creates a routing profile on the engine defaults, selector shown as argmax', async () => {
+  it('creates a routing profile on the engine defaults: selector argmax, fallback next-best', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     expect(screen.getByLabelText('Selector')).toHaveValue('argmax');
     expect(screen.getByText(/always picks the model with the highest score/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Fallback strategy')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Fallback strategy')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Label'), 'My Routing');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith({
       kind: 'routing', label: 'My Routing', policies: [], selector: 'argmax', fallbackStrategy: 'next-best',
     }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/routers\/profiles\?kind=/));
   });
 
   it('opens on the kind the list was showing', async () => {
-    renderPage('/dashboard/profiles/new?kind=security');
+    renderPage('/dashboard/routers/profiles/new?kind=security');
     await waitFor(() => expect(screen.getByTestId('security-editor')).toBeInTheDocument());
   });
 
   it('creates a security profile with its guardrails and PII payload', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/new?kind=security');
+    renderPage('/dashboard/routers/profiles/new?kind=security');
     await waitFor(() => expect(screen.getByTestId('security-editor')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Label'), 'My Sec');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
@@ -178,7 +182,7 @@ describe('ProfileFormPage — create', () => {
   });
 
   it('cannot be submitted without a label', async () => {
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /create profile/i })).toBeDisabled();
   });
@@ -186,7 +190,7 @@ describe('ProfileFormPage — create', () => {
   it('surfaces create errors', async () => {
     mockCreateProfile.mockRejectedValue(new Error('create boom'));
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Label'), 'X');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
@@ -195,24 +199,33 @@ describe('ProfileFormPage — create', () => {
 
   it('cancel goes back to the list', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/routers\/profiles\?kind=/));
   });
 });
 
 describe('ProfileFormPage — clone', () => {
   it('prefills the base profile config and stays on its kind', async () => {
-    renderPage('/dashboard/profiles/new?base=auto');
+    renderPage('/dashboard/routers/profiles/new?base=auto');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Auto copy'));
-    expect(screen.getByText('New Routing Profile')).toBeInTheDocument();
+    expect(screen.getByText('New routing profile')).toBeInTheDocument();
     expect(screen.getByTestId('routing-editor')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create profile/i })).toBeInTheDocument();
   });
 
+  it('saves a copy naming its source, so the models it already holds are not refused (ROUT-897)', async () => {
+    const user = userEvent.setup();
+    mockCreateProfile.mockResolvedValue({});
+    renderPage('/dashboard/routers/profiles/new?base=opt');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Opt copy'));
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ baseId: 'opt' })));
+  });
+
   it('cloning an optimizer profile prefills its steps', async () => {
-    renderPage('/dashboard/profiles/new?base=opt');
+    renderPage('/dashboard/routers/profiles/new?base=opt');
     await waitFor(() => expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument());
     expect(screen.getByLabelText('Label')).toHaveValue('Opt copy');
   });
@@ -221,21 +234,22 @@ describe('ProfileFormPage — clone', () => {
 describe('ProfileFormPage — edit', () => {
   it('loads the profile and saves the update', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     expect(screen.getByText('Edit Mine')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/without trying any other model/);
     await user.clear(screen.getByLabelText('Label'));
     await user.type(screen.getByLabelText('Label'), 'Renamed');
     await user.click(screen.getByRole('button', { name: /save profile/i }));
     await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith('mine', {
       label: 'Renamed', policies: [{ type: 'health', enabled: true }], selector: 'weighted-random', fallbackStrategy: 'abort',
     }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/routers\/profiles\?kind=/));
   });
 
   it('saves an optimizer profile with its steps', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/opt');
+    renderPage('/dashboard/routers/profiles/opt');
     await waitFor(() => expect(screen.getByTestId('optimizer-editor')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /save profile/i }));
     await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith('opt', {
@@ -245,25 +259,27 @@ describe('ProfileFormPage — edit', () => {
 
   it('offers exactly two selectors and saves the chosen one', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
     await user.type(screen.getByLabelText('Label'), 'R');
     const sel = screen.getByLabelText('Selector');
     expect(within(sel).getAllByRole('option').map(o => o.textContent)).toEqual(['Highest score (argmax)', 'Weighted random']);
     await user.selectOptions(sel, 'weighted-random');
     expect(screen.getByText(/picks randomly, weighted by score/i)).toBeInTheDocument();
+    // same shared hint class as the twin fallback-strategy description (legible in both themes)
+    expect(screen.getByText(/picks randomly, weighted by score/i)).toHaveClass('form-hint');
     await user.click(screen.getByRole('button', { name: /create profile/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ selector: 'weighted-random' })));
   });
 
   it('edit preloads the stored selector', async () => {
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     expect(screen.getByLabelText('Selector')).toHaveValue('weighted-random');
   });
 
   it('built-in profiles are read-only', async () => {
-    renderPage('/dashboard/profiles/auto');
+    renderPage('/dashboard/routers/profiles/auto');
     await waitFor(() => expect(screen.getByLabelText('Label')).toBeDisabled());
     expect(screen.getByLabelText('Selector')).toBeDisabled();
     expect(screen.getByText(/Built-in profiles cannot be edited/)).toBeInTheDocument();
@@ -271,20 +287,20 @@ describe('ProfileFormPage — edit', () => {
   });
 
   it('reports an unknown profile id', async () => {
-    renderPage('/dashboard/profiles/ghost');
+    renderPage('/dashboard/routers/profiles/ghost');
     await waitFor(() => expect(screen.getByText('Profile not found.')).toBeInTheDocument());
   });
 
   it('surfaces load errors', async () => {
     mockGetProfiles.mockRejectedValue(new Error('load boom'));
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByText('load boom')).toBeInTheDocument());
   });
 
   it('surfaces update errors', async () => {
     mockUpdateProfile.mockRejectedValue(new Error('update boom'));
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     await user.click(screen.getByRole('button', { name: /save profile/i }));
     await waitFor(() => expect(screen.getByText('update boom')).toBeInTheDocument());
@@ -292,31 +308,31 @@ describe('ProfileFormPage — edit', () => {
 
   it('without profiles:manage the form is read-only', async () => {
     setAuth(['profiles:read']);
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toBeDisabled());
     expect(screen.queryByRole('button', { name: /save profile/i })).not.toBeInTheDocument();
   });
 
   it('without profiles:read shows the permission gate', async () => {
     setAuth([]);
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     expect(screen.getByText(/don't have permission to view profiles/i)).toBeInTheDocument();
     expect(mockGetProfiles).not.toHaveBeenCalled();
   });
 
   it('back button returns to the list', async () => {
     const user = userEvent.setup();
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
     await user.click(screen.getByRole('button', { name: /back to profiles/i }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/profiles');
+    expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/routers\/profiles\?kind=/));
   });
 });
 
 describe('ProfileFormPage — ranking algorithm', () => {
   it('loads the stored value and omits it from the payload when unchanged', async () => {
     mockGetProfiles.mockResolvedValue([{ ...customRouting, rankingAlgorithm: 'alt' }]);
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByTestId('ranking')).toHaveTextContent('alt'));
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
     await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalled());
@@ -324,7 +340,7 @@ describe('ProfileFormPage — ranking algorithm', () => {
   });
 
   it('sends the new value when changed on edit', async () => {
-    renderPage('/dashboard/profiles/mine');
+    renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByTestId('ranking')).toHaveTextContent('default'));
     await userEvent.click(screen.getByRole('button', { name: 'pick-alt' }));
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
@@ -332,11 +348,19 @@ describe('ProfileFormPage — ranking algorithm', () => {
   });
 
   it('sends a non-default pick on create', async () => {
-    renderPage('/dashboard/profiles/new');
+    renderPage('/dashboard/routers/profiles/new');
     await waitFor(() => screen.getByTestId('routing-editor'));
     await userEvent.type(screen.getByLabelText('Label'), 'X');
     await userEvent.click(screen.getByRole('button', { name: 'pick-alt' }));
     await userEvent.click(screen.getByRole('button', { name: /save|create/i }));
     await waitFor(() => expect(mockCreateProfile).toHaveBeenCalledWith(expect.objectContaining({ rankingAlgorithm: 'alt' })));
+  });
+});
+
+describe('ProfileFormPage — role without model:read (ROUT-899)', () => {
+  it.each(['mine', 'sec'])('does not request the model list on the %s profile', async (id) => {
+    renderPage(`/dashboard/routers/profiles/${id}`);
+    await waitFor(() => expect(screen.getByLabelText('Label')).toBeInTheDocument());
+    expect(mockGetModels).not.toHaveBeenCalled();
   });
 });

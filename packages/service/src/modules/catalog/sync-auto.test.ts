@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-vi.mock('./fetcher.js', () => ({
+vi.mock('./fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./fetcher.js')>()),
   catalogFetcher: { get: vi.fn(), getStatus: vi.fn() },
 }));
 vi.mock('../config/loader.js', () => ({
@@ -42,9 +43,9 @@ describe('automatic catalog sync', () => {
     vi.useFakeTimers();
     const t = startCatalogSync('1.0.0');
     await vi.advanceTimersByTimeAsync(0);
-    expect(mockGet).toHaveBeenCalledTimes(2);
+    expect(mockGet).toHaveBeenCalledTimes(3);
     await vi.advanceTimersByTimeAsync(6 * 3600_000 + 60_000);
-    expect(mockGet).toHaveBeenCalledTimes(4); // each run = fetch + sync's own get
+    expect(mockGet).toHaveBeenCalledTimes(6); // each run = fetch + model sync get + connection sync get
     clearInterval(t);
   });
 });

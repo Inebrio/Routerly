@@ -16,6 +16,7 @@ function makeMockProvider(vectors: Record<string, number[]>) {
 const mockProvider = makeMockProvider({});
 vi.mock('../../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => mockProvider),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }));
 
 vi.mock('../../usage/tracker.js', () => ({
@@ -24,7 +25,8 @@ vi.mock('../../usage/tracker.js', () => ({
 
 // Default: empty catalog → getEmbeddingInputCost returns 0 for any provider/model
 const mockCatalogGet = vi.fn().mockResolvedValue({});
-vi.mock('../../catalog/fetcher.js', () => ({
+vi.mock('../../catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../catalog/fetcher.js')>()),
   catalogFetcher: { get: (...args: any[]) => mockCatalogGet(...args) },
 }));
 
@@ -670,5 +672,42 @@ describe('semanticIntentPolicy — line 15: getEmbeddingInputCost catch branch',
         model: expect.objectContaining({ cost: { inputPerMillion: 0, outputPerMillion: 0 } }),
       }),
     );
+  });
+});
+
+describe('semanticIntentPolicy privacy gate', () => {
+  beforeEach(() => {
+    clearIntentCache();
+    vi.clearAllMocks();
+    mockModelsRegistry([{ id: 'text-embedding-3-small', apiKey: 'sk-test', endpoint: 'https://api.openai.com/v1' }]);
+    mockCatalogGet.mockResolvedValue({});
+  });
+
+  const run = (privacy?: PolicyInput['privacy']) => {
+    const emit = vi.fn();
+    const out = semanticIntentPolicy({
+      request: makeRequest('write a python function'),
+      candidates: [makeCandidate('coder-model')],
+      config: baseConfig,
+      routerId: 'proj-privacy',
+      emit,
+      ...(privacy ? { privacy } : {}),
+    });
+    return { out, emit };
+  };
+
+  it('does not embed the text when the embedding model is undeclared under an active requirement', async () => {
+    const { out, emit } = run({ zeroRetention: true });
+    expect((await out).routing).toEqual([{ model: 'coder-model', point: 1.0 }]);
+    expect(mockProvider.embed).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'privacy:blocked',
+      details: expect.objectContaining({ modelId: 'text-embedding-3-small', reasons: ['retention_unknown'] }),
+    }));
+  });
+
+  it('embeds as before when no requirement is active', async () => {
+    await run().out;
+    expect(mockProvider.embed).toHaveBeenCalled();
   });
 });

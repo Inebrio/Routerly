@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Plus, X, Copy, Check } from 'lucide-react';
+import { Plus, Copy, Check } from 'lucide-react';
 import {
-  createExperiment, updateExperiment, getRouters, getModels,
+  createExperiment, updateExperiment, getRouters,
   type CreateExperimentBody, type ExperimentRotation, type ExperimentStickyKey,
-  type ExperimentVariant, type Model, type Router,
+  type ExperimentVariant, type Router,
 } from '../../api';
-import { isChatModel } from '../../utils/models';
+import { modelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { ModelListNotice } from '../../components/BlockedModelNotice';
 import {
   EXPERIMENT_ROTATIONS, ROTATION_CATALOG, STICKY_KEYS, STICKY_KEY_CATALOG,
   DEFAULT_MIN_SAMPLES_PER_VARIANT, variantShares,
 } from '@routerly/shared';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { FormField } from '../../components/FormField';
+import { Toggle } from '../../components/Toggle';
+import { RowGrid } from '../../components/RowGrid';
 import { writeToClipboard } from '../../utils/clipboard';
 import { useAuth } from '../../AuthContext';
 import { useExperiment } from './ExperimentLayout';
@@ -57,7 +62,7 @@ export function ExperimentConfigTab() {
   );
 
   const [routers, setRouters] = useState<Router[]>([]);
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, state: modelsState } = useModelList();
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);
@@ -67,8 +72,8 @@ export function ExperimentConfigTab() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    Promise.all([getRouters(), getModels()])
-      .then(([ps, ms]) => { setRouters(ps); setModels(ms.filter(isChatModel)); })
+    getRouters()
+      .then(setRouters)
       .catch(e => setErr(e instanceof Error ? e.message : t('experiments.config.errors.loadRoutersFailed')));
   }, []);
 
@@ -130,9 +135,9 @@ export function ExperimentConfigTab() {
 
   if (created) {
     return (
-      <div style={{ maxWidth: 620 }}>
-        <div style={{ padding: 16, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, marginBottom: 24 }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
+      <div>
+        <div className="notice-info" style={{ marginBottom: 24 }}>
+          <p style={{ fontSize: '0.8rem', marginBottom: 10 }}>
             {t('experiments.config.created')}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -154,41 +159,34 @@ export function ExperimentConfigTab() {
   const readOnly = !canManage;
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 720 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+    <form onSubmit={handleSubmit}>
+      {readOnly && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'experiments:manage' })}</div>}
+      {err && <div className="form-error" role="alert">{err}</div>}
       {saved && (
-        <div style={{ marginBottom: 16, fontSize: '0.85rem', color: 'var(--success, #059669)' }}>{t('experiments.config.saved')}</div>
+        <div role="status" style={{ fontSize: '0.85rem', color: 'var(--success)' }}>{t('experiments.config.saved')}</div>
       )}
 
-      <div className="form-section">
-        <div className="form-group">
-          <label className="form-label" htmlFor="exp-name">{t('experiments.config.fields.name')}</label>
-          <input id="exp-name" className="form-input" value={name} disabled={readOnly}
+      <div className="form-section field-max">
+        <FormField label={t('experiments.config.fields.name')}>
+          <input className="form-input" value={name} disabled={readOnly}
             onChange={e => setName(e.target.value)} placeholder={t('experiments.config.fields.namePlaceholder')} required />
-        </div>
-        <div className="form-group">
-          <label className="form-label" htmlFor="exp-description">{t('experiments.config.fields.description')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('experiments.config.fields.optional')}</span></label>
-          {/* A textarea: the list shows this in full, so it must be readable while typing it. */}
-          <textarea id="exp-description" className="form-input" rows={2} value={description} disabled={readOnly}
+        </FormField>
+        {/* A textarea: the list shows this in full, so it must be readable while typing it. */}
+        <FormField label={<>{t('experiments.config.fields.description')} <span className="text-muted">{t('experiments.config.fields.optional')}</span></>}>
+          <textarea className="form-input" rows={2} value={description} disabled={readOnly}
             style={{ resize: 'vertical' }}
             onChange={e => setDescription(e.target.value)} placeholder={t('experiments.config.fields.descriptionPlaceholder')} />
-        </div>
-        <div className="form-group">
-          <label className="form-label" htmlFor="exp-min-samples">{t('experiments.config.fields.minSamples')}</label>
-          <input id="exp-min-samples" className="form-input" type="number" min={1} value={minSamples} disabled={readOnly}
+        </FormField>
+        <FormField label={t('experiments.config.fields.minSamples')} hint={t('experiments.config.fields.minSamplesHint')}>
+          <input className="form-input" type="number" min={1} value={minSamples} disabled={readOnly}
             onChange={e => setMinSamples(e.target.value)} placeholder={String(DEFAULT_MIN_SAMPLES_PER_VARIANT)} />
-          <p className="section-desc" style={{ margin: '8px 0 0' }}>
-            {t('experiments.config.fields.minSamplesHint')}
-          </p>
-        </div>
+        </FormField>
       </div>
 
-      <div className="form-section">
+      <div className="form-section field-max">
         <div className="section-title">{t('experiments.config.trafficSplit')}</div>
-        <div className="form-group">
-          <label className="form-label">{t('experiments.config.fields.rotation')}</label>
+        <FormField label={t('experiments.config.fields.rotation')} hint={ROTATION_CATALOG[rotation].description}>
           <SearchableSelect
-            ariaLabel={t('experiments.config.fields.rotation')}
             value={rotation}
             disabled={readOnly}
             onChange={v => setRotation(v as ExperimentRotation)}
@@ -196,14 +194,11 @@ export function ExperimentConfigTab() {
               value: r, label: ROTATION_CATALOG[r].label, description: ROTATION_CATALOG[r].description,
             }))}
           />
-          <p className="section-desc" style={{ margin: '8px 0 0' }}>{ROTATION_CATALOG[rotation].description}</p>
-        </div>
+        </FormField>
 
         {rotation === 'sticky' && (
-          <div className="form-group">
-            <label className="form-label">{t('experiments.config.fields.stickyOn')}</label>
+          <FormField label={t('experiments.config.fields.stickyOn')} hint={STICKY_KEY_CATALOG[stickyKey].description}>
             <SearchableSelect
-              ariaLabel={t('experiments.config.fields.stickyKey')}
               value={stickyKey}
               disabled={readOnly}
               onChange={v => setStickyKey(v as ExperimentStickyKey)}
@@ -211,8 +206,7 @@ export function ExperimentConfigTab() {
                 value: k, label: STICKY_KEY_CATALOG[k].label, description: STICKY_KEY_CATALOG[k].description,
               }))}
             />
-            <p className="section-desc" style={{ margin: '8px 0 0' }}>{STICKY_KEY_CATALOG[stickyKey].description}</p>
-          </div>
+          </FormField>
         )}
       </div>
 
@@ -221,9 +215,18 @@ export function ExperimentConfigTab() {
         <p className="section-desc">
           {t('experiments.config.variants.desc')}
         </p>
-        {variants.map((v, i) => (
-          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
-            <div style={{ flex: 2 }}>
+        <RowGrid
+          columns={[
+            { label: t('experiments.config.variants.columns.router'), width: 'minmax(180px, 2fr)' },
+            { label: t('experiments.config.variants.columns.label'), width: 'minmax(120px, 1fr)' },
+            ...(rotation === 'weighted' ? [{ label: t('experiments.config.variants.columns.weight'), width: 'minmax(130px, 150px)' }] : []),
+          ]}
+          emptyTitle={t('experiments.config.variants.empty')}
+          removeLabel={t('experiments.config.variants.remove')}
+          rows={variants.map((v, i) => ({
+            key: i,
+            ...(readOnly ? {} : { onRemove: () => setVariants(rows => rows.filter((_, j) => j !== i)) }),
+            cells: [
               <SearchableSelect
                 ariaLabel={t('experiments.config.variants.routerAriaLabel', { index: i + 1 })}
                 placeholder={t('experiments.config.variants.routerPlaceholder')}
@@ -231,35 +234,29 @@ export function ExperimentConfigTab() {
                 disabled={readOnly}
                 onChange={val => setVariant(i, { routerId: val })}
                 options={routerOptions}
-              />
-            </div>
-            <input
-              className="form-input" style={{ flex: 1 }} value={v.name} disabled={readOnly}
-              aria-label={t('experiments.config.variants.labelAriaLabel', { index: i + 1 })} placeholder={t('experiments.config.variants.labelPlaceholder')}
-              onChange={e => setVariant(i, { name: e.target.value })}
-            />
-            {rotation === 'weighted' && (
-              <div style={{ width: 120 }}>
-                <input
-                  className="form-input" type="number" min={0} step="any" value={v.weight} disabled={readOnly}
-                  aria-label={t('experiments.config.variants.weightAriaLabel', { index: i + 1 })} placeholder={t('experiments.config.variants.weightPlaceholder')}
-                  onChange={e => setVariant(i, { weight: e.target.value })}
-                />
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4, textAlign: 'right' }}>
-                  {shares[i] !== undefined ? `${Math.round(shares[i]! * 100)}%` : ''}
+              />,
+              <input
+                className="form-input" value={v.name} disabled={readOnly}
+                aria-label={t('experiments.config.variants.labelAriaLabel', { index: i + 1 })} placeholder={t('experiments.config.variants.labelPlaceholder')}
+                onChange={e => setVariant(i, { name: e.target.value })}
+              />,
+              ...(rotation === 'weighted' ? [(
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    className="form-input" type="number" min={0} step="any" value={v.weight} disabled={readOnly}
+                    aria-label={t('experiments.config.variants.weightAriaLabel', { index: i + 1 })} placeholder={t('experiments.config.variants.weightPlaceholder')}
+                    onChange={e => setVariant(i, { weight: e.target.value })}
+                  />
+                  <span className="form-hint" style={{ margin: 0, minWidth: '4ch', textAlign: 'end' }}>
+                    {shares[i] !== undefined ? `${Math.round(shares[i]! * 100)}%` : ''}
+                  </span>
                 </div>
-              </div>
-            )}
-            {!readOnly && (
-              <button type="button" className="btn-icon danger" title={t('experiments.config.variants.removeTitle', { index: i + 1 })}
-                onClick={() => setVariants(rows => rows.filter((_, j) => j !== i))}>
-                <X size={15} />
-              </button>
-            )}
-          </div>
-        ))}
+              )] : []),
+            ],
+          }))}
+        />
         {!readOnly && (
-          <button type="button" className="btn btn-secondary" onClick={() => setVariants(rows => [...rows, { ...EMPTY_ROW }])}>
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => setVariants(rows => [...rows, { ...EMPTY_ROW }])}>
             <Plus size={15} /> {t('experiments.config.variants.add')}
           </button>
         )}
@@ -270,43 +267,34 @@ export function ExperimentConfigTab() {
         <p className="section-desc">
           {t('experiments.config.judge.desc')}
         </p>
-        <div className="form-group">
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.875rem' }}>
-            <input type="checkbox" checked={judgeEnabled} disabled={readOnly}
-              onChange={e => setJudgeEnabled(e.target.checked)} />
-            {t('experiments.config.judge.enable')}
-          </label>
-        </div>
+        <Toggle checked={judgeEnabled} disabled={readOnly} onChange={setJudgeEnabled} label={t('experiments.config.judge.enable')} />
         {judgeEnabled && (
-          <>
-            <div className="form-group">
-              <label className="form-label">{t('experiments.config.judge.model')}</label>
+          <div className="field-max" style={{ marginTop: 16 }}>
+            <FormField label={t('experiments.config.judge.model')}>
               <SearchableSelect
-                ariaLabel={t('experiments.config.judge.model')}
                 placeholder={t('experiments.config.judge.modelPlaceholder')}
                 value={judgeModelId}
                 disabled={readOnly}
                 onChange={setJudgeModelId}
-                options={models.map(m => ({ value: m.id, label: m.name, description: m.provider }))}
+                options={modelOptions(models, 'chat', [judgeModelId])}
               />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="exp-criteria">{t('experiments.config.judge.criteria')}</label>
-              <textarea id="exp-criteria" className="form-input" rows={4} value={judgeCriteria} disabled={readOnly}
+            </FormField>
+            <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
+            <FormField label={t('experiments.config.judge.criteria')}>
+              <textarea className="form-input" rows={4} value={judgeCriteria} disabled={readOnly}
                 onChange={e => setJudgeCriteria(e.target.value)}
                 placeholder={t('experiments.config.judge.criteriaPlaceholder')} />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="exp-sample-rate">{t('experiments.config.judge.sampleRate')}</label>
-              <input id="exp-sample-rate" className="form-input" type="number" min={0} max={100} value={judgeSampleRate}
+            </FormField>
+            <FormField label={t('experiments.config.judge.sampleRate')}>
+              <input className="form-input" type="number" min={0} max={100} value={judgeSampleRate}
                 disabled={readOnly} onChange={e => setJudgeSampleRate(e.target.value)} />
-            </div>
-          </>
+            </FormField>
+          </div>
         )}
       </div>
 
       {canManage && (
-        <div style={{ display: 'flex', gap: 10, marginTop: 32 }}>
+        <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
           <button className="btn btn-primary" type="submit" disabled={saving || !name.trim()}>
             {saving ? t('experiments.config.saving') : isNew ? t('experiments.config.create') : t('experiments.config.save')}
           </button>

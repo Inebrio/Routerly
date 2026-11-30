@@ -104,6 +104,12 @@ jobs:
       - name: Test service
         run: npm test --workspace=packages/service -- --coverage --coverage.reportOnFailure
 
+      # ROUT-713 AC3: the fixed conformance corpus runs through the real adapter and compat pipeline
+      # against a local mock provider (no real provider, no credential). It also runs inside the service
+      # suite above; this named step makes a conformance regression visible on its own.
+      - name: Conformance suite (fixed corpus, mock provider)
+        run: npm test --workspace=packages/service -- src/modules/conformance src/modules/provider/compat
+
       - name: Test cli
         run: npm test --workspace=packages/cli -- --coverage --coverage.reportOnFailure
 
@@ -116,6 +122,11 @@ jobs:
       # of once per run.
       - name: Install website dependencies (required by the docs-version suite)
         run: npm ci --prefix website
+
+      # A broken docs page (MDX, broken link or anchor) stops the release here,
+      # before the tag exists; docs-deploy would otherwise fail after it.
+      - name: Build documentation site
+        run: npm run build --prefix website
 
       - name: Release tooling
         run: npx vitest run --exclude test/e2e.test.ts

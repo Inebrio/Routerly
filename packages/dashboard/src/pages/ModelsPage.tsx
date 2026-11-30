@@ -1,25 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Trash2, Server, Edit2, Copy, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Telescope, FlaskConical, RotateCcw, ShieldOff, ShieldCheck } from 'lucide-react';
-import { getModels, deleteModel, testModel, runModelConformance, getProviderHealth, resetResilience, getConnections, type Model, type ProviderHealth, type ResilienceState, type Connection } from '../api';
+import { useSearchParams } from 'react-router-dom';
+import { Server, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, RotateCcw, ShieldOff } from 'lucide-react';
+import { getModels, getProviderHealth, resetResilience, getConnections, getRouters, routerReferencesModel, type Model, type ProviderHealth, type ResilienceState, type Connection, type Router } from '../api';
+import { SubTabs } from '../components/SubTabs';
 import { useAuth } from '../AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ModelTable, STATUS_FILTERS, type StatusFilter } from '../components/ModelTable';
+import { Pagination } from '../components/Pagination';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
-type SortKey = 'id' | 'provider' | 'endpoint' | 'input' | 'output' | 'cache' | 'context';
 type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
 const PAGE_SIZE = 20;
 const HEALTH_REFRESH_MS = 30_000;
-
-function numOrInfinity(v: number | null | undefined) { return v ?? Infinity; }
-
-// 0 is a valid (free) price; only a missing value gets the dash.
-function price(v: number | null | undefined) { return v != null ? `$${v}` : <span className="text-muted">—</span>; }
 
 function SortIcon({ col, sortKey, sortDir }: { col: string; sortKey: string; sortDir: SortDir }) {
   if (col !== sortKey) return <ChevronsUpDown size={13} style={{ opacity: 0.35, marginLeft: 4, flexShrink: 0 }} />;
@@ -138,7 +135,6 @@ export function ModelsPage() {
   const canReadConnections = can('connections:read');
   const canWriteModels = can('model:write');
   const now = useNow();
-  const navigate = useNavigate();
   const providerLabel = useProviderLabels();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get('tab') === 'health' ? 'health' : 'models';
@@ -151,17 +147,17 @@ export function ModelsPage() {
   const [healthMap, setHealthMap] = useState<Map<string, ProviderHealth>>(new Map());
   const [loading, setLoading] = useState(true);
   const [_healthUpdatedAt, setHealthUpdatedAt] = useState<Date | null>(null);
-  const [search, setSearch] = useState('');
   const [providerFilter, setProviderFilter] = useState(() => searchParams.get('provider') ?? '');
   const [connectionFilter, setConnectionFilter] = useState(() => searchParams.get('connection') ?? '');
-  const [sortKey, setSortKey] = useState<SortKey>('id');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [page, setPage] = useState(1);
-  const [deleteError, setDeleteError] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter | ''>(() => {
+    const v = searchParams.get('status');
+    return STATUS_FILTERS.includes(v as StatusFilter) ? (v as StatusFilter) : '';
+  });
+  // Set by the connection form after the catalog loaded models into a new connection.
+  const loadedCount = Number(searchParams.get('loaded')) || 0;
+  const [routers, setRouters] = useState<Router[]>([]);
+  const [stateError, setStateError] = useState('');
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
-  const [conformanceRunning, setConformanceRunning] = useState<Record<string, boolean>>({});
-  const [conformanceError, setConformanceError] = useState<Record<string, string>>({});
-  const [testResults, setTestResults] = useState<Record<string, 'loading' | { ok: boolean; latencyMs: number; error?: string }>>({});
   const healthActive = useRef(true);
 
   // Health tab state
@@ -193,6 +189,18 @@ export function ModelsPage() {
       return next;
     }, { replace: true });
   }
+
+  function updateStatusFilter(v: string) {
+    setStatusFilter(v as StatusFilter | '');
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (v) next.set('status', v); else next.delete('status');
+      return next;
+    }, { replace: true });
+  }
+
+  // Which routers use a model is shown on unavailable rows; best-effort, needs router:read.
+  useEffect(() => { if (canRead && can('router:read')) getRouters().then(setRouters).catch(() => {}); }, []);
 
   function updateConnectionFilter(v: string) {
     setConnectionFilter(v);
@@ -271,83 +279,19 @@ export function ModelsPage() {
     });
   }
 
-  async function handleConformance(id: string) {
-    setConformanceRunning(r => ({ ...r, [id]: true }));
-    setConformanceError(e => ({ ...e, [id]: '' }));
-    try {
-      const result = await runModelConformance(id);
-      setModels(ms => ms.map(x => (x.id === id ? { ...x, conformance: result } : x)));
-    } catch (e) {
-      setConformanceError(er => ({ ...er, [id]: e instanceof Error ? e.message : String(e) }));
-    } finally {
-      setConformanceRunning(r => ({ ...r, [id]: false }));
-    }
-  }
-
-  async function handleTest(id: string) {
-    setTestResults(r => ({ ...r, [id]: 'loading' }));
-    const result = await testModel(id);
-    setTestResults(r => ({ ...r, [id]: result }));
-  }
-
-  function handleDelete(id: string) {
-    setConfirmState({
-      message: t('models.page.deleteConfirm', { id }),
-      onConfirm: async () => {
-        setConfirmState(null);
-        try {
-          await deleteModel(id);
-          setModels(m => m.filter(x => x.id !== id));
-          setDeleteError('');
-        } catch (e) {
-          setDeleteError(e instanceof Error ? e.message : String(e));
-        }
-      },
-    });
-  }
-
-  function handleSort(key: SortKey) {
-    if (key === sortKey) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortKey(key); setSortDir('asc'); }
-  }
-
-  // Reset page when filters change
-  useEffect(() => { setPage(1); }, [search, providerFilter, connectionFilter]);
-
   const providerOptions = useMemo(
     () => Array.from(new Set(models.map(m => m.provider))).sort(),
     [models],
   );
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return models.filter(m => {
-      if (providerFilter && m.provider !== providerFilter) return false;
-      if (connectionFilter && m.connectionId !== connectionFilter) return false;
-      if (!q) return true;
-      return m.id.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q) || (m.endpoint ?? '').toLowerCase().includes(q);
-    });
-  }, [models, search, providerFilter, connectionFilter]);
-
-  const sorted = useMemo(() => {
-    return [...filtered].sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case 'id':       cmp = a.id.localeCompare(b.id); break;
-        case 'provider': cmp = a.provider.localeCompare(b.provider); break;
-        case 'endpoint': cmp = (a.endpoint ?? '').localeCompare(b.endpoint ?? ''); break;
-        case 'input':    cmp = numOrInfinity(a.cost.inputPerMillion) - numOrInfinity(b.cost.inputPerMillion); break;
-        case 'output':   cmp = numOrInfinity(a.cost.outputPerMillion) - numOrInfinity(b.cost.outputPerMillion); break;
-        case 'cache':    cmp = numOrInfinity(a.cost.cachePerMillion) - numOrInfinity(b.cost.cachePerMillion); break;
-        case 'context':  cmp = numOrInfinity(a.contextWindow) - numOrInfinity(b.contextWindow); break;
-      }
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }, [filtered, sortKey, sortDir]);
-
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  useEffect(() => { if (page > totalPages) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
-  const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // Provider and connection filters narrow what the shared table receives; it does the rest (status, kind, search, sort, paging).
+  const scoped = useMemo(() => models.filter(m =>
+    (!providerFilter || m.provider === providerFilter) && (!connectionFilter || m.connectionId === connectionFilter)), [models, providerFilter, connectionFilter]);
+  function usedByTitle(m: Model): string | undefined {
+    if (!can('router:read')) return undefined;
+    const names = routers.filter(r => routerReferencesModel(r, m.id)).map(r => r.name);
+    return names.length ? t('models.page.status.usedBy', { routers: names.join(', ') }) : undefined;
+  }
 
   // ── Health tab computed ────────────────────────────────────────────────────
   const hFiltered = useMemo(() => {
@@ -391,36 +335,17 @@ export function ModelsPage() {
     else { setHSortKey(key); setHSortDir('asc'); }
   }
   const hTh = (label: string, key: HealthSortKey, align?: 'right') => (
-    <th style={{ cursor: 'pointer', userSelect: 'none', textAlign: align }} onClick={() => handleHSort(key)}>
+    <th style={{ cursor: 'pointer', userSelect: 'none', textAlign: align }} tabIndex={0} aria-sort={key === hSortKey ? (hSortDir === 'asc' ? 'ascending' : 'descending') : 'none'} onClick={() => handleHSort(key)} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleHSort(key); } }}>
       <span style={{ display: 'inline-flex', alignItems: 'center' }}>
         {label}<SortIcon col={key} sortKey={hSortKey} sortDir={hSortDir} />
       </span>
     </th>
   );
 
-  const thStyle: React.CSSProperties = { cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' };
-  const thInner = (label: string, key: SortKey) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center' }} onClick={() => handleSort(key)}>
-      {label}<SortIcon col={key} sortKey={sortKey} sortDir={sortDir} />
-    </span>
-  );
-
-  const tabStyle = (t: 'models' | 'health'): React.CSSProperties => ({
-    padding: '0 4px 12px',
-    fontSize: '0.9rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer',
-    color: tab === t ? 'var(--primary)' : 'var(--text-secondary)',
-    borderBottom: tab === t ? '2px solid var(--primary)' : '2px solid transparent',
-    transition: 'color 0.15s',
-    marginBottom: -1,
-  });
 
   if (!canRead) {
     return (
       <>
-        <div className="page-header">
-          <h1>{t('models.page.title')}</h1>
-          <p>{t('models.page.subtitle')}</p>
-        </div>
         <div className="page-body">
           <div className="empty-state"><ShieldOff size={40} /><p>{t('models.page.noPermission')}</p></div>
         </div>
@@ -430,179 +355,51 @@ export function ModelsPage() {
 
   return (
     <>
-      <div className="page-header" style={{ paddingBottom: 0 }}>
-        <h1>{t('models.page.title')}</h1>
-        <p>{t('models.page.subtitle')}</p>
-        <div style={{ display: 'flex', gap: 24, borderBottom: '1px solid var(--border)', marginTop: 12 }}>
-          <button style={tabStyle('models')} onClick={() => setTab('models')}>{t('models.page.tabs.models')}</button>
-          <button style={tabStyle('health')} onClick={() => setTab('health')}>{t('models.page.tabs.health')}</button>
-        </div>
-      </div>
-      <div className="page-body" style={{ paddingTop: 24 }}>
-        {deleteError && <div className="form-error" style={{ marginBottom: 20 }}>{deleteError}</div>}
+      <div className="page-body">
+        <p style={{ color: 'var(--text-secondary)', margin: '0 0 16px' }}>{t('models.page.subtitle')}</p>
+        <div style={{ marginBottom: 20 }}><SubTabs label={t('app.nav.models')} value={tab} onChange={setTab}
+          tabs={[{ key: 'models', label: t('models.page.tabs.models') }, { key: 'health', label: t('models.page.tabs.health') }]} /></div>
         {tab === 'models' && (
           <>
-            <div className="toolbar">
-              <span className="toolbar-title">
-                {filtered.length !== models.length
-                  ? t('models.page.toolbar.filteredCount', { filtered: filtered.length, count: models.length })
-                  : t('models.page.toolbar.count', { count: models.length })}
-              </span>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <SearchableSelect
-                  options={[{ value: '', label: t('models.page.filters.allProviders') }, ...providerOptions.map(p => ({ value: p, label: providerLabel(p) }))]}
-                  value={providerFilter}
-                  onChange={updateProviderFilter}
-                  placeholder={t('models.page.filters.allProviders')}
-                  style={{ width: 160 }}
-                />
-                <SearchableSelect
-                  options={[{ value: '', label: t('models.page.filters.allConnections') }, ...connections.map(c => ({ value: c.id, label: c.label }))]}
-                  value={connectionFilter}
-                  onChange={updateConnectionFilter}
-                  placeholder={t('models.page.filters.allConnections')}
-                  style={{ width: 180 }}
-                />
-                <div style={{ position: 'relative' }}>
-                  <Search size={14} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                  <input
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder={t('models.page.filters.searchPlaceholder')}
-                    style={{ paddingLeft: 28, paddingRight: search ? 28 : 10, height: 32, fontSize: '0.85rem', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', outline: 'none', width: 200 }}
-                  />
-                  {search && (
-                    <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
-                {canWriteModels && (
-                  <>
-                    <Link to="/dashboard/models/discover" className="btn">
-                      <Telescope size={16} /> {t('models.page.discover')}
-                    </Link>
-                    <Link
-                      to={connectionFilter ? `/dashboard/models/new?connection=${encodeURIComponent(connectionFilter)}` : '/dashboard/models/new'}
-                      className="btn btn-primary"
-                    >
-                      <Plus size={16} /> {t('models.page.addModel')}
-                    </Link>
-                  </>
-                )}
+            {loadedCount > 0 && (
+              <div role="status" className="form-error" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(16,185,129,0.08)', color: 'var(--success)', borderColor: 'rgba(16,185,129,0.2)' }}>
+                <span style={{ flex: 1 }}>{t('models.page.state.loaded', { count: loadedCount })}</span>
+                <button className="btn-icon" aria-label={t('models.page.state.dismiss')} onClick={() => setSearchParams(prev => { const n = new URLSearchParams(prev); n.delete('loaded'); return n; }, { replace: true })}>
+                  <X size={14} />
+                </button>
               </div>
-            </div>
-            {loading ? (
-              <div className="loading-center"><div className="spinner" /></div>
-            ) : models.length === 0 ? (
-              <div className="empty-state"><Server size={40} /><p>{t('models.page.empty.noModels')}</p></div>
-            ) : sorted.length === 0 ? (
-              <div className="empty-state"><Search size={40} /><p>{t('models.page.empty.noMatches')}</p></div>
-            ) : (
-              <>
-                <div className="table-wrap" style={{ overflowX: 'auto' }}>
-                  <table style={{ minWidth: 700 }}>
-                    <thead>
-                      <tr>
-                        <th style={thStyle}>{thInner(t('models.page.columns.id'), 'id')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.provider'), 'provider')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.endpoint'), 'endpoint')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.input'), 'input')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.output'), 'output')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.cache'), 'cache')}</th>
-                        <th style={thStyle}>{thInner(t('models.page.columns.context'), 'context')}</th>
-                        <th>{t('models.page.columns.conformance')}</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {paginated.map(m => (
-                          <tr
-                            key={m.id}
-                            {...(canWriteModels ? {
-                              style: { cursor: 'pointer' },
-                              onClick: () => navigate(`/dashboard/models/${encodeURIComponent(m.id)}`),
-                            } : {})}
-                          >
-                            <td><span className="mono">{m.id}</span></td>
-                            <td><span className={`badge badge-${m.provider}`}>{providerLabel(m.provider)}</span></td>
-                            <td><span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{m.endpoint}</span></td>
-                            <td>{price(m.cost.inputPerMillion)}</td>
-                            <td>{price(m.cost.outputPerMillion)}</td>
-                            <td>{price(m.cost.cachePerMillion)}</td>
-                            <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
-                            <td onClick={e => e.stopPropagation()}>
-                              {(() => {
-                                const c = m.conformance;
-                                const err = conformanceError[m.id];
-                                if (conformanceRunning[m.id]) return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('models.page.conformance.running')}</span>;
-                                if (err) return <span style={{ fontSize: '0.7rem', color: 'var(--danger)' }} title={err}>{t('models.page.conformance.error', { error: err.slice(0, 40) })}</span>;
-                                if (!c) return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }} title={t('models.page.conformance.notRun')}>{t('models.page.conformance.unverified')}</span>;
-                                const failed = c.cases.filter(x => x.status === 'fail').map(x => x.id).join(', ');
-                                const date = new Date(c.verifiedAt).toLocaleDateString();
-                                return (
-                                  <span style={{ fontSize: '0.7rem', whiteSpace: 'nowrap', color: c.status === 'conformant' ? 'var(--success)' : 'var(--warning)' }}
-                                    title={failed ? t('models.page.conformance.failedCases', { cases: failed }) : undefined}>
-                                    {t(`models.page.conformance.${c.status}`, { date })}
-                                  </span>
-                                );
-                              })()}
-                            </td>
-                            <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }} onClick={e => e.stopPropagation()}>
-                              {(() => {
-                                const tr = testResults[m.id];
-                                if (tr === 'loading') return <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>…</span>;
-                                if (tr) return (
-                                  <span style={{ fontSize: '0.7rem', color: tr.ok ? 'var(--success)' : 'var(--danger)', whiteSpace: 'nowrap' }} title={tr.error}>
-                                    {tr.ok ? `✓ ${tr.latencyMs}ms` : `✗ ${tr.error?.slice(0, 30)}`}
-                                  </span>
-                                );
-                                return null;
-                              })()}
-                              <button className="btn-icon" onClick={() => handleTest(m.id)} title={t('models.page.actions.test')}>
-                                <FlaskConical size={15} />
-                              </button>
-                              {canWriteModels && (
-                                <>
-                                  <button className="btn-icon" disabled={conformanceRunning[m.id]} onClick={() => handleConformance(m.id)} title={t('models.page.actions.verify')}>
-                                    <ShieldCheck size={15} />
-                                  </button>
-                                  <Link to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.clone')}>
-                                    <Copy size={15} />
-                                  </Link>
-                                  <Link to={`/dashboard/models/${encodeURIComponent(m.id)}`} className="btn-icon" title={t('models.page.actions.edit')}>
-                                    <Edit2 size={15} />
-                                  </Link>
-                                  <button className="btn-icon danger" onClick={() => handleDelete(m.id)} title={t('models.page.actions.remove')}>
-                                    <Trash2 size={15} />
-                                  </button>
-                                </>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-                {totalPages > 1 && (
-                  <div style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12,
-                    marginTop: 16, padding: '10px 0',
-                  }}>
-                    <button className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>
-                      {t('models.page.pagination.previous')}
-                    </button>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      {t('models.page.pagination.pageOf', { page, totalPages })}
-                      <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('models.page.pagination.total', { count: sorted.length })}</span>
-                    </span>
-                    <button className="btn btn-sm btn-secondary" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-                      {t('models.page.pagination.next')}
-                    </button>
-                  </div>
-                )}
-              </>
             )}
+            {stateError && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{stateError}</div>}
+            <ModelTable
+              models={scoped}
+              totalCount={models.length}
+              showProvider
+              loading={loading}
+              statusFilter={statusFilter}
+              onStatusFilter={updateStatusFilter}
+              canWrite={canWriteModels}
+              usedBy={usedByTitle}
+              onModelsChange={fn => setModels(fn)}
+              onError={setStateError}
+              toolbarExtra={(
+                <>
+                  <SearchableSelect
+                    options={[{ value: '', label: t('models.page.filters.allProviders') }, ...providerOptions.map(p => ({ value: p, label: providerLabel(p) }))]}
+                    value={providerFilter}
+                    onChange={updateProviderFilter}
+                    placeholder={t('models.page.filters.allProviders')}
+                    style={{ width: 160 }}
+                  />
+                  <SearchableSelect
+                    options={[{ value: '', label: t('models.page.filters.allConnections') }, ...connections.map(c => ({ value: c.id, label: c.label }))]}
+                    value={connectionFilter}
+                    onChange={updateConnectionFilter}
+                    placeholder={t('models.page.filters.allConnections')}
+                    style={{ width: 180 }}
+                  />
+                </>
+              )}
+            />
           </>
         )}
 
@@ -619,7 +416,7 @@ export function ModelsPage() {
                     ? t('models.page.toolbar.filteredCount', { filtered: hFiltered.length, count: models.length })
                     : t('models.page.toolbar.count', { count: models.length })}
                 </span>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div className="toolbar-actions">
                   {canManage && (
                     <button className="btn btn-secondary" disabled={resetBusy !== null} onClick={confirmResetAll} title={t('models.page.health.resetAllTitle')}>
                       {resetBusy === 'all' ? <span className="spinner" /> : <><RotateCcw size={14} /> {t('models.page.health.resetAll')}</>}
@@ -716,20 +513,7 @@ export function ModelsPage() {
                       </tbody>
                     </table>
                   </div>
-                  {hTotalPages > 1 && (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 16, padding: '10px 0' }}>
-                      <button className="btn btn-sm btn-secondary" disabled={hPage <= 1} onClick={() => setHPage(p => Math.max(1, p - 1))}>
-                        {t('models.page.pagination.previous')}
-                      </button>
-                      <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                        {t('models.page.pagination.pageOf', { page: hPage, totalPages: hTotalPages })}
-                        <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{t('models.page.pagination.total', { count: hSorted.length })}</span>
-                      </span>
-                      <button className="btn btn-sm btn-secondary" disabled={hPage >= hTotalPages} onClick={() => setHPage(p => p + 1)}>
-                        {t('models.page.pagination.next')}
-                      </button>
-                    </div>
-                  )}
+                  <Pagination page={hPage} totalPages={hTotalPages} onPage={setHPage} total={t('models.page.pagination.total', { count: hSorted.length })} />
                 </>
               )}
             </>

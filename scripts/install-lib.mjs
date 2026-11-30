@@ -64,6 +64,18 @@ export function uninstallPaths(dir, fallbackFiles) {
   return out;
 }
 
+/** Parent directories of the uninstalled paths, deepest first: the only ones uninstall may remove (when left empty). */
+export function installedDirs(paths) {
+  const dirs = new Set();
+  for (const p of paths) for (let d = path.posix.dirname(p); d !== '.'; d = path.posix.dirname(d)) dirs.add(d);
+  return [...dirs].sort((a, b) => b.split('/').length - a.split('/').length);
+}
+
+/** True when the environment says an automated test is running: install tests must then use a sandbox. */
+export function isTestRun(env) {
+  return env.ROUTERLY_INSTALL_TEST === '1' || !!env.VITEST || env.NODE_ENV === 'test';
+}
+
 /** Marker file that makes a folder a valid sandbox for installer tests. */
 export const SANDBOX_MARKER = '.routerly-sandbox';
 /** Real locations an installer test must never use, nor contain. */
@@ -87,4 +99,24 @@ export function targetProblem(dir) {
   if (fs.existsSync(path.join(dir, '.git'))) return `${dir} is a git work tree, not an install folder`;
   if (fs.readdirSync(dir).length > 0) return `${dir} is not empty and is not a Routerly install`;
   return null;
+}
+
+/** ROUT-555 — read settings.json without silently swallowing errors.
+ *  Returns { settings, problem }: ENOENT => { settings: null }; unreadable/corrupt => problem text. */
+export function readSettings(file) {
+  let raw;
+  try { raw = fs.readFileSync(file, 'utf-8'); }
+  catch (e) {
+    if (e.code === 'ENOENT') return { settings: null, problem: null };
+    return { settings: null, problem: `cannot read ${file} (${e.code ?? e.message}); re-run with sudo (or as the owner of the file)` };
+  }
+  try { return { settings: JSON.parse(raw), problem: null }; }
+  catch (e) { return { settings: null, problem: `${file} is not valid JSON (${e.message}); fix or remove it before updating` }; }
+}
+
+/** ROUT-412 — CLI wrapper: the caller's ROUTERLY_HOME wins over the install default (per-session accounts). */
+export function cliWrapper(win32, homeExpr, cliEntry) {
+  return win32
+    ? `@echo off\nif not defined ROUTERLY_HOME set ROUTERLY_HOME=${homeExpr}\nnode "${cliEntry}" %*\n`
+    : `#!/bin/sh\nexport ROUTERLY_HOME="\${ROUTERLY_HOME:-${homeExpr}}"\nexec node "${cliEntry}" "$@"\n`;
 }

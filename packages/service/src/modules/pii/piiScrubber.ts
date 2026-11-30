@@ -44,21 +44,29 @@ export interface EffectivePii {
  * reports "2 of 5 policies active", which is only meaningful if it counts them
  * by the same rule the scrubber uses.
  */
-export function activePolicies(policies: PiiPolicy[], direction: 'input' | 'output'): PiiPolicy[] {
+export function activePolicies(
+  policies: PiiPolicy[],
+  direction: 'input' | 'output',
+  mode: 'redact' | 'reversible' = 'redact',
+): PiiPolicy[] {
   return policies.filter((p) => {
     if (p.enabled === false) return false;
+    if ((p.mode ?? 'redact') !== mode) return false;
+    // A reversible policy masks the request and restores the answer: it has no
+    // output-side redaction (that would erase what the restore gives back).
+    if (mode === 'reversible') return direction === 'input' && (p.target === 'request' || p.target === 'both');
     return direction === 'input'
       ? (p.target === 'request' || p.target === 'both')
       : (p.target === 'response' || p.target === 'both');
   });
 }
 
-export function mergePolicies(policies: PiiPolicy[], direction: 'input' | 'output'): EffectivePii {
+export function mergePolicies(policies: PiiPolicy[], direction: 'input' | 'output', mode: 'redact' | 'reversible' = 'redact'): EffectivePii {
   const entitySet = new Set<PiiEntity>();
   const patternSet = new Set<string>();
   let bufferSize: number | undefined;
 
-  for (const p of activePolicies(policies, direction)) {
+  for (const p of activePolicies(policies, direction, mode)) {
     for (const e of (p.entities ?? ALL_ENTITIES)) entitySet.add(e);
     for (const pat of (p.customPatterns ?? [])) patternSet.add(pat);
     if (p.outputBufferSize !== undefined) {
@@ -86,6 +94,8 @@ export function scrubPii(
   text: string,
   entities: string[],
   customPatterns?: string[],
+  /** Reversible mode: returns the placeholder for a matched value (and remembers it). */
+  tokenFor?: (label: string, value: string) => string,
 ): { text: string; found: string[]; counts: Record<string, number> } {
   const active = new Set(entities);
   const counts: Record<string, number> = {};
@@ -93,18 +103,18 @@ export function scrubPii(
 
   for (const detector of DETECTORS) {
     if (!active.has(detector.entity)) continue;
-    result = result.replace(detector.re, () => {
+    result = result.replace(detector.re, (m) => {
       counts[detector.entity] = (counts[detector.entity] ?? 0) + 1;
-      return detector.placeholder;
+      return tokenFor ? tokenFor(detector.placeholder.slice(1, -1), m) : detector.placeholder;
     });
   }
 
   for (const pattern of (customPatterns ?? [])) {
     try {
       const re = new RegExp(pattern, 'gi');
-      result = result.replace(re, () => {
+      result = result.replace(re, (m) => {
         counts.CUSTOM = (counts.CUSTOM ?? 0) + 1;
-        return '[REDACTED]';
+        return tokenFor ? tokenFor('REDACTED', m) : '[REDACTED]';
       });
     } catch { /* skip invalid regex */ }
   }

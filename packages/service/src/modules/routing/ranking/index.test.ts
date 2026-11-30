@@ -38,8 +38,8 @@ describe('RANKING_MAP', () => {
     for (const id of RANKING_ALGORITHMS) expect(typeof RANKING_MAP[id]).toBe('function')
   })
 
-  it('default: weighted mean of the raw points, best first (argmax)', () => {
-    const out = RANKING_MAP.default({
+  it('default: weighted mean of the raw points, best first (argmax)', async () => {
+    const out = await RANKING_MAP.default({
       scoringCandidates: [candidate('a'), candidate('b'), candidate('c')],
       successfulResults: [
         { type: 'cheapest', weight: 2, routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.5 }, { model: 'c', point: 0 }] },
@@ -55,8 +55,8 @@ describe('RANKING_MAP', () => {
     expect(out.models).toEqual([{ model: 'a', weight: 3 }, { model: 'b', weight: 2 }, { model: 'c', weight: 1 }])
   })
 
-  it('default: a policy with equal points abstains, and all-abstained picks uniformly via the injected rng', () => {
-    const out = RANKING_MAP.default({
+  it('default: a policy with equal points abstains, and all-abstained picks uniformly via the injected rng', async () => {
+    const out = await RANKING_MAP.default({
       scoringCandidates: [candidate('a'), candidate('b')],
       successfulResults: [{ type: 'fairness', weight: 1, routing: [{ model: 'a', point: 0.5 }, { model: 'b', point: 0.5 }] }],
       selector: 'argmax',
@@ -68,8 +68,8 @@ describe('RANKING_MAP', () => {
     expect(out.models.map(m => m.model)).toEqual(['b', 'a']) // floor(0.9 * 2) = 1 -> b first
   })
 
-  it('default: hands the profile selector the scored list', () => {
-    const out = RANKING_MAP.default({
+  it('default: hands the profile selector the scored list', async () => {
+    const out = await RANKING_MAP.default({
       scoringCandidates: [candidate('a'), candidate('b')],
       successfulResults: [{ type: 'x', weight: 1, routing: [{ model: 'a', point: 0.25 }, { model: 'b', point: 0.75 }] }],
       selector: 'weighted-random',
@@ -79,9 +79,9 @@ describe('RANKING_MAP', () => {
     expect(out.models.map(m => m.model)).toEqual(['a', 'b'])
   })
 
-  it('default: a stale removed selector (profile not yet migrated) falls back to argmax without throwing', () => {
+  it('default: a stale removed selector (profile not yet migrated) falls back to argmax without throwing', async () => {
     for (const stale of ['cheapest', 'lowest-latency', 'round-robin']) {
-      const out = RANKING_MAP.default({
+      const out = await RANKING_MAP.default({
         scoringCandidates: [candidate('a'), candidate('b')],
         successfulResults: [{ type: 'x', weight: 1, routing: [{ model: 'a', point: 0.1 }, { model: 'b', point: 0.9 }] }],
         selector: stale as SelectorType,

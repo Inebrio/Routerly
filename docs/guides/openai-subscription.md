@@ -44,13 +44,13 @@ This token is not auto-refreshed. When it expires, generate a new one and update
 
 ### Via the dashboard
 
-Go to **Models > Add Model** and fill in:
+Go to **Models > Add model** and fill in:
 
 | Field | Value |
 |-------|-------|
 | Provider | OpenAI (ChatGPT Plus/Pro subscription) |
-| Model Preset | pick from the list, or enter a custom model name |
-| Subscription OAuth Token | paste the token |
+| Model preset | pick from the list, or enter a custom model name |
+| Subscription OAuth token | paste the token |
 
 The endpoint URL is filled in automatically.
 

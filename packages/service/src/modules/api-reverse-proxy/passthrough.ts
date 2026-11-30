@@ -2,9 +2,11 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { ModelConfig, RouterConfig } from '@routerly/shared';
 import { requestTypeFromPath } from '@routerly/shared';
+import { upstreamModelName } from '../provider/compat/normalize.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { resolveRouterByToken, extractRouterToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
+import { evaluatePrivacy, isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { appendActivity } from '../usage/activity.js';
 
 /**
@@ -54,13 +56,15 @@ export function pickUpstreamModel(
 
 /**
  * A body naming the model by its registered Routerly id (e.g. `vendor/name`)
- * gets the upstream model name instead: the provider does not know the id.
+ * gets the upstream model name instead (`upstreamModelId`, or the id without its
+ * provider prefix): the provider does not know the id.
  * Any other body (bare name, unknown model, non-JSON) is returned untouched.
  */
 export function withUpstreamModelName(body: IncomingBody, model: ModelConfig): IncomingBody {
   if (!body || Buffer.isBuffer(body) || typeof body !== 'object') return body;
-  if (body.model !== model.id || !model.upstreamModelId) return body;
-  return { ...body, model: model.upstreamModelId };
+  if (body.model !== model.id) return body;
+  const name = upstreamModelName(model);
+  return name === model.id ? body : { ...body, model: name };
 }
 
 /**
@@ -106,6 +110,9 @@ export function buildUpstreamHeaders(
   }
   return out;
 }
+
+/** Upstream response headers anthropic-web forwards (everything else is claude.ai/Cloudflare noise). Shared with the oauthForward lane. */
+export const WEB_RESPONSE_HEADERS = new Set(['content-type', 'cache-control', 'retry-after', 'request-id']);
 
 const HOP_BY_HOP_RESPONSE = new Set([
   'content-encoding',
@@ -224,6 +231,17 @@ export async function passthroughHandler(
     });
   }
 
+  // The picked model is never swapped for an eligible one: the client addressed this model.
+  const privacy = await resolvePrivacyRequirements(router);
+  if (isActive(privacy)) {
+    const { eligible, reasons } = evaluatePrivacy(model.effectivePrivacy, privacy);
+    if (!eligible) {
+      request.log.warn({ routerId: router.id, modelId: model.id, reasons }, 'pass-through refused: model does not satisfy the privacy requirements');
+      const refusal = privacyRefusal('openai');
+      return reply.code(refusal.status).send(refusal.body);
+    }
+  }
+
   const targetUrl = buildUpstreamUrl(model, url);
   const headers = buildUpstreamHeaders(model, request.headers);
 
@@ -254,7 +272,11 @@ export async function passthroughHandler(
   }
 
   upstream.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
+    const k = key.toLowerCase();
+    if (HOP_BY_HOP_RESPONSE.has(k)) return;
+    // claude.ai cookies and Cloudflare headers are not the gateway's (ROUT-454).
+    if (model.provider === 'anthropic-web' && !WEB_RESPONSE_HEADERS.has(k)) return;
+    reply.header(key, value);
   });
 
   request.log.info(

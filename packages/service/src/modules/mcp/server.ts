@@ -53,7 +53,7 @@ function toAuthContext(authInfo: AuthInfo | undefined): McpAuthContext {
 export function buildMcpServer(registry: McpToolRegistry, container: ServiceContainer): Server {
   void container
   const server = new Server(
-    { name: 'routerly', version: '0.6.0' },
+    { name: 'routerly', version: '0.6.1' },
     { capabilities: { tools: {} } },
   )
 

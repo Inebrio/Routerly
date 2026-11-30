@@ -20,21 +20,23 @@
     "nav": {
       "overview": "概要",
       "providers": "プロバイダー",
+      "connections": "接続",
       "models": "モデル",
       "profiles": "プロファイル",
       "routers": "ルーター",
       "experiments": "実験",
       "usage": "使用状況",
-      "timeline": "Timeline",
       "playground": "プレイグラウンド",
       "settings": "設定",
       "connectApp": "アプリを接続",
       "help": "ヘルプ",
-      "signOut": "ログアウト"
+      "signOut": "ログアウト",
+      "spendGroups": "支出グループ",
+      "mcp": "MCP ゲートウェイ"
     },
     "banner": {
       "permissionWarning": "一部の設定ファイルは許可的なアクセス権を持っています ({{files}})。スタートアップとリクエストは引き続き機能します。設定 → セキュリティから修正するか、必要に応じてホストファイルシステムから修正してください。",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "一部のデータは一時的に利用できません。管理者に通知されました。",
       "dismiss": "閉じる",
       "updateAvailable": "Routerly v{{latest}}が利用可能です。現在のバージョンはv{{current}}です。",
       "updateLink": "設定で更新",
@@ -49,6 +51,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "これは閲覧できますが変更できません：{{permission}}権限が必要です。",
     "time": {
       "secondsAgo": "{{count}}秒前",
       "secondsAgo_other": "{{count}}秒前",
@@ -128,14 +131,21 @@
         "period": "期間",
         "rolling": "ローリング"
       },
+      "errors": {
+        "value": "0より大きい数値を入力するか、上限を削除してください。",
+        "amount": "0より大きい整数を入力してください。"
+      },
       "fmt": {
         "requests": "{{value}}リクエスト",
         "inputTokens": "{{value}}入力トークン",
         "outputTokens": "{{value}}出力トークン",
         "totalTokens": "{{value}}合計トークン",
-        "everyRolling": "{{metric}}毎{{amount}}{{unit}}",
-        "perPeriod": "{{metric}}毎{{period}}"
-      }
+        "everyRolling": "{{metric}}毎{{window}}",
+        "perPeriod": "{{metric}}, {{period}}"
+      },
+      "used": "使用済み: {{used}}",
+      "reached": "上限に達しました",
+      "resets": "{{date}} にリセット"
     },
     "savings": {
       "title": "ルーティングで節約された金額",
@@ -154,6 +164,11 @@
       "routed": "ルーティング: {{value}}",
       "saved": "節約: {{value}}",
       "usdThisPeriod": "この期間のUSD",
+      "unpriced_one": "{{count}} 件の価格不明の呼び出しは含まれていません",
+      "unpriced_other": "{{count}} 件の価格不明の呼び出しは含まれていません",
+      "tokensUnknown_one": "トークン数のない呼び出し {{count}} 件は含まれていません",
+      "tokensUnknown_other": "トークン数のない呼び出し {{count}} 件は含まれていません",
+      "unknownCost": "これらの呼び出しの価格は不明です",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
       "in": "入力: {{value}}",
@@ -161,17 +176,34 @@
       "tokenSubWithCache": "{{in}}入力・{{out}}出力・{{cached}}キャッシュ",
       "tokenSub": "{{in}}入力・{{out}}出力",
       "cutByOptimizers": "オプティマイザーで{{value}}削減",
-      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値"
+      "fewerThanAlways": "常に{{model}}よりも{{value}}少ない、推定値",
+      "cutByCompactor": "コンパクタによる{{value}}カット"
     },
     "optimizerSteps": {
       "downloaded": "ダウンロード済み",
       "thisStepRunsOn": "このステップは次で実行されます",
-      "defaultCheckpoint": "デフォルトチェックポイント"
+      "defaultCheckpoint": "デフォルトチェックポイント",
+      "runtime": {
+        "notInstalled": "オプションの @huggingface/transformers 依存関係がサービスホストにインストールされていません。インストールしてサービスを再起動するまで、このステップは利用できません。",
+        "loadFailed": "オプションの依存関係はインストールされていますが、そのネイティブライブラリはサービスホスト上で読み込めません（例えば、Alpineイメージ上のglibc専用バイナリなど）。このステップはこのホストでは利用できません。"
+      },
+      "checkpointAria": "LLMLingua-2 チェックポイント",
+      "checkpointsNote": "サービスホスト上のチェックポイント。共有されており、選択されたすべてのルーターが同じダウンロードを使用します。",
+      "defaultBadge": "デフォルト",
+      "download": "ダウンロード",
+      "downloadingLabel": "{{label}} をダウンロード中",
+      "needsCheckpoint": "このステップを有効にするには、下のチェックポイントをダウンロードしてください",
+      "noneInstalled": "インストールされている最適化ツールはありません。",
+      "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
+      "progressOf": "{{loaded}} / {{total}} MB",
+      "retry": "再試行",
+      "startFailed": "ダウンロードの開始に失敗しました"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
       "subtitle": "ポリシーはリクエストのルーティング方法を決定します。上から順に実行されます。",
       "removePolicy": "ポリシーを削除",
+      "disabledBadge": "無効",
       "removeIntent": "インテントを削除",
       "removeExample": "例を削除",
       "routingModels": "ルーティングモデル",
@@ -196,6 +228,7 @@
         "llm": "AIルーティングポリシー",
         "rate-limit": "レート制限ポリシー",
         "budget-remaining": "予算残高ポリシー",
+        "window-pacing": "ウィンドウペーシングポリシー",
         "semantic-intent": "セマンティックインテントポリシー",
         "health": "ヘルスポリシー",
         "context": "コンテキストポリシー",
@@ -203,7 +236,10 @@
         "performance": "パフォーマンスポリシー",
         "fairness": "公平性ポリシー",
         "cheapest": "最安値ポリシー",
-        "model-preference": "モデル設定ポリシー"
+        "model-preference": "モデル設定ポリシー",
+        "quota-first": "quota-first ポリシー",
+        "decision": "判定モデル",
+        "quota-reserve": "クォータリザーブ ポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
@@ -215,10 +251,122 @@
         "rate-limit": "プロバイダーレート制限(HTTP 429)に達するリスクを軽減するために、最近の呼び出し頻度が高いモデルにペナルティを与えます。スコアを0に強制するカスタマイズ可能なハードしきい値をサポートします。",
         "fairness": "最近成功した呼び出しを受けたモデルにペナルティを与えることでトラフィックを均等に分配します。負荷が単一のモデルに集中するのを防ぐためのソフトラウンドロビンとして機能します。",
         "budget-remaining": "すべての構成済み制限全体の残りの予算ヘッドルームに基づいてモデルをスコアします。しきい値に達する前に残りの余裕が大きいモデルを優先し、消費を先回りして分散させます。",
+        "window-pacing": "プロバイダーのクォータウィンドウ（セッション、日、週、月）の消費ペースを調整：期待ペース以下のモデルを優先し、特にリセット直前を重視し、先行しすぎているものは避ける。利用可能な場合は実際のプロバイダークォータを使用。データがない場合はスコアは中立。",
         "semantic-intent": "埋め込みを使用してセマンティックインテントによってリクエストを分類し、候補プールをそのインテントにマップされたモデルに限定します。確実なマッチはプールをハードフィルターします。曖昧なマッチはトップ2プールをマージします。未知のリクエストはすべての候補をパススルーします。",
-        "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。"
+        "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
+        "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
+        "decision": "判定モデルがリクエストを評価します。$t(common.routingPolicies.settings.modeModels) モードでは各候補をスコアリングし、$t(common.routingPolicies.settings.modeIntents) モードではカテゴリを認識して、そのカテゴリ外の候補を除外します。確信が持てない場合や応答がない場合、ポリシーは動作しません。",
+        "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。"
       },
-      "selectModel": "モデルを選択"
+      "selectModel": "モデルを選択",
+      "context": {
+        "allowCompaction": "コンパクションを許可",
+        "allowCompactionHint": "コンテキストウィンドウが小さすぎるモデルを除外する代わりに、コンパクタにリクエストを縮小させて適合させます。ルーターのコンパクタが有効な場合にのみ効果があります。",
+        "feasibilityRatio": "実現可能性比率",
+        "compactScore": "コンパクションスコア",
+        "ratioInvalid": "実現可能性比率は1より大きくなければなりません。",
+        "scoreInvalid": "コンパクションスコアは0から1の間でなければなりません。"
+      },
+      "budgetRemaining": {
+        "nearLimit": "限界に近い（使用割合 0–1）",
+        "penalty": "限界近くのペナルティ（0–1）"
+      },
+      "windowPacing": {
+        "gain": "傾斜",
+        "nearReset": "リセット直前以下（時間配分 0–1）",
+        "nearResetBoost": "リセット直前のブースト",
+        "minElapsed": "ウィンドウの開始を無視（時間比 0–0.5）",
+        "kinds": "対象ウィンドウ",
+        "kindsPlaceholder": "セッション、日、週、月",
+        "kind": {
+          "session": "セッション",
+          "daily": "日",
+          "weekly": "週",
+          "monthly": "月",
+          "rolling": "ローリング（ウィンドウ名に長さを含む）"
+        },
+        "errors": {
+          "invalid": "ウィンドウのペーシング設定が無効です。",
+          "outOfRange": "{{field}} は {{min}} から {{max}} の間でなければなりません。",
+          "notANumber": "{{field}} は数値でなければなりません。",
+          "unknownKey": "不明な設定 “{{key}}”。",
+          "invalidKind": "このウィンドウ種別は無効です。",
+          "duplicateKind": "同じウィンドウ種別が重複しています。",
+          "emptyKinds": "少なくとも1つのウィンドウ種別を選択してください。",
+          "notAnObject": "設定はオブジェクトである必要があります。"
+        }
+      },
+      "settings": {
+        "fallbackModelIds": "フォールバックモデル",
+        "embeddingProvider": "埋め込みプロバイダー",
+        "memory": "メモリ",
+        "thinking": "思考",
+        "includeReason": "理由を含める",
+        "windowMinutes": "ウィンドウ（分）",
+        "bonus": "ボーナス",
+        "circuitBreaker": "サーキットブレーカー",
+        "halfLifeMinutes": "半減期（分）",
+        "minSamples": "最小サンプル数",
+        "pseudoCounts": "擬似カウント",
+        "yes": "はい",
+        "no": "いいえ",
+        "mode": "モード",
+        "modeModels": "モデル",
+        "modeIntents": "インテント",
+        "model": "モデル",
+        "timeoutMs": "最大待機時間（ms）",
+        "minConfidence": "最低信頼度",
+        "reservePercent": "リザーブ（クォータの割合）"
+      },
+      "quotaFirst": {
+        "onExhausted": "無料枠が尽きたとき",
+        "onExhaustedHint": "無料枠を使い切ると、他に利用できるモデルがない場合にのみ試行されます。",
+        "exclude": "最後の手段としてのみ使う",
+        "base": "基本スコア",
+        "baseScore": "基本スコア（0–1）"
+      },
+      "modelPreference": {
+        "whenClientPicks": "クライアントがモデルを指定した場合",
+        "prefer": "優先する",
+        "only": "そのモデルのみ使う",
+        "preferHint": "そのモデルにボーナスが付きます。他のポリシーが別のモデルを選ぶこともあります。",
+        "onlyHint": "そのモデルだけが応答し、他のポリシーは実行されません。ルーターにない名前は 404 になります。",
+        "requiredSetting": "クライアント指定のモデルのみ"
+      },
+      "ambiguityMarginHint": "最上位と2位のインテント間の最小差です。この差が小さいと分類は「あいまい」となり、両方の候補プールが統合されます。",
+      "autoPlaceholder": "自動",
+      "confidenceThresholdHint": "分類の有効判定に必要な最小コサイン類似度スコアです。これ未満の場合「不明」とされ、フィルタリングは行われません。",
+      "examplesCount": "例：{{n}}件",
+      "includeReasonHint": "有効にすると、ルーティングモデルが各スコアに簡単な説明を付加します。デバッグに役立ちますが出力トークン数が増えます。",
+      "intentNamesHint": "名前は自動的に正規化されます（例：「Customer Support」は customer_support になります）。",
+      "intentsHint": "各インテントは、要求のカテゴリを表す例文のグループです。ユーザーメッセージがインテント例に近いほどスコアが高くなります。",
+      "maxCompletionTokensHint": "ルーティングモデルの出力トークン数を制限します。空欄の場合はプロバイダーのデフォルトが使用されます。",
+      "maxPromptCharsHint": "ルーティングプロンプトの最大文字数を制限します。ユーザーのリクエストは先に保持され（末尾、システムリマインダーブロック除く）、システムプロンプトは残りを使用します。制限なしには空欄にしてください。",
+      "memoryHint": "有効にすると、会話履歴の最後のN件のメッセージがルーティングプロンプトに含まれ、AIルーターに追加コンテキストを与えます。",
+      "moreExamples": "さらに{{n}}件表示",
+      "noExamples": "まだ例がありません。以下に代表的なフレーズを追加してください。",
+      "noPolicies": "ルーティングポリシーが設定されていません。",
+      "nonePlaceholder": "なし",
+      "thinkingHint": "有効かつルーティングモデルが対応していれば、拡張思考が使用され、より正確なルーティング判断が可能になります。これによりレイテンシが大幅に増加します。",
+      "decision": {
+        "addModel": "判定モデルを追加",
+        "modePick": "モデルがリクエストを判定する方法を選択してください。",
+        "modelsHint": "ルーターの各候補をスコアリングします。そのスコアは他のポリシーと合わせて重み付けされます。",
+        "intentsModeHint": "リクエストのカテゴリを認識し、そのカテゴリの候補のみを保持します。",
+        "intentsHint": "各インテントは1つのカテゴリの例文をまとめたものです。各インテントの候補モデルはルーターの $t(routers.layout.tabs.routing) タブで設定します。",
+        "guidanceHint": "ルーターの$t(routers.layout.tabs.routing)タブにある対象モデルの下のモデルごとのガイダンス（$t(routers.routing.targetModels.promptDefinition)）もこのポリシーに適用されます。",
+        "minConfidenceHint": "この信頼度を下回ると、ポリシーは動作しません。",
+        "intentsProfileHint": "各インテントは1つのカテゴリの例文をまとめます。各インテントのカードで候補モデルを選択してください。",
+        "intentModels": "候補モデル",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): モデルの判定方法（$t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents)）を選択してください。",
+          "model": "$t(common.routingPolicies.labels.decision): 決定モデルを選択してください。",
+          "intents": "$t(common.routingPolicies.labels.decision): インテントを少なくとも1つ追加してください。",
+          "examples": "インテント{{intent}}: 例を少なくとも1つ追加してください。",
+          "models": "インテント{{intent}}: 候補モデルを少なくとも1つ選択してください。",
+          "other": "$t(common.routingPolicies.labels.decision): {{field}}の値が有効ではありません。"
+        }
+      }
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -256,7 +404,40 @@
       "injectionWarningTitle": "インジェクションによってリクエストペイロードが変更されました",
       "injectionWarningBody": "1つ以上のルールが発信リクエストのシステムプロンプトに指示をインジェクトするため、プロバイダーに送信されるペイロードが変更されます。追加のモデル呼び出しは行われず、何もブロックされません。提供するモデルは指示を自己実行します。",
       "streamingDisabledWarningTitle": "このルーターではストリーミングが無効化されています",
-      "streamingDisabledWarningBody": "1つ以上のルールがレスポンスをブロックするように構成されている場合(ターゲット: レスポンスまたは両方)。ブロッキング決定がなされる前に全レスポンスを検査する必要があるため、Routerlyはレスポンスを完全に保持してからクライアントに返します。レスポンスをブロックするルールが有効な間、ストリーミングは利用できません。クライアントは増分チャンクではなく、一度に完全なレスポンスを受け取ります。"
+      "streamingDisabledWarningBody": "1つ以上のルールがレスポンスをブロックするように構成されている場合(ターゲット: レスポンスまたは両方)。ブロッキング決定がなされる前に全レスポンスを検査する必要があるため、Routerlyはレスポンスを完全に保持してからクライアントに返します。レスポンスをブロックするルールが有効な間、ストリーミングは利用できません。クライアントは増分チャンクではなく、一度に完全なレスポンスを受け取ります。",
+      "piiMode": "モード",
+      "piiModeRedact": "マスク",
+      "piiModeReversible": "可逆的",
+      "piiModeRedactHint": "一致箇所は固定ラベルに置き換えられ、復元できません。",
+      "piiModeReversibleHint": "一致箇所は [EMAIL_1] のようなプレースホルダーに置き換えられます。受け取る回答には元の値が戻されています。この対応表は一度のリクエスト中のみメモリ内に存在します。画像、音声、ファイルはスキャンされず、逐語的Passthroughルートはリクエストを拒否します（422）。",
+      "invalidRegexLines": "行 {{lines}} の正規表現が無効です",
+      "policyN": "ポリシー {{n}}",
+      "customPatterns": "カスタムパターン（正規表現、1行に1つ）",
+      "patternsLabel": "パターン（1行に1つ）",
+      "piiEntity": {
+        "EMAIL": "メールアドレス",
+        "PHONE": "電話番号",
+        "CREDIT_CARD": "クレジットカード",
+        "SSN": "社会保障番号",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "inject": "注入"
+      },
+      "ruleType": {
+        "regex": "正規表現",
+        "semantic": "意味的",
+        "topic": "トピック",
+        "moderation": "モデレーション"
+      },
+      "ruleTypeDesc": {
+        "regex": "正規表現パターンに一致するリクエストやレスポンスをブロックします。",
+        "semantic": "与えられた例と意味的に類似するコンテンツをブロックします。",
+        "topic": "LLMによって判定される許可されたトピックに会話を制限します。",
+        "moderation": "LLMのモデレーション判定で有害なコンテンツをブロックします。"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",
@@ -278,7 +459,7 @@
       "awsSessionTokenLabel": "セッショントークン",
       "awsSessionTokenOptionalHint": "(オプション、一時的な認証情報用)",
       "awsSessionTokenPlaceholder": "AQoDYXdz...",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP プロジェクト ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "ロケーション",
       "gcpLocationDefaultHint": "(デフォルト: us-central1)",
@@ -310,13 +491,23 @@
         "openaiLoginStep": "ChatGPT Plus/Proアカウントを使用してCodexデスクトップアプリにログインします。",
         "openaiAutoRefreshStep": "Routerlyは<code>~/.codex/auth.json</code>からアクセストークンを読み取り、自動的に更新します。手動でコピー/ペーストする必要はありません。",
         "openaiAuthFilePathStep": "<em>認証ファイルパス</em>フィールドを空白のままにしてデフォルトを使用するか、Codexアプリが認証を別の場所に保存する場合はカスタムパスを入力してください。",
-        "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。"
+        "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
+        "tokenWhitespace": "トークンの中に空白または改行があります。それらを除いて、トークン全体を貼り付け直してください。"
       },
       "copyCode": {
         "copiedTooltip": "コピーしました!",
         "copyTooltip": "クリップボードにコピー",
         "copiedLabel": "コピーしました",
         "copyLabel": "コピー"
+      },
+      "apiKeyTokenLabel": "APIキー / トークン",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API キー",
+        "keyInstructions": "<site>platform.minimax.io</site> でキーを作成します。既定のエンドポイント: https://api.minimax.io/v1"
+      },
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud APIキー",
+        "keyInstructions": "<site>ollama.com/settings/keys</site> でキーを作成します。既定のエンドポイント: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -334,7 +525,8 @@
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",
         "cline": "これを<code>~/.cline/mcp.json</code>に入れるか、Clineパネルの「MCPサーバーを構成」に貼り付けてください。",
-        "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。"
+        "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。"
       }
     },
     "unsavedChanges": {
@@ -348,17 +540,9 @@
         "guardrails": "ガードレール",
         "pii": "PII",
         "optimizers": "オプティマイザー",
-        "routerOverhead": "ルーターオーバーヘッド"
+        "routerOverhead": "ルーターオーバーヘッド",
+        "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "AIルーティング",
-        "rateLimit": "レート制限",
-        "budgetRemaining": "予算残高",
-        "semanticIntent": "セマンティックインテント",
-        "modelPreference": "モデル設定"
-      },
-      "rawDetails": "詳細(未処理)",
-      "technicalDetails": "技術的詳細",
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
       "responseJson": "レスポンスJSON",
@@ -375,7 +559,6 @@
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
-      "details": "詳細",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
@@ -383,6 +566,7 @@
       "weight": "重み{{value}}",
       "allScores": "すべてのスコア",
       "noPolicyData": "ポリシーデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
+      "noPolicyScores": "スコアを生成したポリシーはありません",
       "requestGuardrailBlocked": "リクエストガードレールがブロック",
       "requestGuardrailTriggered": "リクエストガードレールがトリガー",
       "responseGuardrailBlocked": "レスポンスガードレールがブロック",
@@ -421,21 +605,207 @@
       "encoding": "エンコーディング",
       "frames": "フレーム",
       "bytes": "バイト",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "ポリシーが失敗し、ランキングから除外されました",
+      "rankingAlgorithm": "ランキングアルゴリズム",
+      "orchestratorRecap": "オーケストレーターランキング",
+      "capturedText": "取得済みテキスト",
+      "compactor": {
+        "check": "コンパクターチェック",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "思考が除去されました",
+        "summaryModel": "サマリーモデル",
+        "summaryCost": "サマリーコスト",
+        "cached": "cached"
+      },
+      "piiMasked": "PII マスク済み (可逆)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "書き換えモデル",
+        "version": "変換バージョン",
+        "cost": "追加コスト",
+        "verification": "ウォーターマーク検証",
+        "unavailable": "利用不可 (公式の検出器なし)"
+      },
+      "fact": {
+        "stream": "ストリーミング",
+        "messages": "メッセージ",
+        "maxTokens": "最大トークン",
+        "temperature": "温度",
+        "cachedTokens": "キャッシュ済みトークン",
+        "inputCost": "入力コスト",
+        "outputCost": "出力コスト",
+        "inputPerMillion": "100万あたりの入力価格",
+        "outputPerMillion": "100万あたりの出力価格"
+      },
+      "noChange": "前のステップから変更なし",
+      "changesFromPrevious": "前のステップからの変更",
+      "decisionBy": "意思決定モデル {{model}} によるランク付け、信頼度 {{confidence}}%、{{ms}} ms",
+      "decisionCall": "意思決定モデル",
+      "decisionDefault": "デフォルトアルゴリズムが適用されました：{{reason}}",
+      "decisionReason": {
+        "unavailable": "意思決定モデルが応答しませんでした（{{message}}）",
+        "uncertain": "意思決定モデルは確信が得られませんでした（信頼度 {{confidence}}%）",
+        "skipped": "意思決定モデルには問い合わせていません ({{message}})"
+      },
+      "policyDetail": {
+        "window": "ウィンドウ",
+        "expected": "想定使用量",
+        "used": "使用量",
+        "configInvalid": "保存された設定が無効なため、既定値が使用されました",
+        "priceUnknown": "価格未設定",
+        "unscored": "このポリシーでは評価されていません",
+        "reason": {
+          "no_connection": "接続なし",
+          "no_data": "クォータデータなし",
+          "read_error": "クォータの読み取りに失敗しました",
+          "no_usable_window": "比較するウィンドウがありません"
+        },
+        "score": "スコア",
+        "confidence": "信頼度"
+      },
+      "decisionCode": {
+        "no_model": "意思決定モデルが設定されていません",
+        "not_found": "モデルが見つかりません",
+        "not_decision_model": "このモデルは意思決定モデルではありません",
+        "privacy_ineligible": "プライバシー要件により除外",
+        "timeout": "時間切れ",
+        "unreachable": "サービスに接続できません",
+        "upstream_error": "プロバイダーがエラーを返しました",
+        "unusable_answer": "回答を利用できませんでした",
+        "few_candidates": "候補が2つ未満のため判定不要",
+        "too_many_candidates": "候補が{{max}}件を超えています",
+        "no_signal": "候補を区別するポリシーがありません"
+      },
+      "providerError": "プロバイダーの応答",
+      "quota": {
+        "sourceMeasured": "Routerly による測定",
+        "demotesTitle": "最後に移動したモデル",
+        "window": "ウィンドウ",
+        "noData": "クォータデータなし",
+        "reserve": "リザーブ",
+        "source": "提供元",
+        "extraCost": "1M トークンあたりの追加コスト",
+        "kept": "保持済み",
+        "stale": "期限切れの値",
+        "priceUnknown": "価格不明",
+        "remaining": "残り",
+        "demotesBy": "によって",
+        "sourceDeclared": "宣言済み",
+        "demoted": "最後に移動",
+        "priority": "優先 router",
+        "sourceHeader": "提供元ヘッダ"
+      },
+      "decisionPolicy": {
+        "abstained": "動作しませんでした",
+        "confidence": "信頼度 / しきい値",
+        "intent": "認識されたインテント",
+        "kept": "残ったモデル",
+        "reason": {
+          "uncertain": "不確実性が高すぎます: ポリシーは動作しませんでした。",
+          "unavailable": "判定モデルに到達できないか、時間内に応答がありませんでした。",
+          "skipped": "このポリシーはこのリクエストには適用されません。",
+          "no_intent": "リクエストはいずれのインテントにも該当しません。",
+          "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
+        }
+      },
+      "panel": {
+        "routerRequest": "ルーターへのリクエスト",
+        "routerResponse": "ルーターからのレスポンス",
+        "modelRequest": "モデルへのリクエスト",
+        "modelResponse": "モデルからのレスポンス"
+      }
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "ランキングアルゴリズム",
+      "hint": "ポリシーの結果がモデルの試行順に変換される方法です。",
+      "fromProfile": "プロファイルから",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "ポリシースコアの加重平均、スコアが最も高いものが最優先。",
+          "orchestratorDescription": "ポリシー品質スコアの加重平均により候補Routerの順序を決定します。"
+        },
+        "decision-model": {
+          "label": "意思決定モデル",
+          "description": "意思決定モデルはリクエストとすべてのポリシーの結果を受け取り、各候補をランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。",
+          "orchestratorDescription": "意思決定モデルはリクエストと各候補ルーターのシグナル（「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」）を受け取り、それらをランク付けします。回答できないか確信が得られない場合は、代わりにデフォルトのアルゴリズムがランク付けを行います。"
         }
-      }
+      },
+      "fromProfileHint": "割り当てられたルーティングプロファイルから表示されています。プロファイルページで変更可能です。",
+      "decisionModels": "意思決定モデルと予備",
+      "minConfidence": "最低信頼度",
+      "minConfidenceHint": "意思決定モデルの平均信頼度がこれを下回る場合、既定のアルゴリズムが候補を順位付けします。既定値: {{value}}%。",
+      "noDecisionModel": "意思決定モデルがありません。モデルで追加してください。"
+    },
+    "clear": "クリア",
+    "sortable": {
+      "drag": "ドラッグして並べ替え",
+      "moveUp": "アイテム{{n}}を上に移動",
+      "moveDown": "アイテム{{n}}を下に移動"
+    },
+    "pagination": {
+      "previous": "前へ",
+      "next": "次へ",
+      "pageOf": "{{page}} / 全{{totalPages}}ページ"
+    },
+    "emptyDashboard": {
+      "periodTitle": "この期間のリクエストはありません",
+      "periodDescDate": "他の期間にはリクエストがありました。最新は{{date}}です。",
+      "periodDescGeneric": "期間を広げて以前のリクエストを表示してみてください。",
+      "showAll": "全期間を表示",
+      "openUsage": "Usageを開く",
+      "sendTest": "テストリクエストを送信",
+      "connectClient": "クライアントを接続する",
+      "needsPermission": "この操作を行う権限がありません。管理者に依頼してください。"
+    },
+    "advancedSettings": "詳細設定",
+    "modelFallback": {
+      "hint": "最初のモデルがメインです。他は予備で、メインが失敗するか遅い場合に順番に試されます。",
+      "primary": "メイン",
+      "reserveLabel": "予備 {{n}}",
+      "remove": "モデルを削除"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "見つかりません",
+        "wrong_kind": "対象外の種類"
+      },
+      "hint": {
+        "disabled": "このモデルは無効のため、トラフィックを受け取りません。「モデル」で再度有効にするか、別のモデルを選んでください。",
+        "new": "このモデルはまだ有効化されていないため、トラフィックを受け取りません。「モデル」で有効にするか、別のモデルを選んでください。",
+        "unavailable": "プロバイダーが現在このモデルを提供していないため、トラフィックを受け取りません。別のモデルを選んでください。",
+        "connection_disabled": "接続が無効のため、トラフィックを受け取りません。「接続」で再度有効にするか、別のモデルを選んでください。",
+        "orphan": "接続が存在しないため、トラフィックを受け取りません。別のモデルを選んでください。",
+        "missing": "このモデルは存在しません。別のモデルを選んでください。",
+        "wrong_kind": "この種類のモデルはこの機能に使えません。別のモデルを選んでください。"
+      },
+      "openModels": "「モデル」を開く",
+      "openConnections": "「接続」を開く",
+      "none": "選択できるモデルがありません。「モデル」で有効にしてください。",
+      "loadError": "モデルを読み込めませんでした。ページを再読み込みしてください。"
+    },
+    "headerRows": {
+      "name": "ヘッダー名",
+      "value": "ヘッダーの値",
+      "stored": "保存済み – 維持するには空欄のまま",
+      "add": "ヘッダーを追加"
+    },
+    "notApplicable": "該当なし",
+    "quotaWindows": {
+      "unified-5h": "5時間セッション",
+      "tokens": "1分あたりのトークン数",
+      "weekly": "週次",
+      "daily": "日次",
+      "session": "セッション",
+      "requests": "1分あたりのリクエスト数",
+      "monthly": "月次",
+      "output-tokens": "1分あたりの出力トークン数",
+      "input-tokens": "1分あたりの入力トークン数",
+      "unified-7d": "週次（7日間）"
     }
   },
   "profile": {
@@ -447,8 +817,8 @@
       "profile": "プロファイル",
       "notifications": "通知",
       "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "設定"
+      "preferences": "設定",
+      "tokens": "アクセストークン"
     },
     "notifications": {
       "close": "閉じる",
@@ -634,60 +1004,101 @@
         }
       }
     },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
-      }
-    },
     "preferences": {
       "heading": "言語",
       "description": "ダッシュボードが表示される言語を選択します。",
       "languageLabel": "言語",
       "saved": "言語設定が保存されました。",
       "saveError": "言語設定を保存できませんでした。前の設定に戻しました。"
+    },
+    "tokens": {
+      "heading": "アクセストークン",
+      "newToken": "新しいトークン",
+      "description": "トークンは自動化、CLI、MCPクライアントがあなたのパスワードなしで行動できるようにします。選択した権限に限定され、有効期限が設定可能で、いつでも取り消せます。使用はすべてトークン名で監査ログに記録されます。",
+      "empty": "トークンがまだありません。自動化による管理API呼び出しやMCPクライアント接続に使用するため、作成してください。",
+      "attention": "{{count}}個のトークンが期限切れまたは1週間以内に期限切れです：{{names}}。新しいトークンを作成し、古いトークンを取り消してください。",
+      "table": {
+        "name": "名前",
+        "use": "利用用途",
+        "scope": "権限範囲",
+        "created": "作成日",
+        "lastUsed": "最終使用日",
+        "expires": "有効期限",
+        "actions": "操作"
+      },
+      "use": {
+        "api": "管理APIとCLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} の権限",
+      "scopeCount_other": "{{count}} の権限",
+      "scopeAll": "すべての権限",
+      "neverUsed": "未使用",
+      "noExpiry": "期限なし",
+      "expired": "期限切れ",
+      "expiringSoon": "まもなく期限切れ",
+      "revokeTitle": "トークンを取り消す",
+      "revokeLabel": "トークン{{name}}を取り消す",
+      "revokeConfirm": "トークン「{{name}}」を取り消しますか？これを使用しているものはすべて即座に動作しなくなります。",
+      "errors": {
+        "loadFailed": "トークンの読み込みに失敗しました",
+        "revokeFailed": "トークンの取り消しに失敗しました",
+        "createFailed": "トークンの作成に失敗しました",
+        "validation_error": "名前、有効期限、権限を確認してください。",
+        "token_expiry_required": "APIトークンには有効期限が必要です。",
+        "token_expiry_past": "有効期限は未来の日付でなければなりません。",
+        "token_expiry_too_far": "有効期限は最長で{{days}}日後まで設定できます。",
+        "token_scope_exceeds_owner": "あなた自身が持っている権限のみ付与できます。",
+        "token_scope_not_allowed": "この権限はトークンに付与できません。",
+        "token_name_taken": "同じ名前のトークンがすでに存在します。",
+        "token_not_found": "トークンが見つかりません：すでに取り消されている可能性があります。",
+        "user_not_found": "ユーザーが見つかりませんでした。もう一度サインインしてください。",
+        "token_forbidden_for_api_token": "トークンはトークン、資格情報、二要素認証を管理できません。"
+      },
+      "new": {
+        "back": "トークン一覧に戻る",
+        "title": "新しいアクセストークン",
+        "subtitle": "自動化、CLI、MCPクライアントにパスワードなしでアクセスを許可します。",
+        "useLabel": "使用",
+        "useHint": {
+          "api": "管理APIを呼び出しCLIにログインします。有効期限と権限スコープが必要です。",
+          "mcp": "/mcpエンドポイントにMCPクライアントを接続します。期限とスコープは任意です。"
+        },
+        "nameLabel": "名前",
+        "namePlaceholder": "例：nightly-ci",
+        "nameHint": "このトークンを使ったリクエストは監査ログに表示されます。",
+        "expiryLabel": "有効期限",
+        "clearExpiry": "期限なし",
+        "expiryHint": {
+          "api": "必須です。最大で{{days}}日後までです。",
+          "mcp": "任意です。日付がなければトークンは取り消されるまで無期限です。"
+        },
+        "scopeLabel": "権限",
+        "limitScope": "自分の権限の一部に制限する",
+        "scopeHint": "少なくとも一つ選択してください。トークンはあなたの権限以上のことはできず、あなたが権限を失うと同時にトークンも失います。",
+        "scopeAllHint": "トークンはあなたのロールのすべての権限を持ち、変更に追従します。",
+        "noPermissions": "あなたのロールはトークンに付与できる権限を持っていません。管理者に問い合わせてください。",
+        "creatingButton": "作成中…",
+        "createButton": "トークンを作成",
+        "cancelButton": "キャンセル",
+        "doneButton": "完了",
+        "tokenSection": {
+          "title": "あなたのトークン",
+          "hint": "今すぐコピーしてください。表示は一度きりで復元できません。失われたトークンは交換のみ可能です。"
+        },
+        "usageSection": {
+          "title": "CLIで使用する",
+          "hint": "CLIにトークンでログインするか、管理APIへのBearerトークンとして送信してください。"
+        },
+        "connectSection": {
+          "title": "クライアントを接続する",
+          "hint": "接続するクライアントを選択してください。このスニペットには既にこのトークンが含まれています。"
+        },
+        "bridgeSection": {
+          "title": "stdio経由のブリッジ",
+          "hint": "stdioのみで通信するクライアント向けに、CLIがサービスにブリッジしトークンを中継します。"
+        }
+      }
     }
   },
   "settings": {
@@ -696,7 +1107,8 @@
         "loadFailed": "設定の読み込みに失敗しました",
         "loadFailedPeriod": "設定の読み込みに失敗しました。",
         "saveFailed": "保存に失敗しました",
-        "saveSettingsFailed": "設定の保存に失敗しました"
+        "saveSettingsFailed": "設定の保存に失敗しました",
+        "checkFields": "保存されませんでした: 赤で示された項目を確認してください。"
       },
       "savedSuccess": "設定が正常に保存されました。",
       "saving": "保存中...",
@@ -725,7 +1137,9 @@
         "noLimit": "制限なし",
         "maxAgeDays": "最大経過日数(日)",
         "maxSizeMb": "最大サイズ(MB)",
-        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。"
+        "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
+        "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -745,7 +1159,7 @@
         "enable": "有効化",
         "disable": "無効化"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "設定を表示する権限がありません。"
     },
     "notifications": {
       "providers": {
@@ -813,7 +1227,10 @@
         "systemStartup": "システム – スタートアップ",
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -835,7 +1252,6 @@
         "roleWrite": "ロール – 書き込み",
         "auditRead": "監査ログ – 読み取り",
         "modulesRead": "モジュール – 読み取り",
-        "modulesManage": "モジュール – 管理",
         "connectionsRead": "接続 – 読み取り",
         "connectionsManage": "接続 – 管理",
         "resilienceRead": "レジリエンス – 読み取り",
@@ -845,7 +1261,14 @@
         "optimizersRead": "オプティマイザー – 読み取り",
         "optimizersManage": "オプティマイザー – 管理",
         "experimentsRead": "実験 – 読み取り",
-        "experimentsManage": "実験 – 管理"
+        "experimentsManage": "実験 – 管理",
+        "traceCapture": "トレース内容 – 有効化および削除",
+        "traceRead": "トレース内容 – 閲覧",
+        "mcpgwRead": "MCPサーバー – 閲覧",
+        "mcpgwManage": "MCPサーバー – 管理",
+        "mcpgwUse": "MCPゲートウェイ – ツール利用",
+        "spendGroupsRead": "支出グループ – 閲覧",
+        "spendGroupsManage": "支出グループ – 管理"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -863,7 +1286,7 @@
         "userCount": "{{count}}ユーザー",
         "userCount_other": "{{count}}ユーザー",
         "everyone": "全員",
-        "noEvents": "No events (silent)"
+        "noEvents": "イベントなし（サイレント）"
       },
       "errors": {
         "loadFailed": "読み込みに失敗しました"
@@ -902,9 +1325,9 @@
         },
         "optional": "(オプション)",
         "keepCurrentPlaceholder": "現在の値を保持するには空白のままにしてください",
-        "removeSecret": "Remove secret",
+        "removeSecret": "シークレットを削除",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "保存時に削除されます",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -931,8 +1354,8 @@
           "cooldownHeading": "クールダウン",
           "cooldownSuffix": "秒(0 = クールダウンなし)",
           "cooldownHint": "このチャネルが同じイベントに対して再度実行されるまでの最小間隔。",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "イベントが選択されていません：このチャンネルは何も受信しません（無効にするには空のままにしてください）。",
+          "eventsHintExternal": "イベントが選択されていません：このチャンネルはサイレントのままです。受信するイベントを選択してください。"
         },
         "recipients": {
           "heading": "受信者 / ターゲット",
@@ -971,7 +1394,7 @@
         "addSearchPlaceholder": "チャネルを検索...",
         "noResults": "結果がありません",
         "emptyTitle": "通知チャネルが未だ構成されていません。",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "通知チャンネルを表示する権限がありません。",
         "noMatch": "アクティブなフィルターに一致するチャネルがありません。",
         "nameInlinePlaceholder": "ラベル(オプション)",
         "columns": {
@@ -1071,7 +1494,6 @@
         "sampleRateHint": "1はすべてのリクエストをエクスポート、0.1は10個に1つ。"
       },
       "optional": "(オプション)",
-      "headersHint": "(オプション、1行に1つ: キー: 値)",
       "fields": {
         "prometheus": {
           "bearerToken": "ベアラートークン",
@@ -1118,22 +1540,68 @@
         "loadFailed": "統合の読み込みに失敗しました",
         "updateFailed": "統合の更新に失敗しました",
         "saveFailed": "統合の保存に失敗しました",
-        "deleteFailed": "統合の削除に失敗しました"
+        "deleteFailed": "統合の削除に失敗しました",
+        "notFound": "この連携は存在しないか、削除されています。"
       },
       "empty": "統合がまだ構成されていません。",
       "enabled": "有効",
       "testing": "テスト中...",
       "test": "テスト",
-      "removeConfirm": "削除しますか?",
-      "remove": "削除",
-      "cancel": "キャンセル",
-      "removeTooltip": "統合を削除",
       "saving": "保存中...",
       "save": "保存",
       "addButton": "統合を追加",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "連携を表示する権限がありません。",
+      "intro": "Routerly のメトリクスとリクエストのトレースを監視ツールに送信します。",
+      "columns": {
+        "type": "種類",
+        "destination": "送信先",
+        "traces": "トレース",
+        "state": "状態"
+      },
+      "notInUse": "未使用: /metrics は最初の Prometheus 連携を使用します。",
+      "tracesState": {
+        "on": "オン（{{percent}}%）",
+        "off": "オフ",
+        "unavailable": "対象外"
+      },
+      "confirmDelete": "{{destination}} への {{type}} 連携を削除しますか？Routerly はデータの送信を停止します。",
+      "form": {
+        "pickTitle": "連携を追加",
+        "pickSubtitle": "データの送信先を選択してください。",
+        "titleNew": "新しい {{type}} 連携",
+        "alreadyConfigured": "設定済みです。",
+        "openExisting": "開く",
+        "testSaved": "テストするには変更を保存してください。テストは保存済みの設定を使います。",
+        "willBeRemoved": "保存時に削除されます",
+        "undo": "元に戻す"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus メトリクスのエンドポイントは有効です。",
+        "disabled": "この連携は無効です。",
+        "reachable": "送信先が応答しました。",
+        "accepted": "送信先がテスト書き込みを受け付けました。",
+        "key_valid": "API キーは有効です。",
+        "key_invalid": "API キーは無効です。",
+        "unauthorized": "トークンは無効です。",
+        "forbidden": "トークンにこのバケットへの書き込み権限がありません。",
+        "not_found": "組織「{{org}}」またはバケット「{{bucket}}」が見つかりません。",
+        "http_error": "送信先が HTTP {{status}} を返しました。",
+        "timeout": "時間内に応答がありません。",
+        "unreachable": "送信先に到達できません。",
+        "unknown": "テストは不明な結果で終了しました。"
+      },
+      "edit": "編集",
+      "enable": "オンにする",
+      "disable": "オフにする",
+      "delete": "削除",
+      "state": {
+        "enabled": "オン",
+        "disabled": "オフ"
+      }
     },
     "catalog": {
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
       "errors": {
         "loadFailed": "設定の読み込みに失敗しました",
         "duplicateUrl": "このURLは既にリストにあります。",
@@ -1151,7 +1619,8 @@
         "url": "URL",
         "updated": "更新日時",
         "lastCheck": "最終確認",
-        "status": "ステータス"
+        "status": "ステータス",
+        "channel": "チャネル"
       },
       "empty": "リポジトリが構成されていません。デフォルトのRouterly公開カタログが使用されます。",
       "status": {
@@ -1164,7 +1633,16 @@
       "addRepository": "リポジトリを追加",
       "checking": "確認中...",
       "add": "追加",
-      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?"
+      "removeConfirm": "リポジトリ\"{{url}}\"を削除しますか?",
+      "channelDefault": "リポジトリの既定",
+      "causes": {
+        "http_error": "{{file}}: HTTPステータス {{status}}",
+        "timeout": "{{file}}: 時間内に応答がありません",
+        "unreachable": "{{file}}: ホストに接続できません",
+        "invalid_content": "{{file}}: 有効なカタログではありません",
+        "checksum_mismatch": "{{file}}: チェックサムが一致しません",
+        "no_file": "index.json: バージョン {{version}} 用のファイルがありません"
+      }
     },
     "about": {
       "headings": {
@@ -1186,8 +1664,16 @@
         "lastChecked": "最後に確認"
       },
       "noCheckPerformed": "更新確認がまだ実行されていません。",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "このインスタンスでは更新チェックが無効になっています。",
+      "noReleaseChannel": "このインストールはリリースチャネルに従っていないため、確認する更新はありません。更新を受け取るには、上でチャネルを選択してください。",
+      "chooseChannel": "チャネルを選択",
+      "retry": "再試行",
+      "releasesUnavailable": "バージョン一覧を取得できません: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "チャネル「{{channel}}」にはまだリリースが公開されていません。",
+        "rate_limited": "GitHub のリクエスト上限に達しました。数分後にもう一度お試しください。",
+        "network": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
+      },
       "checkForUpdates": "更新を確認",
       "checking": "確認中...",
       "updateTo": "v{{version}}に更新",
@@ -1214,7 +1700,8 @@
       "errors": {
         "loadFailed": "設定の読み込みに失敗しました",
         "saveFailed": "設定の保存に失敗しました"
-      }
+      },
+      "filePermissionsHeading": "ファイルの権限"
     },
     "title": "設定",
     "subtitle": "Routerlyの設定",
@@ -1227,7 +1714,8 @@
       "users": "ユーザー",
       "roles": "ロール",
       "audit": "監査ログ",
-      "about": "について"
+      "about": "について",
+      "access": "アクセス"
     }
   },
   "routers": {
@@ -1250,6 +1738,7 @@
       "tokenCount": "1トークン",
       "tokenCount_other": "{{count}}トークン",
       "editRouter": "ルーターを編集",
+      "connectRouter": "接続方法",
       "deleteRouter": "ルーターを削除",
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
@@ -1260,6 +1749,7 @@
       "notFound": "ルーターが見つかりません",
       "tabs": {
         "dashboard": "ダッシュボード",
+        "connect": "Connect",
         "general": "一般",
         "orchestrator": "オーケストレーター",
         "routing": "ルーティング",
@@ -1267,7 +1757,9 @@
         "security": "セキュリティ",
         "token": "トークン",
         "users": "ユーザー",
-        "logs": "使用状況"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "呼び出し設定"
       },
       "backToRouters": "ルーターに戻る",
       "backToRoutersTitle": "ルーターに戻る",
@@ -1279,7 +1771,6 @@
     },
     "dashboard": {
       "period": "期間",
-      "noTraffic": "選択した期間でこのルーターのトラフィックがありません。",
       "stats": {
         "savings": "節約",
         "vsPrefix": "vs",
@@ -1295,7 +1786,9 @@
         "reliability": "信頼性",
         "errorsAndBlocked": "{{errors}}エラー・{{blocked}}ブロック",
         "errorsAndBlocked_one": "{{errors}}エラー・{{blocked}}ブロック",
-        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック"
+        "errorsAndBlocked_other": "{{errors}}エラー・{{blocked}}ブロック",
+        "notMeasuredValue": "計測されていません",
+        "passthroughHint": "Passthroughはトークンを読み取らずにレスポンスをそのまま転送します"
       },
       "tokens": {
         "input": "入力トークン:",
@@ -1333,7 +1826,28 @@
           "cost": "コスト",
           "p95Latency": "p95遅延",
           "errors": "エラー"
-        }
+        },
+        "empty": "モデルに到達した呼び出しはありません：すべて送信前にブロックされるか失敗しました。"
+      },
+      "compactor": {
+        "heading": "コンパクターの処理内容",
+        "empty": "この期間にコンパクターはリクエストを縮小していません。",
+        "columns": {
+          "calls": "圧縮された呼び出し",
+          "tokensSaved": "節約されたトークン",
+          "summaryCost": "要約コスト"
+        },
+        "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
+      },
+      "emptyState": {
+        "neverTitle": "このルーターはまだリクエストを受け取っていません",
+        "neverDesc": "ここには、クライアントがこのルーターにリクエストを送信すると、ルーティングにかかるコストと節約、応答時間、信頼性、トラフィックの行き先になるモデルが表示されます。",
+        "noTargets": "まず、このルーターはリクエストを送信するためのモデルが必要です。",
+        "noToken": "まず、クライアントがこのルーターを呼び出すために使うトークンを作成してください。",
+        "readyToSend": "このページを埋めるには、テストリクエストを送信するかクライアントを接続してください。",
+        "configureRouting": "ルーティングを設定する",
+        "configureOrchestrator": "オーケストレータを設定する",
+        "createToken": "トークンを作成する"
       }
     },
     "general": {
@@ -1388,18 +1902,27 @@
         "routerNamePlaceholder": "マイアプリ",
         "passthroughPath": "パス",
         "passthroughPathHint": "クライアントが呼び出すURLの一部になります: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "詳細設定",
         "ttftTimeout": "TTFTタイムアウト(ms)",
-        "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。総レスポンス時間を制限しません。0に設定するとプロバイダーが費やす時間までを待機します。",
+        "ttftTimeoutHint": "モデルがこの時間内に最初のレスポンスバイトを送信しない場合、Routerlyはそれを中止して次の候補を試します。ストリーミングでは最初のチャンクまでの待機時間を、非ストリーミングではレスポンス全体の待機時間を制限します。0に設定するとプロバイダーが費やす時間までを待機します。",
+        "ttftTimeoutLocalWarning": "ローカルモデル（Ollama、custom）：コールドスタートは短いタイムアウトを超えることがあり、\"Upstream provider error\" で失敗します。推奨：{{recommended}} ms 以上。",
         "traceContent": "トレースコンテンツ",
-        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、レポートを読む権限のある誰もが見ることができます。",
+        "traceContentHint": "トレースは常にメタデータ(モデル、スコア、トークン、コスト、遅延)を記録します。これをオンにするとプロンプトとレスポンスも記録します。使用状況レコードと共に保存され、trace:read 権限を持つユーザーだけが見ることができます。",
         "capturePromptsAndAnswers": "プロンプトと回答をキャプチャ",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "moderationFallback": "モデレーション時のフォールバック",
+        "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
+        "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
+        "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
+        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
+        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
+        "notificationChannels": "通知チャンネル",
+        "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
         "createRouter": "ルーター作成",
         "createOrchestrator": "オーケストレーターを作成",
-        "createPassthrough": "パススルーを作成"
+        "createPassthrough": "パススルーを作成",
+        "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
+        "quotaPriority": "クォータ優先度",
+        "quotaPriorityToggle": "クォータの優先 router"
       }
     },
     "orchestrator": {
@@ -1407,7 +1930,7 @@
       "candidateRouters": "候補ルーター",
       "candidateRoutersHint": "このオーケストレーターがリクエストを転送するルーター。重みは各候補がどのくらい頻繁に選択されるかに影響します。ここには名前、ID、重み、およびオプションの候補ごとの制限のみが表示されます。",
       "routingPolicies": "ルーティングポリシー",
-      "routingPoliciesHint": "オーケストレーターは各候補ルーターを全体として採点するため、ここではヘルス、レート制限、および公平性ポリシーのみが適用されます。他のポリシータイプはルーター自体のモデルから選択しますが、オーケストレーターはこれらを持っていません。",
+      "routingPoliciesHint": "オーケストレーターは候補の各 router を全体として評価するため、ここで使えるのは次のポリシーだけです: 「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」。他の種類のポリシーは router 自身のモデルから選びますが、オーケストレーターにはモデルがありません。",
       "router": "ルーター",
       "selectRouter": "ルーターを選択",
       "weight": "重み",
@@ -1470,8 +1993,24 @@
         "errors": {
           "matchRequired": "すべての例外にパターンが必要です。",
           "duplicateMatch": "一致パターン「{{match}}」が重複しています。",
-          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。"
-        }
+          "targetMissing": "例外「{{match}}」の対象はこのルーターのモデルではありません。",
+          "targetStale": "このモデルはもうルーターにありません。他のモデルを選んでください。",
+          "targetRequired": "回答するモデルを選んでください。",
+          "fix": "保存する前にハイライトされた例外を修正してください。"
+        },
+        "matchHelp": "正確なモデル名、または*で任意の文字列を指定できます（例: gpt-4o、claude-*）。",
+        "kindExact": "正確な名前",
+        "kindPattern": "Pattern",
+        "rank": "ルール {{n}} / {{total}}",
+        "readOnly": "これらのルールは閲覧可能ですが変更できません：router:write の権限が必要です。"
+      },
+      "embeddingModels": {
+        "heading": "クライアント用Embeddingモデル",
+        "hint": "クライアントがこのRouter経由で/v1/embeddingsにて呼び出すEmbeddingモデルです（例：ベクトルデータベースの構築）。チャットリクエストへの応答には使用されません。内部ポリシーはポリシー設定で独自のEmbeddingモデルを選択します。",
+        "badge": "Embedding",
+        "empty": "クライアント用Embeddingモデルがありません。",
+        "add": "Embeddingモデルを追加",
+        "remove": "Embeddingモデルを削除"
       }
     },
     "optimizer": {
@@ -1487,14 +2026,16 @@
         "builtinLabel": "{{label}}(ビルトイン)",
         "hint": "ステップはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
         "disabledSuffix": "(無効)",
-        "thresholdSuffix": "、しきい値{{threshold}}"
+        "thresholdSuffix": "、しきい値{{threshold}}",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターでは最適化が実行されていません。カスタムに保存されたステップは保持されますが使用されません。"
       },
       "customHint": "ドラッグして並び替え、トグルして有効にします。一部のオプティマイザーはしきい値を使用してトリム方法を制御します。",
       "saveButton": "オプティマイザーを保存",
       "saving": "保存中...",
       "saved": "保存されました",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "パイプライン実行：{{name}}",
         "title": "トークン節約プレビュー",
         "description": "現在の(未保存)パイプラインをプロンプトで実行して、各ステップが削除するものとコストを確認します。サンプル会話の1つを選択するか、独自のプロンプトを入力します。",
         "promptLabel": "プロンプト",
@@ -1532,7 +2073,9 @@
         "saveFailed": "オプティマイザー保存エラー",
         "previewFailed": "プレビュー実行エラー",
         "noProfileAvailable": "使用可能なオプティマイザープロファイルがありません。プロファイルページから1つを作成してください。"
-      }
+      },
+      "enable": "オプティマイザーを有効化",
+      "offHint": "オフ: オプティマイザーは動作せず、リクエストはそのまま送信されます。保存済みのパイプラインとプロファイルは残ります。オンにすると再び使われます。"
     },
     "token": {
       "newButton": "新しいトークン",
@@ -1586,10 +2129,6 @@
         "perModelLimitsHint": "このトークンを使用するリクエストのグローバルおよびルーターレベルの制限をオーバーライド。",
         "noTargetModels": "ルーティングタブでまずターゲットモデルを追加してください。",
         "noOverride": "オーバーライドなし",
-        "limitsMode": "Limits mode",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
         "noLimits": "制限なし",
         "noLimitsSet": "制限が設定されていません — 親から継承します。以下にオーバーライドする制限を追加してください。",
         "metric": "メトリック",
@@ -1637,7 +2176,13 @@
         },
         "errors": {
           "saveFailed": "トークン保存エラー"
-        }
+        },
+        "limitsMode": "制限モード",
+        "limitsModeHint": "置換：このトークンの制限のみ適用。拡張：ルーターの制限も適用され、厳しい方が有効。無効化：このモデルには制限なし。",
+        "limitsModeReplace": "ルーター制限を置換",
+        "limitsModeExtend": "ルーター制限に重ねる",
+        "limitsModeDisable": "全く制限なし",
+        "readOnly": "このトークンは閲覧可能ですが変更できません：router:write または token:write の権限が必要です。"
       }
     },
     "users": {
@@ -1661,68 +2206,18 @@
       "columns": {
         "user": "ユーザー",
         "role": "ロール",
-        "actions": "アクション"
+        "actions": "アクション",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ユーザーの読み込みに失敗しました",
         "addFailed": "メンバー追加エラー",
         "updateFailed": "メンバー更新エラー",
         "removeFailed": "メンバー削除エラー"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "オフ"
       },
-      "autoRefreshOff": "自動更新が無効です",
-      "autoRefreshEvery": "毎{{interval}}自動更新",
-      "lastUpdated": "最後に更新: {{time}}",
-      "refresh": "更新",
-      "refreshNowTitle": "今すぐ更新",
-      "refreshNowButton": "↻ 今すぐ",
-      "filters": {
-        "period": "期間",
-        "model": "モデル",
-        "allModels": "すべてのモデル",
-        "type": "タイプ",
-        "all": "すべて",
-        "completion": "補完",
-        "router": "ルーター",
-        "status": "ステータス",
-        "success": "成功",
-        "blocked": "ブロック",
-        "error": "エラー",
-        "resetButton": "フィルターをリセット"
-      },
-      "stats": {
-        "totalCost": "総コスト",
-        "totalCalls": "総呼び出し",
-        "completionCalls": "補完呼び出し",
-        "routerCalls": "ルーター呼び出し",
-        "errors": "エラー"
-      },
-      "requestLogs": "リクエストログ",
-      "emptyNoRequests": "選択した期間でこのルーターのリクエストがありません。",
-      "emptyNoMatches": "アクティブなフィルターに一致するレコードがありません。",
-      "columns": {
-        "time": "時刻",
-        "model": "モデル",
-        "type": "タイプ",
-        "in": "入力",
-        "out": "出力",
-        "cost": "コスト",
-        "latency": "遅延",
-        "ttft": "TTFT",
-        "tokPerSec": "トークン/秒",
-        "status": "ステータス"
-      },
-      "typeRouter": "ルーター",
-      "typeCompletion": "補完",
-      "pagination": {
-        "previous": "← 前へ",
-        "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "totalRecords": "(合計{{count}}レコード)"
+      "access": {
+        "creator": "作成者（制限なし）",
+        "assigned": "割り当て済み（所属Routerに限定）"
       }
     },
     "security": {
@@ -1738,7 +2233,15 @@
         "hint": "ガードレールとPIIポリシーはプロファイルから来て、その変更に従います。プロファイルページで編集するか、カスタムに切り替えてコピーから開始します。",
         "blockingSuffix": "、ブロック中",
         "disabledSuffix": "、無効",
-        "piiRedaction": "PII編集({{target}})"
+        "piiRedaction": "PII編集({{target}})",
+        "none": "プロファイルなし",
+        "noneHint": "このルーターにはガードレールやPIIポリシーが適用されません。カスタムに保存されたルールは保持されますが使用されません。"
+      },
+      "effective": {
+        "title": "このRouterに適用中",
+        "empty": "なし：ガードレールもPIIマスキングもありません。",
+        "loading": "適用内容を読み込み中",
+        "failed": "このRouterに適用される内容を読み込めませんでした"
       },
       "saveButton": "セキュリティ設定を保存",
       "saved": "保存されました!",
@@ -1746,46 +2249,167 @@
         "assignFailed": "セキュリティプロファイル割り当てに失敗しました",
         "saveFailed": "セキュリティ設定保存エラー",
         "noProfileAvailable": "使用可能なセキュリティプロファイルがありません。プロファイルページから1つを作成してください。"
+      },
+      "enable": "セキュリティを有効にする",
+      "offHint": "オフ: ガードレールと PII のチェックは実行されず、リクエストはそのまま送信されます。保存済みのルール、PII ポリシー、プロファイルは残ります。再び実行するにはオンにしてください。",
+      "confirmOff": {
+        "message": "セキュリティをオフにすると、このルーターのガードレールと PII のチェックが止まります。リクエストはそれらなしで送信されます。",
+        "counts": "ルール: {{rules}} · PII ポリシー: {{pii}}",
+        "profile": "プロファイル: {{profile}}",
+        "fallback": "止まる内容を数えられませんでした。リクエストはガードレールと PII のチェックなしで送信されます。",
+        "confirm": "セキュリティをオフにする"
       }
     },
-    "test": {
-      "defaultSystemMessage": "あなたは役に立つAIアシスタントです。",
-      "errors": {
-        "unknown": "不明なエラーが発生しました",
-        "onlyImages": "現在、ビジョンモデルではイメージ添付ファイルのみがサポートされています。"
-      },
-      "title": "チャットをテスト",
-      "subtitle": "ルーティングゲートウェイを通すテストクエリを送信します。",
-      "routerToken": "ルーター トークン:",
-      "hideToken": "トークンを非表示",
-      "showToken": "トークンを表示",
-      "recognizedToken": "認識されたトークン",
-      "unrecognizedToken": "認識されないトークン",
-      "noMessages": "メッセージがまだありません。",
-      "enterTokenHint": "メッセージを送信するには、上記にルータートークンを入力してください。",
-      "typeMessageHint": "下記にメッセージを入力してテストを開始します。",
-      "reasoning": "推論",
-      "attachedAlt": "添付",
-      "attachmentAlt": "添付ファイル",
-      "attachImage": "画像を添付",
-      "typeMessagePlaceholder": "メッセージを入力...",
-      "stopGeneration": "生成を停止",
-      "sendEnter": "送信(Enter)",
-      "debugLog": "デバッグログ",
-      "clear": "削除",
-      "noRequestSent": "リクエストはまだ送信されていません。",
-      "turnTraceLog": "ターン#{{turn}}トレースログ・{{count}}イベント",
-      "turnTraceLog_other": "ターン#{{turn}}トレースログ・{{count}}イベント"
-    },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
-      "replaceConfirmButton": "Replace"
+      "pendingCustom": "未保存の変更：このRouterは独自のカスタム設定を使用します。保存するまで反映されません。",
+      "pendingProfile": "未保存の変更：このRouterはプロファイル「{{label}}」を使用します。保存するまで反映されません。",
+      "discard": "変更を破棄",
+      "startFromAria": "プロファイルからカスタム設定を開始",
+      "startFromPlaceholder": "プロファイルから開始…",
+      "startFromButton": "カスタムへコピー",
+      "replaceConfirm": "これはエディター内のカスタム設定をプロファイルのコピーで置き換えます。保存したときのみ保存された設定が変更されます。",
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "未保存の変更: このルーターはプロファイルを使用しません。保存するまで何も適用されません。"
+    },
+    "compactor": {
+      "title": "コンパクター",
+      "description": "選択したモデルのコンテキストウィンドウにリクエストを収めます。ルーティング後に実行され、オプティマイザーとは別です。",
+      "noPermission": "コンパクターの表示権限がありません。",
+      "offHint": "リクエストはそのまま送信されます。選択したモデルのコンテキストウィンドウに収まらないリクエストを圧縮するには有効にしてください。 保存された設定は保持されます。",
+      "enable": "コンパクターを有効化",
+      "contextCheck": {
+        "label": "コンテキストチェック",
+        "hint": "リクエストを収められない候補をスキップ（プロバイダー呼び出しなし）"
+      },
+      "mode": "圧縮タイミング",
+      "modes": {
+        "never": "しない",
+        "if-needed": "必要な場合のみ",
+        "over-threshold": "ターゲット超過時",
+        "always": "常時"
+      },
+      "target": "目標（選択モデルのウィンドウの割合）",
+      "summaryModel": "要約モデル",
+      "noSummaryModel": "要約モデルなし",
+      "class": {
+        "lossless": "損失なし",
+        "recoverable": "復元可能",
+        "lossy": "損失あり"
+      },
+      "policies": {
+        "title": "ポリシー",
+        "subtitle": "（破壊性が最も低いものから順に、目標未満で停止）",
+        "enableAria": "{{label}}を有効にする",
+        "keep": "最後を保持",
+        "keepAuto": "自動",
+        "on": "オン",
+        "off": "オフ",
+        "keepHint": "最近の項目は変更されません。デフォルト: 自動。"
+      },
+      "save": "保存",
+      "saving": "保存中...",
+      "saved": "保存しました",
+      "errors": {
+        "loadFailed": "モデルの読み込みに失敗しました",
+        "saveFailed": "コンパクターの保存エラー",
+        "targetRange": "目標は10から100の整数でなければなりません。",
+        "summaryModelRequired": "要約モデルを選択してください: ポリシー「$t(routers.compactor.policy.llm-summary.label)」が有効です。"
+      },
+      "modeHints": {
+        "never": "ポリシーは実行されません。",
+        "if-needed": "リクエストがウィンドウに収まらない場合のみポリシーを実行します。",
+        "over-threshold": "リクエストが目標を超えるとポリシーを実行します。",
+        "always": "すべてのリクエストでポリシーを実行します。"
+      },
+      "modeDefault": "デフォルト: 必要な場合のみ。",
+      "targetHint": "デフォルトは{{value}}。リクエストがウィンドウのこの割合を下回ると圧縮を停止します。",
+      "policy": {
+        "clear-tool-results": {
+          "label": "ツール結果を消去",
+          "description": "古いツール結果の内容を短いスタブに置き換えます。エージェントはツールを再実行できます。"
+        },
+        "condense": {
+          "label": "要約圧縮",
+          "description": "古いターンをコンパクトな形に圧縮し、最近のものはそのまま残します。"
+        },
+        "llm-summary": {
+          "label": "LLM要約",
+          "description": "最も古いターンをモデルで要約します。追加で1回の呼び出しが発生し、セッション中はキャッシュされます。"
+        },
+        "truncate-oldest": {
+          "label": "最古を切り捨て",
+          "description": "リクエストが目標に収まるまで最も古いターンを削除します。"
+        }
+      }
+    },
+    "effective": {
+      "routingProfile": "ルーティングプロファイル",
+      "optimizerProfile": "オプティマイザープロファイル",
+      "unresolved": "{{id}}（見つかりません。デフォルトのポリシーが適用されます）",
+      "noPolicies": "ポリシーなし"
+    },
+    "rewrite": {
+      "title": "レスポンス書き換え",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "レスポンス書き換えを表示する権限がありません。",
+      "model": "書き換えモデル",
+      "noModel": "モデルを選択",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI Act）を確認してください。",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "タイムアウト（ms）",
+      "maxInput": "書き換える回答の最大長（文字）",
+      "maxOutput": "受け入れる書き換えの最大長（文字）",
+      "maxCost": "書き換えあたりの追加コスト上限（USD）",
+      "maxCostHint": "空欄：上限なし。コストが上限を超える可能性のある書き換えはスキップされます。",
+      "streamMaxChars": "ストリーミング：書き換え前に保持する文字数",
+      "streamTimeout": "ストリーミング：回答の収集に許される時間（ms）",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "モデルの読み込みに失敗しました",
+        "saveFailed": "書き換えの保存エラー",
+        "modelRequired": "書き換えモデルを選択してください。",
+        "invalidNumber": "正の数を入力してください。"
+      },
+      "defaultValue": "デフォルト：{{value}}。",
+      "intensityHint": "文言がどの程度変化するか。",
+      "timeoutHint": "1回の書き換えに許される時間。超えると元の回答が配信されます。",
+      "maxInputHint": "これより長い回答はそのまま配信されます。",
+      "maxOutputHint": "これより長い書き換えは破棄され、元の回答が配信されます。",
+      "streamMaxCharsHint": "書き換え開始前に保持する回答テキスト。",
+      "streamTimeoutHint": "超えると元の回答が配信されます。",
+      "policies": {
+        "answer": {
+          "title": "回答を書き換え",
+          "description": "以下のモデルで最終テキスト回答を書き換えます。オフ:回答はそのまま配信され、追加の呼び出しも追加コストも発生しません。"
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits"
+        },
+        "streaming": {
+          "title": "Streaming"
+        },
+        "cost": {
+          "title": "Cost"
+        }
+      }
+    },
+    "callConfig": {
+      "save": "呼び出し設定を保存",
+      "saving": "保存中...",
+      "saved": "保存済み",
+      "saveFailed": "呼び出し設定の保存に失敗しました"
     }
   },
   "connections": {
@@ -1802,12 +2426,6 @@
         "loadFailed": "接続の読み込みに失敗しました",
         "deleteFailed": "接続の削除に失敗しました"
       },
-      "columns": {
-        "label": "ラベル",
-        "provider": "プロバイダー",
-        "endpoint": "エンドポイント",
-        "status": "ステータス"
-      },
       "status": {
         "enabled": "有効",
         "disabled": "無効"
@@ -1815,13 +2433,40 @@
       "actions": {
         "models": "モデル",
         "edit": "編集",
-        "remove": "削除"
+        "remove": "削除",
+        "sync": "カタログからモデルを同期",
+        "syncOff": "この接続のカタログ同期はオフです。接続設定で有効にしてください。",
+        "disable": "接続を無効にする",
+        "enable": "接続を有効にする",
+        "disableHint": "このプロバイダ接続をオフにします：すべてのモデルがルーティングと実行を離れます。何も削除されません。再度有効にできます。",
+        "enableHint": "この接続を再度オンにします：有効なモデルはルーティングに戻ります。"
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "有効: {{count}}",
+        "enabled_other": "有効: {{count}}",
+        "newToEnable": "有効化待ちの新規: {{count}}",
+        "newToEnable_other": "有効化待ちの新規: {{count}}"
+      },
+      "sync": {
+        "done": "{{label}} が同期されました: 追加 {{added}}、利用不可 {{unavailable}}、復元 {{restored}}、スキップ {{skipped}}。",
+        "catalogUnavailable": "{{label}}: カタログは現在利用できません。変更はありません。",
+        "failed": "カタログ同期に失敗しました"
+      },
+      "disableConfirm": "\"{{label}}\"接続を無効にしますか？ すべてのモデルは、再度有効にするまでルーターとゲートウェイで使用されなくなります。モデル、資格情報、設定は保持されます。他に候補がないルーターはエラーで応答します。",
+      "columns": {
+        "modelsHint": "モデルの総数、有効な数、有効化待ちの新規モデル数。",
+        "usageHint": "今月初めからこの接続のモデルが受けたリクエスト数。"
       }
     },
     "form": {
       "backToConnections": "接続に戻る",
       "editTitle": "接続を編集",
       "addTitle": "接続を追加",
+      "createNoPermission": "あなたのロールでは接続を作成できません（connections:manage が必要です）。",
       "enabled": "有効",
       "editSubtitle": "プロバイダーアカウント設定を更新",
       "addSubtitle": "新しいプロバイダーアカウントを登録",
@@ -1859,7 +2504,87 @@
         "loadFailed": "接続の読み込みに失敗しました",
         "updateFailed": "接続の更新に失敗しました",
         "createFailed": "接続の作成に失敗しました"
+      },
+      "catalogSync": {
+        "label": "カタログからモデルを読み込む",
+        "hint": "プロバイダーのカタログモデルをこの接続に追加します。無効です。ルートしたいものを有効にしてください。"
+      },
+      "quota": {
+        "title": "現在のクォータ",
+        "desc": "Routerly がこのアカウントの残りのクォータを、プロバイダの上限ヘッダ、宣言した値、そして Routerly の独自の測定という順で読み取ります。未使用のソースは何も変えません。",
+        "header": "プロバイダの上限ヘッダを読み取る",
+        "headerHint": "ストリーミングの有無に関わらず、すべての応答から取得します。プロバイダへの追加呼び出しは行いません。",
+        "headerMaxAge": "ヘッダー読み取りの有効期間（秒）",
+        "headerMaxAgePlaceholder": "プロバイダのリセットまで",
+        "declared": "宣言済みウィンドウ",
+        "declaredEmpty": "ウィンドウが宣言されていません。",
+        "window": "ウィンドウ",
+        "unit": "単位",
+        "unit_percent": "使用率",
+        "unit_units": "単位",
+        "used": "使用済み",
+        "limit": "上限",
+        "limitRequired": "単位には上限が必要です。",
+        "resetsAt": "リセットは (UTC, 任意) に行われます",
+        "declaredAt": "{{at}} UTC に読み取り",
+        "remove": "削除",
+        "add": "ウィンドウを追加",
+        "live": {
+          "title": "現在の読み取り",
+          "desc": "上記のソースの後、各ウィンドウに対して Routerly が現在使用している値。古い値は、優先ソースが期限切れとなり、次のソースが応答したことを意味します。",
+          "loading": "読み取り中...",
+          "error": "読み取りを取得できませんでした。",
+          "empty": "まだウィンドウが不明です。上限ヘッダが検出されていません。宣言されたものがなく、プロバイダのウィンドウによるモデル上限もありません。",
+          "window": "ウィンドウ",
+          "usage": "使用量 / 上限",
+          "remaining": "残り",
+          "resets": "リセット",
+          "source": "ソース",
+          "stale": "期限切れ",
+          "unit_percent": "%",
+          "unit_requests": "リクエスト",
+          "unit_tokens": "トークン",
+          "unit_usd": "USD",
+          "unit_units": "単位",
+          "origin_provider": "プロバイダ",
+          "origin_header": "レスポンス ヘッダ",
+          "origin_declared": "宣言済み",
+          "origin_measured": "Routerly によって測定"
+        },
+        "freeWindow": "無料枠のウィンドウ",
+        "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
+        "freeWindowNone": "なし"
+      },
+      "copilot": {
+        "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
+        "authorize": "GitHub で認可する",
+        "reauthorize": "GitHub で再認可する",
+        "openStep": "次を開く",
+        "waiting": "GitHub での認可を待っています…",
+        "authorized": "認可されました。接続を保存するとトークンが保存されます。",
+        "expired": "コードの有効期限が切れました。認可をやり直してください。",
+        "denied": "GitHub で認可が拒否されました。",
+        "authorizeFirst": "保存する前に GitHub で認可してください。",
+        "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
+        "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
       }
+    },
+    "tree": {
+      "modelCount": "{{count}} モデル",
+      "modelCount_other": "{{count}} モデル",
+      "noModels": "この接続にはまだモデルがありません。",
+      "price": "100万トークンあたり入力 ${{input}} / 出力 ${{output}}",
+      "addModel": "モデルを追加",
+      "discover": "モデルを検出",
+      "orphans": "接続のないモデル ({{count}})",
+      "search": "接続とモデルを絞り込む…",
+      "searchClear": "絞り込みを解除",
+      "noMatch": "絞り込みに一致する接続またはモデルはありません。",
+      "loadFailed": "モデルまたはヘルス情報を読み込めませんでした。ツリーが不完全な可能性があります。",
+      "importFromCatalog": "カタログからインポート"
+    },
+    "detail": {
+      "notFound": "接続が見つかりません。"
     }
   },
   "models": {
@@ -1900,7 +2625,10 @@
         "resetFilters": "フィルターをリセット"
       },
       "empty": {
-        "noMatches": "フィルターに一致するモデルがありません。"
+        "noMatches": "フィルターに一致するモデルがありません。",
+        "noneTitle": "提案できるモデルがありません",
+        "noneDesc": "カタログにはここで提案できるモデルがありません。モデルを手動で追加してください。",
+        "noneProviderDesc": "このプロバイダーのモデルはカタログにありません。プロバイダーの ID を指定して、モデルを手動で追加してください"
       },
       "columns": {
         "model": "モデル",
@@ -1919,6 +2647,31 @@
         "prev": "前へ",
         "next": "次へ",
         "range": "{{count}}中{{start}}–{{end}}"
+      },
+      "import": {
+        "importTitle": "{{label}} にインポート",
+        "importSubtitle": "この接続に追加する {{provider}} モデルを選択してください。インポート後もこの画面に留まります。",
+        "backToConnections": "接続に戻る",
+        "selected": "{{count}} selected",
+        "importSelected": "選択分をインポート",
+        "clearSelection": "Clear",
+        "selectPage": "このページのモデルを選択",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}} 件のモデルを {{label}} にインポートしました。",
+        "importedNone": "インポートされたモデルはありません。",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "インポートに失敗しました:{{error}}",
+        "skipReason": {
+          "not_in_catalog": "カタログに存在しません",
+          "id_taken": "ID が既に使用されています",
+          "already_present": "この接続に既に存在します"
+        },
+        "connectionNotFound": "接続が見つかりません。",
+        "present": "インポート済み",
+        "enableNow": "すぐに有効化",
+        "goToModels": "この接続のモデルへ移動",
+        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。"
       }
     },
     "form": {
@@ -1990,8 +2743,55 @@
         "description": "このモデルのタイプと機能を指定します。",
         "embeddingModel": "埋め込みモデル",
         "embeddingModelHint": "このモデルはベクトル埋め込みを生成します(チャット補完ではなく)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModel": "決定モデル",
+        "decisionModelHint": "このモデルは事前に決められた選択肢で質問に答えます（テキスト生成はしません）。チャットリクエストには対応できず、チャットモデル一覧から除外されます。",
+        "notDeclared": "未宣言",
+        "source": "Source",
+        "sourceUndeclared": "ソースが宣言されていません",
+        "yes": "はい",
+        "no": "いいえ",
+        "catalog": "カタログ",
+        "legendUnset": "不明、モデルは対象のまま",
+        "legendYes": "モデルが対応している",
+        "legendNo": "これが必要なリクエストはこのモデルをスキップ",
+        "items": {
+          "tools": {
+            "label": "ツール呼び出し",
+            "hint": "関数とツールの呼び出し"
+          },
+          "thinking": {
+            "label": "思考",
+            "hint": "拡張推論の出力"
+          },
+          "vision": {
+            "label": "ビジョン",
+            "hint": "画像入力"
+          },
+          "json": {
+            "label": "JSON出力",
+            "hint": "構造化されたJSON応答"
+          },
+          "embedding": {
+            "label": "エンベディング",
+            "hint": "チャットではなくベクトル埋め込み"
+          },
+          "streaming": {
+            "label": "ストリーミング",
+            "hint": "トークンのストリーミング"
+          },
+          "audio": {
+            "label": "音声",
+            "hint": "音声の入力と出力"
+          },
+          "reasoningEffort": {
+            "label": "推論の強度",
+            "hint": "推論強度の設定を受け付ける"
+          },
+          "verbosity": {
+            "label": "詳細度",
+            "hint": "詳細度の設定を受け付ける"
+          }
+        }
       },
       "pricing": {
         "title": "価格とコンテキスト",
@@ -2002,7 +2802,14 @@
         "cacheWritePerMillion": "キャッシュ書き込み $/1M",
         "optional": "(オプション)",
         "contextWindow": "コンテキストウィンドウ",
-        "contextWindowHint": "(トークン、オプション)"
+        "contextWindowHint": "(トークン、オプション)",
+        "timeout": "タイムアウト",
+        "timeoutHint": "(ミリ秒、任意 — デフォルト60000)",
+        "notSet": "未設定",
+        "decisionHint": "空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
+        "untracked": "価格を追跡しない",
+        "untrackedHint": "公開価格のない仮想モデル(たとえば OmniRoute のエイリアス)向けです。無料(0)とは異なります。",
+        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -2019,11 +2826,32 @@
         "description": "このモデルの使用制限。複数のルールを組み合わせることができます。",
         "metric": "メトリック",
         "type": "タイプ",
-        "addLimit": "制限を追加"
+        "addLimit": "制限を追加",
+        "windowSession": "セッション(初回使用からの時間)",
+        "windowDays": "開始日から N 日",
+        "sessionHours": "セッション長(時間)",
+        "periodDays": "日数 / 開始日",
+        "anchorDate": "最初の期間の開始",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "リセット日時",
+          "source": "Source",
+          "source_estimated": "Routerly による推定",
+          "source_provider": "プロバイダーから取得"
+        },
+        "providerUnits": "プロバイダー単位",
+        "unitsPerCall": "呼び出しあたりの単位",
+        "globalScope": "すべての router で共有(プロバイダークォータ)",
+        "global": "すべての router",
+        "providerWindow": "プロバイダーウィンドウ(実データ)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
-        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)"
+        "openaiOauth": "OpenAI(ChatGPT Plus/Proサブスクリプション)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "変更を保存",
       "createClone": "クローンを作成",
@@ -2031,8 +2859,8 @@
     },
     "page": {
       "title": "モデル",
-      "subtitle": "Routerlyに登録されたLLMプロバイダー",
-      "noPermission": "You don't have permission to view models.",
+      "subtitle": "任意のプロバイダーからモデルを選択し、まとめて変更できます。単一のモデルの追加、編集、複製、削除はそのプロバイダーのページから行えます。",
+      "noPermission": "モデルを見る権限がありません。",
       "tabs": {
         "models": "モデル",
         "health": "ヘルス"
@@ -2046,7 +2874,10 @@
       "filters": {
         "allProviders": "すべてのプロバイダー",
         "allConnections": "すべての接続",
-        "searchPlaceholder": "モデルをフィルター..."
+        "searchPlaceholder": "モデルをフィルター...",
+        "allStatuses": "すべてのステータス",
+        "allCapabilities": "すべての機能",
+        "undeclaredCapabilities": "未宣言の機能"
       },
       "discover": "発見",
       "addModel": "モデルを追加",
@@ -2058,26 +2889,27 @@
       "columns": {
         "id": "ID",
         "provider": "プロバイダー",
-        "endpoint": "エンドポイント",
         "input": "入力 $/1M",
         "output": "出力 $/1M",
         "cache": "キャッシュ $/1M",
         "context": "コンテキストサイズ",
-        "conformance": "Conformance"
+        "status": "Status",
+        "conformance": "Conformance",
+        "endpoint": "エンドポイント"
       },
       "actions": {
         "test": "テスト",
         "clone": "クローン",
         "edit": "編集",
         "remove": "削除",
-        "verify": "Run conformance check"
+        "verify": "適合性チェックを実行"
       },
       "pagination": {
+        "total": "({{count}}モデル)",
+        "total_other": "({{count}}モデル)",
         "previous": "← 前へ",
         "next": "次へ →",
-        "pageOf": "ページ{{page}}/{{totalPages}}",
-        "total": "({{count}}モデル)",
-        "total_other": "({{count}}モデル)"
+        "pageOf": "ページ{{page}}/{{totalPages}}"
       },
       "health": {
         "emptyNoModels": "構成されたモデルがありません。",
@@ -2127,15 +2959,118 @@
           "lockout": "ロックアウト{{time}}"
         }
       },
+      "status": {
+        "enabled": "有効",
+        "disabled": "無効",
+        "new": "新規",
+        "unavailable": "利用不可",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated",
+          "not_offered": "プロバイダーで利用できません"
+        },
+        "orphan": "孤立",
+        "orphanHint": "このモデルの接続はもう存在しません。ルーティングできないため、削除してください。",
+        "usedBy": "使用元: {{routers}}",
+        "byTest": "テストで検出",
+        "connection_disabled": "接続が無効",
+        "connectionDisabledHint": "このモデルの接続は無効です。トラフィックを受け取りません。接続を有効にしてください。"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "選択を解除",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "一括操作",
+        "enableAllNew": "すべての新規を有効化（{{count}}）",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "このページのすべてのモデルを選択",
+        "selectRow": "Select {{id}}",
+        "loaded": "カタログから{{count}}件のモデルを読み込みました。無効状態です。ルーティングしたいモデルを有効にしてください。",
+        "loaded_other": "カタログから{{count}}件のモデルを読み込みました。無効状態です。ルーティングしたいモデルを有効にしてください。",
+        "dismiss": "Dismiss",
+        "failed": "モデルの更新に失敗しました"
+      },
       "conformance": {
         "unverified": "Unverified",
         "conformant": "Conformant {{date}}",
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "未検証: 適合性チェックを実行してこのモデルの能力を確認してください。",
+        "error": "適合性チェックに失敗しました: {{error}}"
       }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "意思決定",
+        "unknown": "未分類",
+        "realtime": "Realtime",
+        "audio": "オーディオ",
+        "speech": "音声 (TTS)",
+        "transcription": "文字起こし",
+        "image": "画像",
+        "video": "動画",
+        "moderation": "モデレーション",
+        "responses_only": "Responses APIのみ"
+      },
+      "unusable": "ルーターで使用不可: {{kind}}",
+      "columns": {
+        "kind": "種類",
+        "lastTest": "最終テスト",
+        "actions": "操作"
+      },
+      "filters": {
+        "allKinds": "すべての種類"
+      },
+      "test": {
+        "ok": "動作 ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "プロバイダーで提供されていません",
+          "not_chat_model": "Chatモデルではありません：別のAPI経由でのみ動作します",
+          "requires_audio": "音声の入力または出力が必要です",
+          "unsupported_parameter": "リクエストのパラメータがこのモデルで受け付けられません",
+          "auth_failed": "プロバイダーがキーを拒否しました",
+          "rate_limited": "レート制限に達しました：しばらくしてから再試行してください",
+          "unreachable": "プロバイダーに接続できません",
+          "not_testable": "テスト不可 ({{kind}})",
+          "upstream_error": "プロバイダーがエラーを返しました"
+        },
+        "oauthRejected": "接続 {{connection}} の OAuth トークンが無効か、期限切れです"
+      },
+      "bulk": {
+        "test": "テスト",
+        "testDone": "テスト完了：{{ok}} 稼働、{{failed}} 失敗、{{skipped}} テスト不可。",
+        "verify": "準拠チェック",
+        "verifyConfirm": "準拠チェックは{{count}}のChatモデルそれぞれに複数のリクエストを送信し、トークンを消費します。続行しますか？",
+        "verifyDone": "準拠チェック完了：{{ok}} 成功、{{failed}} 失敗。",
+        "verifyNone": "準拠チェックはChatモデルのみ実行します：選択されていません。",
+        "removeConfirm": "選択した{{count}}モデルを削除しますか？それらを使用しているルーターは利用できなくなります。",
+        "testMarked": "テストで無効化: {{count}}。",
+        "testEndpoint": "{{connection}} のすべてのモデルが 404 を返します。接続の endpoint を確認してください。"
+      },
+      "remove": {
+        "inUseOne": "モデル \"{{id}}\" はここで使われています。ここからも外して削除しますか?",
+        "inUseMany": "選択したモデル: {{total}} 件、ここで使用中: {{count}} 件。ここからも外して、選択したモデルをすべて削除しますか?",
+        "cascadeConfirm": "すべてから外して削除",
+        "cascadeHint": "各名前は新しいタブで開きます。確定すると、モデルはこれらのルーター、プロファイル、実験から外され、1 回の操作で削除されます。途中で失敗した場合は何も変更されません。",
+        "done": "削除したモデル: {{count}}",
+        "doneCascade": "削除したモデル: {{count}}、外した使用箇所: {{uses}}",
+        "failed": "削除に失敗しました。何も変更されていません。",
+        "type": {
+          "router": "ルーター",
+          "orchestrator": "オーケストレーター",
+          "passthrough": "パススルールーター",
+          "profile": "プロファイル",
+          "experiment": "実験"
+        }
+      },
+      "untracked": "追跡なし",
+      "untrackedHint": "価格を追跡しません。呼び出しには価格が付かず、コスト上限にも数えられません。無料モデル(0)ではありません。"
     }
   },
   "experiments": {
@@ -2205,8 +3140,7 @@
         "minSamples": "バリアント1呼び出しの最小",
         "minSamplesHint": "これより下では、メトリックスタブは比較がまだ決定的ではないとマークします。",
         "rotation": "ローテーション",
-        "stickyOn": "スティッキー",
-        "stickyKey": "スティッキーキー"
+        "stickyOn": "スティッキー"
       },
       "variants": {
         "title": "バリアント",
@@ -2218,7 +3152,14 @@
         "weightAriaLabel": "バリアント{{index}}重み",
         "weightPlaceholder": "重み",
         "removeTitle": "バリアント{{index}}を削除",
-        "add": "バリアントを追加"
+        "add": "バリアントを追加",
+        "columns": {
+          "label": "ラベル",
+          "router": "Router",
+          "weight": "重み"
+        },
+        "empty": "まだバリアントがありません。",
+        "remove": "バリアントを削除"
       },
       "judge": {
         "title": "判定者",
@@ -2303,11 +3244,23 @@
       "models": "モデル",
       "registered": "登録済み",
       "routers": "ルーター",
-      "active": "アクティブ"
+      "active": "アクティブ",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "クライアントを接続",
       "desc": "Claude Code、Codex、Cursor、および{{count}}その他をこのゲートウェイにポイント。"
+    },
+    "empty": {
+      "title": "Routerly はまだリクエストを処理していません",
+      "desc": "ここには、クライアントがルーターにリクエストを送信すると、コスト、トークン、節約、信頼性、最も使用されたモデルが表示されます。",
+      "noProvider": "まず、プロバイダーを追加してください。",
+      "noModels": "まず、ルーティング先に使用するモデルを追加してください。",
+      "noRouter": "まず、ルーターを作成してください。",
+      "ready": "このページを埋めるには、テストリクエストを送信してください。",
+      "addProvider": "プロバイダーを追加する",
+      "addModels": "モデルを追加する",
+      "createRouter": "ルーターを作成する"
     }
   },
   "login": {
@@ -2327,6 +3280,49 @@
       "verify": "確認",
       "useAuthenticatorInstead": "代わりに認証アプリを使用",
       "useBackupInstead": "代わりにバックアップコードを使用"
+    },
+    "sso": {
+      "button": "シングルサインオンでサインイン",
+      "or": "または",
+      "failed": "シングルサインオンに失敗しました",
+      "errors": {
+        "sso_unreachable": "ID プロバイダーが応答しません。数分後にもう一度お試しいただくか、管理者にお問い合わせください。",
+        "sso_no_group": "お使いの ID プロバイダーのグループがどのロールにもマッピングされていません。管理者にアクセス権の付与を依頼してください。",
+        "sso_disabled": "シングルサインオンは有効になっていません。",
+        "sso_reauth_required": "シングルサインオンのセッションが終了しました。ID プロバイダーで再度サインインしてください。",
+        "account_suspended": "このアカウントは停止中です。ID プロバイダーのグループがどのロールにも一致しなくなりました。管理者にお問い合わせください。",
+        "sso_failed": "シングルサインオンに失敗しました。",
+        "sso_domain_not_allowed": "このアカウントは許可されていません：許可されたドメインの Google Workspace アカウントのみサインインできます。",
+        "sso_groups_overage": "所属グループ数が多すぎて、認証プロバイダが列挙できません。管理者に減らしてもらってください。",
+        "local_login_disabled": "パスワードログインは無効です：シングルサインオンでサインインしてください。",
+        "sso_device_expired": "このコードは不明、期限切れ、または使用済みです。コマンドラインからやり直してください。",
+        "sso_device_login_off": "このサインインシステムでは、ブラウザーを使わないコマンドラインサインインはオフです。",
+        "sso_device_provider_mismatch": "コマンドラインは別のサインインシステムを要求しました。",
+        "rate_limited": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
+        "sso_device_unconfirmed": "サインインする前に、このブラウザーのこのページでコードを入力してください。",
+        "sso_invalid_credentials": "ユーザー名またはパスワードが間違っています。"
+      },
+      "signInWith": "{{name}}でサインイン",
+      "onlySso": "パスワードログインは無効です：シングルサインオンでサインインしてください。",
+      "device": {
+        "title": "コマンドラインを承認",
+        "intro": "ターミナルに表示されたコードを入力してください。",
+        "codeLabel": "ターミナルのコード",
+        "continue": "続行",
+        "checking": "確認中…",
+        "otherCode": "別のコードを使う",
+        "warning": "このサインインを自分のターミナルから開始し、内容が一致する場合のみ続行してください。",
+        "system": "サインインシステム",
+        "requested": "要求日時",
+        "ip": "IP アドレス",
+        "host": "コンピューター（クライアントの申告）",
+        "version": "コマンドラインのバージョン（クライアントの申告）",
+        "approvedTitle": "コマンドラインを承認しました",
+        "approvedText": "ターミナルに戻ってください。",
+        "back": "ダッシュボードに戻る"
+      },
+      "username": "ユーザー名",
+      "otherOptions": "その他のサインイン方法"
     }
   },
   "setup": {
@@ -2383,7 +3379,7 @@
       "page": "ページ{{page}}/{{totalPages}}",
       "total": "(合計{{count}})"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "監査ログを見る権限がありません。"
   },
   "usage": {
     "page": {
@@ -2434,13 +3430,18 @@
         "completion": "補完",
         "routing": "ルーター",
         "guardrail": "ガードレール",
-        "judge": "判定者"
+        "judge": "判定者",
+        "compaction": "圧縮",
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "補完",
         "routing": "ルーター",
         "guardrail": "ガードレール",
-        "judge": "判定者"
+        "judge": "判定者",
+        "compaction": "圧縮",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "使用データの読み込みに失敗しました:",
@@ -2450,6 +3451,7 @@
         "totalCalls": "総呼び出し",
         "completionCalls": "補完呼び出し",
         "routerCalls": "ルーター呼び出し",
+        "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
         "errors": "エラー"
@@ -2470,33 +3472,19 @@
         "bestCostPerformance": "最高のコスト性能",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}}個の追加モデルを表示",
-      "showMoreModels_other": "{{count}}個の追加モデルを表示",
-      "showFewerModels": "少なく表示",
       "recentCalls": {
         "title": "最近の呼び出し",
-        "empty": "この期間の使用状況レコードがありません。",
-        "columns": {
-          "time": "時刻",
-          "router": "ルーター",
-          "model": "モデル",
-          "type": "タイプ",
-          "caller": "呼び出し元",
-          "in": "入力",
-          "out": "出力",
-          "cost": "コスト",
-          "latency": "遅延",
-          "ttft": "TTFT",
-          "tokensPerSec": "トークン/秒",
-          "status": "ステータス"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "キャッシュからの compactor サマリー",
+        "pendingSummaryComputed": "Compactor サマリーを算出"
       },
       "pagination": {
         "previous": "前へ",
         "next": "次へ",
         "pageOf": "ページ{{page}}/{{totalPages}}",
         "totalRecords": "(合計{{count}}レコード)"
-      }
+      },
+      "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
     },
     "record": {
       "back": "戻る",
@@ -2508,9 +3496,11 @@
       },
       "sections": {
         "identity": "ID",
+        "tokensUnknown": "なし",
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
-        "traceLog": "トレースログ"
+        "traceLog": "トレースログ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "レコードID",
@@ -2541,79 +3531,88 @@
       "eventCount": "{{count}}イベント",
       "eventCount_other": "{{count}}イベント",
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外"
+      "routedByException": "Passthrough 例外",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "コンテキストウィンドウ",
+        "target": "Target",
+        "tokens": "トークン前 → 後",
+        "step": "Step",
+        "noSteps": "圧縮ステップは実行されませんでした。",
+        "summaryModel": "要約モデル",
+        "summaryCost": "要約コスト",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "イベント種別",
+      "allKinds": "すべての種別"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "圧縮",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "成功",
+      "error": "エラー",
+      "blocked": "ブロック",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
+      "budget_exceeded": "予算超過"
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "これらのフィルターに該当するリクエストはありません。",
+      "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
-      "cost": "Cost"
+      "clientAborted": "クライアントが切断しました",
+      "clientAbortedHint": "ストリームが終了する前にクライアントが接続を切断しました。プロバイダー呼び出しは完了しており、課金されます。",
+      "uncorrelated": "相関なし",
+      "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
+      "unknownCost": "コスト不明",
+      "noRouter": "ルーターなし",
+      "cost": "Cost",
+      "gateway": "ゲートウェイ",
+      "anonymous": "匿名",
+      "byUser": "個人トークン"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "入力{{in}} / 出力{{out}}",
+      "blockedBy": "{{rule}} によりブロックされました"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}} 件のリクエスト"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "処理中のリクエストが先頭に表示され、各ステップの進行に合わせて更新されます。",
+      "inProgress": "進行中",
+      "detail": "Details",
+      "noSteps": "まだステップが記録されていません。",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "試行 {{n}} を送信しました",
+        "streaming": "試行 {{n}} が応答中",
+        "retrying": "次のモデルを試行中",
+        "completing": "Completing",
+        "guardrail": "ガードレールを確認中",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2621,7 +3620,8 @@
     "subtitle": "モデルをテスト、レスポンスを比較、プロンプトプリセットを保存。",
     "mode": {
       "single": "単一",
-      "compare": "比較"
+      "compare": "比較",
+      "label": "表示モード"
     },
     "token": {
       "label": "トークン:",
@@ -2694,7 +3694,11 @@
       "guardrailTokensTitle": "ガードレール判定トークン",
       "stop": "停止",
       "inputPlaceholder": "同じメッセージを両方のモデルに送信..."
-    }
+    },
+    "send": "送信",
+    "showKey": "キーを表示",
+    "hideKey": "キーを非表示",
+    "messageLabel": "メッセージ"
   },
   "help": {
     "title": "ヘルプ & サポート",
@@ -2788,7 +3792,18 @@
     "errors": {
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "addFailed": "エラー"
-    }
+    },
+    "ssoBadge": "シングルサインオン",
+    "ssoBadgeHint": "シングルサインオンで作成されたため、パスワードではサインインできません。",
+    "suspendedBadge": "停止中",
+    "suspendedHint": "ID プロバイダーのグループがどのロールにも一致しなくなりました。マッピングされたグループで再度サインインするまで、Routerly を使用できません。",
+    "actions": {
+      "edit": "編集",
+      "delete": "削除"
+    },
+    "ssoProviderDeleted": "サインインシステムが削除されました",
+    "ssoProviderOff": "(オフ)",
+    "noEmail": "サインインシステムからメールアドレスが取得されませんでした"
   },
   "userEdit": {
     "title": "ユーザーを編集",
@@ -2803,7 +3818,9 @@
     "errors": {
       "loadFailed": "ユーザーの読み込みに失敗しました",
       "saveFailed": "保存に失敗しました"
-    }
+    },
+    "ssoManaged": "このアカウントは {{name}} によって管理されています。メール、ロール、ルーターはログイン時に認証プロバイダのグループに従います。グループマッピングは設定 › アクセスで変更してください。",
+    "suspended": "このアカウントは停止中です。グループがどのロールにも一致しなかったため、前回のシングルサインオンのログインが拒否されました。表示されているロールとルーターは最後に確認された内容です。次回のシングルサインオンのログインが成功すると、再び使用できます。"
   },
   "roles": {
     "toolbarTitle": "ロールと権限を管理します。ビルトインロールは変更できません。",
@@ -2837,7 +3854,6 @@
       "roleWrite": "ロール – 書き込み",
       "auditRead": "監査ログ – 読み取り",
       "modulesRead": "モジュール – 読み取り",
-      "modulesManage": "モジュール – 管理",
       "connectionsRead": "接続 – 読み取り",
       "connectionsManage": "接続 – 管理",
       "resilienceRead": "レジリエンス – 読み取り",
@@ -2847,7 +3863,14 @@
       "optimizersRead": "オプティマイザー – 読み取り",
       "optimizersManage": "オプティマイザー – 管理",
       "experimentsRead": "実験 – 読み取り",
-      "experimentsManage": "実験 – 管理"
+      "experimentsManage": "実験 – 管理",
+      "traceCapture": "トレース内容 – 有効化・削除",
+      "traceRead": "トレース内容 – 閲覧",
+      "mcpgwRead": "MCPサーバー – 閲覧",
+      "mcpgwManage": "MCPサーバー – 管理",
+      "mcpgwUse": "MCPゲートウェイ – ツール利用",
+      "spendGroupsRead": "支出グループ – 閲覧",
+      "spendGroupsManage": "支出グループ – 管理"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",
@@ -2855,15 +3878,23 @@
       "createFailed": "ロール作成に失敗しました",
       "deleteFailed": "ロール削除に失敗しました"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "ロールを見る権限がありません。"
   },
   "profiles": {
     "list": {
       "title": "プロファイル",
       "subtitle": "再利用可能なルーティング、オプティマイザー、セキュリティ設定",
       "noPermission": "プロファイルを表示する権限がありません。",
-      "newProfile": "新しい{{kind}}プロファイル",
-      "empty": "{{kind}}プロファイルがまだありません。",
+      "newProfile": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
+      "empty": {
+        "routing": "ルーティングプロファイルはまだありません。",
+        "optimizer": "オプティマイザープロファイルはまだありません。",
+        "security": "セキュリティプロファイルはまだありません。"
+      },
       "builtin": "ビルトイン",
       "custom": "カスタム",
       "view": "表示",
@@ -2885,14 +3916,39 @@
       "errors": {
         "loadFailed": "プロファイルの読み込みに失敗しました",
         "deleteFailed": "プロファイル削除に失敗しました"
+      },
+      "summary": {
+        "routing": "有効なポリシー: {{n}} · {{selector}}",
+        "optimizer": "有効なステップ: {{n}}",
+        "security": "ガードレール: {{rules}} · PII ポリシー: {{pii}}",
+        "injection": "インジェクション検出:オン"
       }
+    },
+    "builtinLabels": {
+      "auto": "自動",
+      "cheap": "安価",
+      "fast": "高速",
+      "coding": "コーディング",
+      "optimizer-safe": "安全",
+      "optimizer-balanced": "バランス",
+      "optimizer-aggressive": "積極的",
+      "balanced": "バランス",
+      "offline": "オフライン",
+      "security-injection": "インジェクション防御",
+      "security-pii": "PII 墨消し",
+      "security-pii-reversible": "PII マスキング(復元可能)",
+      "security-complete": "完全保護"
     },
     "form": {
       "backToProfiles": "プロファイルに戻る",
-      "newProfileTitle": "新しい{{kind}}プロファイル",
+      "newProfileTitle": {
+        "routing": "新しいルーティングプロファイル",
+        "optimizer": "新しいオプティマイザープロファイル",
+        "security": "新しいセキュリティプロファイル"
+      },
       "editProfileTitle": "{{label}}を編集",
       "builtinHint": "ビルトインプロファイルは編集できません。1つをクローンしてカスタマイズします。",
-      "assignHint": "{{article}} {{kind}}プロファイルは任意の数のルーターに割り当てることができます。",
+      "assignHint": "このプロファイルは任意の数のルーターに割り当てることができます。",
       "noPermission": "プロファイルを表示する権限がありません。",
       "label": "ラベル",
       "optimizers": "オプティマイザー",
@@ -2917,7 +3973,37 @@
         "weightedRandom": "重み付きランダム",
         "argmaxHint": "常に最もスコアの高いモデルを選びます。",
         "weightedRandomHint": "スコアで重み付けしてランダムに選びます。スコアの高いモデルほど選ばれやすくなります。"
+      },
+      "traceContent": {
+        "label": "トレース内容",
+        "hint": "このプロファイルで行われたルーティングとジャッジ呼び出しのプロンプトと回答をキャプチャします。デフォルトはオフで、これを有効にしてもそれを利用するRouterのキャプチャはオンになりません。",
+        "toggle": "ルーティングとジャッジのテキストをキャプチャ"
+      },
+      "fallbackStrategy": {
+        "title": "フォールバック戦略",
+        "hint": "選択されたモデルが回答前に失敗した場合の動作。",
+        "abortWarning": "中断は最初にエラーが出たプロバイダーでリクエストを失敗させ、他のモデルへは切り替えません。別モデルでの回答が許容できない場合のみ使用してください。",
+        "options": {
+          "next-best": {
+            "label": "次に良いモデル",
+            "description": "ランキングで次のモデルを試します。デフォルトです。"
+          },
+          "retry-after-cooldown": {
+            "label": "クールダウン後に再試行",
+            "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "最初の失敗で停止しプロバイダーエラーを返します。"
+          }
+        }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "受信リクエスト内のプロンプトインジェクションの試行をブロックします。リクエストやレスポンスの内容は変更しません。",
+      "security-pii": "リクエストとレスポンス内のメールアドレス、電話番号、カード番号、SSN、IBAN をプレースホルダーに置き換えます。",
+      "security-pii-reversible": "リクエスト内の個人データをマスクし、クライアントに返す回答で元に戻します。",
+      "security-complete": "プロンプトインジェクションのブロックに加え、リクエストとレスポンス内の個人データを墨消しします。"
     }
   },
   "connectClient": {
@@ -2958,7 +4044,12 @@
       "title": "機能することを確認",
       "restart": "{{client}}を再起動し、プロンプトを送信してから、",
       "usageLink": "使用状況",
-      "cliReports": "同じマシンから、CLIは見つかったものを報告します:"
+      "cliReports": "同じマシンから、CLIは見つかったものを報告します:",
+      "restartAgent": "エージェントを再起動し、Microsoft 365 Copilot からメッセージを送信してから、次の画面で呼び出しを確認してください:"
+    },
+    "chatgptDesktop": {
+      "scope": "Routerly を経由するのはアプリの Codex モードだけです。通常のチャットは対象外で、そのプロンプトは Routerly に届きません。",
+      "restart": "{{client}} を再起動し、チャットではなく Codex モードでセッションを開始してプロンプトを送信してから、次の画面で呼び出しを確認します:"
     }
   },
   "connect": {
@@ -2993,57 +4084,870 @@
       "modelDescription": "Routerlyが選ぶことができます。からの任意のモデルID",
       "modelsLink": "モデル",
       "worksToo": "ページも機能します。"
+    },
+    "examples": {
+      "title": "コード例",
+      "description": "そのまま貼り付けできる言語別のコードです。エンドポイントとモデルは既に入力されています。token をお使いの router で作成したものに置き換えてください。",
+      "router": "Router",
+      "noRouter": "Routerが選択されていません",
+      "language": "言語",
+      "variant": "呼び出しタイプ",
+      "variants": {
+        "simple": "シンプルな呼び出し",
+        "streaming": "ストリーミング",
+        "tools": "ツール"
+      },
+      "tokenLink": "{{name}} の token を作成または表示",
+      "routersLink": "token を作成する router を選択してください"
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "呼び出し設定",
+    "fromProfileHint": "割り当てられたルーティングプロファイルの設定を表示しています。プロファイルページで編集してください。",
+    "enable": "呼び出し設定を有効にする",
+    "disabled": "呼び出し設定はオフです。リクエストはクライアントが送信したパラメータのまま転送されます。",
+    "fromProfile": "プロファイルから",
+    "mediumFromTokens": "中（入力トークンから）",
+    "highFromTokens": "高（入力トークンから）",
+    "thresholdsHint": "中未満: 低。高以上: 高。出力トークンでは高い方のレベルが優先されます。空欄 = デフォルト（2000および16000）。",
+    "hardCapWarning": "厳格な上限: 超える応答は切り捨てられます。",
+    "invalidMax": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
+    "invalidThresholds": "中の閾値は高の閾値より小さくなければなりません。",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "低",
+      "medium": "中",
+      "high": "高"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "推論強度",
+      "maxOutputTokens": "最大出力トークン",
+      "verbosity": "詳細度"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "クライアントの値を維持",
+      "unsupported": "モデルでサポートされていません",
+      "invalid": "無効な値"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "呼び出し設定",
+      "tier": "階層",
       "source": {
-        "router": "router",
-        "profile": "profile"
+        "router": "Router",
+        "profile": "プロファイル"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "入力トークン（推定）",
+      "tools": "ツール",
+      "messages": "メッセージ",
+      "thresholds": "閾値",
+      "desired": "設定済み",
+      "skipped": "スキップ済み",
+      "none": "設定なし",
+      "yes": "はい",
+      "no": "いいえ",
+      "policyStatus": {
+        "failed": "失敗",
+        "timeout": "タイムアウト"
+      },
+      "policyWeight": "重み {{weight}}",
+      "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",
+      "outputTokens": "要求された出力トークン",
+      "outputThresholds": "出力閾値",
+      "modeValues": "詳細モード",
+      "proposal": "提案",
+      "adjusted": {
+        "clamped": "範囲内に調整",
+        "rejected": "却下された",
+        "not_managed": "無視（管理対象外）"
+      },
+      "valuesCombined": "方針から結合された値",
+      "warning": {
+        "low_tier_high_effort": "階層 低 が推論強度 高 を要求しています。適用されますがブロックはされません。詳細モードの提案や階層列を確認してください。"
+      },
+      "attemptStatus": {
+        "ok": "回答済み",
+        "failed": "失敗",
+        "timeout": "遅すぎる",
+        "skipped": "スキップ"
+      },
+      "attempts": "試行したモデル",
+      "inactive": {
+        "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
+      }
+    },
+    "editProfile": "プロファイルを編集",
+    "error": {
+      "invalid_max_output_tokens": "最大出力トークンは{{min}}から{{max}}までの整数でなければなりません。",
+      "invalid_thresholds": "中の閾値は高の閾値より小さくなければなりません。",
+      "duplicate_policy": "各方針は一度だけ使用できます。",
+      "policy_model_required": "モデルベースの方針が有効な場合、各方針にモデルを選択してください。",
+      "invalid_policy_timeout": "待機時間は500〜60000ミリ秒の間でなければなりません。",
+      "invalid_policy_mode": "詳細モードはモデルベースの方針のみ利用可能です。",
+      "invalid_policy_fallback": "予備モデルは互いに、かつメインモデルと異なる必要があります。"
+    },
+    "intro": {
+      "what": "選択したモデルをどう呼び出すかを決定します: 推論強度、最大出力トークン、詳細度を、リクエストに応じて設定します。"
+    },
+    "preview": {
+      "title": "プレビュー",
+      "tokens": "例のリクエストの入力トークン",
+      "tokensUnit": "入力トークン",
+      "tools": "ツールあり",
+      "invalid": "トークン数を0以上で入力してください。",
+      "result": "{{tokens}}トークンのリクエストは階層 {{tier}} です。呼び出しは次の設定で行われます:",
+      "mechanicalOnly": "プレビューはトークン閾値のみを使用します: モデルベースの方針（両モードとも）は実際のリクエストを読み取り、ここではシミュレートされません。プレイグラウンドで試し、使用状況で確認してください。",
+      "outputTokens": "例のリクエストが要求する出力トークン",
+      "outputTokensPlaceholder": "任意",
+      "outputTokensUnit": "要求された出力トークン"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}}は高度モードですが、設定が適用されていません：提案するものがなく、レベルのみを選択します。",
+      "values_single_cap": "{{policy}}は高度モードですが、出力上限の開始と終了が同じです ({{value}})：モデルはそれを変更できません。",
+      "no_policy_enabled": "有効なポリシーがありません: リクエストは変更されません。"
+    },
+    "evidence": "動作を確認するには、使用状況でコールを開いてください: コール詳細は階層、ソース（ルーターまたはプロファイル）、適用またはスキップされた設定を表示し、トレースエントリ \"router:call-config\" は階層がどのように決定されたかを示します。",
+    "evidenceLink": "このルーターのコールを使用状況で開く",
+    "policies": {
+      "title": "複雑さを決定する方針",
+      "intro": "最初のものが最も重視されます。有効なポリシーは並列で実行されます。",
+      "type": {
+        "tokens": "入力トークン",
+        "llm": "AI評価",
+        "decision": "判定モデル"
+      },
+      "hint": {
+        "tokens": "入力トークンを閾値と比較します。無料で常に利用できます。",
+        "llm": "AIモデルが複雑さを推定します: リクエストごとに1回追加で呼び出します。",
+        "decision": "判定モデルがリクエストを分類します: より高速で低コストです。"
+      },
+      "timeout": "最大待機時間（ms）",
+      "mode": "詳細モード: モデルが値を提案します",
+      "modeHint": {
+        "tier": "オフ：モデルはレベルのみを選び、適用される設定は下でオンにしたものになります。",
+        "values": "オン: モデルは推論強度、最大出力トークン、詳細度も提案します。提案は階層列に入力した値の範囲内で行われ、階層と同様に他の方針と位置によって結合されます。"
+      },
+      "modeRange": "最大出力トークンは{{min}}～{{max}}の間です。",
+      "models": "モデル（メインと予備）",
+      "timeoutHint": "このルールが待機できる合計時間です。メインモデルと予備で共有されます。",
+      "model": "モデル",
+      "reserves": "予備モデル"
+    },
+    "mediumFromOutputTokens": "中（要求された出力トークンから）",
+    "highFromOutputTokens": "高（要求された出力トークンから）",
+    "outputThresholdUnused": "使用されない",
+    "outputThresholdsHint": "任意です。クライアントが要求する出力トークン数（max_tokens）をカウントします: 入力と出力のうち高い方の階層が採用されます。空欄にすると入力トークンのみをカウントします。",
+    "valuesCombined": "方針から結合された値",
+    "apply": {
+      "title": "適用内容",
+      "intro": "routerが各呼び出しで設定する項目を選択します。それ以外は変更されません。",
+      "setting": "{{setting}}を適用",
+      "override": "クライアントが送信した値を置き換える",
+      "hint": {
+        "effort": "低・中・高の処理量はルールのレベルに従います。",
+        "maxOutputTokens": "レベルが低から高に上がると、上限は下の最小値から最大値まで変動します。",
+        "verbosity": "短め・標準・詳細の応答はルールが決めるレベルに従います。"
+      },
+      "cap": {
+        "min": "下限（トークン）",
+        "max": "上限（トークン）"
+      },
+      "custom": "この構成はこのバージョン以前に設定されたレベル別の値（{{list}}）を使用しています。ダッシュボードから保存すると自動化されます。",
+      "makeAuto": "自動化する"
+    },
+    "advanced": {
+      "thresholds": "トークンの閾値",
+      "output": "出力トークンの上限",
+      "client": "クライアントが送信済みの値"
+    }
+  },
+  "privacy": {
+    "title": "プライバシー",
+    "disclaimer": "適格性はここに宣言されたメタデータの選択です。これは法的な認証ではなく、Routerlyはプロバイダーに対して検証しません。",
+    "property": {
+      "retention": "保持",
+      "training": "トレーニング",
+      "region": "リージョン"
+    },
+    "value": {
+      "unknown": "不明",
+      "retention": {
+        "zero": "保持なし",
+        "retained": "保持される"
+      },
+      "training": {
+        "excluded": "トレーニングから除外される",
+        "used": "トレーニングに使用される可能性がある"
+      }
+    },
+    "source": {
+      "verified": "検証済み",
+      "operator": "オペレーター"
+    },
+    "field": {
+      "value": "値",
+      "source": "ソース",
+      "verifiedAt": "検証日",
+      "expiresAt": "有効期限",
+      "reference": "参照",
+      "regionPlaceholder": "例: eu, us, eu-west-1",
+      "referencePlaceholder": "URL またはメモ（秘密情報ではありません）",
+      "expiresPlaceholder": "デフォルト: 検証から365日後",
+      "sourceHint": "検証済み: プロバイダーの規約または契約と照合して確認済みです。オペレーター: ご自身の設定または主張です。",
+      "verifiedAtHint": "この主張を確認した日。",
+      "expiresHint": "空欄の場合はデフォルト（確認日から 365 日間有効）になります。その後、この主張は不明として扱われます。",
+      "referenceHint": "主張の出典（URL または短いメモ）。秘密情報は記載しないでください。",
+      "expiresDefault": "デフォルト: 検証から 365 日間。"
+    },
+    "metadata": {
+      "hint": "プロバイダーがこの接続に対して約束する内容。未設定のプロパティは不明であり、要件を満たすことはありません。",
+      "inherited": "接続から継承: {{value}}",
+      "inheritedNone": "接続で宣言されていません（不明）",
+      "ownHint": "ここで値を宣言すると、このモデルの接続設定を上書きします。",
+      "usedBy": "これらの主張は、このモデルを使用する各 router のプライバシー要件（Router の「ルーティング」タブ）と照合されます。主張が宣言されていない場合、Router がその主張を要求するとモデルは除外されます。",
+      "inheritedOverride": "接続の設定（{{value}}）を上書きします"
+    },
+    "errors": {
+      "invalid": "保存する前にプライバシーメタデータのエラーを修正してください。",
+      "verifiedAtRequired": "検証日が必要です",
+      "verifiedAtInvalid": "無効な日付です",
+      "expiresAtInvalid": "無効な日付です",
+      "region": "2～32文字で、小文字アルファベット・数字・ハイフンのみを使用してください",
+      "referenceTooLong": "最大500文字までです",
+      "regionInvalid": "無効なリージョンコードです：小文字アルファベット・数字・ハイフン、2～32文字",
+      "loadFailed": "プライバシー診断情報の読み込みに失敗しました。"
+    },
+    "requirements": {
+      "title": "プライバシー要件",
+      "hint": "すべての要件を満たさない宛先はルーティングおよび内部呼び出しから除外されます。不明、期限切れ、未検証のメタデータは満たしません。",
+      "zeroRetention": "保存ゼロ",
+      "zeroRetentionHint": "プロバイダーはプロンプトや出力を保存してはいけません。",
+      "noTraining": "トレーニング利用禁止",
+      "noTrainingHint": "プロバイダーはプロンプトや出力をトレーニングに使用してはいけません。",
+      "regions": "許可されるリージョン",
+      "regionsHint": "宣言されたリージョンコードと完全一致（eu-west-1はeuではありません）。追加するにはEnterキーを押してください。",
+      "regionsPlaceholder": "リージョンコードを追加",
+      "addRegion": "追加",
+      "removeRegion": "{{region}} を削除",
+      "verifiedOnly": "検証済みクレームのみ",
+      "verifiedOnlyHint": "オペレーターが宣言したクレームは満たしません。",
+      "none": "要件なし: すべての宛先が対象です。",
+      "fromProfile": "プロファイルから",
+      "fromProfileHint": "紐づいたプロファイル「{{label}}」がこれらの要件を追加します。ルーター自身の要件と統合され、より厳しい方が適用されます。",
+      "mergeNote": "ルーターの要件と紐付けられたプロファイルの要件は統合され、最も厳しいものが適用されます。",
+      "impact": "すべての要件を満たさない宛先はリクエストを受け取れません。適格な宛先がない場合、ルーターはすべてのリクエストに対してエラー（503）を返します。保存する前に以下の適格性を確認してください。"
+    },
+    "eligibility": {
+      "title": "行き先の適格性",
+      "inactive": "プライバシー要件が有効ではないため、すべての行き先が適格です。",
+      "effective": "実際の要件",
+      "destination": "行き先",
+      "roleCol": "役割",
+      "status": "状態",
+      "reasons": "理由",
+      "claims": "宣言されたクレーム",
+      "eligible": "適格",
+      "excluded": "除外",
+      "unknownClaim": "不明",
+      "expired": "期限切れ",
+      "expires": "{{date}}まで",
+      "empty": "このルーターには行き先がありません。",
+      "loading": "適格性を読み込み中...",
+      "role": {
+        "candidate": "候補",
+        "routing-llm": "ルーティングLLM",
+        "guardrail": "ガードレール",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+        "call-config": "呼び出し設定",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
+        "ranking-decision": "判定モデルによるランキング"
+      },
+      "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
+      "intro": "宛先ごとに、その接続またはモデルで宣言されたプライバシークレームを使って上記要件をチェックします。未知のクレームは要件を満たしません。",
+      "blockingTitle": "適格な宛先がありません。",
+      "blocking": "こう保存されると、ルーターはすべてのリクエストをエラー（503）で拒否します。以下の宛先で不足しているクレームを宣言するか、要件を緩和してください。",
+      "summary": "{{total}}中{{eligible}}の宛先がリクエストを受け取ります。",
+      "otherExcluded": "{{count}}の別のロール（「$t(privacy.eligibility.role.routing-llm)」、「$t(privacy.eligibility.role.guardrail)」、「$t(privacy.eligibility.role.semantic-intent)」）を持つ宛先は、その機能だけを失います。",
+      "fix": "Fix",
+      "declare": "クレームを宣言する"
+    },
+    "reason": {
+      "retention_unknown": "保持期間不明",
+      "retention_expired": "保持クレーム期限切れ",
+      "retention_unverified": "保持はオペレーター宣言のみ",
+      "retention_mismatch": "保持期間がゼロでない",
+      "training_unknown": "トレーニング不明",
+      "training_expired": "トレーニングクレーム期限切れ",
+      "training_unverified": "トレーニングはオペレーター宣言のみ",
+      "training_mismatch": "トレーニングに使用される可能性あり",
+      "region_unknown": "地域不明",
+      "region_expired": "地域クレーム期限切れ",
+      "region_unverified": "地域はオペレーター宣言のみ",
+      "region_mismatch": "許可されていない地域",
+      "passthrough_unverifiable": "Passthroughは検証できません"
+    },
+    "trace": {
+      "routerTitle": "プライバシーフィルター",
+      "checkedTitle": "プライバシーチェック",
+      "blockedTitle": "プライバシーでブロックされました",
+      "required": "必須",
+      "eligible": "適格",
+      "excluded": "除外",
+      "none": "なし",
+      "call": "コール"
+    },
+    "effects": {
+      "title": "Router への影響",
+      "hint": "プライバシー要件を持つ router と、この宣言に対する判定（保存済みバージョン）。",
+      "none": "プライバシー要件を設定した router はまだありません。Router の「ルーティング」タブで設定してください。",
+      "notUsed": "要件を持つ router では使用されていません。",
+      "eligible": "要件を満たしています",
+      "excluded": "除外されています",
+      "open": "Open routing tab",
+      "loadFailed": "Router への影響を読み込めませんでした。"
+    }
+  },
+  "permissionPicker": {
+    "readOnly": "読み取り専用",
+    "all": "すべての権限",
+    "clear": "クリア"
+  },
+  "traceContent": {
+    "noPermission": "変更には trace:capture 権限が必要です。",
+    "deleteConfirm": "キャプチャしたプロンプトと応答テキストを削除しますか？この操作は元に戻せません。",
+    "deleted": "{{count}} 件の記録からキャプチャテキストを削除しました。",
+    "deleteRouter": "このルーターのキャプチャテキストを削除",
+    "deleteAll": "すべてのキャプチャテキストを削除"
+  },
+  "decision": {
+    "egressNotice": "このプロバイダーはコンテンツに関する質問に回答するため、機能が送信するリクエストおよび応答のテキストが第三者と共有されます。データポリシーが許可している場合のみご利用ください。"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "add": "MCPサーバーを追加",
+    "empty": "まだMCPサーバーがありません。追加して、クライアントがRouterly経由でツールを使えるようにしましょう。",
+    "readOnly": "閲覧のみ可能です：mcpgw:manage権限が必要です。",
+    "noPermission": "MCPサーバーを見る権限がありません。",
+    "edit": "Edit",
+    "view": "表示",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "オンにする",
+    "disable": "オフにする",
+    "confirmDelete": "MCPサーバー「{{name}}」を削除しますか？クライアントはそのツールをすぐに利用できなくなります。",
+    "toolsOn": "{{total}}中{{on}}オン",
+    "notDiscovered": "ツールはまだ検出されていません",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
       "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "address": "アドレス"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off",
+      "local": "ローカル"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "MCPサーバーを読み込めませんでした。",
+      "saveFailed": "MCPサーバーを保存できませんでした。",
+      "deleteFailed": "MCPサーバーを削除できませんでした。",
+      "discoverFailed": "サーバーに接続できませんでした。",
+      "mcp_stdio_unsupported_platform": "ローカルサーバーは Windows では利用できません。",
+      "envName": "無効な名前です:英字、数字、_ のみ。数字で始めることはできません。",
+      "headerName": "無効な名前です:英字、数字、ハイフンのみ。"
+    },
+    "form": {
+      "titleNew": "MCPサーバーを追加",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "小文字英字、数字、ハイフンのみ。作成後は変更できません。ツール名の先頭に付きます。",
+      "url": "URL（Streamable HTTP）",
+      "headers": "サーバーに送信するヘッダー",
+      "headersHint": "認証用です。値は暗号化して保存され、再表示されません。空欄にするとそのまま保持します。",
+      "timeout": "タイムアウト（秒）",
+      "limits": "コール制限",
+      "enabled": "サーバーオン",
+      "tools": "Tools",
+      "toolsHint": "ツールはオンにするまで無効です。「Write」は他に影響する機能：そのコールは監査されます。",
+      "discover": "ツールを検出",
+      "discovering": "サーバーに問い合わせ中…",
+      "noTools": "このサーバーはツールを提供していません。",
+      "toolAccess": "{{name}} へのアクセス",
+      "missingUpstream": "サーバーでは提供されなくなりました",
+      "back": "MCP サーバーに戻る",
+      "urlHint": "すべてのアドレスが許可されています：LAN、localhost、リンクローカル。URLを設定するのは常にサーバーの管理者であり、クライアントではありません。",
+      "noHeaders": "ヘッダーなし。",
+      "timeoutHint": "より長くかかる呼び出しは切断され、エラーとしてログに記録されます。",
+      "maxResponse": "レスポンス上限 (KB)",
+      "maxResponseHint": "サーバーからのより長い応答は拒否されます。",
+      "test": "接続をテスト",
+      "testing": "テスト中...",
+      "testOk": "接続は正常です。提供されるツール: {{count}}。",
+      "command": "コマンド",
+      "commandChanged": "コマンドが変更されました。保存してから「ツールを検出」をもう一度実行してください。",
+      "envHint": "値は暗号化して保存され、再表示されません。値を保持するには空欄のままにしてください。",
+      "envName": "変数名",
+      "envValue": "変数の値",
+      "noEnv": "環境変数はありません。",
+      "commandHint": "Routerly のマシンで実行するプログラムです。例: npx、node、uvx。",
+      "args": "引数",
+      "argsHint": "引数ごとに1つの欄。書いたとおりに保存されます(空白と改行を含む)。秘密は環境変数に入れてください。引数は閲覧可能なままです。",
+      "addEnv": "変数を追加",
+      "addArg": "引数を追加",
+      "argN": "引数 {{n}}",
+      "noArgs": "引数はありません。"
+    },
+    "fromCatalog": "カタログから: {{name}}",
+    "sections": {
+      "general": "一般",
+      "headers": "ヘッダー",
+      "tools": "ツール",
+      "oauth": "OAuthサインイン",
+      "env": "環境変数"
+    },
+    "catalog": {
+      "title": "カタログ",
+      "subtitle": "既知のMCPサーバーから始めるか、自分のサーバーを入力してください。",
+      "desc": "サーバーを選択すると、名前、アドレス、ヘッダー、推奨ツールが自動で入力されます。同じエントリを複数回追加することもできます（例：異なるキーで）。",
+      "verified": "{{date}} に検証済み",
+      "custom": "別のサーバー",
+      "customHint": "アドレスを手入力してください。",
+      "propose": "到達しテストされたエントリのみが一覧表示されます。別のサーバーを提案するには、プロジェクトの issue を開いてください。",
+      "applySuggested": "推奨ツールを有効にする",
+      "stdio": "ローカルコマンド (stdio)",
+      "stdioHint": "Routerly が自身のマシン上で起動するプログラムです。"
+    },
+    "intro": "Routerly がクライアントにツールを提供する MCP サーバー",
+    "oauth": {
+      "intro": "ヘッダーでキーを送信する代わりにサインインを求めるサーバー向けです。",
+      "use": "OAuthを使用",
+      "status": {
+        "not_connected": "未接続",
+        "connected": "接続済み",
+        "reauth_required": "再認証が必要"
+      },
+      "authorizedBy": "{{email}}が{{date}}に認証",
+      "expires": "トークンの有効期限: {{date}}",
+      "sharedAccount": "すべてのゲートウェイクライアントは、このサーバーを認証したアカウントで操作します。",
+      "authorize": "認証",
+      "reauthorize": "再認証",
+      "disconnect": "切断",
+      "saveFirst": "先にサーバーを保存してください。",
+      "confirmDisconnect": "「{{name}}」を切断しますか？誰かが再認証するまで、ゲートウェイクライアントはそのツールを呼び出せなくなります。",
+      "notRevoked": "ここでは切断されましたが、プロバイダーは取り消しを確認しませんでした。そちらのアカウントからもRouterlyを削除してください。",
+      "connected": "サーバーが認証されました。ツールを検出できるようになりました。",
+      "publicUrlWarning": "Routerlyの公開URLがlocalhostを指しています。サインイン後にブラウザがここへ戻りません。設定で公開URLを指定してください。",
+      "clientId": "クライアント ID",
+      "clientIdHint": "空欄の場合、Routerlyが自身を登録します。",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み: 保持する場合は空のままにしてください",
+      "removeSecret": "保存されたシークレットを削除",
+      "scope": "スコープ",
+      "scopeHint": "サーバーが通知する内容を要求する場合は空のままにしてください。",
+      "redirectUri": "リダイレクトURI",
+      "redirectUriHint": "クライアントを手動で作成する場所に入力してください。",
+      "errors": {
+        "required": "先にサーバーを承認してください。",
+        "startFailed": "認可を開始できませんでした。",
+        "clientRequired": "このサーバーはクライアントを登録しません。プロバイダーでOAuthクライアントを作成し、詳細設定にそのクライアントIDを入力してください。",
+        "state_invalid": "この認可の試行は不明または期限切れです。もう一度やり直してください。",
+        "access_denied": "認可が拒否されました。",
+        "forbidden": "MCPサーバーを認可する権限がなくなりました。",
+        "server_not_found": "その間にサーバーが削除または変更されました。最初からやり直してください。",
+        "exchange_failed": "プロバイダーが認可を拒否しました。もう一度やり直してください。",
+        "discoveryFailed": "このサーバーの OAuth サインインが見つかりません。URL と、サーバーに到達でき OAuth を使用していることを確認してください。"
+      },
+      "dropped": "サーバー設定が変更されたため、認可を削除しました。もう一度認可してください。"
+    },
+    "security": {
+      "stdioRisk": "このサーバーは、Routerly のマシン上でサービスと同じユーザーとして動作するプログラムです。そのユーザーが読み書きできるものはすべて読み取り・変更できます。"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP ゲートウェイ",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP サービス"
+    },
+    "columns": {
+      "name": "ゲートウェイ",
+      "endpoint": "エンドポイント",
+      "access": "アクセス",
+      "state": "状態",
+      "exposes": "公開",
+      "secrets": "シークレット"
+    },
+    "access": {
+      "secrets": "シークレットあり",
+      "open": "公開",
+      "desc": "このゲートウェイを呼び出せるのは誰か。シークレットは MCP クライアント用の認証情報で、ユーザーの個人トークンとは別物です。",
+      "secretsHint": "クライアントはゲートウェイのいずれかのシークレットを送信する必要があります。mcpgw:use 権限を持つ個人トークンでも動作します。",
+      "openWarning": "公開アクセス：このエンドポイントに到達できる誰でも、認証なしで公開されたツールを呼び出せます。呼び出しは匿名として記録されます。LAN や localhost 上のサーバーが経由で到達可能になります。",
+      "confirmOpen": "このゲートウェイを公開しますか？エンドポイントに到達できる誰でも認証なしで公開されたツールを呼び出せ、呼び出しは匿名として記録されます。",
+      "confirmOpenButton": "公開する"
+    },
+    "gateways": {
+      "intro": "クライアントに MCP ツールを提供するエンドポイント",
+      "add": "ゲートウェイを追加",
+      "empty": "まだゲートウェイはありません。接続済みサーバーを追加してから、そのツールを MCP クライアントに提供するゲートウェイを作成してください。",
+      "exposesCount": "ツール: {{tools}} · サーバー: {{servers}}",
+      "noSecretsNeeded": "不要",
+      "confirmDelete": "\"{{name}}\" をゲートウェイから削除しますか？そのシークレットは即座に無効になります。"
+    },
+    "sections": {
+      "general": "一般",
+      "access": "アクセス",
+      "exposure": "公開ツール",
+      "secrets": "シークレット",
+      "connect": "クライアントを接続"
+    },
+    "form": {
+      "back": "MCPゲートウェイに戻る",
+      "titleNew": "ゲートウェイを追加",
+      "titleEdit": "ゲートウェイ: {{name}}",
+      "subtitle": "クライアントが接続するエンドポイントと提供するツール。",
+      "idHint": "小文字の英字、数字、ハイフン。作成後は変更できません。エンドポイントアドレスの一部になります。",
+      "enabled": "ゲートウェイ有効",
+      "exposureDesc": "このゲートウェイが提供するツールを選んでください。サーバー側で有効になっているツールのみ選択できます。サーバーが後で無効にしたツールはゲートウェイから消えます。",
+      "noServers": "接続されたサーバーはまだありません。",
+      "toolOff": "サーバー側で無効"
+    },
+    "secrets": {
+      "add": "シークレットを追加",
+      "desc": "各クライアントごとに個別のシークレットが発行されます。表示は一度だけで、ハッシュとしてのみ保存されます。単独で取り消すことができ、取り消されたシークレットを使った次のリクエストは拒否されます。",
+      "openNote": "このゲートウェイはオープンです：シークレットは不要です。既存のシークレットは呼び出しログで呼び出し元を識別します。",
+      "empty": "シークレットがありません。シークレットがなければクライアントはこのゲートウェイを呼び出せません。",
+      "name": "名前",
+      "value": "値",
+      "created": "作成日",
+      "expires": "有効期限",
+      "lastUsed": "最終使用",
+      "never": "無期限",
+      "neverUsed": "未使用",
+      "expired": "期限切れ",
+      "expiresIn": "{{days}}日残り",
+      "scoped": "制限あり（{{count}}）",
+      "wholeGateway": "ゲートウェイ全体",
+      "revoke": "無効化",
+      "confirmRevoke": "シークレット「{{name}}」を無効化しますか？それを使用するクライアントは次回のリクエストから拒否されます。",
+      "back": "ゲートウェイに戻る",
+      "newTitle": "シークレットを追加",
+      "newSubtitle": "ゲートウェイ「{{name}}」のMCPクライアント用の認証情報。",
+      "namePlaceholder": "例: Anna の Claude Desktop",
+      "nameHint": "呼び出しログでクライアントを識別するための名前です。重複しても構いません。",
+      "expiryHint": "無期限のシークレットにするには空のままにしてください。",
+      "narrow": "このシークレットを特定のツールに限定する",
+      "noTools": "このゲートウェイはまだツールを公開していません。",
+      "limitsHint": "このシークレットのみでカウントされます。",
+      "create": "シークレットを作成",
+      "shownOnce": "今すぐシークレットをコピーしてください。再表示はされません：ハッシュのみが保存されるため、紛失した場合はシークレットを再作成する必要があります。",
+      "done": "完了",
+      "scopeColumn": "スコープ",
+      "limitsColumn": "上限（使用量）",
+      "noLimits": "上限なし",
+      "edit": "編集",
+      "editTitle": "シークレット: {{name}}",
+      "editSubtitle": "ゲートウェイ \"{{name}}\" の認証情報 {{snippet}}…。その値は表示も変更もできません。",
+      "notFound": "シークレットが見つかりません。"
+    },
+    "connect": {
+      "desc": "MCPクライアントをエンドポイントに向け、Authorizationヘッダーでシークレットを送信してください。まずはサンプルサーバーで試してください（ガイドを参照）。",
+      "endpoint": "エンドポイント",
+      "config": "クライアント設定",
+      "configHint": "ヘッダー付きのリモートサーバーを指定するクライアント向け（Cursor、Claude Desktop を mcp-remote 経由で使用する場合など）。",
+      "curl": "curlでの簡単なテスト",
+      "placeholder": "<あなたのシークレット>"
+    },
+    "errors": {
+      "loadFailed": "MCPゲートウェイを読み込めませんでした。",
+      "saveFailed": "MCPゲートウェイを保存できませんでした。",
+      "deleteFailed": "MCPゲートウェイを削除できませんでした。",
+      "revokeFailed": "シークレットを失効できませんでした。"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "支出グループ",
+      "subtitle": "複数のルーターで共有する上限：組織 > チーム",
+      "noPermission": "支出グループを表示する権限がありません。",
+      "count": "{{count}} 件の支出グループ",
+      "count_other": "{{count}} 件の支出グループ",
+      "newGroup": "新しい支出グループ",
+      "empty": "まだ支出グループがありません。複数のルーターの支出上限を設定するには作成してください。",
+      "columns": {
+        "name": "グループ",
+        "routers": "Router",
+        "limits": "制限"
+      },
+      "noRouters": "ルーターなし",
+      "noLimits": "上限なし：このグループは制限を設けていません",
+      "edit": "編集",
+      "delete": "削除",
+      "deleteConfirm": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除されます。",
+      "deleteConfirmChildren": "支出グループ「{{name}}」を削除しますか？このグループによるルーターの上限設定が解除され、子グループは親グループへ移動します。",
+      "intro": {
+        "title": "支出グループの目的",
+        "body": "支出グループは、チーム、プロジェクト、または API キーの routers を1つの共有上限の下に集約します。彼らの支出は一括でカウントされ、グループの上限に達すると、そのグループのすべての routers（およびその子グループの routers）へのリクエストは、ウィンドウがリセットされるまで拒否されます。",
+        "steps": {
+          "create": "グループを作成し、名前を付けます。組織 > チームをモデル化するには、親グループの下にネストします。",
+          "assign": "グループのカウント対象となる routers を割り当てます。",
+          "limit": "期間内またはローリングウィンドウで、1つ以上の制限（コスト、リクエスト、またはトークン）を設定します。",
+          "watch": "ここで支出を監視し、<usageLink>使用状況</usageLink> を開いてリクエストを確認します。拒否されたリクエストの痕跡は、それをブロックしたグループを示します。"
+        }
+      },
+      "emptyAction": "最初のグループを作成"
+    },
+    "form": {
+      "newTitle": "新しい支出グループ",
+      "editTitle": "支出グループの編集",
+      "back": "支出グループに戻る",
+      "name": "名前",
+      "nameRequired": "名前は必須です",
+      "notFound": "支出グループが見つかりません。削除された可能性があります。",
+      "noManage": "支出グループを作成する権限がありません。",
+      "description": "説明",
+      "parent": "親グループ",
+      "parentNone": "なし（最上位）",
+      "parentHint": "親グループの上限もこのグループのルーターに適用されます。",
+      "routers": "Router",
+      "routersPlaceholder": "ルーターを選択…",
+      "routersHint": "ルーターは1つのグループにのみ所属します。オーケストレータやパススルールーターは追加できません。",
+      "limits": "制限",
+      "limitsHint": "このグループとその子グループに所属するルーター全体の支出（全モデル）の上限を設定します。いずれかが上限に達すると、ウィンドウがリセットされるまで該当ルーターは拒否されます。",
+      "save": "保存"
+    },
+    "errors": {
+      "loadFailed": "支出グループの読み込みに失敗しました",
+      "saveFailed": "支出グループの保存に失敗しました",
+      "deleteFailed": "支出グループの削除に失敗しました"
+    }
+  },
+  "apiErrors": {
+    "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
+    "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
+    "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+  },
+  "access": {
+    "title": "アクセス",
+    "intro": "サインインシステム（シングルサインオン）により、組織の認証プロバイダでログインできます。アカウントは初回ログイン時に作成され、ロールとルーターはプロバイダが送るグループに基づきます。複数のシステムを同時に有効にできます。",
+    "add": "サインインシステムを追加",
+    "readOnly": "読み取り専用：変更するには設定の書き込み権限が必要です。",
+    "noPermission": "サインインシステムを表示する権限がありません。",
+    "emptyTitle": "まだサインインシステムがありません",
+    "empty": "Keycloak、Microsoft Entra ID、Google、GitHub、または任意の OpenID Connect プロバイダでサインインできるように追加してください。",
+    "columns": {
+      "name": "名前",
+      "type": "種類",
+      "state": "状態",
+      "accounts": "アカウント",
+      "lastTest": "最終テスト"
+    },
+    "state": {
+      "enabled": "有効",
+      "disabled": "無効"
+    },
+    "test": {
+      "never": "未テスト",
+      "ok": "成功",
+      "failed": "失敗"
+    },
+    "edit": "編集",
+    "view": "表示",
+    "enable": "有効にする",
+    "disable": "無効にする",
+    "delete": "削除",
+    "close": "閉じる",
+    "save": "保存",
+    "saving": "保存中…",
+    "confirmDelete": "サインインシステム「{{name}}」を削除しますか？紐付くアカウント {{count}} 件は停止され、サインインできなくなります。",
+    "errors": {
+      "loadFailed": "サインインシステムを読み込めませんでした。",
+      "saveFailed": "保存できませんでした。",
+      "deleteFailed": "サインインシステムを削除できませんでした。",
+      "testFailed": "テストを実行できませんでした。"
+    },
+    "local": {
+      "title": "メールとパスワードでサインイン",
+      "on": "オン",
+      "off": "オフ",
+      "toggle": "SSOのみ",
+      "toggleHint": "メールとパスワードでのログインを無効にします：下のサインインシステムのみサインインできます。",
+      "reason": {
+        "providers": "まだ利用できません：サインインシステムを有効にし、接続テストを実行してください。",
+        "accounts": "まだ利用できません：管理者（設定の書き込み権限を持つ者）が有効でテスト済みのサインインシステムでサインインしていなければ、パスワードログインを元に戻せる人がいません。"
+      },
+      "recovery": "認証プロバイダが停止した場合、サービスが動作しているマシンでパスワードログインを再度有効にしてください：",
+      "confirm": "ローカルアカウントは、メールとパスワードでのサインインができなくなり、以下を通じてのみサインインできます：{{systems}}。認証プロバイダが停止した場合は、サービス稼働マシンで \"routerly auth local-login enable --recovery\" を実行してパスワードログインを再度有効にできます。続行しますか？",
+      "confirmLabel": "パスワードログインを無効にする"
+    },
+    "group": {
+      "cloud": "クラウドID",
+      "enterprise": "企業向け / セルフホスト",
+      "developer": "開発者向け",
+      "standard": "標準プロトコル"
+    },
+    "ruleKind": {
+      "group": "IdP グループ",
+      "domain": "Google Workspace ドメイン",
+      "org": "GitHub 組織（org）または org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID（Azure AD）テナントの業務用アカウントでサインインします。",
+        "register": "Microsoft Entra 管理センターで：App registrations › New registration、Platform を Web にしてこのアドレスを redirect URI として貼り付けます。Certificates & secrets でクライアントシークレットを作成してください。Token configuration で groups クレーム（セキュリティグループ）を追加してください：ルールはグループのオブジェクト ID と照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C のユーザーフロー経由での顧客サインイン。",
+        "register": "B2C テナントにこのアドレスを redirect URI とする Web アプリケーションを登録し、クライアントシークレットを作成します。B2C は自動でグループを送信しないため、ユーザーフローにカスタム属性を追加し、Advanced settings にそのクレーム名を入力してください。これがないとデフォルトのロールのみが適用されます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito ユーザープールでサインインします。",
+        "register": "ユーザープールで：App integration › App client、authorization code grant を有効にしてこのアドレスを callback URL としてください。グループは cognito:groups クレームで届きます。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "会社ドメインの Google アカウントでサインインします。個人の Google アカウントは常に拒否されます。",
+        "register": "Google Cloud コンソールで：APIs & Services › Credentials › OAuth client ID (Web application) を作成し、このアドレスを authorized redirect URI として貼り付けます。ルールはアカウントの Workspace ドメインと照合します。リダイレクト URI には https が必要です。http は localhost でのみ使えます。"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "Keycloak サーバの realm でサインインします。",
+        "register": "realm で：Clients › Create client (OpenID Connect)、Client authentication をオンにしてシークレットを設定し、このアドレスを Valid redirect URIs に追加します。グループを送るには mapper \"Group Membership\" を追加し、\"Full group path\" をオフにしてください。"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta の認可サーバでサインインします。",
+        "register": "Okta で：Applications › Create App Integration (OIDC, Web application) を作成し、このアドレスを sign-in redirect URI としてください。authorization server に groups クレームを追加（正規表現でフィルタ）して、グループをトークンに含めます。"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub でサインインします。ルールは組織（\"org\"）とチーム（\"org/team\"）にマッチします；アカウントには検証済みのプライマリメールが必要です。",
+        "register": "GitHub で：Settings › Developer settings › OAuth Apps › New OAuth App を作成し、このアドレスを authorization callback URL として入力し、クライアントシークレットを作成します。OAuth アプリを制限している組織は、このアプリを承認しない限りログイン時に表示されません。"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "OpenID Connect のディスカバリドキュメントを公開している任意の認証プロバイダ。",
+        "register": "プロバイダに対して、このアドレスを redirect URI とする confidential または public クライアントを登録してください。グループは ID トークン内に含める必要があります（デフォルトのクレームは \"groups\"）。"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "ID トークンを発行しない純粋な OAuth 2.0 を使うプロバイダ：ユーザー識別は userinfo エンドポイントで行われます。",
+        "register": "プロバイダにこのアドレスを redirect URI としてクライアント登録し、authorization、token、userinfo のエンドポイントおよび userinfo のレスポンス内のフィールド名を入力してください。"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP ディレクトリのユーザー名とパスワードでサインインします。"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory ドメインの Windows アカウント名とパスワードでサインインします。"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "サーバー URL",
+      "realm": "Realm",
+      "domain": "Okta ドメイン",
+      "authServer": "認可サーバ",
+      "allowedDomains": "許可ドメイン",
+      "tenantId": "テナント ID",
+      "tenant": "B2C テナント名",
+      "policy": "ユーザーフロー（ポリシー）",
+      "region": "AWS リージョン",
+      "userPoolId": "ユーザープール ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "ID フィールド",
+      "emailField": "メールフィールド",
+      "nameField": "名前フィールド",
+      "groupsField": "グループフィールド",
+      "baseDn": "ベース DN",
+      "userFilter": "ユーザーフィルター",
+      "groupBaseDn": "グループのベース DN",
+      "groupFilter": "グループフィルター",
+      "security": "接続のセキュリティ",
+      "caCertificate": "CA 証明書"
+    },
+    "fieldHint": {
+      "tenantId": "テナントの GUID（\"common\" やドメイン名ではありません）。",
+      "allowedDomains": "カンマ区切り。ここで指定したドメインの Google Workspace アカウントのみサインインできます。",
+      "idField": "ユーザー情報（userinfo）の応答内でユーザーを識別するフィールド。変更されることはありません。",
+      "groupsField": "省略可。指定しない場合はデフォルトロールのみが適用されます。",
+      "ldap_serverUrl": "ldaps:// または ldap://。標準以外のポートの場合はポートも指定します。",
+      "ldap_userFilter": "{username} を含める必要があります。ログイン時に入力した名前に置き換えられます。",
+      "ldap_idField": "ユーザーを識別する属性。変わることはありません。",
+      "ldap_groupBaseDn": "任意。入力すると、ユーザーの属性を読み取る代わりに、ここでグループを検索します。直接のメンバーのみが対象です。",
+      "ldap_caCertificate": "任意。プライベート認証局の PEM 証明書。"
+    },
+    "form": {
+      "back": "アクセスへ戻る",
+      "titleNew": "サインインシステムを追加",
+      "titleEdit": "サインインシステム {{name}}",
+      "pickType": "プロバイダ種別",
+      "pickTypeFirst": "まずプロバイダ種別を選択してください。",
+      "label": "名前",
+      "labelHint": "ログインボタンに表示されます。例：\"Sign in with Company SSO\"。",
+      "id": "識別子",
+      "idHint": "小文字の英字、数字、ダッシュ。後から変更できません。",
+      "lockedHint": "アカウントが連携している間はロックされています。別の認証プロバイダを接続するには、新しいサインインシステムを作成してください。",
+      "clientId": "クライアント ID",
+      "clientSecret": "クライアントシークレット",
+      "secretKept": "保存済み：維持する場合は空のままにしてください",
+      "secretNone": "なし（パブリッククライアント、PKCE）",
+      "removeSecret": "保存済みシークレットを削除",
+      "redirectUri": "リダイレクト URI",
+      "publicUrlWarning": "このアドレスは localhost を使用しているため、プロバイダがユーザを誤った場所に返します。まずサービスの公開 URL を設定してください（設定 › 一般）。",
+      "enabled": "有効",
+      "enabledHint": "ログインページにこのシステムのボタンを追加します。",
+      "test": "接続テスト",
+      "testing": "テスト中…",
+      "testOk": "接続確認済み",
+      "testFailed": "接続に失敗しました",
+      "testHintOidc": "プロバイダのディスカバリドキュメントを読み込みます。ログインは試行しません。",
+      "testHintOauth": "プロバイダのエンドポイントが応答するかを確認するだけで、ログインは試行しません。",
+      "mappings": "グループマッピング",
+      "mappingsHint": {
+        "group": "IdP グループのメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "domain": "Google Workspace ドメインのユーザーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。",
+        "org": "GitHub 組織（\"org\"）またはチーム（\"org/team\"）のメンバーにはロールとルーターが与えられます。ルールは次の順序で評価されます：最初に一致したルールがロールを決定し、一致したすべてのルールの組み合わせがルーターを与えます。"
+      },
+      "noMappings": "まだルールがありません。",
+      "addRule": "ルールを追加",
+      "removeRule": "{{group}} のルールを削除",
+      "role": "ロール",
+      "allRouters": "すべてのルーター",
+      "defaultRole": "デフォルトロール",
+      "defaultRoleNone": "なし：一致するルールがないユーザーは拒否されます",
+      "defaultRoleHint": "一致するルールがないユーザーには、このロールがすべてのルーターに適用されます；設定がない場合はログインが拒否されます。",
+      "groupsClaim": "Groups クレーム",
+      "groupsClaimHint": "グループを列挙するクレーム（または userinfo のフィールド）。空欄にするとタイプのデフォルトが使われます。",
+      "scopes": "スコープ",
+      "scopesHint": "スペース区切り。空欄にするとタイプのデフォルトが使われます。",
+      "sessionMaxHours": "セッション継続時間（時間）",
+      "sessionMaxHoursHint": "認証プロバイダでのログイン後、セッションを更新できる最大時間（1〜720 時間）。これを過ぎると再ログインが必要になります。デフォルトは 12 時間です。",
+      "deviceLogin": "ブラウザーを使わないコマンドラインサインイン",
+      "deviceLoginHint": "SSH、コンテナー、CI 向け：コマンドラインに表示されたコードを別の端末で入力します。",
+      "bindDn": "バインド DN",
+      "bindPassword": "バインドパスワード",
+      "securityNone": "なし",
+      "plaintextWarning": "暗号化しないと、パスワードは平文でネットワークを流れます。",
+      "testHintLdap": "接続してバインド DN でサインインし、ベース DN を読み取ります。ユーザーのログインは試しません。",
+      "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
+      "groupsAttribute": "グループ属性",
+      "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
     }
   }
 }

@@ -68,6 +68,9 @@ describe('resilience command', () => {
       await makeResilienceCommand().parseAsync(['status'], { from: 'user' });
       const output = (console.log as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]).join('\n');
       expect(output).toContain('provider');
+      expect(output).toContain('Last fault'); // ROUT-921: sentence case headers
+      expect(output).toContain('Cooldown until');
+      expect(output).toContain('Lockout until');
       expect(output).toContain('openai');
       expect(output).toContain('connection');
       expect(output).toContain('conn-1');

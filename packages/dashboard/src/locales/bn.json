@@ -20,21 +20,23 @@
     "nav": {
       "overview": "সারসংক্ষেপ",
       "providers": "প্রদানকারী",
+      "connections": "সংযোগ",
       "models": "মডেল",
       "profiles": "প্রোফাইল",
       "routers": "রাউটার",
       "experiments": "পরীক্ষা",
       "usage": "ব্যবহার",
-      "timeline": "Timeline",
       "playground": "খেলার মাঠ",
       "settings": "সেটিংস",
       "connectApp": "অ্যাপ সংযোগ করুন",
       "help": "সহায়তা",
-      "signOut": "সাইন আউট"
+      "signOut": "সাইন আউট",
+      "spendGroups": "খরচ গ্রুপ",
+      "mcp": "MCP গেটওয়ে"
     },
     "banner": {
       "permissionWarning": "কিছু কনফিগারেশন ফাইলের অনুমতিসুলভ অ্যাক্সেস রয়েছে ({{files}})। স্টার্টআপ এবং অনুরোধগুলি এখনও কাজ করে। এটি সেটিংস → নিরাপত্তা থেকে ঠিক করুন, বা সুবিধাজনক সময়ে হোস্ট ফাইলসিস্টেম থেকে ঠিক করুন।",
-      "permissionBlocked": "Some data is temporarily unavailable. An administrator has been notified.",
+      "permissionBlocked": "কিছু ডেটা অস্থায়ীভাবে ব্যবহারযোগ্য নয়। একটি প্রশাসককে জানানো হয়েছে।",
       "dismiss": "বাতিল করুন",
       "updateAvailable": "Routerly v{{latest}} উপলব্ধ। আপনি v{{current}} এ আছেন।",
       "updateLink": "সেটিংসে আপডেট করুন",
@@ -49,6 +51,7 @@
     }
   },
   "common": {
+    "readOnlyNotice": "আপনি এটি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য {{permission}} অনুমতি প্রয়োজন।",
     "time": {
       "secondsAgo": "{{count}} সেকেন্ড আগে",
       "secondsAgo_other": "{{count}} সেকেন্ড আগে",
@@ -128,14 +131,21 @@
         "period": "সময়কাল",
         "rolling": "রোলিং"
       },
+      "errors": {
+        "value": "0-এর চেয়ে বড় একটি সংখ্যা লিখুন, অথবা সীমাটি সরান।",
+        "amount": "0-এর চেয়ে বড় একটি পূর্ণ সংখ্যা লিখুন।"
+      },
       "fmt": {
         "requests": "{{value}} অনুরোধ",
         "inputTokens": "{{value}} ইনপুট টোকেন",
         "outputTokens": "{{value}} আউটপুট টোকেন",
         "totalTokens": "{{value}} মোট টোকেন",
-        "everyRolling": "{{metric}} প্রতি {{amount}} {{unit}}",
-        "perPeriod": "{{metric}} প্রতি {{period}}"
-      }
+        "everyRolling": "{{metric}} প্রতি {{window}}",
+        "perPeriod": "{{metric}}, {{period}}"
+      },
+      "used": "ব্যবহৃত: {{used}}",
+      "reached": "সীমা অতিক্রম হয়েছে",
+      "resets": "রিসেট {{date}}"
     },
     "savings": {
       "title": "রাউটিং কী সংরক্ষণ করেছে",
@@ -154,6 +164,11 @@
       "routed": "রাউট করা: {{value}}",
       "saved": "সংরক্ষিত: {{value}}",
       "usdThisPeriod": "এই সময়কালে USD",
+      "unpriced_one": "{{count}}টি কলের মূল্য নেই, অন্তর্ভুক্ত নয়",
+      "unpriced_other": "{{count}}টি কলের মূল্য নেই, অন্তর্ভুক্ত নয়",
+      "tokensUnknown_one": "{{count}}টি টোকেন সংখ্যা ছাড়া কল অন্তর্ভুক্ত নয়",
+      "tokensUnknown_other": "{{count}}টি টোকেন সংখ্যা ছাড়া কল অন্তর্ভুক্ত নয়",
+      "unknownCost": "এই কলগুলোর কোনো মূল্য জানা নেই",
       "savedVsAlways": "{{value}} সংরক্ষিত ({{percent}}%) বনাম সর্বদা {{model}}",
       "tokens": "টোকেন",
       "in": "ইনপুট: {{value}}",
@@ -161,17 +176,34 @@
       "tokenSubWithCache": "{{in}} ইনপুট · {{out}} আউটপুট · {{cached}} ক্যাশ করা",
       "tokenSub": "{{in}} ইনপুট · {{out}} আউটপুট",
       "cutByOptimizers": "অপ্টিমাইজার দ্বারা {{value}} কাটা",
-      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত"
+      "fewerThanAlways": "সর্বদা {{model}} এর চেয়ে {{value}} কম, অনুমানিত",
+      "cutByCompactor": "{{value}} কম্প্যাক্টরের দ্বারা কমানো হয়েছে"
     },
     "optimizerSteps": {
       "downloaded": "ডাউনলোড করা হয়েছে",
       "thisStepRunsOn": "এই ধাপ চলে",
-      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট"
+      "defaultCheckpoint": "ডিফল্ট চেকপয়েন্ট",
+      "runtime": {
+        "notInstalled": "ঐচ্ছিক @huggingface/transformers নির্ভরতা সার্ভিস হোস্টে ইনস্টল নেই। এটি ইনস্টল এবং সার্ভিস পুনরায় চালু করা না পর্যন্ত এই ধাপটি উপলব্ধ নয়।",
+        "loadFailed": "ঐচ্ছিক নির্ভরতা ইনস্টল করা হয়েছে, তবে এর নিজস্ব লাইব্রেরি সার্ভিস হোস্টে লোড করা যাবে না (যেমন Alpine ইমেজে শুধু glibc-বিনারি)। এই ধাপটি এই হোস্টে উপলব্ধ নয়।"
+      },
+      "checkpointAria": "LLMLingua-2 চেকপয়েন্ট",
+      "checkpointsNote": "সার্ভিস হোস্টে চেকপয়েন্ট। এগুলো শেয়ার করা হয়: প্রতিটি router যেটি একটি বেছে নেয় একই ডাউনলোড ব্যবহার করে।",
+      "defaultBadge": "ডিফল্ট",
+      "download": "ডাউনলোড",
+      "downloadingLabel": "{{label}} ডাউনলোড হচ্ছে",
+      "needsCheckpoint": "এই ধাপ সক্ষম করতে নিচে একটি চেকপয়েন্ট ডাউনলোড করুন",
+      "noneInstalled": "কোনো অপ্টিমাইজার ইনস্টল করা নেই।",
+      "notDownloaded": "{{label}} ডাউনলোড করা হয়নি, তাই এই ধাপটি প্রতিটি অনুরোধে বাদ দেওয়া হয়। এটি ডাউনলোড করুন অথবা অন্য একটি বেছে নিন।",
+      "progressOf": "{{loaded}} MB (মোট {{total}} MB)",
+      "retry": "আবার চেষ্টা",
+      "startFailed": "ডাউনলোড শুরু করা যায়নি"
     },
     "routingPolicies": {
       "title": "রাউটিং নীতি",
       "subtitle": "নীতিগুলি নির্ধারণ করে কিভাবে অনুরোধগুলি রাউট করা হয়। তারা উপরে থেকে নিচে অর্ডারে সম্পাদিত হয়।",
       "removePolicy": "নীতি সরান",
+      "disabledBadge": "অক্ষম",
       "removeIntent": "অভিপ্রায় সরান",
       "removeExample": "উদাহরণ সরান",
       "routingModels": "রাউটিং মডেল",
@@ -196,6 +228,7 @@
         "llm": "এআই রাউটিং নীতি",
         "rate-limit": "হার সীমা নীতি",
         "budget-remaining": "বাকি বাজেট নীতি",
+        "window-pacing": "উইন্ডো পেসিং নীতি",
         "semantic-intent": "সিমান্টিক অভিপ্রায় নীতি",
         "health": "স্বাস্থ্য নীতি",
         "context": "প্রসঙ্গ নীতি",
@@ -203,7 +236,10 @@
         "performance": "কর্মক্ষমতা নীতি",
         "fairness": "ন্যায্যতা নীতি",
         "cheapest": "সবচেয়ে সস্তা নীতি",
-        "model-preference": "মডেল পছন্দ নীতি"
+        "model-preference": "মডেল পছন্দ নীতি",
+        "quota-first": "quota-first নীতি",
+        "decision": "সিদ্ধান্ত মডেল",
+        "quota-reserve": "Quota reserve নীতি"
       },
       "descriptions": {
         "context": "মডেলগুলিকে উপলব্ধ প্রসঙ্গ উইন্ডোর উপর ভিত্তি করে স্কোর করে। যে মডেলগুলির প্রসঙ্গ উইন্ডো অনুমানিত অনুরোধ দৈর্ঘ্যের চেয়ে ছোট তাদের 0 নির্ধারণ করে, ছোটকরণ ত্রুটি প্রতিরোধ করে।",
@@ -215,10 +251,122 @@
         "rate-limit": "প্রদানকারী হার সীমা (HTTP 429) আঘাত করার ঝুঁকি কমাতে সাম্প্রতিক কল ফ্রিকোয়েন্সি উচ্চ মডেলগুলিতে জরিমানা করে। একটি কনফিগারযোগ্য কঠিন থ্রেশহোল্ড সমর্থন করে যা স্কোর 0-এ বাধ্য করে।",
         "fairness": "সম্প্রতি সফল কল পাওয়া মডেলগুলিতে জরিমানা দিয়ে ট্রাফিক সমানভাবে বিতরণ করে। একটি মৃদু রাউন্ড-রবিন হিসাবে কাজ করে যা লোডকে একক মডেলে ঘনীভূত হতে প্রতিরোধ করে।",
         "budget-remaining": "সমস্ত কনফিগার করা সীমাগুলি জুড়ে অবশিষ্ট বাজেট প্রান্তিকের উপর ভিত্তি করে মডেলগুলিকে স্কোর করে। তাদের থ্রেশহোল্ডে আঘাত করার আগে আরও বেশি রুম সহ মডেলগুলি পছন্দ করে, সক্রিয়ভাবে খরচ ছড়িয়ে দেয়।",
+        "window-pacing": "প্রদানকারী কোটার উইন্ডোর ব্যবহার নিয়ন্ত্রণ করে (সেশন, দিন, সপ্তাহ, মাস): উইন্ডো তার প্রত্যাশিত গতির নিচে থাকা মডেলগুলিকে পছন্দ করে, বিশেষ করে রিসেটের কাছাকাছি, এবং এগিয়ে থাকা থেকে এড়ায়। যখন বাস্তব প্রদানকারী কোটা উপলব্ধ থাকে তখন তা ব্যবহার করে; ডেটা না থাকলে স্কোর নিরপেক্ষ।",
         "semantic-intent": "এম্বেডিং ব্যবহার করে শব্দার্থিক অভিপ্রায় দ্বারা অনুরোধ শ্রেণীবদ্ধ করে, তারপর প্রার্থী পুলকে সেই অভিপ্রায়ে ম্যাপ করা মডেলগুলিতে সীমাবদ্ধ করে। আত্মবিশ্বাসী ম্যাচগুলি পুলকে কঠিন-ফিল্টার করে; অস্পষ্ট ম্যাচগুলি শীর্ষ-২ পুলগুলি একত্রিত করে; অজানা অনুরোধগুলি সমস্ত প্রার্থীদের অনুমতি দেয়।",
-        "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।"
+        "model-preference": "যখন ক্লায়েন্ট একটি নির্দিষ্ট মডেল অনুরোধ করে (routerly/ada নয়), সেই মডেলে একটি কনফিগারযোগ্য বোনাস স্কোর প্রদান করে। যখন কোন পছন্দ প্রকাশ করা হয় না, নীতি বিরত থাকে। তালিকার অবস্থান কীভাবে পছন্দ অন্যান্য নীতির বিরুদ্ধে ওজন করে তা নিয়ন্ত্রণ করে।",
+        "quota-first": "যেসব মডেলের সংযোগে এখনও বিনামূল্যের কোটা আছে সেগুলোকে অগ্রাধিকার দেয়। কোটা শেষ হলে মডেল বেস স্কোর পায় বা শুধু শেষ উপায় হিসেবে চেষ্টা করা হয়।",
+        "decision": "একটি সিদ্ধান্ত মডেল অনুরোধটি বিচার করে। $t(common.routingPolicies.settings.modeModels) মোডে এটি প্রতিটি প্রার্থীকে স্কোর করে; $t(common.routingPolicies.settings.modeIntents) মোডে এটি বিভাগটি চিনে নেয় এবং তার বাইরের প্রার্থীদের বাদ দেয়। যদি এটি নিশ্চিত না হয় বা উত্তর না দেয়, তাহলে নীতি কোনো পদক্ষেপ নেয় না।",
+        "quota-reserve": "প্রদানকারীর কোয়াটার শেষ অংশ অগ্রাধিকার routers-এর জন্য সংরক্ষিত রাখে। রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে এবং তার পরেই কোয়াটা-ভিত্তিক মডেল; মডেলটি কখনও বাদ পড়ে না এবং কোনো অনুরোধ ব্লক হয় না।"
       },
-      "selectModel": "মডেল নির্বাচন করুন"
+      "selectModel": "মডেল নির্বাচন করুন",
+      "context": {
+        "allowCompaction": "কম্প্যাকশন অনুমোদন করুন",
+        "allowCompactionHint": "যদি একটি মডেলের প্রসঙ্গ উইন্ডো খুব ছোট হয় সেটিকে বাদ না দিয়ে, অনুরোধটিকে ফিট করতে কম্প্যাক্টরকে সংকুচিত করতে দিন। এটি শুধুমাত্র তখনই প্রভাব ফেলে যখন রাউটারের কম্প্যাক্টর সক্রিয় থাকে।",
+        "feasibilityRatio": "কার্যকারিতার অনুপাত",
+        "compactScore": "সংকুচনের স্কোর",
+        "ratioInvalid": "কার্যকারিতার অনুপাত অবশ্যই 1 এর বেশি হতে হবে।",
+        "scoreInvalid": "সংকুচনের স্কোর 0 এবং 1 এর মধ্যে হতে হবে।"
+      },
+      "budgetRemaining": {
+        "nearLimit": "সীমার কাছে (ব্যবহৃত অংশ 0–1)",
+        "penalty": "সীমার কাছে জরিমানা (0–1)"
+      },
+      "windowPacing": {
+        "gain": "স্টিপনেস",
+        "nearReset": "রিসেটের কাছে নিচে (সময় ভাগ 0–1)",
+        "nearResetBoost": "রিসেটের কাছে থাকলে বুস্ট",
+        "minElapsed": "উইন্ডোর শুরু উপেক্ষা করুন (সময়ের ভাগ 0–0.5)",
+        "kinds": "বিবেচিত উইন্ডোসমূহ",
+        "kindsPlaceholder": "সেশন, দিন, সপ্তাহ ও মাস",
+        "kind": {
+          "session": "সেশন",
+          "daily": "দিন",
+          "weekly": "সপ্তাহ",
+          "monthly": "মাস",
+          "rolling": "রোলিং (উইন্ডো নামের দৈর্ঘ্য)"
+        },
+        "errors": {
+          "invalid": "উইন্ডো পেসিং সেটিংস বৈধ নয়.",
+          "outOfRange": "{{field}} অবশ্যই {{min}} এবং {{max}} এর মধ্যে হতে হবে.",
+          "notANumber": "{{field}} অবশ্যই একটি সংখ্যা হতে হবে.",
+          "unknownKey": "অজানা সেটিং “{{key}}”.",
+          "invalidKind": "এই উইন্ডো ধরন বৈধ নয়.",
+          "duplicateKind": "একই উইন্ডো ধরন দুইবার তালিকাভুক্ত.",
+          "emptyKinds": "কমপক্ষে একটি উইন্ডো ধরন নির্বাচন করুন.",
+          "notAnObject": "সেটিংস একটি অবজেক্ট হতে হবে."
+        }
+      },
+      "settings": {
+        "fallbackModelIds": "ফলব্যাক মডেল",
+        "embeddingProvider": "এম্বেডিং প্রদানকারী",
+        "memory": "মেমরি",
+        "thinking": "চিন্তন",
+        "includeReason": "কারণ অন্তর্ভুক্ত করুন",
+        "windowMinutes": "উইন্ডো (মিনিট)",
+        "bonus": "বোনাস",
+        "circuitBreaker": "সার্কিট ব্রেকার",
+        "halfLifeMinutes": "অর্ধায়ু (মিনিট)",
+        "minSamples": "ন্যূনতম নমুনা",
+        "pseudoCounts": "ছদ্ম-গণনা",
+        "yes": "হ্যাঁ",
+        "no": "না",
+        "mode": "মোড",
+        "modeModels": "মডেল",
+        "modeIntents": "উদ্দেশ্য",
+        "model": "মডেল",
+        "timeoutMs": "সর্বোচ্চ অপেক্ষা করুন (মিলিসেকেন্ড)",
+        "minConfidence": "ন্যূনতম আস্থা",
+        "reservePercent": "সংরক্ষণ (কোয়াটার শতাংশ)"
+      },
+      "quotaFirst": {
+        "onExhausted": "বিনামূল্যের কোটা শেষ হলে",
+        "onExhaustedHint": "বিনামূল্যের কোটা শেষ হলে অন্য কোনো মডেল না থাকলেই কেবল এই মডেল চেষ্টা করা হয়।",
+        "exclude": "শুধু শেষ উপায় হিসেবে ব্যবহার করুন",
+        "base": "বেস স্কোর",
+        "baseScore": "বেস স্কোর (0–1)"
+      },
+      "modelPreference": {
+        "whenClientPicks": "ক্লায়েন্ট কোনো মডেল বেছে নিলে",
+        "prefer": "সেটিকে অগ্রাধিকার দিন",
+        "only": "শুধু সেটিই ব্যবহার করুন",
+        "preferHint": "ওই মডেল বোনাস পায়; অন্য নীতিগুলো তবুও আলাদা মডেল বেছে নিতে পারে।",
+        "onlyHint": "শুধু ওই মডেলই পরিবেশন করা হয়, অন্য কোনো নীতি চলে না; রাউটারে না থাকা নাম 404 পায়।",
+        "requiredSetting": "শুধু ক্লায়েন্টের মডেল"
+      },
+      "ambiguityMarginHint": "শীর্ষ ও দ্বিতীয়-সেরা intent-এর মধ্যে ন্যূনতম ফারাক। যদি মার্জিন ছোট হয়, ক্লাসিফিকেশন \"ambiguous\" হবে এবং দুই intent-এর প্রার্থী পুল মিলিত হবে।",
+      "autoPlaceholder": "স্বয়ংক্রিয়",
+      "confidenceThresholdHint": "ক্লাসিফিকেশন বৈধ মনে করার ন্যূনতম কসাইন সাদৃশ্য স্কোর। এর নীচে ফলাফল \"unknown\" হবে এবং কোনো ফিল্টারিং প্রযোজ্য হবে না।",
+      "examplesCount": "উদাহরণ: {{n}}",
+      "includeReasonHint": "সক্রিয় করলে, রাউটিং মডেল প্রতিটি স্কোরের জন্য সংক্ষিপ্ত ব্যাখ্যা যোগ করে। ডিবাগিং-এ সহায়ক, কিন্তু আউটপুট টোকেন বাড়ায়।",
+      "intentNamesHint": "নাম স্বয়ংক্রিয়ভাবে স্বাভাবিকীকরণ করা হয় (উদাহরণ: \"Customer Support\" হয়ে যায় customer_support)।",
+      "intentsHint": "প্রতিটি intent অনুরোধের একটি শ্রেণি উপস্থাপন করা উদাহরণ বাক্যগুলোকে গ্রুপ করে। ব্যবহারকারীর বার্তা একটি intent-এর উদাহরণগুলির সাথে যত কাছাকাছি হবে, তত বেশি স্কোর পাবে।",
+      "maxCompletionTokensHint": "রাউটিং মডেলের আউটপুট টোকেন সীমাবদ্ধ করে। প্রদানকারীর ডিফল্ট ব্যবহার করতে খালি রাখুন।",
+      "maxPromptCharsHint": "রাউটিং প্রম্পটের আকার সীমাবদ্ধ করে। ব্যবহারকারীর অনুরোধ প্রথমে রাখা হয় (এর শেষ অংশ, সিস্টেম-রিমাইন্ডার ব্লক ছাড়া); সিস্টেম প্রম্পট বাকি অংশ পায়। সীমা না রাখতে খালি রাখুন।",
+      "memoryHint": "সক্রিয় করলে, কথোপকথন ইতিহাসের শেষ Nটি বার্তা রাউটিং প্রম্পটে অন্তর্ভুক্ত করা হয় যাতে AI router অতিরিক্ত প্রসঙ্গ পায়।",
+      "moreExamples": "আর {{n}}টি দেখান",
+      "noExamples": "এখনও কোনো উদাহরণ নেই। নিচে প্রতিনিধি বাক্য যোগ করুন।",
+      "noPolicies": "কোনো রাউটিং পলিসি কনফিগার করা নেই।",
+      "nonePlaceholder": "কোনোটিই নেই",
+      "thinkingHint": "সক্রিয় ও রাউটিং মডেল সমর্থন করলে, আরও সঠিক রাউটিং সিদ্ধান্তের জন্য দীর্ঘতর বিশ্লেষণ ব্যবহার করা হয়। এতে লেটেন্সি উল্লেখযোগ্যভাবে বেড়ে যায়।",
+      "decision": {
+        "addModel": "একটি সিদ্ধান্ত মডেল যোগ করুন",
+        "modePick": "মডেলটি কীভাবে অনুরোধ বিচার করবে তা বেছে নিন।",
+        "modelsHint": "এটি রাউটারের প্রতিটি প্রার্থীকে স্কোর করে। এর স্কোরগুলো অন্যান্য নীতির সাথে একসাথে ওজন করা হয়।",
+        "intentsModeHint": "এটি অনুরোধের বিভাগ চিনে নেয় এবং শুধু সেই বিভাগের প্রার্থীদের রাখে।",
+        "intentsHint": "প্রতিটি intent একটি বিভাগের উদাহরণ বাক্যাংশগুলোকে দলবদ্ধ করে। রাউটারের $t(routers.layout.tabs.routing) ট্যাবে প্রতিটি intent-এর প্রার্থী মডেলগুলো নির্ধারণ করুন।",
+        "guidanceHint": "রাউটারের $t(routers.layout.tabs.routing) ট্যাবে টার্গেট মডেলগুলির অধীনে থাকা প্রতি-মডেল নির্দেশনা ($t(routers.routing.targetModels.promptDefinition)) এই নীতিতেও প্রযোজ্য।",
+        "minConfidenceHint": "এই আত্মবিশ্বাসের নিচে নীতি কোনো পদক্ষেপ নেয় না।",
+        "intentsProfileHint": "প্রতিটি ইনটেন্ট একটি বিভাগের উদাহরণ বাক্যাংশগুলিকে গোষ্ঠীবদ্ধ করে। এর কার্ডে প্রতিটি ইনটেন্টের প্রার্থী মডেল নির্বাচন করুন।",
+        "intentModels": "প্রার্থী মডেল",
+        "errors": {
+          "mode": "$t(common.routingPolicies.labels.decision): মডেলটি কীভাবে বিচার করবে তা নির্বাচন করুন ($t(common.routingPolicies.settings.modeModels) / $t(common.routingPolicies.settings.modeIntents))।",
+          "model": "$t(common.routingPolicies.labels.decision): একটি সিদ্ধান্ত মডেল নির্বাচন করুন।",
+          "intents": "$t(common.routingPolicies.labels.decision): কমপক্ষে একটি ইনটেন্ট যোগ করুন।",
+          "examples": "ইনটেন্ট {{intent}}: কমপক্ষে একটি উদাহরণ যোগ করুন।",
+          "models": "ইনটেন্ট {{intent}}: কমপক্ষে একটি প্রার্থী মডেল নির্বাচন করুন।",
+          "other": "$t(common.routingPolicies.labels.decision): {{field}}-এর মান বৈধ নয়।"
+        }
+      }
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",
@@ -256,7 +404,40 @@
       "injectionWarningTitle": "অনুরোধ পেলোড ইনজেকশন দ্বারা পরিবর্তিত",
       "injectionWarningBody": "এক বা একাধিক নিয়ম বহিরাগত অনুরোধের সিস্টেম প্রম্পটে তাদের নির্দেশ ইনজেক্ট করে, তাই প্রদানকারীর কাছে পাঠানো পেলোড পরিবর্তিত হয়। কোন অতিরিক্ত মডেল কল করা হয় না এবং কিছু ব্লক করা হয় না; পরিবেশন মডেল নিজে নির্দেশ প্রয়োগ করে।",
       "streamingDisabledWarningTitle": "এই রাউটারের জন্য স্ট্রিমিং অক্ষম",
-      "streamingDisabledWarningBody": "এক বা একাধিক নিয়ম প্রতিক্রিয়াগুলি ব্লক করার জন্য কনফিগার করা হয়েছে (লক্ষ্য: প্রতিক্রিয়া বা উভয়)। সম্পূর্ণ প্রতিক্রিয়া একটি ব্লকিং সিদ্ধান্তের আগে পরিদর্শন করা হবে বলে, Routerly সম্পূর্ণ প্রতিক্রিয়া ধরে রাখে তারপর এটি ক্লায়েন্টের কাছে ফেরত দেয়। স্ট্রিমিং একটি প্রতিক্রিয়া-ব্লকিং নিয়ম সক্রিয় থাকাকালীন উপলব্ধ নয়; ক্লায়েন্টরা বর্ধিত খণ্ডগুলির পরিবর্তে একবারে সম্পূর্ণ প্রতিক্রিয়া পাবে।"
+      "streamingDisabledWarningBody": "এক বা একাধিক নিয়ম প্রতিক্রিয়াগুলি ব্লক করার জন্য কনফিগার করা হয়েছে (লক্ষ্য: প্রতিক্রিয়া বা উভয়)। সম্পূর্ণ প্রতিক্রিয়া একটি ব্লকিং সিদ্ধান্তের আগে পরিদর্শন করা হবে বলে, Routerly সম্পূর্ণ প্রতিক্রিয়া ধরে রাখে তারপর এটি ক্লায়েন্টের কাছে ফেরত দেয়। স্ট্রিমিং একটি প্রতিক্রিয়া-ব্লকিং নিয়ম সক্রিয় থাকাকালীন উপলব্ধ নয়; ক্লায়েন্টরা বর্ধিত খণ্ডগুলির পরিবর্তে একবারে সম্পূর্ণ প্রতিক্রিয়া পাবে।",
+      "piiMode": "মোড",
+      "piiModeRedact": "মাস্ক করুন",
+      "piiModeReversible": "রিভার্সিবল",
+      "piiModeRedactHint": "ম্যাচগুলি একটি স্থির লেবেলে প্রতিস্থাপিত হয় এবং পুনরুদ্ধার করা যায় না।",
+      "piiModeReversibleHint": "ম্যাচগুলি [EMAIL_1] এর মতো প্লেসহোল্ডারে প্রতিস্থাপিত হয়; আপনি যে উত্তর পাবেন তাতে মূল মান ফেরত থাকবে। ম্যাপিং কেবল একটি অনুরোধের জন্য মেমরিতে থাকে। ছবি, অডিও এবং ফাইল স্ক্যান করা হয় না, এবং verbatim passthrough রুট অনুরোধ প্রত্যাখ্যান করে (422)।",
+      "invalidRegexLines": "লাইনে অবৈধ regex: {{lines}}",
+      "policyN": "নীতি {{n}}",
+      "customPatterns": "কাস্টম প্যাটার্ন (regex, প্রতি লাইনে একটি)",
+      "patternsLabel": "প্যাটার্ন (প্রতি লাইনে একটি)",
+      "piiEntity": {
+        "EMAIL": "ইমেইল ঠিকানা",
+        "PHONE": "ফোন নম্বর",
+        "CREDIT_CARD": "ক্রেডিট কার্ড",
+        "SSN": "সামাজিক নিরাপত্তা নম্বর",
+        "IBAN": "IBAN"
+      },
+      "side": {
+        "request": "অনুরোধ",
+        "response": "প্রতিক্রিয়া",
+        "inject": "ইনজেক্ট"
+      },
+      "ruleType": {
+        "regex": "Regex",
+        "semantic": "সেমান্টিক",
+        "topic": "বিষয়",
+        "moderation": "মডারেশন"
+      },
+      "ruleTypeDesc": {
+        "regex": "regex প্যাটার্নের সাথে মেলে এমন অনুরোধ বা প্রতিক্রিয়া ব্লক করুন।",
+        "semantic": "দেওয়া উদাহরণগুলোর সাথে অর্থগতভাবে মিল থাকা বিষয়বস্তু ব্লক করুন।",
+        "topic": "আলোচনাকে অনুমোদিত বিষয়গুলোর মধ্যে রাখুন, LLM দ্বারা বিচার করা হবে।",
+        "moderation": "একটি LLM মডারেশন বিচারকের মাধ্যমে ক্ষতিকর কনটেন্ট ব্লক করুন।"
+      }
     },
     "connectionFields": {
       "azureResourceName": "Azure সম্পদ নাম",
@@ -278,7 +459,7 @@
       "awsSessionTokenLabel": "সেশন টোকেন",
       "awsSessionTokenOptionalHint": "(ঐচ্ছিক, অস্থায়ী শংসাপত্রের জন্য)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP Project ID",
+      "gcpProjectId": "GCP প্রজেক্ট আইডি",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "অবস্থান",
       "gcpLocationDefaultHint": "(ডিফল্ট: us-central1)",
@@ -310,13 +491,23 @@
         "openaiLoginStep": "আপনার ChatGPT Plus/Pro অ্যাকাউন্ট দিয়ে Codex ডেস্কটপ অ্যাপে লগইন করুন।",
         "openaiAutoRefreshStep": "Routerly <code>~/.codex/auth.json</code> থেকে আপনার অ্যাক্সেস টোকেন পড়ে এবং স্বয়ংক্রিয়ভাবে রিফ্রেশ করে। ম্যানুয়াল কপি/পেস্ট প্রয়োজন নেই।",
         "openaiAuthFilePathStep": "<em>অথ ফাইল পাথ</em> ফিল্ড খালি রেখে দিন ডিফল্ট ব্যবহার করতে, বা একটি কাস্টম পাথ প্রবেশ করুন যদি আপনার Codex অ্যাপ অথ অন্য কোথাও স্টোর করে।",
-        "openaiTermsNote": "গেটওয়ের মাধ্যমে সাবস্ক্রিপশন ব্যবহার প্রদানকারীর সেবার শর্তাবলীর বিরুদ্ধে হতে পারে।"
+        "openaiTermsNote": "গেটওয়ের মাধ্যমে সাবস্ক্রিপশন ব্যবহার প্রদানকারীর সেবার শর্তাবলীর বিরুদ্ধে হতে পারে।",
+        "tokenWhitespace": "টোকেনের ভেতরে ফাঁকা জায়গা বা লাইন ভাঙন আছে। সেগুলো ছাড়া পুরো টোকেনটি আবার পেস্ট করুন।"
       },
       "copyCode": {
         "copiedTooltip": "অনুলিপি করা হয়েছে!",
         "copyTooltip": "ক্লিপবোর্ডে অনুলিপি করুন",
         "copiedLabel": "অনুলিপি করা হয়েছে",
         "copyLabel": "অনুলিপি করুন"
+      },
+      "apiKeyTokenLabel": "API কী / টোকেন",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API কী",
+        "keyInstructions": "<site>platform.minimax.io</site>-এ একটি কী তৈরি করুন। ডিফল্ট এন্ডপয়েন্ট: https://api.minimax.io/v1"
+      },
+      "ollamaCloud": {
+        "keyPlaceholder": "Ollama Cloud API কী",
+        "keyInstructions": "<site>ollama.com/settings/keys</site>-এ একটি কী তৈরি করুন। ডিফল্ট এন্ডপয়েন্ট: https://ollama.com/v1"
       }
     },
     "copyBlock": {
@@ -334,7 +525,8 @@
         "openclaw": "একবার চালান। OpenClaw sse ট্রান্সপোর্ট ডিফল্ট করে, যা Routerly পরিবেশন করে না, তাই ট্রান্সপোর্ট স্পষ্টভাবে সেট করা হয়।",
         "cursor": "<code>~/.cursor/mcp.json</code> এ রাখুন, বা একটি প্রকল্পে সুযোগী করতে <code>.cursor/mcp.json</code> এ রাখুন।",
         "cline": "<code>~/.cline/mcp.json</code> এ রাখুন, বা Cline প্যানেলে Configure MCP Servers-এ পেস্ট করুন।",
-        "zed": "Zed <code>settings.json</code> এ অন্য কোন প্রসঙ্গ সার্ভারের সাথে রাখুন।"
+        "zed": "Zed <code>settings.json</code> এ অন্য কোন প্রসঙ্গ সার্ভারের সাথে রাখুন।",
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> খুলুন (অথবা এই ভেরিয়েবল সেট থাকলে <code>$CODEX_HOME/config.toml</code>), এই ব্লকটি ফাইলের শেষে পেস্ট করুন, তারপর ChatGPT Desktop পুনরায় চালু করুন। অ্যাপটি Codex মোডে এই ফাইল পড়ে; চ্যাট মোড এতে অন্তর্ভুক্ত নয়।"
       }
     },
     "unsavedChanges": {
@@ -348,17 +540,9 @@
         "guardrails": "গার্ডরেইল",
         "pii": "PII",
         "optimizers": "অপ্টিমাইজার",
-        "routerOverhead": "রাউটার ওভারহেড"
+        "routerOverhead": "রাউটার ওভারহেড",
+        "compactor": "Compactor"
       },
-      "policyType": {
-        "llm": "এআই রাউটিং",
-        "rateLimit": "হার সীমা",
-        "budgetRemaining": "বাকি বাজেট",
-        "semanticIntent": "সিমান্টিক অভিপ্রায়",
-        "modelPreference": "মডেল পছন্দ"
-      },
-      "rawDetails": "কাঁচা বিবরণ",
-      "technicalDetails": "প্রযুক্তিগত বিবরণ",
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
       "responseJson": "প্রতিক্রিয়া JSON",
@@ -375,7 +559,6 @@
       "similarity": "সাদৃশ্য",
       "embedding": "এম্বেডিং",
       "cacheMiss": "ক্যাশ মিস",
-      "details": "বিবরণ",
       "excludedByLimits": "সীমা দ্বারা বাদ দেওয়া",
       "finalRanking": "চূড়ান্ত র‍্যাঙ্কিং",
       "noRankingData": "কোন র‍্যাঙ্কিং ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
@@ -383,6 +566,7 @@
       "weight": "ওজন {{value}}",
       "allScores": "সমস্ত স্কোর",
       "noPolicyData": "কোন নীতি ডেটা নেই (রেকর্ড দুর্নীত হতে পারে বা পুরানো সংস্করণ থেকে হতে পারে)",
+      "noPolicyScores": "কোনো নীতি স্কোর তৈরি করেনি",
       "requestGuardrailBlocked": "অনুরোধ গার্ডরেইল ব্লক করা",
       "requestGuardrailTriggered": "অনুরোধ গার্ডরেইল ট্রিগার করা",
       "responseGuardrailBlocked": "প্রতিক্রিয়া গার্ডরেইল ব্লক করা",
@@ -421,21 +605,207 @@
       "encoding": "এনকোডিং",
       "frames": "ফ্রেম",
       "bytes": "বাইট",
-      "policiesFailed": "Policies failed and were left out of the ranking",
-      "rankingAlgorithm": "Ranking algorithm",
-      "orchestratorRecap": "ORCHESTRATOR RANKING"
+      "policiesFailed": "নীতিগুলির ব্যর্থতা এবং তারা র্যাঙ্কিং থেকে বাদ পড়েছে",
+      "rankingAlgorithm": "র্যাঙ্কিং অ্যালগরিদম",
+      "orchestratorRecap": "ORCHESTRATOR র্যাঙ্কিং",
+      "capturedText": "গ্রহন করা পাঠ্য",
+      "compactor": {
+        "check": "কম্প্যাক্টর পরীক্ষা",
+        "step": "COMPACTOR {{id}}",
+        "model": "model",
+        "window": "window",
+        "target": "target",
+        "estimated": "estimated",
+        "thinkingStripped": "ভাবনা ছেঁটে ফেলা হয়েছে",
+        "summaryModel": "সারসংক্ষেপ মডেল",
+        "summaryCost": "সারসংক্ষেপ খরচ",
+        "cached": "cached"
+      },
+      "piiMasked": "PII মাস্ক করা (পুনরুদ্ধারযোগ্য)",
+      "rewrite": {
+        "title": "Rewrite",
+        "model": "পুনর্লিখন মডেল",
+        "version": "রূপান্তর সংস্করণ",
+        "cost": "অতিরিক্ত খরচ",
+        "verification": "ওয়াটারমার্ক যাচাই",
+        "unavailable": "অনুপলব্ধ (কোনো অফিসিয়াল ডিটেক্টর নেই)"
+      },
+      "fact": {
+        "stream": "স্ট্রিমিং",
+        "messages": "বার্তা",
+        "maxTokens": "সর্বোচ্চ টোকেন",
+        "temperature": "তাপমাত্রা",
+        "cachedTokens": "ক্যাশ করা টোকেন",
+        "inputCost": "ইনপুট খরচ",
+        "outputCost": "আউটপুট খরচ",
+        "inputPerMillion": "প্রতি মিলিয়নে ইনপুট মূল্য",
+        "outputPerMillion": "প্রতি মিলিয়নে আউটপুট মূল্য"
+      },
+      "noChange": "আগের ধাপ থেকে কোনো পরিবর্তন নেই",
+      "changesFromPrevious": "আগের ধাপ থেকে পরিবর্তন",
+      "decisionBy": "সিদ্ধান্ত মডেল {{model}} দ্বারা র‍্যাংক করা হয়েছে, আস্থা {{confidence}}%, {{ms}} ms",
+      "decisionCall": "সিদ্ধান্ত মডেল",
+      "decisionDefault": "ডিফল্ট অ্যালগরিদম প্রয়োগ করা হয়েছে: {{reason}}",
+      "decisionReason": {
+        "unavailable": "সিদ্ধান্ত মডেল উত্তর দেয়নি ({{message}})",
+        "uncertain": "সিদ্ধান্ত মডেল খুব অনিশ্চিত ছিল (আস্থা {{confidence}}%)",
+        "skipped": "সিদ্ধান্ত মডেলকে জিজ্ঞাসা করা হয়নি ({{message}})"
+      },
+      "policyDetail": {
+        "window": "উইন্ডো",
+        "expected": "প্রত্যাশিত ব্যবহার",
+        "used": "ব্যবহৃত",
+        "configInvalid": "সংরক্ষিত সেটিংস বৈধ নয়, ডিফল্ট ব্যবহার করা হয়েছে",
+        "priceUnknown": "মূল্য সেট করা হয়নি",
+        "unscored": "এই নীতিতে স্কোর নেই",
+        "reason": {
+          "no_connection": "সংযোগ নেই",
+          "no_data": "কোটা তথ্য নেই",
+          "read_error": "কোটা পড়া যায়নি",
+          "no_usable_window": "তুলনা করার জন্য কোনো উইন্ডো নেই"
+        },
+        "score": "স্কোর",
+        "confidence": "আত্মবিশ্বাস"
+      },
+      "decisionCode": {
+        "no_model": "কোনো সিদ্ধান্ত মডেল কনফিগার করা নেই",
+        "not_found": "মডেল পাওয়া যায়নি",
+        "not_decision_model": "মডেলটি সিদ্ধান্ত মডেল নয়",
+        "privacy_ineligible": "গোপনীয়তার শর্তে বাদ পড়েছে",
+        "timeout": "সময়সীমা শেষ",
+        "unreachable": "পরিষেবায় পৌঁছানো যাচ্ছে না",
+        "upstream_error": "প্রদানকারী ত্রুটিসহ উত্তর দিয়েছে",
+        "unusable_answer": "উত্তরটি ব্যবহার করা যায়নি",
+        "few_candidates": "দুটির কম প্রার্থী, মীমাংসার কিছু নেই",
+        "too_many_candidates": "{{max}}টির বেশি প্রার্থী",
+        "no_signal": "কোনো নীতি প্রার্থীদের আলাদা করে না"
+      },
+      "providerError": "প্রদানকারীর উত্তর",
+      "quota": {
+        "sourceMeasured": "Routerly দ্বারা মাপা",
+        "demotesTitle": "শেষে স্থানান্তরিত মডেলগুলো",
+        "window": "উইন্ডো",
+        "noData": "কোয়াটা তথ্য পাওয়া যায়নি",
+        "reserve": "সংরক্ষণ",
+        "source": "উৎস",
+        "extraCost": "1M টোকেন প্রতি অতিরিক্ত খরচ",
+        "kept": "রাখা হয়েছে",
+        "stale": "মেয়াদোত্তীর্ণ মান",
+        "priceUnknown": "মূল্য অজানা",
+        "remaining": "বাকি",
+        "demotesBy": "দ্বারা",
+        "sourceDeclared": "ঘোষিত",
+        "demoted": "শেষে স্থানান্তরিত",
+        "priority": "প্রাধান্য router",
+        "sourceHeader": "প্রদানকারী হেডার"
+      },
+      "decisionPolicy": {
+        "abstained": "পদক্ষেপ নেয়নি",
+        "confidence": "আত্মবিশ্বাস / থ্রেশহোল্ড",
+        "intent": "Intent চিহ্নিত",
+        "kept": "অবশিষ্ট মডেল",
+        "reason": {
+          "uncertain": "অত্যধিক অনিশ্চিত: নীতি কোনো পদক্ষেপ নেয়নি।",
+          "unavailable": "সিদ্ধান্ত মডেলটি পৌঁছানো যাচ্ছে না বা সময়মতো উত্তর দেয়নি।",
+          "skipped": "নীতিটি এই অনুরোধে প্রযোজ্য নয়।",
+          "no_intent": "অনুরোধটি কোনো intent-এর সাথে মেলে না।",
+          "no_candidate": "চিহ্নিত intent-এর কোনো মডেল এই রাউটারে সক্রিয় নেই।"
+        }
+      },
+      "panel": {
+        "routerRequest": "রাউটার অনুরোধ",
+        "routerResponse": "রাউটার প্রতিক্রিয়া",
+        "modelRequest": "মডেল অনুরোধ",
+        "modelResponse": "মডেল প্রতিক্রিয়া"
+      }
     },
     "rankingAlgorithm": {
-      "title": "Ranking algorithm",
-      "hint": "How the policy results are turned into the order in which models are tried.",
-      "fromProfile": "from profile",
+      "title": "র্যাঙ্কিং অ্যালগরিদম",
+      "hint": "নীতির ফলাফলগুলি কি ভাবে মডেলগুলি চেষ্টা করার ক্রমে পরিণত হয়।",
+      "fromProfile": "প্রোফাইল থেকে",
       "options": {
         "default": {
           "label": "Default",
-          "description": "Weighted mean of the policy scores, best score first.",
-          "orchestratorDescription": "Weighted mean of the policy quality scores orders the candidate routers."
+          "description": "নীতির স্কোরের ওজনযুক্ত গড়, সর্বোত্তম স্কোর প্রথম।",
+          "orchestratorDescription": "নীতির গুণগত স্কোরের ওজনযুক্ত গড় প্রার্থী রাউটারদের ক্রম নির্ধারণ করে।"
+        },
+        "decision-model": {
+          "label": "সিদ্ধান্ত মডেল",
+          "description": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং সব নীতির ফলাফলগুলি গ্রহণ করে এবং প্রতিটি প্রার্থীকে র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।",
+          "orchestratorDescription": "একটি সিদ্ধান্ত মডেল অনুরোধ এবং প্রতিটি প্রার্থী রাউটার-এর সিগন্যাল (\"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\") গ্রহণ করে এবং তাদের র‍্যাংক করে। যদি এটি উত্তর দিতে না পারে বা খুব অনিশ্চিত থাকে, তাহলে ডিফল্ট অ্যালগরিদমটি র‍্যাংক করে।"
         }
-      }
+      },
+      "fromProfileHint": "নির্ধারিত রাউটিং প্রোফাইল থেকে দেখানো হয়েছে। প্রোফাইল পৃষ্ঠায় এটি পরিবর্তন করুন।",
+      "decisionModels": "সিদ্ধান্ত মডেল এবং রিজার্ভ",
+      "minConfidence": "ন্যূনতম আস্থা",
+      "minConfidenceHint": "সিদ্ধান্ত মডেলের গড় আস্থা এর নিচে হলে ডিফল্ট অ্যালগরিদম প্রার্থীদের ক্রম সাজায়। ডিফল্ট: {{value}}%।",
+      "noDecisionModel": "কোন সিদ্ধান্ত মডেল উপলব্ধ নেই। Models-এ একটি যোগ করুন।"
+    },
+    "clear": "মুছুন",
+    "sortable": {
+      "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
+      "moveUp": "আইটেম {{n}} উপরে নিন",
+      "moveDown": "আইটেম {{n}} নিচে নিন"
+    },
+    "pagination": {
+      "previous": "আগেরটি",
+      "next": "পরবর্তী",
+      "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
+    },
+    "emptyDashboard": {
+      "periodTitle": "এই সময়ে কোনো অনুরোধ নেই",
+      "periodDescDate": "অন্যান্য সময়কালে অনুরোধ ছিল; সর্বশেষটি {{date}}-এ।",
+      "periodDescGeneric": "আগের অনুরোধ দেখতে বৃহত্তর সময়সীমা চেষ্টা করুন।",
+      "showAll": "সমস্ত সময় দেখুন",
+      "openUsage": "Usage খুলুন",
+      "sendTest": "টেস্ট অনুরোধ পাঠান",
+      "connectClient": "একটি ক্লায়েন্ট সংযুক্ত করুন",
+      "needsPermission": "এই ধাপের জন্য আপনার অনুমতি নেই: প্রশাসকের কাছে অনুরোধ করুন।"
+    },
+    "advancedSettings": "উন্নত সেটিংস",
+    "modelFallback": {
+      "hint": "প্রথম মডেলটি প্রধান। অন্যগুলো রিজার্ভ; প্রধানটি ব্যর্থ বা বেশি ধীর হলে সেগুলোকে ক্রমানুসারে চেষ্টা করা হবে।",
+      "primary": "প্রধান",
+      "reserveLabel": "বিকল্প {{n}}",
+      "remove": "মডেল সরান"
+    },
+    "blockedModel": {
+      "badge": {
+        "missing": "পাওয়া যায়নি",
+        "wrong_kind": "অনুপযুক্ত ধরন"
+      },
+      "hint": {
+        "disabled": "এই মডেলটি নিষ্ক্রিয় এবং কোনো ট্র্যাফিক পায় না। 'মডেল'-এ আবার সক্রিয় করুন বা অন্যটি বেছে নিন।",
+        "new": "এই মডেলটি এখনও সক্রিয় নয় এবং কোনো ট্র্যাফিক পায় না। 'মডেল'-এ সক্রিয় করুন বা অন্যটি বেছে নিন।",
+        "unavailable": "প্রদানকারী এখন এই মডেলটি দেয় না, তাই এটি ট্র্যাফিক পায় না। অন্যটি বেছে নিন।",
+        "connection_disabled": "এর সংযোগ নিষ্ক্রিয়, তাই এটি ট্র্যাফিক পায় না। 'সংযোগ'-এ আবার সক্রিয় করুন বা অন্যটি বেছে নিন।",
+        "orphan": "এর সংযোগ আর নেই, তাই এটি ট্র্যাফিক পায় না। অন্যটি বেছে নিন।",
+        "missing": "এই মডেলটি আর নেই। অন্যটি বেছে নিন।",
+        "wrong_kind": "এই ধরনের মডেল এই কাজের উপযোগী নয়। অন্যটি বেছে নিন।"
+      },
+      "openModels": "মডেল খুলুন",
+      "openConnections": "সংযোগ খুলুন",
+      "none": "কোনো মডেল বাছাই করা যাচ্ছে না: 'মডেল'-এ একটি সক্রিয় করুন।",
+      "loadError": "মডেলগুলো লোড করা যায়নি। পৃষ্ঠাটি আবার লোড করুন।"
+    },
+    "headerRows": {
+      "name": "হেডারের নাম",
+      "value": "হেডারের মান",
+      "stored": "সংরক্ষিত – রাখতে খালি রাখুন",
+      "add": "হেডার যোগ করুন"
+    },
+    "notApplicable": "প্রযোজ্য নয়",
+    "quotaWindows": {
+      "unified-5h": "৫ ঘণ্টার সেশন",
+      "tokens": "প্রতি মিনিটে টোকেন",
+      "weekly": "সাপ্তাহিক",
+      "daily": "দৈনিক",
+      "session": "সেশন",
+      "requests": "প্রতি মিনিটে অনুরোধ",
+      "monthly": "মাসিক",
+      "output-tokens": "প্রতি মিনিটে আউটপুট টোকেন",
+      "input-tokens": "প্রতি মিনিটে ইনপুট টোকেন",
+      "unified-7d": "সাপ্তাহিক (৭ দিন)"
     }
   },
   "profile": {
@@ -447,8 +817,8 @@
       "profile": "প্রোফাইল",
       "notifications": "বিজ্ঞপ্তি",
       "mcp": "MCP",
-      "apiTokens": "API tokens",
-      "preferences": "পছন্দ"
+      "preferences": "পছন্দ",
+      "tokens": "অ্যাক্সেস টোকেন"
     },
     "notifications": {
       "close": "বন্ধ করুন",
@@ -634,60 +1004,101 @@
         }
       }
     },
-    "apiTokens": {
-      "errors": {
-        "loadFailed": "Failed to load API tokens",
-        "revokeFailed": "Failed to revoke the token"
-      },
-      "revokeConfirm": "Revoke API token \"{{name}}\"? Automations using it stop working immediately.",
-      "heading": "API Tokens",
-      "newTokenButton": "New Token",
-      "description": "Long-lived tokens for automations and the CLI. Each token acts as you, limited to the permissions picked at creation, and expires on the date you choose. The full value is shown once.",
-      "empty": "No API tokens yet. Create one to let an automation call the management API.",
-      "created": "Created",
-      "lastUsed": "Last used",
-      "expires": "Expires",
-      "never": "Never",
-      "revokeTitle": "Revoke token",
-      "expired": "Expired",
-      "expiringSoon": "Expires soon",
-      "newToken": {
-        "back": "Back to API tokens",
-        "title": "New API Token",
-        "subtitle": "Create a scoped, expiring token for an automation.",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. nightly-ci",
-        "nameHint": "Shown in the audit log for every request made with this token.",
-        "expiryLabel": "Expires on",
-        "expiryHint": "Mandatory. At most {{days}} days from today.",
-        "permissionsLabel": "Permissions",
-        "permissionsHint": "Pick at least one. The token can never do more than you can.",
-        "creatingButton": "Creating…",
-        "createButton": "Create token",
-        "cancelButton": "Cancel",
-        "doneButton": "Done",
-        "errors": {
-          "createFailed": "Failed to create the token",
-          "copyFailed": "Could not copy to the clipboard"
-        },
-        "tokenSection": {
-          "title": "Your token",
-          "hint": "Copy it now. It is shown only once and cannot be recovered.",
-          "copyButton": "Copy",
-          "copiedButton": "Copied"
-        },
-        "usageSection": {
-          "title": "Use it with the CLI",
-          "hint": "Log the CLI in with the token, or send it as a Bearer token to the management API."
-        }
-      }
-    },
     "preferences": {
       "heading": "ভাষা",
       "description": "যে ভাষায় ড্যাশবোর্ড প্রদর্শিত হয় তা নির্বাচন করুন।",
       "languageLabel": "ভাষা",
       "saved": "ভাষা পছন্দ সংরক্ষিত।",
       "saveError": "আপনার ভাষা পছন্দ সংরক্ষণ করা যায়নি। আগের পছন্দে ফিরে গেছি।"
+    },
+    "tokens": {
+      "heading": "অ্যাক্সেস টোকেন",
+      "newToken": "নতুন টোকেন",
+      "description": "একটি টোকেন একটি অটোমেশন, CLI বা MCP ক্লায়েন্টকে আপনার পাসওয়ার্ড ছাড়া আপনার পক্ষে কাজ করতে দেয়। এটি আপনি বাছাই করা অনুমতিগুলির মধ্যে সীমাবদ্ধ, আপনি নির্ধারিত তারিখে মেয়াদোত্তীর্ণ হয় এবং যেকোনো সময় প্রত্যাহার করা যায়। প্রতিটি ব্যবহার টোকেনের নামের অধীনে অডিট লগে রেকর্ড করা হয়।",
+      "empty": "এখনো কোন টোকেন নেই। ব্যবস্থাপনা API কল করতে বা MCP ক্লায়েন্ট যুক্ত করতে একটি তৈরি করুন।",
+      "attention": "{{count}} টোকেন মেয়াদোত্তীর্ণ হয়েছে বা এক সপ্তাহের মধ্যে মেয়াদোত্তীর্ণ হবে: {{names}}। একটি নতুন তৈরি করুন এবং পুরাতন টোকেনটি প্রত্যাহার করুন।",
+      "table": {
+        "name": "নাম",
+        "use": "ব্যবহার",
+        "scope": "স্কোপ",
+        "created": "তৈরি করা হয়েছে",
+        "lastUsed": "সর্বশেষ ব্যবহৃত",
+        "expires": "মেয়াদ উত্তীর্ণ",
+        "actions": "কর্ম"
+      },
+      "use": {
+        "api": "ম্যানেজমেন্ট API এবং CLI",
+        "mcp": "MCP"
+      },
+      "scopeCount_one": "{{count}} অনুমতি",
+      "scopeCount_other": "{{count}} অনুমতিসমূহ",
+      "scopeAll": "আপনার সব অনুমতি",
+      "neverUsed": "কখনো ব্যবহৃত হয়নি",
+      "noExpiry": "মেয়াদ নেই",
+      "expired": "মেয়াদোত্তীর্ণ",
+      "expiringSoon": "শীঘ্রই মেয়াদোত্তীর্ণ হবে",
+      "revokeTitle": "টোকেন প্রত্যাহার করুন",
+      "revokeLabel": "টোকেন {{name}} প্রত্যাহার করুন",
+      "revokeConfirm": "\"{{name}}\" টোকেনটি বাতিল করবেন? এটি ব্যবহার করা যে কোনও কিছু অবিলম্বে কাজ করা বন্ধ করবে।",
+      "errors": {
+        "loadFailed": "আপনার টোকেনগুলি লোড করতে ব্যর্থ হলাম",
+        "revokeFailed": "টোকেন বাতিল করতে ব্যর্থ",
+        "createFailed": "টোকেন তৈরি করতে ব্যর্থ",
+        "validation_error": "নাম, মেয়াদ শেষে তারিখ এবং অনুমতিগুলি পরীক্ষা করুন।",
+        "token_expiry_required": "একটি API টোকেনের মেয়াদ শেষ হবার তারিখ লাগবেই।",
+        "token_expiry_past": "মেয়াদ শেষের তারিখ ভবিষ্যতে হতে হবে।",
+        "token_expiry_too_far": "মেয়াদ শেষের তারিখ সর্বোচ্চ {{days}} দিন আজ থেকে হতে পারে।",
+        "token_scope_exceeds_owner": "আপনি শুধুমাত্র নিজের কাছে থাকা অনুমতিগুলোই প্রদান করতে পারেন।",
+        "token_scope_not_allowed": "এই অনুমতিটি টোকেনকে প্রদান করা যায় না।",
+        "token_name_taken": "আপনার কাছে ইতিমধ্যেই এই নামে একটি টোকেন রয়েছে।",
+        "token_not_found": "টোকেন পাওয়া যায়নি: এটি হয়তো ইতিমধ্যেই বাতিল করা হয়েছে।",
+        "user_not_found": "আপনার ব্যবহারকারী পাওয়া যায়নি। আবার সাইন ইন করুন।",
+        "token_forbidden_for_api_token": "একটি টোকেন টোকেন, ক্রেডেনশিয়াল বা দুই-ফ্যাক্টর অথেনটিকেশন পরিচালনা করতে পারে না।"
+      },
+      "new": {
+        "back": "টোকেনগুলিতে ফিরে যান",
+        "title": "নতুন অ্যাক্সেস টোকেন",
+        "subtitle": "অটোমেশন, CLI অথবা MCP ক্লায়েন্টকে আপনার পাসওয়ার্ড ছাড়া অ্যাক্সেস দিন।",
+        "useLabel": "ব্যবহার করুন",
+        "useHint": {
+          "api": "ম্যানেজমেন্ট API ডাকে এবং CLI-কে লগ ইন করায়। মেয়াদ শেষের তারিখ ও অনুমতির সীমানা লাগে।",
+          "mcp": "MCP ক্লায়েন্টকে /mcp এন্ডপয়েন্টে সংযুক্ত করে। মেয়াদ ও সীমানা ঐচ্ছিক।"
+        },
+        "nameLabel": "নাম",
+        "namePlaceholder": "যেমন: nightly-ci",
+        "nameHint": "এই টোকেন দিয়ে করা প্রতিটি অনুরোধের জন্য এটি অডিট লগে প্রদর্শিত হবে।",
+        "expiryLabel": "মেয়াদ শেষ",
+        "clearExpiry": "মেয়াদ নেই",
+        "expiryHint": {
+          "api": "প্রয়োজনীয়। সর্বোচ্চ {{days}} দিন আজ থেকে।",
+          "mcp": "ঐচ্ছিক। কোনো তারিখ না দিলে টোকেন কখনো মেয়াদ শেষ হবে না যতক্ষণ না আপনি বাতিল করেন।"
+        },
+        "scopeLabel": "অনুমতিসমূহ",
+        "limitScope": "আমার কিছু অনুমতিতেই সীমাবদ্ধ করুন",
+        "scopeHint": "কমপক্ষে একটিকে বেছে নিন। টোকেন কখনো আপনার চেয়ে বেশি কিছু করতে পারবে না, এবং আপনি অনুমতি হারালে সেটিও হারাবে।",
+        "scopeAllHint": "এই টোকেনে আপনার ভূমিকার সব অনুমতি থাকবে এবং ভূমিকা পরিবর্তিত হলে তা অনুসরণ করবে।",
+        "noPermissions": "আপনার ভূমিকার কাছে একটি টোকেনকে প্রদানের জন্য কোনো অনুমতি নেই। প্রশাসকের কাছে বলেন।",
+        "creatingButton": "তৈরি করা হচ্ছে…",
+        "createButton": "টোকেন তৈরি করুন",
+        "cancelButton": "বাতিল করুন",
+        "doneButton": "সম্পন্ন",
+        "tokenSection": {
+          "title": "আপনার টোকেন",
+          "hint": "এখনই এটি কপি করুন। এটি একবারই দেখানো হয় এবং পুনরুদ্ধার করা যাবে না; হারানো টোকেন শুধু প্রতিস্থাপন করা যায়।"
+        },
+        "usageSection": {
+          "title": "CLI এর সাথে এটি ব্যবহার করুন",
+          "hint": "CLI-তে টোকেন দিয়ে লগ ইন করুন, অথবা ম্যানেজমেন্ট API-তে Bearer টোকেন হিসেবে পাঠান।"
+        },
+        "connectSection": {
+          "title": "একটি ক্লায়েন্ট সংযোগ করুন",
+          "hint": "আপনি যে ক্লায়েন্ট যুক্ত করছেন তা নির্বাচন করুন। স্নিপেট ইতিমধ্যেই এই টোকেন বহন করে।"
+        },
+        "bridgeSection": {
+          "title": "stdio এর মাধ্যমে ব্রিজ করুন",
+          "hint": "যেসব ক্লায়েন্ট কেবল stdio ব্যবহার করে, CLI সেবার সাথে ব্রিজ তৈরি করে এবং টোকেনটি পরিবহন করে।"
+        }
+      }
     }
   },
   "settings": {
@@ -696,7 +1107,8 @@
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "loadFailedPeriod": "সেটিংস লোড করতে ব্যর্থ।",
         "saveFailed": "সংরক্ষণ করতে ব্যর্থ",
-        "saveSettingsFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ"
+        "saveSettingsFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ",
+        "checkFields": "সংরক্ষিত হয়নি: লাল চিহ্নিত ঘরগুলি দেখুন।"
       },
       "savedSuccess": "সেটিংস সফলভাবে সংরক্ষিত।",
       "saving": "সংরক্ষণ করা হচ্ছে...",
@@ -725,7 +1137,9 @@
         "noLimit": "কোন সীমা নেই",
         "maxAgeDays": "সর্বাধিক বয়স (দিন)",
         "maxSizeMb": "সর্বাধিক আকার (MB)",
-        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।"
+        "retentionHint": "ব্যবহার/বিলিং ইতিহাস এই অনেক দিনের পুরানো বা এই আকার অতিক্রম করা সক্রিয় লগ থেকে ড্রপ করা হয়। ধরে রাখা সীমা অধিকার করতে উভয় খালি রেখে দিন।",
+        "traceContentRetention": "ধরা পড়া টেক্সট সংরক্ষণ (ঘন্টা)",
+        "traceContentRetentionHint": "কতক্ষণ ধরে ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট ট্রেসে রাখা হয় তারপরে স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়। ডিফল্ট ২৪। ০ = কখনো সংরক্ষণ করা হয় না। যখন আপনি এটি কমাবেন, পুরাতন টেক্সট এক মিনিটের মধ্যে মুছে ফেলা হবে।"
       },
       "internationalization": {
         "heading": "আন্তর্জাতিকীকরণ",
@@ -745,7 +1159,7 @@
         "enable": "সক্ষম করুন",
         "disable": "অক্ষম করুন"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "আপনার সেটিংস দেখার অনুমতি নেই।"
     },
     "notifications": {
       "providers": {
@@ -791,7 +1205,7 @@
         },
         "discord": {
           "label": "Discord",
-          "description": "Discord Webhook"
+          "description": "Discord ওয়েবহুক"
         }
       },
       "events": {
@@ -813,7 +1227,10 @@
         "systemStartup": "সিস্টেম - স্টার্টআপ",
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
-        "systemPermissionsUnsafe": "System – Unsafe File Permissions"
+        "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -835,7 +1252,6 @@
         "roleWrite": "ভূমিকা - লেখা",
         "auditRead": "অডিট লগ - পড়া",
         "modulesRead": "মডিউল - পড়া",
-        "modulesManage": "মডিউল - পরিচালনা",
         "connectionsRead": "সংযোগ - পড়া",
         "connectionsManage": "সংযোগ - পরিচালনা",
         "resilienceRead": "স্থিতিস্থাপকতা - পড়া",
@@ -845,7 +1261,14 @@
         "optimizersRead": "অপ্টিমাইজার - পড়া",
         "optimizersManage": "অপ্টিমাইজার - পরিচালনা",
         "experimentsRead": "পরীক্ষা - পড়া",
-        "experimentsManage": "পরীক্ষা - পরিচালনা"
+        "experimentsManage": "পরীক্ষা - পরিচালনা",
+        "traceCapture": "ট্রেস বিষয়বস্তু – সক্রিয় করুন এবং মুছুন",
+        "traceRead": "ট্রেস বিষয়বস্তু – দেখুন",
+        "mcpgwRead": "MCP সার্ভার – পড়া",
+        "mcpgwManage": "MCP সার্ভার – পরিচালনা",
+        "mcpgwUse": "MCP গেটওয়ে – টুলস ব্যবহার",
+        "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
+        "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
       },
       "targetsHint": {
         "fixedEndpoint": "এই চ্যানেল প্রকারের জন্য, লক্ষ্যগুলি সরবরাহ পরিবর্তন করে না (শেষ পয়েন্ট স্থির)। তারা প্রতিটি প্রাপকের অডিট ট্রেইল এ লগ করা হয় কোন ইভেন্ট ফিল্টার করে।",
@@ -863,7 +1286,7 @@
         "userCount": "{{count}} ব্যবহারকারী",
         "userCount_other": "{{count}} ব্যবহারকারী",
         "everyone": "সবাই",
-        "noEvents": "No events (silent)"
+        "noEvents": "কোনো ইভেন্ট নেই (নীরব)"
       },
       "errors": {
         "loadFailed": "লোড করতে ব্যর্থ"
@@ -891,7 +1314,7 @@
           "signingSecret": "স্বাক্ষর করার গোপন",
           "botToken": "বট টোকেন",
           "channelId": "চ্যানেল আইডি",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "ওয়েবহুক URL",
           "integrationKey": "ইন্টিগ্রেশন কী"
         },
         "values": {
@@ -902,9 +1325,9 @@
         },
         "optional": "(ঐচ্ছিক)",
         "keepCurrentPlaceholder": "বর্তমান রাখতে খালি রেখে দিন",
-        "removeSecret": "Remove secret",
+        "removeSecret": "গোপনীয়তা সরান",
         "undoRemoveSecret": "Undo",
-        "secretWillBeRemoved": "Will be removed on save",
+        "secretWillBeRemoved": "সংরক্ষণের সময় সরানো হবে",
         "emailFromAddressPlaceholder": "noreply@example.com",
         "emailFromNamePlaceholder": "Routerly",
         "smtpHostPlaceholder": "smtp.example.com",
@@ -931,8 +1354,8 @@
           "cooldownHeading": "শীতল মেয়াদ",
           "cooldownSuffix": "সেকেন্ড (0 = কোন শীতল মেয়াদ নেই)",
           "cooldownHint": "এই চ্যানেল একই ইভেন্টের জন্য আবার ফায়ার করার আগে ন্যূনতম ব্যবধান।",
-          "eventsPlaceholderExternal": "No events selected: this channel receives nothing (leave empty to disable).",
-          "eventsHintExternal": "No events selected: this channel stays silent. Select the events it should receive."
+          "eventsPlaceholderExternal": "কোনো ইভেন্ট নির্বাচিত নয়: এই চ্যানেল কিছুই পায় না (অক্ষম করতে খালি রাখুন)।",
+          "eventsHintExternal": "কোনো ইভেন্ট নির্বাচিত নয়: এই চ্যানেল নীরব থাকবে। এটি যে ইভেন্টগুলি পাবে তা নির্বাচন করুন।"
         },
         "recipients": {
           "heading": "প্রাপক / লক্ষ্য",
@@ -971,7 +1394,7 @@
         "addSearchPlaceholder": "চ্যানেল অনুসন্ধান...",
         "noResults": "কোন ফলাফল নেই",
         "emptyTitle": "কোন বিজ্ঞপ্তি চ্যানেল এখনও কনফিগার করা হয়নি।",
-        "noPermission": "You don't have permission to view notification channels.",
+        "noPermission": "আপনার বিজ্ঞপ্তি চ্যানেল দেখার অনুমতি নেই।",
         "noMatch": "সক্রিয় ফিল্টারগুলি কোন চ্যানেল ম্যাচ করে না।",
         "nameInlinePlaceholder": "লেবেল (ঐচ্ছিক)",
         "columns": {
@@ -1034,7 +1457,7 @@
       "method": "পদ্ধতি",
       "botToken": "বট টোকেন",
       "channelId": "চ্যানেল আইডি",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "ওয়েবহুক URL",
       "integrationKey": "ইন্টিগ্রেশন কী"
     },
     "integrations": {
@@ -1071,7 +1494,6 @@
         "sampleRateHint": "1 প্রতিটি অনুরোধ রপ্তানি করে, 0.1 দশটির মধ্যে একটি।"
       },
       "optional": "(ঐচ্ছিক)",
-      "headersHint": "(ঐচ্ছিক, প্রতি লাইন একটি: কী: মূল্য)",
       "fields": {
         "prometheus": {
           "bearerToken": "বিয়ারার টোকেন",
@@ -1118,22 +1540,68 @@
         "loadFailed": "ইন্টিগ্রেশন লোড করতে ব্যর্থ",
         "updateFailed": "ইন্টিগ্রেশন আপডেট করতে ব্যর্থ",
         "saveFailed": "ইন্টিগ্রেশন সংরক্ষণ করতে ব্যর্থ",
-        "deleteFailed": "ইন্টিগ্রেশন মুছতে ব্যর্থ"
+        "deleteFailed": "ইন্টিগ্রেশন মুছতে ব্যর্থ",
+        "notFound": "এই ইন্টিগ্রেশনটি নেই বা মুছে ফেলা হয়েছে।"
       },
       "empty": "এখনও কোন ইন্টিগ্রেশন কনফিগার করা হয়নি।",
       "enabled": "সক্ষম",
       "testing": "পরীক্ষা করা হচ্ছে...",
       "test": "পরীক্ষা",
-      "removeConfirm": "সরাবেন?",
-      "remove": "সরান",
-      "cancel": "বাতিল করুন",
-      "removeTooltip": "ইন্টিগ্রেশন সরান",
       "saving": "সংরক্ষণ করা হচ্ছে...",
       "save": "সংরক্ষণ করুন",
       "addButton": "ইন্টিগ্রেশন যোগ করুন",
-      "noPermission": "You don't have permission to view integrations."
+      "noPermission": "আপনার ইন্টিগ্রেশনগুলি দেখার অনুমতি নেই।",
+      "intro": "Routerly-র মেট্রিক ও অনুরোধের ট্রেস আপনার মনিটরিং টুলে পাঠান।",
+      "columns": {
+        "type": "ধরন",
+        "destination": "গন্তব্য",
+        "traces": "ট্রেস",
+        "state": "অবস্থা"
+      },
+      "notInUse": "ব্যবহৃত হচ্ছে না: /metrics প্রথম Prometheus ইন্টিগ্রেশন ব্যবহার করে।",
+      "tracesState": {
+        "on": "চালু ({{percent}}%)",
+        "off": "বন্ধ",
+        "unavailable": "উপলব্ধ নয়"
+      },
+      "confirmDelete": "{{destination}}-এ {{type}} ইন্টিগ্রেশন মুছবেন? Routerly সেখানে ডেটা পাঠানো বন্ধ করবে।",
+      "form": {
+        "pickTitle": "ইন্টিগ্রেশন যোগ করুন",
+        "pickSubtitle": "ডেটা কোথায় পাঠাবেন তা বেছে নিন।",
+        "titleNew": "নতুন {{type}} ইন্টিগ্রেশন",
+        "alreadyConfigured": "আগেই কনফিগার করা আছে।",
+        "openExisting": "এটি খুলুন",
+        "testSaved": "পরীক্ষা করতে পরিবর্তন সংরক্ষণ করুন: পরীক্ষা সংরক্ষিত কনফিগারেশন ব্যবহার করে।",
+        "willBeRemoved": "সংরক্ষণের সময় সরানো হবে",
+        "undo": "পূর্বাবস্থায় ফেরান"
+      },
+      "testResult": {
+        "metrics_enabled": "Prometheus মেট্রিক এন্ডপয়েন্ট চালু আছে।",
+        "disabled": "এই ইন্টিগ্রেশন বন্ধ আছে।",
+        "reachable": "গন্তব্য সাড়া দিয়েছে।",
+        "accepted": "গন্তব্য একটি পরীক্ষামূলক লেখা গ্রহণ করেছে।",
+        "key_valid": "API কী বৈধ।",
+        "key_invalid": "API কী বৈধ নয়।",
+        "unauthorized": "টোকেন বৈধ নয়।",
+        "forbidden": "এই bucket-এ টোকেনের লেখার অনুমতি নেই।",
+        "not_found": "সংস্থা “{{org}}” বা bucket “{{bucket}}” পাওয়া যায়নি।",
+        "http_error": "গন্তব্য HTTP {{status}} দিয়ে সাড়া দিয়েছে।",
+        "timeout": "সময়মতো কোনো সাড়া মেলেনি।",
+        "unreachable": "গন্তব্যে পৌঁছানো যাচ্ছে না।",
+        "unknown": "পরীক্ষা অজানা ফলাফলে শেষ হয়েছে।"
+      },
+      "edit": "সম্পাদনা",
+      "enable": "চালু করুন",
+      "disable": "বন্ধ করুন",
+      "delete": "মুছুন",
+      "state": {
+        "enabled": "চালু",
+        "disabled": "বন্ধ"
+      }
     },
     "catalog": {
+      "moveUp": "উপরে সরান",
+      "moveDown": "নিচে সরান",
       "errors": {
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "duplicateUrl": "এই URL ইতিমধ্যে তালিকায় আছে।",
@@ -1151,7 +1619,8 @@
         "url": "URL",
         "updated": "আপডেট করা",
         "lastCheck": "সর্বশেষ চেক",
-        "status": "অবস্থা"
+        "status": "অবস্থা",
+        "channel": "চ্যানেল"
       },
       "empty": "কোন সংগ্রহস্থল কনফিগার করা হয়নি। ডিফল্ট Routerly সর্বজনীন ক্যাটালগ ব্যবহার করা হবে।",
       "status": {
@@ -1164,7 +1633,16 @@
       "addRepository": "সংগ্রহস্থল যোগ করুন",
       "checking": "পরীক্ষা করা হচ্ছে...",
       "add": "যোগ করুন",
-      "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?"
+      "removeConfirm": "সংগ্রহস্থল \"{{url}}\" সরাবেন?",
+      "channelDefault": "রিপোজিটরির ডিফল্ট",
+      "causes": {
+        "http_error": "{{file}}: HTTP স্ট্যাটাস {{status}}",
+        "timeout": "{{file}}: নির্দিষ্ট সময়ে সাড়া নেই",
+        "unreachable": "{{file}}: হোস্টে পৌঁছানো যাচ্ছে না",
+        "invalid_content": "{{file}}: বৈধ ক্যাটালগ নয়",
+        "checksum_mismatch": "{{file}}: চেকসাম মিলছে না",
+        "no_file": "index.json: সংস্করণ {{version}}-এর জন্য কোনো ফাইল নেই"
+      }
     },
     "about": {
       "headings": {
@@ -1186,8 +1664,16 @@
         "lastChecked": "সর্বশেষ পরীক্ষা করা"
       },
       "noCheckPerformed": "এখনও কোন আপডেট চেক করা হয়নি।",
-      "updateCheckDisabled": "Update check is disabled on this instance.",
-      "updateCheckFailed": "Update check failed: {{error}}",
+      "updateCheckDisabled": "এই ইন্সট্যান্সে আপডেট চেক অক্ষম করা হয়েছে।",
+      "noReleaseChannel": "এই ইনস্টলেশন কোনো রিলিজ চ্যানেল অনুসরণ করে না: পরীক্ষা করার মতো কোনো আপডেট নেই। আপডেট পেতে উপরে একটি চ্যানেল বেছে নিন।",
+      "chooseChannel": "চ্যানেল বেছে নিন",
+      "retry": "পুনরায় চেষ্টা করুন",
+      "releasesUnavailable": "সংস্করণের তালিকা পাওয়া যাচ্ছে না: {{reason}}",
+      "updateErrors": {
+        "channel_not_found": "\"{{channel}}\" চ্যানেলের জন্য এখনো কোনো রিলিজ প্রকাশিত হয়নি।",
+        "rate_limited": "GitHub অনুরোধের সীমা পূর্ণ হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+        "network": "GitHub-এ পৌঁছানো যাচ্ছে না। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+      },
       "checkForUpdates": "আপডেট চেক করুন",
       "checking": "পরীক্ষা করা হচ্ছে...",
       "updateTo": "v{{version}} এ আপডেট করুন",
@@ -1214,7 +1700,8 @@
       "errors": {
         "loadFailed": "সেটিংস লোড করতে ব্যর্থ",
         "saveFailed": "সেটিংস সংরক্ষণ করতে ব্যর্থ"
-      }
+      },
+      "filePermissionsHeading": "ফাইলের অনুমতি"
     },
     "title": "সেটিংস",
     "subtitle": "Routerly এর জন্য কনফিগারেশন",
@@ -1227,7 +1714,8 @@
       "users": "ব্যবহারকারী",
       "roles": "ভূমিকা",
       "audit": "অডিট লগ",
-      "about": "সম্পর্কে"
+      "about": "সম্পর্কে",
+      "access": "অ্যাক্সেস"
     }
   },
   "routers": {
@@ -1250,6 +1738,7 @@
       "tokenCount": "1 টোকেন",
       "tokenCount_other": "{{count}} টোকেন",
       "editRouter": "রাউটার সম্পাদনা করুন",
+      "connectRouter": "কীভাবে সংযোগ করবেন",
       "deleteRouter": "রাউটার মুছুন",
       "deleteConfirm": "এই রাউটার মুছুন?",
       "errors": {
@@ -1260,6 +1749,7 @@
       "notFound": "রাউটার পাওয়া যায় না",
       "tabs": {
         "dashboard": "ড্যাশবোর্ড",
+        "connect": "Connect",
         "general": "সাধারণ",
         "orchestrator": "অর্কেস্ট্রেটর",
         "routing": "রাউটিং",
@@ -1267,7 +1757,9 @@
         "security": "নিরাপত্তা",
         "token": "টোকেন",
         "users": "ব্যবহারকারী",
-        "logs": "ব্যবহার"
+        "compactor": "Compactor",
+        "rewrite": "Rewrite",
+        "callConfig": "কল কনফিগারেশন"
       },
       "backToRouters": "রাউটারে ফিরুন",
       "backToRoutersTitle": "রাউটারে ফিরুন",
@@ -1279,7 +1771,6 @@
     },
     "dashboard": {
       "period": "সময়কাল",
-      "noTraffic": "নির্বাচিত সময়কালে এই রাউটারের জন্য কোন ট্রাফিক নেই।",
       "stats": {
         "savings": "সঞ্চয়",
         "vsPrefix": "বনাম",
@@ -1295,7 +1786,9 @@
         "reliability": "নির্ভরযোগ্যতা",
         "errorsAndBlocked": "{{errors}} ত্রুটি · {{blocked}} ব্লক করা",
         "errorsAndBlocked_one": "{{errors}} ত্রুটি · {{blocked}} ব্লক করা",
-        "errorsAndBlocked_other": "{{errors}} ত্রুটি · {{blocked}} ব্লক করা"
+        "errorsAndBlocked_other": "{{errors}} ত্রুটি · {{blocked}} ব্লক করা",
+        "notMeasuredValue": "পরিমাপ করা হয়নি",
+        "passthroughHint": "Passthrough টোকেনগুলো পড়ে না এবং রেসপন্স ফরওয়ার্ড করে"
       },
       "tokens": {
         "input": "ইনপুট টোকেন:",
@@ -1333,7 +1826,28 @@
           "cost": "খরচ",
           "p95Latency": "p95 বিলম্ব",
           "errors": "ত্রুটি"
-        }
+        },
+        "empty": "কোনও কলই মডেলে পৌঁছায়নি: সবগুলো পাঠানোর আগে ব্লক করা হয়েছে বা ব্যর্থ হয়েছে।"
+      },
+      "compactor": {
+        "heading": "কমপ্যাক্টর যা করেছিল",
+        "empty": "এই সময়কালে কমপ্যাক্টর কোনও অনুরোধ সংকুচিত করেনি।",
+        "columns": {
+          "calls": "সঙ্কুচিত কলসমূহ",
+          "tokensSaved": "সংরক্ষিত টোকেন",
+          "summaryCost": "সারসংক্ষেপ খরচ"
+        },
+        "hint": "মডেল উইন্ডোতে ফিট না হওয়া অনুরোধ থেকে টোকেন অপসারণ করা হয়েছে। সারসংক্ষেপ খরচ হল কমপ্যাক্টরের নিজস্ব সারসংক্ষেপ কলের বিল; একটি ক্যাশ করা সারসংক্ষেপের কোনও খরচ নেই।"
+      },
+      "emptyState": {
+        "neverTitle": "এই রাউটার এখনও কোনো অনুরোধ পায়নি",
+        "neverDesc": "ক্লায়েন্ট যখনই এই রাউটারে অনুরোধ পাঠাবে, এখানে আপনি রাউটিংয়ের খরচ এবং সাশ্রয়, রেসপন্স সময়, নির্ভরযোগ্যতা এবং ট্র্যাফিক কোন মডেলগুলোতে যায় তা দেখতে পাবেন।",
+        "noTargets": "প্রথমে, রাউটারের কাছে অনুরোধ পাঠানোর জন্য মডেলগুলো থাকা প্রয়োজন।",
+        "noToken": "প্রথমে, ক্লায়েন্টরা এই রাউটারে কল করার জন্য ব্যবহৃত একটি টোকেন তৈরি করুন।",
+        "readyToSend": "এই পৃষ্ঠা পূরণ করতে একটি টেস্ট অনুরোধ পাঠান অথবা একটি ক্লায়েন্ট সংযুক্ত করুন।",
+        "configureRouting": "রাউটিং কনফিগার করুন",
+        "configureOrchestrator": "অর্কেস্ট্রেটর কনফিগার করুন",
+        "createToken": "টোকেন তৈরি করুন"
       }
     },
     "general": {
@@ -1388,18 +1902,27 @@
         "routerNamePlaceholder": "আমার অ্যাপ",
         "passthroughPath": "পাথ",
         "passthroughPathHint": "ক্লায়েন্টরা যে URL কল করে তার অংশ হয়ে ওঠে: <code>/passthrough/{{path}}/...</code>",
-        "advancedSettings": "উন্নত সেটিংস",
         "ttftTimeout": "TTFT টাইম আউট (ms)",
-        "ttftTimeoutHint": "যদি একটি মডেল এই সময়ে প্রথম প্রতিক্রিয়া বাইট পাঠায় না, Routerly এটি বাদ দেয় এবং পরবর্তী প্রার্থী চেষ্টা করে। মোট প্রতিক্রিয়া সময় সীমিত করে না। 0 এ সেট করুন প্রদানকারী নেয় পর্যন্ত অপেক্ষা করতে।",
+        "ttftTimeoutHint": "যদি একটি মডেল এই সময়ে প্রথম প্রতিক্রিয়া বাইট পাঠায় না, Routerly এটি বাদ দেয় এবং পরবর্তী প্রার্থী চেষ্টা করে। স্ট্রিমিং-এ এটি প্রথম অংশের অপেক্ষা সীমিত করে; স্ট্রিমিং ছাড়া পুরো প্রতিক্রিয়ার অপেক্ষা সীমিত করে। 0 এ সেট করুন প্রদানকারী নেয় পর্যন্ত অপেক্ষা করতে।",
+        "ttftTimeoutLocalWarning": "লোকাল মডেল (Ollama, custom): কোল্ড স্টার্ট ছোট টাইমআউট ছাড়িয়ে যেতে পারে এবং \"Upstream provider error\" ত্রুটিতে ব্যর্থ হতে পারে। প্রস্তাবিত: {{recommended}} ms বা তার বেশি।",
         "traceContent": "ট্রেস সামগ্রী",
-        "traceContentHint": "ট্রেসগুলি সর্বদা মেটাডেটা রেকর্ড করে (মডেল, স্কোর, টোকেন, খরচ, বিলম্ব)। ব্যবহার লগ করা প্রম্পট এবং উত্তর রেকর্ড করতেও এটি চালু করুন। তারা ব্যবহার রেকর্ডের সাথে সংরক্ষিত এবং রিপোর্ট পড়তে পারে যে কারও কাছে দৃশ্যমান।",
+        "traceContentHint": "ট্রেসগুলি সর্বদা মেটাডেটা রেকর্ড করে (মডেল, স্কোর, টোকেন, খরচ, বিলম্ব)। ব্যবহার লগ করা প্রম্পট এবং উত্তর রেকর্ড করতেও এটি চালু করুন। এগুলো ব্যবহার রেকর্ডের সাথে সংরক্ষিত হয় এবং শুধুমাত্র trace:read অনুমতিপ্রাপ্ত ব্যবহারকারীরা দেখতে পারেন।",
         "capturePromptsAndAnswers": "প্রম্পট এবং উত্তর ক্যাপচার করুন",
-        "notificationChannels": "Notification channels",
-        "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
+        "moderationFallback": "মডারেশনে বিকল্প মডেল",
+        "moderationFallbackHint": "যখন কোনো প্রদানকারী কনটেন্ট নীতির কারণে একটি অনুরোধ প্রত্যাখ্যান করে (একটি ত্রুটি বা উত্তরে প্রত্যাখ্যান চিহ্ন দিয়ে), তখন এই রাউটারের অন্য একটি মডেল ভিন্ন প্রদানকারীতে চেষ্টা করা হয় (সর্বোচ্চ দুটি)। বন্ধ: ক্লায়েন্ট মূল প্রত্যাখ্যানটি পায়। প্রত্যাখ্যাত প্রম্পট বিকল্প মডেলে পাঠানো হয়।",
+        "moderationFallbackToggle": "মডারেশন প্রত্যাখ্যানে মডেল বদলান",
+        "keepModelInToolLoop": "টুল ব্যবহারের সময় একই মডেল ব্যবহার করুন",
+        "keepModelInToolLoopHint": "মডেল যখন কোনো টুল ব্যবহার করে (উদাহরণ: ওয়েব সার্চ), তখন ক্লায়েন্ট সেটি চালায় এবং ফলাফলকে নতুন অনুরোধ হিসেবে ফেরত পাঠায়, ফলে একটি উত্তর কয়েকটি রাউন্ড নিতে পারে। চালু: প্রতিটি রাউন্ড প্রথমে নির্বাচিত মডেলে যায়, পুনরায় রাউটিং করা হয় না, ফলে উত্তর মাঝপথে মডেল পরিবর্তন করে না এবং দ্রুত হয়। যদি ওই মডেল আর উপলব্ধ না থাকে, তখন রাউটিং আবার নির্বাচন করবে। বন্ধ: প্রতিটি রাউন্ড পুনরায় রাউট করা হয় এবং ভিন্ন কোনো মডেল উত্তর দিতে পারে।",
+        "keepModelInToolLoopToggle": "প্রতিটি রাউন্ডে একই মডেল ব্যবহার করুন",
+        "notificationChannels": "বিজ্ঞপ্তি চ্যানেলসমূহ",
+        "notificationChannelsHint": "গ্লোবালি মেলানো চ্যানেল ছাড়াও এই রাউটারের ইভেন্টগুলো এই চ্যানেলগুলিতেও পাঠান।",
         "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
         "createRouter": "রাউটার তৈরি করুন",
         "createOrchestrator": "অর্কেস্ট্রেটর তৈরি করুন",
-        "createPassthrough": "পাস-থ্রু তৈরি করুন"
+        "createPassthrough": "পাস-থ্রু তৈরি করুন",
+        "quotaPriorityHint": "অগ্রাধিকার router \"$t(common.routingPolicies.labels.quota-reserve)\"-এর রিজার্ভের নিচেও কোটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
+        "quotaPriority": "কোয়াটা অগ্রাধিকার",
+        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router"
       }
     },
     "orchestrator": {
@@ -1407,7 +1930,7 @@
       "candidateRouters": "প্রার্থী রাউটার",
       "candidateRoutersHint": "এই অর্কেস্ট্রেটর যে রাউটারগুলিতে অনুরোধ ফরওয়ার্ড করে। ওজন প্রভাবিত করে কত ঘন ঘন প্রতিটি প্রার্থী বেছে নেওয়া হয়; শুধুমাত্র তার নাম, আইডি, ওজন এবং ঐচ্ছিক প্রতি-প্রার্থী সীমা দেখানো।",
       "routingPolicies": "রুটিং নীতি",
-      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী রাউটারকে একটি সামগ্রিক হিসাবে স্কোর করে, তাই এখানে শুধুমাত্র স্বাস্থ্য, হার সীমা এবং ন্যায্যতা নীতি প্রযোজ্য। অন্যান্য নীতির ধরনগুলি একটি রাউটারের নিজস্ব মডেলগুলির মধ্যে নির্বাচন করে, যা একটি অর্কেস্ট্রেটরের কাছে নেই।",
+      "routingPoliciesHint": "একটি অর্কেস্ট্রেটর প্রতিটি প্রার্থী router-কে সামগ্রিকভাবে স্কোর করে, তাই এখানে শুধু এই নীতিগুলি প্রযোজ্য: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" এবং \"$t(common.routingPolicies.labels.budget-remaining)\"। অন্য নীতির ধরনগুলি router-এর নিজস্ব মডেলের মধ্যে বেছে নেয়, আর অর্কেস্ট্রেটরের কোনো মডেল নেই।",
       "router": "রাউটার",
       "selectRouter": "রাউটার নির্বাচন করুন",
       "weight": "ওজন",
@@ -1470,8 +1993,24 @@
         "errors": {
           "matchRequired": "প্রতিটি ব্যতিক্রমের জন্য একটি প্যাটার্ন দরকার।",
           "duplicateMatch": "পুনরাবৃত্ত মিল \"{{match}}\"।",
-          "targetMissing": "ব্যতিক্রম \"{{match}}\" এর লক্ষ্য এই রাউটারের মডেল নয়।"
-        }
+          "targetMissing": "ব্যতিক্রম \"{{match}}\" এর লক্ষ্য এই রাউটারের মডেল নয়।",
+          "targetStale": "এই মডেলটি আর Routerly-তে নেই: অন্য একটি মডেল নির্বাচন করুন।",
+          "targetRequired": "যে মডেলটি উত্তর দেবে তা নির্বাচন করুন।",
+          "fix": "সংরক্ষণ করার আগে হাইলাইট করা ব্যতিক্রমগুলি ঠিক করুন।"
+        },
+        "matchHelp": "সঠিক মডেল নাম, অথবা যে কোন অক্ষরের জন্য * ব্যবহার করুন (gpt-4o, claude-*).",
+        "kindExact": "সঠিক নাম",
+        "kindPattern": "Pattern",
+        "rank": "নিয়ম {{n}} এর মধ্যে {{total}}",
+        "readOnly": "আপনি এই নিয়মগুলি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অনুমতি লাগে।"
+      },
+      "embeddingModels": {
+        "heading": "ক্লায়েন্টদের জন্য এমবেডিং মডেল",
+        "hint": "আপনার ক্লায়েন্টরা এই রাউটারের মাধ্যমে /v1/embeddings-এ যে এমবেডিং মডেলগুলো কল করে (যেমন ভেক্টর ডাটাবেস তৈরি করতে)। চ্যাট অনুরোধের উত্তর দিতে এগুলো কখনো ব্যবহার করা হয় না। অভ্যন্তরীণ পলিসিগুলো পলিসি সেটিংসে নিজেদের এমবেডিং মডেল বেছে নেয়।",
+        "badge": "Embedding",
+        "empty": "ক্লায়েন্টদের জন্য কোনো এমবেডিং মডেল নেই।",
+        "add": "এমবেডিং মডেল যোগ করুন",
+        "remove": "এমবেডিং মডেল সরান"
       }
     },
     "optimizer": {
@@ -1487,14 +2026,16 @@
         "builtinLabel": "{{label}} (বিল্ট-ইন)",
         "hint": "ধাপগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
         "disabledSuffix": "(অক্ষম)",
-        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}"
+        "thresholdSuffix": ", থ্রেশহোল্ড {{threshold}}",
+        "none": "কোনো প্রোফাইল নেই",
+        "noneHint": "এই Routerly-তে কোনো optimizer চালানো হয়নি। Custom এর অধীনে সংরক্ষিত ধাপগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
       },
       "customHint": "পুনরায় অর্ডার করতে টেনে আনুন, সক্ষম করতে টগল করুন। কিছু অপ্টিমাইজার আক্রমণাত্মকভাবে তারা ট্রিম নিয়ন্ত্রণ করার জন্য একটি থ্রেশহোল্ড ব্যবহার করে।",
       "saveButton": "অপ্টিমাইজার সংরক্ষণ করুন",
       "saving": "সংরক্ষণ করা হচ্ছে...",
       "saved": "সংরক্ষিত",
       "preview": {
-        "pipeline": "Pipeline run: {{name}}",
+        "pipeline": "পাইপলাইন চালনাঃ {{name}}",
         "title": "প্রিভিউ টোকেন সঞ্চয়",
         "description": "প্রতিটি ধাপ কি সরায় এবং কি খরচ দেখতে একটি প্রম্পট উপর বর্তমান (অসংরক্ষিত) পাইপলাইন চালান। নমুনা কথোপকথনগুলির একটি বেছে নিন বা আপনার নিজস্ব প্রম্পট টাইপ করুন।",
         "promptLabel": "প্রম্পট",
@@ -1532,7 +2073,9 @@
         "saveFailed": "অপ্টিমাইজার সংরক্ষণ করতে ত্রুটি",
         "previewFailed": "প্রিভিউ চালানোর জন্য ত্রুটি",
         "noProfileAvailable": "কোন অপ্টিমাইজার প্রোফাইল উপলব্ধ নেই। প্রোফাইল পৃষ্ঠা থেকে একটি তৈরি করুন।"
-      }
+      },
+      "enable": "অপটিমাইজার চালু করুন",
+      "offHint": "বন্ধ: কোনো অপটিমাইজার চলে না, অনুরোধ যেমন আছে তেমনই পাঠানো হয়। সংরক্ষিত পাইপলাইন ও প্রোফাইল থাকে; আবার ব্যবহারের জন্য চালু করুন।"
     },
     "token": {
       "newButton": "নতুন টোকেন",
@@ -1586,10 +2129,6 @@
         "perModelLimitsHint": "এই টোকেন ব্যবহার করে অনুরোধের জন্য বৈশ্বিক এবং রাউটার-স্তরের সীমা ওভারাইড করুন।",
         "noTargetModels": "প্রথমে রাউটিং ট্যাবে লক্ষ্য মডেল যোগ করুন।",
         "noOverride": "কোন ওভারাইড নেই",
-        "limitsMode": "Limits mode",
-        "limitsModeReplace": "Replace router limits",
-        "limitsModeExtend": "Stack on router limits (extend)",
-        "limitsModeDisable": "No limits (disable)",
         "noLimits": "কোন সীমা নেই",
         "noLimitsSet": "কোন সীমা সেট করা হয়নি — প্যারেন্ট থেকে উত্তরাধিকার করা। নীচে একটি সীমা যোগ করুন ওভারাইড করতে।",
         "metric": "মেট্রিক",
@@ -1637,7 +2176,13 @@
         },
         "errors": {
           "saveFailed": "টোকেন সংরক্ষণ করতে ত্রুটি"
-        }
+        },
+        "limitsMode": "সীমা মোড",
+        "limitsModeHint": "প্রতিস্থাপন করুন: শুধুমাত্র এই টোকেনের সীমা প্রযোজ্য। বাড়ান: Routerly সীমাও প্রযোজ্য এবং সবচেয়ে কঠোরটি গ্রহণ হয়। নিষ্ক্রিয় করুন: এই মডেলের কোনও সীমা নেই।",
+        "limitsModeReplace": "Routerly সীমা প্রতিস্থাপন করুন",
+        "limitsModeExtend": "Routerly সীমার সাথে সঙ্গতিপূর্ণ করুন",
+        "limitsModeDisable": "কোনও সীমা নেই",
+        "readOnly": "আপনি এই টোকেনটি দেখতে পারেন কিন্তু পরিবর্তন করতে পারবেন না: এর জন্য router:write অথবা token:write অনুমতি লাগে।"
       }
     },
     "users": {
@@ -1661,68 +2206,18 @@
       "columns": {
         "user": "ব্যবহারকারী",
         "role": "ভূমিকা",
-        "actions": "পদক্ষেপ"
+        "actions": "পদক্ষেপ",
+        "access": "Access"
       },
       "errors": {
         "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
         "addFailed": "সদস্য যোগ করতে ত্রুটি",
         "updateFailed": "সদস্য আপডেট করতে ত্রুটি",
         "removeFailed": "সদস্য সরাতে ত্রুটি"
-      }
-    },
-    "logs": {
-      "poll": {
-        "off": "বন্ধ"
       },
-      "autoRefreshOff": "স্বয়ংক্রিয় রিফ্রেশ অক্ষম",
-      "autoRefreshEvery": "প্রতি {{interval}} স্বয়ংক্রিয় রিফ্রেশ করুন",
-      "lastUpdated": "সর্বশেষ আপডেট: {{time}}",
-      "refresh": "রিফ্রেশ করুন",
-      "refreshNowTitle": "এখনই রিফ্রেশ করুন",
-      "refreshNowButton": "↻ এখনই",
-      "filters": {
-        "period": "সময়কাল",
-        "model": "মডেল",
-        "allModels": "সমস্ত মডেল",
-        "type": "প্রকার",
-        "all": "সব",
-        "completion": "সমাপ্তি",
-        "router": "রাউটার",
-        "status": "অবস্থা",
-        "success": "সাফল্য",
-        "blocked": "ব্লক করা",
-        "error": "ত্রুটি",
-        "resetButton": "ফিল্টার রিসেট করুন"
-      },
-      "stats": {
-        "totalCost": "মোট খরচ",
-        "totalCalls": "মোট কল",
-        "completionCalls": "সমাপ্তি কল",
-        "routerCalls": "রাউটার কল",
-        "errors": "ত্রুটি"
-      },
-      "requestLogs": "অনুরোধ লগ",
-      "emptyNoRequests": "নির্বাচিত সময়কালে এই রাউটারের জন্য কোন অনুরোধ নেই।",
-      "emptyNoMatches": "কোন রেকর্ড সক্রিয় ফিল্টারগুলি ম্যাচ করে না।",
-      "columns": {
-        "time": "সময়",
-        "model": "মডেল",
-        "type": "প্রকার",
-        "in": "ইনপুট",
-        "out": "আউটপুট",
-        "cost": "খরচ",
-        "latency": "বিলম্ব",
-        "ttft": "TTFT",
-        "tokPerSec": "Tok/s",
-        "status": "অবস্থা"
-      },
-      "typeRouter": "রাউটার",
-      "typeCompletion": "সমাপ্তি",
-      "pagination": {
-        "previous": "← আগেরটি",
-        "next": "পরবর্তী →",
-        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-        "totalRecords": "({{count}} মোট রেকর্ড)"
+      "access": {
+        "creator": "নির্মাতা (সীমাবদ্ধ করে না)",
+        "assigned": "নির্ধারিত (এর রাউটারগুলোতে সীমাবদ্ধ)"
       }
     },
     "security": {
@@ -1738,7 +2233,15 @@
         "hint": "গার্ডরেইল এবং PII নীতিগুলি প্রোফাইল থেকে আসে এবং এর পরিবর্তনগুলি অনুসরণ করে। প্রোফাইল পৃষ্ঠায় সেগুলি সম্পাদনা করুন, অথবা কাস্টমে স্যুইচ করুন সেগুলির একটি অনুলিপি থেকে শুরু করতে।",
         "blockingSuffix": ", ব্লকিং",
         "disabledSuffix": ", অক্ষম",
-        "piiRedaction": "PII সম্পাদনা ({{target}})"
+        "piiRedaction": "PII সম্পাদনা ({{target}})",
+        "none": "কোনো প্রোফাইল নেই",
+        "noneHint": "এই Routerly-তে কোনো guardrail এবং PII নীতি প্রযোজ্য নয়। Custom এর অধীনে সংরক্ষিত নিয়মগুলি রাখা হয় কিন্তু ব্যবহার করা হয় না।"
+      },
+      "effective": {
+        "title": "এই রাউটারে প্রযোজ্য",
+        "empty": "কিছুই না: কোনো গার্ডরেল নেই এবং কোনো PII রিডাকশন নেই।",
+        "loading": "যা প্রযোজ্য তা লোড হচ্ছে",
+        "failed": "এই রাউটারে যা প্রযোজ্য তা লোড করা যায়নি"
       },
       "saveButton": "নিরাপত্তা সেটিংস সংরক্ষণ করুন",
       "saved": "সংরক্ষিত!",
@@ -1746,46 +2249,167 @@
         "assignFailed": "নিরাপত্তা প্রোফাইল নির্ধারণ করতে ব্যর্থ",
         "saveFailed": "নিরাপত্তা সেটিংস সংরক্ষণ করতে ত্রুটি",
         "noProfileAvailable": "কোন নিরাপত্তা প্রোফাইল উপলব্ধ নেই। প্রোফাইল পৃষ্ঠা থেকে একটি তৈরি করুন।"
+      },
+      "enable": "নিরাপত্তা চালু করুন",
+      "offHint": "বন্ধ: কোনো guardrail বা PII পরীক্ষা চলে না, অনুরোধগুলো যেমন আছে তেমনই পাঠানো হয়। সংরক্ষিত নিয়ম, PII নীতি ও প্রোফাইল থাকে; আবার চালাতে নিরাপত্তা চালু করুন।",
+      "confirmOff": {
+        "message": "নিরাপত্তা বন্ধ করলে এই রাউটারের guardrail ও PII পরীক্ষা থেমে যাবে। অনুরোধগুলো এগুলো ছাড়াই পাঠানো হবে।",
+        "counts": "নিয়ম: {{rules}} · PII নীতি: {{pii}}",
+        "profile": "প্রোফাইল: {{profile}}",
+        "fallback": "কী থামবে তা গোনা যায়নি। অনুরোধগুলো guardrail ও PII পরীক্ষা ছাড়াই পাঠানো হবে।",
+        "confirm": "নিরাপত্তা বন্ধ করুন"
       }
     },
-    "test": {
-      "defaultSystemMessage": "আপনি একটি সহায়ক এআই সহায়ক।",
-      "errors": {
-        "unknown": "অজানা ত্রুটি ঘটেছে",
-        "onlyImages": "শুধুমাত্র ইমেজ সংযুক্তি বর্তমানে দৃষ্টি মডেলের জন্য সমর্থিত।"
-      },
-      "title": "পরীক্ষা চ্যাট",
-      "subtitle": "রাউটিং গেটওয়ের মাধ্যমে পরীক্ষা প্রশ্ন পাঠান।",
-      "routerToken": "রাউটার টোকেন:",
-      "hideToken": "টোকেন লুকান",
-      "showToken": "টোকেন দেখান",
-      "recognizedToken": "স্বীকৃত টোকেন",
-      "unrecognizedToken": "অপরিচিত টোকেন",
-      "noMessages": "এখনও কোন বার্তা নেই।",
-      "enterTokenHint": "একটি বার্তা পাঠাতে উপরে একটি রাউটার টোকেন প্রবেশ করুন।",
-      "typeMessageHint": "পরীক্ষা শুরু করতে নিম্নে একটি বার্তা টাইপ করুন।",
-      "reasoning": "যুক্তি",
-      "attachedAlt": "সংযুক্ত",
-      "attachmentAlt": "সংযুক্তি",
-      "attachImage": "ছবি সংযুক্ত করুন",
-      "typeMessagePlaceholder": "একটি বার্তা টাইপ করুন...",
-      "stopGeneration": "প্রজন্ম বন্ধ করুন",
-      "sendEnter": "পাঠান (এন্টার)",
-      "debugLog": "ডিবাগ লগ",
-      "clear": "মুছুন",
-      "noRequestSent": "এখনও কোন অনুরোধ পাঠানো হয়নি।",
-      "turnTraceLog": "পরিণত #{{turn}} ট্রেস লগ · {{count}} ইভেন্ট",
-      "turnTraceLog_other": "পরিণত #{{turn}} ট্রেস লগ · {{count}} ইভেন্ট"
-    },
     "profileDraft": {
-      "pendingCustom": "Unsaved change: this router will use its own custom settings. Nothing is applied until you save.",
-      "pendingProfile": "Unsaved change: this router will use the profile “{{label}}”. Nothing is applied until you save.",
-      "discard": "Discard change",
-      "startFromAria": "Start custom settings from a profile",
-      "startFromPlaceholder": "Start from a profile…",
-      "startFromButton": "Copy into custom",
-      "replaceConfirm": "This replaces the custom settings currently in the editor with a copy of the profile. The stored settings change only when you save.",
-      "replaceConfirmButton": "Replace"
+      "pendingCustom": "নতুন পরিবর্তন সংরক্ষিত হয়নি: এই রাউটার তার নিজস্ব কাস্টম সেটিংস ব্যবহার করবে। সংরক্ষণ না করা পর্যন্ত কিছু প্রয়োগ করা হয়নি।",
+      "pendingProfile": "নতুন পরিবর্তন সংরক্ষিত হয়নি: এই রাউটার প্রোফাইল “{{label}}” ব্যবহার করবে। সংরক্ষণ না করা পর্যন্ত কিছু প্রয়োগ করা হয়নি।",
+      "discard": "পরিবর্তন বাতিল করুন",
+      "startFromAria": "একটি প্রোফাইল থেকে কাস্টম সেটিংস শুরু করুন",
+      "startFromPlaceholder": "একটি প্রোফাইল থেকে শুরু করুন…",
+      "startFromButton": "কাস্টমে কপি করুন",
+      "replaceConfirm": "এটি বর্তমানে সম্পাদক মধ্যে থাকা কাস্টম সেটিংস প্রতিস্থাপন করবে একটি প্রোফাইল কপি দিয়ে। সংরক্ষণের সময় হিস্টোরিক সেটিংস পরিবর্তিত হবে।",
+      "replaceConfirmButton": "Replace",
+      "pendingNone": "সংরক্ষিত নয় এমন পরিবর্তন: এই Routerly কোনো প্রোফাইল ব্যবহার করবে না। আপনি সংরক্ষণ না করা পর্যন্ত কিছুই প্রয়োগ হয় না।"
+    },
+    "compactor": {
+      "title": "কম্প্যাক্টর",
+      "description": "প্রত্যেক চেষ্টা জন্য নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে অনুরোধকে মানানসই করে। routing এর পরে চলে, optimizer থেকে আলাদা।",
+      "noPermission": "আপনার কাছে কমপ্যাক্টর দেখার অনুমতি নেই।",
+      "offHint": "অনুরোধগুলি যেভাবে আছে সেভাবেই পাঠানো হয়। নির্বাচিত মডেলের প্রসঙ্গ উইন্ডোতে ফিট না হওয়া অনুরোধগুলি কমপ্যাক্ট করতে এটি সক্রিয় করুন। সংরক্ষিত কনফিগারেশন রাখা হয়।",
+      "enable": "কোম্প্যাক্টর সক্রিয় করুন",
+      "contextCheck": {
+        "label": "প্রেক্ষাপট পরীক্ষা",
+        "hint": "যাঁর উইন্ডো অনুরোধ ধারণ করতে পারে না এমন প্রার্থী বাদ দিন (কোনও প্রদানকারী কল নয়)"
+      },
+      "mode": "কখন কোম্প্যাক্ট করবেন",
+      "modes": {
+        "never": "কখনও না",
+        "if-needed": "প্রয়োজন হলে শুধুমাত্র",
+        "over-threshold": "লক্ষ্যমাত্রার উপরে",
+        "always": "সবসময়"
+      },
+      "target": "লক্ষ্য (নির্বাচিত মডেলের উইন্ডোর % হিসেবে)",
+      "summaryModel": "সারাংশ মডেল",
+      "noSummaryModel": "কোনো সারাংশ মডেল নেই",
+      "class": {
+        "lossless": "ক্ষতিহীন",
+        "recoverable": "পুনরুদ্ধারযোগ্য",
+        "lossy": "ক্ষতিসহ"
+      },
+      "policies": {
+        "title": "নীতিমালা",
+        "subtitle": "(কম থেকে বেশি ধ্বংসাত্মক, লক্ষ্য এর নিচে গেলে থামুন)",
+        "enableAria": "{{label}} চালু করুন",
+        "keep": "শেষটি রাখুন",
+        "keepAuto": "স্বয়ংক্রিয়",
+        "on": "চালু",
+        "off": "বন্ধ",
+        "keepHint": "সাম্প্রতিক আইটেম অপরিবর্তিত থাকে। ডিফল্ট: স্বয়ংক্রিয়।"
+      },
+      "save": "সংরক্ষণ করুন",
+      "saving": "সংরক্ষণ হচ্ছে...",
+      "saved": "সংরক্ষিত",
+      "errors": {
+        "loadFailed": "মডেল লোড করতে ব্যর্থ",
+        "saveFailed": "কোম্প্যাক্টর সংরক্ষণে ত্রুটি",
+        "targetRange": "লক্ষ্য হতে হবে ১০ থেকে ১০০ এর মধ্যে একটি পূর্ণসংখ্যা।",
+        "summaryModelRequired": "একটি সারাংশ মডেল বেছে নিন: \"$t(routers.compactor.policy.llm-summary.label)\" নীতি চালু আছে।"
+      },
+      "modeHints": {
+        "never": "নীতিমালা কখনও চলে না।",
+        "if-needed": "অনুরোধ উইন্ডোতে না ধরলেই কেবল নীতিমালা চলে।",
+        "over-threshold": "অনুরোধ লক্ষ্যমাত্রা ছাড়ালে নীতিমালা চলে।",
+        "always": "প্রতিটি অনুরোধে নীতিমালা চলে।"
+      },
+      "modeDefault": "ডিফল্ট: শুধু প্রয়োজনে।",
+      "targetHint": "ডিফল্ট {{value}}। অনুরোধ উইন্ডোর এই অংশের নিচে নামলে কম্প্যাকশন থামে।",
+      "policy": {
+        "clear-tool-results": {
+          "label": "টুলের ফলাফল মুছুন",
+          "description": "পুরনো টুল ফলাফলের বিষয়বস্তু একটি ছোট প্লেসহোল্ডার দিয়ে বদলে দেয়। এজেন্ট টুলটি আবার চালাতে পারে।"
+        },
+        "condense": {
+          "label": "সংক্ষিপ্ত করুন",
+          "description": "পুরনো টার্নগুলো সংক্ষিপ্ত আকারে আনে এবং সাম্প্রতিকগুলো অক্ষত রাখে।"
+        },
+        "llm-summary": {
+          "label": "LLM সারসংক্ষেপ",
+          "description": "একটি মডেল দিয়ে সবচেয়ে পুরনো টার্নগুলোর সারসংক্ষেপ করে। একটি বাড়তি কল লাগে, সেশনের জন্য ক্যাশ করা হয়।"
+        },
+        "truncate-oldest": {
+          "label": "সবচেয়ে পুরনো ছাঁটুন",
+          "description": "অনুরোধ লক্ষ্যমাত্রায় না ধরা পর্যন্ত সবচেয়ে পুরনো টার্নগুলো বাদ দেয়।"
+        }
+      }
+    },
+    "effective": {
+      "routingProfile": "রাউটিং প্রোফাইল",
+      "optimizerProfile": "অপ্টিমাইজার প্রোফাইল",
+      "unresolved": "{{id}} (পাওয়া যায়নি, ডিফল্ট নীতি প্রযোজ্য)",
+      "noPolicies": "কোনো নীতি নেই"
+    },
+    "rewrite": {
+      "title": "প্রতিক্রিয়া পুনর্লিখন",
+      "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
+      "noPermission": "প্রতিক্রিয়া পুনর্লিখন দেখার অনুমতি আপনার নেই।",
+      "model": "পুনর্লিখন মডেল",
+      "noModel": "একটি মডেল বেছে নিন",
+      "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
+      "privacy": "গোপনীয়তা: উত্তর টেক্সট (ইতিমধ্যে PII নিয়মে পরিষ্কার করা) পুনর্লিখন মডেলে যায়। রিমোট মডেলের ক্ষেত্রে এটি আপনার অবকাঠামো ছেড়ে যায়। পুনর্লিখিত টেক্সট প্রকাশের আগে প্রদানকারীর ব্যবহারের শর্তাবলি এবং আপনার স্বচ্ছতার দায়িত্ব (EU AI Act) যাচাই করুন।",
+      "intensity": "Intensity",
+      "intensities": {
+        "light": "Light",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "timeout": "টাইমআউট (ms)",
+      "maxInput": "পুনর্লিখনের জন্য দীর্ঘতম উত্তর (অক্ষর)",
+      "maxOutput": "গৃহীত দীর্ঘতম পুনর্লিখন (অক্ষর)",
+      "maxCost": "প্রতি পুনর্লিখনে অতিরিক্ত খরচের সীমা (USD)",
+      "maxCostHint": "খালি: কোনো সীমা নেই। যে পুনর্লিখনে এর বেশি খরচ হতে পারে তা বাদ দেওয়া হয়।",
+      "streamMaxChars": "স্ট্রিমিং: পুনর্লিখনের আগে ধরে রাখা অক্ষর",
+      "streamTimeout": "স্ট্রিমিং: উত্তর সংগ্রহের জন্য অনুমোদিত সময় (ms)",
+      "streamHint": "With streaming on, the answer is held until it is rewritten, so the first byte arrives later. Over a limit, the original is delivered.",
+      "excluded": "Not rewritten: errors, refusals, tool calls, JSON output, images and audio, code, quotations, and Anthropic native passthrough. The reason is in the trace.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved",
+      "errors": {
+        "loadFailed": "মডেল লোড করা যায়নি",
+        "saveFailed": "পুনর্লিখন সংরক্ষণে ত্রুটি",
+        "modelRequired": "একটি পুনর্লিখন মডেল বেছে নিন।",
+        "invalidNumber": "একটি ধনাত্মক সংখ্যা লিখুন।"
+      },
+      "defaultValue": "ডিফল্ট: {{value}}।",
+      "intensityHint": "শব্দচয়ন কতটা পরিবর্তিত হয়।",
+      "timeoutHint": "একটি পুনর্লিখনের জন্য অনুমোদিত সময়; এর বেশি হলে মূলটি দেওয়া হয়।",
+      "maxInputHint": "দীর্ঘতর উত্তর যেমন আছে তেমনই দেওয়া হয়।",
+      "maxOutputHint": "দীর্ঘতর পুনর্লিখন বাতিল হয় এবং মূলটি দেওয়া হয়।",
+      "streamMaxCharsHint": "পুনর্লিখন শুরুর আগে ধরে রাখা উত্তর টেক্সট।",
+      "streamTimeoutHint": "এর বেশি হলে মূলটি দেওয়া হয়।",
+      "policies": {
+        "answer": {
+          "title": "উত্তর পুনর্লিখন করুন",
+          "description": "নিচের মডেল দিয়ে চূড়ান্ত টেক্সট উত্তর পুনর্লিখন করে। বন্ধ: কোনো অতিরিক্ত কল ও অতিরিক্ত খরচ ছাড়াই উত্তর যেমন আছে তেমনই দেওয়া হয়।"
+        }
+      },
+      "groups": {
+        "limits": {
+          "title": "Limits"
+        },
+        "streaming": {
+          "title": "Streaming"
+        },
+        "cost": {
+          "title": "Cost"
+        }
+      }
+    },
+    "callConfig": {
+      "save": "কল কনফিগারেশন সংরক্ষণ করুন",
+      "saving": "সংরক্ষণ করা হচ্ছে...",
+      "saved": "সংরক্ষিত",
+      "saveFailed": "কল কনফিগারেশন সংরক্ষণ করা যায়নি"
     }
   },
   "connections": {
@@ -1802,12 +2426,6 @@
         "loadFailed": "সংযোগ লোড করতে ব্যর্থ",
         "deleteFailed": "সংযোগ মুছতে ব্যর্থ"
       },
-      "columns": {
-        "label": "লেবেল",
-        "provider": "প্রদানকারী",
-        "endpoint": "শেষ পয়েন্ট",
-        "status": "অবস্থা"
-      },
       "status": {
         "enabled": "সক্ষম",
         "disabled": "অক্ষম"
@@ -1815,13 +2433,40 @@
       "actions": {
         "models": "মডেল",
         "edit": "সম্পাদনা করুন",
-        "remove": "সরান"
+        "remove": "সরান",
+        "sync": "ক্যাটালগ থেকে মডেল সিঙ্ক করুন",
+        "syncOff": "এই সংযোগের জন্য ক্যাটালগ সিঙ্ক বন্ধ। সংযোগ সেটিংসে এটি চালু করুন।",
+        "disable": "সংযোগ বন্ধ করুন",
+        "enable": "সংযোগ চালু করুন",
+        "disableHint": "এই প্রদানকারী সংযোগ বন্ধ করে: এর সমস্ত মডেল রাউটিং এবং কার্যকরীকরণ বন্ধ করে দেয়। কিছু মুছে ফেলা হয়নি; আপনি এটি আবার চালু করতে পারেন।",
+        "enableHint": "এই সংযোগ আবার চালু করে: এর চালু করা মডেলগুলো রাউটিং এ ফিরে আসে।"
+      },
+      "counts": {
+        "new": "{{count}} new",
+        "new_other": "{{count}} new",
+        "unavailable": "{{count}} unavailable",
+        "unavailable_other": "{{count}} unavailable",
+        "enabled": "সক্রিয়: {{count}}",
+        "enabled_other": "সক্রিয়: {{count}}",
+        "newToEnable": "সক্রিয় করার জন্য নতুন: {{count}}",
+        "newToEnable_other": "সক্রিয় করার জন্য নতুন: {{count}}"
+      },
+      "sync": {
+        "done": "{{label}} সিঙ্ক হয়েছে: {{added}} যোগ করা হয়েছে, {{unavailable}} অনুপলব্ধ, {{restored}} পুনরুদ্ধার, {{skipped}} বাদ দেওয়া হয়েছে।",
+        "catalogUnavailable": "{{label}}: ক্যাটালগ বর্তমানে উপলব্ধ নেই, কিছু পরিবর্তন হয়নি।",
+        "failed": "ক্যাটালগ সিঙ্ক ব্যর্থ হয়েছে"
+      },
+      "disableConfirm": "সংযোগ \"{{label}}\" বন্ধ করবেন? এর সমস্ত মডেল রাউটার এবং গেটওয়ের দ্বারা ব্যবহৃত বন্ধ হয়ে যাবে যতক্ষণ না আপনি এটি আবার চালু করেন। মডেল, প্রমাণপত্র এবং সেটিংস রাখা হবে। কোনো অন্যান্য প্রার্থী না থাকলে রাউটারগুলো একটি ত্রুটির সাথে উত্তর দেবে।",
+      "columns": {
+        "modelsHint": "মোট মডেল, কতগুলো সক্রিয় এবং কতগুলো নতুন সক্রিয়করণের অপেক্ষায়।",
+        "usageHint": "চলতি মাসের শুরু থেকে এই সংযোগের মডেলগুলো যত অনুরোধ পেয়েছে।"
       }
     },
     "form": {
       "backToConnections": "সংযোগে ফিরুন",
       "editTitle": "সংযোগ সম্পাদনা করুন",
       "addTitle": "সংযোগ যোগ করুন",
+      "createNoPermission": "আপনার ভূমিকা সংযোগ তৈরি করতে পারে না (connections:manage প্রয়োজন)।",
       "enabled": "সক্ষম",
       "editSubtitle": "প্রদানকারী অ্যাকাউন্ট সেটিংস আপডেট করুন",
       "addSubtitle": "একটি নতুন প্রদানকারী অ্যাকাউন্ট নিবন্ধন করুন",
@@ -1859,7 +2504,87 @@
         "loadFailed": "সংযোগ লোড করতে ব্যর্থ",
         "updateFailed": "সংযোগ আপডেট করতে ব্যর্থ",
         "createFailed": "সংযোগ তৈরি করতে ব্যর্থ"
+      },
+      "catalogSync": {
+        "label": "ক্যাটালগ থেকে মডেল লোড করুন",
+        "hint": "প্রদানকারীর ক্যাটালগ মডেলগুলো এই সংযোগে যোগ করে, নিষ্ক্রিয়। যেগুলো আপনি রাউট করতে চান সেগুলো চালু করুন।"
+      },
+      "quota": {
+        "title": "আসল সীমা",
+        "desc": "Routerly এই অ্যাকাউন্টের বাকি কোটা ক্রমানুসারে পড়ে: প্রদায়কের সীমা হেডারসমূহ, তারপর আপনি ঘোষিত মান, তারপর Routerly-র নিজস্ব মাপ। ব্যবহারযোগ্য না হওয়া সোর্সগুলো কোনো পরিবর্তন ঘটায় না।",
+        "header": "প্রদায়কের সীমা হেডারসমূহ পড়ুন",
+        "headerHint": "প্রতিটি প্রতিক্রিয়া থেকে নেওয়া হয়েছে, স্ট্রীমিং হোক বা না হোক। প্রদায়কের কাছে অতিরিক্ত কল নেই।",
+        "headerMaxAge": "হেডার পড়া (সেকেন্ড) পর্যন্ত বৈধ",
+        "headerMaxAgePlaceholder": "প্রদায়কের রিসেট পর্যন্ত",
+        "declared": "ঘোষিত উইন্ডোসমূহ",
+        "declaredEmpty": "কোনও উইন্ডো ঘোষিত করা হয়েছে না।",
+        "window": "উইন্ডো",
+        "unit": "ইউনিট",
+        "unit_percent": "ব্যবহৃত শতাংশ",
+        "unit_units": "ইউনিটসমূহ",
+        "used": "ব্যবহৃত",
+        "limit": "সীমা",
+        "limitRequired": "ইউনিটগুলোর জন্য সীমা আবশ্যক।",
+        "resetsAt": "রিসেট হয় (UTC, ঐচ্ছিক)",
+        "declaredAt": "{{at}} UTC-এ পড়া হয়েছে",
+        "remove": "মুছে ফেলুন",
+        "add": "একটি উইন্ডো যোগ করুন",
+        "live": {
+          "title": "বর্তমান মাপ",
+          "desc": "Routerly বর্তমান সময়ে প্রতিটি উইন্ডোর জন্য যে মান ব্যবহার করছে তা উপরের সোর্সগুলোর পরে। একটি পুরোনো মান মানে একটি প্রাধান্যপ্রাপ্ত সোর্স মেয়াদ শেষ হয়ে গেছে এবং পরেরটি উত্তর দিয়েছে।",
+          "loading": "পড়া লোড হচ্ছে...",
+          "error": "পড়া লোড করা যায়নি।",
+          "empty": "এখনও কোনো উইন্ডো জানা যায়নি: সীমা হেডার দেখা যায়নি, কোনো ঘোষিত কিছু নেই এবং প্রদানকারীর উইন্ডো সহ কোনো মডেল সীমা নেই।",
+          "window": "উইন্ডো",
+          "usage": "ব্যবহৃত / সীমা",
+          "remaining": "বাকি",
+          "resets": "রিসেটসমূহ",
+          "source": "সূত্র",
+          "stale": "পুরোনো",
+          "unit_percent": "%",
+          "unit_requests": "অনুরোধ",
+          "unit_tokens": "টোকেন",
+          "unit_usd": "USD",
+          "unit_units": "ইউনিটসমূহ",
+          "origin_provider": "সরবরাহকারী",
+          "origin_header": "রেসপন্স হেডার",
+          "origin_declared": "ঘোষিত",
+          "origin_measured": "Routerly দ্বারা মাপা"
+        },
+        "freeWindow": "বিনামূল্যের কোটার উইন্ডো",
+        "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, \"$t(common.routingPolicies.labels.quota-first)\" তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
+        "freeWindowNone": "কিছু নয়"
+      },
+      "copilot": {
+        "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",
+        "authorize": "GitHub দিয়ে অনুমোদন করুন",
+        "reauthorize": "GitHub দিয়ে পুনরায় অনুমোদন করুন",
+        "openStep": "খুলুন",
+        "waiting": "GitHub-এ আপনার অনুমোদনের অপেক্ষা করা হচ্ছে…",
+        "authorized": "অনুমোদিত। টোকেন সংরক্ষণ করতে সংযোগটি সেভ করুন।",
+        "expired": "কোডের মেয়াদ শেষ হয়েছে। আবার অনুমোদন শুরু করুন।",
+        "denied": "GitHub-এ অনুমোদন প্রত্যাখ্যাত হয়েছে।",
+        "authorizeFirst": "সেভ করার আগে GitHub দিয়ে অনুমোদন করুন।",
+        "noAccess": "এই অ্যাকাউন্টের GitHub Copilot ব্যবহারের অনুমতি নেই।",
+        "unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
       }
+    },
+    "tree": {
+      "modelCount": "{{count}}টি মডেল",
+      "modelCount_other": "{{count}}টি মডেল",
+      "noModels": "এই সংযোগে এখনো কোনো মডেল নেই।",
+      "price": "প্রতি 1M-এ ${{input}} ইন / ${{output}} আউট",
+      "addModel": "মডেল যোগ করুন",
+      "discover": "মডেল খুঁজুন",
+      "orphans": "সংযোগহীন মডেল ({{count}})",
+      "search": "সংযোগ ও মডেল ফিল্টার করুন…",
+      "searchClear": "ফিল্টার মুছুন",
+      "noMatch": "ফিল্টারের সাথে কোনো সংযোগ বা মডেল মেলে না।",
+      "loadFailed": "মডেল বা হেলথ লোড করা যায়নি; ট্রি অসম্পূর্ণ হতে পারে।",
+      "importFromCatalog": "ক্যাটালগ থেকে импорт করুন"
+    },
+    "detail": {
+      "notFound": "সংযোগ পাওয়া যায়নি।"
     }
   },
   "models": {
@@ -1881,10 +2606,10 @@
         "context": "প্রসঙ্গ",
         "ctxOptions": {
           "all": "সব",
-          "small": "< 32k",
+          "small": "< ৩২কে",
           "medium": "32k–200k",
           "large": "200k–1M",
-          "xl": "> 1M"
+          "xl": "> ১M"
         },
         "pricePer1M": "মূল্য / 1M",
         "priceOptions": {
@@ -1900,7 +2625,10 @@
         "resetFilters": "ফিল্টার রিসেট করুন"
       },
       "empty": {
-        "noMatches": "কোন মডেল আপনার ফিল্টারগুলি ম্যাচ করে না।"
+        "noMatches": "কোন মডেল আপনার ফিল্টারগুলি ম্যাচ করে না।",
+        "noneTitle": "প্রস্তাব করার মতো মডেল নেই",
+        "noneDesc": "ক্যাটালগে এখানে প্রস্তাব করার মতো কোনো মডেল নেই। মডেলটি নিজে যোগ করুন।",
+        "noneProviderDesc": "এই প্রদানকারীর জন্য ক্যাটালগে কোনো মডেল নেই: প্রদানকারীর আইডি দিয়ে মডেলটি হাতে যোগ করুন"
       },
       "columns": {
         "model": "মডেল",
@@ -1919,6 +2647,31 @@
         "prev": "আগে",
         "next": "পরবর্তী",
         "range": "{{start}}–{{end}} এর {{count}}"
+      },
+      "import": {
+        "importTitle": "{{label}}-এ импорт করুন",
+        "importSubtitle": "এই সংযোগে যোগ করার জন্য {{provider}} মডেল বেছে নিন। импортের পরে আপনি এখানেই থাকবেন।",
+        "backToConnections": "সংযোগে ফিরে যান",
+        "selected": "{{count}} selected",
+        "importSelected": "নির্বাচিতগুলো импорт করুন",
+        "clearSelection": "Clear",
+        "selectPage": "এই পৃষ্ঠার মডেলগুলো নির্বাচন করুন",
+        "selectRow": "Select {{id}}",
+        "importing": "Importing…",
+        "imported": "{{count}}টি মডেল {{label}}-এ импорт করা হয়েছে।",
+        "importedNone": "কোনো মডেল импорт হয়নি।",
+        "skipped": "Skipped: {{list}}",
+        "importFailed": "импорт ব্যর্থ: {{error}}",
+        "skipReason": {
+          "not_in_catalog": "ক্যাটালগে নেই",
+          "id_taken": "id ইতিমধ্যে ব্যবহৃত",
+          "already_present": "ইতিমধ্যে এই সংযোগে আছে"
+        },
+        "connectionNotFound": "সংযোগ পাওয়া যায়নি।",
+        "present": "ইতিমধ্যে импорт করা হয়েছে",
+        "enableNow": "সাথে সাথেই সক্রিয় করুন",
+        "goToModels": "এই সংযোগের মডেলে যান",
+        "readOnly": "রিড-অনলি: импорт করতে সংযোগ পরিচালনা ও মডেল লেখার অনুমতি প্রয়োজন।"
       }
     },
     "form": {
@@ -1990,8 +2743,55 @@
         "description": "এই মডেলের প্রকার এবং ক্ষমতা নির্দিষ্ট করুন।",
         "embeddingModel": "এম্বেডিং মডেল",
         "embeddingModelHint": "এই মডেল ভেক্টর এম্বেডিং তৈরি করে (চ্যাট সমাপ্তি নয়)",
-        "decisionModel": "Decision model",
-        "decisionModelHint": "This model answers questions with predefined options (it does not generate text). It cannot serve chat requests and is excluded from chat model lists."
+        "decisionModel": "সিদ্ধান্তমূলক মডেল",
+        "decisionModelHint": "এই মডেল পূর্ব নির্ধারিত বিকল্প দিয়ে প্রশ্নের উত্তর দেয় (এটি টেক্সট তৈরি করে না)। এটি চ্যাট অনুরোধ সরবরাহ করতে পারে না এবং চ্যাট মডেল তালিকা থেকে বাদ দেওয়া হয়।",
+        "notDeclared": "ঘোষিত নয়",
+        "source": "Source",
+        "sourceUndeclared": "উৎস ঘোষণা করা হয়নি",
+        "yes": "হ্যাঁ",
+        "no": "না",
+        "catalog": "ক্যাটালগ",
+        "legendUnset": "অজানা, মডেলটি যোগ্য থাকে",
+        "legendYes": "মডেলটি এটি করতে পারে",
+        "legendNo": "যে অনুরোধে এটি লাগে তা এই মডেল এড়িয়ে যায়",
+        "items": {
+          "tools": {
+            "label": "টুল কলিং",
+            "hint": "ফাংশন ও টুল কল"
+          },
+          "thinking": {
+            "label": "চিন্তাভাবনা",
+            "hint": "বর্ধিত যুক্তির আউটপুট"
+          },
+          "vision": {
+            "label": "ভিশন",
+            "hint": "ছবির ইনপুট"
+          },
+          "json": {
+            "label": "JSON আউটপুট",
+            "hint": "কাঠামোবদ্ধ JSON উত্তর"
+          },
+          "embedding": {
+            "label": "এমবেডিং",
+            "hint": "চ্যাটের বদলে ভেক্টর এমবেডিং"
+          },
+          "streaming": {
+            "label": "স্ট্রিমিং",
+            "hint": "টোকেন স্ট্রিমিং"
+          },
+          "audio": {
+            "label": "অডিও",
+            "hint": "অডিও ইনপুট ও আউটপুট"
+          },
+          "reasoningEffort": {
+            "label": "যুক্তির প্রচেষ্টা",
+            "hint": "যুক্তির প্রচেষ্টা সেটিং গ্রহণ করে"
+          },
+          "verbosity": {
+            "label": "বাচালতা",
+            "hint": "বাচালতা সেটিং গ্রহণ করে"
+          }
+        }
       },
       "pricing": {
         "title": "মূল্য নির্ধারণ এবং প্রসঙ্গ",
@@ -2002,7 +2802,14 @@
         "cacheWritePerMillion": "ক্যাশ লেখা $/1M",
         "optional": "(opt.)",
         "contextWindow": "প্রসঙ্গ উইন্ডো",
-        "contextWindowHint": "(টোকেন, ঐচ্ছিক)"
+        "contextWindowHint": "(টোকেন, ঐচ্ছিক)",
+        "timeout": "টাইমআউট",
+        "timeoutHint": "(মিলিসেকেন্ড, ঐচ্ছিক — ডিফল্ট ৬০০০০)",
+        "notSet": "সেট করা হয়নি",
+        "decisionHint": "ফাঁকা রাখলে মূল্য ট্র্যাক করা হয় না: এর কলের কোনো মূল্য ধরা হয় না।",
+        "untracked": "মূল্য ট্র্যাক করা হয় না",
+        "untrackedHint": "প্রকাশিত মূল্য নেই এমন ভার্চুয়াল মডেলের জন্য (যেমন OmniRoute-এর উপনাম)। এটি বিনামূল্যে (0)-এর সমান নয়।",
+        "untrackedLimits": "এই মডেলের কলের কোনো মূল্য ধরা হয় না এবং সেগুলো খরচের সীমায় গণনা হয় না। টোকেন ও অনুরোধের সীমা তবুও প্রযোজ্য।"
       },
       "tiers": {
         "title": "উন্নত — মূল্য নির্ধারণ স্তর",
@@ -2019,11 +2826,32 @@
         "description": "এই মডেলের জন্য ব্যবহার সীমা। একাধিক নিয়ম একত্রিত করা যায়।",
         "metric": "মেট্রিক",
         "type": "প্রকার",
-        "addLimit": "সীমা যোগ করুন"
+        "addLimit": "সীমা যোগ করুন",
+        "windowSession": "সেশন (প্রথম ব্যবহার থেকে ঘণ্টা)",
+        "windowDays": "শুরুর তারিখ থেকে N দিন",
+        "sessionHours": "সেশনের দৈর্ঘ্য (ঘণ্টা)",
+        "periodDays": "দিন / শুরুর তারিখ",
+        "anchorDate": "প্রথম সময়কাল শুরু হয়",
+        "status": {
+          "window": "Window",
+          "used": "Used",
+          "remaining": "Remaining",
+          "resetsAt": "রিসেট হবে",
+          "source": "Source",
+          "source_estimated": "Routerly দ্বারা অনুমানিত",
+          "source_provider": "প্রোভাইডার থেকে পড়া"
+        },
+        "providerUnits": "প্রোভাইডার ইউনিট",
+        "unitsPerCall": "প্রতি কলের ইউনিট",
+        "globalScope": "সব রাউটার দ্বারা শেয়ার করা (প্রোভাইডার কোটা)",
+        "global": "সব রাউটার",
+        "providerWindow": "প্রোভাইডার উইন্ডো (প্রকৃত ডেটা)",
+        "reference": "Source"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro সাবস্ক্রিপশন)"
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro সাবস্ক্রিপশন)",
+        "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
       "createClone": "ক্লোন তৈরি করুন",
@@ -2031,8 +2859,8 @@
     },
     "page": {
       "title": "মডেল",
-      "subtitle": "Routerly সঙ্গে নিবন্ধিত LLM প্রদানকারী",
-      "noPermission": "You don't have permission to view models.",
+      "subtitle": "যেকোনো প্রোভাইডার থেকে মডেল নির্বাচন করুন এবং একসাথে পরিবর্তন করুন। এর প্রোভাইডার পৃষ্ঠা থেকে একটি মডেল যোগ, সম্পাদনা, ক্লোন ও মুছে ফেলুন।",
+      "noPermission": "আপনার মডেলগুলো দেখতে অনুমতি নেই।",
       "tabs": {
         "models": "মডেল",
         "health": "স্বাস্থ্য"
@@ -2046,7 +2874,10 @@
       "filters": {
         "allProviders": "সমস্ত প্রদানকারী",
         "allConnections": "সমস্ত সংযোগ",
-        "searchPlaceholder": "মডেল ফিল্টার..."
+        "searchPlaceholder": "মডেল ফিল্টার...",
+        "allStatuses": "সমস্ত অবস্থা",
+        "allCapabilities": "সব সক্ষমতা",
+        "undeclaredCapabilities": "অঘোষিত সক্ষমতা"
       },
       "discover": "আবিষ্কার",
       "addModel": "মডেল যোগ করুন",
@@ -2058,26 +2889,27 @@
       "columns": {
         "id": "আইডি",
         "provider": "প্রদানকারী",
-        "endpoint": "শেষ পয়েন্ট",
         "input": "ইনপুট $/1M",
         "output": "আউটপুট $/1M",
         "cache": "ক্যাশ $/1M",
         "context": "প্রসঙ্গ আকার",
-        "conformance": "Conformance"
+        "status": "Status",
+        "conformance": "Conformance",
+        "endpoint": "শেষ পয়েন্ট"
       },
       "actions": {
         "test": "পরীক্ষা",
         "clone": "ক্লোন",
         "edit": "সম্পাদনা করুন",
         "remove": "সরান",
-        "verify": "Run conformance check"
+        "verify": "মেলায়নের পরীক্ষা চালান"
       },
       "pagination": {
+        "total": "({{count}} মডেল)",
+        "total_other": "({{count}} মডেল)",
         "previous": "← আগেরটি",
         "next": "পরবর্তী →",
-        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
-        "total": "({{count}} মডেল)",
-        "total_other": "({{count}} মডেল)"
+        "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}"
       },
       "health": {
         "emptyNoModels": "কোন মডেল কনফিগার করা হয়নি।",
@@ -2121,11 +2953,45 @@
           "minutesAgo": "{{count}}m আগে",
           "hoursAgo": "{{count}}h আগে",
           "daysAgo": "{{count}}d আগে",
-          "minSec": "{{min}}m {{sec}}s",
+          "minSec": "{{min}}মি {{sec}}সেক",
           "sec": "{{sec}}s",
           "cooldown": "শীতল মেয়াদ {{time}}",
           "lockout": "লকআউট {{time}}"
         }
+      },
+      "status": {
+        "enabled": "সক্রিয়",
+        "disabled": "নিষ্ক্রিয়",
+        "new": "নতুন",
+        "unavailable": "অনুপলব্ধ",
+        "reason": {
+          "removed": "removed",
+          "deprecated": "deprecated",
+          "not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়"
+        },
+        "orphan": "অনাথ",
+        "orphanHint": "এই মডেলের সংযোগটি আর নেই। এটি রাউট করতে পারে না: এটি সরিয়ে দিন।",
+        "usedBy": "ব্যবহারকারী: {{routers}}",
+        "byTest": "পরীক্ষায় শনাক্ত",
+        "connection_disabled": "সংযোগ নিষ্ক্রিয়",
+        "connectionDisabledHint": "এই মডেলের সংযোগ নিষ্ক্রিয়: এটি কোনো ট্রাফিক পায় না। সংযোগটি সক্রিয় করুন।"
+      },
+      "state": {
+        "enable": "Enable",
+        "disable": "Disable",
+        "clear": "বাছাই মুছুন",
+        "selected": "{{count}} selected",
+        "selected_other": "{{count}} selected",
+        "bulkBar": "ব্যাপক ক্রিয়াকলাপ",
+        "enableAllNew": "সব নতুন সক্ষম করুন ({{count}})",
+        "enableRow": "Enable",
+        "disableRow": "Disable",
+        "selectPage": "এই পৃষ্ঠার সব মডেল নির্বাচন করুন",
+        "selectRow": "Select {{id}}",
+        "loaded": "ক্যাটালগ থেকে {{count}} মডেল লোড হয়েছে, নিষ্ক্রিয়। আপনি যেগুলো রুট করতে চান সেগুলো সক্ষম করুন।",
+        "loaded_other": "ক্যাটালগ থেকে {{count}} মডেল লোড হয়েছে, নিষ্ক্রিয়। আপনি যেগুলো রুট করতে চান সেগুলো সক্ষম করুন।",
+        "dismiss": "Dismiss",
+        "failed": "মডেল আপডেট করতে ব্যর্থ"
       },
       "conformance": {
         "unverified": "Unverified",
@@ -2133,9 +2999,78 @@
         "limited": "Limited {{date}}",
         "running": "Checking…",
         "failedCases": "Failed: {{cases}}",
-        "notRun": "Not verified yet: run the conformance check to prove this model's capabilities.",
-        "error": "Conformance check failed: {{error}}"
+        "notRun": "এখনো যাচাই করা হয়নি: এই মডেলের ক্ষমতা প্রমাণ করতে মেলায়নের পরীক্ষা চালান।",
+        "error": "মেলায়নের পরীক্ষা ব্যর্থ: {{error}}"
       }
+    },
+    "table": {
+      "kind": {
+        "chat": "Chat",
+        "embedding": "Embedding",
+        "decision": "সিদ্ধান্ত",
+        "unknown": "শ্রেণিবিহীন",
+        "realtime": "Realtime",
+        "audio": "অডিও",
+        "speech": "কথা (TTS)",
+        "transcription": "ট্রান্সক্রিপশন",
+        "image": "ছবি",
+        "video": "ভিডিও",
+        "moderation": "মডারেশন",
+        "responses_only": "শুধুমাত্র Responses API"
+      },
+      "unusable": "রাউটার দ্বারা ব্যবহারযোগ্য নয়: {{kind}}",
+      "columns": {
+        "kind": "প্রকার",
+        "lastTest": "শেষ পরীক্ষা",
+        "actions": "কর্ম"
+      },
+      "filters": {
+        "allKinds": "সব ধরনের"
+      },
+      "test": {
+        "ok": "কাজ করছে ({{ms}} ms)",
+        "code": {
+          "model_not_offered": "প্রোভাইডারের কাছে উপলব্ধ নয়",
+          "not_chat_model": "Chat মডেল নয়: এটি কেবল অন্য API-এর মাধ্যমে কাজ করে",
+          "requires_audio": "অডিও ইনপুট বা আউটপুট প্রয়োজন",
+          "unsupported_parameter": "এই মডেলটি অনুরোধের একটি প্যারামিটার গ্রহণ করে না",
+          "auth_failed": "প্রোভাইডার কী প্রত্যাখ্যান করেছে",
+          "rate_limited": "রেট লিমিট পৌঁছেছে: পরে আবার চেষ্টা করুন",
+          "unreachable": "প্রোভাইডারে পৌঁছানো যায় না",
+          "not_testable": "পরীক্ষাযোগ্য নয় ({{kind}})",
+          "upstream_error": "প্রোভাইডার থেকে ত্রুটি এসেছে"
+        },
+        "oauthRejected": "সংযোগ {{connection}}-এর OAuth টোকেন অবৈধ বা মেয়াদোত্তীর্ণ"
+      },
+      "bulk": {
+        "test": "পরীক্ষা",
+        "testDone": "পরীক্ষা সমাপ্ত: {{ok}} কাজ করছে, {{failed}} ব্যর্থ, {{skipped}} পরীক্ষাযোগ্য নয়।",
+        "verify": "সঙ্গতি পরীক্ষা করুন",
+        "verifyConfirm": "সঙ্গতি পরীক্ষা প্রতিটি {{count}}টি chat মডেলে কয়েকটি অনুরোধ পাঠায় এবং টোকেন ব্যবহার করে। চালিয়ে যাবেন?",
+        "verifyDone": "সঙ্গতি পরীক্ষা শেষ: {{ok}} সফল, {{failed}} ব্যর্থ।",
+        "verifyNone": "সঙ্গতি পরীক্ষা শুধুমাত্র chat মডেলে চলে: কোনো মডেল নির্বাচিত নেই।",
+        "removeConfirm": "নির্বাচিত {{count}}টি মডেল মুছতে চান? এগুলো ব্যবহার করা রাউটারগুলো সেগুলো আর ব্যবহার করতে পারবে না।",
+        "testMarked": "পরীক্ষায় নিষ্ক্রিয় করা হয়েছে: {{count}}।",
+        "testEndpoint": "{{connection}}-এর সব মডেল 404 দিচ্ছে: সংযোগের endpoint যাচাই করুন।"
+      },
+      "remove": {
+        "inUseOne": "মডেল \"{{id}}\" এখানে ব্যবহৃত হচ্ছে। এখান থেকেও সরিয়ে মুছে ফেলবেন?",
+        "inUseMany": "নির্বাচিত মডেল: {{total}}; এখানে ব্যবহৃত: {{count}}। এখান থেকেও সরিয়ে সব নির্বাচিত মডেল মুছে ফেলবেন?",
+        "cascadeConfirm": "সব জায়গা থেকে সরান ও মুছুন",
+        "cascadeHint": "প্রতিটি নাম নতুন ট্যাবে খোলে। নিশ্চিত করলে মডেলগুলো এই রাউটার, প্রোফাইল ও পরীক্ষা থেকে সরানো হয় এবং একটি কাজে মুছে ফেলা হয়: কোনো ধাপ ব্যর্থ হলে কিছুই বদলায় না।",
+        "done": "মুছে ফেলা মডেল: {{count}}।",
+        "doneCascade": "মুছে ফেলা মডেল: {{count}}; সরানো ব্যবহার: {{uses}}।",
+        "failed": "মুছতে ব্যর্থ: কিছুই পরিবর্তন হয়নি।",
+        "type": {
+          "router": "রাউটার",
+          "orchestrator": "অর্কেস্ট্রেটর",
+          "passthrough": "Passthrough রাউটার",
+          "profile": "প্রোফাইল",
+          "experiment": "পরীক্ষা"
+        }
+      },
+      "untracked": "ট্র্যাক করা হয় না",
+      "untrackedHint": "মূল্য ট্র্যাক করা হয় না: কলের কোনো মূল্য ধরা হয় না এবং খরচের সীমায় গণনা হয় না। এটি বিনামূল্যের মডেল (0) নয়।"
     }
   },
   "experiments": {
@@ -2205,8 +3140,7 @@
         "minSamples": "প্রতিটি ভেরিয়েন্ট ন্যূনতম কল",
         "minSamplesHint": "নিম্নে এটি, মেট্রিক্স ট্যাব তুলনা চিহ্নিত করে এখনও সমাপ্ত নয়।",
         "rotation": "ঘূর্ণন",
-        "stickyOn": "লেগে থাকে",
-        "stickyKey": "লেগে থাকা কী"
+        "stickyOn": "লেগে থাকে"
       },
       "variants": {
         "title": "ভেরিয়েন্ট",
@@ -2218,7 +3152,14 @@
         "weightAriaLabel": "ভেরিয়েন্ট {{index}} ওজন",
         "weightPlaceholder": "ওজন",
         "removeTitle": "ভেরিয়েন্ট {{index}} সরান",
-        "add": "ভেরিয়েন্ট যোগ করুন"
+        "add": "ভেরিয়েন্ট যোগ করুন",
+        "columns": {
+          "label": "লেবেল",
+          "router": "Router",
+          "weight": "ওজন"
+        },
+        "empty": "এখনো কোনো ভ্যারিয়েন্ট নেই।",
+        "remove": "ভ্যারিয়েন্ট সরান"
       },
       "judge": {
         "title": "বিচারক",
@@ -2303,11 +3244,23 @@
       "models": "মডেল",
       "registered": "নিবন্ধিত",
       "routers": "রাউটার",
-      "active": "সক্রিয়"
+      "active": "সক্রিয়",
+      "routable": "routable"
     },
     "connectCard": {
       "title": "একটি ক্লায়েন্ট সংযোগ করুন",
       "desc": "Claude Code, Codex, Cursor এবং {{count}} আরও এই গেটওয়েতে নির্দেশ করুন।"
+    },
+    "empty": {
+      "title": "Routerly এখনও কোনো অনুরোধ পরিচালনা করেনি",
+      "desc": "ক্লায়েন্ট যখনই একটি রাউটারে অনুরোধ পাঠাবে, এখানে আপনি খরচ, টোকেন, সাশ্রয়, নির্ভরযোগ্যতা এবং সবচেয়ে ব্যবহৃত মডেলগুলো দেখতে পাবেন।",
+      "noProvider": "প্রথমে, একটি প্রোভাইডার যোগ করুন।",
+      "noModels": "প্রথমে, যেসব মডেলে আপনি অনুরোধ পাঠাতে চান সেসব মডেল যোগ করুন।",
+      "noRouter": "প্রথমে, একটি রাউটার তৈরি করুন।",
+      "ready": "এই পৃষ্ঠা পূরণ করতে একটি টেস্ট অনুরোধ পাঠান।",
+      "addProvider": "প্রোভাইডার যোগ করুন",
+      "addModels": "মডেল যোগ করুন",
+      "createRouter": "রাউটার তৈরি করুন"
     }
   },
   "login": {
@@ -2327,6 +3280,49 @@
       "verify": "যাচাই করুন",
       "useAuthenticatorInstead": "পরিবর্তে প্রমাণীকরণকারী অ্যাপ ব্যবহার করুন",
       "useBackupInstead": "পরিবর্তে একটি ব্যাকআপ কোড ব্যবহার করুন"
+    },
+    "sso": {
+      "button": "সিঙ্গেল সাইন-অন দিয়ে সাইন ইন করুন",
+      "or": "অথবা",
+      "failed": "সিঙ্গেল সাইন-অন ব্যর্থ হয়েছে",
+      "errors": {
+        "sso_unreachable": "আইডেন্টিটি প্রোভাইডার সাড়া দিচ্ছে না। কয়েক মিনিট পর আবার চেষ্টা করুন বা অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।",
+        "sso_no_group": "আপনার আইডেন্টিটি প্রোভাইডার গ্রুপ কোনো ভূমিকার সাথে ম্যাপ করা নেই। অ্যাডমিনিস্ট্রেটরকে আপনাকে অ্যাক্সেস দিতে বলুন।",
+        "sso_disabled": "সিঙ্গেল সাইন-অন চালু নেই।",
+        "sso_reauth_required": "আপনার সিঙ্গেল সাইন-অন সেশন শেষ হয়েছে। আপনার আইডেন্টিটি প্রোভাইডার দিয়ে আবার সাইন ইন করুন।",
+        "account_suspended": "এই অ্যাকাউন্ট স্থগিত: এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।",
+        "sso_failed": "Single sign-on ব্যর্থ হয়েছে।",
+        "sso_domain_not_allowed": "এই অ্যাকাউন্টটি অনুমোদিত নয়: শুধুমাত্র নির্ধারিত ডোমেইনের Google Workspace অ্যাকাউন্টগুলোই সাইন ইন করতে পারবে।",
+        "sso_groups_overage": "আপনি 너무 많은 গ্রুপে আছেন, তাই identity provider সবগুলো তালিকাভুক্ত করতে পারছে না। প্রশাসককে গ্রুপ কমাতে বলুন।",
+        "local_login_disabled": "পাসওয়ার্ড লগইন বন্ধ আছে: single sign-on দিয়ে সাইন ইন করুন।",
+        "sso_device_expired": "কোডটি অজানা, মেয়াদোত্তীর্ণ বা আগে ব্যবহৃত। কমান্ড লাইন থেকে আবার শুরু করুন।",
+        "sso_device_login_off": "এই সাইন-ইন সিস্টেমে ব্রাউজার ছাড়া কমান্ড লাইন সাইন-ইন বন্ধ আছে।",
+        "sso_device_provider_mismatch": "কমান্ড লাইন অন্য একটি সাইন-ইন সিস্টেম চেয়েছিল।",
+        "rate_limited": "অনেক বেশি চেষ্টা। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।",
+        "sso_device_unconfirmed": "সাইন-ইন করার আগে এই ব্রাউজারে এই পাতায় কোডটি টাইপ করুন।",
+        "sso_invalid_credentials": "ব্যবহারকারীনাম বা পাসওয়ার্ড ভুল।"
+      },
+      "signInWith": "{{name}} দিয়ে সাইন ইন করুন",
+      "onlySso": "পাসওয়ার্ড লগইন বন্ধ আছে: single sign-on দিয়ে সাইন ইন করুন।",
+      "device": {
+        "title": "কমান্ড লাইনকে অনুমোদন দিন",
+        "intro": "আপনার টার্মিনালে দেখানো কোডটি টাইপ করুন।",
+        "codeLabel": "টার্মিনালের কোড",
+        "continue": "চালিয়ে যান",
+        "checking": "যাচাই করা হচ্ছে…",
+        "otherCode": "অন্য কোড ব্যবহার করুন",
+        "warning": "আপনি নিজের টার্মিনাল থেকে এই সাইন-ইন শুরু করলে এবং তথ্য মিললে তবেই চালিয়ে যান।",
+        "system": "সাইন-ইন সিস্টেম",
+        "requested": "অনুরোধের সময়",
+        "ip": "IP ঠিকানা",
+        "host": "কম্পিউটার (ক্লায়েন্টের দেওয়া তথ্য)",
+        "version": "কমান্ড লাইনের সংস্করণ (ক্লায়েন্টের দেওয়া তথ্য)",
+        "approvedTitle": "কমান্ড লাইন অনুমোদিত",
+        "approvedText": "টার্মিনালে ফিরে যান।",
+        "back": "ড্যাশবোর্ডে ফিরে যান"
+      },
+      "username": "ব্যবহারকারীনাম",
+      "otherOptions": "সাইন ইনের অন্যান্য বিকল্প"
     }
   },
   "setup": {
@@ -2383,7 +3379,7 @@
       "page": "পৃষ্ঠা {{page}} এর {{totalPages}}",
       "total": "({{count}} মোট)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "অডিট লগ দেখতে আপনার অনুমতি নেই।"
   },
   "usage": {
     "page": {
@@ -2434,13 +3430,18 @@
         "completion": "সমাপ্তি",
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
-        "judge": "বিচারক"
+        "judge": "বিচারক",
+        "compaction": "সংকোচন",
+        "rewrite": "Rewrite",
+        "mcp": "MCP"
       },
       "callerBadge": {
         "completion": "সমাপ্তি",
         "routing": "রাউটার",
         "guardrail": "গার্ডরেইল",
-        "judge": "বিচারক"
+        "judge": "বিচারক",
+        "compaction": "সংকোচন",
+        "rewrite": "rewrite"
       },
       "errors": {
         "loadFailedPrefix": "ব্যবহার ডেটা লোড করতে ব্যর্থ:",
@@ -2450,6 +3451,7 @@
         "totalCalls": "মোট কল",
         "completionCalls": "সমাপ্তি কল",
         "routerCalls": "রাউটার কল",
+        "routerCallsHint": "রাউটিং ঠিক করতে Routerly যে মডেলগুলোকে কল করে, সেগুলোর কল; রুট হওয়া অনুরোধ নয়",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
         "errors": "ত্রুটি"
@@ -2470,33 +3472,19 @@
         "bestCostPerformance": "সেরা খরচ-কর্মক্ষমতা",
         "deleted": "deleted"
       },
-      "showMoreModels": "{{count}} আরও মডেল দেখান",
-      "showMoreModels_other": "{{count}} আরও মডেল দেখান",
-      "showFewerModels": "কম মডেল দেখান",
       "recentCalls": {
         "title": "সম্প্রতি কল",
-        "empty": "এই সময়কালে কোন ব্যবহার রেকর্ড নেই।",
-        "columns": {
-          "time": "সময়",
-          "router": "রাউটার",
-          "model": "মডেল",
-          "type": "প্রকার",
-          "caller": "কলার",
-          "in": "ইনপুট",
-          "out": "আউটপুট",
-          "cost": "খরচ",
-          "latency": "বিলম্ব",
-          "ttft": "TTFT",
-          "tokensPerSec": "Tok/s",
-          "status": "অবস্থা"
-        }
+        "pendingFallbacks": "Then: {{models}}",
+        "pendingSummaryCached": "ক্যাশ থেকে কম্প্যাক্টর সারাংশ",
+        "pendingSummaryComputed": "কম্প্যাক্টর সারাংশ গণনা করা হয়েছে"
       },
       "pagination": {
         "previous": "আগেরটি",
         "next": "পরবর্তী",
         "pageOf": "পৃষ্ঠা {{page}} এর {{totalPages}}",
         "totalRecords": "({{count}} মোট রেকর্ড)"
-      }
+      },
+      "mcpNote": "MCP কলের কোনো টোকেন বা খরচ নেই: মোট হিসাব ও চার্ট শুধু মডেল কল নিয়ে।"
     },
     "record": {
       "back": "ফিরুন",
@@ -2508,9 +3496,11 @@
       },
       "sections": {
         "identity": "পরিচয়",
+        "tokensUnknown": "পাওয়া যায়নি",
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
-        "traceLog": "ট্রেস লগ"
+        "traceLog": "ট্রেস লগ",
+        "compactor": "Compactor"
       },
       "fields": {
         "recordId": "রেকর্ড আইডি",
@@ -2541,79 +3531,88 @@
       "eventCount": "{{count}} ইভেন্ট",
       "eventCount_other": "{{count}} ইভেন্ট",
       "noTrace": "কোন ট্রেস উপলব্ধ নেই। ট্রেস ডেটা নতুন কল জন্য ক্যাপচার করা হয়।",
-      "routedByException": "Passthrough ব্যতিক্রম"
+      "routedByException": "Passthrough ব্যতিক্রম",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "প্রসঙ্গ জানালা",
+        "target": "Target",
+        "tokens": "টোকেন পূর্ব → পরবর্তী",
+        "step": "Step",
+        "noSteps": "কোন সংকোচন ধাপ চালায়নি।",
+        "summaryModel": "সারাংশ মডেল",
+        "summaryCost": "সারাংশ খরচ",
+        "summaryCached": "cached"
+      }
     }
   },
   "timeline": {
-    "title": "Timeline",
-    "subtitle": "Every client request as one sequence: routing, guardrails, attempts, MCP tool calls and proxied routes",
-    "noPermission": "You don't have permission to view the timeline.",
-    "refresh": "Refresh",
     "filters": {
-      "period": "Period",
-      "router": "Router",
-      "allRouters": "All routers",
-      "token": "Token",
-      "allTokens": "All tokens",
-      "sessionId": "Session ID",
-      "sessionIdPlaceholder": "Exact session id",
-      "endUser": "End user",
-      "endUserPlaceholder": "Exact end user id",
-      "kind": "Event kind",
-      "allKinds": "All kinds",
-      "outcome": "Outcome",
-      "allOutcomes": "All outcomes",
-      "reset": "Reset filters"
+      "kind": "ইভেন্টের ধরন",
+      "allKinds": "সব ধরনের"
     },
     "kinds": {
       "attempt": "Attempt",
       "routing": "Routing",
       "guardrail": "Guardrail",
       "judge": "Judge",
+      "compaction": "সংকোচন",
       "mcp": "MCP",
-      "proxy": "Proxy"
+      "proxy": "Proxy",
+      "rewrite": "Rewrite"
     },
     "outcomes": {
-      "success": "Success",
-      "error": "Error",
-      "blocked": "Blocked",
+      "success": "সাফল্য",
+      "error": "ত্রুটি",
+      "blocked": "ব্লক করা",
       "timeout": "Timeout",
-      "budget_exceeded": "Budget exceeded"
-    },
-    "summary": {
-      "requests": "Requests",
-      "events": "Events",
-      "cost": "Cost"
+      "budget_exceeded": "বাজেট অতিক্রম করেছে"
     },
     "list": {
       "title": "Requests",
-      "empty": "No requests match these filters.",
-      "loadFailedPrefix": "Failed to load the timeline:",
+      "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
+      "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
       "retry": "Retry",
-      "expand": "Show events",
-      "collapse": "Hide events",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
-      "uncorrelated": "Not correlated",
-      "uncorrelatedHint": "This event carries no trace id, so it is shown alone and never merged with another request.",
-      "unknownCost": "Cost unknown",
-      "noRouter": "No router",
-      "cost": "Cost"
+      "clientAborted": "ক্লায়েন্ট সংযোগ বিচ্ছিন্ন করেছে",
+      "clientAbortedHint": "স্ট্রিম শেষ হওয়ার আগেই ক্লায়েন্ট সংযোগটি বিচ্ছিন্ন করেছে। প্রোভাইডার কল সম্পন্ন হয়েছে এবং বিল করা হয়েছে।",
+      "uncorrelated": "সম্পর্কহীন",
+      "uncorrelatedHint": "এই ইভেন্টে কোনো ট্রেইস আইডি নেই, তাই এটি একলা দেখানো হয় এবং অন্য কোনো অনুরোধের সাথে একত্রিত হয় না।",
+      "unknownCost": "ব্যয় অজানা",
+      "noRouter": "রাউটার নেই",
+      "cost": "Cost",
+      "gateway": "গেটওয়ে",
+      "anonymous": "অজানা",
+      "byUser": "ব্যক্তিগত টোকেন"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
-      "tokens": "{{in}} in / {{out}} out",
-      "blockedBy": "Blocked by {{rule}}",
-      "openRecord": "Open usage record"
+      "tokens": "{{in}} ইন / {{out}} আউট",
+      "blockedBy": "বাঁধা দিয়েছে {{rule}}"
     },
     "pagination": {
-      "previous": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} of {{totalPages}}",
-      "total": "{{count}} requests"
+      "total": "{{count}}টি অনুরোধ"
+    },
+    "live": {
+      "live": "Live",
+      "paused": "Paused",
+      "hint": "যে requests এখনও পরিবেশন করা হচ্ছে সেগুলো প্রথমে দেখা যায় এবং প্রতিটি ধাপ ঘটার সাথে সাথে আপডেট হয়।",
+      "inProgress": "চলমান",
+      "detail": "Details",
+      "noSteps": "এখনও কোনো ধাপ রেকর্ড করা হয়নি।",
+      "stage": {
+        "routing": "Routing",
+        "attempt": "প্রচেষ্টা {{n}} পাঠানো হয়েছে",
+        "streaming": "প্রচেষ্টা {{n}} উত্তর দিচ্ছে",
+        "retrying": "পরবর্তী মডেল চেষ্টা করা হচ্ছে",
+        "completing": "Completing",
+        "guardrail": "গার্ডরেল যাচাই করা হচ্ছে",
+        "working": "Working"
+      }
     }
   },
   "playground": {
@@ -2621,7 +3620,8 @@
     "subtitle": "মডেল পরীক্ষা করুন, প্রতিক্রিয়া তুলনা করুন এবং প্রম্পট প্রিসেট সংরক্ষণ করুন।",
     "mode": {
       "single": "একক",
-      "compare": "তুলনা"
+      "compare": "তুলনা",
+      "label": "দেখার মোড"
     },
     "token": {
       "label": "টোকেন:",
@@ -2694,7 +3694,11 @@
       "guardrailTokensTitle": "গার্ডরেইল বিচারক টোকেন",
       "stop": "থামুন",
       "inputPlaceholder": "উভয় মডেল একই বার্তা পাঠান..."
-    }
+    },
+    "send": "পাঠান",
+    "showKey": "কী দেখান",
+    "hideKey": "কী লুকান",
+    "messageLabel": "বার্তা"
   },
   "help": {
     "title": "সাহায্য এবং সহায়তা",
@@ -2788,7 +3792,18 @@
     "errors": {
       "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
       "addFailed": "ত্রুটি"
-    }
+    },
+    "ssoBadge": "সিঙ্গেল সাইন-অন",
+    "ssoBadgeHint": "সিঙ্গেল সাইন-অন দিয়ে তৈরি: পাসওয়ার্ড দিয়ে সাইন ইন করা যাবে না।",
+    "suspendedBadge": "স্থগিত",
+    "suspendedHint": "এর আইডেন্টিটি প্রোভাইডার গ্রুপ আর কোনো ভূমিকার সাথে মেলে না। ম্যাপ করা গ্রুপ নিয়ে আবার সাইন ইন না করা পর্যন্ত এটি Routerly ব্যবহার করতে পারবে না।",
+    "actions": {
+      "edit": "সম্পাদনা করুন",
+      "delete": "সরান"
+    },
+    "ssoProviderDeleted": "সাইন-ইন সিস্টেম মুছে ফেলা হয়েছে",
+    "ssoProviderOff": "(বন্ধ)",
+    "noEmail": "সাইন-ইন সিস্টেম থেকে কোনো ইমেল পাওয়া যায়নি"
   },
   "userEdit": {
     "title": "ব্যবহারকারী সম্পাদনা করুন",
@@ -2803,7 +3818,9 @@
     "errors": {
       "loadFailed": "ব্যবহারকারী লোড করতে ব্যর্থ",
       "saveFailed": "সংরক্ষণ করতে ব্যর্থ"
-    }
+    },
+    "ssoManaged": "এই অ্যাকাউন্টটি {{name}} দ্বারা পরিচালিত। ইমেল, ভূমিকা এবং রাউটারগুলো প্রত্যেক লগইনে identity provider-এর পাঠানো গ্রুপ থেকে নেওয়া হয়; গ্রুপ ম্যানপিং $t(app.nav.settings) › Access-এ পরিবর্তন করুন।",
+    "suspended": "এই অ্যাকাউন্ট স্থগিত: শেষ সিঙ্গেল সাইন-অন লগইন প্রত্যাখ্যাত হয়েছে কারণ এর গ্রুপ কোনো ভূমিকার সাথে মেলে না। দেখানো ভূমিকা ও রাউটার সর্বশেষ জানা তথ্য। পরবর্তী সফল সিঙ্গেল সাইন-অন লগইনের পর এটি আবার কাজ করবে।"
   },
   "roles": {
     "toolbarTitle": "ভূমিকা এবং অনুমতি পরিচালনা করুন। বিল্ট-ইন ভূমিকা পরিবর্তিত হতে পারে না।",
@@ -2837,7 +3854,6 @@
       "roleWrite": "ভূমিকা - লেখা",
       "auditRead": "অডিট লগ - পড়া",
       "modulesRead": "মডিউল - পড়া",
-      "modulesManage": "মডিউল - পরিচালনা",
       "connectionsRead": "সংযোগ - পড়া",
       "connectionsManage": "সংযোগ - পরিচালনা",
       "resilienceRead": "স্থিতিস্থাপকতা - পড়া",
@@ -2847,7 +3863,14 @@
       "optimizersRead": "অপ্টিমাইজার - পড়া",
       "optimizersManage": "অপ্টিমাইজার - পরিচালনা",
       "experimentsRead": "পরীক্ষা - পড়া",
-      "experimentsManage": "পরীক্ষা - পরিচালনা"
+      "experimentsManage": "পরীক্ষা - পরিচালনা",
+      "traceCapture": "ট্রেস সামগ্রী – সক্ষম করুন এবং মুছুন",
+      "traceRead": "ট্রেস সামগ্রী – দেখুন",
+      "mcpgwRead": "MCP সার্ভার – পড়া",
+      "mcpgwManage": "MCP সার্ভার – পরিচালনা",
+      "mcpgwUse": "MCP গেটওয়ে – টুলস ব্যবহার",
+      "spendGroupsRead": "খরচ গ্রুপ – পড়ুন",
+      "spendGroupsManage": "খরচ গ্রুপ – পরিচালনা করুন"
     },
     "errors": {
       "loadFailed": "ভূমিকা লোড করতে ব্যর্থ",
@@ -2855,15 +3878,23 @@
       "createFailed": "ভূমিকা তৈরি করতে ব্যর্থ",
       "deleteFailed": "ভূমিকা মুছতে ব্যর্থ"
     },
-    "noPermission": "You don't have permission to view roles."
+    "noPermission": "রোল দেখতে আপনার অনুমতি নেই।"
   },
   "profiles": {
     "list": {
       "title": "প্রোফাইল",
       "subtitle": "পুনঃব্যবহারযোগ্য রাউটিং, অপ্টিমাইজার এবং নিরাপত্তা কনফিগারেশন",
       "noPermission": "আপনি প্রোফাইল দেখতে অনুমতি নেই।",
-      "newProfile": "নতুন {{kind}} প্রোফাইল",
-      "empty": "এখনও কোন {{kind}} প্রোফাইল নেই।",
+      "newProfile": {
+        "routing": "নতুন রাউটিং প্রোফাইল তৈরি করুন",
+        "optimizer": "নতুন অপ্টিমাইজার প্রোফাইল তৈরি করুন",
+        "security": "নতুন নিরাপত্তা প্রোফাইল তৈরি করুন"
+      },
+      "empty": {
+        "routing": "এখনও কোনো রাউটিং প্রোফাইল নেই।",
+        "optimizer": "এখনও কোনো অপ্টিমাইজার প্রোফাইল নেই।",
+        "security": "এখনও কোনো নিরাপত্তা প্রোফাইল নেই।"
+      },
       "builtin": "বিল্ট-ইন",
       "custom": "কাস্টম",
       "view": "দেখুন",
@@ -2885,14 +3916,39 @@
       "errors": {
         "loadFailed": "প্রোফাইল লোড করতে ব্যর্থ",
         "deleteFailed": "প্রোফাইল মুছতে ব্যর্থ"
+      },
+      "summary": {
+        "routing": "সক্রিয় নীতিসমূহ: {{n}} · {{selector}}",
+        "optimizer": "সক্রিয় ধাপসমূহ: {{n}}",
+        "security": "গার্ডরেইলস: {{rules}} · PII নীতিসমূহ: {{pii}}",
+        "injection": "ইনজেকশন শনাক্তকরণ: চালু"
       }
+    },
+    "builtinLabels": {
+      "auto": "অটো",
+      "cheap": "সস্তা",
+      "fast": "দ্রুত",
+      "coding": "কোডিং",
+      "optimizer-safe": "নিরাপদ",
+      "optimizer-balanced": "সামঞ্জস্য",
+      "optimizer-aggressive": "আগ্রাসী",
+      "balanced": "সামঞ্জস্য",
+      "offline": "অফলাইন",
+      "security-injection": "ইনজেকশন শিল্ড",
+      "security-pii": "PII রিড্যাকশন",
+      "security-pii-reversible": "PII মাস্কিং (পূর্বাবস্থায় ফেরানো যায়)",
+      "security-complete": "সম্পূর্ণ সুরক্ষা"
     },
     "form": {
       "backToProfiles": "প্রোফাইলে ফিরুন",
-      "newProfileTitle": "নতুন {{kind}} প্রোফাইল",
+      "newProfileTitle": {
+        "routing": "নতুন রাউটিং প্রোফাইল তৈরি করুন",
+        "optimizer": "নতুন অপ্টিমাইজার প্রোফাইল তৈরি করুন",
+        "security": "নতুন নিরাপত্তা প্রোফাইল তৈরি করুন"
+      },
       "editProfileTitle": "{{label}} সম্পাদনা করুন",
       "builtinHint": "বিল্ট-ইন প্রোফাইল সম্পাদিত হতে পারে না। এটি কাস্টমাইজ করতে একটি ক্লোন করুন।",
-      "assignHint": "{{article}} {{kind}} প্রোফাইল যেকোনো সংখ্যক রাউটারে নির্ধারিত হতে পারে।",
+      "assignHint": "এই প্রোফাইলটি যে কোনো সংখ্যক router-এ বরাদ্দ করা যেতে পারে।",
       "noPermission": "আপনি প্রোফাইল দেখতে অনুমতি নেই।",
       "label": "লেবেল",
       "optimizers": "অপ্টিমাইজার",
@@ -2917,7 +3973,37 @@
         "weightedRandom": "ওজনযুক্ত র‍্যান্ডম",
         "argmaxHint": "সবসময় সর্বোচ্চ স্কোরের মডেল বেছে নেয়।",
         "weightedRandomHint": "স্কোর অনুযায়ী ওজনযুক্ত র‍্যান্ডম বাছাই: বেশি স্কোরের মডেল বেশি বার নির্বাচিত হয়।"
+      },
+      "traceContent": {
+        "label": "ট্রেস সামগ্রী",
+        "hint": "এই প্রোফাইল দিয়ে করা রাউটিং এবং বিচার কলের প্রম্পট এবং উত্তর ক্যাপচার করুন। ডিফল্ট ভাবে বন্ধ; এটি ব্যবহারকারী রাউটারগুলোর ক্যাপচার চালু করে না।",
+        "toggle": "রাউটিং এবং বিচার টেক্সট ক্যাপচার করুন"
+      },
+      "fallbackStrategy": {
+        "title": "ব্যাকআপ পদ্ধতি",
+        "hint": "পছন্দ করা মডেল ব্যর্থ হলে কি হবে।",
+        "abortWarning": "প্রথম প্রদানকারীর ত্রুটিতে অনুরোধ বাতিল করে, অন্য মডেল চেষ্টা না করে। শুধুমাত্র তখনই ব্যবহার করুন যখন ভিন্ন মডেল থেকে উত্তর গ্রহণযোগ্য নয়।",
+        "options": {
+          "next-best": {
+            "label": "পরবর্তী সেরা মডেল",
+            "description": "র‌্যাঙ্কিং অনুযায়ী পরবর্তী মডেল চেষ্টা করুন। ডিফল্ট।"
+          },
+          "retry-after-cooldown": {
+            "label": "কুলডাউন পর পুনরায় চেষ্টা করুন",
+            "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। \"$t(common.routingPolicies.labels.health)\" নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
+          },
+          "abort": {
+            "label": "Abort",
+            "description": "প্রথম ব্যর্থতায় থামুন এবং প্রদানকারীর ত্রুটি ফেরত দিন।"
+          }
+        }
       }
+    },
+    "builtinDescriptions": {
+      "security-injection": "আগত অনুরোধে প্রম্পট ইনজেকশনের চেষ্টা ব্লক করে। অনুরোধ বা প্রতিক্রিয়ার বিষয়বস্তু পরিবর্তন করে না।",
+      "security-pii": "অনুরোধ ও প্রতিক্রিয়ায় ইমেইল, ফোন নম্বর, কার্ড নম্বর, SSN এবং IBAN প্লেসহোল্ডার দিয়ে প্রতিস্থাপন করে।",
+      "security-pii-reversible": "অনুরোধে ব্যক্তিগত তথ্য মাস্ক করে এবং ক্লায়েন্টকে ফেরত দেওয়া উত্তরে তা পুনরুদ্ধার করে।",
+      "security-complete": "প্রম্পট ইনজেকশন ব্লক করা এবং অনুরোধ ও প্রতিক্রিয়ায় ব্যক্তিগত তথ্য রিড্যাক্ট করা।"
     }
   },
   "connectClient": {
@@ -2958,7 +4044,12 @@
       "title": "এটি কাজ করেছে চেক করুন",
       "restart": "{{client}} পুনরায় চালু করুন, এটি একটি প্রম্পট পাঠান, তারপর কল খুঁজুন",
       "usageLink": "ব্যবহার",
-      "cliReports": "একই মেশিন থেকে, CLI রিপোর্ট যা এটি খুঁজে পায়:"
+      "cliReports": "একই মেশিন থেকে, CLI রিপোর্ট যা এটি খুঁজে পায়:",
+      "restartAgent": "এজেন্টটি পুনরায় চালু করুন, Microsoft 365 Copilot থেকে একে একটি বার্তা পাঠান, তারপর কল খুঁজুন"
+    },
+    "chatgptDesktop": {
+      "scope": "শুধু অ্যাপের Codex মোড Routerly দিয়ে যায়। সাধারণ চ্যাট এর আওতায় নেই: সেখানকার প্রম্পট Routerly-তে পৌঁছায় না।",
+      "restart": "{{client}} রিস্টার্ট করুন, Codex মোডে (চ্যাটে নয়) একটি সেশন শুরু করুন, একটি প্রম্পট পাঠান, তারপর কলটি এখানে খুঁজুন:"
     }
   },
   "connect": {
@@ -2993,57 +4084,870 @@
       "modelDescription": "Routerly পছন্দ করতে দেয়। যেকোনো মডেল আইডি",
       "modelsLink": "মডেল",
       "worksToo": "পৃষ্ঠা কাজ করে।"
+    },
+    "examples": {
+      "title": "কোড উদাহরণ",
+      "description": "আপনার ভাষার জন্য পেস্ট-রেডি কোড। এন্ডপয়েন্ট এবং মডেল ইতিমধ্যেই পূরণ করা আছে; আপনার router থেকে একটি token দিয়ে এটি পরিবর্তন করুন।",
+      "router": "Router",
+      "noRouter": "কোন router নির্বাচন করা হয়নি",
+      "language": "ভাষা",
+      "variant": "কলের ধরন",
+      "variants": {
+        "simple": "সরল কল",
+        "streaming": "স্ট্রিমিং",
+        "tools": "টুলস"
+      },
+      "tokenLink": "{{name}} এর tokens তৈরি করুন বা দেখুন",
+      "routersLink": "token তৈরি করার জন্য একটি router নির্বাচন করুন"
     }
   },
   "callConfig": {
-    "title": "Call configuration",
-    "hint": "Let the router set effort, max output tokens and verbosity for each request, based on its estimated complexity. Off by default: when off, the upstream call is not changed.",
-    "fromProfileHint": "Showing the configuration of the assigned routing profile. Edit it on the profile page.",
-    "enable": "Enable call configuration",
-    "disabled": "Call configuration is off. Requests are forwarded with the parameters the client sent.",
-    "fromProfile": "From profile",
-    "tierColumn": "Complexity",
-    "unset": "Unset",
-    "clientPolicy": "If the client already sets it",
-    "keep": "Keep client value",
-    "override": "Override with router value",
-    "mediumFromTokens": "Medium from (input tokens)",
-    "highFromTokens": "High from (input tokens)",
-    "thresholdsHint": "Estimated input tokens below the medium threshold are low complexity; from the high threshold they are high. Leave empty for the defaults (2000 and 16000).",
-    "hardCapWarning": "Max output tokens is a hard cap: responses longer than the cap are cut (finish_reason `length` / stop_reason `max_tokens`). On Anthropic it also caps thinking.",
-    "invalidMax": "Max output tokens must be an integer between {{min}} and {{max}}.",
-    "invalidThresholds": "The medium threshold must be lower than the high threshold.",
+    "title": "কল কনফিগারেশন",
+    "fromProfileHint": "নিযুক্ত রাউটিং প্রোফাইলের কনফিগারেশন দেখানো হচ্ছে। প্রোফাইল পৃষ্ঠায় এটি সম্পাদনা করুন।",
+    "enable": "কল কনফিগারেশন সক্ষম করুন",
+    "disabled": "কল কনফিগারেশন বন্ধ আছে। অনুরোধগুলো ক্লায়েন্ট দ্বারা পাঠানো প্যারামিটারগুলোর সাথে ফরওয়ার্ড করা হয়।",
+    "fromProfile": "প্রোফাইল থেকে",
+    "mediumFromTokens": "মাঝারি থেকে (ইনপুট টোকেন)",
+    "highFromTokens": "উচ্চ থেকে (ইনপুট টোকেন)",
+    "thresholdsHint": "মাঝারির নিচে: নিম্ন। উচ্চ থেকে: উচ্চ। আউটপুট টোকেনের ক্ষেত্রে উচ্চতর স্তর জেতে। খালি = ডিফল্ট (2000 ও 16000)।",
+    "hardCapWarning": "কঠোর সীমা: দীর্ঘ উত্তর কেটে ফেলা হয়।",
+    "invalidMax": "সর্বোচ্চ আউটপুট টোকেন {{min}} এবং {{max}} এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।",
+    "invalidThresholds": "মাঝারি সীমা উচ্চ সীমার থেকে কম হতে হবে।",
     "tier": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High"
+      "low": "নিম্ন",
+      "medium": "মাঝারি",
+      "high": "উচ্চ"
     },
     "setting": {
-      "effort": "Effort",
-      "maxOutputTokens": "Max output tokens",
-      "verbosity": "Verbosity"
+      "effort": "চেষ্টা",
+      "maxOutputTokens": "সর্বোচ্চ আউটপুট টোকেন",
+      "verbosity": "বিস্তৃতি"
     },
     "reason": {
-      "client_kept": "client value kept",
-      "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "client_kept": "ক্লায়েন্টের মান রাখা হয়েছে",
+      "unsupported": "মডেল দ্বারা সমর্থিত নয়",
+      "invalid": "অবৈধ মান"
     },
     "trace": {
-      "title": "CALL CONFIGURATION",
-      "tier": "tier",
+      "title": "কল কনফিগারেশন",
+      "tier": "স্তর",
       "source": {
         "router": "router",
-        "profile": "profile"
+        "profile": "প্রোফাইল"
       },
-      "inputTokens": "Input tokens (est.)",
+      "inputTokens": "ইনপুট টোকেন (আনুমানিক)",
+      "tools": "টুলস",
+      "messages": "বার্তা",
+      "thresholds": "সীমা",
+      "desired": "কনফিগার করা",
+      "skipped": "এড়ানো হয়েছে",
+      "none": "কোন সেটিং নেই",
+      "yes": "হ্যাঁ",
+      "no": "না",
+      "policyStatus": {
+        "failed": "ব্যর্থ",
+        "timeout": "সময়সীমা উত্তীর্ণ"
+      },
+      "policyWeight": "ওজন {{weight}}",
+      "fallback": "কোন নীতি উত্তর দেয়নি: ইনপুট-টোকেন স্তর ব্যবহার করা হয়েছিল।",
+      "outputTokens": "অনুরোধকৃত আউটপুট টোকেন",
+      "outputThresholds": "আউটপুট সীমা",
+      "modeValues": "উন্নত মোড",
+      "proposal": "প্রস্তাব",
+      "adjusted": {
+        "clamped": "পরিসরের মধ্যে আনা হয়েছে",
+        "rejected": "প্রত্যাখ্যাত",
+        "not_managed": "উপেক্ষিত (পরিচালিত নয়)"
+      },
+      "valuesCombined": "নীতিগুলো থেকে সম্মিলিত",
+      "warning": {
+        "low_tier_high_effort": "নিম্ন স্তরে চেষ্টা উচ্চ: প্রয়োগ করা হয়েছে, ব্লক করা হয়নি। উন্নত মোডের প্রস্তাবনা বা স্তর কলামগুলো পরীক্ষা করুন।"
+      },
+      "attemptStatus": {
+        "ok": "উত্তর দিয়েছে",
+        "failed": "অসফল",
+        "timeout": "বেশি ধীর",
+        "skipped": "স্কিপ করা হয়েছে"
+      },
+      "attempts": "চেষ্টা করা মডেল",
+      "inactive": {
+        "no_policy": "কল কনফিগারেশন চালু আছে কিন্তু কোনো পলিসি সক্রিয় নেই: অনুরোধ পরিবর্তন করা হয়নি।"
+      }
+    },
+    "editProfile": "প্রোফাইল সম্পাদনা করুন",
+    "error": {
+      "invalid_max_output_tokens": "সর্বোচ্চ আউটপুট টোকেন {{min}} এবং {{max}} এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।",
+      "invalid_thresholds": "মাঝারি সীমা উচ্চ সীমার থেকে কম হতে হবে।",
+      "duplicate_policy": "প্রতিটি নীতি শুধুমাত্র একবারই থাকতে পারে।",
+      "policy_model_required": "প্রতিটি সক্রিয় মডেল-ভিত্তিক নীতির জন্য একটি মডেল নির্বাচন করুন।",
+      "invalid_policy_timeout": "অপেক্‌ষার সময় 500 থেকে 60000 মিলিসেকেন্ডের মধ্যে হতে হবে।",
+      "invalid_policy_mode": "উন্নত মোড শুধুমাত্র মডেল-ভিত্তিক নীতিগুলোর জন্য উপলব্ধ।",
+      "invalid_policy_fallback": "রিজার্ভ মডেলগুলো একে অপরের এবং প্রধান মডেল থেকে ভিন্ন হতে হবে।"
+    },
+    "intro": {
+      "what": "নির্বাচিত মডেলকে কীভাবে কল করা হবে তা ঠিক করে: চেষ্টা, সর্বোচ্চ আউটপুট টোকেন ও বিস্তৃতি, অনুরোধ অনুযায়ী।"
+    },
+    "preview": {
+      "title": "পূর্বরূপ",
+      "tokens": "উদাহরণ অনুরোধের ইনপুট টোকেন",
+      "tokensUnit": "ইনপুট টোকেন",
+      "tools": "টুলসহ",
+      "invalid": "টোকেনের একটি সংখ্যা প্রবেশ করুন, 0 বা তার বেশি।",
+      "result": "{{tokens}} টোকেনের একটি অনুরোধটি স্তর {{tier}}। এটি নিম্নলিখিত সেটিংস দিয়ে কল করা হবে:",
+      "mechanicalOnly": "পূর্বরূপ কেবল টোকেন সীমাগুলো ব্যবহার করে: মডেল-ভিত্তিক নীতিগুলো (উভয় মোডেই) আসল অনুরোধ পড়ে এবং এখানে অনুকরণ করা হয় না। এগুলোকে খেলার মাঠ-এ চেষ্টা করুন এবং ব্যবহার-এ পরীক্ষা করুন।",
+      "outputTokens": "উদাহরণ অনুরোধ দ্বারা অনুরোধকৃত আউটপুট টোকেন",
+      "outputTokensPlaceholder": "ঐচ্ছিক",
+      "outputTokensUnit": "অনুরোধকৃত আউটপুট টোকেন"
+    },
+    "warning": {
+      "values_nothing_to_propose": "{{policy}} উন্নত মোডে আছে কিন্তু কোনো সেটিং প্রয়োগ করা হয়নি: এটি কোন প্রস্তাব দেয় না এবং শুধুমাত্র স্তর নির্বাচন করে।",
+      "values_single_cap": "{{policy}} উন্নত মোডে আছে, কিন্তু আউটপুট ক্যাপের শুরু ও শেষ একই ({{value}}): মডেল এটি পরিবর্তন করতে পারবে না।",
+      "no_policy_enabled": "কোনো পলিসি সক্রিয় নেই: অনুরোধ পরিবর্তন করা হয় না।"
+    },
+    "evidence": "এটি কাজ করছে কিনা দেখতে, ব্যবহার-এ কলগুলো খুলুন: কলের বিবরণে স্তর, উৎস (Router বা প্রোফাইল) এবং প্রয়োগকৃত বা এড়ানো সেটিংস দেখানো হয়, এবং ট্রেস এন্ট্রি \"router:call-config\" দেখায় কিভাবে স্তর নির্ধারণ করা হয়েছিল।",
+    "evidenceLink": "এই router-এর কলগুলো ব্যবহার-এ খুলুন",
+    "policies": {
+      "title": "জটিলতা নির্ধারণকারী নীতি",
+      "intro": "প্রথমটির গুরুত্ব সবচেয়ে বেশি। সক্রিয় পলিসিগুলো সমান্তরালে চলে।",
+      "type": {
+        "tokens": "ইনপুট টোকেন",
+        "llm": "এআই মূল্যায়ন",
+        "decision": "নির্ণয় মডেল"
+      },
+      "hint": {
+        "tokens": "ইনপুট টোকেনকে সীমার সাথে তুলনা করে। বিনামূল্যে এবং সবসময় উপলব্ধ।",
+        "llm": "একটি এআই মডেল জটিলতা অনুমান করে: প্রতি অনুরোধে একটি অতিরিক্ত কল।",
+        "decision": "একটি নির্ণয় মডেল অনুরোধ শ্রেণিবদ্ধ করে: দ্রুত ও সস্তা।"
+      },
+      "timeout": "সর্বোচ্চ অপেক্ষা করুন (মিলিসেকেন্ড)",
+      "mode": "উন্নত মোড: মডেল মানগুলো প্রস্তাব করে",
+      "modeHint": {
+        "tier": "বন্ধ: মডেল শুধুমাত্র স্তর নির্বাচন করে, এবং নিচে অন করা থাকা সেটিংগুলোই প্রয়োগ করা হবে।",
+        "values": "চালু: মডেল এছাড়াও চেষ্টা, সর্বোচ্চ আউটপুট টোকেন এবং বিস্তৃতি প্রস্তাব করে, সেই পরিসরের ভিতরে যা আপনি স্তর কলামগুলোতে ভরেছেন। প্রস্তাবগুলো স্তরের মতো অবস্থানের ভিত্তিতে অন্যান্য নীতিগুলোর সঙ্গে মিলিত করা হয়।"
+      },
+      "modeRange": "সর্বোচ্চ আউটপুট টোকেন {{min}} থেকে {{max}} এর মধ্যে।",
+      "models": "মডেল (প্রধান ও রিজার্ভ)",
+      "timeoutHint": "এই নিয়মটি সর্বমোট কতক্ষণ অপেক্ষা করতে পারে। এটি প্রধান মডেল ও রিজার্ভদের মধ্যে ভাগ করা হয়।",
+      "model": "মডেল",
+      "reserves": "রিজার্ভ মডেল"
+    },
+    "mediumFromOutputTokens": "মাঝারি থেকে (অনুরোধকৃত আউটপুট টোকেন)",
+    "highFromOutputTokens": "উচ্চ থেকে (অনুরোধকৃত আউটপুট টোকেন)",
+    "outputThresholdUnused": "ব্যবহার করা হয় না",
+    "outputThresholdsHint": "ঐচ্ছিক। এগুলো ক্লায়েন্ট যে আউটপুট টোকেন চায় (সর্বোচ্চ টোকেন) তা গণনা করে: ইনপুট ও আউটপুটের মধ্যে উচ্চতর স্তরটি জিতবে। শুধুমাত্র ইনপুট টোকেন গণনা করতে খালি রাখুন।",
+    "valuesCombined": "নীতিগুলো থেকে সমন্বিত মান",
+    "apply": {
+      "title": "কি প্রয়োগ করবেন",
+      "intro": "প্রতিটি কলে router কী সেট করবে তা বেছে নিন; বাকিটা অপরিবর্তিত থাকে।",
+      "setting": "প্রয়োগ করুন {{setting}}",
+      "override": "ক্লায়েন্ট দ্বারা পাঠানো মান প্রতিস্থাপন করুন",
+      "hint": {
+        "effort": "নিম্ন, মাঝারি বা উচ্চ প্রচেষ্টা নিয়মগুলো যে স্তর নির্ধারণ করে তা অনুসরণ করে।",
+        "maxOutputTokens": "স্তর যখন নিম্ন থেকে উচ্চে যায়, ক্যাপ নিচের ন্যূনতম মান থেকে সর্বোচ্চ মান পর্যন্ত চলে যায়।",
+        "verbosity": "সংক্ষিপ্ত, স্বাভাবিক বা বিশদ উত্তর নিয়মগুলোর নির্ধারিত স্তর অনুসরণ করে।"
+      },
+      "cap": {
+        "min": "থেকে (টোকেন)",
+        "max": "পর্যন্ত (টোকেন)"
+      },
+      "custom": "এই কনফিগারেশনটি এই সংস্করণের আগে সেট করা স্তর-ভিত্তিক মানগুলো ব্যবহার করে: {{list}}. ড্যাশবোর্ড থেকে সেভ করলে সেগুলো স্বয়ংক্রিয় হয়ে যাবে।",
+      "makeAuto": "স্বয়ংক্রিয় করুন"
+    },
+    "advanced": {
+      "thresholds": "টোকেন সীমা",
+      "output": "আউটপুট টোকেন সীমা",
+      "client": "ক্লায়েন্ট ইতিমধ্যে পাঠানো মান"
+    }
+  },
+  "privacy": {
+    "title": "গোপনীয়তা",
+    "disclaimer": "যোগ্যতা এখানে ঘোষণা করা মেটাডেটার ওপর ভিত্তি করে নির্বাচিত। এটি একটি বৈধ সার্টিফিকেশন নয়, এবং Routerly এটি প্রদানকারীর বিরুদ্ধে যাচাই করে না।",
+    "property": {
+      "retention": "রিটেনশন",
+      "training": "ত্রেনিং",
+      "region": "অঞ্চল"
+    },
+    "value": {
+      "unknown": "অজানা",
+      "retention": {
+        "zero": "শূন্য রিটেনশন",
+        "retained": "রিটেইনড"
+      },
+      "training": {
+        "excluded": "ত্রেনিং থেকে বাদ",
+        "used": "ত্রেনিংয়ের জন্য ব্যবহার হতে পারে"
+      }
+    },
+    "source": {
+      "verified": "যাচাই করা হয়েছে",
+      "operator": "অপারেটর"
+    },
+    "field": {
+      "value": "মান",
+      "source": " উৎস",
+      "verifiedAt": "যাচাই করা হয়েছে",
+      "expiresAt": "মেয়াদ উত্তীর্ণ",
+      "reference": "রেফারেন্স",
+      "regionPlaceholder": "যেমন eu, us, eu-west-1",
+      "referencePlaceholder": "URL বা নোট (কখনও গোপন নয়)",
+      "expiresPlaceholder": "ডিফল্ট: যাচাইকরণের ৩৬৫ দিন পরে",
+      "sourceHint": "যাচাইকৃত: আপনি এটি প্রদানকারীর শর্তাবলি বা আপনার চুক্তির সাথে মিলিয়ে দেখেছেন। অপারেটর: আপনার নিজের সেটিং বা দাবি।",
+      "verifiedAtHint": "যেদিন আপনি এই দাবিটি যাচাই করেছেন।",
+      "expiresHint": "ডিফল্টের জন্য খালি রাখুন: যাচাইয়ের তারিখ থেকে ৩৬৫ দিন পর্যন্ত বৈধ। এর পরে দাবিটি অজানা হিসেবে গণ্য হয়।",
+      "referenceHint": "দাবিটি কোথা থেকে এসেছে: একটি URL বা সংক্ষিপ্ত নোট। কখনও কোনো গোপন তথ্য নয়।",
+      "expiresDefault": "ডিফল্ট: যাচাইয়ের ৩৬৫ দিন পরে।"
+    },
+    "metadata": {
+      "hint": "এই সংযোগের জন্য প্রদানকারী যা প্রতিশ্রুতি দেয়। একটি সেট না করা বৈশিষ্ট্য অজানা এবং কখনও একটি প্রয়োজন পূরণ করে না।",
+      "inherited": "সংযোগ থেকে উত্তরাধিকারসূত্রে পাওয়া: {{value}}",
+      "inheritedNone": "সংযোগে ঘোষণা করা হয়নি (অজানা)",
+      "ownHint": "এখানে একটি মান ঘোষণা করলে এই মডেলের জন্য সংযোগ ওভাররাইড হয়।",
+      "usedBy": "এই দাবিগুলো এই মডেল ব্যবহারকারী প্রতিটি রাউটারের গোপনীয়তা প্রয়োজনীয়তার সাথে মিলিয়ে যাচাই করা হয় (Router, routing ট্যাব)। ঘোষিত দাবি ছাড়া, কোনো রাউটারের প্রয়োজন হলে মডেলটি বাদ দেওয়া হয়।",
+      "inheritedOverride": "সংযোগটি ওভাররাইড করে ({{value}})"
+    },
+    "errors": {
+      "invalid": "সংরক্ষণের আগে গোপনীয়তা মেটাডেটা এররগুলি সংশোধন করুন।",
+      "verifiedAtRequired": "যাচাই-তারিখ প্রয়োজন",
+      "verifiedAtInvalid": "অবৈধ তারিখ",
+      "expiresAtInvalid": "অবৈধ তারিখ",
+      "region": "২-৩২ অক্ষর ব্যবহার করুন: ছোট হাতের অক্ষর, সংখ্যা এবং হাইফেন",
+      "referenceTooLong": "সর্বাধিক ৫০০ অক্ষর",
+      "regionInvalid": "অবৈধ অঞ্চলের কোড: ছোট হাতের অক্ষর, সংখ্যা এবং হাইফেন, ২-৩২ অক্ষর",
+      "loadFailed": "গোপনীয়তা ডায়াগনস্টিক লোড করা যায়নি।"
+    },
+    "requirements": {
+      "title": "গোপনীয়তার প্রয়োজনীয়তাসমূহ",
+      "hint": "যে গন্তব্যগুলি প্রতিটি প্রয়োজন পূরণ করে না সেগুলি রাউটিং এবং অভ্যন্তরীণ কল থেকে বাদ দেওয়া হয়। অজানা, মেয়াদ উত্তীর্ণ বা যাচাই না করা মেটাডেটা কখনও পূরণ করে না।",
+      "zeroRetention": "শূন্য সংরক্ষণ",
+      "zeroRetentionHint": "প্রদানকারীকে প্রম্পট বা আউটপুট সংরক্ষণ করতে পারবে না।",
+      "noTraining": "প্রশিক্ষণে ব্যবহার না করা",
+      "noTrainingHint": "প্রদানকারীকে প্রম্পট বা আউটপুট প্রশিক্ষণের জন্য ব্যবহার করতে পারবে না।",
+      "regions": "অনুমোদিত অঞ্চলসমূহ",
+      "regionsHint": "ঘোষিত অঞ্চলের কোডের সাথে ঠিক মিল (eu-west-1 মানে eu নয়)। যোগ করার জন্য Enter চাপুন।",
+      "regionsPlaceholder": "একটি অঞ্চলের কোড যোগ করুন",
+      "addRegion": "যোগ করুন",
+      "removeRegion": "অপসারণ করুন {{region}}",
+      "verifiedOnly": "শুধুমাত্র যাচাইকৃত দাবিসমূহ",
+      "verifiedOnlyHint": "অপারেটর-ঘোষিত দাবিসমূহ পূরণ করে না।",
+      "none": "কোনও প্রয়োজন নেই: প্রতিটি গন্তব্য যোগ্য।",
+      "fromProfile": "প্রোফাইল থেকে",
+      "fromProfileHint": "সংযুক্ত প্রোফাইল \"{{label}}\" এই প্রয়োজনীয়তাগুলো যোগ করে। সেগুলো রাউটারের নিজস্ব প্রয়োজনীয়তার সাথে মিশ্রিত হয়: সবচেয়ে কঠোর সংমিশ্রণ প্রযোজ্য হয়।",
+      "mergeNote": "রাউটার এবং এর সংযুক্ত প্রোফাইলের প্রয়োজনীয়তাসমূহ মিশ্রিত হয়; সবচেয়ে কঠোরটি প্রযোজ্য।",
+      "impact": "যে ডেস্টিনেশন প্রতিটি চাহিদা পূরণ করে না, সেটি কোন অনুরোধ পায় না। যদি কোন ডেস্টিনেশন যোগ্য না হয়, তবে router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ উত্তর দেয়। সংরক্ষণ করার আগে নিচে যোগ্যতা যাচাই করুন।"
+    },
+    "eligibility": {
+      "title": "গন্তব্য যোগ্যতা",
+      "inactive": "কোন প্রাইভেসি শর্ত সক্রিয় নেই, তাই প্রতিটি গন্তব্য উপযুক্ত।",
+      "effective": "কার্যকর শর্তাবলী",
+      "destination": "গন্তব্য",
+      "roleCol": "ভুমিকা",
+      "status": "অবস্থা",
+      "reasons": "কারণসমূহ",
+      "claims": "ঘোষিত দাবি",
+      "eligible": "উপযুক্ত",
+      "excluded": "বর্জিত",
+      "unknownClaim": "অজানা",
+      "expired": "মেয়াদোত্তীর্ণ",
+      "expires": "{{date}} পর্যন্ত",
+      "empty": "এই router-এ কোনো গন্তব্য নেই।",
+      "loading": "যোগ্যতা লোড হচ্ছে...",
+      "role": {
+        "candidate": "প্রার্থী",
+        "routing-llm": "রাউটিং LLM",
+        "guardrail": "গার্ড্রেল",
+        "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+        "call-config": "কল কনফিগারেশন",
+        "decision-policy": "$t(common.routingPolicies.labels.decision)",
+        "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
+      },
+      "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
+      "intro": "প্রতিটি ডেস্টিনেশন উপরের চাহিদাগুলোর বিরুদ্ধে যাচাই করা হয় তার সংযোগ বা মডেলে ঘোষিত প্রাইভেসি দাবির মাধ্যমে। অজানা দাবি কখনও কোন চাহিদা পূরণ করে না।",
+      "blockingTitle": "কোন ডেস্টিনেশন যোগ্য নয়।",
+      "blocking": "এইরকম সংরক্ষিত, router প্রতিটি অনুরোধকে একটি ত্রুটি (503) সহ প্রত্যাখ্যান করে। নিচের ডেস্টিনেশনগুলিতে অনুপস্থিত দাবি ঘোষণা করুন, অথবা চাহিদাগুলো শিথিল করুন।",
+      "summary": "{{total}} ডেস্টিনেশনের মধ্যে {{eligible}} অনুরোধ পায়।",
+      "otherExcluded": "{{count}}টি অন্যান্য ভূমিকা (\"$t(privacy.eligibility.role.routing-llm)\", \"$t(privacy.eligibility.role.guardrail)\", \"$t(privacy.eligibility.role.semantic-intent)\") সহ বাদ দেওয়া ডেস্টিনেশন শুধুমাত্র ওই ফাংশন হারায়।",
+      "fix": "Fix",
+      "declare": "দাবি ঘোষণা করুন"
+    },
+    "reason": {
+      "retention_unknown": "রিটেনশন অজানা",
+      "retention_expired": "রিটেনশন দাবি মেয়াদোত্তীর্ণ",
+      "retention_unverified": "রিটেনশন শুধুমাত্র অপারেটর-ঘোষিত",
+      "retention_mismatch": "রিটেনশন শূন্য নয়",
+      "training_unknown": "ট্রেনিং অজানা",
+      "training_expired": "ট্রেনিং দাবি মেয়াদোত্তীর্ণ",
+      "training_unverified": "ট্রেনিং শুধুমাত্র অপারেটর-ঘোষিত",
+      "training_mismatch": "ট্রেনিংয়ের জন্য ব্যবহার হতে পারে",
+      "region_unknown": "অঞ্চল অজানা",
+      "region_expired": "অঞ্চল দাবি মেয়াদোত্তীর্ণ",
+      "region_unverified": "অঞ্চল শুধুমাত্র অপারেটর-ঘোষিত",
+      "region_mismatch": "অঞ্চল অনুমোদিত নয়",
+      "passthrough_unverifiable": "Passthrough যাচাইযোগ্য নয়"
+    },
+    "trace": {
+      "routerTitle": "প্রাইভেসি ফিল্টার",
+      "checkedTitle": "প্রাইভেসি যাচাই",
+      "blockedTitle": "প্রাইভেসি ব্লকড",
+      "required": "প্রয়োজনীয়",
+      "eligible": "উপযুক্ত",
+      "excluded": "বর্জিত",
+      "none": "কিছু নেই",
+      "call": "কল"
+    },
+    "effects": {
+      "title": "রাউটারগুলোর উপর প্রভাব",
+      "hint": "গোপনীয়তা প্রয়োজনীয়তাসম্পন্ন রাউটার এবং তারা এই ঘোষণাকে কীভাবে বিচার করে (সংরক্ষিত সংস্করণ)।",
+      "none": "এখনও কোনো রাউটারের গোপনীয়তা প্রয়োজনীয়তা নেই। রাউটারের routing ট্যাবে সেগুলো সেট করুন।",
+      "notUsed": "প্রয়োজনীয়তাসম্পন্ন কোনো রাউটার এটি ব্যবহার করে না।",
+      "eligible": "প্রয়োজনীয়তাগুলো পূরণ করে",
+      "excluded": "বাদ দেওয়া হয়েছে",
+      "open": "Open routing tab",
+      "loadFailed": "রাউটারগুলোর উপর প্রভাব লোড করা যায়নি।"
+    }
+  },
+  "permissionPicker": {
+    "readOnly": "শুধু পড়ুন",
+    "all": "আমার সব অনুমতি",
+    "clear": "মুছে ফেলুন"
+  },
+  "traceContent": {
+    "noPermission": "এটি পরিবর্তন করতে আপনার trace:capture অনুমতি প্রয়োজন।",
+    "deleteConfirm": "ধরা পড়া প্রম্পট এবং প্রতিক্রিয়া টেক্সট মুছে ফেলবেন? এটি পূর্বাবস্থায় ফিরানো যাবে না।",
+    "deleted": "{{count}}টি রেকর্ড থেকে ধরা পড়া টেক্সট মুছে ফেলা হয়েছে।",
+    "deleteRouter": "এই রাউটারের ধরা পড়া টেক্সট মুছে ফেলুন",
+    "deleteAll": "সব ধরা পড়া টেক্সট মুছে ফেলুন"
+  },
+  "decision": {
+    "egressNotice": "এই প্রদানকারী বিষয়বস্তু সম্পর্কিত প্রশ্নের উত্তর দেয়, তাই এটি যে অনুরোধ এবং প্রতিক্রিয়া পাঠায় তার টেক্সট তৃতীয় পক্ষের সাথে শেয়ার করা হয়। আপনার ডেটা নীতি অনুমোদন করলে এটি ব্যবহার করুন।"
+  },
+  "mcpServers": {
+    "title": "MCP servers",
+    "add": "MCP সার্ভার যোগ করুন",
+    "empty": "এখনো কোনো MCP সার্ভার নেই। ক্লায়েন্টদের Routerly-এর মাধ্যমে এর টুলস ব্যবহারের জন্য একটি যোগ করুন।",
+    "readOnly": "এটি আপনি দেখতে পারবেন, পরিবর্তন করতে পারবেন না: এর জন্য mcpgw:manage অনুমতি লাগে।",
+    "noPermission": "আপনার MCP সার্ভার দেখার অনুমতি নেই।",
+    "edit": "Edit",
+    "view": "দেখুন",
+    "delete": "Delete",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close",
+    "enable": "চালু করুন",
+    "disable": "বন্ধ করুন",
+    "confirmDelete": "MCP সার্ভার \"{{name}}\" সরানো হবে? ক্লায়েন্টরা এর টুলস সঙ্গে সাথেই হারাবে।",
+    "toolsOn": "{{total}}-টির মধ্যে {{on}} চালু",
+    "notDiscovered": "এখনো টুলস খুঁজে পাওয়া যায়নি",
+    "columns": {
+      "name": "Server",
+      "url": "URL",
+      "state": "State",
       "tools": "Tools",
-      "messages": "Messages",
-      "thresholds": "Thresholds",
-      "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
-      "yes": "yes",
-      "no": "no"
+      "address": "ঠিকানা"
+    },
+    "state": {
+      "enabled": "On",
+      "disabled": "Off",
+      "local": "লোকাল"
+    },
+    "scope": {
+      "off": "Off",
+      "read": "Read",
+      "write": "Write"
+    },
+    "errors": {
+      "loadFailed": "MCP সার্ভার লোড করা যায়নি।",
+      "saveFailed": "MCP সার্ভার সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "MCP সার্ভার সরানো যায়নি।",
+      "discoverFailed": "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।",
+      "mcp_stdio_unsupported_platform": "লোকাল সার্ভার Windows-এ উপলব্ধ নয়।",
+      "envName": "অবৈধ নাম: অক্ষর, সংখ্যা ও _, সংখ্যা দিয়ে শুরু নয়।",
+      "headerName": "অবৈধ নাম: শুধু অক্ষর, সংখ্যা ও ড্যাশ।"
+    },
+    "form": {
+      "titleNew": "MCP সার্ভার যোগ করুন",
+      "titleEdit": "MCP server: {{name}}",
+      "label": "Name",
+      "id": "Identifier",
+      "idHint": "ছোট হরফ, সংখ্যা এবং ড্যাশ। একবার তৈরি হলে অপরিবর্তনীয়; এটি টুলের নামের পূর্বে থাকবে।",
+      "url": "URL (Streamable HTTP)",
+      "headers": "সার্ভারে পাঠানো হেডারসমূহ",
+      "headersHint": "এর প্রমাণিকরণের জন্য। মানগুলো এনক্রিপ্টেড হিসেবে সংরক্ষিত হয় এবং পরে আর দেখানো হবে না; মান খালি রাখলে এটি পরিবর্তন হবে না।",
+      "timeout": "টাইমআউট (সেকেন্ড)",
+      "limits": "কল সীমা",
+      "enabled": "সার্ভার চালু",
+      "tools": "Tools",
+      "toolsHint": "টুলস চালু না করলে বন্ধ থাকবে। Write নির্দেশ করে টুলটি বাইরের কিছু পরিবর্তন করে: এর কলগুলি অডিট হয়।",
+      "discover": "টুলস খুঁজে নিন",
+      "discovering": "সার্ভারে অনুরোধ পাঠানো হচ্ছে…",
+      "noTools": "সার্ভার কোনো টুলস দেয় না।",
+      "toolAccess": "{{name}}-এর অ্যাক্সেস",
+      "missingUpstream": "সার্ভার আর এটি প্রদান করে না",
+      "back": "MCP সার্ভারে ফিরে যান",
+      "urlHint": "সব ধরনের ঠিকানা অনুমোদিত: LAN, localhost এবং link-local। শুধুমাত্র যারা সার্ভার পরিচালনা করেন তাঁরাই URL নির্ধারণ করেন, ক্লায়েন্ট কখনো নয়।",
+      "noHeaders": "কোনো হেডার নেই।",
+      "timeoutHint": "যদি কলটি বেশি সময় নেয় তবে তা কাটা হয় এবং একটি ত্রুটি হিসেবে লগ করা হয়।",
+      "maxResponse": "উত্তর সীমা (KB)",
+      "maxResponseHint": "সার্ভারের দীর্ঘ উত্তর প্রত্যাখ্যান করা হবে।",
+      "test": "সংযোগ পরীক্ষা",
+      "testing": "পরীক্ষা চলছে...",
+      "testOk": "সংযোগ কাজ করছে। উপলব্ধ টুল: {{count}}।",
+      "command": "কমান্ড",
+      "commandChanged": "কমান্ড পরিবর্তিত হয়েছে: সংরক্ষণ করুন, তারপর আবার \"টুলস খুঁজে নিন\" চালান।",
+      "envHint": "মানগুলো এনক্রিপ্টেড হিসেবে সংরক্ষিত হয় এবং আর দেখানো হয় না; মান রাখতে খালি রাখুন।",
+      "envName": "ভেরিয়েবলের নাম",
+      "envValue": "ভেরিয়েবলের মান",
+      "noEnv": "কোনো এনভায়রনমেন্ট ভেরিয়েবল নেই।",
+      "commandHint": "Routerly মেশিনে চালানোর প্রোগ্রাম, যেমন npx, node বা uvx।",
+      "args": "আর্গুমেন্ট",
+      "argsHint": "প্রতিটি আর্গুমেন্টের জন্য একটি ফিল্ড, ঠিক যেমন লেখা তেমনই সংরক্ষিত (স্পেস ও লাইন ব্রেক সহ)। গোপন তথ্য এনভায়রনমেন্ট ভেরিয়েবলে রাখুন: আর্গুমেন্ট দৃশ্যমান থাকে।",
+      "addEnv": "ভেরিয়েবল যোগ করুন",
+      "addArg": "আর্গুমেন্ট যোগ করুন",
+      "argN": "আর্গুমেন্ট {{n}}",
+      "noArgs": "কোনো আর্গুমেন্ট নেই।"
+    },
+    "fromCatalog": "ক্যাটালগ থেকে: {{name}}",
+    "sections": {
+      "general": "সাধারণ",
+      "headers": "হেডার",
+      "tools": "টুলস",
+      "oauth": "OAuth সাইন-ইন",
+      "env": "এনভায়রনমেন্ট ভেরিয়েবল"
+    },
+    "catalog": {
+      "title": "ক্যাটালগ",
+      "subtitle": "জানা থাকা কোনো MCP সার্ভার থেকে শুরু করুন, অথবা আপনার নিজের ঠিকানা লিখুন।",
+      "desc": "একটি সার্ভার বাছুন: নাম, ঠিকানা, headers এবং সাজেস্ট করা টুলগুলো পূরণ করে দেওয়া হবে। আপনি একই এন্ট্রি একাধিকবার যোগ করতে পারবেন, উদাহরণস্বরূপ ভিন্ন কী ব্যবহার করে।",
+      "verified": "{{date}}-এ যাচাই করা হয়েছে",
+      "custom": "অন্য একটি সার্ভার",
+      "customHint": "ঠিকানাটি নিজে লিখুন।",
+      "propose": "শুধুমাত্র সেসব এন্ট্রি তালিকাভুক্ত আছে যেগুলোতে পৌঁছানো ও পরীক্ষা করা হয়েছে। অন্য কোনো এন্ট্রি প্রস্তাব করতে প্রকল্পে একটি ইস্যু খুলুন।",
+      "applySuggested": "সাজেস্ট করা টুলগুলো চালু করুন",
+      "stdio": "লোকাল কমান্ড (stdio)",
+      "stdioHint": "একটি প্রোগ্রাম যা Routerly নিজের মেশিনে চালু করে।"
+    },
+    "intro": "যে MCP সার্ভারগুলোর টুল Routerly আপনার ক্লায়েন্টদের দেয়",
+    "oauth": {
+      "intro": "যেসব সার্ভার হেডারে কী পাঠানোর বদলে আপনাকে সাইন-ইন করতে বলে।",
+      "use": "OAuth ব্যবহার করুন",
+      "status": {
+        "not_connected": "সংযুক্ত নয়",
+        "connected": "সংযুক্ত",
+        "reauth_required": "পুনঃঅনুমোদন প্রয়োজন"
+      },
+      "authorizedBy": "{{email}} দ্বারা {{date}}-এ অনুমোদিত",
+      "expires": "টোকেন মেয়াদ শেষ {{date}}",
+      "sharedAccount": "প্রতিটি গেটওয়ে ক্লায়েন্ট ওই সার্ভারে সেই অনুমোদিত অ্যাকাউন্ট দিয়ে কাজ করে।",
+      "authorize": "অনুমোদন করুন",
+      "reauthorize": "পুনরায় অনুমোদন করুন",
+      "disconnect": "বিচ্ছিন্ন করুন",
+      "saveFirst": "প্রথমে সার্ভার সংরক্ষণ করুন।",
+      "confirmDisconnect": "\"{{name}}\" বিচ্ছিন্ন করবেন? কেউ আবার অনুমোদন না করা পর্যন্ত গেটওয়ে ক্লায়েন্টগুলো এর টুলগুলো আর কল করতে পারবে না।",
+      "notRevoked": "এখানে সংযোগ বিচ্ছিন্ন করা হয়েছে, কিন্তু প্রোভাইডার প্রত্যাহার নিশ্চিত করেনি: সেখানে আপনার অ্যাকাউন্ট থেকে Routerly-কে ও সরিয়ে ফেলুন।",
+      "connected": "সার্ভারটি অনুমোদিত। এখন আপনি এর টুলগুলো আবিষ্কার করতে পারবেন।",
+      "publicUrlWarning": "Routerly-এর public URL যদি localhost: নির্দেশ করে, সাইন-ইন করার পরে আপনার ব্রাউজার এখানে ফিরে আসবে না। Settings-এ public URL সেট করুন।",
+      "clientId": "Client ID",
+      "clientIdHint": "খালি রাখুন: Routerly নিজেই রেজিস্টার করে।",
+      "clientSecret": "Client secret",
+      "secretKept": "সংরক্ষিত: বজায় রাখতে খালি রাখুন",
+      "removeSecret": "সংরক্ষিত সিক্রেট মুছে ফেলুন",
+      "scope": "স্কোপ",
+      "scopeHint": "সার্ভার যা প্রকাশ করে তা চাওয়ার জন্য খালি রাখুন।",
+      "redirectUri": "Redirect URI",
+      "redirectUriHint": "আপনি ক্লায়েন্টটি হাতে তৈরি করার সময় এটি সেখানে প্রবেশ করান।",
+      "errors": {
+        "required": "প্রথমে সার্ভার অনুমোদন করুন।",
+        "startFailed": "অনুমোদন শুরু করা যায়নি।",
+        "clientRequired": "এই সার্ভারটি ক্লায়েন্ট নিবন্ধন করে না: প্রোভাইডারে একটি OAuth ক্লায়েন্ট তৈরি করুন এবং তার client ID অ্যাডভান্সড সেটিংসে প্রবেশ করান।",
+        "state_invalid": "এই অনুমোদনের চেষ্টা অজানা অথবা মেয়াদোত্তীর্ণ। আবার শুরু করুন।",
+        "access_denied": "অনুমোদন প্রত্যাখ্যাত হয়েছে।",
+        "forbidden": "আপনার আর MCP সার্ভার অনুমোদন করার অনুমতি নেই।",
+        "server_not_found": "ইতিমধ্যে সার্ভারটি সরানো বা বদলানো হয়েছে। আবার শুরু করুন।",
+        "exchange_failed": "প্রোভাইডার অনুমোদন প্রত্যাখ্যান করেছে। আবার শুরু করুন।",
+        "discoveryFailed": "এই সার্ভারের OAuth সাইন-ইন পাওয়া যায়নি। URL, সার্ভারটি পৌঁছানো যায় কি না এবং OAuth ব্যবহার করে কি না তা যাচাই করুন।"
+      },
+      "dropped": "সার্ভারের সেটিংস বদলানোয় অনুমোদন সরানো হয়েছে। আবার অনুমোদন দিন।"
+    },
+    "security": {
+      "stdioRisk": "এই সার্ভারটি Routerly মেশিনে সার্ভিসের একই ব্যবহারকারী হিসেবে চলা একটি প্রোগ্রাম: ওই ব্যবহারকারী যা পড়তে ও বদলাতে পারে, এটিও তা পারে।"
+    }
+  },
+  "mcpGateway": {
+    "title": "MCP গেটওয়ে",
+    "tabs": {
+      "gateways": "Server",
+      "servers": "MCP সেবা"
+    },
+    "columns": {
+      "name": "গেটওয়ে",
+      "endpoint": "এন্ডপয়েন্ট",
+      "access": "অ্যাক্সেস",
+      "state": "অবস্থা",
+      "exposes": "উন্মুক্ত করে",
+      "secrets": "সিক্রেটস"
+    },
+    "access": {
+      "secrets": "সিক্রেটস আছে",
+      "open": "খোলা",
+      "desc": "কে এই গেটওয়েকে কল করতে পারবে। সিক্রেটস হলো MCP ক্লায়েন্টদের জন্য প্রমাণপত্র, যা ব্যবহারকারীর ব্যক্তিগত টোকেন থেকে আলাদা।",
+      "secretsHint": "ক্লায়েন্টকে গেটওয়ের কোনো এক সিক্রেট পাঠাতে হবে। mcpgw:use অনুমতিসহ একটি ব্যক্তিগত টোকেনও কাজ করবে।",
+      "openWarning": "ওপেন অ্যাক্সেস: যে কেউ এই এন্ডপয়েন্টে পৌঁছাতে পারে তারা কোনো credentials ছাড়াই উন্মুক্ত টুলগুলো কল করতে পারবে। কলগুলো অ্যানোনিমাস হিসেবে রেকর্ড করা হবে। আপনার LAN বা localhost-এ থাকা সার্ভারগুলো এর মাধ্যমে পৌঁছনো যাবে।",
+      "confirmOpen": "এই গেটওয়েটিকে ওপেন করবেন? যে কেউ এন্ডপয়েন্টে পৌঁছাতে পারে সে ক্রিডেনশিয়াল ছাড়াই উন্মুক্ত টুলগুলো কল করতে পারবে, এবং কলগুলো অ্যানোনিমাস হিসেবে রেকর্ড হবে।",
+      "confirmOpenButton": "ওপেন করুন"
+    },
+    "gateways": {
+      "intro": "যে এন্ডপয়েন্টগুলো আপনার ক্লায়েন্টদের MCP টুল দেয়",
+      "add": "গেটওয়ে যোগ করুন",
+      "empty": "এখনও কোনো গেটওয়ে নেই। একটি সংযুক্ত সার্ভার যোগ করুন, তারপর তার টুলগুলো MCP ক্লায়েন্টদের দিতে একটি গেটওয়ে তৈরি করুন।",
+      "exposesCount": "টুলস: {{tools}} · সার্ভার: {{servers}}",
+      "noSecretsNeeded": "প্রয়োজন নেই",
+      "confirmDelete": "গেটওয়ে \"{{name}}\" সরাবেন? এর সিক্রেটগুলো তৎক্ষণাৎ কাজ করা বন্ধ করবে।"
+    },
+    "sections": {
+      "general": "সাধারণ",
+      "access": "অ্যাক্সেস",
+      "exposure": "উন্মুক্ত টুলসমূহ",
+      "secrets": "গোপন",
+      "connect": "একটি ক্লায়েন্ট সংযুক্ত করুন"
+    },
+    "form": {
+      "back": "MCP গেটওয়ে-তে ফিরে যান",
+      "titleNew": "গেটওয়ে যোগ করুন",
+      "titleEdit": "গেটওয়ে: {{name}}",
+      "subtitle": "ক্লায়েন্টরা যে এন্ডপয়েন্টে সংযুক্ত হয় এবং এটি যে টুলগুলো প্রদান করে।",
+      "idHint": "কেবল ছোট হরফ, সংখ্যা এবং ড্যাশ। তৈরি হওয়ার পর পরিবর্তন করা যাবে না; এটি এন্ডপয়েন্ট ঠিকানার অংশ।",
+      "enabled": "গেটওয়ে চালু",
+      "exposureDesc": "এই গেটওয়ে কোন টুলগুলো অফার করবে তা বেছে নিন। শুধুমাত্র সার্ভারে চালু থাকা টুলগুলোই বেছে নেওয়া যাবে; সার্ভার পরে কোনো টুল বন্ধ করলে সেটা গেটওয়ে থেকে অদৃশ্য হয়ে যাবে।",
+      "noServers": "কোনও সংযুক্ত সার্ভার নেই।",
+      "toolOff": "সার্ভারে বন্ধ"
+    },
+    "secrets": {
+      "add": "গোপন যোগ করুন",
+      "desc": "প্রতিটি ক্লায়েন্টের নিজস্ব একটি গোপন থাকে। এটি একবার প্রদর্শিত হয়, কেবল হ্যাশ হিসেবে সংরক্ষিত হয়, এবং পৃথকভাবে বাতিল করা যায়: পরবর্তী সেই গোপন দিয়ে করা অনুরোধটি প্রত্যাখ্যাত হবে।",
+      "openNote": "এই গেটওয়ে খোলা আছে: গোপন দরকার নেই। বিদ্যমান গোপনগুলো কল লগে তাদের কলকারীদের শনাক্ত করে রাখে।",
+      "empty": "কোনও গোপন নেই। এর ছাড়া ক্লায়েন্টরা এই গেটওয়ে কল করতে পারবে না।",
+      "name": "নাম",
+      "value": "মান",
+      "created": "তৈরির তারিখ",
+      "expires": "মেয়াদ শেষ",
+      "lastUsed": "সর্বশেষ ব্যবহৃত",
+      "never": "কখনই",
+      "neverUsed": "কখনও ব্যবহার করা হয়নি",
+      "expired": "মেয়াদ উত্তীর্ণ",
+      "expiresIn": "{{days}} d বাকি",
+      "scoped": "সীমিত ({{count}})",
+      "wholeGateway": "পুরো গেটওয়ে",
+      "revoke": "বাতিল করুন",
+      "confirmRevoke": "গোপন \"{{name}}\" বাতিল করবেন? এটি ব্যবহারকারী ক্লায়েন্টদের পরবর্তী অনুরোধ থেকে প্রত্যাখ্যাত করা হবে।",
+      "back": "গেটওয়ে-এ ফিরে যান",
+      "newTitle": "গোপন যোগ করুন",
+      "newSubtitle": "গেটওয়ে \"{{name}}\"-এর একটি MCP ক্লায়েন্টের জন্য একটি পরিচয়পত্র।",
+      "namePlaceholder": "যেমন: Anna-এর Claude Desktop",
+      "nameHint": "এটি কল লগে ক্লায়েন্টকে নাম দেয়। অনন্য হওয়া বাধ্যতামূলক নয়।",
+      "expiryHint": "কখনই মেয়াদ শেষ না হওয়া গোপনের জন্য ফাঁকা রাখুন।",
+      "narrow": "এই গোপনটিকে কিছু টুলে সীমাবদ্ধ করুন",
+      "noTools": "গেটওয়ে এখনও কোনো টুল উন্মুক্ত করে না।",
+      "limitsHint": "শুধুমাত্র এই সিক্রেটের জন্য গণনা করা হবে.",
+      "create": "সিক্রেট তৈরি করুন",
+      "shownOnce": "এখনই সিক্রেটটি কপি করুন। এটি আর দেখানো হবে না: কেবল একটি হ্যাশ সংরক্ষণ করা হয়, তাই হারানো সিক্রেট প্রতিস্থাপন করতে হবে।",
+      "done": "সম্পন্ন",
+      "scopeColumn": "স্কোপ",
+      "limitsColumn": "সীমা (ব্যবহৃত)",
+      "noLimits": "কোনো সীমা নেই",
+      "edit": "সম্পাদনা",
+      "editTitle": "সিক্রেট: {{name}}",
+      "editSubtitle": "গেটওয়ে \"{{name}}\"-এর ক্রেডেনশিয়াল {{snippet}}…। এর মান দেখানো বা পরিবর্তন করা যাবে না।",
+      "notFound": "সিক্রেট পাওয়া যায়নি।"
+    },
+    "connect": {
+      "desc": "MCP ক্লায়েন্টকে এন্ডপয়েন্টের দিকে নির্দেশ করুন এবং authorization হেডারে সিক্রেট পাঠান। প্রথমে উদাহরণ সার্ভারের মাধ্যমে পরীক্ষা করুন (গাইড দেখুন)।",
+      "endpoint": "এন্ডপয়েন্ট",
+      "config": "ক্লায়েন্ট কনফিগারেশন",
+      "configHint": "হেডারসহ রিমোট সার্ভার নেয় এমন ক্লায়েন্টদের জন্য (Cursor, Claude Desktop through mcp-remote, এবং অন্যান্য)।",
+      "curl": "curl দিয়ে দ্রুত পরীক্ষা",
+      "placeholder": "<আপনার secret>"
+    },
+    "errors": {
+      "loadFailed": "MCP গেটওয়েগুলি লোড করা যায়নি।",
+      "saveFailed": "MCP গেটওয়ে সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "MCP গেটওয়ে অপসারণ করা যায়নি।",
+      "revokeFailed": "সিক্রেট বাতিল করা যায়নি।"
+    }
+  },
+  "spendGroups": {
+    "list": {
+      "title": "খরচ গ্রুপ",
+      "subtitle": "একাধিক router-এর জন্য একটি লিমিট: প্রতিষ্ঠান > টিম",
+      "noPermission": "আপনার খরচ গ্রুপ দেখার অনুমতি নেই।",
+      "count": "{{count}} খরচ গ্রুপ",
+      "count_other": "{{count}} খরচ গ্রুপ",
+      "newGroup": "নতুন খরচ গ্রুপ",
+      "empty": "এখনও কোনো খরচ গ্রুপ নেই। একাধিক router-এর খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
+      "columns": {
+        "name": "গ্রুপ",
+        "routers": "রাউটার",
+        "limits": "সীমা"
+      },
+      "noRouters": "কোনো router নেই",
+      "noLimits": "কোনো সীমা নেই: এই গ্রুপ কিছুই ব্লক করছে না",
+      "edit": "সম্পাদনা করুন",
+      "delete": "মুছে ফেলুন",
+      "deleteConfirm": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না।",
+      "deleteConfirmChildren": "\"{{name}}\" খরচ গ্রুপ মুছে ফেলবেন? এর router-সমূহ আর এটি দ্বারা সীমাবদ্ধ থাকবে না, এবং এর চাইল্ড গ্রুপসমূহ পেরেন্ট গ্রুপে চলে যাবে।",
+      "intro": {
+        "title": "খরচের গ্রুপগুলোর উদ্দেশ্য কী?",
+        "body": "একটি খরচের গ্রুপ একটি দলের, একটি প্রকল্পের বা একটি API কী-র routers-কে একসঙ্গে একটি সাধারণ সীমার অধীনে একত্রিত করে। তাদের খরচ একসঙ্গে গণ্য হয় এবং, যখন একটি গ্রুপ সীমা পৌঁছায়, গ্রুপের প্রতিটি router (এবং এর শিশু গ্রুপগুলোর) উইন্ডোটি পুনরায় সেট হওয়া পর্যন্ত অস্বীকৃত থাকবে.",
+        "steps": {
+          "create": "একটি গ্রুপ তৈরি করুন এবং এটিকে একটি নাম দিন; এটি সংগঠন > দল মডেল করতে একটি মূল গ্রুপের অধীনে রাখুন।",
+          "assign": "যেসব router-র অনুরোধ গ্রুপটির গণনায় যোগ হবে সেগুলো বরাদ্দ করুন।",
+          "limit": "একটি বা একাধিক সীমা নির্ধারণ করুন (খরচ, অনুরোধ বা টোকেন) একটি নির্দিষ্ট সময়কাল বা চলমান উইন্ডোতে।",
+          "watch": "এখানে খরচটি দেখুন এবং অনুরোধ দেখতে <usageLink>ব্যবহার</usageLink> খুলুন; বাতিল হওয়া অনুরোধের ট্রেসটি সেই গ্রুপকে চিহ্নিত করবে যে এটিকে ব্লক করেছে।"
+        }
+      },
+      "emptyAction": "প্রথম গ্রুপ তৈরি করুন"
+    },
+    "form": {
+      "newTitle": "নতুন খরচ গ্রুপ",
+      "editTitle": "খরচ গ্রুপ সম্পাদনা",
+      "back": "ব্যয় গ্রুপে ফেরত যান",
+      "name": "নাম",
+      "nameRequired": "নাম আবশ্যক",
+      "notFound": "ব্যয় গ্রুপ খুঁজে পাওয়া যায়নি। এটি মুছে ফেলা হয়েছে হতে পারে।",
+      "noManage": "আপনার ব্যয় গ্রুপ তৈরি করার অনুমতি নেই।",
+      "description": "বিবরণ",
+      "parent": "পেরেন্ট গ্রুপ",
+      "parentNone": "কোনোটি না (শীর্ষ স্তর)",
+      "parentHint": "পেরেন্টের সীমাসমূহ এই গ্রুপের router-সমূহের ওপরও প্রযোজ্য।",
+      "routers": "রাউটার",
+      "routersPlaceholder": "Router নির্বাচন করুন…",
+      "routersHint": "একটি router শুধুমাত্র একটিই গ্রুপে থাকতে পারে। Orchestrators ও passthrough router যোগ করা যাবে না।",
+      "limits": "সীমা",
+      "limitsHint": "গ্রুপের router-সমূহ ও এর চাইল্ড গ্রুপসমূহের সম্মিলিত খরচ সীমাবদ্ধ করুন (সব মডেল মিলিয়ে)। যেকোনো একটিতে সীমা অতিক্রম হলে ঐসব router-কে জানালা রিসেট না হওয়া পর্যন্ত অস্বীকার করা হবে।",
+      "save": "সংরক্ষণ করুন"
+    },
+    "errors": {
+      "loadFailed": "খরচ গ্রুপ লোড করতে ব্যর্থ",
+      "saveFailed": "খরচ গ্রুপ সংরক্ষণ করতে ব্যর্থ",
+      "deleteFailed": "খরচ গ্রুপ মুছে ফেলতে ব্যর্থ"
+    }
+  },
+  "apiErrors": {
+    "model_not_selectable": "এই মডেলগুলি ট্রাফিক পেতে পারে না: {{models}}। মডেল পৃষ্ঠায় এগুলি সক্রিয় করুন অথবা অন্যগুলি বেছে নিন।",
+    "api_key_required": "Ollama Cloud-এর একটি API কী দরকার। ollama.com/settings/keys-এ একটি তৈরি করুন",
+    "authorization_expired": "GitHub অনুমোদনের মেয়াদ শেষ বা বাতিল হয়েছে। আবার অনুমোদন দিন।",
+    "github_unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
+  },
+  "access": {
+    "title": "অ্যাক্সেস",
+    "intro": "সাইন-ইন সিস্টেম (single sign-on) ব্যবহার করে মানুষ আপনার identity provider দিয়ে লগইন করতে পারে। অ্যাকাউন্টগুলো প্রথম লগইনে তৈরি হয়; ভূমিকা ও রাউটারগুলো provider থেকে পাঠানো গ্রুপ থেকে আসে। একাধিক সিস্টেম একসাথে চালু রাখা যাবে।",
+    "add": "সাইন-ইন সিস্টেম যোগ করুন",
+    "readOnly": "শুধু পড়া: পরিবর্তন করতে আপনাকে settings write অনুমতি লাগবে।",
+    "noPermission": "আপনার সাইন-ইন সিস্টেম দেখার অনুমতি নেই।",
+    "emptyTitle": "এখনো কোনো সাইন-ইন সিস্টেম নেই",
+    "empty": "Keycloak, Microsoft Entra ID, Google, GitHub বা যেকোন OpenID Connect provider দিয়ে মানুষ যাতে সাইন ইন করতে পারে একটি সিস্টেম যোগ করুন।",
+    "columns": {
+      "name": "নাম",
+      "type": "ধরন",
+      "state": "অবস্থা",
+      "accounts": "অ্যাকাউন্টসমূহ",
+      "lastTest": "শেষ পরীক্ষা"
+    },
+    "state": {
+      "enabled": "সক্রিয়",
+      "disabled": "বন্ধ"
+    },
+    "test": {
+      "never": "কখনো পরীক্ষা করা হয়নি",
+      "ok": "পাস হয়েছে",
+      "failed": "ব্যর্থ"
+    },
+    "edit": "সম্পাদনা",
+    "view": "দেখুন",
+    "enable": "চালু করুন",
+    "disable": "বন্ধ করুন",
+    "delete": "মুছুন",
+    "close": "বন্ধ",
+    "save": "সংরক্ষণ",
+    "saving": "সংরক্ষণ করা হচ্ছে…",
+    "confirmDelete": "সাইন-ইন সিস্টেম \"{{name}}\" মুছে ফেলতে চান? এর {{count}} টি সংযুক্ত অ্যাকাউন্ট স্থগিত হবে এবং আর সাইন ইন করতে পারবে না।",
+    "errors": {
+      "loadFailed": "সাইন-ইন সিস্টেম লোড করা যায়নি।",
+      "saveFailed": "সংরক্ষণ করা যায়নি।",
+      "deleteFailed": "সাইন-ইন সিস্টেম মুছতে ব্যর্থ হয়েছে।",
+      "testFailed": "পরীক্ষা চালানো যায়নি।"
+    },
+    "local": {
+      "title": "ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন",
+      "on": "চালু",
+      "off": "বন্ধ",
+      "toggle": "শুধু SSO",
+      "toggleHint": "ইমেল ও পাসওয়ার্ড লগইন বন্ধ করুন: নিচের সাইন-ইন সিস্টেমগুলোই সাইন ইন করতে পারবে।",
+      "reason": {
+        "providers": "এখনই উপলব্ধ নয়: প্রথমে একটি সাইন-ইন সিস্টেম চালু করে তার সংযোগ পরীক্ষা চালান।",
+        "accounts": "এখনই উপলব্ধ নয়: একজন প্রশাসক (Settings write অনুমতি সহ) সক্রিয়, পরীক্ষিত সাইন-ইন সিস্টেমে সাইন ইন করে থাকতে হবে, যাতে কেউ পাসওয়ার্ড লগইন আবার চালু করতে পারে।"
+      },
+      "recovery": "যদি identity provider কাজ বন্ধ করে দেয়, তাহলে সার্ভিস চলমান মেশিন থেকে পাসওয়ার্ড লগইন আবার চালু করুন:",
+      "confirm": "লোকাল অ্যাকাউন্টগুলো আর ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করতে পারবে না, শুধুমাত্র: {{systems}} দ্বারা। যদি identity provider ব্যর্থ হয়, সার্ভিস মেশিন থেকে \"routerly auth local-login enable --recovery\" চালিয়ে পাসওয়ার্ড লগইন আবার চালু করা যাবে। চালিয়ে যেতে চান?",
+      "confirmLabel": "পাসওয়ার্ড লগইন বন্ধ করুন"
+    },
+    "group": {
+      "cloud": "ক্লাউড পরিচয়",
+      "enterprise": "এন্টারপ্রাইজ ও নিজে-হোস্ট করা",
+      "developer": "ডেভেলপাররা",
+      "standard": "মানক প্রোটোকল"
+    },
+    "ruleKind": {
+      "group": "IdP গ্রুপ",
+      "domain": "Google Workspace ডোমেইন",
+      "org": "GitHub সংস্থা বা org/team"
+    },
+    "type": {
+      "microsoft": {
+        "name": "Microsoft Entra ID",
+        "description": "Microsoft Entra ID (Azure AD) টেন্যান্টের কর্মস্থলের অ্যাকাউন্ট দিয়ে সাইন ইন করুন।",
+        "register": "Microsoft Entra admin center-এ: App registrations › New registration, platform Web, এবং এই ঠিকানাটি redirect URI হিসেবে পেস্ট করুন। Certificates & secrets-এ একটি client secret তৈরি করুন। Token configuration-এ groups claim (security groups) যোগ করুন: নিয়মগুলো গ্রুপ object ID-এর সাথে মেলে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
+      },
+      "azure-b2c": {
+        "name": "Azure AD B2C",
+        "description": "Azure AD B2C user flow দিয়ে গ্রাহক সাইন-ইন।",
+        "register": "আপনার B2C টেন্যান্টে একটি ওয়েব অ্যাপ রেজিস্টার করুন এবং এই ঠিকানাটি redirect URI হিসেবে দিন এবং একটি client secret তৈরি করুন। B2C নিজে থেকে groups পাঠায় না: user flow-এ একটি custom attribute যোগ করুন এবং Advanced settings-এ এর claim নাম দিন; এটি ছাড়া কেবল ডিফল্ট ভূমিকাই প্রযোজ্য হবে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
+      },
+      "cognito": {
+        "name": "AWS Cognito",
+        "description": "Amazon Cognito user pool দিয়ে সাইন ইন।",
+        "register": "User pool-এ: App integration › App client, authorization code grant সহ এবং এই ঠিকানাটি callback URL হিসেবে দিন। Groups আসে cognito:groups claim-এ। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
+      },
+      "google": {
+        "name": "Google Workspace",
+        "description": "আপনার কোম্পানির ডোমেইনের Google অ্যাকাউন্ট দিয়ে সাইন ইন। ব্যক্তিগত Google অ্যাকাউন্ট সবসময় প্রত্যাখ্যান করা হয়।",
+        "register": "Google Cloud console-এ: APIs & Services › Credentials › OAuth client ID (Web application), এবং এই ঠিকানাটি authorized redirect URI হিসেবে পেস্ট করুন। নিয়মগুলো অ্যাকাউন্টের Workspace ডোমেইনের সাথে মেলে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
+      },
+      "keycloak": {
+        "name": "Keycloak",
+        "description": "আপনার Keycloak সার্ভারের একটি realm দিয়ে সাইন ইন।",
+        "register": "Realm-এ: Clients › Create client (OpenID Connect), Client authentication secret-এর জন্য চালু রাখুন, এবং Valid redirect URIs-এ এই ঠিকানাটি যোগ করুন। গ্রুপ পাঠানোর জন্য \"Group Membership\" mapper যোগ করুন এবং \"Full group path\" বন্ধ রাখুন।"
+      },
+      "okta": {
+        "name": "Okta",
+        "description": "Okta authorization server দিয়ে সাইন ইন।",
+        "register": "Okta-তে: Applications › Create App Integration (OIDC, Web application) এই ঠিকানাকে sign-in redirect URI হিসেবে ব্যবহার করে তৈরি করুন। Authorization server-এ একটি groups claim যোগ করুন (regex দিয়ে filter) যাতে groups টোকেনে পৌঁছায়।"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub দিয়ে সাইন ইন। নিয়মগুলো organization (\"org\") ও teams (\"org/team\") সঙ্গে মেলে; অ্যাকাউন্টটির একটি verified primary email থাকতে হবে।",
+        "register": "GitHub-এ: Settings › Developer settings › OAuth Apps › New OAuth App, এই ঠিকানাটি authorization callback URL হিসেবে দিন এবং একটি client secret তৈরি করুন। OAuth অ্যাপ সীমাবদ্ধ থাকা organization-গুলো লগইনের সময় দেখা যায় না যদি তারা এই অ্যাপটি অনুমোদন না করে।"
+      },
+      "oidc": {
+        "name": "OpenID Connect",
+        "description": "যেকোনো identity provider যা OpenID Connect discovery document প্রকাশ করে।",
+        "register": "আপনার provider-এ একটি confidential বা public client রেজিস্টার করুন এবং এই ঠিকানাটি redirect URI হিসেবে দিন। Groups অবশ্যই ID token-এ থাকতে হবে (ডিফল্টে claim \"groups\")।"
+      },
+      "oauth2": {
+        "name": "OAuth 2.0",
+        "description": "একটি provider যা সাধারণ OAuth 2.0 কথা বলে (কোনো ID token নেই): ব্যক্তিকে userinfo endpoint দ্বারা শনাক্ত করা হয়।",
+        "register": "আপনার provider-এ একটি client রেজিস্টার করুন এই ঠিকানাটি redirect URI হিসেবে দিয়ে, তারপর এর authorization, token ও userinfo endpoints এবং userinfo উত্তরের ক্ষেত্রগুলোর নামগুলো লিখুন।"
+      },
+      "ldap": {
+        "name": "LDAP",
+        "description": "LDAP ডিরেক্টরির ব্যবহারকারীনাম ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
+      },
+      "active-directory": {
+        "name": "Active Directory",
+        "description": "Active Directory ডোমেইনের Windows অ্যাকাউন্টের নাম ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
+      }
+    },
+    "field": {
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
+      "realm": "Realm",
+      "domain": "Okta ডোমেইন",
+      "authServer": "Authorization server",
+      "allowedDomains": "অনুমোদিত ডোমেইন",
+      "tenantId": "Tenant ID",
+      "tenant": "B2C টেন্যান্টের নাম",
+      "policy": "ব্যবহারকারী ফ্লো (policy)",
+      "region": "AWS অঞ্চল",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
+      "idField": "Id ক্ষেত্র",
+      "emailField": "ইমেল ক্ষেত্র",
+      "nameField": "নাম ক্ষেত্র",
+      "groupsField": "গ্রুপ ক্ষেত্র",
+      "baseDn": "বেস DN",
+      "userFilter": "ব্যবহারকারী ফিল্টার",
+      "groupBaseDn": "গ্রুপের বেস DN",
+      "groupFilter": "গ্রুপ ফিল্টার",
+      "security": "সংযোগ নিরাপত্তা",
+      "caCertificate": "CA সার্টিফিকেট"
+    },
+    "fieldHint": {
+      "tenantId": "টেন্যান্ট GUID, \"common\" বা কোনো ডোমেইন নাম নয়।",
+      "allowedDomains": "কমা দ্বারা পৃথক। কেবল এই ডোমেইনের Google Workspace অ্যাকাউন্টগুলোই সাইন ইন করতে পারবে।",
+      "idField": "userinfo উত্তরটির সেই ক্ষেত্র যা ব্যক্তিকে শনাক্ত করে; এটা কখনই বদলে যায় না।",
+      "groupsField": "ঐচ্ছিক। না দিলে কেবল ডিফল্ট ভূমিকাই প্রযোজ্য হবে।",
+      "ldap_serverUrl": "ldaps:// বা ldap://, পোর্টটি মানক না হলে পোর্টসহ।",
+      "ldap_userFilter": "{username} থাকতে হবে; লগইনের সময় লেখা নাম দিয়ে এটি প্রতিস্থাপিত হয়।",
+      "ldap_idField": "যে অ্যাট্রিবিউট ব্যক্তিকে শনাক্ত করে; এটি কখনও বদলায় না।",
+      "ldap_groupBaseDn": "ঐচ্ছিক। ব্যবহারকারীর অ্যাট্রিবিউট পড়ার বদলে এখানে গ্রুপ খুঁজতে এটি পূরণ করুন। শুধু সরাসরি সদস্যরা গণ্য হয়।",
+      "ldap_caCertificate": "ঐচ্ছিক। ব্যক্তিগত সার্টিফিকেট কর্তৃপক্ষের PEM সার্টিফিকেট।"
+    },
+    "form": {
+      "back": "$t(settings.tabs.access)-এ ফিরে যান",
+      "titleNew": "সাইন-ইন সিস্টেম যোগ করুন",
+      "titleEdit": "সাইন-ইন সিস্টেম {{name}}",
+      "pickType": "Provider টাইপ",
+      "pickTypeFirst": "প্রথমে একটি provider টাইপ চয়ন করুন।",
+      "label": "নাম",
+      "labelHint": "লগইন বাটনে প্রদর্শিত হবে, উদাহরণ: \"Sign in with Company SSO\"।",
+      "id": "আইডেন্টিফায়ার",
+      "idHint": "নিচু হাতের অক্ষর, সংখ্যা এবং হাইফেন। পরে পরিবর্তন করা যাবে না।",
+      "lockedHint": "অ্যাকাউন্টগুলো লিঙ্ক করা অবস্থায় লক থাকে। ভিন্ন identity provider যুক্ত করতে নতুন সাইন-ইন সিস্টেম তৈরি করুন।",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretKept": "সংরক্ষিত: রাখতে খালি রাখুন",
+      "secretNone": "কোনোটি নয় (পাবলিক ক্লায়েন্ট, PKCE)",
+      "removeSecret": "সংরক্ষিত secret অপসারণ",
+      "redirectUri": "Redirect URI",
+      "publicUrlWarning": "এই ঠিকানায় localhost ব্যবহার করা হয়েছে, তাই provider মানুষকে ভুল স্থানে ফিরিয়ে পাঠাবে। প্রথমে সার্ভিসের public URL সেট করুন (Settings › General)।",
+      "enabled": "সক্রিয়",
+      "enabledHint": "এই সিস্টেমের জন্য লগইন পেজে একটি বাটন যোগ করে।",
+      "test": "সংযোগ পরীক্ষা",
+      "testing": "পরীক্ষা করা হচ্ছে…",
+      "testOk": "সংযোগ ঠিক আছে",
+      "testFailed": "সংযোগ ব্যর্থ",
+      "testHintOidc": "provider-এর discovery document পড়ে। এটি লগইন চেষ্টা করে না।",
+      "testHintOauth": "শুধুমাত্র provider-এর endpoints উত্তর দেয় কিনা চেক করে। এটি লগইন চেষ্টা করে না।",
+      "mappings": "গ্রুপ ম্যাপিং",
+      "mappingsHint": {
+        "group": "একটি IdP গ্রুপের সদস্যরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।",
+        "domain": "Google Workspace ডোমেইনের ব্যবহারকারীরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।",
+        "org": "GitHub organization (\"org\") বা team (\"org/team\")-এর সদস্যরা একটি ভূমিকা ও রাউটার পায়। নিয়মগুলো এই ক্রমে পরীক্ষা করা হয়: প্রথম মিলটি ভূমিকা দেয়, সব মিল মিলিয়ে রাউটারগুলো দেয়।"
+      },
+      "noMappings": "এখনো কোনো নিয়ম নেই।",
+      "addRule": "নিয়ম যোগ করুন",
+      "removeRule": "{{group}}-এর নিয়ম মুছুন",
+      "role": "ভূমিকা",
+      "allRouters": "সকল রাউটার",
+      "defaultRole": "ডিফল্ট ভূমিকা",
+      "defaultRoleNone": "কিছুই নেই: কোনো মিল না হলে ব্যক্তিকে প্রত্যাখ্যান করুন",
+      "defaultRoleHint": "যদি কোনো মিল না হয় একজন ব্যক্তি এই ভূমিকা সব রাউটারেই পাবে; না থাকলে লগইন প্রত্যাখ্যান করা হবে।",
+      "groupsClaim": "Groups claim",
+      "groupsClaimHint": "Groups তালিকাভুক্ত করার claim (বা userinfo field)। টাইপের ডিফল্ট ফাঁকা রাখুন।",
+      "scopes": "Scopes",
+      "scopesHint": "স্পেস-বিচ্ছিন্ন। টাইপের ডিফল্ট ফাঁকা রাখুন।",
+      "sessionMaxHours": "সেশন সময়কাল (ঘণ্টা)",
+      "sessionMaxHoursHint": "Identity provider লগইন থেকে কতক্ষণ পর্যন্ত একটি সেশন নবায়ন করা যাবে, 1 থেকে 720। তারপর নতুন লগইন প্রয়োজন। ডিফল্ট 12।",
+      "deviceLogin": "ব্রাউজার ছাড়া কমান্ড লাইন থেকে সাইন-ইন",
+      "deviceLoginHint": "SSH, কনটেইনার ও CI-এর জন্য: ব্যক্তি কমান্ড লাইনে দেখানো কোডটি অন্য ডিভাইসে টাইপ করেন।",
+      "bindDn": "বাইন্ড DN",
+      "bindPassword": "বাইন্ড পাসওয়ার্ড",
+      "securityNone": "কোনোটিই নয়",
+      "plaintextWarning": "এনক্রিপশন ছাড়া পাসওয়ার্ড নেটওয়ার্কে সাধারণ টেক্সট হিসেবে যায়।",
+      "testHintLdap": "সংযোগ করে, বাইন্ড DN দিয়ে সাইন ইন করে এবং বেস DN পড়ে। কোনো ব্যবহারকারীর লগইন চেষ্টা করে না।",
+      "testNeedsPassword": "সংযোগ পরীক্ষা করতে সংরক্ষণ করুন, অথবা বাইন্ড পাসওয়ার্ড আবার লিখুন।",
+      "groupsAttribute": "গ্রুপ অ্যাট্রিবিউট",
+      "groupsAttributeHint": "ব্যবহারকারীর যে অ্যাট্রিবিউটে গ্রুপের তালিকা থাকে। memberOf-এর জন্য খালি রাখুন। গ্রুপের বেস DN সেট থাকলে এটি উপেক্ষা করা হয়।"
     }
   }
 }
