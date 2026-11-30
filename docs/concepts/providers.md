@@ -92,6 +92,7 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 | Cohere | `cohere` | API key | OpenAI-compatible endpoint |
 | xAI (Grok) | `xai` | API key | OpenAI-compatible endpoint |
 | Ollama | `ollama` | None | Local inference; set `baseUrl` to your Ollama host |
+| TypeSafe AI | `typesafe` | API key | Decision model (see [Decision providers](./decision-providers.md)); not a chat provider |
 | Custom | `custom` | Optional | Any OpenAI-compatible endpoint |
 
 ---
@@ -202,7 +203,7 @@ Ollama models require a running Ollama server. The default base URL is `http://l
 
 ## Custom / Self-hosted
 
-Use provider ID `custom` for any OpenAI-compatible endpoint (vLLM, LM Studio, LocalAI, etc.):
+Use provider ID `custom` for any OpenAI-compatible endpoint (vLLM, LM Studio, LocalAI, OmniRoute, etc.). For OmniRoute see [Use OmniRoute as an upstream](../guides/omniroute.md):
 
 ```bash
 routerly model add \

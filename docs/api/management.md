@@ -234,6 +234,32 @@ DELETE /api/models/:id
 
 If the model owned its dedicated `conn-for-<id>` connection and no other model instance references it, the connection is deleted along with the model.
 
+### Run Model Conformance
+
+```
+POST /api/models/:id/conformance
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
+
+Runs the provider conformance corpus against the model through the production adapter path (requests are not counted in usage) and stores the result on the model. `GET /api/models` and `GET /api/models/:id` return it as `conformance`; a model that was never checked has no such field.
+
+**Response `200`:**
+```json
+{
+  "verifiedAt": "2026-11-11T10:00:00.000Z",
+  "status": "limited",
+  "verified": { "functionCalling": true, "json": false, "streaming": true },
+  "cases": [
+    { "id": "json-mode", "status": "fail", "detail": "400 ...", "durationMs": 412 }
+  ]
+}
+```
+
+`status` is `conformant` when no case failed, otherwise `limited`. `verified.<capability>` is `true` when all its cases passed and `false` when any failed; capabilities the model does not declare are omitted and their cases are `skip`.
+
+**Errors**: `404` model not found · `400` embedding or decision models · `403` insufficient permissions
+
 ### Get Model API Key
 
 ```
@@ -296,7 +322,7 @@ dashboard to populate the provider dropdown when creating a connection.
 - `id` - provider identifier, used as `providerId` on a connection
 - `protocol` - wire protocol the connection speaks: `openai`, `anthropic`, `gemini`, or `custom`
 - `supportLevel` - how credentials are supplied: `native` (plain API key), `compatible` (OpenAI-compatible custom endpoint, plain API key), `oauth` (OAuth access/refresh token pair, encrypted at rest), `web` (browser session cookie, encrypted at rest)
-- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`) the provider natively supports, used as defaults for model instances
+- `nativeCapabilities` - capability flags (`thinking`, `vision`, `functionCalling`, `json`, `embedding`, `decision`) the provider natively supports, used as defaults for model instances
 
 **Errors**: `403` insufficient permissions
 
@@ -472,7 +498,7 @@ POST /api/instances
 - `cost` - `{ inputPerMillion, outputPerMillion, cachePerMillion?, cacheWritePerMillion?, pricingTiers? }` (required). When `cachePerMillion` is omitted, cache-read tokens are billed at `inputPerMillion` (and `cacheWritePerMillion` falls back the same way); the service logs a one-time warning per model on the first cache hit. Set `cachePerMillion` to price cache reads correctly.
 - `contextWindow` - token limit (required)
 - `limits` - array of usage limit objects, same shape as [router token limits](#create-token) (optional)
-- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides the connection provider's `nativeCapabilities` (optional)
+- `capabilities` - `{ thinking?, vision?, functionCalling?, json?, embedding? }`, overrides (`decision` is derived from the provider and read-only) the connection provider's `nativeCapabilities` (optional)
 
 **Response `200`:** the created instance.
 
@@ -520,19 +546,21 @@ unit. Its `kind` decides which fields it carries:
 Every profile also has `id`, `kind`, `label`, `version`, `builtin` and, when it
 was produced by [Clone Profile](#clone-profile), `baseId`.
 
-Routerly ships read-only built-ins for two kinds (`auto`, `cheap`, `fast`,
-`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`).
-Security ships none: guardrails and PII policies rewrite the request, so a
-router never inherits them from a preset it did not choose, and every security
-profile is user-created. A router either keeps its own inline
+Routerly ships read-only built-ins for all three kinds (`auto`, `cheap`, `fast`,
+`coding`; `optimizer-safe`, `optimizer-balanced`, `optimizer-aggressive`, and
+`optimizer-none`, which runs no optimizer step; `security-none`). The only security
+preset is `security-none`: it applies no guardrail and no PII policy, and it ignores
+any Custom rules stored on the router. Guardrails and PII policies rewrite the request,
+so every other security profile is user-created. A router either keeps its own inline
 configuration for a kind or is assigned a profile of that kind via
 [Assign Router Profiles](#assign-router-profiles); the three kinds are
 assigned independently.
 
 See [Concepts: Routing: Routing Profiles](../concepts/routing.md#routing-profiles)
 for the selector and fallback strategy reference. Both fields are optional on
-write and default to `argmax` and `next-best`; the API is the only surface that
-sets them, since the dashboard and the CLI do not expose either.
+write and default to `argmax` and `next-best`. The `selector` is `argmax` or
+`weighted-random`; the dashboard and the CLI set it, the API is the only surface
+that sets `fallbackStrategy`.
 
 ### List Profiles
 
@@ -599,8 +627,9 @@ POST /api/profiles
   "kind": "routing",
   "label": "My Routing Profile",
   "policies": [{ "type": "cheapest", "enabled": true }],
-  "selector": "cheapest",
-  "fallbackStrategy": "abort"
+  "selector": "argmax",
+  "fallbackStrategy": "abort",
+  "rankingAlgorithm": "default"
 }
 ```
 
@@ -608,9 +637,32 @@ POST /api/profiles
 - `kind`: `routing` | `optimizer` | `security` (required, decides which other
   fields are accepted)
 - `label`: display name (required, non-empty)
+- `rankingAlgorithm`: `routing` only, `default` (the only id today); absent means
+  `default`. Any other value is a `400`
 - everything else is optional and defaults to an empty configuration, so
   `{ "kind": "security", "label": "Empty" }` is a valid body that can be filled
   in later with [Update Profile](#update-profile)
+
+- `selector`: `routing` only, `argmax` (default) or `weighted-random`. The
+  values `cheapest`, `lowest-latency` and `round-robin` were removed and answer
+  `400`, naming the replacement; any other value answers `400` listing the valid
+  ones:
+
+```bash
+curl -s -X POST http://localhost:3000/api/profiles \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"kind":"routing","label":"t","selector":"cheapest"}'
+```
+
+```json
+{ "error": { "formErrors": [], "fieldErrors": { "selector": [
+  "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy"
+] } } }
+```
+
+`lowest-latency` names the `performance` policy and `round-robin` the
+`fairness` policy. Profiles stored with a removed value are migrated at startup
+(see [Selectors](../concepts/routing.md#selectors)).
 
 **Response `201`:** the created profile (`builtin: false`, `version: 1`).
 
@@ -653,10 +705,14 @@ kind, at least one required. `kind` itself cannot be changed.
 {
   "label": "Renamed Profile",
   "policies": [{ "type": "cheapest", "enabled": true }],
-  "selector": "cheapest",
-  "fallbackStrategy": "abort"
+  "selector": "argmax",
+  "fallbackStrategy": "abort",
+  "rankingAlgorithm": "default"
 }
 ```
+
+`rankingAlgorithm` (`default`) applies to `routing` profiles; any other value
+is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
 
 Only user-created profiles can be updated. Every successful update bumps the
 profile's `version` field by 1.
@@ -1240,7 +1296,9 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `name` | string | Router name |
 | `timeoutMs` | number | Upstream timeout for this router's requests |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
+| `rankingAlgorithm` | string | `default` (the only id today). Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
+| `exceptions` | array | Only on `kind: "passthrough"`. `{ match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1252,6 +1310,92 @@ pass-through entry. See
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
+
+### Passthrough exceptions (router field) {#passthrough-exceptions-router-field}
+
+`PUT /api/routers/:id` accepts `exceptions`, an ordered array of
+`{ match, targetModelId }`. A request with the router's token whose body
+`model` matches `match` is sent to `targetModelId` instead of following the
+model list. `match` is exact and case-sensitive; `*` stands for any sequence of
+characters. The first matching rule wins. Exceptions are never evaluated on
+`/passthrough/<slug>/*`. Permission: `router:write`.
+
+| Value sent | Effect |
+|------------|--------|
+| field omitted | The stored rules are kept |
+| `[]` | All rules are cleared |
+| array | The rules are replaced by the array |
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `match` | string | Trimmed, 1 to 200 characters |
+| `targetModelId` | string | One of the router's real `models[].modelId`, never the pass-through entry |
+
+At most 50 rules, no unknown keys. `POST /api/routers` does not accept
+`exceptions`. `GET /api/routers` and `GET /api/routers/:id` return the field as
+stored; the key is absent when there are no rules. Switching `kind` away from
+`passthrough` drops the rules, renaming a model updates `targetModelId` in the
+rules that point to it, and a `models` edit that drops a targeted model is a
+`400`.
+
+```bash
+curl -X PUT http://localhost:3000/api/routers/<id> \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"my-passthrough","models":[{"modelId":"__passthrough__"},{"modelId":"openai/gpt-4o"}],
+       "exceptions":[{"match":"gpt-4*","targetModelId":"openai/gpt-4o"}]}'
+```
+
+**Errors** (`400`, body `{ "error": "..." }`; indexes are 0-based):
+
+- `Exceptions are only supported on passthrough routers`
+- `Exception #<i>: target "<id>" is not a model of this router`
+- `Exception #<i>: duplicate match "<m>"`
+- `Invalid exceptions` (with `details`) for a shape violation: empty or longer than 200 characters `match`, more than 50 rules, an unknown key.
+
+### Call Configuration (router and profile field) {#call-configuration-router-and-profile-field}
+
+A router, and a routing profile, may carry an optional `callConfig`: effort, max output tokens and verbosity chosen by request complexity. See [Concepts: Call configuration](../concepts/call-configuration.md) for behaviour.
+
+Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:write`), `POST /api/profiles` and `PATCH /api/profiles/:id` (permission `profiles:manage`, routing kind only). The `GET` responses return it as stored.
+
+- Omit the field on `PUT` / `PATCH` to keep the stored value.
+- Send `null` to clear it.
+- Send an object to replace it. The whole object is replaced, there is no merge.
+
+```json
+{
+  "callConfig": {
+    "enabled": true,
+    "clientValues": { "effort": "keep" },
+    "tiers": {
+      "low":  { "effort": "low",  "maxOutputTokens": 512 },
+      "high": { "effort": "high", "maxOutputTokens": 8192, "verbosity": "high" }
+    },
+    "thresholds": { "mediumFromTokens": 2000, "highFromTokens": 16000 }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `enabled` | boolean | Required |
+| `tiers` | object | Required. Keys `low`, `medium`, `high`, each `{ effort?, maxOutputTokens?, verbosity? }` |
+| `effort`, `verbosity` | `low` \| `medium` \| `high` | |
+| `maxOutputTokens` | integer | 16 to 1000000 |
+| `clientValues` | object | Per setting (`effort`, `maxOutputTokens`, `verbosity`): `keep` (default) or `override` |
+| `thresholds` | object | `mediumFromTokens`, `highFromTokens`: positive integers, medium lower than high (defaults 2000 and 16000) |
+
+Unknown fields are rejected.
+
+```bash
+curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"My App","models":[{"modelId":"gpt-5-mini"}],"callConfig":{"enabled":true,"tiers":{"low":{"effort":"low","maxOutputTokens":512}}}}'
+```
+
+**Errors**: `400` `{ "error": "Invalid callConfig", "details": ... }` on a router route, where `details` is the flattened validation error; on a profile route the usual `400` invalid-body response. Also `403` insufficient permissions.
+
+The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`).
 
 ### Content Guardrails and PII (router fields)
 
@@ -1672,67 +1816,6 @@ DELETE /api/roles/:name
 
 ---
 
-## Spend Groups
-
-Org- and team-level budget containers for the hierarchical spend-limit cascade
-(organisation -> team -> API key). A router belongs to a group via its
-`spendGroupId`; groups may nest via `parentGroupId`. When a request runs through
-a router that belongs to a group, the group chain's limits are enforced in
-addition to the per-model/router/token limits. Child limits cannot exceed
-parent limits (validated on create/update).
-
-A group object:
-
-```json
-{
-  "id": "uuid",
-  "name": "Engineering",
-  "limits": [{ "metric": "cost", "windowType": "period", "period": "monthly", "value": 1000 }],
-  "routerIds": ["proj-1"],
-  "tokenIds": [],
-  "parentGroupId": "org-uuid"
-}
-```
-
-### List Spend Groups
-
-```
-GET /api/spend-groups
-```
-
-Requires `report:read`. Returns each group with a `usage` array (current and
-remaining consumption per limit, aggregating its own and descendant groups'
-routers) for the consumption tree view and end-of-period forecast.
-
-### Create Spend Group
-
-```
-POST /api/spend-groups
-```
-
-Requires `router:write`. Body validated with Zod (`name` required; `limits`,
-`routerIds`, `tokenIds`, `parentGroupId` optional). Returns `400` if a child
-limit exceeds the parent's matching limit or the parent does not exist.
-
-### Update Spend Group
-
-```
-PUT /api/spend-groups/:id
-```
-
-Requires `router:write`. Same validation as create. A group cannot be its own
-parent.
-
-### Delete Spend Group
-
-```
-DELETE /api/spend-groups/:id
-```
-
-Requires `router:write`. Returns `409` if the group still has child groups.
-
----
-
 ## Usage {#usage}
 
 ### Query Usage Records
@@ -1760,7 +1843,7 @@ Query parameters:
 | `savings` | string | `1` adds the [savings block](#savings-block) to the response. Off by default: the computation is only paid for by the callers that show it |
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
 
-`callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
+`callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
 All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
@@ -1827,6 +1910,8 @@ Each `byModel` entry includes:
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
+
+Deleting a model never deletes its usage records: its calls and costs stay in `byModel` under the original model id for as long as the records are kept (see `usageRetention`). `deletedModelIds` lists the model ids that have records in the window (before the `modelIds` filter) but no longer exist in the configuration (only records priced against a model count, so passthrough client model names and records written before price snapshots are not listed), so a client can mark them and keep them in its filters. A model recreated with the same id is counted in the same `byModel` entry as before, and drops out of `deletedModelIds`.
 
 Every record in the `records` array carries `tokenId`, the router token the call authenticated with, taken from the bearer token that was presented and never from the payload. Records written before 0.4.0 have no such field. Internal calls that no client token stands behind, such as an experiment rotation firing on its own, are recorded without one.
 
@@ -2024,6 +2109,9 @@ Every entry carries where it came from, so a consumer can group a request by pha
 | `optimizer:step` | Once per configured optimizer step, whatever it did | `{ id, outcome, klass?, tokensBefore?, tokensAfter?, saved?, ms?, reason? }`. `outcome` is `applied`, `unchanged`, `skipped` or `rolled-back`; `reason` says why (`disabled`, `not-registered`, `unsupported-request`, `safety-gate`, `invalid-result`, `threw: …`). |
 | `budget:checked` | Before every upstream attempt, per candidate model | `{ model, allowed, ms, violated?: [{ metric, window, limit, current }] }`. A candidate refused here is dropped and the router moves to the next one. |
 | `egress:sent` | Last entry of the request: what was written back to the client | `{ protocol, kind, status?, encoding?, frames?, bytes?, error? }`. `kind` is `json`, `stream`, `block` or `passthrough`. |
+| `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
+| `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
+| `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
 | `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is what Routerly's own model calls cost, kept out of the request's numbers. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
@@ -2064,6 +2152,43 @@ data: {"traceId":"018f3c2a-...","entry":{"phase":"routing.prepare","module":"rou
 This is how the Playground follows a request live: it picks a correlation id, sends it on the proxy request as `x-routerly-trace`, and reads it back here. The proxied request and its response are untouched — the id never reaches the provider and no header is added to the answer.
 
 A comment line (`: ping`) is written every 15 seconds so idle streams survive proxies.
+
+---
+
+## Timeline {#timeline}
+
+One entry per client request: its usage records (routing, guardrail and judge calls, each upstream attempt) and the activity that never produces a usage record (MCP tool calls, proxied routes that are not model calls) are grouped and ordered by time. Records without a `traceId` appear as single-event entries with `correlated: false`.
+
+### List Timeline Entries
+
+```
+GET /api/timeline
+```
+
+Requires `report:read`. Newest request first.
+
+| Query | Meaning |
+|-------|---------|
+| `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
+| `routerId`, `sessionId`, `endUserId` | Exact match. Activity events carry no session or end user, so those two filters leave them out |
+| `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
+| `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `mcp`, `proxy` |
+| `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
+| `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
+
+Response: `{ groups, totals: { groups, events, cost, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set.
+
+### Get a Timeline Entry
+
+```
+GET /api/timeline/:id
+```
+
+Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). Event `trace` entries are returned without their `content`.
+
+**Errors**: `404` entry not found · `403` missing `report:read`
+
+Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).
 
 ---
 
