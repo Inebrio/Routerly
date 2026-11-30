@@ -519,8 +519,9 @@ describe('optimizer display edge cases', () => {
 
   it('shows checkpoint progress, ready state and failures', async () => {
     mockApi.mockResolvedValueOnce({
-      runtimeInstalled: false,
-      runtimeError: 'runtime missing',
+      runtimeUsable: false,
+      runtimeReason: 'load_failed',
+      runtimeDetail: 'runtime missing',
       checkpoints: [
         { key: 'one', label: 'One', sizeMb: 10, state: 'downloading', progress: 50, totalBytes: 10000000, loadedBytes: 5000000, note: 'first', isDefault: true },
         { key: 'two', label: 'Two', sizeMb: 20, state: 'ready', note: 'second' },

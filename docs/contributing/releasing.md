@@ -204,7 +204,9 @@ script then chooses the action from git alone:
 
 - tag `vX.Y.Z` does not exist: **publish**. The version must be greater
   than the highest `v*` tag reachable from the branch, otherwise the run
-  fails (typo guard).
+  fails (typo guard). It must also equal the `version` in `package.json` at
+  the branch head: a branch still on an older number refuses to publish under
+  a new one. Stamp the branch (`chore: stamp version X.Y.Z`) before dispatching.
 - tag `vX.Y.Z` exists: **promotion** (`addChannel`). The tag must be an
   ancestor of the branch.
   The run also requires the GitHub Release of that tag and stops before
@@ -227,7 +229,7 @@ dispatches a run (see above).
 |---|---|---|
 | `gate` | Every dispatched run | Runs the full `ci.yml` suite as a prerequisite. Nothing downstream runs if it fails. |
 | `release` | `gate` passed | Decides channel and action (see above). Publish: stamps every manifest with the typed version, builds the release tarball, renders the release notes with `scripts/release-notes.sh` (git-cliff over the commits since the previous tag), and creates the `vX.Y.Z` tag and the GitHub Release with the tarball and install scripts (prerelease unless the channel is `current`). Promotion: no new tag; on `main` the existing release loses its prerelease flag and becomes Latest. |
-| `docker` | `release` published (`released == 'true'`) | Multi-arch (`linux/amd64`, `linux/arm64`) build and push. A first publish (`action == 'publish'`) builds from the release tarball and tags both the git tag and the channel tag; a later channel move (`action == 'addChannel'`) re-tags with `docker buildx imagetools create` instead of rebuilding. |
+| `docker` | `release` published (`released == 'true'`) | Multi-arch (`linux/amd64`, `linux/arm64`) build and push. A first publish (`action == 'publish'`) builds from the release tarball, labels the image `org.opencontainers.image.revision` with the dispatched commit, and tags both the git tag and the channel tag; a later channel move (`action == 'addChannel'`) re-tags with `docker buildx imagetools create` instead of rebuilding. |
 | `docs` | `release` published **and** `channel == 'current'` | Runs `npm run docs:cut` for the new version and pushes the cut to the `docs-versions` branch. Skipped entirely for a `next` or `develop` release. |
 | `docs-deploy` | `docs` finished, same `channel == 'current'` gate | Builds `website/` and deploys it to Firebase Hosting. |
 | `next-pointer` | `release` published **and** `channel == 'next'` | Force-moves the rolling `channel-next` git tag to the new release and recreates a same-named GitHub prerelease, attaching the install scripts. A `main`- or `develop`-published release never touches this job. |
@@ -312,7 +314,7 @@ workflows a release run can depend on.
 | Failure | What is visible | What it leaves behind | What to do |
 |---|---|---|---|
 | Red `gate` job | `ci.yml` fails as a called workflow | Nothing downstream runs: no tag, no release, no image, no docs cut | Fix the CI failure and dispatch the run again. |
-| `release` job refuses the version | The `Decide channel and action` step is red with one line (`must be greater than the latest release …` or `not an ancestor`) | No tag, no release, nothing downstream runs | Dispatch again with a higher version, or merge the branch that published the tag first. |
+| `release` job refuses the version | The `Decide channel and action` step is red with one line (`must be greater than the latest release …`, `does not match package.json at HEAD …` or `not an ancestor`) | No tag, no release, nothing downstream runs | Dispatch again with a higher version, stamp the branch to the typed version, or merge the branch that published the tag first. |
 | `release` job fails for another reason | The `release` job is red | Possibly nothing, or a created tag/Release if `gh release create` ran | Read the step log. If the `vX.Y.Z` release exists but incomplete, delete it and its tag (`gh release delete vX.Y.Z --cleanup-tag`) and dispatch again. |
 | `docker` job fails | The `docker` job is red | The git tag and GitHub Release already exist, since `release` already succeeded; no image was pushed or re-tagged | Re-run the failed job, or use **Docker Rebuild** afterward to push the missing tag. |
 | `docs` job fails (only runs for a `current`-channel release) | The `docs` job is red | The release itself exists, but no documentation version was cut; `docs-deploy` is skipped since it needs `[release, docs]` | Cut the version locally following [Cutting a documentation version](#cutting-a-documentation-version), then re-run the `docs` and `docs-deploy` jobs. |
@@ -459,6 +461,30 @@ listed and each shows its own version banner.
 ## UAT catalog lint at release close
 
 Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent. The lint reads the compiled code: run `npm ci` and `npm run build -w packages/shared` first or it stops with `inventory failed`. Automatic enforcement in the item gate (`rtr done`) and in `release close` is tracked in ROUT-787; until then the release manager runs this command by hand and attaches its output.
+
+## Same version, different commit: check before dispatching
+
+`ci-release-output.mjs` decides the action from the tag. If `vX.Y.Z` already
+exists, the run is a **promotion** (`addChannel`): it re-labels the image of
+that tag and never rebuilds it. A promotion therefore cannot replace an image
+built from another commit. To publish the same version from a branch that
+contains the tag's commit, the release manager first deletes the release and
+its tag (`gh release delete vX.Y.Z --cleanup-tag`) and records the commit the
+image must come from. Before the dispatch, check that the commit the tag
+pointed at is an ancestor of the branch and that the two trees differ only by
+the intended changes:
+
+```bash
+git fetch origin
+git merge-base --is-ancestor <old-tag-commit> origin/<branch>   # must exit 0
+git diff --stat <old-tag-commit> origin/<branch>                # review the list
+```
+
+A failing check stops the release: do not delete the release and do not
+dispatch. After the publish, the OCI label `org.opencontainers.image.revision`
+of the image must equal the commit the branch was dispatched from (see the
+Docker job); compare it with `docker buildx imagetools inspect` or
+`docker inspect` on the pulled image.
 
 ## Real-test gate before overwriting a release
 

@@ -13,6 +13,7 @@ vi.mock('../../api', () => ({ createRouter: create }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../utils/clipboard', () => ({ writeToClipboard: copy }));
+vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock('../../hooks/useUnsavedChanges', () => ({
   useUnsavedChanges: () => ({ isBlocked: blocker.blocked, proceed: blocker.proceed, reset: blocker.reset }),
   UnsavedChangesModal: ({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) => (
@@ -40,7 +41,7 @@ describe('shared router creation form', () => {
     form();
     expect(screen.getByText('Extra field')).toBeTruthy();
     enterName();
-    fireEvent.click(screen.getByText('routers.general.form.advancedSettings'));
+    fireEvent.click(screen.getByText('common.advancedSettings'));
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '1200' } });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByText('Create'));

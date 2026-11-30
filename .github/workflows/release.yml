@@ -163,6 +163,10 @@ jobs:
           tags: |
             inebrio/routerly:${{ needs.release.outputs.git_tag }}
             inebrio/routerly:${{ needs.release.outputs.docker_channel_tag }}
+          # The source commit the image was built from (the dispatched SHA the
+          # release tag points at). Lets anyone check an image against git.
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

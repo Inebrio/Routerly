@@ -1487,7 +1487,6 @@ describe('unhandledrejection for mfa_required', () => {
   });
 });
 
-<<<<<<< ours
 describe('model_not_selectable (ROUT-897)', () => {
   it('says which models and why in the operator language', async () => {
     const { getModels } = await api();
@@ -1523,12 +1522,10 @@ describe('connection, token and profile API contracts', () => {
       { run: () => a.updateConnection('a/b', { enabled: false }), path: '/connections/a%2Fb', method: 'PATCH', body: { enabled: false } },
       { run: () => a.deleteConnection('a/b'), path: '/connections/a%2Fb', method: 'DELETE' },
       { run: () => a.getMyMcpTools(), path: '/me/mcp-tools' },
-      { run: () => a.getMyMcpTokens(), path: '/me/mcp-tokens' },
-      { run: () => a.createMyMcpToken({ name: 'automation' }), path: '/me/mcp-tokens', method: 'POST', body: { name: 'automation' } },
-      { run: () => a.deleteMyMcpToken('a/b'), path: '/me/mcp-tokens/a%2Fb', method: 'DELETE' },
-      { run: () => a.getMyApiTokens(), path: '/me/api-tokens' },
-      { run: () => a.createMyApiToken({ name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/api-tokens', method: 'POST', body: { name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] } },
-      { run: () => a.deleteMyApiToken('a/b'), path: '/me/api-tokens/a%2Fb', method: 'DELETE' },
+      { run: () => a.getMyAccessTokens(), path: '/me/access-tokens' },
+      { run: () => a.createMyAccessToken({ name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/access-tokens', method: 'POST', body: { name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] } },
+      { run: () => a.deleteMyAccessToken('a/b'), path: '/me/access-tokens/a%2Fb', method: 'DELETE' },
+      { run: () => a.createMyAccessToken({ name: 'automation', audience: 'mcp' }), path: '/me/access-tokens', method: 'POST', body: { name: 'automation', audience: 'mcp' } },
       { run: () => a.getInstances(), path: '/instances' },
       { run: () => a.createInstance({ connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 }), path: '/instances', method: 'POST', body: { connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 } },
       { run: () => a.updateInstance('a/b', { contextWindow: 8192 }), path: '/instances/a%2Fb', method: 'PATCH', body: { contextWindow: 8192 } },
@@ -1590,4 +1587,3 @@ it('omits optional filters and sends empty or explicit optimizer and resilience 
   await a.resetResilience({ level: 'model', id: 'm1' });
   expect(JSON.parse(vi.mocked(fetch).mock.lastCall![1]!.body as string)).toEqual({ level: 'model', id: 'm1' });
 });
->>>>>>> theirs
