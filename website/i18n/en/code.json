@@ -1,0 +1,6 @@
+{
+  "theme.docs.versions.unreleasedVersionLabel": {
+    "message": "This documentation is for {siteTitle} {versionLabel}, which is not a stable release.",
+    "description": "The label used to tell the user that the displayed docs version is not a stable release"
+  }
+}
