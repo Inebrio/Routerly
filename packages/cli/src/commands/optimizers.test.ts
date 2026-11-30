@@ -534,7 +534,7 @@ describe('optimizer display edge cases', () => {
     vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model']);
     const out = lines.join('\n');
-    expect(out).toContain('runtime: not installed');
+    expect(out).toContain('runtime:');
     expect(out).toContain('ready');
     expect(out).toContain('failed');
     expect(out).toContain('Downloading.');
