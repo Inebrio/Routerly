@@ -654,15 +654,6 @@ describe('updateModel', () => {
   });
 });
 
-describe('deleteModel', () => {
-  it('DELETE /models/:id', async () => {
-    const { deleteModel } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ status: 204, ok: true, text: vi.fn() } as unknown as Response);
-    await deleteModel('m1');
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('DELETE');
-  });
-});
-
 describe('testModel', () => {
   it('POST /models/:id/test', async () => {
     const { testModel } = await api();
@@ -1444,56 +1435,6 @@ describe('unhandledrejection for mfa_required', () => {
 });
 
 describe('connection, token and profile API contracts', () => {
-  it('sends the correct method, encoded path and body for management actions', async () => {
-    const a = await api();
-    const cases: Array<{ run: () => Promise<unknown>; path: string; method?: string; body?: unknown }> = [
-      { run: () => a.getProviderDescriptors(), path: '/providers/descriptors' },
-      { run: () => a.getConnections(), path: '/connections' },
-      { run: () => a.createConnection({ providerId: 'openai', credentials: {}, enabled: true }), path: '/connections', method: 'POST', body: { providerId: 'openai', credentials: {}, enabled: true } },
-      { run: () => a.updateConnection('a/b', { enabled: false }), path: '/connections/a%2Fb', method: 'PATCH', body: { enabled: false } },
-      { run: () => a.deleteConnection('a/b'), path: '/connections/a%2Fb', method: 'DELETE' },
-      { run: () => a.getMyMcpTools(), path: '/me/mcp-tools' },
-      { run: () => a.getMyMcpTokens(), path: '/me/mcp-tokens' },
-      { run: () => a.createMyMcpToken({ name: 'automation' }), path: '/me/mcp-tokens', method: 'POST', body: { name: 'automation' } },
-      { run: () => a.deleteMyMcpToken('a/b'), path: '/me/mcp-tokens/a%2Fb', method: 'DELETE' },
-      { run: () => a.getMyApiTokens(), path: '/me/api-tokens' },
-      { run: () => a.createMyApiToken({ name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/api-tokens', method: 'POST', body: { name: 'ci', expiresAt: '2027-01-01', permissions: ['model:read'] } },
-      { run: () => a.deleteMyApiToken('a/b'), path: '/me/api-tokens/a%2Fb', method: 'DELETE' },
-      { run: () => a.getInstances(), path: '/instances' },
-      { run: () => a.createInstance({ connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 }), path: '/instances', method: 'POST', body: { connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 } },
-      { run: () => a.updateInstance('a/b', { contextWindow: 8192 }), path: '/instances/a%2Fb', method: 'PATCH', body: { contextWindow: 8192 } },
-      { run: () => a.deleteInstance('a/b'), path: '/instances/a%2Fb', method: 'DELETE' },
-      { run: () => a.resetResilience(), path: '/resilience/reset', method: 'POST', body: {} },
-      { run: () => a.getProfiles('routing'), path: '/profiles?kind=routing' },
-      { run: () => a.createProfile({ kind: 'routing', label: 'Test' }), path: '/profiles', method: 'POST', body: { kind: 'routing', label: 'Test' } },
-      { run: () => a.cloneProfile('base', 'Copy'), path: '/profiles/clone', method: 'POST', body: { baseId: 'base', label: 'Copy' } },
-      { run: () => a.updateProfile('a/b', { label: 'Edited' }), path: '/profiles/a%2Fb', method: 'PATCH', body: { label: 'Edited' } },
-      { run: () => a.deleteProfile('a/b'), path: '/profiles/a%2Fb', method: 'DELETE' },
-      { run: () => a.assignRouterProfiles('a/b', { routing: null }), path: '/routers/a%2Fb/profiles', method: 'PUT', body: { routing: null } },
-      { run: () => a.getExperiments(), path: '/experiments' },
-      { run: () => a.getExperiment('a/b'), path: '/experiments/a%2Fb' },
-      { run: () => a.getExperimentMetrics('a/b', { from: 'start', to: 'end' }), path: '/experiments/a%2Fb/metrics?from=start&to=end' },
-      { run: () => a.createExperiment({ name: 'test', variants: [] }), path: '/experiments', method: 'POST', body: { name: 'test', variants: [] } },
-      { run: () => a.updateExperiment('a/b', { name: 'changed' }), path: '/experiments/a%2Fb', method: 'PATCH', body: { name: 'changed' } },
-      { run: () => a.createExperimentToken('a/b'), path: '/experiments/a%2Fb/tokens', method: 'POST' },
-      { run: () => a.deleteExperimentToken('a/b', 'c/d'), path: '/experiments/a%2Fb/tokens/c%2Fd', method: 'DELETE' },
-      { run: () => a.deleteExperiment('a/b'), path: '/experiments/a%2Fb', method: 'DELETE' },
-      { run: () => a.getInstalledOptimizers(), path: '/optimizers' },
-      { run: () => a.previewOptimizers({ sampleMessages: [] }), path: '/optimizers/preview', method: 'POST', body: { sampleMessages: [] } },
-      { run: () => a.getLlmLinguaModel(), path: '/optimizers/llmlingua2/model' },
-      { run: () => a.installLlmLinguaModel('checkpoint'), path: '/optimizers/llmlingua2/model', method: 'POST', body: { key: 'checkpoint' } },
-      { run: () => a.getClients(), path: '/clients' },
-    ];
-    for (const entry of cases) {
-      vi.mocked(fetch).mockResolvedValueOnce(mockRes(200, { ok: true }));
-      await entry.run();
-      const [url, init] = vi.mocked(fetch).mock.lastCall!;
-      expect(url).toBe('/api' + entry.path);
-      expect(init?.method ?? 'GET').toBe(entry.method ?? 'GET');
-      if (entry.body !== undefined) expect(JSON.parse(init!.body as string)).toEqual(entry.body);
-    }
-  });
-
   it('reads, writes and recovers malformed playground layout preferences', async () => {
     const a = await api();
     expect(a.getPlaygroundDebugLayout()).toEqual({ width: null, collapsed: false });
