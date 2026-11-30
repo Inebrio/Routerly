@@ -8,7 +8,8 @@ import type { RequestType } from './usage.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
-export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute'] as const;
+export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
+export const API_KEY_REQUIRED_PROVIDERS = ['ollama-cloud', 'minimax'] as const;
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -1054,7 +1055,7 @@ const OPENAI_FAMILIES = new Set(['openai', 'azure-openai', 'openai-oauth'])
 // (`openai-oauth`, undocumented) are left out; anything unlisted is unsupported.
 const MAX_TOKENS_PROVIDERS = new Set([
   'openai', 'azure-openai', 'anthropic', 'anthropic-oauth', 'gemini', 'vertex', 'bedrock', 'ollama', 'ollama-cloud', 'custom', 'omniroute',
-  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra',
+  'mistral', 'cohere', 'xai', 'deepseek', 'groq', 'together', 'perplexity', 'zerogpu', 'deepinfra', 'minimax',
 ])
 
 /** Built-in knowledge of what the provider API accepts; used when the model does not declare it. */

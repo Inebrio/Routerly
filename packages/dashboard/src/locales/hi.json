@@ -501,6 +501,10 @@
         "copyLabel": "कॉपी करें"
       },
       "apiKeyTokenLabel": "API कुंजी / टोकन",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API कुंजी",
+        "keyInstructions": "<site>platform.minimax.io</site> पर कुंजी बनाएँ। डिफ़ॉल्ट एंडपॉइंट: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API कुंजी",
         "keyInstructions": "<site>ollama.com/settings/keys</site> पर कुंजी बनाएँ। डिफ़ॉल्ट एंडपॉइंट: https://ollama.com/v1"

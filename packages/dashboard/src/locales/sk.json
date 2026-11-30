@@ -501,6 +501,10 @@
         "copyLabel": "Kopírovať"
       },
       "apiKeyTokenLabel": "API kľúč / token",
+      "minimax": {
+        "keyPlaceholder": "API kľúč MiniMax",
+        "keyInstructions": "Vytvorte kľúč na <site>platform.minimax.io</site>. Predvolený koncový bod: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "API kľúč Ollama Cloud",
         "keyInstructions": "Kľúč vytvorte na <site>ollama.com/settings/keys</site>. Predvolený endpoint: https://ollama.com/v1"

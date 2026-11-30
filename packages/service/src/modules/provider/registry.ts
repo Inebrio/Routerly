@@ -42,7 +42,7 @@ providerRegistry.contribute({ id: 'ollama-cloud', value: ollamaAdapter });
 providerRegistry.contribute({ id: 'custom', value: new CustomAdapter() });
 // OpenAI-compatible hosted providers: default endpoints live in resolve.ts
 const compatAdapter = new CustomAdapter();
-for (const id of ['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute']) {
+for (const id of ['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax']) {
   providerRegistry.contribute({ id, value: compatAdapter });
 }
 providerRegistry.contribute({ id: 'azure-openai', value: new AzureOpenAIAdapter() });

@@ -501,6 +501,10 @@
         "copyLabel": "Копиране"
       },
       "apiKeyTokenLabel": "API ключ / токен",
+      "minimax": {
+        "keyPlaceholder": "API ключ на MiniMax",
+        "keyInstructions": "Създайте ключ на <site>platform.minimax.io</site>. Стандартна крайна точка: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "API ключ за Ollama Cloud",
         "keyInstructions": "Създайте ключ на <site>ollama.com/settings/keys</site>. Крайна точка по подразбиране: https://ollama.com/v1"

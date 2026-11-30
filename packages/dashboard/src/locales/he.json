@@ -501,6 +501,10 @@
         "copyLabel": "העתק"
       },
       "apiKeyTokenLabel": "מפתח API / טוקן",
+      "minimax": {
+        "keyPlaceholder": "מפתח API של MiniMax",
+        "keyInstructions": "צרו מפתח ב־<site>platform.minimax.io</site>. נקודת קצה ברירת מחדל: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "מפתח API של Ollama Cloud",
         "keyInstructions": "צרו מפתח ב-<site>ollama.com/settings/keys</site>. נקודת קצה ברירת מחדל: https://ollama.com/v1"

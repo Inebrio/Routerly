@@ -150,6 +150,20 @@ describe('ConnectionFormPage — create mode', () => {
     expect(screen.getByRole('link', { name: 'ollama.com/settings/keys' }).getAttribute('href')).toBe('https://ollama.com/settings/keys');
   });
 
+  it('offers MiniMax under Direct API, endpoint prefilled, key required with a link to create it (ROUT-975)', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor(), makeDescriptor({ id: 'minimax', label: 'MiniMax', supportLevel: 'native' })]);
+    renderNew();
+    await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
+    expect(within(screen.getByRole('group', { name: 'Direct API' })).getByRole('button', { name: 'MiniMax' })).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'MiniMax' }));
+
+    expect(screen.getByDisplayValue('https://api.minimax.io/v1')).not.toBeNull();
+    expect(screen.getByPlaceholderText('MiniMax API key').hasAttribute('required')).toBe(true);
+    expect(screen.getByRole('link', { name: 'platform.minimax.io' }).getAttribute('href')).toBe('https://platform.minimax.io');
+  });
+
   it('does not submit a web-session connection without its token', async () => {
     const user = userEvent.setup();
     mockGetDescriptors.mockResolvedValue([

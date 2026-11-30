@@ -501,6 +501,10 @@
         "copyLabel": "복사"
       },
       "apiKeyTokenLabel": "API 키 / 토큰",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API 키",
+        "keyInstructions": "<site>platform.minimax.io</site>에서 키를 만드세요. 기본 엔드포인트: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API 키",
         "keyInstructions": "<site>ollama.com/settings/keys</site>에서 키를 만드세요. 기본 엔드포인트: https://ollama.com/v1"

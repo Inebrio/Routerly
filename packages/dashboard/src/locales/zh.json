@@ -501,6 +501,10 @@
         "copyLabel": "复制"
       },
       "apiKeyTokenLabel": "API 密钥 / 令牌",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API 密钥",
+        "keyInstructions": "在 <site>platform.minimax.io</site> 创建密钥。默认端点：https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API 密钥",
         "keyInstructions": "在 <site>ollama.com/settings/keys</site> 创建密钥。默认端点：https://ollama.com/v1"

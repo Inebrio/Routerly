@@ -501,6 +501,10 @@
         "copyLabel": "نسخ"
       },
       "apiKeyTokenLabel": "مفتاح API / الرمز",
+      "minimax": {
+        "keyPlaceholder": "مفتاح API لـ MiniMax",
+        "keyInstructions": "أنشئ مفتاحًا على <site>platform.minimax.io</site>. نقطة النهاية الافتراضية: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "مفتاح API لـ Ollama Cloud",
         "keyInstructions": "أنشئ مفتاحًا من <site>ollama.com/settings/keys</site>. نقطة النهاية الافتراضية: https://ollama.com/v1"

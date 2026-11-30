@@ -501,6 +501,10 @@
         "copyLabel": "Kopyahin"
       },
       "apiKeyTokenLabel": "API key / token",
+      "minimax": {
+        "keyPlaceholder": "Susi ng MiniMax API",
+        "keyInstructions": "Gumawa ng susi sa <site>platform.minimax.io</site>. Default na endpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "API key ng Ollama Cloud",
         "keyInstructions": "Gumawa ng key sa <site>ollama.com/settings/keys</site>. Default na endpoint: https://ollama.com/v1"

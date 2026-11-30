@@ -501,6 +501,10 @@
         "copyLabel": "Copier"
       },
       "apiKeyTokenLabel": "Clé API / jeton",
+      "minimax": {
+        "keyPlaceholder": "Clé API MiniMax",
+        "keyInstructions": "Créez une clé sur <site>platform.minimax.io</site>. Point de terminaison par défaut : https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Clé API Ollama Cloud",
         "keyInstructions": "Créez une clé sur <site>ollama.com/settings/keys</site>. Point de terminaison par défaut : https://ollama.com/v1"

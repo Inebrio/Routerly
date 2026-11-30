@@ -501,6 +501,10 @@
         "copyLabel": "Kopier"
       },
       "apiKeyTokenLabel": "API-nøkkel / token",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API-nøkkel",
+        "keyInstructions": "Opprett en nøkkel på <site>platform.minimax.io</site>. Standard endepunkt: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "API-nøkkel for Ollama Cloud",
         "keyInstructions": "Lag en nøkkel på <site>ollama.com/settings/keys</site>. Standard endepunkt: https://ollama.com/v1"

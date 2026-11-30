@@ -46,6 +46,9 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
   let out: Record<string, any> = r; // eslint-disable-line @typescript-eslint/no-explicit-any
   const set = (patch: Record<string, unknown>) => { out = { ...out, ...patch }; };
 
+  const missingDefaults = Object.entries(profile.bodyDefaults ?? {}).filter(([k]) => r[k] === undefined);
+  if (missingDefaults.length) set(Object.fromEntries(missingDefaults));
+
   if (profile.schemaDropKeywords?.length && Array.isArray(r.tools) && r.tools.length) {
     set({ tools: sanitizeTools(r.tools, profile.schemaDropKeywords) });
   }

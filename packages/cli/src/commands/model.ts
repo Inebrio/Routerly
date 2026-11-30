@@ -636,6 +636,7 @@ Examples:
         typesafe: providersConf.typesafe.endpoint,
         omniroute: providersConf.omniroute.endpoint,
         'ollama-cloud': providersConf['ollama-cloud'].endpoint,
+        minimax: providersConf.minimax.endpoint,
         'azure-openai': '',
         bedrock: '',
         vertex: '',

@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -223,9 +223,16 @@ export function buildConnectionCredentials(
   return encryptConnectionCredentials(provider, plain);
 }
 
-/** Error body for an Ollama Cloud connection without its key (every request answers 401 without one). */
-export function apiKeyRequiredBody(): { error: 'api_key_required'; message: string; fields: { path: string; message: string }[] } {
-  const message = 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
+/** Providers whose every request answers 401 without a key (API_KEY_REQUIRED_PROVIDERS, ROUT-975). */
+export function isApiKeyRequired(providerId: string): boolean {
+  return (API_KEY_REQUIRED_PROVIDERS as readonly string[]).includes(providerId);
+}
+
+/** Error body for a connection of `providerId` without its key (ROUT-832 names and signature). */
+export function apiKeyRequiredBody(providerId: string): { error: 'api_key_required'; message: string; fields: { path: string; message: string }[] } {
+  const message = providerId === 'minimax'
+    ? 'API key is required for MiniMax. Create one at https://platform.minimax.io'
+    : 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
   return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
 }
 
@@ -414,8 +421,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
-    // Ollama Cloud rejects every request without a key (401): refuse the connection up front.
-    if (parsed.data.providerId === 'ollama-cloud' && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody());
+    // Ollama Cloud and MiniMax reject every request without a key (401): refuse the connection up front.
+    if (isApiKeyRequired(parsed.data.providerId) && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody(parsed.data.providerId));
     if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
       return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
     }
@@ -473,9 +480,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
-    // Ollama Cloud rejects every request without a key: a patch cannot leave the connection without one either.
-    if (updated.providerId === 'ollama-cloud' && !updated.credentials?.apiKey) {
-      return reply.status(400).send(apiKeyRequiredBody());
+    // A patch cannot leave a key-required connection without its key either.
+    if (isApiKeyRequired(updated.providerId) && !updated.credentials?.apiKey) {
+      return reply.status(400).send(apiKeyRequiredBody(updated.providerId));
     }
     if (parsed.data.privacy === null) delete updated.privacy;
     if (parsed.data.quota === null) delete updated.quota;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { writeToClipboard } from '../utils/clipboard';
-import { oauthTokenHasInnerWhitespace } from '@routerly/shared';
+import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS } from '@routerly/shared';
 import { EyeOff, Eye, Copy, Check, FlaskConical } from 'lucide-react';
 
 // ── Provider metadata (shared by the model form and the connection form) ─────────
@@ -294,9 +294,10 @@ export function ConnectionCredentialsFields(props: Props) {
                   : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
                   : provider === 'ollama' ? 'not required for local models'
                   : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
+                  : provider === 'minimax' ? t('common.connectionFields.minimax.keyPlaceholder')
                   : 'sk-…'
                 }
-                required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || provider === 'ollama-cloud')}
+                required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || (API_KEY_REQUIRED_PROVIDERS as readonly string[]).includes(provider))}
                 style={{ paddingRight: 40 }} />
               <button type="button" onClick={() => setShowToken(v => !v)}
                 style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
@@ -308,6 +309,11 @@ export function ConnectionCredentialsFields(props: Props) {
           {provider === 'ollama-cloud' && (
             <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               <Trans i18nKey="common.connectionFields.ollamaCloud.keyInstructions" components={{ site: <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer" /> }} />
+            </div>
+          )}
+          {provider === 'minimax' && (
+            <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <Trans i18nKey="common.connectionFields.minimax.keyInstructions" components={{ site: <a href="https://platform.minimax.io" target="_blank" rel="noreferrer" /> }} />
             </div>
           )}
         </div>

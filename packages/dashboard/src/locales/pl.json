@@ -501,6 +501,10 @@
         "copyLabel": "Skopiuj"
       },
       "apiKeyTokenLabel": "Klucz API / token",
+      "minimax": {
+        "keyPlaceholder": "Klucz API MiniMax",
+        "keyInstructions": "Utwórz klucz na <site>platform.minimax.io</site>. Domyślny endpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Klucz API Ollama Cloud",
         "keyInstructions": "Utwórz klucz w <site>ollama.com/settings/keys</site>. Domyślny endpoint: https://ollama.com/v1"

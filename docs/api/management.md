@@ -505,7 +505,7 @@ for example `credentials.oauthPlain`). The stored token is never edited silently
 `apiKey` is the auth file path and is only trimmed. The same check applies to `POST /api/models`
 and `PUT /api/models/:id` (`apiKey`, and a token copied with `cloneFrom`).
 
-`ollama-cloud` needs its API key: `POST /api/connections` and a `PATCH` that makes a connection `ollama-cloud` without a stored key answer `400` `api_key_required` (`fields` names `credentials.apiKey`), before anything is written.
+`ollama-cloud` and `minimax` need their API key: `POST /api/connections` and a `PATCH` that leaves an `ollama-cloud` or `minimax` connection without a stored key answer `400` `api_key_required` (`fields` names `credentials.apiKey`), before anything is written.
 
 Any other field on `credentials` (e.g. `expiresAt` for oauth providers) passes
 through untouched. For `native`/`compatible` providers (e.g. plain `apiKey`),

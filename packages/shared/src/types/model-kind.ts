@@ -12,7 +12,7 @@ const USABLE: readonly ModelKind[] = ['chat', 'embedding', 'decision', 'unknown'
 /** True when the gateway can serve the kind. `unknown` (no source says otherwise) is treated as chat. */
 export const isUsableKind = (k: ModelKind): boolean => USABLE.includes(k);
 
-const CHAT_FAMILY = /^(gpt-|chatgpt-|o\d(-|$)|claude-|gemini-|gemma-|mistral|ministral|magistral|codestral|pixtral|open-mistral|llama|meta-llama|qwen|deepseek|grok-|command|phi-)/;
+const CHAT_FAMILY = /^(gpt-|chatgpt-|o\d(-|$)|claude-|gemini-|gemma-|mistral|ministral|magistral|codestral|pixtral|open-mistral|llama|meta-llama|qwen|deepseek|grok-|command|phi-|minimax-m)/;
 
 /**
  * Kind from the model id alone. The OpenAI API does not expose the type, so family rules are the only source;

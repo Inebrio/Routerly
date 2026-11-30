@@ -70,6 +70,17 @@ const BUILTIN_CATALOG: ProviderCatalog = {
     endpoint: providersConf.omniroute.endpoint,
     models: OMNIROUTE_ALIASES.map(id => ({ id, notes: 'OmniRoute routing alias: virtual model, price not published.' })),
   },
+  // MiniMax (ROUT-975): prices and window from platform.minimax.io (USD per 1M tokens). M3 costs more above 512k input tokens.
+  minimax: {
+    endpoint: providersConf.minimax.endpoint,
+    models: [
+      { id: 'MiniMax-M3.1-Flash', input: 0.15, output: 0.6, cache: 0.015, contextWindow: 1000000, notes: 'MiniMax M3.1 Flash: text, image and video input, tool calls.' },
+      {
+        id: 'MiniMax-M3', input: 0.3, output: 1.2, cache: 0.06, contextWindow: 1000000, notes: 'MiniMax M3: text, image and video input, tool calls.',
+        pricingTiers: [{ metric: 'context_tokens', above: 512000, input: 0.6, output: 2.4, cache: 0.12 }],
+      },
+    ],
+  },
 };
 
 const KNOWN_FLAGS: ReadonlySet<string> = new Set([...CAPABILITY_KEYS, 'functionCalling']);

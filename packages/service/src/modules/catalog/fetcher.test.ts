@@ -373,7 +373,9 @@ describe('CatalogFetcher', () => {
       // We need to call fetchRepo directly — access via get() returning empty
       const result = await fetcher.get('0.2.0');
       // The repo errored due to checksum mismatch, so only the built-in entry remains
-      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute', 'minimax']);
+      expect(result.minimax?.models.map(m => m.id)).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3']);
+      expect(result.minimax?.models.find(m => m.id === 'MiniMax-M3')?.pricingTiers).toEqual([{ metric: 'context_tokens', above: 512000, input: 0.6, output: 2.4, cache: 0.12 }]);
     });
 
     it('accepts a correct checksum', async () => {
@@ -459,7 +461,9 @@ describe('CatalogFetcher', () => {
       fetcher.setRepos([]);
       // get() silently returns empty on all-failed repos
       const result = await fetcher.get('0.2.0');
-      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute']);
+      expect(Object.keys(result)).toEqual(['typesafe', 'omniroute', 'minimax']);
+      expect(result.minimax?.models.map(m => m.id)).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3']);
+      expect(result.minimax?.models.find(m => m.id === 'MiniMax-M3')?.pricingTiers).toEqual([{ metric: 'context_tokens', above: 512000, input: 0.6, output: 2.4, cache: 0.12 }]);
     });
   });
 

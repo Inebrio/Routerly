@@ -501,6 +501,10 @@
         "copyLabel": "நகலெடு"
       },
       "apiKeyTokenLabel": "API விசை / டோக்கன்",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API விசை",
+        "keyInstructions": "<site>platform.minimax.io</site> இல் ஒரு விசையை உருவாக்கவும். இயல்புநிலை endpoint: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud API விசை",
         "keyInstructions": "<site>ollama.com/settings/keys</site> இல் ஒரு விசையை உருவாக்குங்கள். இயல்பு இறுதிப்புள்ளி: https://ollama.com/v1"

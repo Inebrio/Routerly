@@ -501,6 +501,10 @@
         "copyLabel": "Copiază"
       },
       "apiKeyTokenLabel": "Cheie API / token",
+      "minimax": {
+        "keyPlaceholder": "Cheie API MiniMax",
+        "keyInstructions": "Creați o cheie la <site>platform.minimax.io</site>. Endpoint implicit: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Cheie API Ollama Cloud",
         "keyInstructions": "Creați o cheie la <site>ollama.com/settings/keys</site>. Endpoint implicit: https://ollama.com/v1"

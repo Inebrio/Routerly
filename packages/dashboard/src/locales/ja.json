@@ -501,6 +501,10 @@
         "copyLabel": "コピー"
       },
       "apiKeyTokenLabel": "APIキー / トークン",
+      "minimax": {
+        "keyPlaceholder": "MiniMax API キー",
+        "keyInstructions": "<site>platform.minimax.io</site> でキーを作成します。既定のエンドポイント: https://api.minimax.io/v1"
+      },
       "ollamaCloud": {
         "keyPlaceholder": "Ollama Cloud APIキー",
         "keyInstructions": "<site>ollama.com/settings/keys</site> でキーを作成します。既定のエンドポイント: https://ollama.com/v1"
