@@ -463,6 +463,7 @@ export async function scoreCandidates(
   const scoringCandidates = validCandidates.filter(c => !policyExcludes.has(c.model.id));
 
   // Demotes (ROUT-573): excludes win; a demoted model stays a candidate, it only goes last.
+  // The resilience pre-filter demotes a connection whose breaker is open (ROUT-985) under reason 'resilience'.
   const demoteReasons = new Map<string, string[]>();
   for (const r of policyResults) {
     for (const id of r.demotes) {
@@ -470,6 +471,11 @@ export async function scoreCandidates(
       if (!demoteReasons.has(id)) demoteReasons.set(id, []);
       demoteReasons.get(id)!.push(r.type);
     }
+  }
+  for (const c of validCandidates) {
+    if (!c.resilienceDemoted || policyExcludes.has(c.model.id)) continue;
+    if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
+    demoteReasons.get(c.model.id)!.push('resilience');
   }
   if (demoteReasons.size > 0) {
     log?.info({ demoted: Object.fromEntries(demoteReasons) }, 'routing: models demoted by policies');

@@ -75,7 +75,7 @@ Common error codes:
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
 | `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
-| `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (circuit breaker, health, capability); the message is `No model of this router is currently available.` |
+| `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (cooldown, lockout, capability, policy exclusions); a connection with an open circuit breaker is still tried last; the message is `No model of this router is currently available.` |
 
 ---
 

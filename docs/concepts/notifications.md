@@ -184,8 +184,8 @@ The event name is the stable identifier: rules, cooldowns and filters all match 
 | Event | Category | Title | Severity | Description |
 |-------|----------|-------|----------|-------------|
 | `provider.error` | provider | Provider call failed | warning | The provider rejected the call or timed out; the provider's own message is kept in `details.error` |
-| `provider.degraded` | provider | Provider degraded | warning | Consecutive failures for a model crossed the threshold |
-| `provider.recovered` | provider | Provider recovered | info | A previously degraded model is healthy again |
+| `provider.degraded` | provider | Provider degraded | warning | The circuit breaker of the model's connection opened (a single rate limit does not count) |
+| `provider.recovered` | provider | Provider recovered | info | A previously degraded model is healthy again (its connection breaker closed) |
 | `provider.rate_limited` | provider | Provider rate limited | warning | 429 received; model entered cooldown |
 | `routing.no_candidates` | routing | No model could serve the request | critical | All models filtered out; request returned 503 |
 | `routing.fallback_used` | routing | Fallback model used | info | Primary model skipped; a fallback was used |

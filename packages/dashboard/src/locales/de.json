@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
         "cheapest": "Bewertet Modelle umgekehrt proportional zu ihren Token-Kosten. Das günstigste Modell erhält 1,0, das teuerste 0,0, was hilft, die API-Ausgaben über Anfragen hinweg zu senken.",
-        "health": "Bewertet Modelle anhand ihrer jüngsten Fehlerrate mit exponentiellem Zerfall (jüngere Fehler wiegen mehr). Wendet einen Circuit Breaker an, der die Bewertung auf 0 setzt, wenn die gewichtete Fehlerrate einen kritischen Schwellenwert überschreitet.",
+        "health": "Bewertet Modelle nach ihrer aktuellen Fehlerrate (neuere Fehler zählen mehr). Über der Schwelle oder nach aufeinanderfolgenden Fehlern wird das Modell ans Ende der Warteschlange gesetzt: Es wird nur genutzt, wenn die anderen ausfallen.",
         "performance": "Bewertet Modelle anhand ihrer jüngsten durchschnittlichen Latenz mit exponentiellem Zerfall. Das schnellste Modell erhält 1,0, das langsamste 0,0. Modelle ohne aktuelle Daten erhalten standardmäßig 1,0.",
         "llm": "Nutzt ein KI-Modell, um Kandidaten anhand des semantischen Inhalts der Anfrage zu bewerten. Unterstützt Routing-Hinweis-Prompts pro Modell und berücksichtigt den Budgetspielraum, wenn Limits konfiguriert sind.",
         "capability": "Harter Filter: Weist Modellen, denen explizit eine von der Anfrage geforderte Funktion fehlt (Vision, Function Calling, JSON-Modus), 0 zu. Modelle ohne explizite Fähigkeitsangaben werden nicht benachteiligt.",

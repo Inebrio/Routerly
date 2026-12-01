@@ -96,7 +96,7 @@ No configuration options.
 
 Evaluates the weighted error rate for each model in a recent time window using exponential decay (recent errors weigh more than old ones). A Bayesian prior (`pseudoCounts`) prevents over-penalising models with little data.
 
-When the weighted error rate exceeds `circuitBreaker`, the model's score drops to `0.0` (effectively excluded).
+When the weighted error rate exceeds `circuitBreaker`, the model's score drops to `0.0` and the model goes last (demoted, not excluded: it is used only if the other candidates fail).
 
 | Config key | Default | Description |
 |------------|---------|-------------|
@@ -104,8 +104,8 @@ When the weighted error rate exceeds `circuitBreaker`, the model's score drops t
 | `halfLifeMinutes` | `5` | Exponential decay half-life — smaller values weight recent errors more |
 | `pseudoCounts` | `2` | Bayesian smoothing counts (prior successes) |
 | `circuitBreaker` | `0.9` | Weighted error rate threshold that trips the circuit breaker |
-| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model is excluded (`0` disables) |
-| `cooldownSeconds` | `120` | Exclusion lasts this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
+| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model goes last (`0` disables) |
+| `cooldownSeconds` | `120` | The model stays last for this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
 
 Models with no recent records get score `1.0` (optimistic exploration).
 

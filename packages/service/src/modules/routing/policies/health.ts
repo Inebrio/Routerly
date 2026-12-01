@@ -18,8 +18,9 @@ import { healthResetAtFor } from '../../resilience/health-reset.js';
  *  - halfLifeMinutes  {number}  Emivita del decadimento esponenziale     (default: 5)
  *  - pseudoCounts     {number}  Pseudo-conteggi Bayesiani (smoothing)    (default: 2)
  *  - circuitBreaker   {number}  Soglia error rate pesato → point = 0     (default: 0.9)
- *  - consecutiveErrors {number} N errori/timeout consecutivi → escluso     (default: 3, 0 = off)
- *  - cooldownSeconds  {number}  Durata esclusione dall'ultimo errore       (default: 120)
+ *  - consecutiveErrors {number} N errori/timeout consecutivi → in coda     (default: 3, 0 = off)
+ *  - cooldownSeconds  {number}  Durata della coda dall'ultimo errore        (default: 120)
+ *    Un modello in coda (demoted, ROUT-573) non viene mai escluso: resta candidato e si usa solo se gli altri falliscono.
  *    Scaduto il cooldown passa una richiesta di sonda: se fallisce, nuovo cooldown.
  *
  * Modelli senza record recenti ottengono punto 1.0 (nessun segnale di degrado, esplorazione attiva).
@@ -68,6 +69,7 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
     };
   });
 
-  const excludes = routing.filter(r => r.point === 0.0).map(r => r.model);
-  return { routing, ...(excludes.length > 0 ? { excludes } : {}) };
+  // Point 0 = bad health: demoted (last resort), never excluded (ROUT-985).
+  const demotes = routing.filter(r => r.point === 0.0).map(r => r.model);
+  return { routing, ...(demotes.length > 0 ? { demotes } : {}) };
 };

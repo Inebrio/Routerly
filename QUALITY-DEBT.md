@@ -514,3 +514,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Cache write price per tier — `PricingTier` has no `cacheWritePerMillion`: above a tier threshold cache writes bill at the tier input price. For claude-haiku-5-5 the catalog tier input (0,5) is probably below the real cache write price (about 0,625). Good looks like: the field in `PricingTier`, the catalog import and the form. Status: open.
 - Cache tokens not counted in some lanes — `lanes/openaiOAuthForward.ts` passes 0 cached tokens to `calculateCost`, and the Bedrock adapter does not add cache read/write tokens to the input count; the tier threshold and the cost are then underestimated with prompt caching. Good looks like: the same input count (cache included) in every lane, as in the OpenAI-compatible path. Status: open.
 - `llmMessages` — no production caller, but it passes the input without cache tokens to `calculateCost`. Status: open.
+
+## Added by ROUT-985 (connection breaker demotes, 01/12/2026)
+- `llmMessages` does not record upstream faults to the resilience store — only the success side calls `recordSuccess` (`reverse-proxy/execute.ts`). A failing Anthropic messages-API call never opens the connection breaker, so the demotion of ROUT-985 does not apply to that path. Status: open.
+- Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.
