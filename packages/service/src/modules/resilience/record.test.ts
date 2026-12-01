@@ -26,7 +26,7 @@ function capture() {
 }
 
 describe('recordFault — category→level mapping (single authority)', () => {
-  it('routes a 404 (model-not-found) to the MODEL key — never the provider', () => {
+  it('routes a 404 (model-not-found) to the MODEL key — never the connection', () => {
     const store = capture();
     recordFault(store, model, classifyUpstreamError(new Error('nope'), { status: 404 }));
     expect(store.records).toHaveLength(1);
@@ -51,7 +51,7 @@ describe('recordFault — category→level mapping (single authority)', () => {
   it('routes a 500 (server) to the PROVIDER key', () => {
     const store = capture();
     recordFault(store, model, classifyUpstreamError(new Error('boom'), { status: 500 }));
-    expect(store.records[0]!.key).toEqual({ level: 'provider', id: 'openai' });
+    expect(store.records[0]!.key).toEqual({ level: 'connection', id: 'openai' });
     expect(store.records[0]!.fault.category).toBe('server');
   });
 

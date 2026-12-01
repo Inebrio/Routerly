@@ -96,7 +96,7 @@ No configuration options.
 
 Evaluates the weighted error rate for each model in a recent time window using exponential decay (recent errors weigh more than old ones). A Bayesian prior (`pseudoCounts`) prevents over-penalising models with little data.
 
-When the weighted error rate exceeds `circuitBreaker`, the model's score drops to `0.0` (effectively excluded).
+When the weighted error rate exceeds `circuitBreaker`, or the model is in the cooldown after `consecutiveErrors` errors, the model goes last (demoted, not excluded: it is used only if the other candidates fail). A model in cooldown scores `0.0`; a model only over the rate keeps its smoothed score, so among demoted models one that is recovering is tried before one still in cooldown.
 
 | Config key | Default | Description |
 |------------|---------|-------------|
@@ -104,8 +104,8 @@ When the weighted error rate exceeds `circuitBreaker`, the model's score drops t
 | `halfLifeMinutes` | `5` | Exponential decay half-life — smaller values weight recent errors more |
 | `pseudoCounts` | `2` | Bayesian smoothing counts (prior successes) |
 | `circuitBreaker` | `0.9` | Weighted error rate threshold that trips the circuit breaker |
-| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model is excluded (`0` disables) |
-| `cooldownSeconds` | `120` | Exclusion lasts this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
+| `consecutiveErrors` | `3` | After N consecutive `error`/`timeout` outcomes the model goes last (`0` disables) |
+| `cooldownSeconds` | `120` | The model stays last for this long from the last error; then one probe request is let through, and a new failure restarts the cooldown |
 
 Models with no recent records get score `1.0` (optimistic exploration).
 
@@ -425,7 +425,7 @@ non-streaming:
 | Strategy | Behaviour |
 |----------|-----------|
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model the health policy has put on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
+| `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model demoted as unhealthy (health policy or open circuit breaker) or on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
 | `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
 
 - Streaming requests fail over only before the first chunk is sent.

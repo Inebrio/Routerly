@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
         "cheapest": "Cho điểm mô hình tỷ lệ nghịch với chi phí token của chúng. Mô hình rẻ nhất được 1.0, mô hình đắt nhất được 0.0, giúp giảm chi phí API trên các yêu cầu.",
-        "health": "Cho điểm mô hình dựa trên tỷ lệ lỗi gần đây của chúng bằng cách sử dụng phân rã theo cấp số nhân (các lỗi gần đây có trọng số cao hơn). Áp dụng bộ ngắt mạch để đặt điểm bằng 0 khi tỷ lệ lỗi có trọng số vượt quá ngưỡng quan trọng.",
+        "health": "Chấm điểm mô hình theo tỷ lệ lỗi gần đây (lỗi gần đây có trọng số cao hơn). Vượt ngưỡng, hoặc sau các lỗi liên tiếp, mô hình xuống cuối hàng đợi: chỉ dùng khi các mô hình khác thất bại.",
         "performance": "Cho điểm mô hình dựa trên độ trễ trung bình gần đây của chúng bằng cách sử dụng phân rã theo cấp số nhân. Mô hình nhanh nhất được 1.0, mô hình chậm nhất được 0.0. Các mô hình không có dữ liệu gần đây mặc định là 1.0.",
         "llm": "Sử dụng mô hình AI để cho điểm các ứng cử viên dựa trên nội dung ngữ nghĩa của yêu cầu. Hỗ trợ nhắc hướng dẫn định tuyến mỗi mô hình và xem xét độ sâu của ngân sách khi cấu hình giới hạn.",
         "capability": "Bộ lọc cứng: gán 0 cho các mô hình rõ ràng không có tính năng được yêu cầu bởi yêu cầu (tầm nhìn, gọi hàm, chế độ JSON). Các mô hình không có khai báo khả năng rõ ràng không bị phạt.",

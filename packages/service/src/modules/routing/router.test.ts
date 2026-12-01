@@ -14,6 +14,7 @@ vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn(
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { cheapestPolicy } from './policies/cheapest.js'
@@ -21,6 +22,7 @@ import { contextPolicy } from './policies/context.js'
 import { capabilityPolicy } from './policies/capability.js'
 import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
+import { healthPolicy } from './policies/health.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
@@ -42,6 +44,7 @@ const mockCheapestPolicy = vi.mocked(cheapestPolicy)
 const mockCapabilityPolicy = vi.mocked(capabilityPolicy)
 const mockLlmPolicy = vi.mocked(llmPolicy)
 const mockFairnessPolicy = vi.mocked(fairnessPolicy)
+const mockHealthPolicy = vi.mocked(healthPolicy)
 
 afterEach(() => { vi.clearAllMocks() })
 
@@ -904,39 +907,47 @@ describe('routeRequest', () => {
   })
 
   describe('resilience pre-filter', () => {
-    it('never returns a candidate whose provider circuit is open while another candidate is available', async () => {
+    it('demotes (never removes) a candidate whose connection breaker is open: it goes last while another candidate is available', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)
 
       const store = new InMemoryResilienceStore()
-      for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
 
       const router = makeRouter(['m1', 'm2'])
       const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
 
-      expect(result.models.map(m => m.model)).not.toContain('m1')
-      expect(result.models.map(m => m.model)).toContain('m2')
+      expect(result.models.map(m => m.model)).toEqual(['m2', 'm1'])
     })
 
-    it('records the resilience exclusion in the trace (both via emit and the returned trace array)', async () => {
+    it('traces the breaker demotion as router:demotes with reason resilience, and no exclusion', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)
 
       const store = new InMemoryResilienceStore()
-      for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
 
       const emit = vi.fn()
       const router = makeRouter(['m1', 'm2'])
       const result = await routeRequest(request, router, undefined, emit, undefined, undefined, undefined, store)
 
-      const emittedEntry = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:excluded')
-      expect(emittedEntry).toBeDefined()
-      expect(emittedEntry.details.excluded).toEqual([
-        { modelId: 'm1', level: 'provider', until: expect.any(Number) },
-      ])
+      const demotes = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:demotes')
+      expect(demotes?.details.demoted).toEqual({ m1: ['resilience'] })
+      expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:excluded')).toBeUndefined()
+      expect(result.trace.find(e => e.message === 'resilience:excluded')).toBeUndefined()
+    })
 
-      const tracedEntry = result.trace.find(e => e.message === 'resilience:excluded')
-      expect(tracedEntry).toBeDefined()
+    it('a cooldown still excludes (429/404 behaviour unchanged)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
     })
 
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
@@ -951,18 +962,18 @@ describe('routeRequest', () => {
       expect(emit.mock.calls.map((c: any) => c[0].message)).not.toContain('resilience:excluded')
     })
 
-    it('falls back to the single least-bad candidate instead of throwing when the store excludes every candidate', async () => {
+    it('keeps every candidate when all connection breakers are open: all demoted, none removed, no throw', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)
 
       const store = new InMemoryResilienceStore()
-      for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
-      for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'anthropic' }, { category: 'server' })
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m2' }, { category: 'server' })
 
       const router = makeRouter(['m1', 'm2'])
       const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
 
-      expect(result.models).toHaveLength(1)
+      expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'm2'])
     })
 
     it('passes candidates through unchanged when a store is provided but nothing is excluded', async () => {
@@ -989,14 +1000,77 @@ describe('routeRequest', () => {
       })
 
       const store = new InMemoryResilienceStore()
-      for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
 
+      const emit = vi.fn()
       const router = makeRouter(['m1', 'm2', 'm3'], [{ type: 'cheapest', enabled: true }])
+      const result = await routeRequest(request, router, undefined, emit, undefined, undefined, undefined, store)
+
+      // m1 demoted by its open connection breaker, m2/m3 first → full policy-scoring path, m1 last.
+      expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'm2', 'm3'])
+      expect(result.models.at(-1)?.model).toBe('m1')
+      expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:demotes')?.details.demoted).toEqual({ m1: ['resilience'] })
+    })
+  })
+
+  describe('demoted candidates (ROUT-985)', () => {
+    it('weighted-random: a model with an open breaker is last in all 100 draws and marked unhealthy', async () => {
+      mockIsAllowed.mockResolvedValue(true)
+      mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.5 }, { model: 'm3', point: 0.2 }] })
+      const { instances, connections } = splitModelsIntoInstancesConnections([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockReadConfig.mockImplementation(async (key: string) => {
+        if (key === 'connections') return connections as never
+        if (key === 'instances') return instances as never
+        if (key === 'profiles') return [{
+          id: 'prof-1', kind: 'routing', version: 1, label: 'P', builtin: false,
+          policies: [{ type: 'cheapest', enabled: true }], selector: 'weighted-random', fallbackStrategy: 'retry-after-cooldown',
+          rankingAlgorithm: 'default',
+        }] as never
+        return [] as never
+      })
+      const store = new InMemoryResilienceStore()
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
+      const router = { ...makeRouter(['m1', 'm2', 'm3']), routingProfileId: 'prof-1' }
+
+      for (let i = 0; i < 100; i++) {
+        const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+        expect(result.models.at(-1)).toMatchObject({ model: 'm1', unhealthy: true })
+        expect(result.models.filter(m => m.unhealthy)).toHaveLength(1)
+      }
+    })
+  })
+
+  describe('two health-demoted candidates (ROUT-985)', () => {
+    it('the one over the rate only (smoothed score > 0) goes ahead of the one in cooldown (point 0)', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockHealthPolicy.mockResolvedValue({
+        routing: [{ model: 'm1', point: 0 }, { model: 'm2', point: 0.3 }, { model: 'm3', point: 1 }],
+        demotes: ['m1', 'm2'],
+      })
+      const router = makeRouter(['m1', 'm2', 'm3'], [{ type: 'health', enabled: true }])
+      const result = await routeRequest(request, router)
+      expect(result.models.map(m => m.model)).toEqual(['m3', 'm2', 'm1'])
+      expect(result.models.filter(m => m.unhealthy).map(m => m.model)).toEqual(['m2', 'm1'])
+    })
+  })
+
+  describe('demoted candidates and decision-model ranking (ROUT-985)', () => {
+    it('asks the decision model once, on the non-demoted group only', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.5 }, { model: 'm3', point: 0.2 }] })
+      const store = new InMemoryResilienceStore()
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
+      const spy = vi.spyOn(RANKING_MAP, 'decision-model')
+      const router = { ...makeRouter(['m1', 'm2', 'm3'], [{ type: 'cheapest', enabled: true }]), rankingAlgorithm: 'decision-model' as const }
+
       const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
 
-      // m1 excluded by resilience, m2/m3 remain → full policy-scoring path (2+ candidates), not the bypass.
-      expect(result.models.map(m => m.model).sort()).toEqual(['m2', 'm3'])
-      expect(result.trace.find(e => e.message === 'resilience:excluded')).toBeDefined()
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(spy.mock.calls[0]![0].scoringCandidates.map(c => c.model.id)).toEqual(['m2', 'm3'])
+      expect(result.models.at(-1)?.model).toBe('m1')
+      spy.mockRestore()
     })
   })
 

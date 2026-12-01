@@ -7,6 +7,8 @@ export interface RoutingCandidate {
   weight: number;
   /** Optional per-router system prompt override for this model */
   prompt?: string;
+  /** Demoted as unhealthy (health policy or open breaker): last resort, never retried by `retry-after-cooldown`. */
+  unhealthy?: true;
 }
 
 export interface RoutingResponse {

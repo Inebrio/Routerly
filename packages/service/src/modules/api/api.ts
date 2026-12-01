@@ -3854,7 +3854,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       else status = 'unavailable';
 
       const keys = resilienceKeys(model);
-      const circuitState: ResilienceState = breakerByKey.get(`${keys.provider.level}:${keys.provider.id}`)?.state ?? 'closed';
+      // The breaker lives on the connection (ROUT-985): the column shows the connection that serves this model.
+      const circuitState: ResilienceState = breakerByKey.get(`${keys.connection.level}:${keys.connection.id}`)?.state ?? 'closed';
       const cooldownUntil = breakerByKey.get(`${keys.connection.level}:${keys.connection.id}`)?.cooldownUntil ?? null;
       const lockoutUntil = breakerByKey.get(`${keys.model.level}:${keys.model.id}`)?.lockoutUntil ?? null;
 
