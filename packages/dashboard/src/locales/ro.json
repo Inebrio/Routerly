@@ -2927,7 +2927,7 @@
           "model": "Model",
           "provider": "Furnizor",
           "status": "Stare",
-          "circuit": "Circuit",
+          "circuit": "Întrerupător",
           "errorRate": "Rată erori (5m)",
           "p95Latency": "Latență P95 (1h)",
           "requests": "Cereri (1h)",

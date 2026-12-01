@@ -14,6 +14,7 @@ vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn(
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { cheapestPolicy } from './policies/cheapest.js'
@@ -1007,6 +1008,52 @@ describe('routeRequest', () => {
       expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'm2', 'm3'])
       expect(result.models.at(-1)?.model).toBe('m1')
       expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:demotes')?.details.demoted).toEqual({ m1: ['resilience'] })
+    })
+  })
+
+  describe('demoted candidates (ROUT-985)', () => {
+    it('weighted-random: a model with an open breaker is last in all 100 draws and marked unhealthy', async () => {
+      mockIsAllowed.mockResolvedValue(true)
+      mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.5 }, { model: 'm3', point: 0.2 }] })
+      const { instances, connections } = splitModelsIntoInstancesConnections([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockReadConfig.mockImplementation(async (key: string) => {
+        if (key === 'connections') return connections as never
+        if (key === 'instances') return instances as never
+        if (key === 'profiles') return [{
+          id: 'prof-1', kind: 'routing', version: 1, label: 'P', builtin: false,
+          policies: [{ type: 'cheapest', enabled: true }], selector: 'weighted-random', fallbackStrategy: 'retry-after-cooldown',
+          rankingAlgorithm: 'default',
+        }] as never
+        return [] as never
+      })
+      const store = new InMemoryResilienceStore()
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
+      const router = { ...makeRouter(['m1', 'm2', 'm3']), routingProfileId: 'prof-1' }
+
+      for (let i = 0; i < 100; i++) {
+        const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+        expect(result.models.at(-1)).toMatchObject({ model: 'm1', unhealthy: true })
+        expect(result.models.filter(m => m.unhealthy)).toHaveLength(1)
+      }
+    })
+  })
+
+  describe('demoted candidates and decision-model ranking (ROUT-985)', () => {
+    it('asks the decision model once, on the non-demoted group only', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockCheapestPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0.5 }, { model: 'm3', point: 0.2 }] })
+      const store = new InMemoryResilienceStore()
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-m1' }, { category: 'server' })
+      const spy = vi.spyOn(RANKING_MAP, 'decision-model')
+      const router = { ...makeRouter(['m1', 'm2', 'm3'], [{ type: 'cheapest', enabled: true }]), rankingAlgorithm: 'decision-model' as const }
+
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(spy).toHaveBeenCalledTimes(1)
+      expect(spy.mock.calls[0]![0].scoringCandidates.map(c => c.model.id)).toEqual(['m2', 'm3'])
+      expect(result.models.at(-1)?.model).toBe('m1')
+      spy.mockRestore()
     })
   })
 

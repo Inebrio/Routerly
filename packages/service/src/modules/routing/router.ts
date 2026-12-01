@@ -594,7 +594,9 @@ export async function routeRequest(
   const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
   const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
-  const finalCandidates = last ? [...first.models, ...last.models] : first.models;
+  const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
+  const finalCandidates = (last ? [...first.models, ...last.models] : first.models)
+    .map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
   // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
   // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
   const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;

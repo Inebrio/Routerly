@@ -2927,7 +2927,7 @@
           "model": "Model",
           "provider": "Udbyder",
           "status": "Status",
-          "circuit": "Circuit",
+          "circuit": "Afbryder",
           "errorRate": "Fejlrate (5 min)",
           "p95Latency": "P95-svartid (1 time)",
           "requests": "Forespørgsler (1 time)",

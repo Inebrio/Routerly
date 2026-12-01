@@ -425,7 +425,7 @@ non-streaming:
 | Strategy | Behaviour |
 |----------|-----------|
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model the health policy has put on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
+| `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model demoted as unhealthy (health policy or open circuit breaker) or on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
 | `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
 
 - Streaming requests fail over only before the first chunk is sent.

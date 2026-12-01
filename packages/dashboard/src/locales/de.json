@@ -2927,7 +2927,7 @@
           "model": "Modell",
           "provider": "Anbieter",
           "status": "Status",
-          "circuit": "Circuit",
+          "circuit": "Schutzschalter",
           "errorRate": "Fehlerrate (5min)",
           "p95Latency": "P95-Latenz (1h)",
           "requests": "Anfragen (1h)",

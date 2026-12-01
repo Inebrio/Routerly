@@ -2927,7 +2927,7 @@
           "model": "Model",
           "provider": "Provider",
           "status": "Status",
-          "circuit": "Circuit",
+          "circuit": "सर्किट",
           "errorRate": "त्रुटी दर (5m)",
           "p95Latency": "P95 लेटेंसी (1h)",
           "requests": "विनंती (1h)",

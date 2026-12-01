@@ -2966,7 +2966,7 @@
           "model": "Modello",
           "provider": "Provider",
           "status": "Stato",
-          "circuit": "Circuit",
+          "circuit": "Circuito",
           "errorRate": "Tasso di errore (5min)",
           "p95Latency": "Latenza P95 (1h)",
           "requests": "Richieste (1h)",

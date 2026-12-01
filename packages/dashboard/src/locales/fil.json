@@ -2927,7 +2927,7 @@
           "model": "Model",
           "provider": "Provider",
           "status": "Status",
-          "circuit": "Circuit",
+          "circuit": "Sirkito",
           "errorRate": "Rate ng error (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Mga request (1h)",

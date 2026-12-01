@@ -501,7 +501,7 @@ chosen model fails before answering (network error, timeout, 5xx, 429):
 | Strategy | Behaviour |
 |----------|-----------|
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model the health policy has put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
+| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model demoted as unhealthy (by the health policy or by an open circuit breaker) or put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
 | `abort` | Stop at the first failure and return the provider error. No other model is tried. |
 
 Notes:
