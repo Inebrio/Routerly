@@ -99,6 +99,21 @@ describe('healthPolicy', () => {
     expect(result.demotes).toContain('a')
   })
 
+  it('both demoted: over-rate only ranks ahead of a model still in cooldown', async () => {
+    mockReadConfig.mockResolvedValue([
+      // a: breaker over the rate, last 3 are successes -> no cooldown
+      ...[20, 19, 18, 17, 16, 15, 14, 13].map(m => makeRecord('a', m, 'error')),
+      makeRecord('a', 3, 'success'), makeRecord('a', 2, 'success'), makeRecord('a', 1, 'success'),
+      // b: 3 consecutive recent errors -> cooldown
+      makeRecord('b', 3, 'error'), makeRecord('b', 2, 'error'), makeRecord('b', 1, 'error'),
+    ])
+    const result = await healthPolicy(makeInput([{ model: makeModel('a') }, { model: makeModel('b') }], { circuitBreaker: 0.2 }))
+    const [a, b] = result.routing
+    expect(result.demotes).toEqual(expect.arrayContaining(['a', 'b']))
+    expect(b!.point).toBe(0)
+    expect(a!.point).toBeGreaterThan(0)
+  })
+
   it('counts timeout as error for health', async () => {
     mockReadConfig.mockResolvedValue([
       makeRecord('a', 1, 'timeout'),

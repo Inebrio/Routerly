@@ -393,7 +393,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 ## Added by ROUT-896 (decision policy dashboard, 27/11/2026)
 - Intents on a routing profile had no way to pick candidate models, so a `decision` profile in mode intents could not be saved. Status: fixed in ROUT-896 (**Candidate models** inside each intent card, `IntentsEditor` `modelPool`).
 - Routing policy form — a router picks intent candidate models with chips on its target model rows, a profile with a `MultiSelect` in each intent card: two controls for one association. Where: `pages/router/RouterRoutingTab.tsx`, `components/IntentsEditor.tsx`. Status: open.
-- Trace, generic rows — `excludes`, `router:abstained policies [...]` and the `router:policies` JSON are shown raw. Where: `components/TraceEntryRenderer.tsx`. Found by the test of ROUT-896. Status: open.
+- Trace, generic rows — `excludes`, `router:abstained policies [...]`, `router:demotes` and the `router:policies` JSON are shown raw, as are the `Attempt 1`/`Final` labels (ROUT-985 test). Where: `components/TraceEntryRenderer.tsx`. Found by the test of ROUT-896. Status: open.
 - Locales — the word for an intent is not one per language: the mode label reads `common.routingPolicies.settings.modeIntents` (de «Absichten», translated in most languages), while several sentences keep «intent»/«Intent» (de, id, az, bn, fa, vi and others; `decision.intentsHint`, `trace.decisionPolicy.intent`, `semantic-intent` texts). Where: `packages/dashboard/src/locales`. Found while fixing the second return of ROUT-896. Status: open.
 - Decision policy form — with only a disabled decision model the select is empty with a link, not the empty state. Where: `components/DecisionPolicyFields.tsx`. Status: open.
 ## Found during ROUT-588 (27/11/2026)
@@ -516,5 +516,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - `llmMessages` — no production caller, but it passes the input without cache tokens to `calculateCost`. Status: open.
 
 ## Added by ROUT-985 (connection breaker demotes, 01/12/2026)
-- `llmMessages` does not record upstream faults to the resilience store — only the success side calls `recordSuccess` (`reverse-proxy/execute.ts`). A failing Anthropic messages-API call never opens the connection breaker, so the demotion of ROUT-985 does not apply to that path. Status: open.
+- `llmMessages` (`reverse-proxy/execute.ts`) records only successes to the resilience store, but it has no production caller: `/v1/messages` goes through `llmChat`/`llmStream`, which record faults too (evidence: `/opt/routerly/evidence/ROUT-985/anthropic-lane-r2.txt`). Good looks like: remove the dead function. Status: open.
+- 503 after all candidates fail — with the upstream servers down the message reads `Last failure: TypeError.` (the error class, not the cause such as connection refused). Where: `reverse-proxy/lanes/openai.ts` and `lanes/anthropic.ts` (`lastFailure`). Found by the test of ROUT-985. Status: open.
 - Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.

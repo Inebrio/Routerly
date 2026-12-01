@@ -8,8 +8,8 @@ import { healthResetAtFor } from '../../resilience/health-reset.js';
  *
  * Valuta la salute di ogni modello candidato in base al **tasso di errore**:
  * gli errori recenti pesano più di quelli vecchi grazie a un decadimento
- * esponenziale. Un "circuit breaker" porta il punteggio a 0 quando il tasso
- * pesato supera una soglia critica.
+ * esponenziale. Sopra la soglia critica ("circuit breaker") il modello va in coda
+ * (demoted) e il punto e' il punteggio smussato; in cooldown il punto e' 0.
  *
  * Per la valutazione della latenza/prestazioni usa la policy `performance`.
  *
@@ -56,20 +56,24 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
       && tail.every(r => r.outcome === 'error' || r.outcome === 'timeout')
       && now - new Date(tail[0]!.timestamp).getTime() < cooldownMs;
 
-    const { point, weightedErrorRate, errorScore } = decayWeightedErrorScore(
+    const { point, weightedErrorRate, errorScore, smoothedScore } = decayWeightedErrorScore(
       modelRecords, now, halfLifeMs, pseudoCounts, circuitBreaker,
     );
+    // Breaker over the rate (not in cooldown): demoted, but ranked by its smoothed
+    // score so a recovering model goes ahead of one still in cooldown.
+    const tripped = modelRecords.length > 0 && weightedErrorRate >= circuitBreaker;
 
     return {
       model:             c.model.id,
-      point:             inCooldown ? 0.0 : point,
+      point:             inCooldown ? 0.0 : tripped ? smoothedScore : point,
+      demoted:           inCooldown || tripped,
       recentCalls:       modelRecords.length,
       weightedErrorRate,
       errorScore,
     };
   });
 
-  // Point 0 = bad health: demoted (last resort), never excluded (ROUT-985).
-  const demotes = routing.filter(r => r.point === 0.0).map(r => r.model);
-  return { routing, ...(demotes.length > 0 ? { demotes } : {}) };
+  // Bad health (cooldown or breaker over the rate): demoted (last resort), never excluded (ROUT-985).
+  const demotes = routing.filter(r => r.demoted).map(r => r.model);
+  return { routing: routing.map(({ demoted: _d, ...r }) => r), ...(demotes.length > 0 ? { demotes } : {}) };
 };

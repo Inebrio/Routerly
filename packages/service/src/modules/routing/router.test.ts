@@ -22,6 +22,7 @@ import { contextPolicy } from './policies/context.js'
 import { capabilityPolicy } from './policies/capability.js'
 import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
+import { healthPolicy } from './policies/health.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
@@ -43,6 +44,7 @@ const mockCheapestPolicy = vi.mocked(cheapestPolicy)
 const mockCapabilityPolicy = vi.mocked(capabilityPolicy)
 const mockLlmPolicy = vi.mocked(llmPolicy)
 const mockFairnessPolicy = vi.mocked(fairnessPolicy)
+const mockHealthPolicy = vi.mocked(healthPolicy)
 
 afterEach(() => { vi.clearAllMocks() })
 
@@ -1035,6 +1037,21 @@ describe('routeRequest', () => {
         expect(result.models.at(-1)).toMatchObject({ model: 'm1', unhealthy: true })
         expect(result.models.filter(m => m.unhealthy)).toHaveLength(1)
       }
+    })
+  })
+
+  describe('two health-demoted candidates (ROUT-985)', () => {
+    it('the one over the rate only (smoothed score > 0) goes ahead of the one in cooldown (point 0)', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockHealthPolicy.mockResolvedValue({
+        routing: [{ model: 'm1', point: 0 }, { model: 'm2', point: 0.3 }, { model: 'm3', point: 1 }],
+        demotes: ['m1', 'm2'],
+      })
+      const router = makeRouter(['m1', 'm2', 'm3'], [{ type: 'health', enabled: true }])
+      const result = await routeRequest(request, router)
+      expect(result.models.map(m => m.model)).toEqual(['m3', 'm2', 'm1'])
+      expect(result.models.filter(m => m.unhealthy).map(m => m.model)).toEqual(['m2', 'm1'])
     })
   })
 

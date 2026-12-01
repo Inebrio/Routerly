@@ -96,7 +96,7 @@ No configuration options.
 
 Evaluates the weighted error rate for each model in a recent time window using exponential decay (recent errors weigh more than old ones). A Bayesian prior (`pseudoCounts`) prevents over-penalising models with little data.
 
-When the weighted error rate exceeds `circuitBreaker`, the model's score drops to `0.0` and the model goes last (demoted, not excluded: it is used only if the other candidates fail).
+When the weighted error rate exceeds `circuitBreaker`, or the model is in the cooldown after `consecutiveErrors` errors, the model goes last (demoted, not excluded: it is used only if the other candidates fail). A model in cooldown scores `0.0`; a model only over the rate keeps its smoothed score, so among demoted models one that is recovering is tried before one still in cooldown.
 
 | Config key | Default | Description |
 |------------|---------|-------------|
