@@ -4,12 +4,21 @@
  * reach the client.
  */
 
+import type { CallSettings } from '@routerly/shared';
+
 /** Per-call options an adapter may honour. Adapters that ignore them stay valid. */
 export interface CallOptions {
   /** Client request headers to forward to the provider (already filtered). */
   headers?: Record<string, string>;
   /** Called with the provider's response headers (already filtered) once known. */
   onResponseHeaders?: (headers: Record<string, string>) => void;
+  /**
+   * Router-chosen call settings already gated for this model. The adapter writes effort /
+   * verbosity in its own wire form; the output token cap arrives as the request's `max_tokens`.
+   */
+  callSettings?: CallSettings;
+  /** Aborted when the caller no longer wants the answer (client gone); adapters cancel the upstream request. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -58,4 +67,19 @@ export function forwardableResponseHeaders(headers: Headers | Record<string, str
  */
 export function developerAsSystem<T extends { role: string }>(messages: T[]): T[] {
   return messages.map((m) => (m.role === 'developer' ? { ...m, role: 'system' } : m));
+}
+
+/**
+ * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
+ * classifier sees the real HTTP status and retry-after instead of a generic fault.
+ */
+export async function upstreamError(response: Response, provider: string): Promise<Error> {
+  const text = await response.text().catch(() => '');
+  let body: unknown;
+  try { body = JSON.parse(text); } catch { /* non-JSON body */ }
+  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
+    status: response.status,
+    headers: Object.fromEntries(response.headers),
+    ...(body !== undefined ? { error: body } : {}),
+  });
 }

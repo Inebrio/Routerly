@@ -84,7 +84,7 @@ describe('AnthropicAdapter.chatCompletion', () => {
     }, makeModel())
 
     const callParams = mockCreate.mock.calls[0]![0]
-    expect(callParams.system).toBe('You are helpful.')
+    expect(callParams.system).toEqual([{ type: 'text', text: 'You are helpful.', cache_control: { type: 'ephemeral' } }])
     expect(callParams.messages).not.toContainEqual(expect.objectContaining({ role: 'system' }))
   })
 
@@ -105,6 +105,29 @@ describe('AnthropicAdapter.chatCompletion', () => {
     const callParams = mockCreate.mock.calls[0]![0]
     expect(callParams.thinking).toEqual({ type: 'enabled', budget_tokens: 10000 })
     expect(callParams.max_tokens).toBeGreaterThanOrEqual(16000)
+  })
+
+  it('translates the OpenAI client reasoning_effort to output_config.effort only on models that accept it (ROUT-306)', async () => {
+    mockCreate.mockResolvedValue({
+      id: 'm', model: 'x', content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 1, output_tokens: 1 },
+    })
+    const ask = (model: ModelConfig, reasoning_effort: string, opts?: Parameters<typeof adapter.chatCompletion>[2]) =>
+      adapter.chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }], reasoning_effort }, model, opts)
+
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high')
+    expect(mockCreate.mock.calls[0]![0].output_config).toEqual({ effort: 'high' })
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'minimal')
+    expect(mockCreate.mock.calls[1]![0].output_config).toEqual({ effort: 'low' })
+    // router-chosen effort wins over the client value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'high', { callSettings: { effort: 'low' } })
+    expect(mockCreate.mock.calls[2]![0].output_config).toEqual({ effort: 'low' })
+    // model without effort support never receives it
+    await ask(makeModel(), 'high')
+    expect(mockCreate.mock.calls[3]![0]).not.toHaveProperty('output_config')
+    // no equivalent value
+    await ask(makeModel({ id: 'claude-sonnet-4-6' }), 'none')
+    expect(mockCreate.mock.calls[4]![0]).not.toHaveProperty('output_config')
   })
 
   it('converts tool result messages to Anthropic format', async () => {
@@ -1132,6 +1155,7 @@ describe('AnthropicAdapter — tool declarations and tool calls', () => {
       name: 'get_weather',
       description: 'Get the weather for a city',
       input_schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] },
+      cache_control: { type: 'ephemeral' },
     }])
   })
 
@@ -1263,7 +1287,206 @@ describe('AnthropicAdapter developer role', () => {
     for await (const _ of adapter.streamCompletion(req, makeModel())) { void _ }
     for (const [params] of mockCreate.mock.calls) {
       expect(params.system).toBeDefined()
-      expect(params.messages).toEqual([{ role: 'user', content: 'hi' }])
+      expect(params.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: 'hi', cache_control: { type: 'ephemeral' } }] }])
     }
+  })
+})
+
+describe('AnthropicAdapter callSettings (ROUT-306)', () => {
+  const ok = { id: 'm', model: 'claude', content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }
+  const call = async (request: Record<string, unknown>, model: ModelConfig, callSettings?: Record<string, unknown>) => {
+    mockCreate.mockResolvedValue(ok)
+    await adapter.chatCompletion({ model: 'auto', messages: [{ role: 'user', content: 'hi' }], ...request } as never, model, callSettings ? { callSettings } as never : undefined)
+    return mockCreate.mock.calls[0]![0] as Record<string, unknown>
+  }
+  const think = makeModel({ capabilities: { thinking: true } })
+
+  it('no callSettings: no output_config', async () => {
+    expect(await call({}, makeModel())).not.toHaveProperty('output_config')
+  })
+
+  it('effort is sent as output_config.effort', async () => {
+    expect((await call({}, makeModel(), { effort: 'high' })).output_config).toEqual({ effort: 'high' })
+  })
+
+  it('thinking model without a router cap keeps today floor and budget', async () => {
+    const p = await call({ max_tokens: 2000 }, think, { effort: 'low' })
+    expect(p.thinking).toEqual({ type: 'enabled', budget_tokens: 10000 })
+    expect(p.max_tokens).toBe(16000)
+  })
+
+  it.each(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-opus-4-7', 'claude-sonnet-4-6'])(
+    '%s gets adaptive thinking, never budget_tokens',
+    async (id) => {
+      const m = makeModel({ id, capabilities: { thinking: true } })
+      const p = await call({ max_tokens: 2000 }, m)
+      expect(p.thinking).toEqual({ type: 'adaptive' })
+      expect(p.max_tokens).toBe(16000)
+      mockCreate.mockClear()
+      const q = await call({ max_tokens: 4000 }, m, { maxOutputTokens: 4000 })
+      expect(q.thinking).toEqual({ type: 'adaptive' })
+      expect(q.max_tokens).toBe(4000)
+    },
+  )
+
+  it.each(['claude-3-7-sonnet-20250219', 'claude-haiku-4-5', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-20250514', 'claude-opus-4-1', 'claude-3-5-sonnet-20241022', 'anthropic.claude-sonnet-4-5-20250929-v1:0'])(
+    '%s keeps enabled thinking with budget_tokens',
+    async (id) => {
+      const p = await call({ max_tokens: 2000 }, makeModel({ id, capabilities: { thinking: true } }))
+      expect(p.thinking).toEqual({ type: 'enabled', budget_tokens: 10000 })
+    },
+  )
+
+  it('thinking model with a router cap: no 16000 floor, budget clamped below max_tokens', async () => {
+    const p = await call({ max_tokens: 4000 }, think, { maxOutputTokens: 4000 })
+    expect(p.max_tokens).toBe(4000)
+    expect(p.thinking).toEqual({ type: 'enabled', budget_tokens: 3999 })
+    const q = await (async () => { mockCreate.mockClear(); return call({ max_tokens: 50000 }, think, { maxOutputTokens: 50000 }) })()
+    expect(q.thinking).toEqual({ type: 'enabled', budget_tokens: 10000 })
+    expect(q.max_tokens).toBe(50000)
+  })
+
+  it('thinking model with a router cap <= 1024: thinking omitted', async () => {
+    const p = await call({ max_tokens: 1024 }, think, { maxOutputTokens: 1024 })
+    expect(p).not.toHaveProperty('thinking')
+    expect(p.max_tokens).toBe(1024)
+  })
+
+  it('stream path writes output_config too', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of adapter.streamCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }] }, makeModel(), { callSettings: { effort: 'medium' } } as never)) { void _ }
+    expect((mockCreate.mock.calls[0]![0] as Record<string, unknown>).output_config).toEqual({ effort: 'medium' })
+  })
+})
+
+describe('AnthropicAdapter json_object response_format', () => {
+  const ok = { id: 'm', model: 'claude-haiku-4-5', content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn',
+    usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }
+  const rf = { type: 'json_object' } as const
+
+  it('adds a JSON instruction to a string system prompt and sends no response_format', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const p = mockCreate.mock.calls.at(-1)![0]
+    expect(p.system[0].text).toMatch(/^Be brief\.\n\nRespond with a single valid JSON object/)
+    expect(p).not.toHaveProperty('response_format')
+  })
+
+  it('creates the system prompt when absent and appends a block to an array system prompt', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const a = new AnthropicAdapter()
+    await a.chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system[0].text).toMatch(/JSON object/)
+    await a.chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'system', content: [{ type: 'text', text: 'S' }] }, { role: 'user', content: 'x' }] } as any, makeModel())
+    const sys = mockCreate.mock.calls.at(-1)![0].system
+    expect(sys).toHaveLength(2)
+    expect(sys[1].text).toMatch(/JSON object/)
+  })
+
+  it('leaves the request untouched without json_object', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: { type: 'text' },
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].system).toBeUndefined()
+  })
+
+  it('strips a wrapping markdown fence from the reply', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('{"a": 1}')
+  })
+
+  it('keeps the fence when json_object was not requested', async () => {
+    mockCreate.mockResolvedValue({ ...ok, content: [{ type: 'text', text: '```json\n{"a": 1}\n```' }] })
+    const r = await new AnthropicAdapter().chatCompletion({ model: 'auto',
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    expect(r.choices[0]!.message.content).toBe('```json\n{"a": 1}\n```')
+  })
+
+  it('strips the fence from a streamed reply', async () => {
+    const parts = ['``', '`json\n{"a"', ': 1}\n``', '`']
+    const events = [
+      { type: 'message_start', message: { id: 'msg-j', usage: { input_tokens: 5 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text' } },
+      ...parts.map((text) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1 } },
+    ]
+    mockCreate.mockReturnValue({ [Symbol.asyncIterator]: async function* () { for (const e of events) yield e } })
+    let out = ''
+    for await (const c of new AnthropicAdapter().streamCompletion({ model: 'auto', response_format: rf,
+      messages: [{ role: 'user', content: 'x' }] } as any, makeModel())) {
+      out += (c as { choices: { delta: { content?: string } }[] }).choices[0]!.delta.content ?? ''
+    }
+    expect(out).toBe('{"a": 1}')
+  })
+})
+
+describe('AnthropicAdapter json_schema response_format', () => {
+  const ok = { id: 'm', model: 'claude-haiku-4-5', content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn',
+    usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }
+  const rf = { type: 'json_schema', json_schema: { name: 's', schema: { type: 'object', properties: { n: { type: 'object', properties: {} }, l: { type: 'array', items: { type: 'object' } } } } } }
+
+  it('maps to output_config.format with additionalProperties:false on every object', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: rf, messages: [{ role: 'user', content: 'x' }] } as any, makeModel())
+    const p = mockCreate.mock.calls.at(-1)![0]
+    expect(p.output_config.format).toEqual({ type: 'json_schema', schema: { type: 'object', additionalProperties: false,
+      properties: { n: { type: 'object', properties: {}, additionalProperties: false }, l: { type: 'array', items: { type: 'object', additionalProperties: false } } } } })
+    expect(p).not.toHaveProperty('response_format')
+    expect(p.system).toBeUndefined()
+  })
+
+  it('keeps an explicit additionalProperties and merges with effort', async () => {
+    mockCreate.mockResolvedValue(ok)
+    const r2 = { type: 'json_schema', json_schema: { schema: { type: 'object', additionalProperties: true } } }
+    await new AnthropicAdapter().chatCompletion({ model: 'auto', response_format: r2, messages: [{ role: 'user', content: 'x' }] } as any,
+      makeModel(), { callSettings: { effort: 'low' } } as never)
+    const oc = mockCreate.mock.calls.at(-1)![0].output_config
+    expect(oc.format.schema.additionalProperties).toBe(true)
+    expect(oc.effort).toBe('low')
+  })
+
+  it('applies on the stream path', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of new AnthropicAdapter().streamCompletion({ model: 'x', response_format: rf, messages: [{ role: 'user', content: 'hi' }] } as never, makeModel())) { void _ }
+    expect(mockCreate.mock.calls.at(-1)![0].output_config.format.type).toBe('json_schema')
+  })
+})
+
+describe('AnthropicAdapter — automatic prompt caching (ROUT-678)', () => {
+  const ok = { id: 'm', model: 'claude', content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }
+  const tools = [
+    { type: 'function', function: { name: 'a', parameters: { type: 'object' } } },
+    { type: 'function', function: { name: 'b', parameters: { type: 'object' } } },
+  ]
+
+  it('marks last tool, system and last message block on chat', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await adapter.chatCompletion({ model: 'x', tools, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never, makeModel())
+    const p = mockCreate.mock.calls[0]![0]
+    const cc = { type: 'ephemeral' }
+    expect(p.tools[0].cache_control).toBeUndefined()
+    expect(p.tools[1].cache_control).toEqual(cc)
+    expect(p.system).toEqual([{ type: 'text', text: 'sys', cache_control: cc }])
+    expect(p.messages[0].content).toEqual([{ type: 'text', text: 'hi', cache_control: cc }])
+  })
+
+  it('marks the same prefix on stream', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of adapter.streamCompletion({ model: 'x', tools, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }] } as never, makeModel())) { void _ }
+    const p = mockCreate.mock.calls[0]![0]
+    expect(p.tools[1].cache_control).toEqual({ type: 'ephemeral' })
+    expect(p.system[0].cache_control).toEqual({ type: 'ephemeral' })
+    expect(p.messages[0].content[0].cache_control).toEqual({ type: 'ephemeral' })
+  })
+
+  it('leaves the request untouched when the client already set cache_control', async () => {
+    mockCreate.mockResolvedValue(ok)
+    await adapter.chatCompletion({ model: 'x', messages: [{ role: 'system', content: [{ type: 'text', text: 's', cache_control: { type: 'ephemeral' } }] }, { role: 'user', content: 'hi' }] } as never, makeModel())
+    const p = mockCreate.mock.calls[0]![0]
+    expect(p.messages[0].content).toBe('hi')
   })
 })

@@ -4,11 +4,17 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }))
 
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot, isAllowedForRoutingModel } from './budget.js'
 import { readConfig } from '../config/loader.js'
-import type { ModelConfig, RouterConfig, UsageRecord } from '@routerly/shared'
+import { deferRecord, resetPendingUsage } from '../usage/pending.js'
+import type { ModelConfig, RouterConfig, SpendGroupConfig, UsageRecord } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
+// readConfig serves both the usage log and the spend groups: answer by key.
+let groupsFixture: SpendGroupConfig[] = []
+function mockUsage(records: unknown[]) {
+  mockReadConfig.mockImplementation((async (key: string) => (key === 'spendGroups' ? groupsFixture : records)) as never)
+}
 
-afterEach(() => { vi.clearAllMocks() })
+afterEach(() => { vi.clearAllMocks(); resetPendingUsage(); groupsFixture = [] })
 
 function makeModel(id: string, limits: any[] = []): ModelConfig {
   return {
@@ -44,13 +50,13 @@ describe('isAllowed', () => {
   })
 
   it('returns true when no limits configured', async () => {
-    mockReadConfig.mockResolvedValue([])
+    mockUsage([])
     const result = await isAllowed(makeModel('m'), makeRouter('m'))
     expect(result).toBe(true)
   })
 
   it('returns false when daily cost limit exceeded', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0), makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0), makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{
@@ -63,7 +69,7 @@ describe('isAllowed', () => {
   })
 
   it('returns true when cost is below the limit', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{
@@ -76,7 +82,7 @@ describe('isAllowed', () => {
   })
 
   it('applies token-level limitsMode=disable to remove all limits', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 100, 0)])
+    mockUsage([makeRecord('m', 100, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{
@@ -93,7 +99,7 @@ describe('isAllowed', () => {
   })
 
   it('checks calls limit metric', async () => {
-    mockReadConfig.mockResolvedValue([
+    mockUsage([
       makeRecord('m', 0, 0), makeRecord('m', 0, 0), makeRecord('m', 0, 0),
     ])
     const router: RouterConfig = {
@@ -104,7 +110,7 @@ describe('isAllowed', () => {
   })
 
   it('uses rolling window type', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -116,7 +122,7 @@ describe('isAllowed', () => {
   })
 
   it('handles global model limits (no router-level limits)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const globalModel = makeModel('m', [{ metric: 'cost', windowType: 'period', period: 'daily', value: 3 }])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
@@ -128,7 +134,7 @@ describe('isAllowed', () => {
 
 describe('getViolatedLimits', () => {
   it('returns empty array when all limits are satisfied', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 1, 0)])
+    mockUsage([makeRecord('m', 1, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }] }],
@@ -138,7 +144,7 @@ describe('getViolatedLimits', () => {
   })
 
   it('returns violated limit snapshots', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 10, 0)])
+    mockUsage([makeRecord('m', 10, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 5 }] }],
@@ -157,7 +163,7 @@ describe('getLimitUsageSnapshot', () => {
   })
 
   it('returns snapshot with correct current and remaining', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 3, 0)])
+    mockUsage([makeRecord('m', 3, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }] }],
@@ -170,7 +176,7 @@ describe('getLimitUsageSnapshot', () => {
   })
 
   it('returns snapshot for rolling window', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'day', value: 5 }] }],
@@ -182,18 +188,18 @@ describe('getLimitUsageSnapshot', () => {
 
 describe('isAllowedForRoutingModel', () => {
   it('returns true when no global limits', async () => {
-    mockReadConfig.mockResolvedValue([])
+    mockUsage([])
     expect(await isAllowedForRoutingModel(makeModel('m'), 'proj-1')).toBe(true)
   })
 
   it('returns false when global limit exceeded', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 10, 0)])
+    mockUsage([makeRecord('m', 10, 0)])
     const modelWithLimit = makeModel('m', [{ metric: 'cost', windowType: 'period', period: 'daily', value: 5 }])
     expect(await isAllowedForRoutingModel(modelWithLimit, 'proj-1')).toBe(false)
   })
 
   it('uses legacy globalThresholds when limits is empty', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 10, 0)])
+    mockUsage([makeRecord('m', 10, 0)])
     const modelWithLegacy: any = { ...makeModel('m'), limits: undefined, globalThresholds: { daily: 5 } }
     expect(await isAllowedForRoutingModel(modelWithLegacy, 'proj-1')).toBe(false)
   })
@@ -201,7 +207,7 @@ describe('isAllowedForRoutingModel', () => {
 
 describe('isAllowed - more metric types', () => {
   it('checks input_tokens metric', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'input_tokens', windowType: 'period', period: 'daily', value: 50 }] }],
@@ -210,7 +216,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('checks output_tokens metric', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'output_tokens', windowType: 'period', period: 'daily', value: 30 }] }],
@@ -219,7 +225,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('checks total_tokens metric', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'total_tokens', windowType: 'period', period: 'daily', value: 100 }] }],
@@ -228,7 +234,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('handles hourly period', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'hourly', value: 3 }] }],
@@ -237,7 +243,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('handles yearly period', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'yearly', value: 3 }] }],
@@ -246,7 +252,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('handles legacy window string via legacyWindowToPeriod', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'month', value: 3 } as any] }],
@@ -255,7 +261,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('handles legacy window year', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'year', value: 3 } as any] }],
@@ -264,7 +270,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('handles extend limitsMode at token level', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 3, 0)])
+    mockUsage([makeRecord('m', 3, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }] }],
@@ -278,7 +284,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('getLimitUsageSnapshot for input_tokens', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'input_tokens', windowType: 'period', period: 'daily', value: 500 }] }],
@@ -289,7 +295,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('getLimitUsageSnapshot for output_tokens', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'output_tokens', windowType: 'period', period: 'daily', value: 500 }] }],
@@ -299,7 +305,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('getLimitUsageSnapshot for total_tokens', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 0, 0)])
+    mockUsage([makeRecord('m', 0, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'total_tokens', windowType: 'period', period: 'daily', value: 500 }] }],
@@ -309,7 +315,7 @@ describe('isAllowed - more metric types', () => {
   })
 
   it('getLimitUsageSnapshot for rolling window with plural label', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'rolling', rollingAmount: 7, rollingUnit: 'day', value: 100 }] }],
@@ -336,13 +342,13 @@ describe('startOfPeriod weekly – Sunday boundary (line 19)', () => {
       latencyMs: 300, outcome: 'success', callType: 'completion',
       costInput: 2.5, costOutput: 2.5, priceInput: 1, priceOutput: 3,
     } as UsageRecord
-    mockReadConfig.mockResolvedValue([record])
+    mockUsage([record])
 
     // We cannot control `new Date()` inside budget.ts directly, but we can verify
     // the branch is hit by using a weekly-period limit with a cost that would only
     // be exceeded if Monday falls within the window (day===0 path returns -6 diff).
     // Use a fresh record made "right now" — cost=5, limit=3 → should fail
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'weekly', value: 3 }] }],
@@ -354,7 +360,7 @@ describe('startOfPeriod weekly – Sunday boundary (line 19)', () => {
 // ─── legacyWindowToPeriod – all branches (lines 52-57) ─────────────────────────
 describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   it('maps window "minute" → hourly (line 52)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'minute', value: 3 } as any] }],
@@ -363,7 +369,7 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   })
 
   it('maps window "hour" → hourly (line 52)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'hour', value: 3 } as any] }],
@@ -372,7 +378,7 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   })
 
   it('maps window "day" → daily (line 53)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'day', value: 3 } as any] }],
@@ -381,7 +387,7 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   })
 
   it('maps window "week" → weekly (line 54)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'week', value: 3 } as any] }],
@@ -390,7 +396,7 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   })
 
   it('maps unknown window → daily (default, line 57)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'unknown_unit', value: 3 } as any] }],
@@ -399,7 +405,7 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
   })
 
   it('maps undefined window → daily (default, line 57)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       // no windowType, no window, no period → falls through to legacyWindowToPeriod(undefined) → 'daily'
@@ -412,25 +418,25 @@ describe('legacyWindowToPeriod via legacy window field (lines 52–57)', () => {
 // ─── legacyToLimits – daily and weekly thresholds (lines 68-69) ────────────────
 describe('legacyToLimits via model.globalThresholds (lines 68–69)', () => {
   it('converts globalThresholds.daily to a Limit (line 68)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const modelWithLegacy: any = { ...makeModel('m'), limits: [], globalThresholds: { daily: 3 } }
     expect(await isAllowedForRoutingModel(modelWithLegacy, 'proj-1')).toBe(false)
   })
 
   it('converts globalThresholds.weekly to a Limit (line 69)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const modelWithLegacy: any = { ...makeModel('m'), limits: [], globalThresholds: { weekly: 3 } }
     expect(await isAllowedForRoutingModel(modelWithLegacy, 'proj-1')).toBe(false)
   })
 
   it('converts globalThresholds.monthly to a Limit', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const modelWithLegacy: any = { ...makeModel('m'), limits: [], globalThresholds: { monthly: 3 } }
     expect(await isAllowedForRoutingModel(modelWithLegacy, 'proj-1')).toBe(false)
   })
 
   it('returns [] when thresholds is undefined (legacyToLimits guard, line 65)', async () => {
-    mockReadConfig.mockResolvedValue([])
+    mockUsage([])
     const modelNoThresholds: any = { ...makeModel('m'), limits: [], globalThresholds: undefined }
     // No limits → isAllowedForRoutingModel returns true
     expect(await isAllowedForRoutingModel(modelNoThresholds, 'proj-1')).toBe(true)
@@ -440,7 +446,7 @@ describe('legacyToLimits via model.globalThresholds (lines 68–69)', () => {
 // ─── resolveLimits – null obj guard (line 77) ──────────────────────────────────
 describe('resolveLimits with undefined obj (line 77)', () => {
   it('returns [] when router model ref has no limits and no thresholds', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     // router model ref has neither limits nor thresholds → resolveLimits(obj) returns []
     // resolveLevel returns null → applyResolution passes through global limits (none) → []
     const modelNoGlobal = makeModel('m') // no global limits either
@@ -456,7 +462,7 @@ describe('resolveLimits with undefined obj (line 77)', () => {
 // ─── rolling window defaults (lines 131-133) ───────────────────────────────────
 describe('checkLimits rolling window defaults (lines 131–133)', () => {
   it('uses rollingAmount=1 when rollingAmount is absent (line 131)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -469,7 +475,7 @@ describe('checkLimits rolling window defaults (lines 131–133)', () => {
   })
 
   it('uses rollingUnit="day" when rollingUnit is absent (line 132)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -483,7 +489,7 @@ describe('checkLimits rolling window defaults (lines 131–133)', () => {
   })
 
   it('falls back to 86_400_000 ms for unknown rollingUnit (line 133)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -498,7 +504,7 @@ describe('checkLimits rolling window defaults (lines 131–133)', () => {
 // ─── getLimitUsageSnapshot – globalThresholds path and rolling defaults (lines 183, 191, 208-213, 222) ──
 describe('getLimitUsageSnapshot – additional branches', () => {
   it('uses globalThresholds when model.limits is empty (line 183)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const modelWithLegacy: any = { ...makeModel('m'), limits: [], globalThresholds: { daily: 10 } }
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
@@ -522,7 +528,7 @@ describe('getLimitUsageSnapshot – additional branches', () => {
   })
 
   it('snapshot rolling window with rollingAmount defaulting to 1 (line 209)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -536,7 +542,7 @@ describe('getLimitUsageSnapshot – additional branches', () => {
   })
 
   it('snapshot rolling window with rollingUnit defaulting to "day" (line 210)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{
@@ -551,7 +557,7 @@ describe('getLimitUsageSnapshot – additional branches', () => {
   })
 
   it('snapshot uses legacyWindowToPeriod when period and windowType absent (line 213)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 2, 0)])
+    mockUsage([makeRecord('m', 2, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', window: 'week', value: 100 } as any] }],
@@ -561,7 +567,7 @@ describe('getLimitUsageSnapshot – additional branches', () => {
   })
 
   it('snapshot counts calls metric (line 222)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 1, 0), makeRecord('m', 1, 0)])
+    mockUsage([makeRecord('m', 1, 0), makeRecord('m', 1, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 100 }] }],
@@ -572,7 +578,7 @@ describe('getLimitUsageSnapshot – additional branches', () => {
   })
 
   it('uses model.limits directly when non-empty (line 183 true branch)', async () => {
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const modelWithLimits: any = {
       ...makeModel('m'),
       limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 3 }],
@@ -595,7 +601,7 @@ describe('resolveLimits — line 77: obj is undefined (via resolveLevel pass-thr
     // To trigger resolveLimits(undefined): this is an internal call. We cover it indirectly
     // by calling getLimitUsageSnapshot with a model that has no global limits and a router
     // model ref that has no limits either → limits array stays empty → [] returned.
-    mockReadConfig.mockResolvedValue([])
+    mockUsage([])
     const model = makeModel('m', []) // no limits
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
@@ -612,7 +618,7 @@ describe('getLimitUsageSnapshot — line 210: unknown rollingUnit falls back to 
   it('uses 86_400_000ms fallback when rollingUnit is an unrecognised value', async () => {
     // Pass a rollingUnit value not in the ROLLING_UNIT_MS map → ?? 86_400_000 fires
     const record = makeRecord('m', 5, 0)  // cost=5, recent
-    mockReadConfig.mockResolvedValue([record])
+    mockUsage([record])
     const model = makeModel('m')
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
@@ -638,7 +644,7 @@ describe('startOfPeriod – Sunday (day === 0) branch (line 19)', () => {
   it('sets diff to -6 when current day is Sunday', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2024-06-09T12:00:00Z')) // Sunday
-    mockReadConfig.mockResolvedValue([makeRecord('m', 5, 0)])
+    mockUsage([makeRecord('m', 5, 0)])
     const router: RouterConfig = {
       id: 'proj-1', name: 'Test', tokens: [], members: [],
       models: [{ modelId: 'm', limits: [{ metric: 'cost', windowType: 'period', period: 'weekly', value: 3 }] }],
@@ -649,3 +655,74 @@ describe('startOfPeriod – Sunday (day === 0) branch (line 19)', () => {
   })
 })
 
+
+describe('isAllowed with records not yet stored (ROUT-627)', () => {
+  it('counts a deferred record: sequential calls stop exactly at the limit', async () => {
+    mockUsage([])
+    const model = makeModel('m')
+    const router = makeRouter('m', [{ metric: 'calls', windowType: 'period', period: 'daily', value: 3 }])
+    let ok = 0
+    for (let i = 0; i < 20; i++) {
+      if (!(await isAllowed(model, router))) break
+      ok++
+      deferRecord('t' + i, { ...makeRecord('m', 0), id: 'x' + i })
+    }
+    expect(ok).toBe(3)
+  })
+
+  it('does not count a record twice once it is also stored', async () => {
+    const rec = makeRecord('m', 0)
+    mockUsage([rec])
+    deferRecord('t', rec)
+    const router = makeRouter('m', [{ metric: 'calls', windowType: 'period', period: 'daily', value: 2 }])
+    expect(await isAllowed(makeModel('m'), router)).toBe(true)
+  })
+})
+
+
+describe('spend groups (ROUT-625)', () => {
+  const group = (id: string, routerIds: string[], limits: any[], parentId?: string): SpendGroupConfig =>
+    ({ id, name: id, routerIds, limits, ...(parentId ? { parentId } : {}), createdAt: '2026-01-01T00:00:00Z' })
+  const calls = (value: number) => [{ metric: 'calls', windowType: 'period', period: 'daily', value }]
+  const rec = (routerId: string, i: number) => ({ ...makeRecord('m', 1), id: `${routerId}-${i}`, routerId }) as UsageRecord
+  const routerIn = (id: string): RouterConfig => ({ id, name: id, tokens: [], members: [], models: [{ modelId: 'm' }] })
+
+  it('sums the spend of every router of the group and blocks them all', async () => {
+    groupsFixture = [group('team', ['a', 'b'], calls(3))]
+    mockUsage([rec('a', 1), rec('a', 2), rec('b', 1)])
+    expect(await isAllowed(makeModel('m'), routerIn('a'))).toBe(false)
+    expect(await isAllowed(makeModel('m'), routerIn('b'))).toBe(false)
+    expect(await isAllowed(makeModel('m'), routerIn('outside'))).toBe(true)
+    expect(await isAllowedForRoutingModel(makeModel('m'), 'b')).toBe(false)
+  })
+
+  it('stays allowed under the ceiling and ignores failed calls', async () => {
+    groupsFixture = [group('team', ['a', 'b'], calls(3))]
+    mockUsage([rec('a', 1), rec('b', 1), { ...rec('b', 2), outcome: 'error' } as UsageRecord])
+    expect(await isAllowed(makeModel('m'), routerIn('a'))).toBe(true)
+  })
+
+  it('a parent ceiling blocks the routers of its child groups; a child ceiling does not block the parent', async () => {
+    groupsFixture = [group('org', ['o'], calls(3)), group('team', ['t'], calls(1), 'org')]
+    mockUsage([rec('t', 1), rec('t', 2), rec('o', 1)])
+    expect(await isAllowed(makeModel('m'), routerIn('t'))).toBe(false)
+    // org has 3 calls = limit: org router blocked too; team only blocked by its own ceiling when org is below
+    mockUsage([rec('t', 1), rec('o', 1)])
+    expect(await isAllowed(makeModel('m'), routerIn('t'))).toBe(false) // team ceiling 1 reached
+    expect(await isAllowed(makeModel('m'), routerIn('o'))).toBe(true)
+  })
+
+  it('reports the violated group limit with its group name', async () => {
+    groupsFixture = [group('team', ['a'], calls(1))]
+    mockUsage([rec('a', 1)])
+    const v = await getViolatedLimits(makeModel('m'), routerIn('a'))
+    expect(v).toHaveLength(1)
+    expect(v[0]).toMatchObject({ group: 'team', metric: 'calls', value: 1, current: 1 })
+  })
+
+  it('a group without limits and a router in no group change nothing', async () => {
+    groupsFixture = [group('team', ['a'], [])]
+    mockUsage([rec('a', 1), rec('a', 2)])
+    expect(await isAllowed(makeModel('m'), routerIn('a'))).toBe(true)
+  })
+})

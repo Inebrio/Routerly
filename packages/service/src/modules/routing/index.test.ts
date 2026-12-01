@@ -77,12 +77,12 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined, undefined,
       )
       expect(ctx.candidates).toEqual([{ model: 'm1', weight: 1 }])
     })
 
-    it('resolves and forwards the container-registered resilience store as the 8th argument', async () => {
+    it('resolves and forwards the container-registered resilience store as the 8th argument (privacy extra is the 9th)', async () => {
       routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [] })
       const fakeStore = { isAvailable: vi.fn() } as unknown as ResilienceStore
       const { container, events, pipeline } = harness()
@@ -92,7 +92,7 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore, undefined,
       )
     })
   })
@@ -122,6 +122,7 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('all_models_excluded_by_policies')
     })
 
     it('returns the remembered upstream 401 instead of a 503 when every model is excluded', async () => {
@@ -137,6 +138,19 @@ describe('routing module', () => {
     })
 
     it.each([
+      ['openai', { error: { message: 'This router has only embedding models: add a chat model to serve chat requests.', type: 'server_error' } }],
+      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'This router has only embedding models: add a chat model to serve chat requests.' } }],
+    ] as const)('returns a clear 503 when the router has only embedding models (%s, ROUT-834)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('no_models_available: router has only embedding models (emb); add a chat model to serve chat requests'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+    })
+
+    it.each([
       ['openai', { error: { message: 'No model of this router is currently available.', type: 'server_error' } }],
       ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router is currently available.' } }],
     ] as const)('returns a provider-shaped 503 when the router has no models (%s)', async (protocol, body) => {
@@ -147,6 +161,20 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('no_models_available')
+    })
+
+    it.each([
+      ['openai', { error: { message: 'The model `openai/no-such-model` is not available on this router.', type: 'invalid_request_error', code: 'model_not_found' } }],
+      ['anthropic', { type: 'error', error: { type: 'not_found_error', message: 'The model `openai/no-such-model` is not available on this router.' } }],
+    ] as const)('returns a provider-shaped 404 for a model the router does not serve (%s, model-preference required)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('model_not_available: openai/no-such-model'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol, request: { model: 'openai/no-such-model', messages: [] } as any })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 404, body })
     })
 
     it('rethrows other routing errors', async () => {
@@ -159,6 +187,20 @@ describe('routing module', () => {
   })
 
   describe('routing.memory processor', () => {
+    it('remembers the first-round model for keepModelInToolLoop on both lanes, not on a continuation (ROUT-764)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
+      const first: any = { model: 'x', messages: [{ role: 'user', content: 'q-764' }] }
+      const router: any = { id: 'r764', policies: [], keepModelInToolLoop: true }
+      proc.run(baseCtx({ protocol: 'anthropic', router, request: first, candidates: [{ model: 'm1', weight: 1 }] }))
+      expect(recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
+      const cont: any = { model: 'x', messages: [...first.messages, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm2', weight: 1 }] }))
+      expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m1')
+    })
+
     it('does nothing for the anthropic protocol', async () => {
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })

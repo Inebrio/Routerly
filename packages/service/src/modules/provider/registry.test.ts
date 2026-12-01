@@ -78,12 +78,13 @@ describe('getProviderAdapter', () => {
     }
   })
 
-  it.each(['fireworks', 'cerebras'])('has an adapter for catalog provider %s (ROUT-367)', (id) => {
+  it.each(['fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'ollama-cloud'])('has an adapter for catalog provider %s (ROUT-367)', (id) => {
     expect(() => getProviderAdapter(makeModel(id))).not.toThrow()
   })
 
   it('every provider offered by a descriptor has an adapter (ROUT-367)', () => {
-    for (const { id } of providerDescriptorRegistry.ordered()) {
+    // Decision providers serve no chat requests, so they have no chat adapter.
+    for (const { id } of providerDescriptorRegistry.ordered().filter(d => d.protocol !== 'decision')) {
       expect(() => getProviderAdapter(makeModel(id)), id).not.toThrow()
     }
   })

@@ -174,6 +174,7 @@ export function anthropicToChatRequest(body: MessagesRequest): ChatCompletionReq
   const tools = anthropicToolsToOpenAI(body.tools);
   const toolChoice = anthropicToolChoiceToOpenAI(body.tool_choice);
 
+  const effort = (body.output_config as { effort?: unknown } | undefined)?.effort;
   return {
     model: body.model,
     messages: withSystem as ChatCompletionRequest['messages'],
@@ -181,6 +182,8 @@ export function anthropicToChatRequest(body: MessagesRequest): ChatCompletionReq
     stream: body.stream ?? false,
     ...(body.temperature != null ? { temperature: body.temperature } : {}),
     ...(body.top_p != null ? { top_p: body.top_p } : {}),
+    // the OpenAI adapter drops it for models that reject it
+    ...(effort === 'low' || effort === 'medium' || effort === 'high' ? { reasoning_effort: effort } : {}),
     ...(body.stop_sequences?.length ? { stop: body.stop_sequences } : {}),
     ...(tools ? { tools } : {}),
     ...(tools && toolChoice ? { tool_choice: toolChoice } : {}),
@@ -235,7 +238,8 @@ export function openAIToAnthropicResponse(response: any, upstreamModel: string, 
   return {
     // `||`, not `??`: providers that answer with an empty id/model must still yield
     // a usable message id and the model the client asked for.
-    id: response?.id || fallbackId || `msg-${Date.now()}`,
+    // OpenAI-style `chatcmpl-` ids are rewritten to the Anthropic `msg_` shape.
+    id: response?.id?.replace(/^chatcmpl-/, 'msg_') || fallbackId || `msg-${Date.now()}`,
     type: 'message',
     role: 'assistant',
     content,

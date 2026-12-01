@@ -179,7 +179,7 @@ describe('clients list', () => {
     const parsed = JSON.parse(lines.join('\n'));
     expect(parsed).toEqual([
       { id: 'claude-code', label: 'Claude Code', supportState: 'auto-configurable', modes: ['llm', 'mcp'] },
-      { id: 'claude-desktop', label: 'Claude Desktop', supportState: 'documented', modes: ['mcp'] },
+      { id: 'claude-desktop', label: 'Claude Desktop', supportState: 'documented', modes: ['llm', 'mcp'] },
       { id: 'cline', label: 'Cline', supportState: 'documented', modes: ['llm', 'mcp'] },
     ]);
   });
@@ -282,6 +282,46 @@ describe('clients endpoints', () => {
   });
 });
 
+// ─── clients examples ──────────────────────────────────────────────────────
+
+describe('clients examples', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('lists languages and variants without a language', async () => {
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples']);
+    expect(lines.join('\n')).toContain('curl, python');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('prints the snippet with the gateway root and a token placeholder', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://localhost:3000/' }] });
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples', 'curl', '--variant', 'streaming', '--router', 'Demo']);
+    const out = lines.join('\n');
+    expect(out).toContain('http://localhost:3000/v1/chat/completions');
+    expect(out).toContain('sk-rt-YOUR_TOKEN');
+    expect(out).toContain('curl -N');
+    expect(out).toContain('Router: Demo');
+  });
+
+  it('--json wraps the code', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://h' }] });
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'examples', 'python', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ language: 'python', variant: 'simple' });
+  });
+
+  it('exits 1 on an unknown language', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'clients', 'examples', 'cobol'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 // ─── clients doctor ────────────────────────────────────────────────────────
 
 describe('clients doctor', () => {
@@ -331,6 +371,7 @@ describe('clients doctor', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'doctor'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Could not check client configurator module: server error'));
   });
 });
 
@@ -358,6 +399,7 @@ describe('clients undo', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'clients', 'undo', 'no-such-backup'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Backup "no-such-backup" not found'));
     expect(mockRestoreBackup).not.toHaveBeenCalled();
   });
 
@@ -492,6 +534,19 @@ describe('clients configure', () => {
     vi.doUnmock('inquirer');
   });
 
+  it('declined consent with --json prints {"aborted":true}', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockRequireAccount.mockResolvedValueOnce(account);
+    vi.doMock('inquirer', () => ({
+      default: { prompt: vi.fn().mockResolvedValueOnce({ proceed: false }) },
+    }));
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--json']);
+    expect(mockAcquireToken).not.toHaveBeenCalled();
+    expect(JSON.parse(lines.join('\n'))).toEqual({ aborted: true });
+    vi.doUnmock('inquirer');
+  });
+
   it('--token supplied skips the consent prompt entirely', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockRequireAccount.mockResolvedValueOnce(account);
@@ -531,6 +586,41 @@ describe('clients configure', () => {
     expect(out).toContain(fakePlan.after);
     expect(out).toContain('configured');
     expect(out).toContain(fakeValidate.message);
+  });
+
+  it('masks the token in the printed plan and in --json, but applies the real plan', async () => {
+    const tokenPlan = { ...fakePlan, after: 'experimental_bearer_token = "sk-rt-abcdef0123456789abcdef0123456789"\n' };
+    for (const json of [false, true]) {
+      mockApi.mockResolvedValueOnce([baseRouter]);
+      mockRequireAccount.mockResolvedValueOnce(account);
+      mockAcquireToken.mockResolvedValueOnce('sk-rt-abcdef0123456789abcdef0123456789');
+      claudeCodeMock.plan.mockResolvedValueOnce(tokenPlan);
+      claudeCodeMock.apply.mockResolvedValueOnce(fakeApply);
+      claudeCodeMock.validate.mockResolvedValueOnce(fakeValidate);
+      const lines = collectLog();
+      await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--yes', ...(json ? ['--json'] : [])]);
+      const out = lines.join('\n');
+      expect(out).not.toContain('abcdef0123456789');
+      expect(out).toContain('sk-rt-***');
+      expect(claudeCodeMock.apply).toHaveBeenLastCalledWith(tokenPlan);
+    }
+  });
+
+  it('masks a previous Routerly token in before and a free-form --token entirely', async () => {
+    const old = `sk-rt-${'b'.repeat(64)}`;
+    const plan = { ...fakePlan, before: `tok = "${old}"\n`, after: 'tok = "my-free-key"\n' };
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockRequireAccount.mockResolvedValueOnce(account);
+    mockAcquireToken.mockResolvedValueOnce('my-free-key');
+    claudeCodeMock.plan.mockResolvedValueOnce(plan);
+    claudeCodeMock.apply.mockResolvedValueOnce(fakeApply);
+    claudeCodeMock.validate.mockResolvedValueOnce(fakeValidate);
+    const lines = collectLog();
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--yes']);
+    const out = lines.join('\n');
+    expect(out).not.toContain('bbbbbbbb');
+    expect(out).not.toContain('my-free');
+    expect(out).toContain('sk-rt-***');
   });
 
   it('outputs a parseable JSON result with --json', async () => {
@@ -574,15 +664,15 @@ describe('clients configure', () => {
     expect(parsed.steps).toContain('http://localhost:3000/v1');
   });
 
-  it('MCP-only client prints the MCP wiring and never mints a router token', async () => {
+  it('claude-desktop: prints the Cowork 3P gateway steps with a minted router token', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
     mockRequireAccount.mockResolvedValueOnce(account);
+    mockAcquireToken.mockResolvedValueOnce('sk-rt-cowork');
     const lines = collectLog();
-    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-desktop', '--yes']);
+    await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-desktop', '--router', 'my-api', '--yes']);
     const out = lines.join('\n');
-    expect(mockApi).not.toHaveBeenCalled();
-    expect(mockAcquireToken).not.toHaveBeenCalled();
-    expect(out).toContain('<YOUR_MCP_TOKEN>');
-    expect(out).toContain('mcpServers');
-    expect(out).toContain('routerly mcp token create');
+    expect(out).toContain('Gateway base URL: http://localhost:3000');
+    expect(out).toContain('sk-rt-cowork');
+    expect(out).not.toContain('Config file:');
   });
 });

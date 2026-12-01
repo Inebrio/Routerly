@@ -12,13 +12,14 @@ vi.mock('../reverse-proxy/execute.js', () => ({
 }));
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn(() => Promise.resolve()) }));
 vi.mock('../routing/intent/classifier.js', () => ({ classifyIntent: vi.fn() }));
-vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: vi.fn() }));
+vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: vi.fn(), embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
 
 import { checkGuardrails, buildRequestInjection, injectingRules, type GuardrailRouterCtx } from './guardrails.js';
 import { readConfig } from '../config/loader.js';
 import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/execute.js';
 import { trackUsage } from '../usage/tracker.js';
 import { classifyIntent } from '../routing/intent/classifier.js';
+import { PrivacyIneligibleError } from '../routing/privacy.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
 import type { GuardrailConfig, GuardrailRule } from '@routerly/shared';
 
@@ -173,6 +174,23 @@ describe('checkGuardrails — judge call usage attribution (BUG-4)', () => {
     expect(ctxArg.callType).toBe('guardrail'); // distinct sub-activity, counted once (BUG-5)
   });
 
+  it('judge body: temperature 0 + 300 tokens for gpt-4o-mini, no temperature + large budget for gpt-5-nano (ROUT-666)', async () => {
+    mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9}' } }] } as any);
+    for (const rule of [topicRule(), moderationRule()]) {
+      mockLlmChat.mockClear();
+      mockModels([judgeModel]);
+      await checkGuardrails('request', 'hi', baseConfig([rule]), pctx);
+      expect(mockLlmChat.mock.calls[0]![0].temperature).toBe(0);
+      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBe(300);
+
+      mockLlmChat.mockClear();
+      mockModels([{ ...judgeModel, id: 'openai/gpt-5-nano' }]);
+      await checkGuardrails('request', 'hi', baseConfig([{ ...rule, config: { ...rule.config, modelId: 'openai/gpt-5-nano' } } as any]), pctx);
+      expect(mockLlmChat.mock.calls[0]![0]).not.toHaveProperty('temperature');
+      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBeGreaterThanOrEqual(1000); // reasoning budget (ROUT-666)
+    }
+  });
+
   it('moderation judge over score triggers', async () => {
     mockModels([judgeModel]);
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9.5}' } }] } as any);
@@ -301,6 +319,29 @@ describe('checkGuardrails — semantic budget pre-gate (#77 C4)', () => {
     const result = await checkGuardrails('request', 'x', baseConfig([semanticRule]), pctx);
     expect(result.evaluated).toContainEqual(expect.objectContaining({ rule: `semantic:${judgeModel.id}`, outcome: 'skipped', reason: 'model-not-found' }));
     expect(mockCheckBudget).not.toHaveBeenCalled();
+  });
+});
+
+// ─── Privacy gate on the semantic embedding model ────────────────────────────
+
+describe('checkGuardrails — semantic privacy gate', () => {
+  const semanticRule: GuardrailRule = { type: 'semantic', target: 'request', config: { embeddingModelId: judgeModel.id, examples: ['x'], threshold: 0.8 } } as any;
+
+  it('skips (never embeds) a model the privacy requirements exclude, instead of failing the request', async () => {
+    mockModels([judgeModel]);
+    mockCheckBudget.mockRejectedValueOnce(new PrivacyIneligibleError(judgeModel.id, ['retention_unknown']));
+
+    const result = await checkGuardrails('request', 'secret text', baseConfig([semanticRule]), pctx);
+
+    expect(mockClassifyIntent).not.toHaveBeenCalled();
+    expect(result.triggered).toBeUndefined();
+    expect(result.evaluated).toContainEqual(expect.objectContaining({ rule: `semantic:${judgeModel.id}`, outcome: 'skipped' }));
+  });
+
+  it('still propagates a budget error (only privacy refusals are skipped)', async () => {
+    mockModels([judgeModel]);
+    mockCheckBudget.mockRejectedValueOnce(new BudgetExceededError(judgeModel.id));
+    await expect(checkGuardrails('request', 'x', baseConfig([semanticRule]), pctx)).rejects.toBeInstanceOf(BudgetExceededError);
   });
 });
 

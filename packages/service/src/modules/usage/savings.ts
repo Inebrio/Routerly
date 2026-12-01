@@ -9,7 +9,7 @@ import type {
   UsageSeriesPoint,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
-import { calculateCost } from '../../lib/cost.js';
+import { calculateCost, ratesFor } from '../../lib/cost.js';
 
 /** Median of a list. Returns 0 on an empty list, which every caller treats as "no estimate". */
 function median(values: number[]): number {
@@ -84,7 +84,8 @@ function computeOptimizerSavings(
   };
 
   for (const r of compared) {
-    const inputPerMillion = byId.get(r.modelId)?.cost.inputPerMillion ?? 0;
+    const price = byId.get(r.modelId)?.cost;
+    const inputPerMillion = price ? ratesFor(price, r.inputTokens).inputPerMillion : 0;
     for (const stat of r.optimizers ?? []) {
       const entry = entryFor(stat.id);
       if (stat.rolledBack) {
@@ -101,6 +102,31 @@ function computeOptimizerSavings(
   return [...entries.values()]
     .map(e => ({ ...e, costSaved: round(e.costSaved) }))
     .sort((a, b) => b.tokensSaved - a.tokensSaved);
+}
+
+/**
+ * What the compactor did over the compared records, apart from the optimizers
+ * (their `tokensSaved` is measured, this one is the compactor's own before/after).
+ * The summary calls it paid for are `compaction` records, which `isCompared`
+ * excludes, so their cost is summed over every record. A cached summary writes
+ * no record and costs 0.
+ */
+function computeCompactorSavings(
+  records: UsageRecord[],
+  compared: UsageRecord[],
+): NonNullable<SavingsSummary['compactor']> {
+  let calls = 0;
+  let tokensSaved = 0;
+  for (const r of compared) {
+    const c = r.compactor;
+    if (c?.outcome !== 'compacted' && c?.outcome !== 'target-missed') continue;
+    calls += 1;
+    tokensSaved += Math.max(0, c.tokensBefore - c.tokensAfter);
+  }
+  const summaryCostUsd = records
+    .filter(r => r.callType === 'compaction' && r.outcome === 'success')
+    .reduce((sum, r) => sum + (r.cost ?? 0), 0);
+  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd) };
 }
 
 /**
@@ -145,9 +171,10 @@ export function computeSavings(
     const cached = r.cachedInputTokens ?? 0;
     if (cached > 0) {
       const model = byId.get(r.modelId);
-      if (model) {
-        const full = model.cost.inputPerMillion ?? 0;
-        const cachedRate = model.cost.cachePerMillion ?? full;
+      if (model?.cost) {
+        const rates = ratesFor(model.cost, r.inputTokens);
+        const full = rates.inputPerMillion ?? 0;
+        const cachedRate = rates.cachePerMillion ?? full;
         cacheTokens += cached;
         cacheCost += (cached / 1_000_000) * (full - cachedRate);
       }
@@ -169,7 +196,7 @@ export function computeSavings(
     const model = byId.get(modelId);
     if (!model) continue; // a target model that no longer exists cannot be priced
     const cost = round(compared.reduce(
-      (sum, r) => sum + calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens),
+      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
       0,
     ));
     // Positive delta means the routed traffic came out cheaper than the baseline.
@@ -205,6 +232,7 @@ export function computeSavings(
     cache: { inputTokens: cacheTokens, cost: round(cacheCost) },
     baselines,
     optimizers: computeOptimizerSavings(compared, byId),
+    compactor: computeCompactorSavings(records, compared),
   };
 }
 
@@ -270,12 +298,12 @@ export function computeSeries(
     if (baselineModel) {
       point.baselineCost += calculateCost(
         r.inputTokens, r.outputTokens, baselineModel, r.cachedInputTokens, r.cacheCreationInputTokens,
-      );
+      ) ?? 0;
     }
     for (const model of priced) {
-      point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + calculateCost(
+      point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + (calculateCost(
         r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens,
-      );
+      ) ?? 0);
     }
     point.baselineLatencyMs += msPerOutputToken * r.outputTokens;
   }

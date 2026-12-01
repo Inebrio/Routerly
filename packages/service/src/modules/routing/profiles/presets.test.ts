@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import type { RoutingProfile } from '@routerly/shared'
+import { SELECTOR_TYPES, type RoutingProfile, type SecurityProfile } from '@routerly/shared'
 import { BUILTIN_PROFILES, LEGACY_BUILTIN_PROFILES, DEFAULT_PROFILE_ID, getBuiltin, listBuiltins } from './presets.js'
 
 const ROUTING_IDS = ['auto', 'cheap', 'fast', 'coding']
 const OPTIMIZER_IDS = ['optimizer-safe', 'optimizer-balanced', 'optimizer-aggressive']
-const EXPECTED_IDS = [...ROUTING_IDS, ...OPTIMIZER_IDS]
+const SECURITY_IDS = ['security-injection', 'security-pii', 'security-pii-reversible', 'security-complete']
+const EXPECTED_IDS = [...ROUTING_IDS, ...OPTIMIZER_IDS, ...SECURITY_IDS]
 
 const routing = (id: string): RoutingProfile => getBuiltin(id) as RoutingProfile
 
@@ -79,7 +80,7 @@ describe('BUILTIN_PROFILES', () => {
         { type: 'budget-remaining', enabled: true },
         { type: 'health', enabled: true },
       ],
-      selector: 'cheapest',
+      selector: 'argmax',
       fallbackStrategy: 'next-best',
     })
 
@@ -88,7 +89,7 @@ describe('BUILTIN_PROFILES', () => {
         { type: 'performance', enabled: true },
         { type: 'health', enabled: true },
       ],
-      selector: 'lowest-latency',
+      selector: 'argmax',
       fallbackStrategy: 'retry-after-cooldown',
     })
 
@@ -107,10 +108,17 @@ describe('BUILTIN_PROFILES', () => {
       policies: [
         { type: 'health', enabled: true },
         { type: 'cheapest', enabled: true },
+        { type: 'fairness', enabled: true },
       ],
-      selector: 'round-robin',
+      selector: 'argmax',
       fallbackStrategy: 'abort',
     })
+  })
+
+  it('every preset, current and legacy, uses a registered selector', () => {
+    for (const p of [...BUILTIN_PROFILES, ...LEGACY_BUILTIN_PROFILES]) {
+      if (p.kind === 'routing') expect(SELECTOR_TYPES).toContain(p.selector)
+    }
   })
 
   // The migration rewrites balanced -> auto without touching routing behaviour,
@@ -131,12 +139,32 @@ describe('BUILTIN_PROFILES', () => {
     expect(aggressive.slice(0, balanced.length)).toEqual(balanced)
   })
 
-  // Guardrails and PII rewrite the request, so no router may inherit them from
-  // a preset it never chose: security profiles are user-written only.
-  it('ships no security preset', () => {
-    expect(listBuiltins('security')).toEqual([])
-    expect(getBuiltin('security-standard')).toBeUndefined()
-    expect(getBuiltin('security-strict')).toBeUndefined()
+  // "No optimizer" is the router's `optimizerProfileId: null`, never a fake entry.
+  it('has no "none" optimizer preset', () => {
+    expect(getBuiltin('optimizer-none')).toBeUndefined()
+    expect(DEFAULT_PROFILE_ID.optimizer).toBe('optimizer-safe')
+  })
+
+  // ROUT-880: generic security presets use only existing judge-free policies and are never a default.
+  it('ships generic security presets built from existing policies only', () => {
+    expect(listBuiltins('security').map(p => p.id)).toEqual(SECURITY_IDS)
+    for (const p of listBuiltins('security') as SecurityProfile[]) {
+      expect(p.builtin).toBe(true)
+      expect(p.guardrails.rules).toEqual([])
+      expect(Object.isFrozen(p)).toBe(true)
+    }
+    const sec = (id: string) => getBuiltin(id) as SecurityProfile
+    expect(sec('security-injection').guardrails.detectInjection).toBe(true)
+    expect(sec('security-injection').pii.policies).toEqual([])
+    expect(sec('security-pii').pii.policies[0]).toMatchObject({ target: 'both', mode: 'redact' })
+    expect(sec('security-pii-reversible').pii.policies[0]).toMatchObject({ target: 'request', mode: 'reversible' })
+    expect(sec('security-complete').guardrails.detectInjection).toBe(true)
+    expect(sec('security-complete').pii.policies).toHaveLength(1)
+  })
+
+  it('has no default security preset', () => {
+    expect('security' in DEFAULT_PROFILE_ID).toBe(false)
+    expect(getBuiltin('security-none')).toBeUndefined()
   })
 })
 
@@ -144,7 +172,7 @@ describe('listBuiltins', () => {
   it.each([
     ['routing', ROUTING_IDS],
     ['optimizer', OPTIMIZER_IDS],
-    ['security', []],
+    ['security', SECURITY_IDS],
   ] as const)('returns only the %s presets', (kind, ids) => {
     expect(listBuiltins(kind).map(p => p.id)).toEqual(ids)
   })

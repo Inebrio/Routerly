@@ -20,6 +20,7 @@ vi.mock('../../lib/paths.js', () => ({
     audit: '/test/data/audit.json',
     updateAnnouncement: '/test/data/update-announcement.json',
     secret: '/test/config/secret',
+    usageLegacyJson: '/test/data/usage.json',
   },
 }))
 
@@ -60,11 +61,20 @@ function mockAllMissing(): void {
 afterEach(() => { vi.clearAllMocks(); delete process.env['ROUTERLY_SKIP_PERMISSION_CHECK'] })
 beforeEach(() => { mockAllMissing() })
 
+describe('usage.json.migrated (ROUT-553)', () => {
+  it('flags a 0o644 usage.json.migrated as a general (warn-only) file', async () => {
+    mockStat.mockImplementation(async (p) => (String(p).endsWith('usage.json.migrated') ? statResult(0o644) : Promise.reject(enoent())) as any)
+    const status = await checkPermissions()
+    expect(status.blocked).toBe(false)
+    expect(status.unsafe).toEqual([expect.objectContaining({ file: 'usage.json.migrated', mode: '644', severity: 'general' })])
+  })
+})
+
 describe('classification', () => {
   it('classifies secret and general keys per the frozen list', () => {
-    expect([...SECRET_KEYS].sort()).toEqual(['connections', 'models', 'routers', 'secret', 'users'].sort())
+    expect([...SECRET_KEYS].sort()).toEqual(['connections', 'mcpGateways', 'mcpOauth', 'ssoProviders', 'models', 'routers', 'secret', 'users'].sort())
     expect([...GENERAL_KEYS].sort()).toEqual(
-      ['settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'usage', 'notifications', 'audit', 'updateAnnouncement'].sort(),
+      ['settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'mcpServers', 'usage', 'notifications', 'audit', 'updateAnnouncement'].sort(),
     )
   })
 })

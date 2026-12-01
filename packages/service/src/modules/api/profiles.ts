@@ -1,14 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
+import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
 import { readConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
+import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
+import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema } from './schemas.js';
+import { modelNotSelectableBody } from './model-refs.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -35,11 +41,31 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // ── Zod schemas ────────────────────────────────────────────────────────────────
 
 const routingPolicySchema = z.object({
-  type: z.enum(['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'semantic-intent', 'model-preference']),
+  type: z.enum(ROUTING_POLICY_TYPES),
   enabled: z.boolean(),
   config: z.any().optional(),
+}).superRefine((p, ctx) => {
+  if (p.config === undefined || p.config === null) return;
+  if (p.type === 'window-pacing') {
+    windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
+    return;
+  }
+  if (p.type !== 'context' && p.type !== 'quota-reserve') return;
+  const r = (p.type === 'context' ? contextPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
+  if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
-const selectorTypeSchema = z.enum(['argmax', 'weighted-random', 'round-robin', 'cheapest', 'lowest-latency']);
+/** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
+const REMOVED_SELECTOR_POLICY: Record<string, string> = { cheapest: 'cheapest', 'lowest-latency': 'performance', 'round-robin': 'fairness' };
+const selectorTypeSchema = z.string().superRefine((value, ctx) => {
+  if ((SELECTOR_TYPES as readonly string[]).includes(value)) return;
+  const policy = Object.hasOwn(REMOVED_SELECTOR_POLICY, value) ? REMOVED_SELECTOR_POLICY[value] : undefined;
+  ctx.addIssue({
+    code: 'custom',
+    message: policy !== undefined
+      ? `selector "${value}" was removed: use "argmax" with the "${policy}" policy`
+      : `invalid selector "${value}": expected one of ${SELECTOR_TYPES.join(', ')}`,
+  });
+}).pipe(z.enum(SELECTOR_TYPES));
 const fallbackStrategyTypeSchema = z.enum(['next-best', 'retry-after-cooldown', 'abort']);
 
 const profileKindSchema = z.enum(['routing', 'optimizer', 'security']);
@@ -61,6 +87,10 @@ const CREATE_SCHEMAS = {
     policies: z.array(routingPolicySchema).default([]),
     selector: selectorTypeSchema.default('argmax'),
     fallbackStrategy: fallbackStrategyTypeSchema.default('next-best'),
+    callConfig: callConfigSchema.nullable().optional(),
+    privacyRequirements: privacyRequirementsSchema.nullable().optional(),
+    rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
   }),
   optimizer: z.object({
     kind: z.literal('optimizer'),
@@ -81,6 +111,10 @@ const createSchema = z.discriminatedUnion('kind', [
   CREATE_SCHEMAS.security,
 ]);
 
+/** Privacy requirements apply to routing profiles only; the other kinds' schemas would drop the key silently. */
+const misplacedPrivacy = (kind: ProfileKind, body: unknown): boolean =>
+  kind !== 'routing' && typeof body === 'object' && body !== null && 'privacyRequirements' in body;
+
 const labelField = { label: z.string().trim().min(1).optional() };
 
 /**
@@ -94,6 +128,11 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     policies: z.array(routingPolicySchema).optional(),
     selector: selectorTypeSchema.optional(),
     fallbackStrategy: fallbackStrategyTypeSchema.optional(),
+    callConfig: callConfigSchema.nullable().optional(),
+    privacyRequirements: privacyRequirementsSchema.nullable().optional(),
+    rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
+    rankingDecision: rankingDecisionSchema,
+    traceContent: z.boolean().optional(),
   }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
   optimizer: z.object({
     ...labelField,
@@ -113,11 +152,27 @@ const ROUTER_FIELD = {
   security: 'securityProfileId',
 } as const;
 
+/**
+ * One meaning per value, for every kind: a string assigns that profile,
+ * `{ "mode": "custom" }` goes back to the router's own inline config, and
+ * `null` means profile mode with no profile (optimizer and security only: a
+ * routing profile always applies).
+ */
+const customMode = z.object({ mode: z.literal('custom') });
 const assignSchema = z.object({
-  routing: z.string().nullable().optional(),
-  optimizer: z.string().nullable().optional(),
-  security: z.string().nullable().optional(),
+  routing: z.union([z.string(), customMode]).optional(),
+  optimizer: z.union([z.string(), z.null(), customMode]).optional(),
+  security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
+
+/** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
+function profileBodyError(error: z.ZodError) {
+  const cc = error.issues.filter((i) => i.path[0] === 'callConfig');
+  if (cc.length > 0 && cc.length === error.issues.length) {
+    return invalidCallConfigBody(new z.ZodError(cc.map((i) => ({ ...i, path: i.path.slice(1) }))));
+  }
+  return { error: error.flatten() };
+}
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
@@ -136,14 +191,39 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
+    if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
-    if (parsed.data.kind === 'routing') {
-      const modelsError = await validateRoutingModels({ policies: parsed.data.policies as RoutingPolicy[] });
+    if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
+      const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
+        ? { policies: parsed.data.policies as RoutingPolicy[] }
+        : { guardrails: parsed.data.guardrails });
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
-    const profile = { ...parsed.data, id: randomUUID(), version: 1, builtin: false } as Profile;
+    if (parsed.data.kind === 'routing') {
+      const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields(parsed.data.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
+    }
+
+    // A copy saved from a form names its source: the models the source already holds are not new references.
+    const baseId = (req.body as { baseId?: unknown }).baseId;
+    let base: Profile | undefined;
+    if (baseId !== undefined) {
+      base = (await listProfiles(parsed.data.kind)).find(p => p.id === baseId);
+      if (!base) {
+        const message = `baseId must name an existing ${parsed.data.kind} profile`;
+        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'baseId', message }] });
+      }
+    }
+    const notSelectable = await modelNotSelectableBody(parsed.data, base);
+    if (notSelectable) return reply.status(400).send(notSelectable);
+
+    // `callConfig: null` means "none": the key is never stored.
+    const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
+    const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
     const userProfiles = await readConfig('profiles');
     userProfiles.push(profile);
     await writeConfig('profiles', userProfiles);
@@ -154,7 +234,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/profiles/clone', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = cloneSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
 
     let profile: Profile;
     try {
@@ -180,7 +260,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const current = userProfiles[idx]!;
     const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
+    if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
     if (current.kind === 'routing' && (parsed.data as { policies?: RoutingPolicy[] }).policies) {
       const modelsError = await validateRoutingModels(
@@ -190,13 +271,43 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (modelsError) return reply.status(400).send({ error: modelsError });
     }
 
+    if (current.kind === 'routing') {
+      // The choice as it will be stored: the patch over what the profile already has.
+      const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
+      const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
+      if (rankingError) return reply.status(400).send({ error: rankingError });
+      const decisionError = await decisionPolicyFields((parsed.data as { policies?: RoutingPolicy[] }).policies, current.policies);
+      if (decisionError) return reply.status(400).send(decisionError);
+    }
+
+    if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
+      const modelsError = await validateRoutingModels(
+        { guardrails: (parsed.data as { guardrails: { rules: { config?: unknown }[] } }).guardrails },
+        { guardrails: current.guardrails },
+      );
+      if (modelsError) return reply.status(400).send({ error: modelsError });
+    }
+
+    const notSelectable = await modelNotSelectableBody(parsed.data, current);
+    if (notSelectable) return reply.status(400).send(notSelectable);
+
     // The schema for this kind already rejected every field that does not belong
     // to it, so the parsed body can be merged as-is.
-    const updated = bumpVersion({ ...current, ...(parsed.data as Record<string, unknown>) } as Profile);
+    // `callConfig: null` clears the stored config (the key is removed, not set to null).
+    // `privacyRequirements: null` clears likewise.
+    const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
+    const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
+    if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
+    const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = parsed.data as Record<string, unknown>;
+    const { callConfig: currentCallConfig, privacyRequirements: currentPrivacy, ...currentRest } = current as Profile & { callConfig?: unknown; privacyRequirements?: unknown };
+    const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
+    const nextPrivacy = patchPrivacy === undefined ? currentPrivacy : patchPrivacy;
+    const updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}), ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}) } as Profile);
     assertWritableProfile(updated); // defensive - userProfiles entries are always builtin:false already
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);
     audit(req, 'profile:update', 'success', { id: req.params.id, kind: current.kind });
+    if (traceChanged) audit(req, patchTrace ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: 'routing-profile' });
     return reply.send(updated);
   });
 
@@ -228,7 +339,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{ Params: { id: string }; Body: unknown }>('/api/routers/:id/profiles', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
     const parsed = assignSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
 
     const routers = await readConfig('routers');
@@ -245,6 +356,10 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       if (value === undefined) continue;
       const field = ROUTER_FIELD[kind];
       if (value === null) {
+        (next as Record<string, unknown>)[field] = null;
+        continue;
+      }
+      if (typeof value === 'object') {
         delete next[field];
         continue;
       }

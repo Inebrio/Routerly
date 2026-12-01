@@ -23,6 +23,16 @@ describe('OllamaEmbeddingProvider', () => {
     )
   })
 
+  it('sends Authorization Bearer only when a key is set (ROUT-649)', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ embeddings: [[1]] }) })
+    vi.stubGlobal('fetch', mockFetch)
+    await new OllamaEmbeddingProvider('https://ollama.com/v1', 'k-cloud').embed(['a'], 'embeddinggemma')
+    await new OllamaEmbeddingProvider('http://localhost:11434').embed(['a'], 'm')
+    expect(mockFetch.mock.calls[0]![0]).toBe('https://ollama.com/api/embed')
+    expect(mockFetch.mock.calls[0]![1].headers.Authorization).toBe('Bearer k-cloud')
+    expect(mockFetch.mock.calls[1]![1].headers.Authorization).toBeUndefined()
+  })
+
   it('strips trailing slash from endpoint', async () => {
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,

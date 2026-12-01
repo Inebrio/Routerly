@@ -97,7 +97,7 @@ describe('openAIToAnthropicResponse', () => {
       usage: { prompt_tokens: 10, completion_tokens: 5 },
     }
     const result = openAIToAnthropicResponse(openAIRes, 'gpt-4')
-    expect(result.id).toBe('chatcmpl-123')
+    expect(result.id).toBe('msg_123')
     expect(result.type).toBe('message')
     expect(result.role).toBe('assistant')
     expect(result.content).toEqual([{ type: 'text', text: 'Hello!' }])
@@ -283,6 +283,12 @@ describe('tool round-trip translation', () => {
     expect(anthropicToolChoiceToOpenAI({ type: 'none' })).toBe('none')
     expect(anthropicToolChoiceToOpenAI({ type: 'tool', name: 'Read' })).toEqual({ type: 'function', function: { name: 'Read' } })
     expect(anthropicToolChoiceToOpenAI(undefined)).toBeUndefined()
+  })
+
+  it('translates output_config.effort to reasoning_effort (ROUT-306)', () => {
+    expect(anthropicToChatRequest(base({ output_config: { effort: 'high' } })).reasoning_effort).toBe('high')
+    expect(anthropicToChatRequest(base({ output_config: { effort: 'max' } }))).not.toHaveProperty('reasoning_effort')
+    expect(anthropicToChatRequest(base({}))).not.toHaveProperty('reasoning_effort')
   })
 
   it('forwards tools, system and stop_sequences, and drops Anthropic-only fields', () => {

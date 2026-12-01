@@ -1,7 +1,7 @@
 /**
  * Documented-only client integrations.
  *
- * Six registry entries have no writer and never will:
+ * Seven registry entries have no writer and never will:
  *
  * - `cursor`, `generic-openai`, `generic-anthropic`: nothing on disk to edit.
  *   Cursor's base URL override lives in its own settings UI, the two generic
@@ -10,9 +10,11 @@
  *   re-serializing them would silently drop every comment the user wrote, so
  *   this CLI refuses to touch them rather than damaging a file it cannot
  *   round-trip.
- * - `claude-desktop`: it has no base URL override at all, its only Routerly
- *   surface is MCP, which is wired with an MCP token (`routerly mcp token
- *   create`) rather than a router token.
+ * - `microsoft-copilot`: the Copilot side is configured in the Microsoft 365 admin
+ *   pages; the agent's env file is written by hand (see the docs).
+ * - `claude-desktop`: its gateway (Cowork 3P) is set in the app's UI, and its
+ *   MCP side is a config file the user edits with an MCP token (`routerly
+ *   token create`).
  *
  * They still get an integration so that `routerly clients list`/`inspect`
  * cover the whole registry and `configure` answers with the manual steps
@@ -44,6 +46,7 @@ export const MANUAL_CLIENT_IDS = [
   'zed',
   'generic-openai',
   'generic-anthropic',
+  'microsoft-copilot',
 ] as const;
 
 /** Environment variable each generic SDK entry reads for its base URL. */

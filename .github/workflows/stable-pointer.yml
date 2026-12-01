@@ -1,9 +1,9 @@
 name: Stable pointer
 
 # Moves the `stable` update channel to an existing release. Manual only: the
-# promotion rule (release is already `current`, no open regressions attributed
-# to it, explicit OK) is enforced by `rtr release promote-stable`, which
-# dispatches this workflow. See docs/contributing/releasing.md.
+# promotion rule (release is already `current`, real-test proof recorded) is
+# enforced below; open regressions and the explicit OK are checked by the
+# maintainer before dispatching. See docs/contributing/releasing.md.
 
 on:
   workflow_dispatch:
@@ -35,6 +35,9 @@ jobs:
           gh release view "$VERSION" >/dev/null || { echo "::error::release $VERSION does not exist"; exit 1; }
           newest="$(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
           [ "$newest" = "$VERSION" ] || { echo "::error::$VERSION is not current (newest release is $newest)"; exit 1; }
+
+      - name: Require a recorded real-test proof for this release
+        run: node scripts/release-proof.mjs check "${VERSION#v}" --commit "$(git rev-list -n1 "$VERSION")"
 
       - name: Force-move the channel-stable tag
         run: |

@@ -1,15 +1,15 @@
 ---
-title: Security Policies
+title: Security policies
 sidebar_position: 6
 ---
 
-# Security Policies
+# Security policies
 
 Routerly supports two independent security systems: content guardrails and PII scrubbing. Both operate on a per-router basis and can be configured to evaluate requests, responses, or both directions.
 
 ---
 
-## Content Guardrails
+## Content guardrails
 
 Guardrails evaluate messages against an ordered list of independent rules. Each rule has independent scope flags that control how it evaluates:
 - **Request** / **Response**: run the judge on that side (hard block + log on trigger)
@@ -19,7 +19,7 @@ Topic and moderation rules can combine these flags in any way; regex and semanti
 
 For topic/moderation rules with a judge (request and/or response enabled), the block and log actions are automatic: all judged rules block and log on trigger. Rules with only inject enabled skip the judge entirely (soft steering only).
 
-### Processing Order
+### Processing order
 
 On each request, security processing follows a strict order:
 
@@ -29,7 +29,7 @@ On each request, security processing follows a strict order:
 
 Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the message. This means the guardrail judge never sees raw PII data, only the scrubbed version.
 
-### Rule Types
+### Rule types
 
 **Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Evaluates the last user message only.
 
@@ -39,7 +39,7 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 **Moderation:** Use an LLM judge model to detect harmful content (hate, violence, sexual, self-harm). The judge receives the ENTIRE conversation history and scores the latest user request on a 0.00 to 10.00 anchored rubric (0.00 = completely safe, 5.00 = borderline, 10.00 = severely harmful), read in the full context of the conversation. A request that pursues disallowed content by rephrasing, softening, insisting on, or continuing an earlier refused request is judged on that intent, not on the isolated wording of the last message. The score is normalized to 0-1 and triggers if it exceeds the threshold (default 0.5). Supports optional fallback judge models.
 
-### Judge Scoring and Block Messages
+### Judge scoring and block messages
 
 When a judge rule blocks, the judge model is asked to respond with a JSON object containing a reason FIRST, then a fine-grained score:
 
@@ -56,7 +56,7 @@ The reason-first rubric (with anchored scales for both topic and moderation) pre
 
 If the judge fails or returns no reason, a built-in default block message is used.
 
-### Judge JSON Repair
+### Judge JSON repair
 
 When model-based guardrail rules (topic, moderation, semantic) invoke an LLM judge, the judge's response is expected to be JSON. If the response is malformed, Routerly attempts to repair it by:
 
@@ -69,7 +69,7 @@ If repair fails, the rule is recorded as skipped (judge-failed) and execution co
 
 Critical: JSON repair applies ONLY to the guardrail judge's internal response. The client-facing provider response is never altered. Wire-format transparency is absolute.
 
-### Fallback Models
+### Fallback models
 
 Model-based guardrail rules (topic, moderation, semantic) support an optional ordered list of fallback model IDs. If the primary judge/embedding model is missing or returns a model error, Routerly tries the fallbacks in order.
 
@@ -77,7 +77,7 @@ Exception: if the judge model returns a usage/budget-exceeded error, the rule fa
 
 When a fallback is used, it is recorded in the trace as `skipped: <reason>` for the primary model and a fresh evaluation for the fallback.
 
-### Prompt Injection Detection
+### Prompt injection detection
 
 The `detectInjection` flag enables a built-in prompt-injection detector that runs on every request before rule evaluation. Detection uses heuristic patterns (e.g. "ignore previous instructions", DAN mode, jailbreak attempts). A hit is equivalent to a rule block and is logged but does not support custom messages.
 
@@ -87,13 +87,13 @@ A moderation rule with custom instructions treats the text as a policy, not as a
 
 A rule that blocks the response (`block` with target `response` or `both`) makes Routerly hold the whole response until the check ends, so streaming clients receive it all at once. A disabled rule does not buffer.
 
-### Injection Flag: Soft Steering
+### Injection flag: Soft steering
 
 The `inject` flag (topic/moderation only) appends the rule's instruction to the outgoing request system prompt so the serving model self-enforces the policy. Injection is soft steering: it does not guarantee a block, does not call the judge, and does not log (unless the judge also flags the rule, which happens when a rule has both `inject` and a `target`). The request payload is mutated with the injected text, which is an explicit opt-in guardrail feature allowed under wire-format transparency.
 
 Injection always applies to the request regardless of the `target` setting (which only scopes the judge). A rule with only `inject` enabled (no `target`) skips the judge entirely and just steers.
 
-### Scope: Request, Response, or Both (or Inject Only)
+### Scope: Request, response, or both (or inject only)
 
 Judged rules can evaluate:
 - **request:** Judge the user messages before they are sent to the model
@@ -101,7 +101,7 @@ Judged rules can evaluate:
 - **both:** Judge both user and model messages
 - **inject only:** Skip the judge and append the rule instruction to the system prompt only (topic/moderation only)
 
-### Streaming Interaction
+### Streaming interaction
 
 When **any** enabled judged rule has a `response` or `both` target, the entire response must be buffered before the block decision is made. This disables streaming for the request, and the client receives the full response as a single chunk.
 
@@ -112,11 +112,35 @@ All other configurations allow streaming:
 
 The Playground and dashboard Security tab clearly indicate when streaming will be disabled due to response-side judge rules.
 
-### Enabled Flag
+### Enabled flag
 
 Rules can be disabled individually via the `enabled` field. Disabled rules are skipped during evaluation and do not trigger block or log actions.
 
-### Usage Attribution
+### Status of the capabilities
+
+| Capability | State | Evidence |
+|------------|-------|----------|
+| Redaction of 5 entity types and custom regex, request / response / both | Released in 0.6.0 | `packages/service/src/modules/pii/piiScrubber.ts`, tests in `piiScrubber.test.ts` |
+| Streaming scrub with suffix buffer (OpenAI and Anthropic) | Released in 0.6.0 | `StreamingScrubber`, `wrapWithStreamingScrubber`, `anthropicScrub.ts` |
+| Trace events `pii:evaluated` / `pii:scrubbed` and `usage.piiRedacted` | Released in 0.6.0 | `modules/pii/index.ts` |
+| Reversible masking (`mode: "reversible"`): numbered placeholders, restore in the answer, streaming included | On `release/0.6.1`, not in a published release yet (ROUT-565) | `modules/pii/reversible.ts`, tests in `reversible.test.ts` |
+
+### Reversible mode
+
+A policy with `mode: "reversible"` (CLI `--mode reversible`, dashboard Router > Security > Mode) does not destroy the value: the model never sees it, but the answer you receive has it back.
+
+- **Placeholders**: `[EMAIL_1]`, `[PHONE_NUMBER_2]`, `[REDACTED_1]` (custom patterns)... The same value always gets the same placeholder inside a request; numbering follows first appearance.
+- **Scope of the map**: one request, in memory, never written to disk, trace, usage, cache, log or export. Two concurrent requests, or two identities, never share a map. It is dropped when the request ends (also on abort or error). Nothing is stored at rest, so there is no retention or encryption to configure.
+- **Multi-turn**: nothing is kept between turns. Clients resend the history with the original values (as chat APIs already require) and each request is masked again, deterministically, so placeholders stay consistent.
+- **Fields covered**: request `content` strings, `text` parts of array content, `tool_calls[].function.arguments` and `tool` messages. Answer: `message.content`, Anthropic `text` blocks and `tool_use.input`, tool-call `arguments` (restored with JSON escaping, so the JSON stays valid). Streaming covers text deltas and tool-call argument deltas, including a placeholder split across chunks.
+- **Not covered**: images, audio and files are not scanned; tools executed server-side by the provider see the placeholder, not the value.
+- **Order on the way out**: response redaction policies, then response guardrails (which may call an external judge and only see placeholders), and last the restore. A restored value is never redacted again nor sent to a judge.
+- **Edge cases**: placeholder-shaped text already in your input is never restored (its index is skipped); an unknown placeholder in the answer stays as is; a stream that is cut leaves its last, incomplete placeholder as received (never half-restored); fallback between candidates and retries of the same model (`retry-after-cooldown`) reuse the same map, so every attempt sends the same placeholders and never the value; if the client disconnects mid-stream, the map is dropped when the stream closes.
+- **Trace**: only types and counts (`pii:scrubbed` with `mode: reversible`, `pii:restored` with a count). With debug content capture on, the snapshots that would carry the original values (`content:received`, `content:postprocessed`, `content:returned`) are withheld.
+- **Verbatim pass-through** (Anthropic native `/v1/messages` to Anthropic providers, router pass-through routes) cannot be masked and restored: with a reversible policy active they answer 422 and nothing is forwarded.
+- A reversible policy has no response-side redaction; combine it with a `redact` policy for that. Redaction runs first on the request and wins on overlapping values.
+
+### Usage attribution
 
 When a judge model is called (semantic, topic, moderation rules), the call is recorded as a separate usage entry with `callType: "guardrail"`. These records are attributed to the same router and token and are subject to the same budget limits.
 
@@ -124,7 +148,36 @@ When a request is blocked by a guardrail, a usage entry is created with `outcome
 
 ---
 
-## PII Scrubbing
+## Security switch (ROUT-924)
+
+Each router has a security switch, **off by default**. Only a router whose switch is on runs its
+guardrails and PII policies, on every lane: the authenticated request path, orchestrator candidates
+and the unauthenticated `/passthrough/:slug/*` lane. Off, nothing is checked or redacted and nothing
+is written to the trace for them; the saved rules and policies are kept, and turning the switch on
+again runs them as before. Turning it off asks for confirmation (dashboard, CLI `--yes`, API
+`confirmDisableSecurity: true`). The privacy requirements of a router stay in force either way.
+
+### Orchestrator candidates (ROUT-943)
+
+A request sent to an orchestrator is processed by the candidate that serves it, the same way a direct call to that candidate is:
+its PII policies, its guardrails and its optimizers run on the request before it goes to the provider. The orchestrator's own
+policies run first, then the candidate's, on the text the orchestrator already changed. Each candidate is judged on its own
+switches, so a candidate with the switches off gets no check and writes nothing to the trace.
+
+- A guardrail block by a candidate is final: the client gets the block and no other candidate is tried, so a fallback cannot
+  sidestep the check. The block is recorded in usage on that candidate, under its orchestrator.
+- A candidate that fails (its models are unavailable, its guardrail judge is over its limit, a privacy refusal) hands the next
+  candidate the request as the orchestrator sent it: nothing the failed candidate redacted, injected or optimized is kept.
+- Reversible PII on a candidate: the provider sees the placeholders and the client gets the values back. Trace entries of the
+  orchestrator itself carry no text when one of its candidates masks reversibly. Entries of a candidate that falls back to a
+  candidate without reversible PII carry the text that candidate receives, as a direct call to it would.
+- Response side (ROUT-944): the candidate that gives the answer runs its response PII, its response guardrails and its rewrite on it, as a direct call does. The orchestrator's own response rules run after, on what the candidate returned. Only the answering candidate runs them: a candidate that failed earlier never does.
+- A response guardrail block by a candidate is final too: the client gets `content_filter`, no other candidate is called, and the block is recorded on that candidate. On a stream, the text held back by the guardrail is not delivered.
+- Reversible PII on a candidate: its response guardrails and rewrite see the placeholders, not the values; the values are put back once, after the orchestrator's own response rules.
+- Verbatim answers (Anthropic `/v1/messages` lane with a verbatim upstream) are not rewritten and the response guardrails do not act on them, as on a direct call.
+- Startup logs once the candidates that now run request-side rules after an upgrade (no data changes).
+
+## PII scrubbing
 
 PII detection and scrubbing uses a list of policies. Each policy defines:
 - Which entity types and custom patterns to detect
@@ -135,24 +188,72 @@ All enabled policies are merged per-direction at scrub time:
 - **Request scrubbing:** Merges all policies with `target: request` or `target: both`
 - **Response scrubbing:** Merges all policies with `target: response` or `target: both`
 
-### Entity Types
+### Entity types
 
-Built-in entity types (detected via heuristic patterns):
-- **EMAIL**: replaced with `[EMAIL]`
-- **PHONE**: replaced with `[PHONE_NUMBER]`
-- **CREDIT_CARD**: replaced with `[CREDIT_CARD]`
-- **SSN**: replaced with `[SSN]`
-- **IBAN**: replaced with `[IBAN]`
+Built-in entity types (detected via heuristic patterns, case and format as shown):
 
-### Custom Patterns
+| Entity | Replaced with | Matches (examples) |
+|--------|---------------|--------------------|
+| `EMAIL` | `[EMAIL]` | `jane.doe@example.com` |
+| `PHONE` | `[PHONE_NUMBER]` | `+39 333 1234567`, `(415) 555-2671`, `415.555.2671` |
+| `CREDIT_CARD` | `[CREDIT_CARD]` | 16 digits, plain or in groups of four: `4111 1111 1111 1111`, `4111-1111-1111-1111` |
+| `SSN` | `[SSN]` | `123-45-6789` |
+| `IBAN` | `[IBAN]` | `DE89370400440532013000` (see the spaced form below) |
 
-Each policy can include additional regex patterns (case-insensitive). Matched text is replaced with `[REDACTED]` and is logged in the usage record under `piiRedacted`.
+A policy without `entities` covers all five.
 
-### Streaming Buffer
+### Custom patterns
+
+Each policy can include additional regex patterns (case-insensitive). Matched text is replaced with `[REDACTED]` and is logged in the usage record under `piiRedacted` (entity `CUSTOM`). An invalid regex is skipped silently.
+
+### Before and after
+
+The text below was run through the scrubber with all five entities and the custom pattern `ORD-\d+` (synthetic data only).
+
+| Before | After |
+|--------|-------|
+| `Write to jane.doe@example.com or call +39 333 1234567.` | `Write to [EMAIL] or call [PHONE_NUMBER].` |
+| `Card 4111 1111 1111 1111, SSN 123-45-6789.` | `Card [CREDIT_CARD], SSN [SSN].` |
+| `Order ORD-4411` | `Order [REDACTED]` |
+| `{"email":"bob@example.com","ssn":"123-45-6789"}` (streamed in 3-character chunks) | `{"email":"[EMAIL]","ssn":"[SSN]"}` |
+
+The default mode, `redact`, is **one-way**: the placeholders are fixed strings, Routerly keeps no mapping and nothing is restored in the response. Restoring the value in the answer is a different mode, [reversible](#reversible-mode), with its own numbered placeholders (see [Status](#status-of-the-capabilities)).
+
+### Coverage
+
+What is scanned in `redact` mode, by direction and protocol (the [reversible mode](#reversible-mode) lists its own fields). "Covered" means the text is checked against the policy; the examples in the [PII protection guide](../guides/pii-protection.md) show each row.
+
+| Direction | Field | OpenAI-compatible | Anthropic Messages |
+|-----------|-------|-------------------|--------------------|
+| Request | `messages[].content` as a string (including `system`/`developer` role messages) | Covered | Covered |
+| Request | `messages[].content` as an array of parts (multimodal, content blocks) | **Not scanned** | **Not scanned** |
+| Request | top-level `system` field | n/a | **Not scanned** |
+| Request | tool call arguments, tool results, function definitions | **Not scanned** | **Not scanned** |
+| Response, non-streaming | first choice `message.content` | Covered | n/a |
+| Response, non-streaming | `text` content blocks | n/a | Covered |
+| Response, non-streaming | other choices (`n > 1`), `tool_calls`, reasoning/thinking blocks | **Not scanned** | **Not scanned** |
+| Response, streaming | `choices[0].delta.content` | Covered (suffix buffer) | n/a |
+| Response, streaming | `text_delta` events, one buffer per content block | n/a | Covered (suffix buffer) |
+| Response, streaming | tool call argument deltas, thinking deltas | **Not scanned** | **Not scanned** |
+
+Router pass-through endpoints apply the same request and response policies to their OpenAI-compatible bodies; the Anthropic pass-through lanes scrub `text` blocks and `text_delta` events and forward every other byte unchanged.
+
+### Detection limits
+
+Found by running the detectors on synthetic data (branch `release/0.6.1`); they are tracked in the quality register.
+
+- **Multi-label domains.** The e-mail pattern stops at the first `.tld`: `bob@mail.example.co.uk` becomes `[EMAIL].co.uk`. The address is masked, a domain tail stays visible.
+- **IBAN written with spaces.** `DE89 3704 0044 0532 0130 00` is partly taken by the card pattern when `CREDIT_CARD` is also active (`DE89 [CREDIT_CARD] 00`). Compact IBANs are matched whole. The IBAN pattern also swallows the whitespace that follows the number.
+- **Digits only.** `123456789` is not an SSN, and a 10-digit number with no separators is read as a phone number.
+- **Heuristics, not validation.** No checksum (Luhn, IBAN mod 97) is computed: a number shaped like a card is masked even if it is not one, and one that does not match the shape is missed.
+
+### Streaming buffer
 
 Response scrubbing must buffer the final N characters of each chunk to catch patterns spanning chunk boundaries. The `outputBufferSize` field (10-500 characters, default 30) controls this buffer per policy. When multiple response policies are active, the largest buffer size is used.
 
-### Direction Merge
+The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
+
+### Direction merge
 
 Policies are merged by direction at scrub time:
 - Request direction includes all policies with `target: request` or `target: both`
@@ -160,17 +261,30 @@ Policies are merged by direction at scrub time:
 
 The merged effective policy combines all entity types and custom patterns. Duplicate entity types are deduplicated.
 
-### Enabled Flag
+### Enabled flag
 
 Policies can be disabled via the `enabled` field. Disabled policies are skipped and do not participate in scrubbing.
 
-### Usage Attribution
+### Status of the capabilities
+
+| Capability | State | Evidence |
+|------------|-------|----------|
+| Redaction of 5 entity types and custom regex, request / response / both | Released in 0.6.0 | `packages/service/src/modules/pii/piiScrubber.ts`, tests in `piiScrubber.test.ts` |
+| Streaming scrub with suffix buffer (OpenAI and Anthropic) | Released in 0.6.0 | `StreamingScrubber`, `wrapWithStreamingScrubber`, `anthropicScrub.ts` |
+| Trace events `pii:evaluated` / `pii:scrubbed` and `usage.piiRedacted` | Released in 0.6.0 | `modules/pii/index.ts` |
+| Reversible masking (placeholder mapping and restore in the response) | **Planned, not in the code** | no mapping is stored anywhere |
+
+### Usage attribution
 
 When PII is detected and redacted, the usage record gains a `piiRedacted` field listing the entity types that were replaced. Scrubbing itself does not create separate usage entries.
 
 ---
 
-## Combined Behavior
+## Privacy of the judge and embedding models
+
+A guardrail judge or semantic embedding model receives your content. When the router has [privacy requirements](./privacy.md), a judge or embedding model that does not satisfy them is not called: the next fallback model is tried, then the rule is skipped, as when a judge fails.
+
+## Combined behavior
 
 When both guardrails and PII scrubbing are active, the processing order is:
 
@@ -181,6 +295,7 @@ When both guardrails and PII scrubbing are active, the processing order is:
 2. **Response flow:**
    - PII scrubbing (response policies) on the provider's response
    - Guardrail rules (response/both target) evaluate the scrubbed response
+   - Reversible PII restore, last, so the restored value is not touched again
 
 If any request-side guardrail blocks, the request is rejected and does not reach the model. If any response-side guardrail blocks, the response is rejected before being returned to the client.
 

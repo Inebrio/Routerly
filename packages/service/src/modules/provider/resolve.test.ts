@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveEffectiveModel } from './resolve.js';
+import { resolveEffectiveModel, connectionEndpoint } from './resolve.js';
 import { buildUpstreamUrl } from '../api-reverse-proxy/passthrough.js';
 import type { ModelInstance, ProviderConnection } from '@routerly/shared';
 
@@ -85,9 +85,47 @@ describe('resolveEffectiveModel', () => {
     });
   });
 
-  it.each(['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras'])('defaults a missing %s endpoint (ROUT-367)', (providerId) => {
+  it.each(['deepseek', 'groq', 'together', 'perplexity', 'xai', 'mistral', 'cohere', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'ollama-cloud'])('defaults a missing %s endpoint (ROUT-367)', (providerId) => {
     const conn: ProviderConnection = { id: 'c', providerId, label: 'L', credentials: { apiKey: 'k' }, enabled: true };
     const inst: ModelInstance = { id: `${providerId}/m`, connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 1 }, contextWindow: 1000 };
     expect(resolveEffectiveModel(inst, conn).endpoint).toMatch(/^https:\/\//);
+  });
+
+  it('defaults a missing omniroute endpoint to the local OmniRoute and connectionEndpoint agrees (ROUT-616)', () => {
+    const conn: ProviderConnection = { id: 'c', providerId: 'omniroute', label: 'L', credentials: {}, enabled: true };
+    const inst: ModelInstance = { id: 'omniroute/auto/best-coding', connectionId: 'c', upstreamModelId: 'auto/best-coding', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 1000 };
+    expect(resolveEffectiveModel(inst, conn).endpoint).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint(conn)).toBe('http://localhost:20128/v1');
+    expect(connectionEndpoint({ ...conn, endpoint: 'http://h:1/v1' })).toBe('http://h:1/v1');
+    expect(connectionEndpoint({ ...conn, providerId: 'custom' })).toBeUndefined();
+  });
+
+  describe('model state (ROUT-437)', () => {
+    const conn: ProviderConnection = { id: 'c', providerId: 'openai', label: 'L', credentials: { apiKey: 'k' }, enabled: true };
+    const base = { id: 'openai/m', connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 1 }, contextWindow: 1000 };
+
+    it('copies enabled, source, isNew and unavailable from the instance', () => {
+      const eff = resolveEffectiveModel({ ...base, enabled: false, source: 'catalog', isNew: true, unavailable: 'removed' } as ModelInstance, conn);
+      expect(eff).toMatchObject({ enabled: false, source: 'catalog', isNew: true, unavailable: 'removed' });
+    });
+
+    it('carries who marked the instance unavailable (a test)', () => {
+      const eff = resolveEffectiveModel({ ...base, enabled: false, source: 'catalog', unavailable: 'not_offered', unavailableBy: 'test' } as ModelInstance, conn);
+      expect(eff).toMatchObject({ unavailable: 'not_offered', unavailableBy: 'test' });
+    });
+
+    it('leaves the fields absent when the instance has none', () => {
+      const eff = resolveEffectiveModel(base as ModelInstance, conn);
+      for (const k of ['enabled', 'source', 'isNew', 'unavailable', 'unavailableBy']) expect(eff).not.toHaveProperty(k);
+    });
+  });
+
+  it('flags models of a decision provider as decision, with the default endpoint; chat providers are untouched', () => {
+    const mk = (providerId: string): ProviderConnection => ({ id: 'c', providerId, label: 'L', credentials: { apiKey: 'k' }, enabled: true });
+    const inst: ModelInstance = { id: 'x/m', connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0, capabilities: { json: true } };
+    const ts = resolveEffectiveModel(inst, mk('typesafe'));
+    expect(ts.capabilities).toEqual({ json: true, decision: true });
+    expect(ts.endpoint).toBe('https://api.typesafe.ai/v1');
+    expect(resolveEffectiveModel(inst, mk('openai')).capabilities).toEqual({ json: true });
   });
 });

@@ -3,11 +3,16 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, X } from 'lucide-react';
-import { updateRouterToken, getModels } from '../../api';
-import type { Model, Limit, LimitMetric, LimitPeriod, RollingUnit } from '../../api';
+import { updateRouterToken } from '../../api';
+import { useModelList } from '../../hooks/useModelList';
+import { routerModelOptions } from '../../utils/models';
+import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
+import type { Model, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit } from '../../api';
 import { useRouter } from './RouterLayout';
 import { LabelInput } from './RouterTokenTab';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
+import { useAuth } from '../../AuthContext';
 
 // ── Limit helpers ─────────────────────────────────────────────────────────────
 type LimitRow = {
@@ -127,20 +132,22 @@ function inheritedLimitLabel(
 
 type EditModel = {
   modelId: string;
+  limitsMode: LimitsMode;
   limitRows: LimitRow[];
 };
 
 export function RouterTokenEditPage() {
   const { t } = useTranslation();
+  const { can } = useAuth();
+  // Same rule as RouterTokenTab and the PUT route: router:write or token:write.
+  const canWrite = can('token:write') || can('router:write');
   const { id: routerId, tokenId } = useParams<{ id: string; tokenId: string }>();
   const navigate = useNavigate();
   const { router, setRouter } = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const [allModels, setAllModels] = useState<Model[]>([]);
-
-  useEffect(() => { getModels().then(setAllModels).catch(() => {}); }, []);
+  const { models, state: modelsState } = useModelList();
 
   // Form state: per-model limit overrides
   const [editModels, setEditModels] = useState<EditModel[]>([]);
@@ -163,6 +170,7 @@ export function RouterTokenEditPage() {
       setEditModels(
         (editingToken.models || []).map(m => ({
           modelId: m.modelId,
+          limitsMode: m.limitsMode ?? 'replace',
           limitRows: limitsToRows(m.limits),
         }))
       );
@@ -174,12 +182,19 @@ export function RouterTokenEditPage() {
 
   if (!router || !editingToken) return null;
 
+  // Targets that receive traffic (any kind: limits apply to embeddings too); one with a saved
+  // override stays, flagged, so it can still be read and removed.
+  const rowOptions = routerModelOptions(models, (router.models ?? []).map(m => m.modelId), 'any', (editingToken.models ?? []).map(m => m.modelId));
+  const blockedOf = new Map(rowOptions.map(o => [o.value, o.blocked]));
+  const rows = (router.models ?? []).filter(m => blockedOf.has(m.modelId));
+
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setLoading(true);
     if (!router || !routerId || !tokenId) return;
     try {
       const cleanedModels = editModels.map(m => ({
         modelId: m.modelId,
+        ...(m.limitsMode !== 'replace' ? { limitsMode: m.limitsMode } : {}),
         limits: limitRowsToLimits(m.limitRows),
       }));
       const updated = await updateRouterToken(routerId, tokenId, cleanedModels, editLabels, editTags, editScopes);
@@ -195,7 +210,7 @@ export function RouterTokenEditPage() {
 
   function toggleModelOverride(modelId: string, enabled: boolean) {
     if (enabled) {
-      setEditModels(prev => [...prev, { modelId, limitRows: [] }]);
+      setEditModels(prev => [...prev, { modelId, limitsMode: 'replace', limitRows: [] }]);
     } else {
       setEditModels(prev => prev.filter(m => m.modelId !== modelId));
     }
@@ -247,6 +262,9 @@ export function RouterTokenEditPage() {
 
         <form onSubmit={handleUpdate}>
           {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+          {!canWrite && <div className="notice-info" style={{ marginBottom: 16 }}>{t('routers.token.edit.readOnly')}</div>}
+
+          <ReadOnlyFieldset readOnly={!canWrite}>
 
           <div className="form-group">
             <label className="form-label">{t('routers.token.edit.token')}</label>
@@ -314,10 +332,12 @@ export function RouterTokenEditPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {router.models.map(pm => {
+                {rows.length === 0 && <ModelListNotice state={modelsState} empty />}
+                {rows.map(pm => {
                   const override = editModels.find(m => m.modelId === pm.modelId);
                   const isEnabled = !!override;
-                  const fullModel = allModels.find(m => m.id === pm.modelId);
+                  const fullModel = models?.find(m => m.id === pm.modelId);
+                  const blocked = blockedOf.get(pm.modelId);
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
                   const inheritedLabel = inheritedLimitLabel(t, pm as any, fullModel);
                   const activeCount = override?.limitRows.filter(r => r.value !== '').length ?? 0;
@@ -347,9 +367,19 @@ export function RouterTokenEditPage() {
                           </span>
                         )}
                       </label>
+                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} /></div>}
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>
+                          <div className="form-group" style={{ margin: '0 0 12px' }}>
+                            <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('routers.token.edit.limitsMode')}</label>
+                            <SearchableSelect
+                              value={override!.limitsMode}
+                              onChange={v => setEditModels(prev => prev.map(m => m.modelId === pm.modelId ? { ...m, limitsMode: v as LimitsMode } : m))}
+                              options={(['replace', 'extend', 'disable'] as const).map(v => ({ value: v, label: t(`routers.token.edit.limitsMode${v[0]!.toUpperCase()}${v.slice(1)}`) }))}
+                            />
+                            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('routers.token.edit.limitsModeHint')}</p>
+                          </div>
                           {override!.limitRows.length === 0 && (
                             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 8px', fontStyle: 'italic' }}>
                               {t('routers.token.edit.noLimitsSet')}
@@ -444,10 +474,14 @@ export function RouterTokenEditPage() {
             )}
           </div>
 
+          </ReadOnlyFieldset>
+
           <div style={{ display: 'flex', gap: 10, marginTop: 28 }}>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
-            </button>
+            {canWrite && (
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={goBack} disabled={loading}>
               {t('routers.token.create.cancel')}
             </button>

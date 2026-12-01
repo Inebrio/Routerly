@@ -9,7 +9,7 @@ Routerly stores all configuration as JSON files under `~/.routerly/`. This page 
 
 ---
 
-## Directory Structure
+## Directory structure
 
 ```
 ~/.routerly/
@@ -33,7 +33,7 @@ docker run -e ROUTERLY_HOME=/data -v routerly_data:/data ...
 
 ---
 
-## Service Settings (`settings.json`)
+## Service settings (`settings.json`)
 
 ### Configure via CLI
 
@@ -47,7 +47,7 @@ routerly service configure \
   --public-url http://localhost:3000
 ```
 
-### Configure via Dashboard
+### Configure via dashboard
 
 Open **Settings → General** in the dashboard. Changes take effect immediately (no restart required except for port/host changes).
 
@@ -60,12 +60,12 @@ Open **Settings → General** in the dashboard. Changes take effect immediately 
 | `dashboardEnabled` | `true` | Whether to serve the web dashboard |
 | `logLevel` | `"info"` | Log verbosity: `fatal` / `error` / `warn` / `info` / `debug` / `trace` (other values are rejected with 400) |
 | `publicUrl` | `"http://localhost:3000"` | External URL shown in the dashboard connection snippets |
-| `channel` | `"current"` | Update channel: `"latest"`, `"current"`, `"next"`, `"develop"`, or a version tag (e.g. `"v0.2.0"`). Editable from the dashboard or via `routerly update channel` |
+| `channel` | `"current"` | Update channel: `"latest"`, `"current"`, `"next"`, `"stable"`, `"develop"`, or a version tag (e.g. `"v0.2.0"`). Editable from the dashboard or via `routerly update channel` |
 | `notifications` | `[]` | Array of notification channel configurations |
 
 ---
 
-## Environment Variables
+## Environment variables
 
 | Variable | Description |
 |----------|-------------|
@@ -78,7 +78,7 @@ Open **Settings → General** in the dashboard. Changes take effect immediately 
 
 ---
 
-## Security Notes
+## Security notes
 
 - **API keys** (in `models.json`) and **router tokens** (in `routers.json`) are AES-256 encrypted using the key stored in the `secret` file.
 - **User passwords** (in `users.json`) are bcrypt-hashed and never stored in plain text.
@@ -90,7 +90,7 @@ If you lose the `secret` file, all API keys and router tokens become unreadable.
 
 ---
 
-## Notification Channels
+## Notification channels
 
 Routerly can send budget alerts and other notifications via email or webhook. Configure channels from **Settings → Notifications** in the dashboard, or by editing the `notifications` array in `settings.json`.
 
@@ -100,6 +100,6 @@ See [Concepts: Notifications](../concepts/notifications.md) for per-provider con
 
 ---
 
-## Full Config File Schemas
+## Full config file schemas
 
 For the complete JSON schema of each configuration file, see [Reference: Config Files](../reference/config-files.md).

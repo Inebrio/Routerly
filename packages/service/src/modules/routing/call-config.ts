@@ -1,0 +1,282 @@
+import { z } from 'zod';
+import {
+  callSettingSupport,
+  callTierFor,
+  requestedOutputTokens,
+  CALL_POLICY_MODES,
+  effectiveCallThresholds,
+  validateCallConfig,
+  CALL_MAX_OUTPUT_TOKENS_MAX,
+  CALL_MAX_OUTPUT_TOKENS_MIN,
+  CALL_SETTINGS,
+  CALL_POLICY_TYPES,
+  type AppliedCallConfig,
+  type CallConfig,
+  type CallSettingId,
+  type CallSettings,
+  type CallSettingSkip,
+  type CallTier,
+  type ChatCompletionRequest,
+  type ModelConfig,
+  type RoutingProfile,
+  callConfigInactiveReason,
+} from '@routerly/shared';
+import { estimateInputTokens } from './request-content.js';
+import type { CallPolicyOutcome } from './call-config-policies.js';
+
+/**
+ * Call configuration: per router / routing profile, opt-in choice of reasoning effort,
+ * output token cap and verbosity by request complexity.
+ *
+ * Invariant: with no resolved config, or `enabled: false`, nothing in this file reads or
+ * writes the request. Everything here is pure; the writers live in the provider adapters
+ * and verbatim forwarders and only run when an `AppliedCallConfig` reached them.
+ */
+
+// ─── Schema (management API) ─────────────────────────────────────────────────
+
+const levelSchema = z.enum(['low', 'medium', 'high']);
+const policySchema = z.enum(['keep', 'override']);
+const thresholdSchema = z.number().int().positive();
+
+const settingsSchema = z
+  .object({
+    effort: levelSchema.optional(),
+    maxOutputTokens: z
+      .number()
+      .int()
+      .min(CALL_MAX_OUTPUT_TOKENS_MIN)
+      .max(CALL_MAX_OUTPUT_TOKENS_MAX)
+      .optional(),
+    verbosity: levelSchema.optional(),
+  })
+  .strict();
+
+export const callConfigSchema = z
+  .object({
+    enabled: z.boolean(),
+    clientValues: z
+      .object({
+        effort: policySchema.optional(),
+        maxOutputTokens: policySchema.optional(),
+        verbosity: policySchema.optional(),
+      })
+      .strict()
+      .optional(),
+    tiers: z
+      .object({
+        low: settingsSchema.optional(),
+        medium: settingsSchema.optional(),
+        high: settingsSchema.optional(),
+      })
+      .strict(),
+    policies: z
+      .array(
+        z
+          .object({
+            type: z.enum(CALL_POLICY_TYPES),
+            enabled: z.boolean(),
+            config: z.object({ model: z.string().min(1).optional(), fallbackModelIds: z.array(z.string().min(1)).optional(), timeoutMs: z.number().int().optional(), mode: z.enum(CALL_POLICY_MODES).optional() }).strict().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    thresholds: z
+      .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional(), mediumFromOutputTokens: thresholdSchema.optional(), highFromOutputTokens: thresholdSchema.optional() })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .superRefine((cfg, ctx) => {
+    if (cfg.enabled && cfg.policies === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['policies'],
+        message: 'policies is required when the call configuration is enabled: there is no default policy any more. Send [] for none or list the policies to use.',
+      });
+    }
+    for (const i of validateCallConfig(cfg as CallConfig)) ctx.addIssue({ code: 'custom', path: i.path.split('.'), message: i.message });
+  });
+
+// ─── Decision (per request) ──────────────────────────────────────────────────
+
+export interface CallDecision {
+  tier: CallTier;
+  source: 'router' | 'profile';
+  config: CallConfig;
+  /** The tier's configured settings. */
+  desired: CallSettings;
+  signals: { estimatedInputTokens: number; hasTools: boolean; messageCount: number; requestedOutputTokens?: number };
+  thresholds: { mediumFromTokens: number; highFromTokens: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number };
+  /** What each policy answered (ROUT-841); absent when the decision came from the mechanical tier alone. */
+  policies?: CallPolicyOutcome[];
+  /** Weighted-mean score per tier. */
+  scores?: Record<string, number>;
+  abstained?: string[];
+  /** No policy gave a usable answer: the mechanical tier was used as is. */
+  fallback?: true;
+  /** At least one policy in `values` mode answered: `desired` is the weighted combination, not the tier's column. */
+  valuesCombined?: true;
+  /** Non-blocking advice on the final result (same codes as the configuration screen). */
+  warnings?: 'low_tier_high_effort'[];
+}
+
+/**
+ * The enabled call configuration for a request, or undefined when none applies. A bound
+ * routing profile wins entirely over the router's own config (no field merge); the
+ * ephemeral `custom` profile already carries the router's config.
+ */
+export function pickCallConfig(profile: RoutingProfile): { config: CallConfig; source: 'router' | 'profile' } | undefined {
+  const config = profile.callConfig;
+  // Off, or on with no policy turned on (ROUT-306): the request goes through untouched, like a disabled config.
+  if (!config || callConfigInactiveReason(config) !== null) return undefined;
+  return { config, source: profile.id === 'custom' ? 'router' : 'profile' };
+}
+
+/** high from `highFromTokens`; medium from `mediumFromTokens` or when tools are present; low otherwise. */
+export function decideCallTier(
+  request: ChatCompletionRequest,
+  config: CallConfig,
+  source: 'router' | 'profile',
+): CallDecision {
+  const { mediumFromOutputTokens, highFromOutputTokens } = config.thresholds ?? {};
+  const thresholds = {
+    ...effectiveCallThresholds(config),
+    ...(mediumFromOutputTokens !== undefined ? { mediumFromOutputTokens } : {}),
+    ...(highFromOutputTokens !== undefined ? { highFromOutputTokens } : {}),
+  };
+  const estimatedInputTokens = estimateInputTokens(request);
+  const hasTools = Array.isArray(request.tools) && request.tools.length > 0;
+  const requested = requestedOutputTokens(request);
+  const tier = callTierFor(estimatedInputTokens, hasTools, config, requested);
+  return {
+    tier,
+    source,
+    config,
+    desired: config.tiers[tier] ?? {},
+    signals: { estimatedInputTokens, hasTools, messageCount: request.messages?.length ?? 0, ...(requested !== undefined ? { requestedOutputTokens: requested } : {}) },
+    thresholds,
+  };
+}
+
+// ─── Capability gating (per candidate model) ─────────────────────────────────
+
+function supports(setting: CallSettingId, model: ModelConfig): boolean {
+  return callSettingSupport(setting, model).supported;
+}
+
+function validValue(setting: CallSettingId, value: unknown): boolean {
+  if (setting === 'maxOutputTokens') {
+    return Number.isInteger(value) && (value as number) >= CALL_MAX_OUTPUT_TOKENS_MIN && (value as number) <= CALL_MAX_OUTPUT_TOKENS_MAX;
+  }
+  return value === 'low' || value === 'medium' || value === 'high';
+}
+
+// ─── Client-sent detection (reads the original body, never writes it) ────────
+
+export type ClientSent = Record<CallSettingId, boolean>;
+export type CallShape = 'chat' | 'responses' | 'anthropic';
+
+const obj = (v: unknown): Record<string, unknown> | undefined =>
+  v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : undefined;
+const has = (v: unknown): boolean => v !== undefined && v !== null;
+
+export function clientSentSettings(original: unknown, shape: CallShape): ClientSent {
+  const b = obj(original) ?? {};
+  switch (shape) {
+    case 'responses':
+      return {
+        effort: has(obj(b.reasoning)?.effort),
+        verbosity: has(obj(b.text)?.verbosity),
+        maxOutputTokens: has(b.max_output_tokens),
+      };
+    case 'anthropic':
+      return {
+        effort: has(obj(b.output_config)?.effort),
+        verbosity: false,
+        maxOutputTokens: has(b.max_tokens),
+      };
+    default:
+      return {
+        effort: has(b.reasoning_effort),
+        verbosity: has(b.verbosity),
+        maxOutputTokens: has(b.max_tokens) || has(b.max_completion_tokens),
+      };
+  }
+}
+
+/** Applies the decision to one candidate model: what is sent, what is skipped and why. */
+export function resolveForModel(
+  decision: CallDecision,
+  clientSent: ClientSent,
+  model: ModelConfig,
+): { applied: CallSettings; skipped?: CallSettingSkip[] } {
+  const applied: Record<string, unknown> = {};
+  const skipped: CallSettingSkip[] = [];
+  for (const setting of CALL_SETTINGS) {
+    const value = decision.desired[setting];
+    if (value === undefined) continue;
+    if (!validValue(setting, value)) skipped.push({ setting, reason: 'invalid' });
+    else if (!supports(setting, model)) skipped.push({ setting, reason: 'unsupported' });
+    else if (clientSent[setting] && (decision.config.clientValues?.[setting] ?? 'keep') === 'keep') {
+      skipped.push({ setting, reason: 'client_kept' });
+    } else applied[setting] = value;
+  }
+  return { applied: applied as CallSettings, ...(skipped.length > 0 ? { skipped } : {}) };
+}
+
+/** Minimal context view the per-attempt resolver needs (ProxyContext satisfies it). */
+export interface CallDecisionContext {
+  callDecision?: CallDecision;
+  attempt?: { model: ModelConfig };
+  original: unknown;
+  protocol: 'openai' | 'anthropic';
+  responsesApi?: boolean;
+}
+
+/** Per-attempt application: re-evaluated for every fallback candidate, nothing is cached. */
+export function resolveAttemptCallConfig(ctx: CallDecisionContext): AppliedCallConfig | undefined {
+  const decision = ctx.callDecision;
+  if (!decision || !ctx.attempt) return undefined;
+  const shape: CallShape = ctx.protocol === 'anthropic' ? 'anthropic' : ctx.responsesApi ? 'responses' : 'chat';
+  return {
+    tier: decision.tier,
+    source: decision.source,
+    ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model),
+    ...(decision.valuesCombined ? { valuesCombined: true as const } : {}),
+  };
+}
+
+/** Trace entry A body: the decision plus a per-candidate preview in ranked order. */
+export function callConfigTraceDetails(
+  decision: CallDecision,
+  ranked: { id: string; model: ModelConfig | undefined }[],
+  request: ChatCompletionRequest,
+): Record<string, unknown> {
+  const sent = clientSentSettings(request, 'chat');
+  return {
+    tier: decision.tier,
+    source: decision.source,
+    signals: decision.signals,
+    thresholds: decision.thresholds,
+    ...(decision.policies ? { policies: decision.policies } : {}),
+    ...(decision.scores ? { scores: decision.scores } : {}),
+    ...(decision.abstained ? { abstained: decision.abstained } : {}),
+    ...(decision.fallback ? { fallback: true } : {}),
+    ...(decision.valuesCombined ? { valuesCombined: true } : {}),
+    ...(decision.warnings ? { warnings: decision.warnings } : {}),
+    desired: decision.desired,
+    perModel: ranked.flatMap(({ id, model }) =>
+      model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],
+    ),
+  };
+}
+
+/** 400 body for an invalid callConfig, in the management API error contract (ARCHITECTURE §4). */
+export function invalidCallConfigBody(error: z.ZodError): { error: 'invalid_call_config'; message: string; fields: { path: string; message: string }[] } {
+  return {
+    error: 'invalid_call_config',
+    message: 'Invalid callConfig',
+    fields: error.issues.map(i => ({ path: i.path.join('.'), message: i.message })),
+  };
+}

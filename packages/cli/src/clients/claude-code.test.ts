@@ -138,6 +138,14 @@ describe('plan + apply', () => {
     expect(parsed.env.ANTHROPIC_AUTH_TOKEN).toBe('sk-rt-test');
   });
 
+  it('plan refuses to overwrite a settings file that is not valid JSON', async () => {
+    await mkdir(join(fakeHome, '.claude'), { recursive: true });
+    await writeFile(configPath(), '{ "theme": "dark", ', 'utf-8');
+    const target = { baseUrl: 'https://routerly.example.com', token: 'sk-rt-test', wireFormat: 'anthropic' as const };
+    await expect(claudeCodeIntegration.plan(target)).rejects.toThrow(/not valid JSON/);
+    expect(await readFile(configPath(), 'utf-8')).toBe('{ "theme": "dark", ');
+  });
+
   it('plan is idempotent: applying then re-planning with the same target yields identical after', async () => {
     const target = { baseUrl: 'https://routerly.example.com', token: 'sk-rt-test', wireFormat: 'anthropic' as const };
     const first = await claudeCodeIntegration.plan(target);

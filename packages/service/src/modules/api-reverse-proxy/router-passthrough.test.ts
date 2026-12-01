@@ -4,13 +4,21 @@ import type { RouterConfig } from '@routerly/shared';
 
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }));
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn().mockResolvedValue(undefined) }));
 
 import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
+import { appendActivity } from '../usage/activity.js';
 import { routerPassthroughRoutes } from './router-passthrough.js';
+import { traceModule } from '../trace/index.js';
+import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js';
+import { resetTraceStore } from '../trace/store.js';
+import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.js';
+import { PROXY_PIPELINE } from '../../core/tokens.js';
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockTrackUsage = vi.mocked(trackUsage);
+const mockAppendActivity = vi.mocked(appendActivity);
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -62,6 +70,33 @@ describe('routerPassthroughRoutes', () => {
     expect(res.body).toBe(sse);
   });
 
+  // ROUT-237: exceptions run only on the token-authenticated lanes. This route is unauthenticated,
+  // so a matching model must still be forwarded raw with the client's own credential.
+  it('never diverts a request to an exception target, even for a matching model', async () => {
+    const withExceptions: RouterConfig = {
+      ...plainRouter,
+      models: [{ modelId: '__passthrough__' }, { modelId: 'openai/x' }],
+      exceptions: [{ id: 'e1', match:'gpt-4o', targetModelId: 'openai/x' }],
+    };
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    );
+    vi.stubGlobal('fetch', mockFetch);
+    const app = await buildApp([withExceptions]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer client-key', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(200);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [url, init] = mockFetch.mock.calls[0] as [string, { headers: Record<string, string> }];
+    expect(url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(JSON.stringify(init.headers).toLowerCase()).toContain('bearer client-key');
+    expect(mockTrackUsage.mock.calls.some((c) => (c[0] as { routedBy?: string }).routedBy)).toBe(false);
+  });
+
   it('404s when no passthrough router matches the slug', async () => {
     const app = await buildApp([]);
     const res = await app.inject({ method: 'POST', url: '/passthrough/unknown/v1/chat/completions' });
@@ -74,6 +109,40 @@ describe('routerPassthroughRoutes', () => {
   it('400s on a path that matches no known wire format', async () => {
     const app = await buildApp([plainRouter]);
     const res = await app.inject({ method: 'GET', url: '/passthrough/my-openai/v1/totally-unknown' });
+    await app.close();
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('unrecognized_wire_format');
+  });
+
+  it('records a non-model path as a proxy event (method + path without query, router, status 400) (ROUT-563)', async () => {
+    const app = await buildApp([plainRouter]);
+    await app.inject({ method: 'GET', url: '/passthrough/my-openai/v1/models?key=secret-query' });
+    await app.close();
+
+    expect(mockAppendActivity).toHaveBeenCalledOnce();
+    const event = mockAppendActivity.mock.calls[0]![0];
+    expect(event).toMatchObject({ kind: 'proxy', outcome: 'error', name: 'GET /v1/models', status: 400, routerId: 'pr-1' });
+    expect(JSON.stringify(event)).not.toContain('secret-query');
+    expect(mockTrackUsage).not.toHaveBeenCalled();
+  });
+
+  it('does not record model calls as activity (ROUT-563)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
+    const app = await buildApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' }, payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+
+    expect(mockAppendActivity).not.toHaveBeenCalled();
+  });
+
+  it('a failing activity log does not change the 400 response (ROUT-563)', async () => {
+    mockAppendActivity.mockRejectedValueOnce(new Error('disk full'));
+    const app = await buildApp([plainRouter]);
+    const res = await app.inject({ method: 'GET', url: '/passthrough/my-openai/v1/models' });
     await app.close();
 
     expect(res.statusCode).toBe(400);
@@ -233,6 +302,7 @@ describe('routerPassthroughRoutes', () => {
 
     const guardedRouter: RouterConfig = {
       ...plainRouter,
+      securityEnabled: true,
       guardrails: {
         rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['SECRET'] }, enabled: true }],
       },
@@ -250,5 +320,173 @@ describe('routerPassthroughRoutes', () => {
     expect(res.json().choices[0].finish_reason).toBe('content_filter');
     expect(mockFetch).not.toHaveBeenCalled();
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
+  });
+
+  // ROUT-924: the unauthenticated lane obeys the security switch and bound profile like the pipeline does.
+  it('off: the same blocking rule is not applied and the request is forwarded unchanged', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response('{"choices":[]}', { status: 200, headers: { 'content-type': 'application/json' } }));
+    vi.stubGlobal('fetch', mockFetch);
+    const guardedRouter: RouterConfig = {
+      ...plainRouter,
+      securityEnabled: false,
+      guardrails: {
+        rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['SECRET'] }, enabled: true }],
+      },
+    };
+    const app = await buildApp([guardedRouter]);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer sk-x', 'content-type': 'application/json' },
+      payload: JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'user', content: 'the SECRET word' }] }),
+    });
+    await app.close();
+
+    expect(res.statusCode).toBe(200);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockTrackUsage).not.toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
+  });
+});
+
+// ROUT-667: the slug lane never enters the pipeline, so it opens its own trace.
+describe('routerPassthroughRoutes tracing', () => {
+  const recapOf = (c: TraceCompletedEvent) => c.entries.find((e) => e.message === 'trace:recap')?.details;
+
+  async function tracedApp(routers: RouterConfig[]) {
+    resetTraceStore();
+    const events = new EventBus();
+    const container = new ServiceContainer();
+    container.register(PROXY_PIPELINE, new ProcessorRegistry());
+    await traceModule.register({ container, events });
+    const completed: TraceCompletedEvent[] = [];
+    events.subscribe(TRACE_COMPLETED_TOPIC, (_t, p) => { completed.push(p as TraceCompletedEvent); });
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'routers' ? routers : []) as never);
+    const app = Fastify({ logger: false });
+    app.decorate('kernel', { events } as never);
+    await app.register(routerPassthroughRoutes);
+    await app.ready();
+    return { app, completed };
+  }
+
+  it('emits a trace (request, upstream, recap) and links it to the usage record', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    ));
+    const { app, completed } = await tracedApp([plainRouter]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions?x=secret',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[{"role":"user","content":"top secret prompt"}]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(200);
+    expect(completed).toHaveLength(1);
+    const messages = completed[0]!.entries.map((e) => e.message);
+    expect(messages).toEqual(expect.arrayContaining(['passthrough:request', 'passthrough:upstream']));
+    expect(completed[0]!.routerId).toBe('pr-1');
+    // metadata only: no query string, no prompt text
+    expect(JSON.stringify(completed[0]!.entries)).not.toMatch(/secret/);
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ traceId: completed[0]!.traceId, outcome: 'success' });
+    expect(recapOf(completed[0]!)).toMatchObject({ outcome: 'ok', model: 'gpt-4o' });
+  });
+
+  it('closes the recap with the same outcome as the usage record on an upstream 401', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"error":"bad key"}', { status: 401, headers: { 'content-type': 'application/json' } }),
+    ));
+    const { app, completed } = await tracedApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { 'content-type': 'application/json' }, payload: '{"model":"gpt-4.1-nano","messages":[]}',
+    });
+    await app.close();
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ outcome: 'error' });
+    expect(recapOf(completed[0]!)).toMatchObject({ outcome: 'error' });
+  });
+
+  it('traces an upstream failure and an unrecognized path too', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('boom')));
+    const { app, completed } = await tracedApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { 'content-type': 'application/json' }, payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.inject({ method: 'GET', url: '/passthrough/my-openai/nope' });
+    await app.close();
+    expect(completed).toHaveLength(2);
+    expect(completed[0]!.entries.map((e) => e.message)).toContain('passthrough:error');
+    expect(completed[1]!.entries.map((e) => e.message)).toContain('passthrough:error');
+    expect(completed.map((c) => recapOf(c)?.outcome)).toEqual(['error', 'error']);
+  });
+
+  it('closes the trace only after a streamed body is drained', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('data: {"x":1}\n\ndata: [DONE]\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } }),
+    ));
+    const guarded: RouterConfig = { ...plainRouter, pii: { policies: [{ entities: ['EMAIL'] }] } as never };
+    const { app, completed } = await tracedApp([guarded]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { 'content-type': 'application/json' }, payload: '{"model":"gpt-4o","stream":true,"messages":[]}',
+    });
+    await app.close();
+    expect(completed).toHaveLength(1);
+  });
+});
+
+describe('routerPassthroughRoutes privacy requirements', () => {
+  it('refuses raw-forward (503, family error shape) and never calls fetch under active requirements', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: { zeroRetention: true } }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error.type).toBe('server_error');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('slug route traces privacy:blocked passthrough_unverifiable with the caller correlation id', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    resetTraceStore();
+    const events = new EventBus();
+    const container = new ServiceContainer();
+    container.register(PROXY_PIPELINE, new ProcessorRegistry());
+    await traceModule.register({ container, events });
+    const completed: TraceCompletedEvent[] = [];
+    events.subscribe(TRACE_COMPLETED_TOPIC, (_t, p) => { completed.push(p as TraceCompletedEvent); });
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'routers' ? [{ ...plainRouter, privacyRequirements: { noTraining: true } }] : []) as never);
+    const app = Fastify({ logger: false });
+    app.decorate('kernel', { events } as never);
+    await app.register(routerPassthroughRoutes);
+    await app.ready();
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json', 'x-routerly-trace': 'corr-ac11' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(503);
+    expect(completed).toHaveLength(1);
+    expect(completed[0]).toMatchObject({ routerId: 'pr-1', correlationId: 'corr-ac11' });
+    expect(completed[0]!.entries).toContainEqual(expect.objectContaining({
+      message: 'privacy:blocked', details: expect.objectContaining({ reasons: ['passthrough_unverifiable'] }),
+    }));
+  });
+
+  it('a requirements object that requests nothing ({}) does not block', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })));
+    const app = await buildApp([{ ...plainRouter, privacyRequirements: {} }]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+      payload: '{"model":"gpt-4o","messages":[]}',
+    });
+    await app.close();
+    expect(res.statusCode).toBe(200);
   });
 });

@@ -1,6 +1,69 @@
 import React from 'react';
+import { Facts } from './Facts';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
+
+import { privacyRequirementsText } from './PrivacyRequirementsEditor';
+import { quotaWindowLabel } from './QuotaSourcesEditor';
+import { policyLabel } from './RoutingPoliciesEditor';
+import { ruleSideText } from './SecurityRulesEditor';
+import { formatCallCost } from '../utils/traceUtils';
+import type { GuardrailRule } from '@routerly/shared';
+
+/** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
+const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
+
+/** The name of a guardrail rule type: the same keys the Security tab uses (one source of the name). */
+function ruleTypeName(t: TFunction, type: string): string {
+  return t(`common.securityRules.ruleType.${type}`, { defaultValue: type });
+}
+
+/** `topic:gpt-x` reads «Topic · gpt-x»; `regex` reads «Regex». An unknown type stays as it is. */
+function ruleHeading(t: TFunction, rule: string): string {
+  const cut = rule.indexOf(':');
+  const type = cut === -1 ? rule : rule.slice(0, cut);
+  if (!GUARDRAIL_RULE_TYPES.has(type)) return rule;
+  return cut === -1 ? ruleTypeName(t, type) : `${ruleTypeName(t, type)} · ${rule.slice(cut + 1)}`;
+}
+
+/**
+ * Rule text such as «regex:a+; topic:score=0.90» (trace `reason`, usage `blockedBy` / `guardrailTriggered`):
+ * only the type at the start of each part is named. Every screen that shows a rule goes through here.
+ */
+export function localizeRuleText(t: TFunction, text: string): string {
+  return text.replace(/(^|; )(regex|semantic|topic|moderation|injection):/g, (_m, lead: string, type: string) =>
+    `${lead}${type === 'injection' ? t('common.trace.promptInjection') : ruleTypeName(t, type)}: `);
+}
+
+/** The side a rule covers (Request, Response, both), with the Security tab's words. Empty for an unknown target. */
+function ruleSide(t: TFunction, target: unknown): string {
+  return ruleSideText((k, d) => t(k, { defaultValue: d }), { target } as GuardrailRule);
+}
+
+/** The name of a PII entity type; an entity from a custom pattern keeps its id. */
+export function piiEntityName(t: TFunction, entity: string): string {
+  return t(`common.securityRules.piiEntity.${entity}`, { defaultValue: entity });
+}
+
+/**
+ * Words for why a decision model gave no usable answer (ROUT-299): the service sends a code, the raw runtime or
+ * provider message is never the operator's text. A record written before the code existed falls back on its message.
+ */
+const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
+const TIMEOUT_ERROR = /timeout|timed out|aborted/i;
+const decisionCauseText = (t: TFunction, code: unknown, message: unknown, max?: unknown): string => {
+  const raw = String(message ?? '');
+  const known = typeof code === 'string' ? code : NETWORK_ERROR.test(raw) ? 'unreachable' : TIMEOUT_ERROR.test(raw) ? 'timeout' : '';
+  return known ? t(`common.trace.decisionCode.${known}`, { defaultValue: raw, max }) : raw;
+};
+/** One model tried, as "model (status: cause)"; a timeout's status already says it all. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+const decisionAttemptText = (t: TFunction, a: any): string => {
+  const status = t(`callConfig.trace.attemptStatus.${String(a.status)}`);
+  const cause = a.status === 'timeout' || (!a.code && !a.reason) ? '' : decisionCauseText(t, a.code, a.reason);
+  return `${String(a.model)} (${status}${cause ? `: ${cause}` : ''})`;
+};
 
 /**
  * TraceEntryRenderer
@@ -9,9 +72,9 @@ import type { TFunction } from 'i18next';
  *
  * Special handling:
  *  - model:prompt   → highlighted prompt block
- *  - model:thinking → collapsible thinking block
+ *  - model:thinking → thinking block (height-limited, scrollable)
  *  - model:error    → red-bordered JSON block
- *  - everything else → plain JSON pre (technical metadata only, no message content)
+ *  - everything else → the reported values as label + value (no raw JSON, no folded sections)
  */
 
 interface TraceEntryRendererProps {
@@ -28,7 +91,7 @@ function ScoreBar({ value }: { value: number | null | undefined }) {
   const pct = Math.floor(validValue * 100);
   const color = validValue >= 0.7 ? '#4ade80' : validValue >= 0.4 ? '#facc15' : '#f87171';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
       <div style={{ width: 60, height: 5, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 3 }} />
       </div>
@@ -50,19 +113,6 @@ function Box({ color, title, badge, children }: { color: string; title: string; 
   );
 }
 
-/** label + value pairs on one flowing line: the counters an event reported. */
-function Facts({ items }: { items: Array<[string, React.ReactNode]> }) {
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
-      {items.map(([label, value]) => (
-        <span key={label} style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          {label} <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function Pill({ text, color }: { text: string; color: string }) {
   return (
     <span style={{ fontSize: '0.68rem', fontWeight: 700, color, background: `${color}22`, border: `1px solid ${color}55`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
@@ -71,21 +121,139 @@ function Pill({ text, color }: { text: string; color: string }) {
   );
 }
 
+const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
+
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent']);
+/** Row fields that are not facts: the score itself. */
+const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
+
+/** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
+function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const d = (k: string) => t(`common.trace.policyDetail.${k}`);
+  const items: Array<[string, React.ReactNode]> = [];
+  if (detail.score != null) items.push([d('score'), String(detail.score)]);
+  if (detail.confidence != null) items.push([d('confidence'), PCT(detail.confidence)]);
+  if (detail.intent != null) items.push([t('common.trace.decisionPolicy.intent'), String(detail.intent)]);
+  if (detail.window != null) items.push([d('window'), String(detail.window)]);
+  if (detail.expected != null) items.push([d('expected'), PCT(detail.expected)]);
+  if (detail.used != null) items.push([d('used'), PCT(detail.used)]);
+  if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
+  if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
+  if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
+  for (const [k, v] of Object.entries(detail)) {
+    if (!POLICY_DETAIL_KNOWN.has(k) && v != null && v !== '') items.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
+  }
+  return items.length > 0 ? <Facts items={items} /> : null;
+}
+
+/** Long text to read in full: height-limited and scrollable in place, never folded away (ROUT-855). */
+function TextBlock({ title, text, style }: { title: string; text: string; style?: React.CSSProperties }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{title}</div>
+      <pre className="trace-block" tabIndex={0} aria-label={title} style={style}>{text}</pre>
+    </div>
+  );
+}
+
+/** Label of each known detail key; a key not listed here (traces of other versions) is shown under its own name. */
+const FACT_LABEL_KEYS: Record<string, string> = {
+  modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
+  callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
+  maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
+  inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'common.trace.fact.cachedTokens',
+  outputTokens: 'usage.record.fields.outputTokens', latencyMs: 'usage.record.fields.latency', ttftMs: 'usage.record.fields.ttft',
+  tokensPerSec: 'usage.record.fields.tokensPerSec', inputCostUsd: 'common.trace.fact.inputCost', outputCostUsd: 'common.trace.fact.outputCost',
+  totalCostUsd: 'usage.record.fields.costUsd', inputPerMillion: 'common.trace.fact.inputPerMillion', outputPerMillion: 'common.trace.fact.outputPerMillion',
+};
+
+/** Every reported value of an event as label + value, always visible. Absent values are not shown; zero stays zero. */
+function DetailFacts({ data, omit = [] }: { data: unknown; omit?: string[] }) {
+  const { t } = useTranslation();
+  if (data == null || typeof data !== 'object') return null;
+  const items = Object.entries(data as Record<string, unknown>)
+    .filter(([k, v]) => v != null && v !== '' && !omit.includes(k))
+    .map(([k, v]): [string, React.ReactNode] => k === 'tokensUnknown' && v === true
+      // The provider reported no token count (ROUT-663): say "Total tokens: n/a", not a raw flag.
+      ? [t('usage.record.fields.totalTokens'), t('usage.record.sections.tokensUnknown')]
+      : [
+        FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
+        typeof v === 'object' ? JSON.stringify(v) : String(v),
+      ]);
+  return items.length > 0 ? <Facts items={items} /> : null;
+}
+
 const OPTIMIZER_COLORS: Record<string, string> = {
   'applied': '#4ade80', 'unchanged': '#94a3b8', 'skipped': '#94a3b8', 'rolled-back': '#f59e0b',
 };
 
-const POLICY_TYPE_LABEL_KEY: Record<string, string> = {
-  'llm': 'common.trace.policyType.llm',
-  'rate-limit': 'common.trace.policyType.rateLimit',
-  'budget-remaining': 'common.trace.policyType.budgetRemaining',
-  'semantic-intent': 'common.trace.policyType.semanticIntent',
-  'model-preference': 'common.trace.policyType.modelPreference',
+/** Rewrite outcome colours: applied is good, skipped is neutral, fallback means the original was delivered. */
+const REWRITE_COLORS: Record<string, string> = { applied: '#34d399', skipped: '#94a3b8', fallback: '#f59e0b' };
+const COMPACTOR_COLORS: Record<string, string> = {
+  'fits': '#94a3b8', 'compacted': '#4ade80', 'applied': '#4ade80', 'noop': '#94a3b8',
+  'target-missed': '#f59e0b', 'skipped-class': '#94a3b8' /* stored records only: no longer produced since ROUT-866 */, 'skipped': '#94a3b8', 'unchecked': '#94a3b8',
+  'disabled': '#94a3b8', 'failed': '#ef4444',
 };
 
-function policyTypeLabel(t: TFunction, type: string): string {
-  const key = POLICY_TYPE_LABEL_KEY[type];
-  return key ? t(key) : type;
+/** Plain text of one chat message: a string, or the text parts of a multimodal content array. */
+function messageText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(p => (p && typeof p === 'object' && typeof (p as { text?: unknown }).text === 'string')
+      ? (p as { text: string }).text
+      : JSON.stringify(p)).join('\n');
+  }
+  return JSON.stringify(content, null, 2);
+}
+
+/** The answer text of a JSON result body (OpenAI choices or Anthropic content blocks), when there is one. */
+function bodyText(body: unknown): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  const b = body as any;
+  const openai = b?.choices?.[0]?.message?.content;
+  if (typeof openai === 'string') return openai;
+  if (Array.isArray(b?.content)) {
+    const text = b.content.filter((c: { type?: string }) => c?.type === 'text').map((c: { text?: string }) => c.text ?? '').join('\n');
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/**
+ * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
+ * the answer body as text with its full JSON below, anything else as JSON.
+ * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
+ */
+export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const { messages, body, ...rest } = content;
+  const box: React.CSSProperties = {
+    margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+    background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
+    color: 'var(--text-primary)',
+  };
+  const text = body !== undefined ? bodyText(body) : undefined;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
+      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      {Array.isArray(messages) && messages.map((m, i) => {
+        const msg = (m ?? {}) as { role?: unknown; content?: unknown };
+        return (
+          <div key={i} style={box}>
+            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{String(msg.role ?? '?')}</div>
+            {messageText(msg.content)}
+          </div>
+        );
+      })}
+      {text !== undefined && <div style={box}>{text}</div>}
+      {body !== undefined && (
+        <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
+      )}
+      {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
+    </div>
+  );
 }
 
 export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
@@ -95,8 +263,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isModelSuccess = e.message === 'model:success';
   const isError        = e.message === 'model:error';
   const isThinking     = e.message === 'model:thinking';
-  const isRecap        = e.message === 'router:recap';
+  const isOrchestratorRecap = e.message === 'orchestrator:recap';
+  const isRecap        = e.message === 'router:recap' || isOrchestratorRecap;
   const isIntake       = e.message === 'router:intake';
+  const isCallConfig   = e.message === 'router:call-config';
   const isCacheEmbedding = e.message === 'cache:embedding';
   const isCacheHit     = e.message === 'cache:hit';
   const isCacheMiss    = e.message === 'cache:miss';
@@ -106,19 +276,33 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPiiEvaluated = e.message === 'pii:evaluated';
   const isGuardrailInjected = e.message === 'guardrail:injected';
   const isOptimizerStep = e.message === 'optimizer:step';
+  const isCompactorCheck = e.message === 'compactor:check';
+  const isCompactorStep = e.message === 'compactor:step';
+  const isRewrite = e.message === 'rewrite:applied' || e.message === 'rewrite:skipped' || e.message === 'rewrite:fallback';
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
+  const isPrivacyRouter  = e.message === 'router:privacy';
+  const isPrivacyChecked = e.message === 'privacy:checked';
+  const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isQuotaReserve = e.message === 'policy:result:quota-reserve';
+  const isDemotes = e.message === 'router:demotes';
+  const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
+  const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
+  const isDecisionPolicy = e.message === 'decision-policy:result';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isBudgetChecked || isEgressSent;
+    || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const isContentSnapshot = e.message.startsWith('content:');
+  const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
 
   const preStyle: React.CSSProperties = {
@@ -131,16 +315,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     whiteSpace: 'pre-wrap',
   };
 
-  const rawDetails = hasDetails ? (
-    <details>
-      <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
-      <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
-    </details>
-  ) : null;
+  const rawDetails = hasDetails ? <DetailFacts data={e.details} /> : null;
 
   return (
-    <div style={{ marginBottom: 8 }}>
-
+    // overflowWrap is inherited: long unbroken values (ids, JSON, names) wrap at any width.
+    <div style={{ marginBottom: 8, overflowWrap: 'anywhere' }}>
+      {e.router?.name && <div style={{ marginBottom: 3 }}><Facts items={[[t('usage.record.fields.router'), e.router.name]]} /></div>}
       {!isSelfTitled && (
         <div style={{ fontSize: '0.75rem', color: labelColor, marginBottom: 3, fontWeight: 700, letterSpacing: '0.04em' }}>
           {e.message}
@@ -153,33 +333,26 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       )}
 
       {isModelPrompt ? (
-        <details>
-          <summary style={{ fontSize: '0.8rem', color: '#c4b5fd', cursor: 'pointer', userSelect: 'none' }}>
-            {String(e.details.prompt ?? '').substring(0, 100)}{String(e.details.prompt ?? '').length > 100 ? '…' : ''}
-          </summary>
-          <pre style={{ ...preStyle, margin: '4px 0 0', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', color: '#c4b5fd' }}>
-            {String(e.details.prompt ?? '')}
-          </pre>
-        </details>
+        <pre className="trace-block" tabIndex={0} aria-label={e.message} style={{ ...preStyle, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', color: '#c4b5fd' }}>
+          {String(e.details.prompt ?? '')}
+        </pre>
 
       ) : isThinking ? (
-        <details>
-          <summary style={{ fontSize: '0.85rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>
-            {thinkingText.substring(0, 80)}
-            {thinkingText.length > 80 ? '…' : ''}
-          </summary>
-          <pre style={{ ...preStyle, margin: '4px 0 0', border: '1px solid rgba(167,139,250,0.3)' }}>
-            {thinkingText}
-          </pre>
-        </details>
+        <pre className="trace-block" tabIndex={0} aria-label={e.message} style={{ ...preStyle, border: '1px solid rgba(167,139,250,0.3)' }}>
+          {thinkingText}
+        </pre>
 
       ) : (isModelRequest || isModelSuccess) ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {/* Metadati tecnici */}
-          <details>
-            <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.technicalDetails')}</summary>
-            <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(baseDetails, null, 2)}</pre>
-          </details>
+          <DetailFacts data={baseDetails} omit={['callSettings']} />
+
+          {isModelRequest && e.details?.callSettings && (
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-primary)', display: 'flex', flexWrap: 'wrap', gap: '2px 10px' }}>
+              <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{t('callConfig.title')}</span>
+              <CallSettingsText settings={e.details.callSettings.applied ?? {}} />
+              <CallSkippedText skipped={e.details.callSettings.skipped} />
+            </div>
+          )}
 
           {/* System prompt sempre espanso (solo chiamate routing) */}
           {systemPrompt != null && (
@@ -191,7 +364,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             </>
           )}
 
-          {/* Response text (solo chiamate routing) */}
+          {/* Prompt of an extra call (routing, guardrail, judge) */}
+          {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
+
+          {/* Response text (extra calls and streamed answers) */}
           {responseText != null && (
             <>
               <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
@@ -201,19 +377,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             </>
           )}
 
-          {/* Full response JSON collassabile (solo chiamate routing) */}
-          {responseJSON != null && (
-            <details>
-              <summary style={{ fontSize: '0.85rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>
-                {t('common.trace.responseJson')}
-              </summary>
-              <pre style={{ ...preStyle, margin: '4px 0 0' }}>
-                {JSON.stringify(responseJSON, null, 2)}
-              </pre>
-            </details>
-          )}
-
-          {rawDetails}
+          {/* Full response JSON (routing calls only) */}
+          {responseJSON != null && <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(responseJSON, null, 2)} style={preStyle} />}
         </div>
 
       ) : isCacheEmbedding ? (
@@ -248,12 +413,11 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace', wordBreak: 'break-all' }}>{String(e.details?.endpoint ?? '—')}</span>
             </div>
           </div>
-          {rawDetails}
         </div>
 
       ) : isCacheHit ? (
         <div style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.35)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.cacheHit')}</span>
             {e.details?.ttlExtended && (
               <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#6ee7b7', background: 'rgba(16,185,129,0.15)', padding: '1px 6px', borderRadius: 99 }}>{t('common.trace.ttlExtended')}</span>
@@ -278,7 +442,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </div>
 
       ) : isCacheMiss ? (
-        <div style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.cacheMiss')}</span>
           {e.details?.embeddingModel && (
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{e.details.embeddingModel}</span>
@@ -287,14 +451,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isIntake ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <details>
-            <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.details')}</summary>
-            <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify({
-              model: e.details?.model,
-              messageCount: e.details?.messageCount,
-              routerId: e.details?.routerId,
-            }, null, 2)}</pre>
-          </details>
+          <DetailFacts data={{ model: e.details?.model, messageCount: e.details?.messageCount }} />
           {(e.details?.excludedByLimits ?? []).length > 0 && (
             <div>
               <div style={{ fontSize: '0.75rem', color: '#f87171', fontWeight: 700, letterSpacing: '0.04em', marginBottom: 4 }}>{t('common.trace.excludedByLimits')}</div>
@@ -305,9 +462,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                     <div style={{ fontSize: '0.85rem', color: '#f87171', fontWeight: 600, marginBottom: exc.violated?.length ? 4 : 0 }}>{exc.model}</div>
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                     {(exc.violated ?? []).map((v: any, j: number) => (
-                      <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                         <span style={{ color: '#fca5a5', fontWeight: 600 }}>{v.metric}</span>
                         <span>{v.window}</span>
+                        {v.group && <span>{t('spendGroups.list.columns.name')}: {v.group}</span>}
                         <span style={{ marginLeft: 'auto', color: '#f87171' }}>{v.current} / {v.limit}</span>
                       </div>
                     ))}
@@ -316,22 +474,42 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               </div>
             </div>
           )}
-
-          {rawDetails}
         </div>
 
       ) : isRecap ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {e.details?.rankingAlgorithm && (
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              {t('common.trace.rankingAlgorithm')}: <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace' }}>{t(`common.rankingAlgorithm.options.${e.details.rankingAlgorithm}.label`, { defaultValue: String(e.details.rankingAlgorithm) })}</span>
+            </div>
+          )}
+          {e.details?.decision && (
+            <div
+              data-testid="trace-ranking-decision"
+              style={{ fontSize: '0.8rem', color: e.details.decision.defaultApplied ? '#fbbf24' : 'var(--text-secondary)' }}
+            >
+              {e.details.decision.defaultApplied
+                ? t('common.trace.decisionDefault', { reason: t(`common.trace.decisionReason.${e.details.decision.reason}`, { defaultValue: '', message: decisionCauseText(t, e.details.decision.code, e.details.decision.message, e.details.decision.max), confidence: Math.round((e.details.decision.confidence ?? 0) * 100) }) })
+                : t('common.trace.decisionBy', { model: e.details.decision.model, confidence: Math.round((e.details.decision.confidence ?? 0) * 100), ms: e.details.decision.latencyMs })}
+              {/* Which models were asked, in order: shows which reserve took over, or why none did. */}
+              {Array.isArray(e.details.decision.attempts) && (e.details.decision.attempts.length > 1 || (e.details.decision.attempts[0] && e.details.decision.attempts[0].status !== 'ok')) && (
+                <div data-testid="trace-ranking-decision-attempts" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload */}
+                  {e.details.decision.attempts.map((a: any) => decisionAttemptText(t, a)).join(' → ')}
+                </div>
+              )}
+            </div>
+          )}
           {/* Final ranking */}
           {e.details?.final?.length > 0 ? (
             <>
-              <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 700, letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.finalRanking')}</div>
+              <div style={{ fontSize: '0.8rem', color: '#34d399', fontWeight: 700, letterSpacing: '0.04em', marginBottom: 2 }}>{isOrchestratorRecap ? t('common.trace.orchestratorRecap') : t('common.trace.finalRanking')}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                 {e.details.final.map((f: any) => (
-                  <div key={f.rank} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', border: f.rank === 1 ? '1px solid rgba(52,211,153,0.35)' : '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px' }}>
+                  <div key={f.rank} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', border: f.rank === 1 ? '1px solid rgba(52,211,153,0.35)' : '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px' }}>
                     <span style={{ fontSize: '0.8rem', color: f.rank === 1 ? '#34d399' : 'var(--text-muted)', fontWeight: f.rank === 1 ? 700 : 400, minWidth: 16 }}>#{f.rank}</span>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.model}</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', flex: '1 1 12ch', minWidth: 0 }}>{f.model}</span>
                     <ScoreBar value={f.score ?? f.weight} />
                   </div>
                 ))}
@@ -351,7 +529,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
               {e.details.failedPolicies.map((fp: any, i: number) => (
                 <div key={i} style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  <strong>{policyTypeLabel(t, fp.type)}</strong>: {fp.error}
+                  <strong>{policyLabel(t, fp.type)}</strong>: {fp.error}
                 </div>
               ))}
             </div>
@@ -363,42 +541,40 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
               {e.details.policies.map((p: any, i: number) => (
                 <div key={i} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
-                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
-                      {policyTypeLabel(t, p.type)}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
+                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {policyLabel(t, p.type)}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('common.trace.weight', { value: p.weight?.toFixed(2) })}</span>
                   </div>
                   {p.winner && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
                     <span style={{ fontSize: '0.85rem', color: '#fbbf24', fontWeight: 600 }}>★ {p.winner.model}</span>
                     <ScoreBar value={p.winner.point ?? p.winner.score} />
                   </div>
                 )}
                 {p.scores?.length > 1 && (
-                  <details>
-                    <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.allScores')}</summary>
+                  <div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('common.trace.allScores')}</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4 }}>
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
                       {p.scores.map((s: any, j: number) => (
-                        <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.model}</span>
+                        <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: '1 1 12ch', minWidth: 0 }}>{s.model}</span>
                           <ScoreBar value={s.point ?? s.score} />
                         </div>
                       ))}
                     </div>
-                  </details>
+                  </div>
                 )}
               </div>
             ))}
             </div>
           ) : (
             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', padding: '8px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
-              {(e.details?.failedPolicies ?? []).length > 0 ? t('common.trace.policiesFailed') : t('common.trace.noPolicyData')}
+              {(e.details?.failedPolicies ?? []).length > 0 ? t('common.trace.noPolicyScores') : t('common.trace.noPolicyData')}
             </div>
           )}
-
-          {rawDetails}
         </div>
 
       ) : isGuardrailTriggered ? (
@@ -410,13 +586,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 : (e.details?.block === true ? t('common.trace.responseGuardrailBlocked') : t('common.trace.responseGuardrailTriggered'))}
             </span>
             <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fca5a5', background: 'rgba(239,68,68,0.12)', padding: '1px 7px', borderRadius: 99, border: '1px solid rgba(239,68,68,0.25)' }}>
-              {String(e.details?.target ?? '—')}
+              {ruleSide(t, e.details?.target) || String(e.details?.target ?? '—')}
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.rule')}</div>
-              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontFamily: 'monospace', fontWeight: 600 }}>{String(e.details?.rule ?? '—')}</div>
+              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontWeight: 600 }}>{localizeRuleText(t, String(e.details?.rule ?? '—'))}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.action')}</div>
@@ -433,7 +609,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isGuardrailEvaluated ? (
         <div style={{ background: 'rgba(251,146,60,0.07)', border: '1px solid rgba(251,146,60,0.3)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fb923c', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            {t('common.trace.guardrailsEvaluated', { target: String(e.details?.target ?? '').toUpperCase() })}
+            {t('common.trace.guardrailsEvaluated', { target: (ruleSide(t, e.details?.target) || String(e.details?.target ?? '')).toUpperCase() })}
             {Array.isArray(e.details?.rules) && (
               <span style={{ fontWeight: 500, marginLeft: 6, color: 'var(--text-muted)' }}>
                 {t('common.trace.ruleCount', { count: e.details.rules.length })}
@@ -446,6 +622,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {Array.isArray(e.details?.rules) && (e.details.rules as Array<any>).map((r, i) => {
             const isInjection = r.rule === 'injection';
+            const side = ruleSide(t, r.target);
             const outcomeColor = r.outcome === 'passed' ? '#4ade80' : r.outcome === 'triggered' ? '#f87171' : 'var(--text-muted)';
             const outcomeBg   = r.outcome === 'passed' ? 'rgba(74,222,128,0.12)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.12)' : 'rgba(148,163,184,0.10)';
             const outcomeBorder = r.outcome === 'passed' ? 'rgba(74,222,128,0.3)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.3)' : 'rgba(148,163,184,0.2)';
@@ -458,11 +635,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 border: isInjection ? '1px solid rgba(239,68,68,0.25)' : undefined,
                 borderRadius: isInjection ? 'var(--radius-sm)' : undefined,
               }}>
-                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontFamily: 'monospace', fontWeight: isInjection ? 700 : 400, flex: 1, minWidth: 0 }}>
-                  {isInjection ? t('common.trace.promptInjection') : r.rule}
+                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: '1 1 12ch', minWidth: 0 }}>
+                  {isInjection ? t('common.trace.promptInjection') : ruleHeading(t, String(r.rule))}
                 </span>
-                {r.type && <Pill text={String(r.type)} color="#fb923c" />}
-                {r.target && <Pill text={String(r.target)} color="#94a3b8" />}
+                {side && <Pill text={side} color="#94a3b8" />}
                 {r.injects === true && <Pill text={t('common.trace.injects')} color="#a78bfa" />}
                 {typeof r.score === 'number' && (
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -482,19 +658,16 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 </span>
                 {r.reason && (
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace', width: '100%', marginTop: 1 }}>
-                    {r.reason}
+                    {localizeRuleText(t, String(r.reason))}
                   </span>
                 )}
                 {r.judgeRaw && (() => {
                   let parsed: unknown = null;
                   try { parsed = JSON.parse(r.judgeRaw); } catch { /* non-JSON raw */ }
                   return (
-                    <details style={{ width: '100%', marginTop: 2 }}>
-                      <summary style={{ fontSize: '0.7rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.judgeResponse')}</summary>
-                      <pre style={{ margin: '4px 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)', fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-all', overflowX: 'auto', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 8px' }}>
-                        {parsed != null ? JSON.stringify(parsed, null, 2) : r.judgeRaw}
-                      </pre>
-                    </details>
+                    <div style={{ width: '100%', marginTop: 2 }}>
+                      <TextBlock title={t('common.trace.judgeResponse')} text={parsed != null ? JSON.stringify(parsed, null, 2) : r.judgeRaw} style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontFamily: 'monospace', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 8px', margin: 0 }} />
+                    </div>
                   );
                 })()}
               </div>
@@ -504,12 +677,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isPiiScrubbed ? (
         <div style={{ background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.35)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.trace.piiScrubbed')}</span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t(e.details?.mode === 'reversible' ? 'common.trace.piiMasked' : 'common.trace.piiScrubbed')}</span>
           {Array.isArray(e.details?.entities) && e.details.entities.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {(e.details.entities as string[]).map((entity: string, i: number) => (
                 <span key={i} style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fdba74', background: 'rgba(249,115,22,0.12)', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(249,115,22,0.25)' }}>
-                  {entity}
+                  {piiEntityName(t, entity)}
                 </span>
               ))}
             </div>
@@ -526,7 +699,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         return (
           <Box
             color={redacted.length > 0 ? '#f97316' : '#34d399'}
-            title={t('common.trace.piiScanned', { target: String(e.details?.target ?? e.panel ?? '').toUpperCase() })}
+            title={t('common.trace.piiScanned', { target: (ruleSide(t, e.details?.target ?? e.panel) || String(e.details?.target ?? e.panel ?? '')).toUpperCase() })}
             badge={e.details?.mode ? <Pill text={String(e.details.mode)} color="#94a3b8" /> : undefined}
           >
             <Facts items={[
@@ -541,29 +714,29 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                 {redacted.map((entity: string, i: number) => (
                   <span key={i} style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fdba74', background: 'rgba(249,115,22,0.12)', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(249,115,22,0.25)' }}>
-                    {entity}{counts[entity] != null ? ` ×${counts[entity]}` : ''}
+                    {piiEntityName(t, entity)}{counts[entity] != null ? ` ×${counts[entity]}` : ''}
                   </span>
                 ))}
               </div>
             )}
             {entities.length > 0 && (
-              <details>
-                <summary style={{ fontSize: '0.7rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.entityTypesScanned')}</summary>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('common.trace.entityTypesScanned')}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                   {entities.map((entity: string, i: number) => (
                     <span key={i} style={{ fontSize: '0.7rem', color: 'var(--text-muted)', background: 'var(--bg-surface)', border: '1px solid var(--border)', padding: '1px 7px', borderRadius: 99 }}>
-                      {entity}
+                      {piiEntityName(t, entity)}
                     </span>
                   ))}
                 </div>
-              </details>
+              </div>
             )}
           </Box>
         );
       })()
 
       : isGuardrailInjected ? (
-        <Box color="#a78bfa" title={t('common.trace.guardrailInjection')} badge={<Pill text={String(e.details?.target ?? 'request')} color="#94a3b8" />}>
+        <Box color="#a78bfa" title={t('common.trace.guardrailInjection')} badge={<Pill text={ruleSide(t, e.details?.target ?? 'request') || String(e.details?.target ?? 'request')} color="#94a3b8" />}>
           <Facts items={[
             [t('common.trace.rules'), Array.isArray(e.details?.rules) ? e.details.rules.length : 0],
             [t('common.trace.chars'), String(e.details?.chars ?? 0)],
@@ -572,18 +745,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {/* Since 0.4.0 each rule is `{ index, rule }`; older traces stored a bare string. */}
               {(e.details.rules as Array<string | { rule?: unknown }>).map((r, i) => (
-                <Pill key={i} text={String(typeof r === 'object' && r !== null ? r.rule ?? '' : r)} color="#a78bfa" />
+                <Pill key={i} text={ruleHeading(t, String(typeof r === 'object' && r !== null ? r.rule ?? '' : r))} color="#a78bfa" />
               ))}
             </div>
           )}
           {/* The injected text itself is captured only for routers that opted in. */}
           {e.content?.injection != null && (
-            <details>
-              <summary style={{ fontSize: '0.7rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.injectedText')}</summary>
-              <pre style={{ ...preStyle, margin: '4px 0 0', background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.3)', color: '#c4b5fd' }}>
-                {String(e.content.injection)}
-              </pre>
-            </details>
+            <TextBlock title={t('common.trace.injectedText')} text={String(e.content.injection)} style={{ ...preStyle, background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.3)', color: '#c4b5fd' }} />
           )}
         </Box>
 
@@ -606,6 +774,63 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ]} />
         </Box>
 
+      ) : isCompactorCheck ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.check')}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.modelId ? [[t('common.trace.compactor.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
+            ...(e.details?.contextWindow != null ? [[t('common.trace.compactor.window'), String(e.details.contextWindow)] as [string, React.ReactNode]] : []),
+            ...(e.details?.target != null ? [[t('common.trace.compactor.target'), String(e.details.target)] as [string, React.ReactNode]] : []),
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : e.details?.estimatedTokens != null ? [[t('common.trace.compactor.estimated'), String(e.details.estimatedTokens)] as [string, React.ReactNode]] : []),
+            ...(e.details?.thinkingStripped ? [[t('common.trace.compactor.thinkingStripped'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+          {e.details?.summary && (
+            <Facts items={[
+              [t('common.trace.compactor.summaryModel'), String(e.details.summary.modelId ?? '—')],
+              ...(e.details.summary.costUsd != null ? [[t('common.trace.compactor.summaryCost'), `$${Number(e.details.summary.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
+              ...(e.details.summary.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ]} />
+          )}
+        </Box>
+
+      ) : isCompactorStep ? (
+        <Box
+          color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
+          title={t('common.trace.compactor.step', { id: String(e.details?.id ?? '') })}
+          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.tokensBefore != null
+              ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
+              : []),
+            ...(e.details?.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+          ]} />
+        </Box>
+
+      ) : isRewrite ? (
+        <Box
+          color={REWRITE_COLORS[e.message.slice('rewrite:'.length)] ?? '#94a3b8'}
+          title={t('common.trace.rewrite.title')}
+          badge={<Pill text={e.message.slice('rewrite:'.length)} color={REWRITE_COLORS[e.message.slice('rewrite:'.length)] ?? '#94a3b8'} />}
+        >
+          <Facts items={[
+            ...(e.details?.modelId ? [[t('common.trace.rewrite.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
+            [t('common.trace.rewrite.version'), String(e.details?.version ?? '')],
+            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.inputTokens != null ? [[t('common.trace.tokens'), `${String(e.details.inputTokens)} → ${String(e.details.outputTokens ?? 0)}`] as [string, React.ReactNode]] : []),
+            ...(e.details?.costUsd != null ? [[t('common.trace.rewrite.cost'), `$${Number(e.details.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
+            ...(e.details?.latencyMs != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
+            [t('common.trace.rewrite.verification'), t('common.trace.rewrite.unavailable')],
+          ]} />
+        </Box>
+
       ) : isBudgetChecked ? (
         <Box
           color={e.details?.allowed === false ? '#ef4444' : '#4ade80'}
@@ -615,7 +840,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.ms != null && <Facts items={[[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })]]} />}
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {Array.isArray(e.details?.violated) && (e.details.violated as any[]).map((v: any, i: number) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
               <span>{String(v.window)}</span>
               <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{String(v.current)} / {String(v.limit)}</span>
@@ -623,7 +848,246 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
-      ) : isEgressSent ? (
+      ) : isCallConfig && e.details?.inactive ? (
+        <Box
+          color="#8b5cf6"
+          title={t('callConfig.trace.title')}
+          badge={<Pill text={t(`callConfig.trace.source.${e.details?.source === 'profile' ? 'profile' : 'router'}`)} color="#94a3b8" />}
+        >
+          <div className="call-config-warning" role="note" data-testid="call-config-trace-inactive">{t(`callConfig.trace.inactive.${String(e.details.inactive)}`)}</div>
+        </Box>
+      ) : isCallConfig ? (
+        <Box
+          color="#8b5cf6"
+          title={t('callConfig.trace.title')}
+          badge={<>
+            <Pill text={`${t('callConfig.trace.tier')} ${String(e.details?.tier ?? '—')}`} color="#8b5cf6" />
+            <Pill text={t(`callConfig.trace.source.${e.details?.source === 'profile' ? 'profile' : 'router'}`)} color="#94a3b8" />
+          </>}
+        >
+          <Facts items={[
+            [t('callConfig.trace.inputTokens'), String(e.details?.signals?.estimatedInputTokens ?? '—')],
+            [t('callConfig.trace.tools'), e.details?.signals?.hasTools ? t('callConfig.trace.yes') : t('callConfig.trace.no')],
+            [t('callConfig.trace.messages'), String(e.details?.signals?.messageCount ?? '—')],
+            [t('callConfig.trace.thresholds'), `${String(e.details?.thresholds?.mediumFromTokens ?? '—')} / ${String(e.details?.thresholds?.highFromTokens ?? '—')}`],
+            ...(e.details?.signals?.requestedOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputTokens'), String(e.details.signals.requestedOutputTokens)] as [string, string]] : []),
+            ...(e.details?.thresholds?.mediumFromOutputTokens !== undefined || e.details?.thresholds?.highFromOutputTokens !== undefined
+              ? [[t('callConfig.trace.outputThresholds'), `${String(e.details.thresholds.mediumFromOutputTokens ?? '—')} / ${String(e.details.thresholds.highFromOutputTokens ?? '—')}`] as [string, string]] : []),
+          ]} />
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
+            <div key={`p${i}`} data-testid="call-config-trace-policy" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t(`callConfig.policies.type.${String(p.type)}`)}</span>
+              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
+                {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
+              </span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.mode === 'values' ? ` · ${t('callConfig.trace.modeValues')}` : ''}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
+              {p.mode === 'values' && p.status === 'ok' && (
+                <span data-testid="call-config-trace-proposal">
+                  <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.proposal')}:</span>{' '}
+                  <span style={{ color: 'var(--text-primary)' }}><CallSettingsText settings={p.proposed ?? {}} /></span>
+                  {Object.keys(p.adjusted ?? {}).length > 0 && (
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      {' '}({Object.entries(p.adjusted as Record<string, string>).map(([k, v]) => `${t(`callConfig.setting.${k}`)} ${t(`callConfig.trace.adjusted.${v}`)}`).join(', ')})
+                    </span>
+                  )}
+                </span>
+              )}
+              {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+              {Array.isArray(p.attempts) && p.attempts.length > 1 && (
+                <div data-testid="call-config-trace-attempts" style={{ flexBasis: '100%', color: 'var(--text-muted)' }}>
+                  {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+                  {p.attempts.map((a: any) => `${String(a.model)} (${t(`callConfig.trace.attemptStatus.${String(a.status)}`)}${a.reason ? `: ${String(a.reason)}` : ''})`).join(' → ')}
+                </div>
+              )}
+            </div>
+          ))}
+          {e.details?.fallback && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('callConfig.trace.fallback')}</div>}
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }} data-testid="call-config-trace-desired">
+            {t(e.details?.valuesCombined ? 'callConfig.trace.valuesCombined' : 'callConfig.trace.desired')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}><CallSettingsText settings={e.details?.desired ?? {}} /></span>
+          </div>
+          {(e.details?.warnings as string[] | undefined)?.map(w => (
+            <div key={w} className="call-config-warning" role="note" data-testid="call-config-trace-warning">{t(`callConfig.trace.warning.${w}`)}</div>
+          ))}
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details?.perModel as any[] | undefined)?.map((m: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.8rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(m.model)}</span>
+              <CallSettingsText settings={m.applied ?? {}} />
+              <CallSkippedText skipped={m.skipped} />
+            </div>
+          ))}
+        </Box>
+
+      ) : isQuotaReserve ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'quota-reserve')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(Array.isArray(e.details?.routing) ? e.details.routing as any[] : []).map((r, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(r.model)}</span>
+              {r.quota_source == null ? (
+                <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.noData')}</span>
+              ) : (
+                <>
+                  <Pill text={r.demoted ? t('common.trace.quota.demoted') : t('common.trace.quota.kept')} color={r.demoted ? '#f59e0b' : '#4ade80'} />
+                  {r.priority === true && <Pill text={t('common.trace.quota.priority')} color="#0d9488" />}
+                  {r.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
+                  <Facts items={[
+                    [t('common.trace.quota.source'), t(`common.trace.quota.source${String(r.quota_source).charAt(0).toUpperCase()}${String(r.quota_source).slice(1)}`, { defaultValue: String(r.quota_source) })],
+                    [t('common.trace.quota.window'), quotaWindowLabel(t, String(r.window))],
+                    [t('common.trace.quota.remaining'), `${r.remainingPercent} %`],
+                    [t('common.trace.quota.reserve'), `${r.reservePercent} %`],
+                    ...(r.demoted
+                      ? [[t('common.trace.quota.extraCost'), r.extraCostPerMillion == null ? t('common.trace.quota.priceUnknown') : `${r.extraCostPerMillion} USD`] as [string, string]]
+                      : []),
+                  ]} />
+                </>
+              )}
+            </div>
+          ))}
+        </Box>
+
+      ) : isDemotes ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
+          {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
+            <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={model} color="#f59e0b" />
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyLabel(t, p)).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isPrivacyRouter ? (
+        <Box color="#0d9488" title={t('privacy.trace.routerTitle')}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t('privacy.trace.required')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{privacyRequirementsText(t, e.details?.requirements)}</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('privacy.trace.eligible')}</span>
+            {Array.isArray(e.details?.eligible) && e.details.eligible.length > 0
+              ? (e.details.eligible as string[]).map(m => <Pill key={m} text={m} color="#4ade80" />)
+              : <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('privacy.trace.none')}</span>}
+          </div>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {Array.isArray(e.details?.excluded) && (e.details.excluded as any[]).map((x: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={String(x.model)} color="#ef4444" />
+              <span style={{ color: 'var(--text-muted)' }}>{(Array.isArray(x.reasons) ? x.reasons : []).map((r: string) => t(`privacy.reason.${r}`)).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isPrivacyChecked || isPrivacyBlocked ? (
+        <Box
+          color={isPrivacyBlocked || e.details?.eligible === false ? '#ef4444' : '#0d9488'}
+          title={t(isPrivacyBlocked ? 'privacy.trace.blockedTitle' : 'privacy.trace.checkedTitle')}
+          badge={<>
+            <Pill text={String((isPrivacyBlocked ? e.details?.modelId : e.details?.model) ?? '—')} color={isPrivacyBlocked || e.details?.eligible === false ? '#ef4444' : '#4ade80'} />
+            {isPrivacyChecked && <Pill text={t(e.details?.eligible ? 'privacy.eligibility.eligible' : 'privacy.eligibility.excluded')} color={e.details?.eligible ? '#4ade80' : '#ef4444'} />}
+            {isPrivacyBlocked && e.details?.callType && <Pill text={String(e.details.callType)} color="#94a3b8" />}
+          </>}
+        >
+          {Array.isArray(e.details?.reasons) && e.details.reasons.length > 0 && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              {(e.details.reasons as string[]).map(r => t(`privacy.reason.${r}`)).join(', ')}
+            </div>
+          )}
+        </Box>
+
+      ) : isPolicyResult ? (
+        <Box
+          color="#34d399"
+          title={policyLabel(t, String(e.details?.type ?? e.message.slice('policy:result:'.length)))}
+          badge={e.details?.weight != null ? <Pill text={t('common.trace.weight', { value: Number(e.details.weight).toFixed(2) })} color="#94a3b8" /> : undefined}
+        >
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(e.details.routing as any[]).map((r: any, i: number) => (
+            <div key={i} data-testid="policy-result-row" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: '1 1 12ch', minWidth: 0 }}>{r.model}</span>
+                {r.priceUnknown === true && <Pill text={t('common.trace.policyDetail.priceUnknown')} color="#94a3b8" />}
+                <ScoreBar value={r.point} />
+              </div>
+              <PolicyDetailFacts detail={{ ...Object.fromEntries(Object.entries(r).filter(([k]) => !POLICY_ROW_OWN.has(k))), ...(r.detail ?? {}) }} />
+            </div>
+          ))}
+          {Array.isArray(e.details?.unscored) && e.details.unscored.length > 0 && (
+            <div data-testid="policy-result-unscored" style={{ display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid var(--border)', paddingTop: 4 }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{t('common.trace.policyDetail.unscored')}</span>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+              {(e.details.unscored as any[]).map((u: any, i: number) => (
+                <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <span style={{ flex: '1 1 12ch', minWidth: 0 }}>{u.model}</span>
+                  <span>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {(Array.isArray(e.details?.excludes) || Array.isArray(e.details?.demotes)) && (
+            <DetailFacts data={{ excludes: e.details.excludes?.join(', '), demotes: e.details.demotes?.join(', ') }} />
+          )}
+        </Box>
+
+      ) : isDecisionPolicy ? (() => {
+        // The decision policy's own verdict (ROUT-896): the model, confidence against threshold, the intent it saw and the
+        // reason it abstained in words. The per-candidate scores are the policy:result:decision rows above.
+        const d = e.details ?? {};
+        const abstained = d.abstained === true;
+        const color = abstained ? '#94a3b8' : '#a78bfa';
+        const intents: Array<{ intent: string; probability: number }> = Array.isArray(d.intents) ? d.intents : [];
+        const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
+        return (
+          <Box color={color} title={t('common.routingPolicies.labels.decision')} badge={<Pill text={abstained ? t('common.trace.decisionPolicy.abstained') : t(d.mode === 'intents' ? 'common.routingPolicies.settings.modeIntents' : 'common.routingPolicies.settings.modeModels')} color={color} />}>
+            <Facts items={[
+              ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
+              ...(d.confidence != null ? [[t('common.trace.decisionPolicy.confidence'), `${PCT(d.confidence)} / ${PCT(d.minConfidence)}`] as [string, React.ReactNode]] : []),
+              ...(d.intent ? [[t('common.trace.decisionPolicy.intent'), String(d.intent)] as [string, React.ReactNode]] : []),
+              ...(Array.isArray(d.kept) ? [[t('common.trace.decisionPolicy.kept'), d.kept.join(', ')] as [string, React.ReactNode]] : []),
+              ...(d.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(d.latencyMs) })] as [string, React.ReactNode]] : []),
+            ]} />
+            {intents.length > 0 && (
+              <Facts items={intents.map(x => [x.intent, PCT(x.probability)] as [string, React.ReactNode])} />
+            )}
+            {abstained && (
+              <div data-testid="trace-decision-policy-reason" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                {t(`common.trace.decisionPolicy.reason.${String(d.reason ?? 'unavailable')}`, { defaultValue: String(d.message ?? '') })}
+              </div>
+            )}
+            {attempts.length > 0 && (
+              <div data-testid="trace-decision-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
+                {attempts.map((a) => decisionAttemptText(t, a)).join(' → ')}
+              </div>
+            )}
+          </Box>
+        );
+      })() : isDecisionCall ? (() => {
+        // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
+        const failed = e.message === 'decision:error';
+        const color = failed ? '#ef4444' : '#a78bfa';
+        const status = failed ? (e.details?.timedOut || e.details?.code === 'timeout' ? 'timeout' : 'failed') : 'ok';
+        const code = e.details?.code ?? (status === 'timeout' ? 'timeout' : undefined);
+        return (
+          <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
+            <Facts items={[
+              ...(e.details?.model ? [[t('common.trace.model'), String(e.details.model)] as [string, React.ReactNode]] : []),
+              ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
+              ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
+              ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
+              // Routing cost, never the client's spend (ROUT-246). Null = price not tracked: a dash, not a missing row.
+              ...('totalCostUsd' in (e.details ?? {}) ? [[t('usage.record.fields.costUsd'), formatCallCost(e.details?.totalCostUsd as number | null)] as [string, React.ReactNode]] : []),
+            ]} />
+            {/* The badge already says "too slow"; any other failure gets its cause in words. */}
+            {failed && status !== 'timeout' && e.details?.error && (
+              <div data-testid="trace-decision-error" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{decisionCauseText(t, code, e.details.error)}</div>
+            )}
+            {/* An error the provider answered with: its own words are what the operator needs to fix a key or a quota. */}
+            {failed && code === 'upstream_error' && e.details?.error && (
+              <Facts items={[[t('common.trace.providerError'), <span style={{ fontFamily: 'monospace' }}>{String(e.details.error)}</span>]]} />
+            )}
+          </Box>
+        );
+      })() : isEgressSent ? (
         <Box
           color={e.details?.error ? '#ef4444' : '#0ea5e9'}
           title={t('common.trace.egressSent')}
@@ -643,11 +1107,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
+      ) : isContentSnapshot ? (
+        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+
       ) : (
-        <details>
-          <summary style={{ fontSize: '0.8rem', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>{t('common.trace.rawDetails')}</summary>
-          <pre style={{ ...preStyle, margin: '4px 0 0' }}>{JSON.stringify(e.details, null, 2)}</pre>
-        </details>
+        <>
+          {rawDetails}
+          {hasContent && <CapturedContent content={e.content!} />}
+        </>
       )}
     </div>
   );

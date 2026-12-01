@@ -3,16 +3,27 @@
  * Official provider mocks for UAT and automated tests (ROUT-401).
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
- *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible).
- * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`.
+ *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
+ * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
  *
  * The behaviour is picked by the credential, so each connection selects its own mode:
  *   mock-*        success          mock-429  rate limit (Retry-After: 30)
  *   mock-403      forbidden (Cloudflare challenge page for chatgpt.com)   mock-401  unauthorized
  *   mock-500      server error     mock-cut  stream interrupted after the first chunk
+ *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter)
+ *   mock-refusal  refusal as a 200 answer: finish_reason content_filter, no content (stream and non-stream)
+ *   mock-refusal-late  stream only: one content chunk, then finish_reason content_filter
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
  * Limits: replies are canned; real credentials, sessions and anti-bot defences are NOT validated.
+ * GitHub Copilot (ROUT-655): device flow, token exchange, `/models` and `/chat/completions`. Point the connection at the
+ * mock with `--endpoint`, and start the service with `--import tools/provider-mocks/github-fetch.mjs` so the
+ * GitHub calls land here. `POST /__mock/github {device,exchange,ttl}` changes the behaviour
+ * (device: ok|pending|denied|expired, exchange: ok|401|403|429|500, ttl in seconds);
+ * a model id containing `mock-429` or `mock-401` answers that error.
+ *
  * `GET /__mock/requests` lists the recorded requests (secrets masked), `DELETE` clears them.
  */
 import http from 'node:http';
@@ -28,7 +39,7 @@ const CLOUDFLARE_HTML =
 
 const mode = (cred) => {
   if (!cred.startsWith('mock-')) return 'unauthorized';
-  for (const m of ['429', '403', '401', '500', 'cut']) if (cred.includes(`mock-${m}`)) return m;
+  for (const m of ['429', '403', '401', '500', 'cut', 'refusal-late', 'refusal', 'refuse']) if (cred.includes(`mock-${m}`)) return m;
   return 'ok';
 };
 
@@ -94,24 +105,52 @@ function eventFrame(eventType, payload) {
 
 // ── per-provider handlers ─────────────────────────────────────────────────
 
+/**
+ * Token usage of a chat answer. A model name with `usage-<prompt>[-<cached>]` (ROUT-974, pricing tiers) answers
+ * exactly that usage, so tests can place a call above or below a tier; any other name gets 7 in / 5 out.
+ */
+function chatUsage(name) {
+  const u = /usage-(\d+)(?:-(\d+))?/.exec(String(name ?? ''));
+  if (!u) return { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 };
+  const prompt = Number(u[1]);
+  return { prompt_tokens: prompt, completion_tokens: 5, total_tokens: prompt + 5, prompt_tokens_details: { cached_tokens: Number(u[2] ?? 0) } };
+}
+
 function openAIChat(res, body, m, model) {
   const id = `chatcmpl-${randomUUID()}`, created = Math.floor(Date.now() / 1000);
+  const usage = chatUsage(body?.model ?? model);
+  if (m === 'refusal' && !body?.stream) {
+    return json(res, 200, {
+      id, object: 'chat.completion', created, model,
+      choices: [{ index: 0, message: { role: 'assistant', content: null }, finish_reason: 'content_filter' }],
+      usage: { prompt_tokens: 7, completion_tokens: 0, total_tokens: 7 },
+    });
+  }
   if (!body?.stream) {
     return json(res, 200, {
       id, object: 'chat.completion', created, model,
       choices: [{ index: 0, message: { role: 'assistant', content: TEXT }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 },
+      usage,
     });
   }
   sseStart(res);
-  const chunk = (delta, finish) => `data: ${JSON.stringify({
+  const chunk = (delta, finish, extra = {}) => `data: ${JSON.stringify({
     id, object: 'chat.completion.chunk', created, model,
-    choices: [{ index: 0, delta, finish_reason: finish }],
+    choices: [{ index: 0, delta, finish_reason: finish }], ...extra,
   })}\n\n`;
+  if (m === 'refusal') {
+    res.write(chunk({ role: 'assistant' }, null));
+    res.write(chunk({}, 'content_filter'));
+    return res.end('data: [DONE]\n\n');
+  }
   res.write(chunk({ role: 'assistant', content: REPLY[0] }, null));
+  if (m === 'refusal-late') {
+    res.write(chunk({}, 'content_filter'));
+    return res.end('data: [DONE]\n\n');
+  }
   if (m === 'cut') return cut(res);
   for (const t of REPLY.slice(1)) res.write(chunk({ content: t }, null));
-  res.write(chunk({}, 'stop'));
+  res.write(chunk({}, 'stop', { usage }));
   res.end('data: [DONE]\n\n');
 }
 
@@ -121,11 +160,13 @@ function openAIError(res, m) {
     '403': [403, 'permission_denied', 'Forbidden (provider-mock).', {}],
     '401': [401, 'invalid_api_key', 'Incorrect API key provided (provider-mock).', {}],
     '500': [500, 'server_error', 'The server had an error (provider-mock).', {}],
+    refuse: [400, 'content_filter', 'The response was filtered due to the prompt triggering the content management policy (provider-mock).', {}],
     unauthorized: [401, 'invalid_api_key', 'Incorrect API key provided: not a provider-mock credential.', {}],
   }[m];
   json(res, map[0], { error: { message: map[2], type: map[1], code: map[1] } }, map[3]);
 }
 
+const OPENAI_BODY_MODES = new Set(['ok', 'cut', 'refusal', 'refusal-late'])
 const bearer = (req) => (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
 
 function claudeWeb(req, res, url, body) {
@@ -184,9 +225,33 @@ function azure(req, res, url, body) {
   const dep = /^\/openai\/deployments\/([^/]+)\/chat\/completions$/.exec(url.pathname);
   if (req.method !== 'POST' || !dep) return json(res, 404, { error: { code: 'DeploymentNotFound', message: 'Not found (provider-mock)' } });
   if (!url.searchParams.get('api-version')) return json(res, 400, { error: { code: 'BadRequest', message: 'Missing required query parameter api-version' } });
-  const m = mode(req.headers['api-key'] ?? '');
-  if (m !== 'ok' && m !== 'cut') return openAIError(res, m);
+  const cred = req.headers['api-key'] ?? '';
+  const m = mode(cred);
+  if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+  // `mock-quota`: success with provider quota headers (25 of 100 requests left, window resets in 1h)
+  if (String(cred).includes('mock-quota')) {
+    res.setHeader('x-ratelimit-limit-requests', '100');
+    res.setHeader('x-ratelimit-remaining-requests', '25');
+    res.setHeader('x-ratelimit-reset-requests', '1h');
+  }
   openAIChat(res, body, m, dep[1]);
+}
+
+// Ollama Cloud (ROUT-649): OpenAI-compatible chat under /v1, Ollama's native embeddings under /api/embed.
+// The adapter sends the connection key as Bearer; without it (or with a non-mock key) the answer is 401.
+function ollamaCloud(req, res, url, body) {
+  const m = mode(bearer(req));
+  if (req.method === 'POST' && url.pathname === '/v1/chat/completions') {
+    if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+    return openAIChat(res, body, m, body?.model ?? 'gpt-oss:120b');
+  }
+  if (req.method === 'POST' && url.pathname === '/api/embed') {
+    const status = { '401': 401, unauthorized: 401, '429': 429, '500': 500 }[m] ?? 200;
+    if (status !== 200) return json(res, status, { error: `provider-mock ${status}` });
+    const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
+    return json(res, 200, { model: body?.model, embeddings: inputs.map(() => [0.1, 0.2, 0.3]) });
+  }
+  json(res, 404, { error: 'not found (provider-mock)' });
 }
 
 function vertex(req, res, url, body) {
@@ -194,7 +259,7 @@ function vertex(req, res, url, body) {
     return json(res, 404, { error: { code: 404, message: 'Not found (provider-mock)', status: 'NOT_FOUND' } });
   }
   const m = mode(bearer(req));
-  if (m !== 'ok' && m !== 'cut') return openAIError(res, m);
+  if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
   openAIChat(res, body, m, body?.model ?? 'google/gemini-mock');
 }
 
@@ -229,10 +294,66 @@ function bedrock(req, res, url, body) {
   res.end(eventFrame('metadata', { usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 } }));
 }
 
+// ── GitHub Copilot ────────────────────────────────────────────────────────
+
+function githubAuth(res, url, state) {
+  if (url.pathname === '/login/device/code') {
+    return json(res, 200, { device_code: 'mock-device', user_code: 'MOCK-1234', verification_uri: 'https://github.com/login/device', expires_in: 900, interval: 1 });
+  }
+  if (url.pathname === '/login/oauth/access_token') {
+    const error = { pending: 'authorization_pending', denied: 'access_denied', expired: 'expired_token' }[state.device];
+    return json(res, 200, error ? { error } : { access_token: 'mock-gho-secret', token_type: 'bearer' });
+  }
+  if (state.exchange !== 'ok') return json(res, Number(state.exchange), { message: 'exchange refused (provider-mock)' }, state.exchange === '429' ? { 'retry-after': '30' } : {});
+  state.exchanges += 1;
+  json(res, 200, {
+    token: `mock-cop-secret-${state.exchanges}`,
+    expires_at: Math.floor(Date.now() / 1000) + state.ttl,
+    endpoints: { api: 'https://api.business.githubcopilot.com' },
+  });
+}
+
+function copilotModels(res, cred) {
+  if (!cred.startsWith('mock-cop-')) return openAIError(res, 'unauthorized');
+  const model = (id, name, type = 'chat', extra = {}) => ({
+    id, name, ...extra,
+    capabilities: { type, limits: { max_context_window_tokens: 128000 }, supports: { tool_calls: true, vision: true, streaming: true } },
+  });
+  json(res, 200, { object: 'list', data: [
+    model('gpt-4.1', 'GPT-4.1'),
+    model('claude-sonnet-4', 'Claude Sonnet 4'),
+    model('blocked-by-policy', 'Disabled by the organization', 'chat', { policy: { state: 'disabled' } }),
+    model('text-embedding-3-small', 'Embedding', 'embeddings'),
+  ] });
+}
+
+function copilotChat(res, body, cred) {
+  const model = String(body?.model ?? '');
+  const forced = /mock-(429|401)/.exec(model)?.[1];
+  if (forced) return openAIError(res, forced);
+  if (!cred.startsWith('mock-cop-')) return openAIError(res, 'unauthorized');
+  if (!body?.tools?.length) return openAIChat(res, body, 'ok', model);
+  const call = { id: 'call_mock', type: 'function', function: { name: body.tools[0].function.name, arguments: '{}' } };
+  const head = { id: `chatcmpl-${randomUUID()}`, created: Math.floor(Date.now() / 1000), model };
+  if (!body.stream) {
+    return json(res, 200, {
+      ...head, object: 'chat.completion',
+      choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [call] }, finish_reason: 'tool_calls' }],
+      usage: { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 },
+    });
+  }
+  sseStart(res);
+  const chunk = (delta, finish) => `data: ${JSON.stringify({ ...head, object: 'chat.completion.chunk', choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+  res.write(chunk({ role: 'assistant', tool_calls: [{ index: 0, ...call }] }, null));
+  res.write(chunk({}, 'tool_calls'));
+  res.end('data: [DONE]\n\n');
+}
+
 // ── server ────────────────────────────────────────────────────────────────
 
 export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
   const log = [];
+  const github = { device: 'ok', exchange: 'ok', ttl: 1800, exchanges: 0 };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://mock');
     if (url.pathname === '/__mock/requests') {
@@ -240,17 +361,27 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       return json(res, 200, log);
     }
     const body = await readBody(req);
-    log.push({
+    if (url.pathname === '/__mock/github') {
+      Object.assign(github, typeof body === 'object' ? body : {});
+      return json(res, 200, github);
+    }
+    const entry = {
       method: req.method, path: url.pathname + url.search, body,
       headers: Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, SECRET_HEADERS.has(k) ? mask(String(v)) : v])),
-    });
+    };
+    log.push(entry);
+    res.on('finish', () => { entry.status = res.statusCode; });
     const p = url.pathname;
     try {
+      if (p.startsWith('/login/') || p === '/copilot_internal/v2/token') return githubAuth(res, url, github);
+      if (p === '/models') return copilotModels(res, bearer(req));
+      if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
+      if (p === '/v1/chat/completions' || p === '/api/embed') return ollamaCloud(req, res, url, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });
@@ -276,6 +407,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  claude.ai   anthropic-web  --endpoint <url>  --api-key mock-ok\n' +
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
-    '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut\n');
+    '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

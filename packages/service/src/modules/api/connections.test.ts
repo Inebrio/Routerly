@@ -1,7 +1,21 @@
+import { clearCopilotSessions } from '../provider/github-copilot.js'
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest'
 import Fastify from 'fastify'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn(), ConfigUpdateAbort: class extends Error {} }))
+vi.mock('../config/loader.js', () => {
+  const readConfig = vi.fn()
+  const writeConfig = vi.fn()
+  // Same read-mutate-write contract as the real updateConfig, on top of the mocked read/write.
+  const updateConfig = vi.fn(async (key: string, mutate: (current: unknown) => unknown) => {
+    const current = await readConfig(key)
+    const next = await mutate(current)
+    if (next !== current) await writeConfig(key, next)
+    return next
+  })
+  return { readConfig, writeConfig, updateConfig, getOrCreateSecret: vi.fn(), ConfigUpdateAbort: class extends Error {} }
+})
+// The sync itself is covered in catalog/sync.test.ts; here it must never reach the network.
+vi.mock('../catalog/sync.js', async (orig) => ({ ...(await orig<typeof import('../catalog/sync.js')>()), syncModelsFromCatalog: vi.fn(), syncConnectionsFromCatalog: vi.fn() }))
 vi.mock('../auth/jwt.js', () => ({
   createSessionToken: vi.fn(() => 'test-jwt'),
   verifyToken: vi.fn(),
@@ -17,15 +31,19 @@ vi.mock('bcrypt', () => ({
 }))
 
 import { apiRoutes } from './api.js'
-import { buildConnectionCredentials } from './connections.js'
+import { buildConnectionCredentials, oauthTokenWhitespaceBody } from './connections.js'
 import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
+import { syncConnectionsFromCatalog } from '../catalog/sync.js'
+import { logAudit } from '../audit/logger.js'
+import { catalogFetcher } from '../catalog/fetcher.js'
 import { loadCredentialKey, encryptCredential, decryptCredential } from '../../lib/crypto-cred.js'
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockWriteConfig = vi.mocked(writeConfig as (key: string, value: any) => Promise<void>)
 const mockVerifyToken = vi.mocked(verifyToken)
+const mockSync = vi.mocked(syncConnectionsFromCatalog)
 const mockGetOrCreateSecret = vi.mocked(getOrCreateSecret)
 
 beforeAll(async () => {
@@ -40,6 +58,7 @@ afterEach(() => vi.clearAllMocks())
 // below replace it before the actual request is dispatched.
 beforeEach(() => {
   mockReadConfig.mockImplementation(async () => [])
+  mockSync.mockResolvedValue({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false })
 })
 
 async function buildApp() {
@@ -66,6 +85,28 @@ function auth(perm: string) {
 
 // ─── Step 7.1 ────────────────────────────────────────────────────────────────
 
+describe('GET /api/connections resolvedEndpoint (ROUT-547)', () => {
+  it('a connection without endpoint shows the provider default; its own endpoint wins; custom without one has none', async () => {
+    const app = await buildApp()
+    const headers = auth('connections:read')
+    const base = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (type: string) => type === 'connections' ? [
+      { id: 'o1', providerId: 'omniroute', label: 'OmniRoute', enabled: true, credentials: { apiKey: 'sk-secret' } },
+      { id: 'o2', providerId: 'omniroute', label: 'Remote', endpoint: 'http://omni.lan:20128/v1', enabled: true },
+      { id: 'c1', providerId: 'custom', providerName: 'x', label: 'X', endpoint: '', enabled: true },
+    ] : base(type))
+    const res = await app.inject({ method: 'GET', url: '/api/connections', headers })
+    await app.close()
+    const body = res.json() as Array<{ id: string; endpoint?: string; resolvedEndpoint?: string; credentials?: unknown }>
+    expect(res.statusCode).toBe(200)
+    expect(body.find(c => c.id === 'o1')).toMatchObject({ resolvedEndpoint: 'http://localhost:20128/v1' })
+    expect(body.find(c => c.id === 'o1')?.endpoint).toBeUndefined()
+    expect(body.find(c => c.id === 'o1')?.credentials).toBeUndefined()
+    expect(body.find(c => c.id === 'o2')?.resolvedEndpoint).toBe('http://omni.lan:20128/v1')
+    expect(body.find(c => c.id === 'c1')?.resolvedEndpoint).toBeUndefined()
+  })
+})
+
 describe('POST /api/connections', () => {
   it('allows POST /api/connections with connections:manage', async () => {
     const app = await buildApp()
@@ -74,7 +115,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Main', credentials: { apiKey: 'sk' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('creates a connection when connections.json holds entries without a label (ROUT-359)', async () => {
@@ -88,7 +129,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'x', credentials: { apiKey: 'sk' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('forbids POST /api/connections without permission', async () => {
@@ -118,7 +159,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Main', credentials: { apiKey: 'sk-secret' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     expect(body.credentials).toBeUndefined()
     expect(JSON.stringify(body)).not.toContain('sk-secret')
@@ -134,7 +175,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(JSON.parse(res.body).providerName).toBe('deepseek')
     const [, stored] = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')!
     expect(stored[0].providerName).toBe('deepseek')
@@ -152,7 +193,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'anthropic-web', label: 'x', credentials: { cookiePlain: 'sk-ant-sid01-x' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('allows oauth connections when provider-oauth module has no record (defaults enabled)', async () => {
@@ -162,7 +203,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: 'tok' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
   })
 
   it('rejects an anthropic-oauth connection with an empty token (400)', async () => {
@@ -174,6 +215,60 @@ describe('POST /api/connections', () => {
     await app.close()
     expect(res.statusCode).toBe(400)
     expect(res.json().error).toBe('oauth_token_required')
+  })
+
+  it('ollama-cloud requires an API key (400) and accepts one (ROUT-649)', async () => {
+    const app = await buildApp()
+    const missing = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: {}, enabled: true },
+    })
+    const ok = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'ollama-cloud', label: 'oc', credentials: { apiKey: 'k-secret' }, enabled: true },
+    })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(missing.json().error).toBe('api_key_required')
+    expect(ok.statusCode).toBe(201)
+    expect(JSON.stringify(ok.json())).not.toContain('k-secret')
+  })
+
+  it('PATCH to ollama-cloud without a stored key is refused (400 api_key_required, ROUT-649)', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'ollama', label: 'Local', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { providerId: 'ollama-cloud' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('api_key_required')
+    expect(res.json().fields[0].path).toBe('credentials.apiKey')
+  })
+
+  it('minimax requires an API key (400, MiniMax message) and accepts one (ROUT-975)', async () => {
+    const app = await buildApp()
+    const missing = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'minimax', label: 'mm', credentials: {}, enabled: true },
+    })
+    const ok = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'minimax', label: 'mm', credentials: { apiKey: 'k-secret' }, enabled: true },
+    })
+    await app.close()
+    expect(missing.statusCode).toBe(400)
+    expect(missing.json().error).toBe('api_key_required')
+    expect(missing.json().message).toContain('MiniMax')
+    expect(ok.statusCode).toBe(201)
+    expect(JSON.stringify(ok.json())).not.toContain('k-secret')
   })
 
   it('rejects a web provider connection without a token (400 cookie_required)', async () => {
@@ -196,7 +291,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'x', credentials: {}, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(mockReadConfig).not.toHaveBeenCalledWith('modules')
   })
 
@@ -213,7 +308,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     expect(body.credentials).toBeUndefined()
     expect(JSON.stringify(body)).not.toContain('live-access-token')
@@ -238,7 +333,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -255,7 +350,7 @@ describe('POST /api/connections', () => {
       payload: { providerId: 'openai', label: 'Native Conn', credentials: { apiKey: 'sk-plaintext-abc' }, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -273,7 +368,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
 
     const written = mockWriteConfig.mock.calls[0]?.[1] as any[]
     const persisted = written[0]
@@ -300,7 +395,7 @@ describe('POST /api/connections', () => {
       },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     // Non-secret cloud fields are returned (so the edit form can prefill them); secrets are not.
     expect(body.credentials).toEqual({ awsRegion: 'us-east-1', awsAccessKeyId: 'AKIA-x' })
@@ -422,6 +517,27 @@ describe('GET /api/connections', () => {
     const res = await app.inject({ method: 'GET', url: '/api/connections', headers: auth('model:read') })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+})
+
+// ROUT-862 (Carlo, 24/11): nothing arrives from the provider's /models. The two routes are gone.
+describe('provider model list is gone', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('GET /api/connections/:id/models and POST .../models/test answer 404 and call no upstream', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f)
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:read', 'model:read', 'connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'openai', endpoint: 'http://up.test/v1', credentials: { apiKey: 'sk-secret' }, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const headers = { authorization: 'Bearer valid-jwt-token' }
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/models', headers })).statusCode).toBe(404)
+    expect((await app.inject({ method: 'POST', url: '/api/connections/c1/models/test', headers, payload: { upstreamIds: ['x'] } })).statusCode).toBe(404)
+    await app.close()
+    expect(f.mock.calls.filter(([u]) => /\/models$/.test(String(u)))).toEqual([])
   })
 })
 
@@ -637,7 +753,7 @@ describe('connection labels are generated and unique', () => {
       payload: { providerId: 'openai', credentials: {}, enabled: true },
     })
     await app.close()
-    expect(res.statusCode).toBe(200)
+    expect(res.statusCode).toBe(201)
     expect(JSON.parse(res.body).label).toBe('openai')
   })
 
@@ -912,5 +1028,653 @@ describe('DELETE /api/instances/:id', () => {
     await app.close()
     expect(res.statusCode).toBe(404)
   })
+
+  // ROUT-675 AC2: same router guard as DELETE /api/models/:id
+  it('refuses with 409 when a router uses the model', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'instances') return [{ id: 'i1', connectionId: 'c1', upstreamModelId: 'x', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 1 }]
+      if (type === 'routers') return [{ id: 'r1', name: 'R', models: [{ modelId: 'i1' }] }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({ method: 'DELETE', url: '/api/instances/i1', headers: { authorization: 'Bearer valid-jwt-token' } })
+    await app.close()
+    expect(res.statusCode).toBe(409)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
 })
 
+// ─── ROUT-675: orphan models (connection missing) ────────────────────────────
+
+describe('orphan models', () => {
+  const orphan = { id: 'anthropic-oauth/claude-opus-4-6', connectionId: 'gone', upstreamModelId: 'claude-opus-4-6', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 1 }
+  async function setup() {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['model:read', 'model:write'] }]
+      if (type === 'instances') return [orphan]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    return app
+  }
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+
+  it('GET /api/models lists the orphan with orphan:true', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers })
+    await app.close()
+    expect(res.json()).toEqual([expect.objectContaining({ id: orphan.id, provider: 'anthropic-oauth', orphan: true, enabled: false })])
+  })
+
+  it('POST test answers ok:false with a clear message', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'POST', url: `/api/models/${encodeURIComponent(orphan.id)}/test`, headers })
+    await app.close()
+    expect(res.json()).toMatchObject({ ok: false, error: expect.stringContaining('no longer exists') })
+  })
+
+  it('DELETE /api/models/:id removes it', async () => {
+    const app = await setup()
+    const res = await app.inject({ method: 'DELETE', url: `/api/models/${encodeURIComponent(orphan.id)}`, headers })
+    await app.close()
+    expect(res.statusCode).toBe(204)
+    expect(mockWriteConfig).toHaveBeenCalledWith('instances', [])
+  })
+})
+
+
+// ─── ROUT-437: catalog sync on connections ───────────────────────────────────
+
+describe('catalog sync on connections (ROUT-437)', () => {
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+  const summary = { added: ['openai/gpt-4o'], unavailable: [], restored: [], skipped: [], catalogAvailable: true }
+
+  function seed(perms: string[], data: { connections?: unknown[]; instances?: unknown[]; routers?: unknown[] } = {}) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: perms }]
+      if (type === 'connections') return data.connections ?? []
+      if (type === 'instances') return data.instances ?? []
+      if (type === 'routers') return data.routers ?? []
+      return []
+    })
+    mockWriteConfig.mockClear()
+  }
+  const conn = (over: Record<string, unknown> = {}) => ({ id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true, catalogSync: true, ...over })
+  const writtenConnection = () => (mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as any[])[0]
+
+  describe('POST /api/connections', () => {
+    const create = async (providerId: string, extra: Record<string, unknown> = {}) => {
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/connections', headers, payload: { providerId, label: providerId, credentials: {}, enabled: true, ...extra } })
+      await app.close()
+      return res
+    }
+
+    it('defaults catalogSync to on, syncs the new connection and returns the summary', async () => {
+      seed(['connections:manage'])
+      mockSync.mockResolvedValue(summary)
+      const res = await create('openai')
+      expect(res.statusCode).toBe(201)
+      expect(res.json().sync).toEqual(summary)
+      expect(res.json().catalogSync).toBe(true)
+      expect(writtenConnection().catalogSync).toBe(true)
+      expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'test-uuid-1234', actor: expect.objectContaining({ id: 'test-user-id', email: 'test@example.com' }) }))
+    })
+
+    it.each(['ollama', 'custom', 'azure-openai', 'omniroute'])('defaults catalogSync to off for %s and does not sync', async (providerId) => {
+      seed(['connections:manage'])
+      const res = await create(providerId)
+      expect(res.statusCode).toBe(201)
+      expect(res.json().catalogSync).toBe(false)
+      expect(res.json().sync).toEqual({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false })
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+
+    it('stores a valid quota and rejects a units window without limit', async () => {
+      seed(['connections:manage'])
+      const quota = { header: false, declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }] }
+      const ok = await create('openai', { quota })
+      expect(ok.statusCode).toBe(201)
+      expect(writtenConnection().quota).toEqual(quota)
+      const bad = await create('openai', { quota: { declared: [{ window: 'requests', unit: 'units', used: 1, declaredAt: '2026-01-15T10:00:00Z' }] } })
+      expect(bad.statusCode).toBe(400)
+    })
+
+    it('a connection without quota stays without it (backward compatible)', async () => {
+      seed(['connections:manage'])
+      await create('openai')
+      expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it('honours an explicit catalogSync: false', async () => {
+      seed(['connections:manage'])
+      const res = await create('openai', { catalogSync: false })
+      expect(res.json().catalogSync).toBe(false)
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+
+    it('still creates the connection when the sync fails', async () => {
+      seed(['connections:manage'])
+      mockSync.mockRejectedValue(new Error('catalog down'))
+      const res = await create('openai')
+      expect(res.statusCode).toBe(201)
+      expect(res.json().sync.catalogAvailable).toBe(false)
+      expect(writtenConnection().id).toBe('test-uuid-1234')
+    })
+
+    it('stays forbidden without connections:manage even with auto-load', async () => {
+      seed(['model:read'])
+      const res = await create('openai')
+      expect(res.statusCode).toBe(403)
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('PATCH /api/connections/:id', () => {
+    const patch = async (payload: Record<string, unknown>) => {
+      const app = await buildApp()
+      const res = await app.inject({ method: 'PATCH', url: '/api/connections/c1', headers, payload })
+      await app.close()
+      return res
+    }
+
+    it('PATCH quota replaces it, null clears it, and omitting it keeps it', async () => {
+      const stored = { header: false }
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ enabled: true })
+      expect(writtenConnection().quota).toEqual(stored)
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ quota: { headerMaxAgeSec: 60 } })
+      expect(writtenConnection().quota).toEqual({ headerMaxAgeSec: 60 })
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      await patch({ quota: null })
+      expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it('GET quota lists the windows of the connection with their origin; 404 for an unknown one, 403 without read', async () => {
+      const app = await buildApp()
+      const quota = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: new Date().toISOString() }] }
+      seed(['connections:read'], { connections: [conn({ quota })] })
+      const ok = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(ok.statusCode).toBe(200)
+      expect(ok.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 40, remaining: 60, origin: 'declared', stale: false })])
+      expect((await app.inject({ method: 'GET', url: '/api/connections/nope/quota', headers })).statusCode).toBe(404)
+      seed([], { connections: [conn()] })
+      expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).statusCode).toBe(403)
+      await app.close()
+    })
+
+    it('PATCH quota needs connections:manage', async () => {
+      seed(['connections:read'], { connections: [conn()] })
+      expect((await patch({ quota: { header: false } })).statusCode).toBe(403)
+    })
+
+    it.each([[undefined], [false]])('syncs and returns the summary when catalogSync goes from %s to true', async (before) => {
+      seed(['connections:manage'], { connections: [conn(before === undefined ? { catalogSync: undefined } : { catalogSync: before })] })
+      mockSync.mockResolvedValue(summary)
+      const res = await patch({ catalogSync: true })
+      expect(res.statusCode).toBe(200)
+      expect(res.json().sync).toEqual(summary)
+      expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'c1' }))
+    })
+
+    it('does not sync, and has no sync field, when catalogSync is already on', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const res = await patch({ catalogSync: true })
+      expect(res.json().sync).toBeUndefined()
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+
+    it('turning catalogSync off does not sync', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const res = await patch({ catalogSync: false })
+      expect(res.json()).toMatchObject({ catalogSync: false })
+      expect(res.json().sync).toBeUndefined()
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('POST /api/connections/:id/sync', () => {
+    const sync = async () => {
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/connections/c1/sync', headers })
+      await app.close()
+      return res
+    }
+
+    it('returns the summary (200) with connections:manage', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      mockSync.mockResolvedValue(summary)
+      const res = await sync()
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual(summary)
+      expect(mockSync).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ connectionId: 'c1' }))
+    })
+
+    it('records catalog:sync in the audit log even when nothing changed', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      mockSync.mockResolvedValue({ added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: true })
+      await sync()
+      expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'catalog:sync', result: 'success', userId: 'test-user-id' }))
+    })
+
+    it('returns 403 without connections:manage and audits forbidden', async () => {
+      seed(['connections:read'], { connections: [conn()] })
+      const res = await sync()
+      expect(res.statusCode).toBe(403)
+      expect(mockSync).not.toHaveBeenCalled()
+      expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'connections:manage', result: 'forbidden' }))
+    })
+
+    it('returns 404 for an unknown connection', async () => {
+      seed(['connections:manage'], { connections: [] })
+      expect((await sync()).statusCode).toBe(404)
+    })
+
+    it.each([[{ catalogSync: false }], [{ catalogSync: undefined }]])('returns 400 catalog_sync_disabled when catalogSync is off (%o)', async (over) => {
+      seed(['connections:manage'], { connections: [conn(over)] })
+      const res = await sync()
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('catalog_sync_disabled')
+      expect(mockSync).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('DELETE /api/connections/:id', () => {
+    const del = async () => {
+      const app = await buildApp()
+      const res = await app.inject({ method: 'DELETE', url: '/api/connections/c1', headers })
+      await app.close()
+      return res
+    }
+    const catalogModel = (id: string) => ({ id, connectionId: 'c1', upstreamModelId: id, source: 'catalog', enabled: false, isNew: true, cost: {}, contextWindow: 0 })
+    const instancesWritten = () => mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as any[] | undefined
+
+    it('drops unused catalog models with the connection and audits removedModels', async () => {
+      seed(['connections:manage'], {
+        connections: [conn()],
+        instances: [catalogModel('openai/a'), catalogModel('openai/b'), { id: 'other', connectionId: 'c2', upstreamModelId: 'o', cost: {}, contextWindow: 0 }],
+      })
+      const res = await del()
+      expect(res.statusCode).toBe(204)
+      expect(instancesWritten()!.map(i => i.id)).toEqual(['other'])
+      expect(mockWriteConfig).toHaveBeenCalledWith('connections', [])
+      expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'connection:delete', details: { id: 'c1', removedModels: ['openai/a', 'openai/b'] } }))
+    })
+
+    it('returns 409 naming a catalog model a router uses and writes nothing', async () => {
+      seed(['connections:manage'], {
+        connections: [conn()],
+        instances: [catalogModel('openai/a'), catalogModel('openai/b')],
+        routers: [{ id: 'r1', name: 'R', models: [{ modelId: 'openai/b' }], tokens: [] }],
+      })
+      const res = await del()
+      expect(res.statusCode).toBe(409)
+      expect(res.json().usedBy).toEqual(['openai/b'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
+
+    it('returns 409 for a hand-made model even next to unused catalog models', async () => {
+      seed(['connections:manage'], {
+        connections: [conn()],
+        instances: [catalogModel('openai/a'), { id: 'hand', connectionId: 'c1', upstreamModelId: 'hand', cost: {}, contextWindow: 0 }],
+      })
+      const res = await del()
+      expect(res.statusCode).toBe(409)
+      expect(res.json().usedBy).toEqual(['hand'])
+      expect(mockWriteConfig).not.toHaveBeenCalled()
+    })
+  })
+})
+
+describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/connections/:id/models/import (ROUT-768)', () => {
+  const conn = { id: 'c1', providerId: 'openai', label: 'openai', credentials: {}, enabled: true }
+  const custom = { id: 'c9', providerId: 'custom', label: 'mine', credentials: {}, enabled: true }
+  const cat = { openai: { endpoint: 'x', models: [
+    { id: 'gpt-a', input: 1, output: 2, contextWindow: 1000 }, { id: 'gpt-b', input: 3, output: 4 }, { id: 'gpt-c', input: 5, output: 6 },
+    { id: 'gpt-old', input: 1, output: 1, deprecated: true },
+  ] } }
+  const PERMS = ['model:write', 'model:read', 'connections:manage', 'connections:read']
+  function setup(instances: unknown[], perms: string[] = PERMS) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue(cat as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: perms }]
+      if (type === 'connections') return [conn, custom]
+      if (type === 'instances') return instances
+      return []
+    })
+  }
+  const call = async (method: 'GET' | 'POST', url: string, body?: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method, url, headers: { authorization: 'Bearer t' }, ...(body !== undefined ? { payload: body as any } : {}) })
+    await app.close()
+    return res
+  }
+  const post = (url: string, body: unknown) => call('POST', url, body)
+  const URL = '/api/connections/c1/models/import'
+  const other = (id: string, conn: string, up: string) => ({ id, connectionId: conn, upstreamModelId: up, cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 0 })
+
+  it('GET catalog lists the provider models with present for THIS connection only', async () => {
+    setup([other('openai/gpt-a', 'c1', 'gpt-a'), other('second/gpt-b', 'c2', 'gpt-b')])
+    const res = await call('GET', '/api/connections/c1/catalog')
+    expect(res.statusCode).toBe(200)
+    expect(res.json().map((e: any) => [e.id, e.provider, e.present])).toEqual([['gpt-a', 'openai', true], ['gpt-b', 'openai', false], ['gpt-c', 'openai', false]])
+  })
+
+  it('GET catalog: 422 connection_without_catalog, 404 unknown, 403 without model:read', async () => {
+    setup([])
+    const none = await call('GET', '/api/connections/c9/catalog')
+    expect(none.statusCode).toBe(422)
+    expect(none.json()).toMatchObject({ error: 'connection_without_catalog' })
+    expect(none.json().message).toContain('add the model by hand')
+    expect(none.json().message).not.toContain('lists only verified')
+    expect((await call('GET', '/api/connections/zz/catalog')).statusCode).toBe(404)
+    setup([], ['connections:read'])
+    expect((await call('GET', '/api/connections/c1/catalog')).statusCode).toBe(403)
+  })
+
+  it('creates the chosen models enabled and not new, and reports the skipped ones', async () => {
+    setup([other('other/gpt-b', 'c1', 'gpt-b')])
+    const res = await post(URL, { models: ['gpt-a', 'gpt-b', 'nope', 'gpt-a'] })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [
+      { upstreamModelId: 'gpt-b', reason: 'already_present' }, { upstreamModelId: 'nope', reason: 'not_in_catalog' }] })
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+    const created = written.find((i: any) => i.id === 'openai/gpt-a')
+    expect(created).toMatchObject({ connectionId: 'c1', upstreamModelId: 'gpt-a', enabled: true, source: 'catalog', contextWindow: 1000 })
+    expect(created.isNew).toBeUndefined()
+  })
+
+  it('a deprecated catalog model is not proposed and not imported: not_in_catalog (ROUT-938)', async () => {
+    setup([])
+    expect((await call('GET', '/api/connections/c1/catalog')).json().map((e: any) => e.id)).not.toContain('gpt-old')
+    const res = await post(URL, { models: ['gpt-old', 'gpt-a'] })
+    expect(res.json()).toEqual({ added: ['openai/gpt-a'], skipped: [{ upstreamModelId: 'gpt-old', reason: 'not_in_catalog' }] })
+    // a provider whose catalog holds only deprecated models has no catalog at all
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [{ id: 'gpt-old', input: 1, output: 2, deprecated: true }] } } as any)
+    expect((await post(URL, { models: ['gpt-old'] })).statusCode).toBe(422)
+  })
+
+  it('a model with no official price, or a kind no router serves, is not proposed nor importable (ROUT-939)', async () => {
+    setup([])
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [
+      { id: 'gpt-a', input: 1, output: 2 }, { id: 'gpt-free', input: 0, output: 0 },
+      { id: 'gpt-noprice' }, { id: 'gpt-realtime-x', input: 1, output: 2 },
+    ] } } as any)
+    expect((await call('GET', '/api/connections/c1/catalog')).json().map((e: any) => e.id)).toEqual(['gpt-a', 'gpt-free'])
+    const res = await post(URL, { models: ['gpt-noprice', 'gpt-realtime-x', 'gpt-free'] })
+    expect(res.json()).toMatchObject({ added: ['openai/gpt-free'], skipped: [
+      { upstreamModelId: 'gpt-noprice', reason: 'not_in_catalog' }, { upstreamModelId: 'gpt-realtime-x', reason: 'not_in_catalog' }] })
+  })
+
+  it('answers no verified-wording field on the catalog or the import (ROUT-938)', async () => {
+    setup([])
+    const listed = (await call('GET', '/api/connections/c1/catalog')).body
+    expect(JSON.stringify(listed)).not.toMatch(/verified/i)
+  })
+
+  it('enabled:false creates them disabled; importing again adds nothing (idempotent)', async () => {
+    setup([])
+    expect((await post(URL, { models: ['gpt-a'], enabled: false })).json().added).toEqual(['openai/gpt-a'])
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+    expect(written[0]).toMatchObject({ id: 'openai/gpt-a', enabled: false })
+    mockWriteConfig.mockClear()
+    setup(written)
+    expect((await post(URL, { models: ['gpt-a'] })).json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-a', reason: 'already_present' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('reports id_taken and writes nothing when nothing is added', async () => {
+    setup([other('openai/gpt-c', 'c2', 'gpt-c')])
+    const res = await post(URL, { models: ['gpt-c'] })
+    expect(res.json()).toEqual({ added: [], skipped: [{ upstreamModelId: 'gpt-c', reason: 'id_taken' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('400 validation_failed with fields, 404 unknown, 422 without catalog', async () => {
+    setup([])
+    const bad = await post(URL, { models: [] })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'models' }] })
+    expect((await post('/api/connections/zz/models/import', { models: ['gpt-a'] })).statusCode).toBe(404)
+    const none = await post('/api/connections/c9/models/import', { models: ['gpt-a'] })
+    expect(none.statusCode).toBe(422)
+    expect(none.json().error).toBe('connection_without_catalog')
+  })
+
+  it('403 unless the user has both connections:manage and model:write', async () => {
+    setup([], ['model:write'])
+    expect((await post(URL, { models: ['gpt-a'] })).statusCode).toBe(403)
+    setup([], ['connections:manage'])
+    expect((await post(URL, { models: ['gpt-a'] })).statusCode).toBe(403)
+  })
+})
+
+// ─── ROUT-935: OAuth token inputs: ends trimmed, inner whitespace refused ─────
+
+describe('OAuth token whitespace (ROUT-935)', () => {
+  it('refuses a POST with a space inside the anthropic-oauth token and writes nothing', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: 'sk-ant-oat01-abc def' }, enabled: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'oauth_token_whitespace', fields: [{ path: 'credentials.oauthPlain' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('trims the ends of the token on POST and stores the clean token', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/connections', headers: auth('connections:manage'),
+      payload: { providerId: 'anthropic-oauth', label: 'x', credentials: { oauthPlain: '  sk-ant-oat01-abc\n' }, enabled: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    const persisted = (mockWriteConfig.mock.calls[0]?.[1] as any[])[0]
+    expect(decryptCredential(persisted.credentials.oauthEnc)).toBe('sk-ant-oat01-abc')
+  })
+
+  it('refuses a PATCH with an inner line break and writes nothing', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { label: 'New', credentials: { oauthPlain: 'sk-ant-oat01-abc\ndef' } },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('oauth_token_whitespace')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('refuses an openai-oauth token with a space, but accepts a spaced auth file path (the path is not a token)', () => {
+    expect(oauthTokenWhitespaceBody('openai-oauth', { oauthPlain: 'a b' }, k => k)).toMatchObject({ error: 'oauth_token_whitespace' })
+    expect(oauthTokenWhitespaceBody('openai-oauth', { apiKey: '/root/my dir/auth.json' }, k => k)).toBeNull()
+  })
+
+  it('does not check api-key providers', () => {
+    expect(oauthTokenWhitespaceBody('anthropic', { apiKey: 'sk ant' }, k => k)).toBeNull()
+  })
+
+  it('trims the oauth token and the openai auth path in buildConnectionCredentials', () => {
+    const creds = buildConnectionCredentials('anthropic-oauth', { apiKey: ' tok \n' })
+    expect(decryptCredential(creds.oauthEnc as string)).toBe('tok')
+    expect(buildConnectionCredentials('openai-oauth', { apiKey: ' /root/a.json ' })).toEqual({ authFilePath: '/root/a.json' })
+  })
+})
+
+// ─── ROUT-655: GitHub Copilot device authorization ───────────────────────────
+
+describe('GitHub Copilot connection routes', () => {
+  const url = (path: string) => `/api/connections/github-copilot/${path}`
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+
+  beforeAll(async () => {
+    mockGetOrCreateSecret.mockResolvedValue('d'.repeat(64))
+    await loadCredentialKey()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** GitHub stub: the device is already approved; the token exchange answers `exchangeStatus`. */
+  function stubGithub(exchangeStatus = 200) {
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => input.includes('access_token')
+      ? reply({ access_token: 'gho_secret' })
+      : reply(exchangeStatus === 200 ? { token: 'cop', expires_at: 4102444800 } : {}, exchangeStatus)))
+  }
+  const poll = (app: Awaited<ReturnType<typeof buildApp>>) =>
+    app.inject({ method: 'POST', url: url('device-poll'), headers, payload: { deviceCode: 'dc' } })
+  const create = (app: Awaited<ReturnType<typeof buildApp>>, credentials: object, providerId = 'github-copilot') =>
+    app.inject({ method: 'POST', url: '/api/connections', headers, payload: { providerId, credentials, enabled: true } })
+
+  it('requires connections:manage on both device routes', async () => {
+    const app = await buildApp()
+    const a = await app.inject({ method: 'POST', url: url('device-code'), headers: auth('connections:read') })
+    const b = await app.inject({ method: 'POST', url: url('device-poll'), headers: auth('connections:read'), payload: { deviceCode: 'x' } })
+    await app.close()
+    expect([a.statusCode, b.statusCode]).toEqual([403, 403])
+  })
+
+  it('answers 502 github_unreachable when GitHub cannot be reached', async () => {
+    const app = await buildApp()
+    auth('connections:manage')
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('ENOTFOUND') }))
+    const res = await app.inject({ method: 'POST', url: url('device-code'), headers })
+    await app.close()
+    expect(res.statusCode).toBe(502)
+    expect(res.json().error).toBe('github_unreachable')
+  })
+
+  it('never returns the GitHub token: the id creates the connection once, encrypted', async () => {
+    const app = await buildApp()
+    auth('connections:manage')
+    stubGithub()
+    const done = await poll(app)
+    expect(done.json().status).toBe('authorized')
+    expect(done.body).not.toContain('gho_secret')
+    const { authorizationId } = done.json()
+
+    mockWriteConfig.mockClear()
+    const ok = await create(app, { authorizationId })
+    expect(ok.statusCode).toBe(201)
+    expect(ok.body).not.toContain('gho_secret')
+    const written = JSON.stringify(mockWriteConfig.mock.calls)
+    expect(written).toContain('oauthEnc')
+    expect(written).not.toContain('gho_secret')
+    expect(JSON.stringify(vi.mocked(logAudit).mock.calls)).not.toContain('gho_secret')
+
+    const reused = await create(app, { authorizationId })
+    await app.close()
+    expect(reused.statusCode).toBe(400)
+    expect(reused.json().error).toBe('authorization_expired')
+  })
+
+  it('refuses an unknown id, another provider and an expired id, writing nothing', async () => {
+    const app = await buildApp()
+    auth('connections:manage')
+    stubGithub()
+    const { authorizationId } = (await poll(app)).json()
+    mockWriteConfig.mockClear()
+    expect((await create(app, { authorizationId: 'nope' })).json().error).toBe('authorization_expired')
+    expect((await create(app, { authorizationId }, 'openai')).statusCode).toBe(400)
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000)
+    expect((await create(app, { authorizationId })).statusCode).toBe(400)
+    now.mockRestore()
+    await app.close()
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('reports no_access when the account has no Copilot, and keeps the id on a transient failure', async () => {
+    const app = await buildApp()
+    auth('connections:manage')
+    stubGithub(403)
+    expect((await poll(app)).json()).toEqual({ status: 'no_access' })
+    stubGithub(500)
+    expect((await poll(app)).json().status).toBe('authorized')
+    await app.close()
+  })
+
+  it('rejects a github-copilot connection created without authorization', async () => {
+    const app = await buildApp()
+    auth('connections:manage')
+    const res = await create(app, {})
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+
+  describe('models of the account (ROUT-655)', () => {
+    const connection = () => ({ id: 'c1', label: 'cop', providerId: 'github-copilot', enabled: true, credentials: { oauthEnc: encryptCredential('gho_secret') } })
+    function seed(instances: unknown[] = []) {
+      auth('connections:read')
+      mockVerifyToken.mockReturnValue({ sub: 'u', role: 'r' } as any)
+      mockReadConfig.mockImplementation(async (key: string) => key === 'connections' ? [connection()]
+        : key === 'instances' ? instances
+        : key === 'roles' ? [{ id: 'r', name: 'r', permissions: ['connections:read', 'connections:manage', 'model:read', 'model:write'] }]
+        : key === 'users' ? [{ id: 'u', roleId: 'r' }] : [])
+    }
+    function stubAccount(status = 200) {
+      clearCopilotSessions()
+      vi.stubGlobal('fetch', vi.fn(async (input: string) => input.endsWith('/copilot_internal/v2/token')
+        ? reply({ token: 'cop', expires_at: 4102444800 })
+        : reply({ data: [
+          { id: 'gpt-4.1', name: 'GPT-4.1', capabilities: { type: 'chat', limits: { max_context_window_tokens: 128000 }, supports: { tool_calls: true } } },
+          { id: 'off', policy: { state: 'disabled' } },
+          { id: 'embed', capabilities: { type: 'embeddings' } },
+        ] }, status)))
+    }
+
+    it('lists the chat models of the subscription and imports them without price', async () => {
+      const app = await buildApp()
+      seed()
+      stubAccount()
+      const list = await app.inject({ method: 'GET', url: '/api/connections/c1/catalog', headers })
+      expect(list.json()).toEqual([expect.objectContaining({ id: 'gpt-4.1', contextWindow: 128000, pricing: null, present: false })])
+      mockWriteConfig.mockClear()
+      const res = await app.inject({ method: 'POST', url: '/api/connections/c1/models/import', headers, payload: { models: ['gpt-4.1', 'off'] } })
+      await app.close()
+      const saved = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+      expect(res.json()).toEqual({ added: ['cop/gpt-4.1'], skipped: [{ upstreamModelId: 'off', reason: 'not_in_catalog' }] })
+      expect(saved).toEqual([expect.objectContaining({ id: 'cop/gpt-4.1', connectionId: 'c1', upstreamModelId: 'gpt-4.1', enabled: true })])
+      expect(saved[0]).not.toHaveProperty('source')
+      expect(saved[0]).not.toHaveProperty('cost')
+    })
+
+    it.each([[401, 422, 'authorization_expired'], [403, 422, 'authorization_expired'], [500, 502, 'github_unreachable']])(
+      'an account answering %i is a %i %s', async (upstream, status, error) => {
+        const app = await buildApp()
+        seed()
+        stubAccount(upstream)
+        const res = await app.inject({ method: 'GET', url: '/api/connections/c1/catalog', headers })
+        await app.close()
+        expect(res.statusCode).toBe(status)
+        expect(res.json().error).toBe(error)
+        expect(res.body).not.toContain('gho_secret')
+      })
+  })
+
+  it('has no upstream model list (ROUT-862)', async () => {
+    const app = await buildApp()
+    auth('connections:read')
+    const res = await app.inject({ method: 'GET', url: '/api/connections/c1/upstream-models', headers })
+    await app.close()
+    expect(res.statusCode).toBe(404)
+  })
+})

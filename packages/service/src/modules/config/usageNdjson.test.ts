@@ -20,7 +20,7 @@ vi.mock('node:fs/promises', async () => {
   return { ...actual, readFile: vi.fn(actual.readFile), appendFile: vi.fn(actual.appendFile) };
 });
 
-const { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention } = await import('./usageNdjson.js');
+const { secureUsageFile, readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince, stripStoredTraceContent } = await import('./usageNdjson.js');
 
 function makeRecord(id: string, at: number = Date.now()): UsageRecord {
   return {
@@ -86,6 +86,23 @@ describe('file mode', () => {
     await fsPromises.chmod(pathState.usage, 0o644);
     await appendUsageRecordsNdjson([makeRecord('a')]);
     expect(await mode()).toBe(0o600);
+  });
+
+  it('secureUsageFile: 644 -> 600 without any write', async () => {
+    await writeFile(pathState.usage, 'x\n', { mode: 0o644 });
+    await fsPromises.chmod(pathState.usage, 0o644);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await secureUsageFile();
+    expect(await mode()).toBe(0o600);
+    expect(warn).toHaveBeenCalledOnce();
+    await secureUsageFile();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('secureUsageFile: missing file is not created, no error', async () => {
+    await secureUsageFile();
+    await expect(stat(pathState.usage)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });
 
@@ -219,5 +236,119 @@ describe('concurrency (risks called out in the blueprint)', () => {
     expect(ids).not.toContain('expired');
     expect(ids).toContain('queued-during-sweep');
     expect(ids).toHaveLength(51); // 50 survivors + the queued append
+  });
+});
+
+describe('ROUT-740 — incremental in-memory read', () => {
+  it('after the first read, a new read parses only the appended bytes (result matches a fresh parse)', async () => {
+    await appendUsageRecordsNdjson(Array.from({ length: 200 }, (_, i) => makeRecord(`a${i}`)));
+    expect(await readUsageNdjson()).toHaveLength(200);
+    await appendUsageRecordsNdjson([makeRecord('b0'), makeRecord('b1')]);
+    const parse = vi.spyOn(JSON, 'parse');
+    const after = await readUsageNdjson();
+    expect(after).toHaveLength(202);
+    expect(after[201]!.id).toBe('b1');
+    expect(parse).toHaveBeenCalledTimes(2);
+    parse.mockRestore();
+  });
+
+  it('an unchanged file is served without any JSON.parse', async () => {
+    await appendUsageRecordsNdjson([makeRecord('x')]);
+    await readUsageNdjson();
+    const parse = vi.spyOn(JSON, 'parse');
+    expect(await readUsageNdjson()).toHaveLength(1);
+    expect(parse).not.toHaveBeenCalled();
+    parse.mockRestore();
+  });
+
+  it('returns a private copy: mutating the result does not corrupt later reads', async () => {
+    await appendUsageRecordsNdjson([makeRecord('a'), makeRecord('b')]);
+    const first = await readUsageNdjson();
+    first.reverse();
+    first.pop();
+    expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
+  it('reloads after a retention rewrite (new inode, fewer records)', async () => {
+    const old = Date.now() - 10 * 24 * 3600 * 1000;
+    await appendUsageRecordsNdjson([makeRecord('old', old), makeRecord('new')]);
+    expect(await readUsageNdjson()).toHaveLength(2);
+    await applyUsageRetention({ maxAgeDays: 1 });
+    expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['new']);
+  });
+
+  it('reloads after a full rewrite that is not shorter than the cache', async () => {
+    await appendUsageRecordsNdjson([makeRecord('a')]);
+    await readUsageNdjson();
+    await writeUsageNdjson([makeRecord('b'), makeRecord('c')]);
+    expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['b', 'c']);
+  });
+
+  it('does not expose an append in flight (no trailing newline yet) and picks it up once complete', async () => {
+    await appendUsageRecordsNdjson([makeRecord('a')]);
+    await readUsageNdjson();
+    const half = JSON.stringify(makeRecord('b'));
+    await appendFile(pathState.usage, half.slice(0, 10));
+    expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['a']);
+    await appendFile(pathState.usage, half.slice(10) + '\n');
+    expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
+  it('usageSince returns only records in the window, regardless of order', async () => {
+    const now = Date.now();
+    await appendUsageRecordsNdjson([makeRecord('recent1', now - 1000), makeRecord('old', now - 3_600_000), makeRecord('recent2', now - 500)]);
+    const all = await readUsageNdjson();
+    expect(usageSince(all, now - 60_000).map((r) => r.id)).toEqual(['recent1', 'recent2']);
+    // plain arrays (not produced by readUsageNdjson) are handled too
+    expect(usageSince([...all], now - 60_000)).toHaveLength(2);
+  });
+
+  it('read cost does not grow with history: 50k-record file re-read is fast', async () => {
+    const now = Date.now();
+    await writeUsageNdjson(Array.from({ length: 50_000 }, (_, i) => makeRecord(`r${i}`, now - (50_000 - i) * 1000)));
+    // Ratio against the first (full-parse) read, not an absolute threshold: on a loaded
+    // machine both slow down together, while a re-read that re-parses would cost ~1x.
+    const c0 = performance.now();
+    await readUsageNdjson();
+    const cold = performance.now() - c0;
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i++) usageSince(await readUsageNdjson(), now - 60_000);
+    expect((performance.now() - t0) / 20).toBeLessThan(cold / 5);
+  });
+});
+
+describe('concurrent appends', () => {
+  it('keeps every record with no ELOCKED when appends exceed the lock retry budget', async () => {
+    const lockfile = (await import('proper-lockfile')).default;
+    const ids = Array.from({ length: 200 }, (_, i) => `c${i}`);
+    // An external holder keeps the file lock for a while: without the in-process queue
+    // 200 pollers would exhaust the retries and reject.
+    await fsPromises.writeFile(pathState.usage, '', { flag: 'a' });
+    const release = await lockfile.lock(pathState.usage);
+    setTimeout(() => void release(), 300);
+    await Promise.all(ids.map((id) => appendUsageRecordsNdjson([makeRecord(id)])));
+    expect((await readUsageNdjson()).map((r) => r.id).sort()).toEqual([...ids].sort());
+  });
+});
+
+describe('stripStoredTraceContent (ROUT-439)', () => {
+  const withContent = (id: string, routerId: string): UsageRecord => ({
+    ...makeRecord(id), routerId,
+    trace: [{ panel: 'request', message: 'content:received', details: { n: 1 }, content: { messages: ['secret'] } }],
+  });
+
+  it('removes only the text of the selected records and keeps the rest of the trace', async () => {
+    await appendUsageRecordsNdjson([withContent('a', 'r1'), withContent('b', 'r2'), makeRecord('c')]);
+    expect(await stripStoredTraceContent((r) => r.routerId === 'r1')).toBe(1);
+    const [a, b, c] = await readUsageNdjson();
+    expect(a!.trace![0]!.content).toBeUndefined();
+    expect(a!.trace![0]!.details).toEqual({ n: 1 });
+    expect(b!.trace![0]!.content).toEqual({ messages: ['secret'] });
+    expect(c!.id).toBe('c');
+  });
+
+  it('does not rewrite the file when there is nothing to strip', async () => {
+    await appendUsageRecordsNdjson([makeRecord('x')]);
+    expect(await stripStoredTraceContent(() => true)).toBe(0);
   });
 });

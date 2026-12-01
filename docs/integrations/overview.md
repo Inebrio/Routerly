@@ -22,7 +22,7 @@ Chat interfaces that let you talk to your models directly.
 
 ---
 
-## IDE & Editor
+## IDE & editor
 
 Native integrations for popular development environments.
 
@@ -50,13 +50,15 @@ The dashboard shows the same steps, read-only, under
 |--------|-------|-------|
 | [Claude Code](./clients/claude-code) | CLI writes the config | llm + mcp |
 | [Codex](./clients/codex) | CLI writes the config | llm + mcp |
+| [ChatGPT Desktop](./clients/chatgpt-desktop) | CLI writes the config (Codex mode) | llm + mcp |
 | [OpenCode](./clients/opencode) | CLI writes the config | llm + mcp |
 | [Continue.dev](./clients/continue) | CLI writes the config | llm |
-| [Claude Desktop](./clients/claude-desktop) | Manual, MCP only | mcp |
+| [Claude Desktop](./clients/claude-desktop) | Manual (Cowork 3P gateway, MCP) | llm + mcp |
 | [OpenClaw](./openclaw) | Manual | llm + mcp |
 | [Cline](./clients/cline) | Manual, VS Code Settings UI | llm + mcp |
 | [Cursor](./cursor) | Manual, in-app Settings | llm + mcp |
 | [Zed](./clients/zed) | Manual, `settings.json` | llm + mcp |
+| [Microsoft 365 Copilot](./microsoft-copilot-desktop) | Manual, custom engine agent (not verified on the apps) | llm |
 | [Any OpenAI SDK app](./generic-openai) | Manual, environment variables | llm |
 | [Any Anthropic SDK app](./generic-anthropic) | Manual, environment variables | llm |
 

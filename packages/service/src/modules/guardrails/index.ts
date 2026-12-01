@@ -21,7 +21,7 @@ const request: Processor<ProxyContext> = {
     if (ctx.result) return
     const guardrails = ctx.router.guardrails
     if (!guardrails) return
-    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}) }
+    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}) }
     let result: Awaited<ReturnType<typeof checkGuardrails>>
     try {
       result = await checkGuardrails(
@@ -36,6 +36,7 @@ const request: Processor<ProxyContext> = {
       if (!(err instanceof BudgetExceededError)) throw err
       // Over-limit guardrail judge call: fail like an over-limit completion (matches routes/*.ts today).
       const message = 'Usage limit exceeded by content-guardrail check.'
+      ctx.blockedBy = 'budget' // recorded by usage.finalize (ROUT-532)
       ctx.result = ctx.protocol === 'anthropic'
         ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message } } }
         : { kind: 'block', status: 429, body: { error: { message, type: 'insufficient_quota' } } }
@@ -87,7 +88,7 @@ const response: Processor<ProxyContext> = {
     if (ctx.result?.kind === 'block') return
     const guardrails = ctx.router.guardrails
     if (!guardrails) return
-    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}) }
+    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}) }
     if (ctx.result?.kind === 'stream') {
       // Streaming: header already set by egress when the stream opened (unconditional,
       // block-or-not), no header call needed here. WRAP the (already-PII-wrapped)
@@ -123,7 +124,7 @@ const response: Processor<ProxyContext> = {
 }
 
 export const guardrailsModule: RouterlyModule = defineModule({
-  manifest: { id: 'guardrails', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0' } },
+  manifest: { id: 'guardrails', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(request)

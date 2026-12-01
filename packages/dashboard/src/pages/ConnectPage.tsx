@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { getClients } from '../api';
-import type { ApiError, ClientListItem } from '../api';
+import { getClients, getRouters } from '../api';
+import type { ApiError, ClientListItem, Router } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
+import { IntegrationExamples } from '../components/IntegrationExamples';
 import { AUTO_MODEL, MODE_HINT, SUPPORT_BADGE, SUPPORT_LABEL, isAutoConfigurable, gatewayRoot } from './connectShared';
 
 /**
@@ -78,7 +79,7 @@ function EndpointRow({ label, children }: { label: string; children: ReactNode }
  * and model are all a client needs, because Routerly speaks the two SDK wire
  * formats as they are.
  */
-function EndpointCard({ baseUrl }: { baseUrl: string }) {
+function EndpointCard({ baseUrl, routers }: { baseUrl: string; routers: Router[] }) {
   const { t } = useTranslation();
   const root = gatewayRoot(baseUrl);
   const note: CSSProperties = { fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 };
@@ -101,6 +102,13 @@ function EndpointCard({ baseUrl }: { baseUrl: string }) {
             <Link to="/dashboard/routers">{t('connect.endpoint.createOne')}</Link> {t('connect.endpoint.onRoutersPage')}
           </p>
         </EndpointRow>
+        {routers.length > 0 && (
+          <EndpointRow label={t('routers.list.connectRouter')}>
+            <p style={{ ...note, paddingTop: 10, display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+              {routers.map(r => <Link key={r.id} to={`/dashboard/routers/${r.id}/connect`}>{r.name}</Link>)}
+            </p>
+          </EndpointRow>
+        )}
         <EndpointRow label={t('connect.endpoint.model')}>
           <p style={{ ...note, paddingTop: 10 }}>
             <code>{AUTO_MODEL}</code> {t('connect.endpoint.modelDescription')}{' '}
@@ -128,10 +136,13 @@ function ClientGroup({ title, hint, clients }: { title: string; hint: string; cl
 export function ConnectPage() {
   const { t } = useTranslation();
   const [clients, setClients] = useState<ClientListItem[] | null>(null);
+  const [routers, setRouters] = useState<Router[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Optional: without routers:read the card simply omits the per-router links.
+    getRouters().then(setRouters).catch(() => {});
     setLoading(true);
     getClients()
       .then(res => setClients(res.clients))
@@ -157,7 +168,8 @@ export function ConnectPage() {
           <div className="form-error">{t('connect.errors.loadFailed', { error })}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {clients?.[0] && <EndpointCard baseUrl={clients[0].baseUrl} />}
+            {clients?.[0] && <EndpointCard baseUrl={clients[0].baseUrl} routers={routers} />}
+            {clients?.[0] && <IntegrationExamples baseUrl={clients[0].baseUrl} routers={routers} />}
             <ClientGroup
               title={t('connect.oneCommand.title')}
               hint={t('connect.oneCommand.hint')}

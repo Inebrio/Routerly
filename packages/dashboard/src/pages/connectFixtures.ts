@@ -37,7 +37,7 @@ const CLIENTS: ClientListItem[] = [
     wireFormat: 'openai',
     docSlug: 'integrations/clients/cline',
     configKind: 'ui',
-    configPathHint: 'VS Code Settings (Cline panel), no file',
+    configPathHint: 'VS Code settings (Cline panel), no file',
     modes: ['llm'],
     baseUrl: 'http://localhost:3000',
   },

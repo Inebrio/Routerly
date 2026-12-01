@@ -1,16 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
-import { updateRouter, getModels, getProfiles, assignRouterProfiles, type Model, type RoutingProfile } from '../../api';
-import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
+import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
+import { modelsOfKind, toModelOptions } from '../../utils/models';
+import { useModelList } from '../../hooks/useModelList';
+import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RankingAlgorithmField, rankingDecisionDiffers } from '../../components/RankingAlgorithmField';
+import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
+import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
+import {
+  PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
+} from '../../components/PrivacyRequirementsEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
+import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
   internalId: string; // for React keys
@@ -18,19 +29,51 @@ type TargetModel = {
   prompt: string;
 };
 
+
+/** Maps service `exceptions[i].match|targetModelId` field paths onto the row keys. */
+function serverFieldErrors(fields: { path: string; message: string }[], rows: ExceptionRow[]): ExceptionRowErrors {
+  const out: ExceptionRowErrors = {};
+  for (const f of fields) {
+    const m = /^exceptions\[(\d+)\]\.(match|targetModelId)$/.exec(f.path);
+    const row = m ? rows[Number(m[1])] : undefined;
+    if (!m || !row) continue;
+    out[row.key] = { ...out[row.key], [m[2] === 'match' ? 'match' : 'target']: f.message };
+  }
+  return out;
+}
+
+/** The policy whose intents the target models are associated with: semantic-intent, or decision in mode intents (ROUT-896). */
+const isIntentPolicy = (p: { type: string; enabled: boolean; config?: Record<string, unknown> }): boolean =>
+  p.enabled && (p.type === 'semantic-intent' || (p.type === 'decision' && p.config?.mode === 'intents'));
+
 export function RouterRoutingTab() {
   const { t } = useTranslation();
   const { router, setRouter } = useRouter();
-  const canWrite = useAuth().can('router:write');
-  const [availableModels, setAvailableModels] = useState<Model[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { can } = useAuth();
+  const canWrite = can('router:write');
+  const canReadPrivacy = can('router:read');
+  // The one read of the tab: `models` is the whole list (undefined while loading, on error or without model:read).
+  const canReadModels = can('model:read');
+  const { models, state: modelsState } = useModelList(canReadModels);
+  const loading = canReadModels && modelsState === 'loading';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
 
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [targetModels, setTargetModels] = useState<TargetModel[]>([]);
+  const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
+  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
+  const [exceptions, setExceptions] = useState<ExceptionRow[]>([]);
+  // Field errors from the service (422 `fields`), cleared on the next edit.
+  const [serverExceptionErrors, setServerExceptionErrors] = useState<ExceptionRowErrors>({});
   const [profiles, setProfiles] = useState<RoutingProfile[]>([]);
+  // undefined until the operator touches the editor: then the save keeps the stored value.
+
+  const [privacyReq, setPrivacyReq] = useState<PrivacyRequirements | undefined>(undefined);
+  const [diag, setDiag] = useState<RouterPrivacyDiagnostics | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagError, setDiagError] = useState('');
 
   // Drag state
   const [draggedTargetIdx, setDraggedTargetIdx] = useState<number | null>(null);
@@ -38,12 +81,9 @@ export function RouterRoutingTab() {
 
   // Profile/custom choice, local until saved. The custom policies below always
   // show what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.routingProfileId ?? '');
+  const draft = useProfileDraft(router?.routingProfileId);
 
   useEffect(() => {
-    getModels()
-      .then(m => setAvailableModels(m))
-      .finally(() => setLoading(false));
     getProfiles('routing')
       .then(list => setProfiles(list.filter((p): p is RoutingProfile => p.kind === 'routing')))
       .catch(() => setProfiles([]));
@@ -60,6 +100,10 @@ export function RouterRoutingTab() {
         setPolicies([]);
       }
 
+      setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
+      setRankingDecision(router.rankingDecision);
+      setPrivacyReq(router.privacyRequirements);
+      setExceptions((router.exceptions ?? []).map(e => ({ key: e.id, id: e.id, match: e.match, targetModelId: e.targetModelId })));
       setTargetModels(router.models.map(m => ({
         internalId: Math.random().toString(36).substring(7),
         modelId: m.modelId,
@@ -68,9 +112,39 @@ export function RouterRoutingTab() {
     }
   }, [router]);
 
+  // Eligibility is recomputed whenever the stored router changes (after a save, a profile assignment).
+  useEffect(() => {
+    if (!router || !canReadPrivacy) return;
+    let live = true;
+    setDiagLoading(true);
+    setDiagError('');
+    getRouterPrivacy(router.id)
+      .then(d => { if (live) setDiag(d); })
+      .catch(e => { if (live) setDiagError(e instanceof Error ? e.message : t('privacy.errors.loadFailed')); })
+      .finally(() => { if (live) setDiagLoading(false); });
+    return () => { live = false; };
+  }, [router, canReadPrivacy]);
+
+  // While the requirements are edited, show what they would do before they are saved (same service computation, nothing stored).
+  const privacyDraftKey = JSON.stringify(privacyRequirementsForSave(privacyReq));
+  const privacySavedKey = JSON.stringify(privacyRequirementsForSave(router?.privacyRequirements));
+  useEffect(() => {
+    if (!router || !canReadPrivacy || privacyDraftKey === privacySavedKey) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      previewRouterPrivacy(router.id, JSON.parse(privacyDraftKey))
+        .then(d => { if (live) { setDiag(d); setDiagError(''); } })
+        .catch(e => { if (live) setDiagError(e instanceof Error ? e.message : t('privacy.errors.loadFailed')); });
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [privacyDraftKey, privacySavedKey, router, canReadPrivacy]);
+
   const isDirty = (() => {
     /* v8 ignore next */
     if (!router) return false;
+
+    if (rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM)) return true;
+    if (rankingAlgorithm === 'decision-model' && rankingDecisionDiffers(rankingDecision, router.rankingDecision)) return true;
 
     const savedPolicies = router.policies || [];
     if (policies.length !== savedPolicies.length) return true;
@@ -80,6 +154,10 @@ export function RouterRoutingTab() {
       if (p1.type !== p2.type || p1.enabled !== p2.enabled) return true;
       if (JSON.stringify(p1.config || {}) !== JSON.stringify(p2.config || {})) return true;
     }
+
+    if (JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements))) return true;
+
+    if (JSON.stringify(exceptions.map(({ id, match, targetModelId }) => ({ id, match: match.trim(), targetModelId }))) !== JSON.stringify((router.exceptions ?? []).map(({ id, match, targetModelId }) => ({ id, match, targetModelId })))) return true;
 
     /* v8 ignore next */
     const savedTargets = router.models || [];
@@ -100,7 +178,7 @@ export function RouterRoutingTab() {
   // --- Semantic Intent / Model association helpers ---
   function getIntentsForModel(modelId: string): Set<string> {
     const result = new Set<string>();
-    const semPolicy = policies.find(p => p.type === 'semantic-intent' && p.enabled);
+    const semPolicy = policies.find(isIntentPolicy);
     /* v8 ignore next */
     if (!semPolicy) return result;
     /* v8 ignore next */
@@ -112,7 +190,7 @@ export function RouterRoutingTab() {
   }
 
   function toggleIntentForModel(modelId: string, intentKey: string) {
-    const semPolicyIdx = policies.findIndex(p => p.type === 'semantic-intent' && p.enabled);
+    const semPolicyIdx = policies.findIndex(isIntentPolicy);
     /* v8 ignore next */
     if (semPolicyIdx === -1) return;
     const semPolicy = policies[semPolicyIdx]!;
@@ -141,12 +219,21 @@ export function RouterRoutingTab() {
     }));
   }
 
+  // --- Exceptions (passthrough only) ---
+  const isPassthroughRouter = router?.kind === 'passthrough';
+  const realTargetIds = targetModels.map(m => m.modelId).filter(id => id !== '' && id !== PASSTHROUGH_MODEL_ID);
+
+  const [showExceptionErrors, setShowExceptionErrors] = useState(false);
+  const localExceptionErrors = isPassthroughRouter ? exceptionErrors(exceptions, realTargetIds, t) : {};
+  const shownExceptionErrors: ExceptionRowErrors = { ...serverExceptionErrors, ...(showExceptionErrors ? localExceptionErrors : {}) };
+
   // --- Target Models Handlers ---
+  // Only models that receive traffic are offered; the ids already saved stay as they are.
+  const targetPool = modelsOfKind(models ?? [], 'chat');
+  const embeddingPool = modelsOfKind(models ?? [], 'embedding');
+  const freeTargets = targetPool.filter(m => isModelRoutable(m) && !targetModels.some(tm => tm.modelId === m.id));
   function addTargetModel() {
-    const usedIds = new Set(targetModels.map(tm => tm.modelId));
-    const firstAvailable = availableModels.find(m => !m.capabilities?.embedding && !usedIds.has(m.id));
-    /* v8 ignore next */
-    const firstAvailableId = firstAvailable?.id || '';
+    const firstAvailableId = freeTargets[0]?.id ?? '';
     setTargetModels(prev => [
       ...prev,
       {
@@ -160,6 +247,13 @@ export function RouterRoutingTab() {
   function updateTargetModel(idx: number, field: keyof TargetModel, value: string) {
     /* v8 ignore next */
     setTargetModels(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
+  }
+
+  // Embedding models live in router.models too (one source of truth) but are edited in their own section.
+  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && isEmbeddingModel(m));
+  function addEmbeddingModel(modelId: string) {
+    if (!modelId) return;
+    setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
   }
 
   function removeTargetModel(idx: number) {
@@ -210,6 +304,18 @@ export function RouterRoutingTab() {
       return;
     }
 
+    if (isPassthroughRouter && Object.keys(localExceptionErrors).length > 0) {
+      setShowExceptionErrors(true);
+      setErr(t('routers.routing.exceptions.errors.fix'));
+      return;
+    }
+
+    const policyErr = profileAssigned ? undefined : policiesConfigError(policies);
+    if (policyErr) {
+      setErr(t(policyErr));
+      return;
+    }
+
     setSaving(true);
     let assigning = false;
     try {
@@ -224,15 +330,22 @@ export function RouterRoutingTab() {
           ...(m.prompt.trim() ? { prompt: m.prompt.trim() } : {}),
         })),
         ...(router.timeoutMs !== undefined && { timeoutMs: router.timeoutMs }),
+        ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
+        ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, router.rankingDecision) && { rankingDecision }),
+        // null clears the stored requirements; only sent when changed so a stale form never overwrites them.
+        ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
+        ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
       };
       let updated = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected === '' ? null : draft.selected });
+      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
-      setErr(err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed'));
+      const fields = (err as { fields?: { path: string; message: string }[] }).fields;
+      if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
+      setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -243,20 +356,25 @@ export function RouterRoutingTab() {
     void doSave();
   }
 
-  const assignedProfileId = draft.selected;
+  const assignedProfileId = draft.selected ?? '';
   const profileAssigned = assignedProfileId !== '';
 
   // Policies actually in force: the assigned profile's, or this router's own.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   const effectivePolicies: { type: string; enabled: boolean; config?: Record<string, any> }[] =
-    profileAssigned ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? []) : policies;
+    profileAssigned
+      // Without profiles:read the list is empty: the service's own description of the saved profile still tells the truth.
+      ? (profiles.find(p => p.id === assignedProfileId)?.policies ?? (router?.effectiveRouting?.routingProfile?.id === assignedProfileId ? router.effectiveRouting.policies : []))
+      : policies;
 
   const isAiRoutingEnabled = effectivePolicies.some(p => p.type === 'llm' && p.enabled);
   const isAutoRoutingEnabled = effectivePolicies.find(p => p.type === 'llm')?.config?.autoRouting /* v8 ignore next */ ?? true;
-  const showPromptInput = isAiRoutingEnabled && !isAutoRoutingEnabled;
+  // The decision policy reads the same per-model guidance when it scores candidates (mode models, ROUT-896).
+  const decisionReadsPrompt = effectivePolicies.some(p => p.type === 'decision' && p.enabled && p.config?.mode === 'models');
+  const showPromptInput = (isAiRoutingEnabled && !isAutoRoutingEnabled) || decisionReadsPrompt;
 
   // Intent chips edit the policy config, so they only show for this router's own policies.
-  const semanticIntentPolicy = profileAssigned ? undefined : policies.find(p => p.type === 'semantic-intent' && p.enabled);
+  const semanticIntentPolicy = profileAssigned ? undefined : policies.find(isIntentPolicy);
   const isSemanticIntentEnabled = !!semanticIntentPolicy;
   const semanticIntents = isSemanticIntentEnabled
     ? (semanticIntentPolicy!.config?.intents ?? {}) as Record<string, { examples: string[]; candidate_models: string[] }>
@@ -264,9 +382,10 @@ export function RouterRoutingTab() {
   // Auto is the intended default; fall back to any built-in, then to any profile.
   const defaultProfileId = profiles.find(p => p.id === 'auto')?.id ?? profiles.find(p => p.builtin)?.id ?? profiles[0]?.id ?? '';
 
+  const nameOfProfile = (id: string) => { const p = profiles.find(x => x.id === id); return p ? profileLabel(t, p) : id; };
   const profileOptions = [
-    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${p.label} ${t('routers.routing.form.builtinSuffix')}` })),
-    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: p.label })),
+    ...profiles.filter(p => p.builtin).map(p => ({ value: p.id, label: `${profileLabel(t, p)} ${t('routers.routing.form.builtinSuffix')}` })),
+    ...profiles.filter(p => !p.builtin).map(p => ({ value: p.id, label: profileLabel(t, p) })),
   ];
 
   function onSelectMode(next: 'profile' | 'custom') {
@@ -296,7 +415,7 @@ export function RouterRoutingTab() {
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
-            profileLabel={draft.isCustom ? null : (profiles.find(p => p.id === assignedProfileId)?.label ?? assignedProfileId)}
+            profileLabel={draft.isCustom ? null : (nameOfProfile(assignedProfileId))}
             onDiscard={draft.discard}
           />
         )}
@@ -335,6 +454,10 @@ export function RouterRoutingTab() {
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.45 }}>
                 {t('routers.routing.form.profileHint')}
               </p>
+              <div style={{ marginTop: 16 }}>
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              </div>
+              <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
@@ -348,11 +471,13 @@ export function RouterRoutingTab() {
               onCopy={copyProfile}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
-                availableModels={availableModels}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES } : {})}
+                models={models}
+                modelsState={modelsState}
+                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
@@ -378,6 +503,7 @@ export function RouterRoutingTab() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {targetModels.map((item, idx) => {
+              if (isEmbeddingId(item.modelId)) return null;
               const isPassthrough = item.modelId === PASSTHROUGH_MODEL_ID;
               return (
               <div
@@ -418,10 +544,9 @@ export function RouterRoutingTab() {
                           value={item.modelId}
                           onChange={v => updateTargetModel(idx, 'modelId', v)}
                           placeholder={t('routers.routing.targetModels.selectModel')}
-                          options={availableModels
-                            .filter(m => !m.capabilities?.embedding && (m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)))
-                            .sort((a, b) => a.id.localeCompare(b.id))
-                            .map(m => ({ value: m.id, label: m.id }))}
+                          ariaLabel={`${t('routers.routing.targetModels.endpointModel')} ${idx + 1}`}
+                          options={toModelOptions(models && targetPool.filter(m => m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)), [item.modelId], models)
+                            .sort((a, b) => a.label.localeCompare(b.label))}
                         />
                       </div>
 
@@ -493,7 +618,7 @@ export function RouterRoutingTab() {
               );
             })}
 
-            {targetModels.length === 0 && (
+            {targetModels.every(m => isEmbeddingId(m.modelId)) && (
               <div className="empty-state" style={{ padding: 24, fontSize: '0.9rem' }}>
                 {t('routers.routing.targetModels.empty')}
               </div>
@@ -503,14 +628,14 @@ export function RouterRoutingTab() {
           <button
             type="button"
             onClick={addTargetModel}
-            disabled={availableModels.filter(m => !m.capabilities?.embedding && !targetModels.some(tm => tm.modelId === m.id)).length === 0}
+            disabled={freeTargets.length === 0}
             style={{
               display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center',
               width: '100%', padding: '10px', marginTop: 12,
               background: 'none', border: '1.5px dashed var(--border)', borderRadius: 8,
               color: 'var(--text-secondary)', fontSize: '0.9rem', cursor: 'pointer',
               transition: 'all 0.2s',
-              opacity: availableModels.filter(m => !targetModels.some(tm => tm.modelId === m.id)).length === 0 ? 0.4 : 1,
+              opacity: freeTargets.length === 0 ? 0.4 : 1,
             }}
             onMouseEnter={e => {
               (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--primary)';
@@ -523,9 +648,83 @@ export function RouterRoutingTab() {
           >
             <Plus size={16} /> {t('routers.routing.targetModels.addTarget')}
           </button>
+          <ModelListNotice state={modelsState} empty={!targetPool.some(isModelRoutable)} />
         </div>
+
+        {/* Embedding models for /v1/embeddings clients: never candidates for chat */}
+        <div className="form-group" style={{ marginTop: 24 }} data-testid="embedding-models-section">
+          <label className="form-label">{t('routers.routing.embeddingModels.heading')}</label>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
+            {t('routers.routing.embeddingModels.hint')}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {targetModels.map((item, idx) => {
+              if (!isEmbeddingId(item.modelId)) return null;
+              const blocked = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId)?.blocked;
+              return (
+              <div key={item.internalId} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{item.modelId}</span>
+                  {blocked && <BlockedModelNotice reason={blocked} />}
+                </div>
+                <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
+                {canWrite && (
+                  <button type="button" className="btn-icon danger" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
+              );
+            })}
+            {!targetModels.some(m => isEmbeddingId(m.modelId)) && (
+              <div className="empty-state" style={{ padding: 16, fontSize: '0.9rem' }}>{t('routers.routing.embeddingModels.empty')}</div>
+            )}
+          </div>
+          {canWrite && (
+            <div style={{ marginTop: 12 }}>
+              <SearchableSelect
+                value=""
+                onChange={addEmbeddingModel}
+                placeholder={t('routers.routing.embeddingModels.add')}
+                ariaLabel={t('routers.routing.embeddingModels.add')}
+                options={toModelOptions(embeddingPool.filter(m => !targetModels.some(tm => tm.modelId === m.id)))
+                  .sort((a, b) => a.label.localeCompare(b.label))}
+              />
+              <ModelListNotice state={modelsState} empty={!embeddingPool.some(isModelRoutable)} />
+            </div>
+          )}
+        </div>
+
+        {isPassthroughRouter && (
+        <>
+        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
+        <PassthroughExceptionsCard
+          rows={exceptions}
+          onChange={rows => { setExceptions(rows); setServerExceptionErrors({}); }}
+          models={models}
+          modelsState={modelsState}
+          realTargetIds={realTargetIds}
+          errors={shownExceptionErrors}
+          readOnly={!canWrite}
+        />
         </>
         )}
+
+        </>
+        )}
+
+        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
+        <PrivacyRequirementsEditor value={privacyReq} onChange={setPrivacyReq} readOnly={!canWrite} />
+        {assignedProfileId !== '' && profiles.find(p => p.id === assignedProfileId)?.privacyRequirements && (
+          <div style={{ marginTop: -8, marginBottom: 16, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-neutral" style={{ marginRight: 8 }}>{t('privacy.requirements.fromProfile')}</span>
+            {privacyRequirementsText(t, profiles.find(p => p.id === assignedProfileId)?.privacyRequirements)}
+            <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
+              {t('privacy.requirements.fromProfileHint', { label: nameOfProfile(assignedProfileId) })}
+            </div>
+          </div>
+        )}
+        {canReadPrivacy && <PrivacyEligibilityTable diag={diag} loading={diagLoading && !diag} error={diagError} />}
 
         </ReadOnlyFieldset>
 

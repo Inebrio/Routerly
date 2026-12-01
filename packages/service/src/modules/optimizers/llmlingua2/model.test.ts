@@ -232,4 +232,25 @@ describe('llmlingua-2 model', () => {
       }),
     )
   })
+
+  it.each([
+    ['ERR_DLOPEN_FAILED', 'Error loading shared library ld-linux-x86-64.so.2', 'load_failed'],
+    ['MODULE_NOT_FOUND', 'Cannot find module', 'not_installed'],
+    ['ERR_MODULE_NOT_FOUND', 'Cannot find package', 'not_installed'],
+    [undefined, 'boom', 'load_failed'],
+  ])('classifies a runtime failure with code %s as %s', async (code, message, reason) => {
+    const m = await import('./model.js')
+    const raw = Object.assign(new Error(message), { code })
+    expect(m.classifyRuntimeFailure(raw)).toMatchObject({ reason, detail: expect.stringContaining(message) })
+    expect(m.probeRuntime(() => { throw raw })).toMatchObject({ reason })
+    const err = m.runtimeImportError(raw)
+    expect(err.cause).toBe(raw)
+    if (reason === 'load_failed') expect(err.message).toMatch(/installed but its native runtime cannot be loaded.*Error loading|boom/)
+    else expect(err.message).toMatch(/is not installed/)
+  })
+
+  it('probe reports usable when the loader succeeds', async () => {
+    const m = await import('./model.js')
+    expect(m.probeRuntime(() => {})).toBeNull()
+  })
 })

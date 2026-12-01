@@ -5,8 +5,31 @@ import { decryptCredential, encryptCredential } from '../../lib/crypto-cred.js';
 import { readConfig, writeConfig } from '../config/loader.js';
 
 const OAUTH_BETA = 'oauth-2025-04-20';
+/**
+ * Subscription tokens on the 5.x models (sonnet/opus 5.5) answer 429 rate_limit_error "Error" unless the
+ * FIRST system block is the Claude Code identity (bisect ROUT-936, 27/11: identity first = 200; identity
+ * after the caller's system, beta/x-app/user-agent headers alone = 429; cache_control, adaptive thinking
+ * and effort are accepted). Haiku 4.5 accepts both shapes.
+ */
+export const CLAUDE_CODE_IDENTITY = "You are Claude Code, Anthropic's official CLI for Claude.";
+
+/** Puts the Claude Code identity as first system block, keeping the caller's system after it. No-op if already first. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+export function withClaudeCodeIdentity(system: any): any[] {
+  const blocks = system === undefined || system === null || system === ''
+    ? []
+    : typeof system === 'string' ? [{ type: 'text', text: system }] : [...system];
+  const first = blocks[0]?.text;
+  if (typeof first === 'string' && first.startsWith(CLAUDE_CODE_IDENTITY)) return blocks;
+  return [{ type: 'text', text: CLAUDE_CODE_IDENTITY }, ...blocks];
+}
 
 export class AnthropicOAuthAdapter extends AnthropicAdapter {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+  protected override finalizeParams(params: any): void {
+    params.system = withClaudeCodeIdentity(params.system);
+  }
+
   protected override getClient(model: ModelConfig): Anthropic {
     return new Anthropic({
       authToken: model.apiKey ?? '',

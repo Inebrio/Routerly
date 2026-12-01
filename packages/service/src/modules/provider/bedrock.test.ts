@@ -93,8 +93,8 @@ describe('BedrockAdapter', () => {
 
     expect(resp.choices[0]!.message.content).toBe('Hello from Bedrock');
     expect(resp.choices[0]!.finish_reason).toBe('stop');
-    expect(resp.usage.prompt_tokens).toBe(10);
-    expect(resp.usage.completion_tokens).toBe(5);
+    expect(resp.usage?.prompt_tokens).toBe(10);
+    expect(resp.usage?.completion_tokens).toBe(5);
   });
 
   it('chatCompletion separates system messages', async () => {
@@ -123,7 +123,7 @@ describe('BedrockAdapter', () => {
 
   it('throws on non-ok response', async () => {
     global.fetch = vi.fn().mockResolvedValue({
-      ok: false,
+      ok: false, headers: new Headers(),
       status: 403,
       text: async () => 'Forbidden',
     }) as any;
@@ -131,7 +131,7 @@ describe('BedrockAdapter', () => {
     const adapter = new BedrockAdapter();
     await expect(
       adapter.chatCompletion({ messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel),
-    ).rejects.toThrow('Bedrock error 403');
+    ).rejects.toThrow('bedrock returned 403');
   });
 
   it('line 155: sets finish_reason to "length" when stopReason is not end_turn', async () => {
@@ -161,8 +161,8 @@ describe('BedrockAdapter', () => {
     const resp = await adapter.chatCompletion(
       { messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel,
     );
-    expect(resp.usage.prompt_tokens).toBe(0);
-    expect(resp.usage.completion_tokens).toBe(0);
+    expect(resp.usage?.prompt_tokens).toBe(0);
+    expect(resp.usage?.completion_tokens).toBe(0);
   });
 
   it('line 140: uses ?? [] when output.message.content is missing', async () => {
@@ -420,7 +420,7 @@ describe('BedrockAdapter streamCompletion', () => {
 
   it('throws on non-ok stream response', async () => {
     global.fetch = vi.fn().mockResolvedValue({
-      ok: false, status: 500, text: async () => 'Internal error',
+      ok: false, headers: new Headers(), status: 500, text: async () => 'Internal error',
     }) as any;
 
     const adapter = new BedrockAdapter();
@@ -428,7 +428,7 @@ describe('BedrockAdapter streamCompletion', () => {
       for await (const _ of adapter.streamCompletion(
         { messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel,
       )) { /* drain */ }
-    }).rejects.toThrow('Bedrock error 500');
+    }).rejects.toThrow('bedrock returned 500');
   });
 
   it('hits the converse-stream URL for streaming', async () => {
@@ -777,5 +777,29 @@ describe('BedrockAdapter — messages', () => {
     const msgs = capturedBody['messages'] as Array<{ role: string; content: Array<{ text: string }> }>;
     // Array content → JSON.stringify → text contains JSON representation
     expect(msgs[0]!.content[0]!.text).toContain('hello');
+  });
+});
+
+describe('BedrockAdapter JSON mode', () => {
+  const rf = { type: 'json_schema', json_schema: { name: 's', schema: { type: 'object', properties: { a: { type: 'integer' } } } } };
+  const reply = (text: string) => ({ ok: true, json: async () => ({ output: { message: { content: [{ text }] } }, stopReason: 'end_turn', usage: {} }) });
+
+  it('adds the schema instruction to system and strips a fence from the reply', async () => {
+    const f = vi.fn().mockResolvedValue(reply('```json\n{"a":1}\n```'));
+    vi.stubGlobal('fetch', f);
+    const r = await new BedrockAdapter().chatCompletion({ model: 'x', response_format: rf, messages: [{ role: 'user', content: 'hi' }] } as never, baseModel);
+    const body = JSON.parse(f.mock.calls[0]![1].body);
+    expect(body.system[0].text).toMatch(/single valid JSON object.*"properties"/);
+    expect(r.choices[0]!.message.content).toBe('{"a":1}');
+    vi.unstubAllGlobals();
+  });
+
+  it('leaves the request untouched without response_format', async () => {
+    const f = vi.fn().mockResolvedValue(reply('```x```'));
+    vi.stubGlobal('fetch', f);
+    const r = await new BedrockAdapter().chatCompletion({ model: 'x', messages: [{ role: 'user', content: 'hi' }] } as never, baseModel);
+    expect(JSON.parse(f.mock.calls[0]![1].body).system).toBeUndefined();
+    expect(r.choices[0]!.message.content).toBe('```x```');
+    vi.unstubAllGlobals();
   });
 });

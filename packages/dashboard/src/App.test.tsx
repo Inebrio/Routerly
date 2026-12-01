@@ -5,7 +5,7 @@
  * Strategy: mock every page and heavy component so tests focus on App-level logic.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // ── Page mocks — all pages render their route name only ────────────────────────
@@ -15,13 +15,17 @@ vi.mock('./pages/OverviewPage', () => ({ OverviewPage: () => <div>OverviewPage</
 vi.mock('./pages/ModelsPage', () => ({ ModelsPage: () => <div>ModelsPage</div> }));
 vi.mock('./pages/ModelFormPage', () => ({ ModelFormPage: () => <div>ModelFormPage</div> }));
 vi.mock('./pages/ModelDiscoveryPage', () => ({ ModelDiscoveryPage: () => <div>ModelDiscoveryPage</div> }));
+vi.mock('./pages/ConnectionsPage', () => ({ ConnectionsPage: () => <div>ConnectionsPage</div> }));
+vi.mock('./pages/ConnectionFormPage', () => ({ ConnectionFormPage: () => <div>ConnectionFormPage</div> }));
+vi.mock('./pages/ConnectionDetailPage', () => ({ ConnectionDetailPage: () => <div>ConnectionDetailPage</div> }));
+vi.mock('./pages/ProfilesPage', () => ({ ProfilesPage: () => <div>ProfilesPage</div> }));
+vi.mock('./pages/ProfileFormPage', () => ({ ProfileFormPage: () => <div>ProfileFormPage</div> }));
 vi.mock('./pages/RoutersPage', () => ({ RoutersPage: () => <div>RoutersPage</div> }));
 vi.mock('./pages/router/RouterLayout', () => ({ RouterLayout: () => <div>RouterLayout</div> }));
 vi.mock('./pages/router/RouterGeneralTab', () => ({ RouterGeneralTab: () => <div>RouterGeneralTab</div> }));
 vi.mock('./pages/router/RouterRoutingTab', () => ({ RouterRoutingTab: () => <div>RouterRoutingTab</div> }));
 vi.mock('./pages/router/RouterTokenTab', () => ({ RouterTokenTab: () => <div>RouterTokenTab</div> }));
 vi.mock('./pages/router/RouterUsersTab', () => ({ RouterUsersTab: () => <div>RouterUsersTab</div> }));
-vi.mock('./pages/router/RouterLogsTab', () => ({ RouterLogsTab: () => <div>RouterLogsTab</div> }));
 vi.mock('./pages/router/RouterSecurityTab', () => ({ RouterSecurityTab: () => <div>RouterSecurityTab</div> }));
 vi.mock('./pages/router/RouterTokenCreatePage', () => ({ RouterTokenCreatePage: () => <div>RouterTokenCreatePage</div> }));
 vi.mock('./pages/router/RouterTokenEditPage', () => ({ RouterTokenEditPage: () => <div>RouterTokenEditPage</div> }));
@@ -139,7 +143,7 @@ describe('SetupGuard', () => {
     mockCheckSetup.mockRejectedValue(new Error('network'));
     renderApp();
     // Should still render after catch (spinner goes away, then OverviewPage)
-    await waitFor(() => screen.queryByText('OverviewPage'), { timeout: 3000 });
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull(), { timeout: 3000 });
   });
 
   it('shows loading center when isLoading is true', async () => {
@@ -182,7 +186,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 
@@ -206,7 +210,7 @@ describe('ProtectedLayout — update banner', () => {
       updateInfo: { available: true, latestVersion: '1.2.0', currentVersion: '1.0.0' },
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    await waitFor(() => expect(screen.queryByText('OverviewPage')).not.toBeNull());
     expect(screen.queryByText(/1\.2\.0 is available/)).toBeNull();
   });
 });
@@ -225,6 +229,24 @@ describe('ProtectedLayout — MFA banner', () => {
     await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy(), { timeout: 3000 });
   });
 
+  it('shows MFA banner for a role without settings:read when any call is refused with mfa_required (ROUT-633)', async () => {
+    mockUseAuth.mockReturnValue({
+      user: adminUser,
+      isLoading: false,
+      login: vi.fn(),
+      loginDirect: vi.fn(),
+      logout: vi.fn(),
+      updateUser: vi.fn(),
+      can: vi.fn((p: string) => p !== 'settings:read'),
+    });
+    renderApp();
+    await waitFor(() => expect(document.querySelector('.app-shell')).toBeTruthy());
+    expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
+    expect(mockGetSettings).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new CustomEvent('lr-mfa-required')); });
+    await waitFor(() => expect(screen.getByText(/Two-factor authentication is required/)).toBeTruthy());
+  });
+
   it('does not show MFA banner when user has 2FA enabled', async () => {
     mockGetSettings.mockResolvedValue({ telemetry: true, requireMfa: true });
     mockUseAuth.mockReturnValue({
@@ -234,10 +256,12 @@ describe('ProtectedLayout — MFA banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/Two-factor authentication is required/)).toBeNull();
   });
 });
@@ -267,10 +291,12 @@ describe('ProtectedLayout — telemetry banner', () => {
       loginDirect: vi.fn(),
       logout: vi.fn(),
       updateUser: vi.fn(),
-      can: vi.fn(),
+      can: vi.fn().mockReturnValue(true),
     });
     renderApp();
-    await waitFor(() => screen.queryByText('OverviewPage'));
+    // settled once getSettings has answered: the banner decision is taken in its .then
+    await waitFor(() => expect(mockGetSettings).toHaveBeenCalled());
+    await act(async () => { await mockGetSettings.mock.results[0]!.value; });
     expect(screen.queryByText(/anonymous install metrics/)).toBeNull();
   });
 
@@ -281,6 +307,20 @@ describe('ProtectedLayout — telemetry banner', () => {
     await userEvent.click(screen.getByText(/Yes, help out/));
     await waitFor(() => expect(screen.queryByText(/anonymous install metrics/)).toBeNull());
     expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ telemetry: expect.objectContaining({ enabled: true }) }));
+  });
+
+  it('ROUT-420 broadcasts the saved settings so an open Settings page refreshes', async () => {
+    const saved = { requireMfa: false, telemetry: { enabled: true } };
+    mockGetSettings.mockResolvedValue({ requireMfa: false });
+    mockUpdateSettings.mockResolvedValueOnce(saved);
+    const seen = vi.fn();
+    window.addEventListener('routerly:settings', seen);
+    renderApp();
+    await waitFor(() => screen.getByText(/Yes, help out/));
+    await userEvent.click(screen.getByText(/Yes, help out/));
+    await waitFor(() => expect(seen).toHaveBeenCalled());
+    expect((seen.mock.calls[0]![0] as CustomEvent).detail).toEqual(saved);
+    window.removeEventListener('routerly:settings', seen);
   });
 
   it('dismisses telemetry prompt when "No thanks" clicked', async () => {
@@ -298,7 +338,7 @@ describe('ProtectedLayout — telemetry banner', () => {
 // __resetPermissionCheckForTests() clears it between cases so each test can
 // observe the first-check behaviour and prove a second mount does not re-fetch.
 // Must run before any test that navigates the router away from '/dashboard'
-// (e.g. Sign Out further down) since the router instance is a module singleton.
+// (e.g. Sign out further down) since the router instance is a module singleton.
 
 describe('ProtectedLayout — permission warning banner', () => {
   beforeEach(() => {
@@ -455,9 +495,25 @@ describe('Sidebar', () => {
   it('renders nav links', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
-    expect(screen.getByText('Models')).toBeTruthy();
+    expect(screen.getByText('Providers')).toBeTruthy();
     expect(screen.getByText('Routers')).toBeTruthy();
     expect(screen.getByText('Usage')).toBeTruthy();
+  });
+
+  it('shows Usage only with report:read', async () => {
+    const auth = (can: (p: string) => boolean) => ({
+      user: adminUser, isLoading: false, login: vi.fn(), loginDirect: vi.fn(),
+      logout: logoutFn, updateUser: vi.fn(), can: vi.fn(can),
+    });
+    mockUseAuth.mockReturnValue(auth(p => p !== 'report:read'));
+    renderApp();
+    await waitFor(() => screen.getByText('Overview'));
+    expect(screen.queryByText('Usage')).toBeNull();
+
+    mockUseAuth.mockReturnValue(auth(() => true));
+    cleanup();
+    renderApp();
+    await waitFor(() => expect(screen.getByText('Usage')).toBeTruthy());
   });
 
   it('offers Experiments only when the module answers', async () => {
@@ -480,7 +536,7 @@ describe('Sidebar', () => {
     await waitFor(() => screen.getByText('Experiments'));
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
-      'Overview', 'Providers', 'Models', 'Profiles', 'Routers',
+      'Overview', 'Providers', 'Routers', 'MCP gateway', 'Spend groups',
       'Experiments', 'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
@@ -593,11 +649,11 @@ describe('Sidebar — Settings and Help NavLink active class', () => {
   });
 });
 
-describe('Sidebar — Sign Out', () => {
-  it('calls logout and navigates to login on Sign Out click', async () => {
+describe('Sidebar — Sign out', () => {
+  it('calls logout and navigates to login on Sign out click', async () => {
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
-    await userEvent.click(screen.getByTitle('Sign Out'));
+    await userEvent.click(screen.getByTitle('Sign out'));
     expect(logoutFn).toHaveBeenCalled();
     // After logout, LoginPage (mocked) should render
     await waitFor(() => expect(screen.getByText('LoginPage')).toBeTruthy());
@@ -694,5 +750,73 @@ describe('Sidebar language selector', () => {
     await pick(/English/);
     expect(mockUpdateLang).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+// ── Rotte provider/modelli (compatibilità con gli URL di v0.6.0, ROUT-770) ───────
+describe('Provider and model routes keep working', () => {
+  const cases: Array<[string, string, string]> = [
+    ['/dashboard/models', 'ModelsPage', '/dashboard/models'],
+    ['/dashboard/models?connection=c1', 'ModelsPage', '/dashboard/models?connection=c1'],
+    ['/dashboard/models?tab=health', 'ModelsPage', '/dashboard/models?tab=health'],
+    ['/dashboard/health', 'ModelsPage', '/dashboard/models?tab=health'],
+    ['/dashboard/instances', 'ModelsPage', '/dashboard/models'],
+    ['/dashboard/models/new', 'ModelFormPage', '/dashboard/models/new'],
+    ['/dashboard/models/new?clone=x', 'ModelFormPage', '/dashboard/models/new?clone=x'],
+    ['/dashboard/models/discover', 'ModelDiscoveryPage', '/dashboard/models/discover'],
+    ['/dashboard/models/openai%2Fgpt-4o', 'ModelFormPage', '/dashboard/models/openai%2Fgpt-4o'],
+    ['/dashboard/profiles', 'ProfilesPage', '/dashboard/routers/profiles'],
+    ['/dashboard/profiles/new?kind=security', 'ProfileFormPage', '/dashboard/routers/profiles/new?kind=security'],
+    ['/dashboard/profiles/auto', 'ProfileFormPage', '/dashboard/routers/profiles/auto'],
+    ['/dashboard/routers/profiles', 'ProfilesPage', '/dashboard/routers/profiles'],
+    ['/dashboard/connections', 'ConnectionsPage', '/dashboard/connections'],
+    ['/dashboard/connections/new', 'ConnectionFormPage', '/dashboard/connections/new'],
+    ['/dashboard/connections/c1', 'ConnectionDetailPage', '/dashboard/connections/c1'],
+    ['/dashboard/connections/c1/edit', 'ConnectionFormPage', '/dashboard/connections/c1/edit'],
+  ];
+  it.each(cases)('%s lands on %s at %s', async (from, page, finalUrl) => {
+    // The router is a module singleton: move it with a popstate, as the banner tests do.
+    window.history.pushState({}, '', from);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    expect(await screen.findByText(page)).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe(finalUrl);
+  });
+
+  it('list routes show the Provider tabs with the active one marked (ROUT-859)', async () => {
+    window.history.pushState({}, '', '/dashboard/models');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText('ModelsPage');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Connections', 'Models']);
+    expect(tabs[1]!.getAttribute('aria-current')).toBe('page');
+    expect(tabs[0]!.getAttribute('href')).toBe('/dashboard/connections');
+    // The sidebar Provider entry stays active on the Models tab.
+    expect(document.querySelector('.sidebar-nav .nav-item.active .nav-label')?.textContent).toBe('Providers');
+  });
+
+  it('the Connections list is the first Provider tab, active on its URL (ROUT-859)', async () => {
+    window.history.pushState({}, '', '/dashboard/connections');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText('ConnectionsPage');
+    expect(screen.getByRole('heading', { level: 1, name: 'Providers' })).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Connections', 'Models']);
+    expect(tabs[0]!.getAttribute('aria-current')).toBe('page');
+    expect(tabs[1]!.getAttribute('aria-current')).toBeNull();
+    expect(tabs[1]!.getAttribute('href')).toBe('/dashboard/models');
+  });
+
+  it.each([
+    ['/dashboard/models/new', 'ModelFormPage'],
+    ['/dashboard/connections/new', 'ConnectionFormPage'],
+  ])('detail/form route %s has no tabs', async (url, page) => {
+    window.history.pushState({}, '', url);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    renderApp();
+    await screen.findByText(page);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
   });
 });

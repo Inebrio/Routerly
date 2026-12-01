@@ -72,7 +72,7 @@ describe('budget module', () => {
   it('says which limit dropped a candidate, instead of dropping it silently', async () => {
     mockIsAllowed.mockResolvedValue(false)
     mockGetViolatedLimits.mockResolvedValue([
-      { metric: 'cost', window: 'daily', value: 10, current: 12.5, remaining: -2.5 },
+      { metric: 'cost', window: 'daily', value: 10, current: 12.5, remaining: -2.5, source: 'estimated' as const },
     ])
     const proc = await upstreamProcessor()
     const emit = vi.fn()
@@ -86,6 +86,19 @@ describe('budget module', () => {
         violated: [{ metric: 'cost', window: 'daily', limit: 10, current: 12.5 }],
       },
     })
+  })
+
+  it('names the spend group that blocked the candidate', async () => {
+    mockIsAllowed.mockResolvedValue(false)
+    mockGetViolatedLimits.mockResolvedValue([
+      { metric: 'cost', window: 'monthly', value: 500, current: 501, remaining: -1, source: 'estimated' as const, group: 'Team A' },
+    ])
+    const proc = await upstreamProcessor()
+    const emit = vi.fn()
+    await proc.run(ctxOf(emit))
+    expect(emit.mock.calls[0]![0].details.violated).toEqual([
+      { metric: 'cost', window: 'monthly', limit: 500, current: 501, group: 'Team A' },
+    ])
   })
 
   it('emits nothing when there is no candidate to check', async () => {

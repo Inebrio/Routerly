@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
-import { getModelCatalog, type CatalogEntry } from '../api';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Search, X, Globe, HardDrive, ArrowLeft, ChevronLeft, ChevronRight, Check, Download, ChevronsUpDown, ChevronUp, ChevronDown, ShieldOff } from 'lucide-react';
+import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels, type ApiError, type CatalogEntry, type Connection } from '../api';
+import { EmptyState } from '../components/EmptyState';
 import { MultiSelect } from '../components/MultiSelect';
+import { Toggle } from '../components/Toggle';
+import { useRowSelection } from '../hooks/useRowSelection';
+import { useAuth } from '../AuthContext';
 
 const PAGE_SIZE = 25;
 
@@ -44,6 +48,8 @@ function matchCtx(e: CatalogEntry, f: CtxFilter): boolean {
 
 function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   if (f === 'free') return !!e.local;
+  if (f === 'all') return true;
+  if (!e.pricing) return false; // price not published: in no price bracket
   const inp = e.pricing.inputPer1kTokens * 1000;
   if (f === 'low')  return !e.local && inp < 1;
   if (f === 'mid')  return !e.local && inp >= 1 && inp <= 5;
@@ -54,9 +60,23 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { can } = useAuth();
+  const canRead = can('model:read');
+  // ?connection=ID: import mode. The connection is fixed, the catalog is its provider's, rows are selectable.
+  const connectionId = useSearchParams()[0].get('connection') ?? undefined;
+  // The per-row Add (model form, e.g. to override prices) carries the connection through the form and back.
+  const connQs = connectionId ? `&connection=${encodeURIComponent(connectionId)}&from=discover` : '';
+  const canImport = !!connectionId && can('model:write') && can('connections:manage');
+  const [connection, setConnection] = useState<Connection | null>(null);
+  const { selected, toggle: toggleRow, clear: clearSelected, isPageSelected, togglePage } = useRowSelection();
+  const [enableNow, setEnableNow] = useState(true);
+  const [importing, setImporting] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [entries, setEntries] = useState<CatalogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The account's authorization is gone: the error offers the way to authorize again.
+  const [reauthorize, setReauthorize] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [ctxFilter, setCtxFilter] = useState<CtxFilter>('all');
@@ -68,11 +88,54 @@ export function ModelDiscoveryPage() {
   const [sortDir, setSortDir] = useState<SortDir>('asc');
 
   useEffect(() => {
-    getModelCatalog()
-      .then(setEntries)
-      .catch(e => setError((e as Error).message))
+    if (!canRead) { setLoading(false); return; }
+    // The connection is read on its own: the title keeps its name when the catalog fails.
+    const readConnection = connectionId
+      ? getConnections().then(conns => setConnection(conns.find(c => c.id === connectionId) ?? null))
+      : Promise.resolve();
+    Promise.allSettled([loadEntries().then(setEntries), readConnection])
+      .then(results => {
+        const failed = results.find(r => r.status === 'rejected');
+        if (failed) fail(failed.reason, setError);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [connectionId]);
+
+  // Connection mode: the catalog of that provider, `present` = already on this connection (shown as isConfigured).
+  // A provider the catalog has no models for is not a failure: the page shows the empty state below.
+  const loadEntries = async (): Promise<CatalogEntry[]> => connectionId
+    ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
+      .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
+    : getModelCatalog();
+  const selectable = (e: CatalogEntry) => !e.isConfigured;
+  function fail(e: unknown, show: (message: string) => void) {
+    if ((e as ApiError).code === 'authorization_expired') setReauthorize(true);
+    show((e as Error).message);
+  }
+  const reauthorizeLink = reauthorize && connectionId && can('connections:manage') && (
+    <Link className={error ? 'btn btn-primary' : undefined} to={`/dashboard/connections/${encodeURIComponent(connectionId)}/edit`}>{t('connections.form.copilot.reauthorize')}</Link>
+  );
+  // Nothing to filter or list: the page shows the empty state instead of the filters.
+  const nothingProposed = !loading && !error && entries.length === 0;
+
+  async function doImport() {
+    if (!connectionId || selected.size === 0) return;
+    setImporting(true); setNotice(null); setReauthorize(false);
+    try {
+      const res = await importCatalogModels(connectionId, [...selected], enableNow);
+      const label = connection?.label ?? connectionId;
+      const skipped = res.skipped.map(s => `${s.upstreamModelId} (${t(`models.discovery.import.skipReason.${s.reason}`)})`).join(', ');
+      setNotice({
+        ok: res.added.length > 0,
+        text: [res.added.length ? t('models.discovery.import.imported', { count: res.added.length, label }) : t('models.discovery.import.importedNone'),
+          skipped ? t('models.discovery.import.skipped', { list: skipped }) : ''].filter(Boolean).join(' '),
+      });
+      clearSelected();
+      setEntries(await loadEntries());
+    } catch (e) {
+      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error }) }));
+    } finally { setImporting(false); }
+  }
 
   const providerOptions = useMemo(() =>
     Array.from(new Set(entries.map(e => e.provider))).sort().map(p => ({ value: p, label: p })),
@@ -106,8 +169,8 @@ export function ModelDiscoveryPage() {
         case 'model':    return dir * a.id.localeCompare(b.id);
         case 'provider': return dir * a.provider.localeCompare(b.provider);
         case 'context':  return dir * (a.contextWindow - b.contextWindow);
-        case 'input':    return dir * (a.pricing.inputPer1kTokens - b.pricing.inputPer1kTokens);
-        case 'output':   return dir * (a.pricing.outputPer1kTokens - b.pricing.outputPer1kTokens);
+        case 'input':    return dir * ((a.pricing?.inputPer1kTokens ?? Infinity) - (b.pricing?.inputPer1kTokens ?? Infinity) || 0);
+        case 'output':   return dir * ((a.pricing?.outputPer1kTokens ?? Infinity) - (b.pricing?.outputPer1kTokens ?? Infinity) || 0);
       }
     });
   }, [filtered, sortCol, sortDir]);
@@ -116,6 +179,9 @@ export function ModelDiscoveryPage() {
   const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const startIdx = (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, sorted.length);
+  const pageSelectable = paginated.filter(selectable);
+  const pageIds = pageSelectable.map(e => e.id);
+  const pageAllSelected = isPageSelected(pageIds);
 
   const hasReset = selectedProviders.length > 0 || ctxFilter !== 'all' || priceFilter !== 'all' || onlyConfigured || onlyEmbedding || search.trim();
   function resetFilters() {
@@ -123,24 +189,56 @@ export function ModelDiscoveryPage() {
     setOnlyConfigured(false); setOnlyEmbedding(false); setSearch('');
   }
 
+  if (!canRead) {
+    return (
+      <>
+        <div className="page-header">
+          <h1>{t('models.discovery.title')}</h1>
+          <p>{t('models.discovery.subtitle')}</p>
+        </div>
+        <div className="page-body">
+          <div className="empty-state"><ShieldOff size={40} /><p>{t('models.page.noPermission')}</p></div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <div className="page-header">
         <button
           className="btn-icon"
-          onClick={() => navigate('/dashboard/models')}
+          onClick={() => navigate(connectionId ? `/dashboard/connections/${encodeURIComponent(connectionId)}` : '/dashboard/models')}
           style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}
         >
           <ArrowLeft size={16} />
-          <span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('models.discovery.backToModels')}</span>
+          <span style={{ marginLeft: 6, fontSize: '0.8rem', fontWeight: 500 }}>{connectionId ? t('models.discovery.import.backToConnections') : t('models.discovery.backToModels')}</span>
         </button>
-        <h1>{t('models.discovery.title')}</h1>
-        <p>{t('models.discovery.subtitle')}</p>
+        {connectionId ? (
+          <>
+            <h1>{t('models.discovery.import.importTitle', { label: connection?.label ?? connectionId })}</h1>
+            <p>{connection ? t('models.discovery.import.importSubtitle', { provider: connection.providerId }) : ''}</p>
+          </>
+        ) : (
+          <>
+            <h1>{t('models.discovery.title')}</h1>
+            <p>{t('models.discovery.subtitle')}</p>
+          </>
+        )}
       </div>
       <div className="page-body">
+        {notice && (
+          <div role={notice.ok ? 'status' : 'alert'} className={notice.ok ? 'notice-info' : 'form-error'} style={{ marginBottom: 16 }}>
+            {notice.text}
+            {!notice.ok && reauthorizeLink && <> {reauthorizeLink}</>}
+            {notice.ok && <> <Link to={`/dashboard/connections/${encodeURIComponent(connectionId ?? '')}`}>{t('models.discovery.import.goToModels')}</Link></>}
+          </div>
+        )}
+        {connectionId && !canImport && !loading && !error && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 16 }}>{t('models.discovery.import.readOnly')}</p>}
+        {connectionId && !loading && !error && !connection && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{t('models.discovery.import.connectionNotFound')}</div>}
 
         {/* Filters */}
-        <div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {!nothingProposed && !error && (<div className="card" style={{ padding: '16px 24px', marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Row 1: search + provider */}
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -163,7 +261,7 @@ export function ModelDiscoveryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, maxWidth: 320 }}>
+            {!connectionId && <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, maxWidth: 320 }}>
               <FilterLabel>{t('models.discovery.filters.provider')}</FilterLabel>
               <MultiSelect
                 options={providerOptions}
@@ -171,7 +269,7 @@ export function ModelDiscoveryPage() {
                 onChange={setSelectedProviders}
                 placeholder={t('models.discovery.filters.allProviders')}
               />
-            </div>
+            </div>}
 
             {!loading && !error && (
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', marginLeft: 'auto', paddingBottom: 8 }}>
@@ -213,7 +311,7 @@ export function ModelDiscoveryPage() {
               <FilterLabel>{t('models.discovery.filters.show')}</FilterLabel>
               <div style={{ display: 'flex', gap: 5 }}>
                 <button className={`btn btn-sm ${onlyConfigured ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyConfigured(v => !v)}>
-                  {t('models.discovery.filters.configured')}
+                  {connectionId ? t('models.discovery.import.present') : t('models.discovery.filters.configured')}
                 </button>
                 <button className={`btn btn-sm ${onlyEmbedding ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyEmbedding(v => !v)}>
                   {t('models.discovery.filters.embedding')}
@@ -228,12 +326,21 @@ export function ModelDiscoveryPage() {
               </div>
             )}
           </div>
-        </div>
+        </div>)}
 
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : error ? (
-          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p></div>
+          <div className="empty-state"><p style={{ color: 'var(--error)' }}>{t('models.discovery.loadFailed', { error })}</p>
+            {reauthorizeLink && <div style={{ marginTop: 8 }}>{reauthorizeLink}</div>}
+          </div>
+        ) : nothingProposed ? (
+          <EmptyState
+            icon={<Globe size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />}
+            title={t('models.discovery.empty.noneTitle')}
+            description={connectionId ? t('models.discovery.empty.noneProviderDesc') : t('models.discovery.empty.noneDesc')}
+            actions={connectionId && can('model:write') && <Link to={`/dashboard/models/new?connection=${encodeURIComponent(connectionId)}&from=connection`} className="btn btn-primary">{t('connections.tree.addModel')}</Link>}
+          />
         ) : filtered.length === 0 ? (
           <div className="empty-state">
             <Search size={36} style={{ color: 'var(--text-muted)', opacity: 0.5 }} />
@@ -242,10 +349,32 @@ export function ModelDiscoveryPage() {
           </div>
         ) : (
           <>
+            {canImport && selected.size > 0 && (
+              <div role="toolbar" aria-label={t('models.discovery.import.selected', { count: selected.size })} style={{
+                display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12, padding: '8px 12px',
+                background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 8,
+              }}>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginRight: 'auto' }}>
+                  {t('models.discovery.import.selected', { count: selected.size })}
+                </span>
+                <Toggle checked={enableNow} onChange={setEnableNow} disabled={importing} label={t('models.discovery.import.enableNow')} />
+                <button className="btn btn-sm" disabled={importing} onClick={() => void doImport()}>
+                  <Download size={14} /> {importing ? t('models.discovery.import.importing') : t('models.discovery.import.importSelected')}
+                </button>
+                <button className="btn btn-sm btn-secondary" disabled={importing} onClick={clearSelected}>
+                  <X size={14} /> {t('models.discovery.import.clearSelection')}
+                </button>
+              </div>
+            )}
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
+                    {canImport && (
+                      <th style={{ width: 32 }}>
+                        <input type="checkbox" aria-label={t('models.discovery.import.selectPage')} checked={pageAllSelected} disabled={pageSelectable.length === 0} onChange={() => togglePage(pageIds)} />
+                      </th>
+                    )}
                     {([
                       { col: 'model' as SortCol, label: t('models.discovery.columns.model') },
                       { col: 'provider' as SortCol, label: t('models.discovery.columns.provider') },
@@ -264,24 +393,32 @@ export function ModelDiscoveryPage() {
                         </th>
                       );
                     })}
-                    <th></th>
+                    {(!connectionId || canImport) && <th></th>}
                   </tr>
                 </thead>
                 <tbody>
                   {paginated.map(e => (
                     <tr
                       key={`${e.provider}/${e.id}`}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
+                      style={connectionId && !canImport ? undefined : { cursor: 'pointer' }}
+                      onClick={() => connectionId ? canImport && selectable(e) && toggleRow(e.id) : navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
                     >
+                      {canImport && (
+                        <td onClick={ev => ev.stopPropagation()}>
+                          <input type="checkbox" aria-label={t('models.discovery.import.selectRow', { id: e.id })} checked={selected.has(e.id)} disabled={!selectable(e)} onChange={() => toggleRow(e.id)} />
+                        </td>
+                      )}
                       <td>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                             <span className="mono" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{e.id}</span>
                             {e.isConfigured && (
                               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: '0.68rem', fontWeight: 600, padding: '1px 6px', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#22c55e', whiteSpace: 'nowrap' }}>
-                                <Check size={9} strokeWidth={3} /> {t('models.discovery.badges.configured')}
+                                <Check size={9} strokeWidth={3} /> {connectionId ? t('models.discovery.import.present') : t('models.discovery.badges.configured')}
                               </span>
+                            )}
+                            {e.decision && (
+                              <span className="badge badge-neutral">{t('models.discovery.badges.decision')}</span>
                             )}
                             {e.embedding && (
                               <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', whiteSpace: 'nowrap' }}>{t('models.discovery.badges.embedding')}</span>
@@ -302,20 +439,20 @@ export function ModelDiscoveryPage() {
                       <td><span className={`badge badge-${e.provider}`}>{e.provider}</span></td>
                       <td style={{ whiteSpace: 'nowrap' }}>{e.contextWindow > 0 ? fmtCtx(e.contextWindow) : '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : fmtPricePer1M(e.pricing.inputPer1kTokens)}
+                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.inputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>free</span> : fmtPricePer1M(e.pricing.outputPer1kTokens)}
+                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.outputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
                       </td>
-                      <td onClick={ev => ev.stopPropagation()}>
+                      {(!connectionId || canImport) && <td onClick={ev => ev.stopPropagation()}>
                         <button
                           className={`btn btn-sm${e.isConfigured ? ' btn-secondary' : ''}`}
-                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}`, { state: { catalogEntry: e } })}
+                          onClick={() => navigate(`/dashboard/models/new?provider=${encodeURIComponent(e.provider)}&modelId=${encodeURIComponent(e.id)}${connQs}`, { state: { catalogEntry: e } })}
                           style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
                           <Globe size={12} /> {e.isConfigured ? t('models.discovery.addAgain') : t('models.discovery.add')}
                         </button>
-                      </td>
+                      </td>}
                     </tr>
                   ))}
                 </tbody>
