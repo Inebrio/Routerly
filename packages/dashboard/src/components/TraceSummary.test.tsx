@@ -173,3 +173,20 @@ describe('TraceSummary', () => {
     expect(row.style.minWidth).toBe('0');
   });
 });
+
+describe('TraceSummary cost (ROUT-986)', () => {
+  it('shows the recap cost in green when the price is known', () => {
+    const { container } = render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: 0.003 })} />);
+    const cost = screen.getByText('$0.00300000');
+    expect(cost.style.color).toBe('#4ade80');
+    expect(container).not.toBeNull();
+  });
+
+  it('shows a muted dash with the reason when the price is not tracked, never $0.000', () => {
+    render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: null })} />);
+    expect(screen.queryByText('$0.000')).toBeNull();
+    const dash = screen.getAllByText('—').find(el => el.getAttribute('title') !== null)!;
+    expect(dash.style.color).toBe('var(--text-muted)');
+    expect(dash.getAttribute('title')).not.toBeNull();
+  });
+});

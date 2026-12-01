@@ -153,7 +153,11 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
+          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986). */}
+          <span
+            title={num(d.costUsd) === null && !unknown ? t('models.table.untrackedHint') : undefined}
+            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
+          >
             {unknown ?? formatCost(num(d.costUsd))}
           </span>
         </span>
