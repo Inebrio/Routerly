@@ -1019,7 +1019,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {(e.details.unscored as any[]).map((u: any, i: number) => (
                 <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   <span style={{ flex: '1 1 12ch', minWidth: 0 }}>{u.model}</span>
-                  <span>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                  {/* ROUT-995: the decision policy's abstention codes have their own texts (decisionPolicy.reason). */}
+                  <span>{e.message === 'policy:result:decision'
+                    ? t(`common.trace.decisionPolicy.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })
+                    : t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
                 </div>
               ))}
             </div>
