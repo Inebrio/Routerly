@@ -323,7 +323,6 @@ export async function scoreCandidates(
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
       trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
-      unscored: pinned ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, reason: 'skipped_in_bypass' })) : [],
     };
     return {
       scoringCandidates: [],
@@ -336,9 +335,7 @@ export async function scoreCandidates(
       failedPolicies: [],
       trace: bypass.trace,
       bypass,
-      unscored: bypass.unscored,
     };
-  }
   }
 
   // ── Emit policy config subito dopo ───────────────────────────────────────
@@ -387,6 +384,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
@@ -543,7 +541,6 @@ export async function routeRequest(
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
-  const unscored: any[] = [];
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.
   const callDecisionPromise = picked

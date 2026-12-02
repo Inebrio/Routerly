@@ -311,7 +311,7 @@ describe('decision policy: what the deciding model reads, and the shape of an ab
         { metric: 'requests', above: 10, inputPerMillion: 9, outputPerMillion: 9 },
       ] }, contextWindow: 8000, capabilities: { tools: true },
     })
-    const { inp } = input({ candidates: [{ model: priced }, { model: chat('b', { cost: undefined }) }, { model: chat('c', { cost: { inputPerMillion: 0, outputPerMillion: 0 } }) }] })
+    const { inp } = input({ candidates: [{ model: priced }, { model: { ...chat('b'), cost: undefined } as unknown as ModelConfig }, { model: chat('c', { cost: { inputPerMillion: 0, outputPerMillion: 0 } }) }] })
     await decisionPolicy(inp)
     const state = decide.mock.calls[0]![1] as string
     expect(state).toContain('provider openai')
