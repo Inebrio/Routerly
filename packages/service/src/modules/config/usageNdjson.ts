@@ -78,7 +78,7 @@ const NEWLINE_BYTE = Buffer.from('\n');
  * last newline, and the unterminated tail if there is one (an append in flight,
  * or a line a crash left incomplete).
  */
-async function scanLines(
+export async function scanLines(
   filePath: string,
   from: number,
   to: number,
@@ -161,12 +161,14 @@ async function ingest(c: UsageCache, from: number, to: number, warnTail: boolean
   let lastSeq = -1;
   const bad: { offset: number; seq: number; reason: string; text: string }[] = [];
   const { end, tail } = await scanLines(c.path, from, to, (line, offset, length) => {
-    const text = line.toString('utf-8');
-    if (text.trim() === '') return;
     const mySeq = ++seq;
     lastSeq = mySeq;
+    let text = '';
     let record: UsageRecord;
     try {
+      // A line past V8's string limit throws RangeError here: treated as a malformed line.
+      text = line.toString('utf-8');
+      if (text.trim() === '') { --seq; lastSeq = seq; return; }
       record = JSON.parse(text) as UsageRecord;
     } catch (err) {
       bad.push({ offset, seq: mySeq, reason: (err as Error).message, text });
@@ -191,7 +193,7 @@ async function ingest(c: UsageCache, from: number, to: number, warnTail: boolean
     try {
       JSON.parse(tail.toString('utf-8'));
     } catch {
-      console.warn(`[usage] dropped malformed trailing line in usage.ndjson (likely an interrupted write): ${tail.toString('utf-8').slice(0, 200)}`);
+      console.warn(`[usage] dropped malformed trailing line in usage.ndjson (likely an interrupted write): ${tail.subarray(0, 200).toString('utf-8')}`);
     }
   }
 }
@@ -374,13 +376,23 @@ async function rewriteLines(filePath: string, size: number, edits: Map<number, L
       try {
         record = JSON.parse(line.toString('utf-8')) as UsageRecord;
       } catch {
+        // malformed or too large to parse: copied byte for byte
         await put(line);
         await put(NEWLINE_BYTE);
         return;
       }
       const next = edit.fn(record);
       if (next) {
-        await put(Buffer.from(JSON.stringify(next) + '\n', 'utf-8'));
+        let out: Buffer;
+        try {
+          out = Buffer.from(JSON.stringify(next) + '\n', 'utf-8');
+        } catch {
+          // Too big to serialize: keep the original line rather than fail the whole sweep.
+          await put(line);
+          await put(NEWLINE_BYTE);
+          return;
+        }
+        await put(out);
       }
     });
     if (tail) await put(tail);

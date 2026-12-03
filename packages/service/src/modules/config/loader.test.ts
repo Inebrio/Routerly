@@ -142,9 +142,9 @@ describe('readConfig', () => {
     mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('settings') as any
-    expect(result.usageRetention).toEqual({ maxAgeDays: 30, maxSizeMb: 200 })
+    expect(result.usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
     const seed = mockWriteFile.mock.calls.find(c => String(c[0]) === '/test/config/settings.json')
-    expect(JSON.parse(seed![1] as string).usageRetention).toEqual({ maxAgeDays: 30, maxSizeMb: 200 })
+    expect(JSON.parse(seed![1] as string).usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
   })
 
   it('an existing settings.json without usageRetention keeps none: the default is not applied to old installs (ROUT-1005)', async () => {

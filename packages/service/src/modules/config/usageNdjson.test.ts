@@ -146,6 +146,29 @@ describe('malformed-line tolerance', () => {
     errSpy.mockRestore();
   });
 
+  it('a line too large to turn into a string is skipped like a malformed one, and a sweep keeps it (ROUT-1005)', async () => {
+    const old = makeRecord('old', Date.now() - 40 * 24 * 3600 * 1000);
+    const recent = makeRecord('recent');
+    const huge = JSON.stringify({ ...makeRecord('huge'), pad: 'x'.repeat(1_500_000) });
+    await writeFile(pathState.usage, `${JSON.stringify(old)}\n${huge}\n${JSON.stringify(recent)}\n`, 'utf-8');
+    // Stand-in for V8's string limit: toString throws RangeError on a big buffer.
+    const orig = Buffer.prototype.toString;
+    const spy = vi.spyOn(Buffer.prototype, 'toString').mockImplementation(function (this: Buffer, ...a: Parameters<typeof orig>) {
+      if (this.length > 1_000_000) throw new RangeError('Invalid string length');
+      return orig.apply(this, a);
+    });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect((await readUsageNdjson()).map((r) => r.id)).toEqual(['old', 'recent']);
+      expect(errSpy).toHaveBeenCalledOnce();
+      expect(await applyUsageRetention({ maxAgeDays: 30 })).toBe(1);
+    } finally {
+      spy.mockRestore();
+      errSpy.mockRestore();
+    }
+    expect((await readFile(pathState.usage, 'utf-8')).split('\n')[0]).toBe(huge);
+  });
+
   it('a sweep keeps a malformed line byte for byte and drops only the expired record', async () => {
     const old = makeRecord('old', Date.now() - 40 * 24 * 3600 * 1000);
     const recent = makeRecord('recent');

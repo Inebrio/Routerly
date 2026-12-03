@@ -40,8 +40,8 @@ const DEFAULTS: Record<string, unknown> = {
     channel: 'latest',
     // Written only when settings.json is created (a fresh install), so the
     // history of an existing install is never trimmed by a new default. Explicit,
-    // visible and editable in settings.json. Keeps usage.ndjson bounded (ROUT-1005).
-    usageRetention: { maxAgeDays: 30, maxSizeMb: 200 },
+    // visible and editable in settings.json. Keeps usage.ndjson bounded (ROUT-1005); 366 days so yearly spend limits still see a full year.
+    usageRetention: { maxAgeDays: 366, maxSizeMb: 500 },
   } satisfies Settings,
   models: [] as ModelConfig[],
   routers: [] as RouterConfig[],
