@@ -60,6 +60,7 @@ vi.mock('./modules/config/migrate.js', () => ({
   migrateUsageToNdjson: vi.fn(async () => 0),
   reenableModules: vi.fn(async () => [] as string[]),
   migrateRolePermissions: vi.fn(async () => 0),
+  migrateMemberOrigin: vi.fn(async () => 0),
   migrateUsageRouterId: vi.fn(async () => 0),
   migrateNotificationChannelScope: vi.fn(async () => 0),
   migrateOrchestratorCandidateOrder: vi.fn(async () => 0),
