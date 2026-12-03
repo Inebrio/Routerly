@@ -284,7 +284,8 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await userEvent.type(screen.getByPlaceholderText('My app'), 'Other');
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
-    expect(mockUpdateRouter.mock.calls.at(-1)![1]).not.toHaveProperty('quotaLastResort');
+    const lastPayload = mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as Record<string, unknown>;
+    expect(lastPayload).not.toHaveProperty('quotaLastResort');
   });
 
   it('saves the quota priority toggle (ROUT-573)', async () => {
