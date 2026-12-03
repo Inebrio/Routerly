@@ -1,0 +1,83 @@
+import { windowPacingConfigIssues, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import type { TFunction } from 'i18next';
+import type { ApiError, RoutingPolicy } from '../api';
+
+/** i18n key of the first invalid context-policy field (mirrors the server rules), or undefined. */
+export function contextPolicyError(config: ContextPolicyConfig | undefined): string | undefined {
+  const { feasibilityRatio: r, compactScore: c } = config ?? {};
+  if (r !== undefined && !(Number.isFinite(r) && r > 1)) return 'common.routingPolicies.context.ratioInvalid';
+  if (c !== undefined && !(Number.isFinite(c) && c >= 0 && c <= 1)) return 'common.routingPolicies.context.scoreInvalid';
+  return undefined;
+}
+
+/** First invalid policy config across the list; used by pages to block Save. */
+export function policiesConfigError(policies: readonly RoutingPolicy[]): string | undefined {
+  for (const p of policies) {
+    if (p.type === 'window-pacing' && p.enabled && windowPacingConfigIssues(p.config).length > 0) return `${WP}.errors.invalid`;
+    if (p.type === 'context' && p.enabled) {
+      const e = contextPolicyError(p.config as ContextPolicyConfig | undefined);
+      if (e) return e;
+    }
+  }
+  return undefined;
+}
+
+const WP = 'common.routingPolicies.windowPacing';
+
+/** A window-pacing problem ready to show: i18n key and the values it interpolates (same rules as the API and the CLI, from shared). */
+export interface WindowPacingProblem { path: string; key: string; params: { field: string; min?: number; max?: number; key?: string } }
+
+const CODE_KEY: Record<WindowPacingIssue['code'], string> = {
+  out_of_range: 'outOfRange', not_a_number: 'notANumber', unknown_key: 'unknownKey', invalid_kind: 'invalidKind',
+  duplicate_kind: 'duplicateKind', empty_kinds: 'emptyKinds', not_an_object: 'notAnObject',
+};
+
+export function windowPacingProblems(config: unknown): WindowPacingProblem[] {
+  return windowPacingConfigIssues(config).map(i => {
+    const field = i.path.replace(/\[\d+\]$/, '');
+    const range = (WINDOW_PACING_RANGES as Record<string, { min: number; max: number }>)[field];
+    return { path: field, key: `${WP}.errors.${CODE_KEY[i.code]}`, params: { field, key: field, ...(range ?? {}) } };
+  });
+}
+
+const DEC = 'common.routingPolicies.decision.errors';
+
+/** A missing piece of an enabled `decision` policy: where it is, and the i18n key and values to show it. */
+export interface DecisionProblem { field: 'mode' | 'model' | 'intents' | 'examples' | 'models' | 'other'; intent?: string; key: string; params: { intent?: string; field?: string } }
+
+const decisionProblem = (field: DecisionProblem['field'], params: DecisionProblem['params'] = {}): DecisionProblem =>
+  ({ field, key: `${DEC}.${field}`, params, ...(params.intent !== undefined && { intent: params.intent }) });
+
+/**
+ * What the service will ask for on an enabled `decision` policy (`decisionPolicyFields`). Shown next to the fields,
+ * never blocking: the service accepts a stored incomplete record that is saved unchanged.
+ */
+export function decisionPolicyProblems(config: unknown): DecisionProblem[] {
+  const c = (config ?? {}) as { mode?: string; model?: string; intents?: Record<string, { examples?: string[]; candidate_models?: string[] }> };
+  const out: DecisionProblem[] = [];
+  if (!c.model) out.push(decisionProblem('model'));
+  if (!c.mode) out.push(decisionProblem('mode'));
+  if (c.mode !== 'intents') return out;
+  const intents = Object.entries(c.intents ?? {});
+  if (intents.length === 0) out.push(decisionProblem('intents'));
+  for (const [intent, def] of intents) {
+    if (!def.examples?.length) out.push(decisionProblem('examples', { intent }));
+    if (!def.candidate_models?.length) out.push(decisionProblem('models', { intent }));
+  }
+  return out;
+}
+
+/** The service's 400 on a `decision` policy said in the user's language, field and reason; undefined for other errors. */
+export function decisionErrorText(t: TFunction, err: unknown): string | undefined {
+  const lines = ((err as ApiError | undefined)?.fields ?? []).flatMap(({ path }) => {
+    const m = /^policies\[\d+\]\.config\.(.+)$/.exec(path ?? '');
+    if (!m) return [];
+    const rest = m[1]!;
+    const intent = /^intents\.(.+)\.(examples|candidate_models)(\[\d+\])?$/.exec(rest);
+    const p = intent
+      ? decisionProblem(intent[2] === 'examples' ? 'examples' : 'models', { intent: intent[1]! })
+      : rest === 'mode' || rest === 'model' || rest === 'intents' ? decisionProblem(rest) : decisionProblem('other', { field: rest });
+    return [t(p.key, p.params)];
+  });
+  return lines.length ? [...new Set(lines)].join(' ') : undefined;
+}

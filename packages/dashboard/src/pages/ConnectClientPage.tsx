@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Terminal } from 'lucide-react';
 import { buildSnippet, buildMcpSnippet } from '@routerly/shared';
 import { getClients } from '../api';
+import { useAuth } from '../AuthContext';
 import type { ApiError, ClientListItem } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
@@ -25,6 +26,7 @@ export function ConnectClientPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const canReport = useAuth().can('report:read');
   const [client, setClient] = useState<ClientListItem | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -76,6 +78,8 @@ export function ConnectClientPage() {
     : '';
   const cliCommand = `routerly clients configure ${client.id}`;
   const autoConfigurable = isAutoConfigurable(client.supportState);
+  // Only the app's Codex mode reads the config file; its chat never reaches the gateway.
+  const codexModeOnly = client.id === 'chatgpt-desktop';
 
   return (
     <>
@@ -107,6 +111,10 @@ export function ConnectClientPage() {
       </div>
 
       <div className="page-body" style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 900 }}>
+        {codexModeOnly && (
+          <div className="notice-info" role="note" style={{ marginBottom: 0 }}>{t('connectClient.chatgptDesktop.scope')}</div>
+        )}
+
         {autoConfigurable && (
           <section>
             <div style={SECTION_TITLE}>{t('connectClient.oneCommand.title')}</div>
@@ -146,8 +154,8 @@ export function ConnectClientPage() {
             <div style={SECTION_TITLE}>{t('connectClient.mcp.title')}</div>
             <p style={SECTION_TEXT}>
               {t('connectClient.mcp.description', { client: client.label })}{' '}
-              <code>routerly mcp token create {client.id}</code> {t('connectClient.mcp.orFromYour')}{' '}
-              <Link to="/dashboard/profile/mcp">{t('connectClient.mcp.profileLink')}</Link>.
+              <code>routerly token create {client.id} --for mcp</code> {t('connectClient.mcp.orFromYour')}{' '}
+              <Link to="/dashboard/profile/tokens">{t('connectClient.mcp.profileLink')}</Link>.
             </p>
             <CopyBlock text={mcpSnippet} />
           </section>
@@ -156,8 +164,11 @@ export function ConnectClientPage() {
         <section>
           <div style={SECTION_TITLE}>{t('connectClient.checkItWorked.title')}</div>
           <p style={SECTION_TEXT}>
-            {t('connectClient.checkItWorked.restart', { client: client.label })}{' '}
-            <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link>. {t('connectClient.checkItWorked.cliReports')}
+            {client.id === 'microsoft-copilot'
+              // The variables are read by the agent, not by the Copilot app.
+              ? t('connectClient.checkItWorked.restartAgent')
+              : t(codexModeOnly ? 'connectClient.chatgptDesktop.restart' : 'connectClient.checkItWorked.restart', { client: client.label })}{' '}
+            {canReport ? <Link to="/dashboard/usage">{t('connectClient.checkItWorked.usageLink')}</Link> : t('connectClient.checkItWorked.usageLink')}. {t('connectClient.checkItWorked.cliReports')}
           </p>
           <CopyBlock text="routerly clients doctor" />
         </section>

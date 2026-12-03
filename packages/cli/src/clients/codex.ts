@@ -1,5 +1,9 @@
 /**
- * Codex CLI client integration.
+ * Codex CLI and ChatGPT Desktop (its Codex mode) client integration.
+ *
+ * Both clients read the same file, so one writer serves both ids; the
+ * `chatgpt-desktop` entry only changes detection (the file, not a binary) and
+ * drops `launch`, since the app is opened from its own icon.
  *
  * Research (verified against the live Codex CLI docs on 2026-07-30, not
  * training memory):
@@ -35,7 +39,7 @@ import { join, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
-import { CLIENT_REGISTRY } from '@routerly/shared';
+import { CLIENT_REGISTRY, type ClientMeta } from '@routerly/shared';
 import type {
   ClientIntegration,
   ConfigPlan,
@@ -50,12 +54,12 @@ import { getCurrentAccount, requireAccount } from '../store.js';
 
 const execFile = promisify(execFileCb);
 
-const META = CLIENT_REGISTRY.find((c) => c.id === 'codex')!;
-
 const PROVIDER_HEADER = '[model_providers.routerly]';
 
+/** `$CODEX_HOME` overrides the default `~/.codex` (documented by OpenAI, used for WSL). */
 function getConfigPath(): string {
-  return join(homedir(), '.codex', 'config.toml');
+  const codexHome = process.env.CODEX_HOME?.trim();
+  return join(codexHome || join(homedir(), '.codex'), 'config.toml');
 }
 
 function toResponsesBaseUrl(serverUrl: string): string {
@@ -125,10 +129,17 @@ function extractProviderBlock(raw: string): Record<string, string> | undefined {
 // real TOML parser (e.g. `smol-toml`) if that becomes a problem.
 function mergeToml(existing: string, target: ConfigTarget): string {
   const baseUrl = toResponsesBaseUrl(target.baseUrl);
-  const lines = existing.length ? existing.split('\n') : [];
+  // Keep the file's own line ending (CRLF files stay CRLF).
+  const eol = existing.includes('\r\n') ? '\r\n' : '\n';
+  const lines = existing.length ? existing.split(/\r?\n/) : [];
 
-  // Strip any existing top-level `model_provider = ...` line; it's re-added below.
-  const withoutSelector = lines.filter((line) => !/^model_provider\s*=/.test(line.trim()));
+  // Strip the top-level `model_provider = ...` line only (before the first
+  // table); it's re-added below. A `model_provider` inside `[profiles.*]` stays.
+  const firstTable = lines.findIndex((line) => /^\s*\[/.test(line));
+  const topLevelEnd = firstTable === -1 ? lines.length : firstTable;
+  const withoutSelector = lines.filter(
+    (line, i) => !(i < topLevelEnd && /^model_provider\s*=/.test(line.trim()))
+  );
 
   // Strip any existing [model_providers.routerly] block: header line through
   // the line before the next `[`-starting header, or EOF.
@@ -166,18 +177,38 @@ function mergeToml(existing: string, target: ConfigTarget): string {
     '',
     ...providerBlock,
   ];
-  return `${bodyLines.join('\n')}\n`;
+  return `${bodyLines.join(eol)}${eol}`;
 }
 
-async function detect(): Promise<DetectResult> {
-  const configPath = getConfigPath();
-  const configExists = await pathExists(configPath);
-  const version = await getCodexVersion();
+/** Builds the integration for `codex` (CLI) or `chatgpt-desktop` (app, Codex mode). */
+function makeCodexIntegration(meta: ClientMeta): ClientIntegration {
+  const isCli = meta.id === 'codex';
+
+  async function detect(): Promise<DetectResult> {
+    const configPath = getConfigPath();
+    const configExists = await pathExists(configPath);
+    // The app is detected by its config file only: it ships no `codex` binary to probe.
+    if (!isCli) return { installed: configExists, configPath, configExists };
+    const version = await getCodexVersion();
+    return {
+      installed: configExists || version !== undefined,
+      configPath,
+      configExists,
+      ...(version !== undefined ? { version } : {}),
+    };
+  }
+
   return {
-    installed: configExists || version !== undefined,
-    configPath,
-    configExists,
-    ...(version !== undefined ? { version } : {}),
+    id: meta.id,
+    label: meta.label,
+    supportState: meta.supportState,
+    detect,
+    inspect,
+    plan: (target) => planFor(meta.id, target),
+    apply,
+    validate,
+    rollback,
+    ...(isCli ? { launch } : {}),
   };
 }
 
@@ -208,16 +239,16 @@ async function inspect(): Promise<InspectResult> {
   };
 }
 
-async function plan(target: ConfigTarget): Promise<ConfigPlan> {
+async function planFor(clientId: string, target: ConfigTarget): Promise<ConfigPlan> {
   const filePath = getConfigPath();
   const before = await readRaw(filePath);
   const after = mergeToml(before, target);
-  return { clientId: META.id, filePath, before, after, backupId: randomUUID() };
+  return { clientId, filePath, before, after, backupId: randomUUID() };
 }
 
 async function apply(configPlan: ConfigPlan): Promise<ApplyResult> {
   await mkdir(dirname(configPlan.filePath), { recursive: true });
-  await backupFile(META.id, configPlan.filePath, configPlan.backupId);
+  await backupFile(configPlan.clientId, configPlan.filePath, configPlan.backupId);
   await atomicWrite(configPlan.filePath, configPlan.after);
   return { backupId: configPlan.backupId, filePath: configPlan.filePath, ok: true };
 }
@@ -245,8 +276,8 @@ async function rollback(backupId: string): Promise<void> {
 }
 
 async function launch(): Promise<void> {
-  const status = await detect();
-  if (!status.installed) {
+  // The binary itself, not the config file: launching needs `codex` on PATH.
+  if ((await getCodexVersion()) === undefined) {
     throw new Error('Codex CLI (`codex`) is not installed or not on PATH.');
   }
   const { spawn } = await import('node:child_process');
@@ -257,15 +288,10 @@ async function launch(): Promise<void> {
   });
 }
 
-export const codexIntegration: ClientIntegration = {
-  id: META.id,
-  label: META.label,
-  supportState: META.supportState,
-  detect,
-  inspect,
-  plan,
-  apply,
-  validate,
-  rollback,
-  launch,
-};
+export const codexIntegration: ClientIntegration = makeCodexIntegration(
+  CLIENT_REGISTRY.find((c) => c.id === 'codex')!
+);
+
+export const chatgptDesktopIntegration: ClientIntegration = makeCodexIntegration(
+  CLIENT_REGISTRY.find((c) => c.id === 'chatgpt-desktop')!
+);

@@ -7,7 +7,7 @@
 //
 // A proof is an annotated git tag `proof/vX.Y.Z/<sha12>`: it is bound to one
 // version and one commit, so any other commit is refused. It is not under
-// `v*`, so semantic-release ignores it.
+// `v*`, so the release pipeline never treats it as a version tag.
 import { execFileSync } from 'node:child_process'
 
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()

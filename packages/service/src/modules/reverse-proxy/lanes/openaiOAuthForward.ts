@@ -3,14 +3,17 @@ import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
 import type { ServerResponse } from 'node:http';
 import type {
-  AppliedCallConfig, CallSettings, ChatCompletionResponse, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
+  AppliedCallConfig, CallSettings, ChatCompletionRequest, ChatCompletionResponse, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
+import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
+import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { calculateCost } from '../../../lib/cost.js';
 import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential, withRefreshLock } from '../../provider/openai-oauth.js';
+import { normalizeForModel } from '../../provider/compat/normalize.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -70,24 +73,44 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
   };
 }
 
-/** Turns a file/parse failure on an imported auth.json into an actionable message (no permission advice). */
-export function describeAuthFileError(path: string, err: unknown): Error {
+/** Auth-file failure. `message` is user-facing and never carries the path: the path stays in the service log. */
+export class OpenAIOAuthCredentialError extends Error {
+  readonly code = 'auth_file_unreadable';
+  constructor(detail: string) {
+    super(`openai-oauth: credentials unavailable. ${detail} Reconnect the account.`);
+    this.name = 'OpenAIOAuthCredentialError';
+  }
+}
+
+/** Maps a read or parse failure on an imported auth.json to an actionable, path-free error. */
+export function describeAuthFileError(err: unknown): OpenAIOAuthCredentialError {
+  if (err instanceof OpenAIOAuthCredentialError) return err;
   const code = (err as NodeJS.ErrnoException)?.code;
-  if (code === 'ENOENT') return new Error(`auth file not found: ${path}. The path is read on the machine (or container) running Routerly: mount the file there, or connect the account with the built-in login instead`);
-  if (code === 'EACCES' || code === 'EPERM') return new Error(`auth file ${path} is not accessible by the Routerly service user. Provide a copy owned by that user, or connect the account with the built-in login instead`);
-  if (err instanceof SyntaxError) return new Error(`auth file ${path} is not valid JSON`);
-  return err instanceof Error ? err : new Error(String(err));
+  if (code === 'ENOENT') return new OpenAIOAuthCredentialError('The auth file does not exist on the host running Routerly: mount it there, or use the built-in login.');
+  if (code === 'EACCES' || code === 'EPERM') return new OpenAIOAuthCredentialError('The auth file is not readable by the Routerly service user: provide a copy owned by that user, or use the built-in login.');
+  if (err instanceof SyntaxError) return new OpenAIOAuthCredentialError('The auth file is not valid JSON.');
+  return new OpenAIOAuthCredentialError('The auth file could not be read.');
 }
 
 /** Parses an auth.json and checks it carries a refreshable ChatGPT login. */
-export function parseCodexAuth(path: string, raw: string): CodexAuth {
+export function parseCodexAuth(raw: string): CodexAuth {
   let auth: CodexAuth;
-  try { auth = JSON.parse(raw) as CodexAuth; } catch (e) { throw describeAuthFileError(path, e); }
+  try { auth = JSON.parse(raw) as CodexAuth; } catch (e) { throw describeAuthFileError(e); }
   const t = auth?.tokens;
   if (!t || typeof t.access_token !== 'string' || typeof t.refresh_token !== 'string' || !t.access_token || !t.refresh_token) {
-    throw new Error(`auth file ${path} has no ChatGPT login (tokens.access_token / tokens.refresh_token missing): sign in with \`codex login\` on that host, or use the built-in login`);
+    throw new OpenAIOAuthCredentialError('The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required): run `codex login` on that host, or use the built-in login.');
   }
   return auth;
+}
+
+/** Reads and validates an imported auth.json without refreshing it: used when a connection is saved (AC3). */
+export async function checkCodexAuthFile(authFilePath: string): Promise<void> {
+  const resolved = resolvePath(authFilePath);
+  try {
+    parseCodexAuth(await readFile(resolved, 'utf-8'));
+  } catch (err) {
+    throw describeAuthFileError(err);
+  }
 }
 
 export async function resolveCodexToken(
@@ -96,9 +119,13 @@ export async function resolveCodexToken(
 ): Promise<{ accessToken: string; accountId: string }> {
   const resolved = resolvePath(authFilePath);
   return withRefreshLock(`file:${resolved}`, async () => {
-    let raw: string;
-    try { raw = await readFile(resolved, 'utf-8'); } catch (e) { throw describeAuthFileError(resolved, e); }
-    const auth = parseCodexAuth(resolved, raw);
+    let auth: CodexAuth;
+    try {
+      auth = parseCodexAuth(await readFile(resolved, 'utf-8'));
+    } catch (err) {
+      log.warn({ err, authFile: resolved }, 'openai-oauth auth file unavailable');
+      throw describeAuthFileError(err);
+    }
     let tokens = auth.tokens;
 
     const exp = jwtExp(tokens.access_token);
@@ -167,7 +194,13 @@ export async function listCodexAccountModels(accessToken: string, accountId: str
   const res = await fetch(`${CHATGPT_BASE}/backend-api/codex/models?client_version=1.0.0`, {
     headers: { Authorization: `Bearer ${accessToken}`, originator: 'codex_cli_rs', ...(accountId ? { 'chatgpt-account-id': accountId } : {}) },
   });
-  if (!res.ok) throw new Error(`account model listing failed: HTTP ${res.status}${res.status === 401 || res.status === 403 ? ' — the account login is no longer valid, reconnect it' : ''}`);
+  if (!res.ok) {
+    const authFailed = res.status === 401 || res.status === 403;
+    throw Object.assign(
+      new Error(`account model listing failed: HTTP ${res.status}${authFailed ? ' — the account login is no longer valid, reconnect it' : ''}`),
+      { code: authFailed ? 'authorization_expired' : 'account_unreachable' },
+    );
+  }
   const data = (await res.json()) as { models?: Array<Record<string, unknown>> };
   return (data.models ?? [])
     .filter((m) => typeof m['slug'] === 'string' && m['visibility'] !== 'hide')
@@ -232,23 +265,6 @@ function toResponsesInput(messages: Array<Record<string, any>>): Array<Record<st
   return items;
 }
 
-/**
- * The Responses API validates `pattern` with its own regex engine and answers 400
- * "is not a regex" on valid ECMA patterns such as `^[^\\0]*$` (Claude Code's tools).
- * `pattern` is only a validation hint for the model, so drop it. A property named
- * "pattern" has an object value and is kept.
- */
-export function stripSchemaPatterns(node: unknown): unknown {
-  if (Array.isArray(node)) return node.map(stripSchemaPatterns);
-  if (node === null || typeof node !== 'object') return node;
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(node)) {
-    if (k === 'pattern' && typeof v === 'string') continue;
-    out[k] = stripSchemaPatterns(v);
-  }
-  return out;
-}
-
 /** Chat tool definitions → Responses tools (flat `name`, not nested under `function`). */
 function toResponsesTools(tools: unknown): Array<Record<string, unknown>> | undefined {
   if (!Array.isArray(tools) || tools.length === 0) return undefined;
@@ -260,7 +276,7 @@ function toResponsesTools(tools: unknown): Array<Record<string, unknown>> | unde
       type: 'function',
       name: fn.name ?? '',
       description: fn.description ?? '',
-      parameters: stripSchemaPatterns(fn.parameters ?? { type: 'object', properties: {} }),
+      parameters: fn.parameters ?? { type: 'object', properties: {} },
       // Client schemas (Claude Code ships 25 of them) are not strict-mode compliant.
       strict: false,
     };
@@ -339,7 +355,7 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined },
+  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -353,6 +369,7 @@ export async function* streamOpenAIOAuthChunks(
   let inputTokens = 0;
   let outputTokens = 0;
   let errorMessage = 'openai-oauth stream ended without a result';
+  let failure: unknown;
 
   // Same trace entries llmStream emits, so the recap reports this provider too.
   opts.emit?.({
@@ -362,6 +379,8 @@ export async function* streamOpenAIOAuthChunks(
       modelId: model.id, provider: model.provider, stream: true, messageCount: Array.isArray(body.messages) ? body.messages.length : 0,
       ...(opts.callSettings ? { callSettings: { applied: opts.callSettings.applied, ...(opts.callSettings.skipped ? { skipped: opts.callSettings.skipped } : {}) } } : {}),
     },
+    // Prompt: dropped by publishTrace unless the router opted in.
+    content: { messages: body.messages },
   });
 
   const chunk = (
@@ -383,7 +402,7 @@ export async function* streamOpenAIOAuthChunks(
     const upstream = await fetch(endpoint, {
       method: 'POST',
       headers: buildOpenAIOAuthHeaders(accessToken, accountId, {}),
-      body: JSON.stringify(buildCodexPayload(body, modelId, opts.callSettings?.applied)),
+      body: JSON.stringify(buildCodexPayload(normalizeForModel(body as unknown as ChatCompletionRequest, model) as unknown as Record<string, unknown>, modelId, opts.callSettings?.applied)),
     });
 
     log.info(
@@ -484,6 +503,8 @@ export async function* streamOpenAIOAuthChunks(
       }
       if (buffer.trim()) yield* handle(buffer);
     } finally {
+      // No-op after a full read; when the consumer stopped early (client gone) it closes the upstream (ROUT-809).
+      reader.cancel().catch(() => {});
       reader.releaseLock();
     }
 
@@ -495,9 +516,15 @@ export async function* streamOpenAIOAuthChunks(
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
+    failure = err;
     throw err;
   } finally {
     const latencyMs = Date.now() - startMs;
+    // Consumer stopped because the client left: the call itself went fine (ROUT-809).
+    const clientAborted = outcome === 'error' && failure === undefined && opts.clientGone?.() === true;
+    if (clientAborted) outcome = 'success';
+    // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
+    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
     if (outcome === 'success') {
       const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
       opts.emit?.({
@@ -515,6 +542,7 @@ export async function* streamOpenAIOAuthChunks(
       void trackUsage({
         routerId: opts.routerId, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
+        ...(clientAborted ? { clientAborted: true as const } : {}),
         ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
         ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
@@ -529,6 +557,7 @@ export async function chunksToChatResponse(
   modelId: string,
 ): Promise<ChatCompletionResponse> {
   let id = '';
+  let upstreamModel = '';
   let content = '';
   let finish: string | null = null;
   let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
@@ -536,6 +565,7 @@ export async function chunksToChatResponse(
 
   for await (const c of chunks) {
     id ||= c.id;
+    upstreamModel ||= c.model;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const u = (c as any).usage;
     if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0) };
@@ -554,7 +584,8 @@ export async function chunksToChatResponse(
     id: id || `chatcmpl-${Date.now()}`,
     object: 'chat.completion',
     created: Math.floor(Date.now() / 1000),
-    model: modelId,
+    // Same value the stream reports (upstream id), the given id only when no chunk carried one.
+    model: upstreamModel || modelId,
     choices: [{
       index: 0,
       message: { role: 'assistant', content: content || null, ...(calls.length ? { tool_calls: calls } : {}) },

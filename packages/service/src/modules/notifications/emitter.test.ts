@@ -354,6 +354,14 @@ describe('per-router override + cooldown (preserved)', () => {
     await expect(emitEvent('provider.error', 'critical', {})).resolves.toBeUndefined();
   });
 
+  it('ROUT-633 logs a failing channel as message only, without the Error object (no stack trace)', async () => {
+    settings({ channels: [{ id: 'c1', provider: 'webhook', url: 'https://x', events: ['*'] }] });
+    mockDispatch.mockRejectedValue(new Error('boom'));
+    const warn = vi.fn();
+    await emitEvent('provider.error', 'critical', {}, { log: { warn, info: vi.fn() } as never });
+    expect(warn).toHaveBeenCalledWith({ error: 'boom', event: 'provider.error', channelId: 'c1' }, 'notification dispatch failed');
+  });
+
   it('never throws when inbox append fails', async () => {
     settings({ channels: [{ id: 'd', provider: 'dashboard' }] });
     mockWrite.mockRejectedValue(new Error('disk'));

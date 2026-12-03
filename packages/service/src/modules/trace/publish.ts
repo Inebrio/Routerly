@@ -22,7 +22,17 @@ export interface TraceOrigin {
   correlationId?: string
   /** Router opt-in. False (the default) drops `entry.content` here, before anyone sees it. */
   captureContent?: boolean
+  /** Routing profile opt-in: only the routing/judge calls' text passes. */
+  captureRoutingContent?: boolean
+  /**
+   * An orchestrator whose candidate masks reversibly (ROUT-943): the text of its own entries is withheld, since
+   * it can carry values the candidate's placeholders replaced. Entries tagged with a candidate router keep theirs.
+   */
+  withholdOriginals?: boolean
 }
+
+/** Modules whose entries are the routing decision and judge calls (the profile's own prompts). */
+const ROUTING_MODULES = new Set(['policy', 'routing', 'judge'])
 
 /**
  * Published once, at the end of a request, with the whole trace. Outside the
@@ -62,9 +72,12 @@ export function traceTopic(phase: string | undefined, message: string): string {
 export function publishTrace(events: EventBus, origin: TraceOrigin, entry: TraceEntry): void {
   const [module = ''] = entry.message.split(':')
   const { content, ...metadata } = entry
+  // The routing LLM call goes through the shared executor ('model:*'): it is told apart by its callType.
+  const routingText = ROUTING_MODULES.has(seg(module))
+    || (module === 'model' && (entry.details as { callType?: unknown } | undefined)?.callType === 'routing')
   const stamped: TraceEntry = {
     ...metadata,
-    ...(origin.captureContent && content ? { content } : {}),
+    ...((origin.captureContent || (origin.captureRoutingContent && routingText)) && content && !(origin.withholdOriginals && !entry.router) ? { content } : {}),
     at: Date.now(),
     module: seg(module),
     ...(origin.phase ? { phase: origin.phase } : {}),

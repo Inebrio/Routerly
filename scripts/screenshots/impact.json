@@ -5,7 +5,7 @@
     { "match": "packages/dashboard/src/pages/OverviewPage.tsx", "shots": ["screenshot-overview"] },
     { "match": "packages/dashboard/src/pages/ModelsPage.tsx", "shots": ["screenshot-models"] },
     { "match": "packages/dashboard/src/pages/ModelDiscoveryPage.tsx", "shots": ["screenshot-models-discover"] },
-    { "match": "packages/dashboard/src/pages/ModelFormPage.tsx", "shots": ["screenshot-models-new-prefilled"] },
+    { "match": "packages/dashboard/src/pages/ModelFormPage.tsx", "shots": ["screenshot-models-new-prefilled", "screenshot-model-capability-source"] },
     { "match": "packages/dashboard/src/pages/ProjectsPage.tsx", "shots": ["screenshot-projects"] },
     { "match": "packages/dashboard/src/pages/project/ProjectRoutingTab.tsx", "shots": ["screenshot-project-routing-profile"] },
     { "match": "packages/dashboard/src/pages/project/ProjectOptimizerTab.tsx", "shots": ["screenshot-project-optimizer-tab"] },

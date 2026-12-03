@@ -15,7 +15,7 @@ The **Experiments** entry appears in the sidebar when your role has `experiments
 
 ---
 
-## Experiments List
+## Experiments list
 
 ![The experiments list: name and description, the variants each one compares, rotation and creation date](../assets/screenshot-experiments.png)
 
@@ -35,7 +35,7 @@ action.
 Deleting asks for confirmation and warns that the experiment's tokens stop
 working immediately.
 
-**New Experiment** opens the same form as the Configuration tab, on an empty
+**New experiment** opens the same form as the Configuration tab, on an empty
 experiment. It requires `experiments:manage`.
 
 Without `experiments:read` the page renders an explicit "no permission"
@@ -43,11 +43,11 @@ state rather than an empty list.
 
 ---
 
-## Experiment Detail
+## Experiment detail
 
 Opening an experiment shows its name and id, with three tabs.
 
-### Configuration Tab
+### Configuration tab
 
 The whole design of the test, and the form used to create one.
 
@@ -79,7 +79,7 @@ Off by default. Enabling it reveals:
 
 | Field | Notes |
 |-------|-------|
-| **Judge model** | Any configured model |
+| **Judge model** | A chat model that receives traffic; a saved one that receives none stays, with a warning |
 | **Criteria** | Free text, one per line, they go into the judge's prompt |
 | **Share of calls judged (%)** | Percentage of the experiment's calls to score, default 100 |
 
@@ -97,7 +97,7 @@ Copy button. It is not shown again.
 Without `experiments:manage` the form is read-only and the save button is
 hidden.
 
-### Metrics Tab
+### Metrics tab
 
 One row per variant, over the selected window.
 
@@ -146,7 +146,7 @@ While any variant is below the minimum, a line above the table reads "Not
 conclusive yet" and names the threshold. With no calls in the window at all,
 the tab shows an empty state pointing at the experiment token.
 
-### Token Tab
+### Token tab
 
 The tab opens with the base URL to point a client at, with a Copy button: it
 is this instance's own address plus `/v1`, the same one routers use.
@@ -155,7 +155,7 @@ The tokens clients call to reach the experiment. Same shape as a router's
 tokens: only the first characters of each are ever shown again, with its
 creation date and last use.
 
-**New Token** reveals the raw value once, with a Copy button. **Revoke**
+**New token** reveals the raw value once, with a Copy button. **Revoke**
 deletes a token after confirmation, and any client still using it starts
 failing immediately.
 

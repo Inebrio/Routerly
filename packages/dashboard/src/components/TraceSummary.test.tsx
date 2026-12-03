@@ -66,6 +66,18 @@ describe('TraceSummary', () => {
     expect(screen.queryByText(/attempts/)).toBeNull();
   });
 
+  it('shows n/a, not a measured 0, for tokens, speed and cost the provider did not report (ROUT-663)', () => {
+    const { container } = render(<TraceSummary trace={recap({
+      outcome: 'ok', model: 'claude-web', provider: 'anthropic-web', durationMs: 500, costUsd: null,
+      attempts: 1, tokensUnknown: true, latencyMs: 400, ttftMs: 120,
+    })} />);
+    const text = container.textContent ?? '';
+    expect(text).not.toContain('0 / 0');
+    expect(text).not.toContain('T/s');
+    expect(text).not.toContain('$0');
+    expect(screen.getAllByText('n/a').length).toBe(3);
+  });
+
   it('flags a retried request with the attempt count', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', attempts: 3, tokens: { input: 1, output: 1 } })} />);
     expect(screen.getByText('3 attempts')).toBeTruthy();
@@ -103,13 +115,29 @@ describe('TraceSummary', () => {
 
     expect(screen.getByText('blocked')).toBeTruthy();
     expect(screen.getByText('Guardrails')).toBeTruthy();
-    expect(screen.getByText('topic:gpt-4o-mini')).toBeTruthy();
+    expect(screen.getByText('Topic: gpt-4o-mini')).toBeTruthy();
     expect(screen.getByText('injected')).toBeTruthy();
     expect(screen.getByText('PII')).toBeTruthy();
     expect(screen.getByText('Optimizers')).toBeTruthy();
     expect(screen.getByText('rolled back')).toBeTruthy();
     expect(screen.getByText('300 tok')).toBeTruthy();
     expect(screen.getByText('Router overhead')).toBeTruthy();
+  });
+
+  it('shows a Compactor block separate from Optimizers when the recap carries one', () => {
+    render(<TraceSummary trace={recap({
+      outcome: 'ok',
+      compactor: { checks: 2, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 9000, tokensAfter: 4000, steps: 3, applied: 2, savedTokens: 5000 },
+    })} />);
+    expect(screen.getByText('Compactor')).toBeTruthy();
+    expect(screen.getByText('m1')).toBeTruthy();
+    expect(screen.getByText('2/3')).toBeTruthy();
+    expect(screen.queryByText('Optimizers')).toBeNull();
+  });
+
+  it('hides the Compactor block when the recap has none', () => {
+    render(<TraceSummary trace={recap({ outcome: 'ok', optimizers: { steps: 1, applied: 1, rolledBack: 0, savedTokens: 10 } })} />);
+    expect(screen.queryByText('Compactor')).toBeNull();
   });
 
   it('hides injected and rolled back when they are zero', () => {

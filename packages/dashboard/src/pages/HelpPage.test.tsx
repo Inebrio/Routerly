@@ -19,7 +19,7 @@ function renderPage() {
 describe('HelpPage — static content', () => {
   it('renders page header', () => {
     renderPage();
-    expect(screen.queryByText('Help & Support')).not.toBeNull();
+    expect(screen.queryByText('Help & support')).not.toBeNull();
   });
 
   it('renders Documentation card with link', () => {
@@ -81,7 +81,7 @@ describe('HelpPage — issue template toggle', () => {
   it('hides template when clicked again (toggle)', async () => {
     renderPage();
     await userEvent.click(screen.getByText('Show issue template'));
-    await waitFor(() => screen.queryByText(/What happened\?/));
+    await waitFor(() => expect(screen.queryByText(/What happened\?/)).not.toBeNull());
     await userEvent.click(screen.getByText('Show issue template'));
     await waitFor(() =>
       expect(screen.queryByText(/What happened\?/)).toBeNull()
@@ -104,7 +104,7 @@ describe('HelpPage — FAQ accordion', () => {
     renderPage();
     const btn = screen.getByText('How do I connect my app to Routerly?');
     await userEvent.click(btn);
-    await waitFor(() => screen.queryByText(/Point your OpenAI or Anthropic SDK/));
+    await waitFor(() => expect(screen.queryByText(/Point your OpenAI or Anthropic SDK/)).not.toBeNull());
     await userEvent.click(btn);
     await waitFor(() =>
       expect(screen.queryByText(/Point your OpenAI or Anthropic SDK/)).toBeNull()

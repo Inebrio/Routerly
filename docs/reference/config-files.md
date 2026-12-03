@@ -3,13 +3,13 @@ title: Config Files
 sidebar_position: 1
 ---
 
-# Config Files
+# Config files
 
 Routerly stores all configuration as JSON files. The exact location depends on the **installation scope** chosen at install time. Files are written atomically and are human-readable.
 
 The service reads the root directory from the `ROUTERLY_HOME` environment variable (set automatically by the installer in the daemon unit). If the variable is not set, it falls back to `~/.routerly/`.
 
-## Directory Layout
+## Directory layout
 
 ### User scope (default)
 
@@ -29,6 +29,7 @@ Everything lives under the installing user's home directory.
 │   ├── connections.json  # Provider connections
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
+│   ├── spend-groups.json # Spend groups: shared limits over several routers
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -60,6 +61,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── connections.json
 │   ├── instances.json
 │   ├── experiments.json
+│   ├── spend-groups.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
@@ -144,7 +146,7 @@ Array of registered LLM model configurations.
 | `cachePrice` | `number` | Cost per 1,000 cached/read tokens in USD (optional). If omitted, cache reads are billed at `inputPrice` (the service logs a one-time warning) |
 | `contextWindow` | `number` | Maximum context window in tokens |
 | `capabilities` | `string[]` | Supported capabilities: `"chat"`, `"vision"`, `"tools"`, `"json_mode"` |
-| `pricingTiers` | `array` | Volume-based pricing tiers (optional) |
+| `pricingTiers` | `array` | Pricing tiers by input size (optional): `metric: "context_tokens"`, `above`, `inputPerMillion`, `outputPerMillion`, `cachePerMillion` (optional). Above `above` input tokens the tier prices replace the base prices; see [Pricing tiers](../concepts/models.md#pricing-tiers) |
 | `enabled` | `boolean` | Whether the model is available for routing |
 | `baseUrl` | `string` | Custom base URL — required for `custom` provider, used for non-default Ollama hosts |
 
@@ -154,6 +156,10 @@ Never edit `apiKey` values manually. Use the dashboard or CLI to manage API keys
 
 ---
 
+## Privacy metadata
+
+`connections.json` (a connection) and `instances.json` (a model instance) may carry an optional `privacy` object: `{ retention?, training?, region? }`, each a claim `{ value, source, verifiedAt, expiresAt?, reference? }`. A missing property is unknown. A model's own claim wins over its connection's, property by property. See [Concepts: Privacy](../concepts/privacy.md#claims).
+
 ## routers.json
 
 Array of Router configurations: routers, Orchestrators, and Passthrough Routers alike (see [Concepts: Routers](../concepts/routers.md) and [Concepts: Architecture](../concepts/architecture.md#router-orchestrator-passthrough) for the three kinds). Migrated automatically and idempotently from the pre-rename `projects.json` on first start.
@@ -162,7 +168,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 [
   {
     "id": "a1b2c3d4-e5f6-4a1b-8c2d-9e0f1a2b3c4d",
-    "name": "My App",
+    "name": "My app",
     "timeoutMs": 2000,
     "policies": [{ "type": "cheapest" }],
     "models": [{ "modelId": "gpt-5-mini" }, { "modelId": "claude-haiku-4-5" }],
@@ -180,23 +186,25 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 ]
 ```
 
-### Router Fields (kind `router`, the default)
+### Router fields (kind `router`, the default)
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | `string` | Internal Router ID (UUID) |
 | `name` | `string` | Human-readable Router name |
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
-| `timeoutMs` | `number` | Time-to-first-token timeout per model attempt, streaming requests only, in milliseconds. Default `2000`; `0` disables it. Non-streaming calls are capped by the model `timeout` (default `60000`) |
-| `policies` | `RoutingPolicy[]` | Routing policies in priority order (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
+| `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
+| `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
+| `privacyRequirements` | `object` | Optional [privacy requirements](../concepts/privacy.md): `{ zeroRetention?, noTraining?, regions?, verifiedOnly? }`. Merged with a bound routing profile's |
 | `slug` | `string` | Only on `kind: "passthrough"`: the URL path segment at `/passthrough/<slug>/*` |
 
 Budgets are not a top-level array on the Router: they live as `limits` on a model entry or on a token (see Token Fields below), not on the Router record itself.
 
-### Token Fields
+### Token fields
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -242,7 +250,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 [
   {
     "name": "billing-viewer",
-    "permissions": ["usage:read"]
+    "permissions": ["report:read"]
   }
 ]
 ```
@@ -252,7 +260,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `models:write`, `routers:write`, `users:write`, `roles:write`, `settings:write`, `usage:read`, `proxy:use`.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
 
 ---
 

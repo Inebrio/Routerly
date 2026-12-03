@@ -9,10 +9,16 @@ vi.mock('../api', () => ({
   getUsage: vi.fn(),
   getRouters: vi.fn(),
   getModels: vi.fn(),
+  getTimeline: vi.fn(),
+  getTrace: vi.fn(),
+  getUsageRecord: vi.fn(),
+  streamTraces: vi.fn(async () => () => {}),
 }));
 
 let mockCan = true;
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) }));
+// `mockDenied`: permissions refused even when `mockCan` grants the rest.
+let mockDenied: string[] = [];
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => mockCan && !mockDenied.includes(p) }) }));
 
 // Mock DateRangePicker and MultiSelect to avoid complex UI
 vi.mock('../components/DateRangePicker', () => ({
@@ -31,7 +37,7 @@ vi.mock('../components/DateRangePicker', () => ({
 vi.mock('../components/MultiSelect', () => ({
   MultiSelect: () => <div data-testid="multi-select" />,
 }));
-import { getUsage, getRouters, getModels } from '../api';
+import { getUsage, getRouters, getModels, getTimeline } from '../api';
 
 // useFilterState mock must be after imports so hoisting works
 vi.mock('../hooks/useFilterState', async () => {
@@ -66,9 +72,9 @@ function makeStats(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderPage() {
+function renderPage(entry = '/dashboard/usage') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <UsagePage />
     </MemoryRouter>
   );
@@ -76,6 +82,8 @@ function renderPage() {
 
 beforeEach(() => {
   mockCan = true;
+  vi.mocked(getUsage).mockResolvedValue(makeStats() as never);
+  vi.mocked(getTimeline).mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } } as never);
   vi.mocked(getRouters).mockResolvedValue([]);
   vi.mocked(getModels).mockResolvedValue([]);
 });
@@ -89,6 +97,16 @@ describe('UsagePage — without permissions (ROUT-384)', () => {
     await waitFor(() => expect(screen.queryByText(/No permission to view usage data/)).not.toBeNull());
     expect(getUsage).not.toHaveBeenCalled();
     expect(getModels).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsagePage — router deep link (ROUT-712)', () => {
+  it('?router=<id> filters the calls on that router', async () => {
+    localStorage.clear();
+    vi.mocked(getUsage).mockClear();
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage('/dashboard/usage?router=r-9');
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => JSON.stringify(c).includes('r-9'))).toBe(true));
   });
 });
 
@@ -119,6 +137,18 @@ describe('UsagePage — per-model table enriched columns', () => {
       expect(screen.getByText('P95 latency')).toBeTruthy();
       expect(screen.getByText('Cost / 1K')).toBeTruthy();
     });
+  });
+
+  it('malformed records never render "undefined"/"NaN" (ROUT-461)', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats(),
+      byModel: { 'm/x': { calls: 1, cost: 0, errors: 0, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 } },
+      records: [{ id: 'mal', timestamp: '2026-10-28T19:10:56.000Z', routerId: 'r', success: true }],
+    } as never);
+    const { container } = renderPage();
+    await waitFor(() => expect(screen.getAllByText('m/x').length).toBeGreaterThan(0));
+    const txt = container.textContent ?? '';
+    expect(txt).not.toMatch(/undefined|NaN/);
   });
 
   it('tags a deleted model in the per-model table (ROUT-292)', async () => {
@@ -193,19 +223,19 @@ describe('UsagePage — guardrail stat card', () => {
   it('does NOT show guardrail card when guardrailCalls is 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 0, guardrailCost: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Guardrail Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Guardrail calls')).toBeNull());
   });
 
   it('does NOT show guardrail card when guardrailCalls is undefined', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Guardrail Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Guardrail calls')).toBeNull());
   });
 
   it('shows guardrail card when guardrailCalls > 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 3, guardrailCost: 0.0001 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Guardrail Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Guardrail calls')).toBeTruthy());
     expect(screen.getByText('3')).toBeTruthy();
   });
 });
@@ -254,34 +284,6 @@ describe('UsagePage — session, end-user and tag filters (ROUT-280)', () => {
 });
 
 describe('UsagePage — blocked outcome', () => {
-  function makeStatsWithRecord(outcomeVal: string) {
-    return {
-      summary: { totalCost: 1, totalCalls: 1, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 1 },
-      byModel: {},
-      timeline: [],
-      records: [{
-        id: 'r1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'openai/gpt-4o',
-        inputTokens: 10, outputTokens: 5, cost: 0.001, latencyMs: 500, outcome: outcomeVal,
-      }],
-    };
-  }
-
-  it('blocked outcome badge uses badge-warning not badge-error', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecord('blocked'));
-    renderPage();
-    await waitFor(() => {
-      const badge = document.querySelector('.badge-warning');
-      expect(badge).toBeTruthy();
-      expect(document.querySelector('.badge-error')).toBeNull();
-    });
-  });
-
-  it('error outcome badge uses badge-error', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecord('error'));
-    renderPage();
-    await waitFor(() => expect(document.querySelector('.badge-error')).toBeTruthy());
-  });
-
   it('renders Blocked filter button in Status group', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
@@ -290,23 +292,23 @@ describe('UsagePage — blocked outcome', () => {
 });
 
 describe('UsagePage — blockedCalls stat card', () => {
-  it('does NOT show Blocked Calls card when blockedCalls is 0', async () => {
+  it('does NOT show Blocked calls card when blockedCalls is 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ blockedCalls: 0 }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Blocked Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Blocked calls')).toBeNull());
   });
 
-  it('does NOT show Blocked Calls card when blockedCalls is undefined', async () => {
+  it('does NOT show Blocked calls card when blockedCalls is undefined', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.queryByText('Blocked Calls')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Blocked calls')).toBeNull());
   });
 
-  it('shows Blocked Calls card when blockedCalls > 0', async () => {
+  it('shows Blocked calls card when blockedCalls > 0', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ blockedCalls: 5 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Blocked Calls')).toBeTruthy());
-    expect(screen.getByText('Blocked Calls').closest('.stat-card')?.querySelector('.stat-value')?.textContent).toBe('5');
+    await waitFor(() => expect(screen.getByText('Blocked calls')).toBeTruthy());
+    expect(screen.getByText('Blocked calls').closest('.stat-card')?.querySelector('.stat-value')?.textContent).toBe('5');
   });
 });
 
@@ -365,7 +367,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     expect(rankCell?.textContent).toContain('1');
   });
 
-  it('shows the first 10 models and expands to the rest on demand', async () => {
+  it('pages the model ranking, 10 rows per page, sorting over all rows and back to page 1 (ROUT-855)', async () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
@@ -376,19 +378,47 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
+    expect(screen.getByText('14 models')).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show 4 more models'));
-    expect(document.querySelectorAll('tbody tr')).toHaveLength(14);
+    await userEvent.click(screen.getByText('Next'));
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
 
-    await userEvent.click(screen.getByText('Show fewer models'));
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    expect(screen.getByText(/Page 1 of 2/)).toBeTruthy();
     expect(document.querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
-  it('leaves the ranking whole when it fits', async () => {
+  it('keeps the chosen ranking page across a data refresh, back to page 1 on a filter change (ROUT-855)', async () => {
+    const byModel = Object.fromEntries(
+      Array.from({ length: 13 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
+        calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0,
+        cost: 0.001 * (i + 1), errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+      }])
+    );
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+    await userEvent.click(screen.getByText('Next'));
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+
+    const before = vi.mocked(getUsage).mock.calls.length;
+    await userEvent.click(screen.getByText('↻ Now'));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThan(before));
+    await waitFor(() => expect(screen.queryByText('…')).toBeNull());
+    expect(screen.getByText(/Page 2 of 2/)).toBeTruthy();
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(3);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Completion/ }));
+    await waitFor(() => expect(screen.getByText(/Page 1 of 2/)).toBeTruthy());
+  });
+
+  it('shows no page bar when the ranking fits one page', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel: makeByModel() });
     renderPage();
     await waitFor(() => expect(screen.getByText('Rank')).toBeTruthy());
-    expect(screen.queryByText(/Show \d+ more model/)).toBeNull();
+    expect(screen.queryByTestId('pagination')).toBeNull();
   });
 
   it('model with zero success gets rank — (Infinity, displays as dash)', async () => {
@@ -432,8 +462,8 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
       },
     });
     renderPage();
-    await waitFor(() => screen.getByText('Calls'));
-    const callsHeader = screen.getByText('Calls');
+    await waitFor(() => screen.getAllByText('Calls'));
+    const callsHeader = screen.getAllByText('Calls').find(el => el.getAttribute('role') !== 'tab')!;
     await userEvent.click(callsHeader); // asc: few first
     const rows = Array.from(document.querySelectorAll('tbody tr'));
     expect(rows[0]?.textContent).toContain('few-calls');
@@ -520,7 +550,7 @@ describe('UsagePage — error and retry', () => {
   it('Refresh now button calls fetchStats again', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => screen.getByText('Total Calls'));
+    await waitFor(() => screen.getByText('Total calls'));
     const refreshBtn = screen.getByTitle('Refresh now');
     await userEvent.click(refreshBtn);
     // getUsage called at least twice (mount + refresh)
@@ -536,247 +566,41 @@ describe('UsagePage — error and retry', () => {
 
 // ── Records table ──────────────────────────────────────────────────────────────
 
-describe('UsagePage — records table', () => {
-  function makeRecord(overrides: Record<string, unknown> = {}) {
-    return {
-      id: 'rec1',
-      timestamp: new Date().toISOString(),
-      routerId: 'proj-abc',
-      modelId: 'openai/gpt-4o',
-      inputTokens: 100,
-      outputTokens: 50,
-      cost: 0.001,
-      latencyMs: 300,
-      outcome: 'success',
-      callType: 'completion',
-      ttftMs: null,
-      tokensPerSec: null,
-      ...overrides,
-    };
-  }
-
-  function makeStatsWithRecords(records: unknown[]) {
-    return {
-      summary: { totalCost: 1, totalCalls: 1, successCalls: 1, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 1 },
-      byModel: {},
-      timeline: [],
-      records,
-    } as never;
-  }
-
-  it('renders "No usage records" empty state when records array is empty', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText(/No usage records/)).toBeTruthy());
-  });
-
-  it('renders a record row and shows its model', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord()]));
-    renderPage();
-    await waitFor(() => expect(screen.getAllByText('openai/gpt-4o').length).toBeGreaterThan(0));
-  });
-
-  it('shows router name when router is loaded', async () => {
-    vi.mocked(getRouters).mockResolvedValue([{ id: 'proj-abc', name: 'MyRouter' } as never]);
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord()]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('MyRouter')).toBeTruthy());
-  });
-
-  it('names the token a call came in on, and offers it as a filter', async () => {
-    vi.mocked(getRouters).mockResolvedValue([{
-      id: 'proj-abc', name: 'MyRouter',
-      tokens: [
-        { id: 'tok-1', tokenSnippet: 'sk-rt-aaa', createdAt: '2026-01-01T00:00:00Z', labels: ['ci'] },
-        { id: 'tok-2', tokenSnippet: 'sk-rt-bbb', createdAt: '2026-01-01T00:00:00Z' },
-      ],
-    } as never]);
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ tokenId: 'tok-1' })]));
-    renderPage();
-    // The label wins over the snippet on the record row, and the filter is
-    // offered because the router has more than one token.
-    await waitFor(() => expect(screen.getAllByText('ci').length).toBeGreaterThan(0));
-    expect(screen.getByText('Token')).toBeTruthy();
-  });
-
-  it('shows no token line on a record written before tokens were tracked', async () => {
-    vi.mocked(getRouters).mockResolvedValue([{ id: 'proj-abc', name: 'MyRouter', tokens: [] } as never]);
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord()]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('MyRouter')).toBeTruthy());
-    expect(screen.queryByText('Token')).toBeNull();
-  });
-
-  it('falls back to routerId span when router not found', async () => {
-    vi.mocked(getRouters).mockResolvedValue([]);
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ routerId: 'unknown-proj' })]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('unknown-proj')).toBeTruthy());
-  });
-
-  it('shows ttftMs when present', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ ttftMs: 42 })]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('42ms')).toBeTruthy());
-  });
-
-  it('shows dash for null ttftMs', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ ttftMs: null })]));
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
-    // at least one dash in the ttft/tokensPerSec columns
-    const tds = Array.from(document.querySelectorAll('td'));
-    expect(tds.some(td => td.textContent === '—')).toBe(true);
-  });
-
-  it('shows tokensPerSec when present', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ tokensPerSec: 35 })]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('35')).toBeTruthy());
-  });
-
-  it('renders routing badge for routing callType', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ callType: 'routing' })]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('router')).toBeTruthy());
-  });
-
-  it('renders completion badge for completion callType', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ callType: 'completion' })]));
-    renderPage();
-    await waitFor(() => expect(screen.getByText('completion')).toBeTruthy());
-  });
-
-  it('names the caller of a guardrail and of a judge call (T72)', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([
-      makeRecord({ id: 'r-guard', callType: 'guardrail' }),
-      makeRecord({ id: 'r-judge', callType: 'judge' }),
-    ]));
-    renderPage();
-    await waitFor(() => {
-      expect(screen.getByText('guardrail')).toBeTruthy();
-      expect(screen.getByText('judge')).toBeTruthy();
-    });
-  });
-
-  it('shows the request type of a record', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ requestType: 'embedding' })]));
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
-    expect(screen.getAllByText('Embedding').some(el => el.tagName === 'TD')).toBe(true);
-  });
-
-  it('falls back to Chat for records written before requestType existed', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord()]));
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
-    expect(screen.getAllByText('Chat').some(el => el.tagName === 'TD')).toBe(true);
-  });
-
-  it('navigates to detail page on row click', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makeStatsWithRecords([makeRecord({ id: 'rec-nav' })]));
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o'));
-    const row = document.querySelector('tbody tr') as HTMLElement;
-    expect(row).toBeTruthy();
-    fireEvent.click(row);
-    // navigation attempted (no error thrown means navigate was called)
-  });
-
-  it('shows "X / total" count in Recent Calls when pagination present', async () => {
-    vi.mocked(getUsage).mockResolvedValue({
-      ...makeStatsWithRecords([makeRecord()]) as object,
-      pagination: { page: 1, pageSize: 20, totalPages: 3, totalRecords: 250 },
-    } as never);
-    renderPage();
-    await waitFor(() => expect(screen.getByText(/1 \/ 250/)).toBeTruthy());
-  });
-});
-
 // ── Pagination controls ────────────────────────────────────────────────────────
-
-describe('UsagePage — pagination controls', () => {
-  function makePagedStats(page: number, totalPages: number) {
-    return {
-      summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
-      byModel: {},
-      timeline: [],
-      records: [{ id: 'r1', timestamp: new Date().toISOString(), routerId: 'p', modelId: 'm', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 0, outcome: 'success' }],
-      pagination: { page, pageSize: 20, totalPages, totalRecords: totalPages * 100 },
-    } as never;
-  }
-
-  it('shows pagination controls when totalPages > 1', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makePagedStats(1, 3));
-    renderPage();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Previous' })).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
-  });
-
-  it('Previous button is disabled on page 1', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makePagedStats(1, 3));
-    renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Previous' }));
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-  });
-
-  it('Next button calls setPage +1', async () => {
-    vi.mocked(getUsage).mockResolvedValue(makePagedStats(1, 3));
-    renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Next' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('Previous button calls setPage -1 when not on page 1', async () => {
-    // Start on page 2 by returning page=2 initially, then clicking Prev
-    vi.mocked(getUsage).mockResolvedValue(makePagedStats(2, 3));
-    renderPage();
-    await waitFor(() => screen.getByRole('button', { name: 'Previous' }));
-    // page state starts at 1 in the component; Previous will be disabled. Click Next to go to page 2.
-    const nextBtn = screen.getByRole('button', { name: 'Next' });
-    expect(nextBtn).not.toBeDisabled();
-    await userEvent.click(nextBtn); // page → 2
-    // Now Previous should not be disabled
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Previous' })).not.toBeDisabled());
-    await userEvent.click(screen.getByRole('button', { name: 'Previous' })); // page → 1
-    expect(vi.mocked(getUsage).mock.calls.length).toBeGreaterThanOrEqual(2);
-  });
-});
 
 // ── Stat card click toggles ────────────────────────────────────────────────────
 
 describe('UsagePage — stat card click toggles callTypeFilter', () => {
-  it('clicking Completion Calls card activates completion filter (Type button becomes primary)', async () => {
+  it('clicking Completion calls card activates completion filter (Type button becomes primary)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ completionCalls: 5, completionCost: 0.5 }));
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const card = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const card = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(card).toBeTruthy();
     fireEvent.click(card);
     // After click, Completion Type filter button becomes active
     await waitFor(() => expect(screen.getByRole('button', { name: /^Completion \d/ }).className).toContain('btn-primary'));
   });
 
-  it('clicking Router Calls card activates routing filter (Router button becomes primary)', async () => {
+  it('clicking Router calls card activates routing filter (Router button becomes primary)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 3 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const card = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const card = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(card).toBeTruthy();
     fireEvent.click(card);
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).toContain('btn-primary'));
   });
 
-  it('clicking Router Calls card again deactivates routing filter', async () => {
+  it('clicking Router calls card again deactivates routing filter', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 3 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
+    await waitFor(() => screen.getByText('Router calls'));
     // Activate via the explicit Router filter button (not the card) then click the card
     // to cover the card's f===routing → 'all' toggle branch
     await userEvent.click(screen.getByRole('button', { name: /^Router \d/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).toContain('btn-primary'));
-    const card = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    const card = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     fireEvent.click(card); // callTypeFilter=routing → card sets it to 'all'
     await waitFor(() => expect(screen.getByRole('button', { name: /^Router \d/ }).className).not.toContain('btn-primary'));
   });
@@ -788,7 +612,7 @@ describe('UsagePage — reset filters button', () => {
   it('Reset filters button appears and resets active filters', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => screen.getByText('Total Calls'));
+    await waitFor(() => screen.getByText('Total calls'));
     // Activate a filter via the Type buttons
     const guardrailBtn = screen.getByRole('button', { name: /^Guardrail \d/ });
     await userEvent.click(guardrailBtn);
@@ -976,82 +800,7 @@ describe('UsagePage — model table sort keys', () => {
 
 // ── prevMax / new-row highlighting ────────────────────────────────────────────
 
-describe('UsagePage — prevMax new-row detection', () => {
-  it('new-row detection: second fetch with newer timestamp exercises prevMax+ids branches', async () => {
-    const ts1 = '2024-01-01T00:00:00.000Z';
-    const ts2 = '2024-01-02T00:00:00.000Z'; // strictly newer
-
-    const statsWithRecord = (id: string, ts: string) => ({
-      summary: { totalCost: 0, totalCalls: 1, successCalls: 1, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 0 },
-      byModel: {},
-      timeline: [],
-      records: [{ id, timestamp: ts, routerId: 'p', modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 0, outcome: 'success' }],
-    });
-
-    // All fetches return a record; first sets maxTs, subsequent fetches exercise prevMax logic
-    vi.mocked(getUsage)
-      .mockResolvedValueOnce(statsWithRecord('rec-1', ts1))
-      .mockResolvedValueOnce(statsWithRecord('rec-2', ts1)) // second initial fetch (dateRange reset)
-      .mockResolvedValue(statsWithRecord('rec-new', ts2)); // Refresh: newer timestamp
-
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o').length > 0);
-    // Multiple Refresh clicks to ensure prevMax !== null is reached
-    await userEvent.click(screen.getByTitle('Refresh now'));
-    await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 3);
-    expect(screen.getByTitle('Refresh now')).toBeTruthy();
-  });
-
-  it('new-row detection: second fetch with same timestamp covers ids.size=0', async () => {
-    const ts1 = '2024-01-01T00:00:00.000Z';
-    const statsWithRecord = (id: string, ts: string) => ({
-      summary: { totalCost: 0, totalCalls: 1, successCalls: 1, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 0 },
-      byModel: {},
-      timeline: [],
-      records: [{ id, timestamp: ts, routerId: 'p', modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 0, outcome: 'success' }],
-    });
-
-    vi.mocked(getUsage).mockResolvedValue(statsWithRecord('rec-same', ts1));
-
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o').length > 0);
-    // Multiple refreshes: after first sets prevMax=ts1, subsequent have rec-same ts1 → NOT newer → ids.size=0
-    await userEvent.click(screen.getByTitle('Refresh now'));
-    await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 3);
-    // ids.size=0 → setNewRowIds not called → no row-new class
-    expect(document.querySelector('.row-new')).toBeNull();
-  });
-
-  it('empty-records fetch: maxTs is empty string (if(maxTs) false branch)', async () => {
-    // Always return empty records — maxTs stays '' → if(maxTs) never sets ref
-    vi.mocked(getUsage).mockResolvedValue(makeStats()); // records:[]
-
-    renderPage();
-    await waitFor(() => screen.getByText('Total Calls'));
-    await userEvent.click(screen.getByTitle('Refresh now'));
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 2);
-    expect(screen.getByTitle('Refresh now')).toBeTruthy();
-  });
-
-  it('reduce max: two records where second has older timestamp (max stays at first)', async () => {
-    const ts1 = '2024-06-01T00:00:00.000Z'; // newer
-    const ts0 = '2024-01-01T00:00:00.000Z'; // older — reduce: r.timestamp > max = false → returns max
-    const twoRecords = {
-      summary: { totalCost: 0, totalCalls: 2, successCalls: 2, errorCalls: 0, routingCalls: 0, completionCalls: 2, routingCost: 0, completionCost: 0 },
-      byModel: {}, timeline: [],
-      records: [
-        { id: 'r-newer', timestamp: ts1, routerId: 'p', modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 0, outcome: 'success' },
-        { id: 'r-older', timestamp: ts0, routerId: 'p', modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 0, outcome: 'success' },
-      ],
-    };
-    vi.mocked(getUsage).mockResolvedValue(twoRecords);
-    renderPage();
-    await waitFor(() => vi.mocked(getUsage).mock.calls.length >= 1);
-    expect(screen.getByTitle('Refresh now')).toBeTruthy();
-  });
-
+describe('UsagePage — live switch', () => {
   it('pollInterval=0 skips setInterval (clicking Off button)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
@@ -1183,7 +932,7 @@ describe('UsagePage — rank sort with one Infinity one finite', () => {
 // ── v.cost null in byModel ────────────────────────────────────────────────────
 
 describe('UsagePage — byModel cost null fallback', () => {
-  it('renders $0 for model with null cost in byModel', async () => {
+  it('renders "—" for a model with unknown (null) cost, never $0 (ROUT-778)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
@@ -1193,8 +942,13 @@ describe('UsagePage — byModel cost null fallback', () => {
     });
     renderPage();
     await waitFor(() => screen.getAllByText(/null-cost/).length > 0);
-    // v.cost ?? 0 → 0 → "$0"
-    expect(screen.getAllByText('$0').length).toBeGreaterThan(0);
+    const row = screen.getAllByText(/null-cost/)[0]!.closest('tr') as HTMLElement;
+    expect(row.textContent).toContain('—');
+    expect(row.textContent).not.toContain('$0');
+    // COST / 1K and COST (USD): both unknown, never "$Infinity" (ROUT-778 ritorno 2)
+    expect(row.textContent).not.toContain('Infinity');
+    const tds = Array.from(row.querySelectorAll('td'));
+    expect(tds.slice(-2).map(td => td.textContent?.trim())).toEqual(['—', '—']);
   });
 });
 
@@ -1319,8 +1073,8 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(statsNoCompletion as never);
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(completionCard?.querySelector('.stat-value')?.textContent).toBe('42');
   });
 
@@ -1333,13 +1087,12 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(statsNoRouting as never);
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(routerCard?.querySelector('.stat-value')?.textContent).toBe('0');
   });
 
-  it('completionCost undefined falls back to totalCost', async () => {
-    // Explicitly no completionCost → ?? totalCost
+  it('completionCost missing reads "—", not the total (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 0.9999, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, routingCalls: 0, routingCost: 0 },
@@ -1347,21 +1100,21 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
-    // completionCost is undefined → totalCost=0.9999 shown → "0.9999"
-    expect(completionCard?.textContent).toContain('0.9999');
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
+    expect(completionCard?.textContent).toContain('—');
+    expect(completionCard?.textContent).not.toContain('0.9999');
   });
 
   it('completionCost defined — completionCost is shown (not totalCost)', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ completionCalls: 5, completionCost: 0.1234 }));
     renderPage();
-    await waitFor(() => screen.getByText('Completion Calls'));
-    const completionCard = screen.getByText('Completion Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Completion calls'));
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
     expect(completionCard?.textContent).toContain('0.1234');
   });
 
-  it('routingCost undefined falls back to 0', async () => {
+  it('routingCost missing reads "—" (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 2 }, // no routingCost
@@ -1369,20 +1122,20 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
-    expect(routerCard?.textContent).toContain('$0.0000');
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
+    expect(routerCard?.textContent).toContain('—');
   });
 
   it('routingCost defined — routingCost shown in Router card', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 2, routingCost: 0.0056 }));
     renderPage();
-    await waitFor(() => screen.getByText('Router Calls'));
-    const routerCard = screen.getByText('Router Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Router calls'));
+    const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
     expect(routerCard?.textContent).toContain('0.0056');
   });
 
-  it('guardrailCost undefined falls back to 0 in Guardrail card', async () => {
+  it('guardrailCost missing reads "—" in Guardrail card (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 0, routingCost: 0, guardrailCalls: 3 }, // no guardrailCost
@@ -1390,58 +1143,21 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     };
     vi.mocked(getUsage).mockResolvedValue(s as never);
     renderPage();
-    await waitFor(() => screen.getByText('Guardrail Calls'));
-    const gCard = screen.getByText('Guardrail Calls').closest('.stat-card') as HTMLElement;
-    expect(gCard?.textContent).toContain('$0.0000');
+    await waitFor(() => screen.getByText('Guardrail calls'));
+    const gCard = screen.getByText('Guardrail calls').closest('.stat-card') as HTMLElement;
+    expect(gCard?.textContent).toContain('—');
   });
 
   it('guardrailCost defined — guardrailCost shown in Guardrail card', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats({ guardrailCalls: 2, guardrailCost: 0.0099 }));
     renderPage();
-    await waitFor(() => screen.getByText('Guardrail Calls'));
-    const gCard = screen.getByText('Guardrail Calls').closest('.stat-card') as HTMLElement;
+    await waitFor(() => screen.getByText('Guardrail calls'));
+    const gCard = screen.getByText('Guardrail calls').closest('.stat-card') as HTMLElement;
     expect(gCard?.textContent).toContain('0.0099');
   });
 });
 
 // ── record cost null fallback ─────────────────────────────────────────────────
-
-describe('UsagePage — record cost null fallback', () => {
-  it('null cost in record renders "Unknown", never $0', async () => {
-    vi.mocked(getUsage).mockResolvedValue({
-      summary: { totalCost: 0, totalCalls: 1, successCalls: 1, errorCalls: 0, routingCalls: 0, completionCalls: 1, routingCost: 0, completionCost: 0 },
-      byModel: {},
-      timeline: [],
-      records: [{
-        id: 'r-null-cost', timestamp: new Date().toISOString(), routerId: 'p',
-        modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1,
-        cost: null, latencyMs: 100, outcome: 'success',
-      }],
-    } as never);
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o').length > 0);
-    expect(screen.getAllByText('Unknown').length).toBeGreaterThan(0);
-    expect(screen.queryByText('$0')).toBeNull();
-  });
-
-  it('per-call cost keeps 3 significant digits, sub-microdollar collapses to a threshold', async () => {
-    const rec = (id: string, cost: number) => ({
-      id, timestamp: new Date().toISOString(), routerId: 'p',
-      modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1,
-      cost, latencyMs: 100, outcome: 'success',
-    });
-    vi.mocked(getUsage).mockResolvedValue({
-      summary: { totalCost: 0, totalCalls: 2, successCalls: 2, errorCalls: 0, routingCalls: 0, completionCalls: 2, routingCost: 0, completionCost: 0 },
-      byModel: {},
-      timeline: [],
-      records: [rec('r-small', 0.00028812), rec('r-tiny', 0.0000004)],
-    } as never);
-    renderPage();
-    await waitFor(() => screen.getAllByText('openai/gpt-4o').length > 0);
-    expect(screen.getByText('$0.000288')).toBeTruthy();
-    expect(screen.getByText('<$0.000001')).toBeTruthy();
-  });
-});
 
 // ── PRESETS / RECENT_PRESETS branch coverage (module-isolated) ────────────────
 // These branches require non-empty PRESETS/RECENT_PRESETS and a non-default
@@ -1467,6 +1183,7 @@ describe('UsagePage — dateRange init: RECENT_PRESETS match (isRecentPreset=tru
       RECENT_PRESETS: [mockPreset], // label matches default 'This month' → isRecentPreset=true → early return
     }));
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: vi.fn().mockResolvedValue({
         summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
         byModel: {}, timeline: [], records: [],
@@ -1510,6 +1227,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       parseStoredRange: (v: string) => JSON.parse(v),
     }));
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: vi.fn().mockResolvedValue({
         summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
         byModel: {}, timeline: [], records: [],
@@ -1554,6 +1272,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       parseStoredRange: (v: string) => JSON.parse(v),
     }));
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: vi.fn().mockResolvedValue({
         summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
         byModel: {}, timeline: [], records: [],
@@ -1596,6 +1315,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       parseStoredRange: (v: string) => JSON.parse(v),
     }));
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: vi.fn().mockResolvedValue({
         summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
         byModel: {}, timeline: [], records: [],
@@ -1640,6 +1360,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       parseStoredRange: (v: string) => JSON.parse(v),
     }));
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: vi.fn().mockResolvedValue({
         summary: { totalCost: 0, totalCalls: 0, successCalls: 0, errorCalls: 0, routingCalls: 0, completionCalls: 0, routingCost: 0, completionCost: 0 },
         byModel: {}, timeline: [], records: [],
@@ -1687,6 +1408,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       byModel: {}, timeline: [], records: [],
     });
     vi.doMock('../api', () => ({
+      getTimeline: vi.fn().mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } }), getTrace: vi.fn(), getUsageRecord: vi.fn(), streamTraces: vi.fn(async () => () => {}),
       getUsage: mockGetUsage,
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
@@ -1749,6 +1471,7 @@ const SAVINGS = {
 };
 
 describe('UsagePage — type filters follow the traffic (T210)', () => {
+  afterEach(() => { mockDenied = []; });
   it('offers only the callers and types the window holds', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
@@ -1777,28 +1500,41 @@ describe('UsagePage — type filters follow the traffic (T210)', () => {
   });
 
   it('keeps a one-value filter on screen while it is the active one', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byCallType: { completion: 10 },
       byRequestType: { chat: 8, embedding: 2 },
     } as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Completion Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Completion calls')).toBeTruthy());
     // Nothing but completions: the caller filter has nothing to pick.
     expect(screen.queryByText('Caller')).toBeNull();
     // The stat card sets that filter anyway, so the group comes back with it:
     // hiding it would leave no way to clear what the card just set.
-    await userEvent.click(screen.getByText('Completion Calls'));
+    await userEvent.click(screen.getByText('Completion calls'));
     await waitFor(() => expect(screen.getByText('Caller')).toBeTruthy());
     expect(screen.getByRole('button', { name: /^Completion \d/ }).className).toContain('btn-primary');
   });
 
   it('survives a service that ships no counts', async () => {
+    mockDenied = ['mcpgw:read']; // with it the Caller group always offers MCP (ROUT-588)
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byCallType: undefined, byRequestType: undefined } as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Calls')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total calls')).toBeTruthy());
     expect(screen.queryByText('Caller')).toBeNull();
     expect(screen.queryByText('Type')).toBeNull();
+  });
+});
+
+describe('UsagePage — MCP filter (ROUT-588)', () => {
+  it('shows no model-call totals, only the note and the calls list', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'MCP' }));
+    expect(await screen.findByText(/MCP calls have no tokens or cost/)).toBeInTheDocument();
+    expect(screen.queryByText('Total calls')).toBeNull();
+    expect(screen.queryByText('Total cost')).toBeNull();
   });
 });
 
@@ -1814,11 +1550,11 @@ describe('UsagePage — savings (T209)', () => {
   it('draws no savings chart when the service returned no series', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('What routing saved')).toBeNull();
   });
 
-  it('carries the money saved on the Total Cost card and the tokens on their own', async () => {
+  it('carries the money saved on the Total cost card and the tokens on their own', async () => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: SAVINGS } as never);
     renderPage();
     await waitFor(() => expect(screen.getByText('$0.0810 saved (90%) vs always gpt-4o')).toBeTruthy());
@@ -1826,6 +1562,12 @@ describe('UsagePage — savings (T209)', () => {
     // Time saved was never explainable from the numbers on screen, so it is gone.
     expect(screen.queryByText('Time saved')).toBeNull();
     expect(screen.getByText('1.2k cut by optimizers')).toBeTruthy();
+  });
+
+  it('adds the compactor tokens to the tokens card, apart from the optimizers', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), series: SERIES, savings: { ...SAVINGS, compactor: { calls: 2, tokensSaved: 3400, summaryCostUsd: 0 } } } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('1.2k cut by optimizers · 3.4k cut by the compactor')).toBeTruthy());
   });
 
   it('sums the per-model tokens into one compact card', async () => {
@@ -1865,7 +1607,81 @@ describe('UsagePage — savings (T209)', () => {
     vi.mocked(getUsage).mockImplementation(((_p: string, _pr: unknown, _f: unknown, _t: unknown, _pg: unknown, _ps: unknown, opts?: { savings?: boolean }) =>
       opts?.savings ? Promise.reject(new Error('nope')) : Promise.resolve(makeStats())) as never);
     renderPage();
-    await waitFor(() => expect(screen.getByText('Total Cost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('What routing saved')).toBeNull();
+  });
+});
+
+describe('UsagePage — unknown cost and routing card definition (ROUT-778)', () => {
+  it('reads "—" for an unknown cost, never $0, in the cost card, the completion card and the model row', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats({ totalCost: null, completionCost: null, routingCalls: 0, routingCost: 0 }),
+      byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cost: null, errors: 0, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
+    } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
+    expect(screen.queryByText('$0.0000', { exact: false })).not.toBeNull(); // the routing card: a known zero
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText('$1.0000')).toBeNull();
+    expect(screen.getByText('No price known for these calls')).toBeTruthy();
+  });
+
+  it('a partial total says how many unpriced calls it leaves out', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.5, unpricedCalls: 3 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('3 calls without a price not included')).toBeTruthy());
+  });
+
+  it('tokens of calls without a count read n/a with the exclusion named, never 0 (ROUT-663)', async () => {
+    const stats = makeStats({ unknownTokenCalls: 3 });
+    stats.byModel = {
+      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 3, cost: null, errors: 0, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
+    } as never;
+    vi.mocked(getUsage).mockResolvedValue(stats as never);
+    renderPage();
+    // Named on the tokens card and on the cost card (the cost of those calls is unknown too).
+    await waitFor(() => expect(screen.getAllByText('3 calls without a token count not included')).toHaveLength(2));
+    expect(screen.getAllByText('n/a').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('1,500 (+1 n/a)')).toBeTruthy();
+  });
+
+  it('the cost card names calls without a token count by that cause, never as unpriced (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: 0.00005, unpricedCalls: 2, unknownTokenCalls: 5 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('2 calls without a price not included · 5 calls without a token count not included')).toBeTruthy());
+  });
+
+  it('a cost unknown only for missing token counts says so, not "no price known" (ROUT-663)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ totalCost: null, unpricedCalls: 0, unknownTokenCalls: 4 }));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText('4 calls without a token count not included').length).toBeGreaterThanOrEqual(1));
+    expect(screen.queryByText('No price known for these calls')).toBeNull();
+  });
+
+  it('says what the Router calls card counts', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats({ routingCalls: 0, routingCost: 0 }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/Calls to models that Routerly makes to decide routing/)).toBeTruthy());
+  });
+});
+
+describe('UsagePage — one Calls list (ROUT-846)', () => {
+  it('has no Calls/Timeline tabs and drives the live list with the page filters', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats() as never);
+    renderPage('/dashboard/usage?tab=timeline');
+    await waitFor(() => expect(getTimeline).toHaveBeenCalled());
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect((await screen.findByTestId('calls-live')).textContent).toBe('Live');
+    await userEvent.click(screen.getByRole('button', { name: /^Completion/ }));
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ kind: 'attempt' }));
+  });
+
+  it('asks the service for the list only: the stats fetch carries no record page', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats() as never);
+    renderPage();
+    await waitFor(() => expect(getUsage).toHaveBeenCalled());
+    expect(vi.mocked(getUsage).mock.calls[0]![4]).toBe(1);
+    expect(vi.mocked(getUsage).mock.calls[0]![5]).toBe(1);
   });
 });

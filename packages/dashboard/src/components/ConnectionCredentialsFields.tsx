@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { writeToClipboard } from '../utils/clipboard';
+import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS } from '@routerly/shared';
 import { EyeOff, Eye, Copy, Check, FlaskConical } from 'lucide-react';
 
 // ── Provider metadata (shared by the model form and the connection form) ─────────
@@ -67,22 +68,22 @@ export function CopyCode({ text }: { text: string }) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: '0.5rem',
-      background: 'rgba(0,0,0,0.35)',
-      border: '1px solid rgba(255,255,255,0.12)',
+      background: 'var(--bg-elevated)',
+      border: '1px solid var(--border)',
       borderRadius: '6px',
       padding: '0.3rem 0.5rem 0.3rem 0.75rem',
       width: '100%',
     }}>
-      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: '#e2e8f0' }}>{text}</code>
+      <code style={{ fontSize: '0.88rem', letterSpacing: '0.01em', color: 'var(--text-primary)' }}>{text}</code>
       <button
         type="button"
         onClick={handleCopy}
         title={copied ? t('common.connectionFields.copyCode.copiedTooltip') : t('common.connectionFields.copyCode.copyTooltip')}
         style={{
-          background: copied ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.08)',
-          border: '1px solid ' + (copied ? 'rgba(34,197,94,0.4)' : 'rgba(255,255,255,0.18)'),
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border)',
           borderRadius: '4px',
-          color: copied ? '#4ade80' : '#cbd5e1',
+          color: copied ? 'var(--success)' : 'var(--text-secondary)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -126,7 +127,12 @@ export const SUBSCRIPTION_INSTRUCTIONS: Record<SubscriptionProvider, React.React
     <>
       <strong><Trans i18nKey="common.connectionFields.subscriptionProvider.openaiTitle" /></strong>
       <ol style={{ margin: '0.5rem 0 0.25rem 1.2rem', padding: 0, lineHeight: 1.8 }}>
-        <li><Trans i18nKey="common.connectionFields.subscriptionProvider.openaiLoginStep" /></li>
+        <li>
+          <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiLoginStep" />
+          <div style={{ margin: '0.3rem 0 0.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <CopyCode text="codex login" />
+          </div>
+        </li>
         <li>
           <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiAutoRefreshStep" components={{ code: <code style={{ fontSize: '0.8rem' }} /> }} />
         </li>
@@ -162,12 +168,21 @@ export function emptyCredentialValues(): CredentialValues {
 
 export interface OAuthTestProp { status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string | undefined; onTest: () => void }
 
+/** True when the token of an anthropic-oauth form has a space or line break inside: Save is blocked (ROUT-935). */
+export function oauthTokenBlocksSave(provider: string, token: string | undefined): boolean {
+  return provider === 'anthropic-oauth' && oauthTokenHasInnerWhitespace(token ?? '');
+}
+
 interface Props {
   provider: string;
   values: CredentialValues;
   onChange: (patch: Partial<CredentialValues>) => void;
   editing: boolean;
   oauthTest?: OAuthTestProp | undefined;
+  /** Server error of the token field (fields[] of the response), shown under it. */
+  tokenError?: string | undefined;
+  /** Replaces the typed API key / token field (providers that authorize another way). */
+  credential?: React.ReactNode;
   showEndpoint?: boolean | undefined;
   /** Whether the endpoint field is mandatory. Models always resolve an endpoint; connections may
    *  fall back to the provider default, so the connection form passes false. */
@@ -180,6 +195,9 @@ export function ConnectionCredentialsFields(props: Props) {
   const endpointRequired = props.endpointRequired !== false;
   const [showToken, setShowToken] = useState(false);
   const [showCfClearance, setShowCfClearance] = useState(false);
+  const tokenMessage = oauthTokenBlocksSave(provider, values.apiKey)
+    ? t('common.connectionFields.subscriptionProvider.tokenWhitespace')
+    : props.tokenError;
 
   return (
     <>
@@ -225,65 +243,82 @@ export function ConnectionCredentialsFields(props: Props) {
         </div>
       )}
 
-      <div className="form-group">
-        <label className="form-label">
-          {isWebProvider(provider)
-            ? webProviderTokenLabel(t, provider)
-            : isSubscriptionProvider(provider)
-            ? subscriptionTokenLabel(t, provider)
-            : 'API Key / Token'}
-        </label>
-        {provider === 'openai-oauth' && oauthTest ? (
-          <>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input className="form-input" type="text"
-                name="apiKey" autoComplete="off"
+      {props.credential ?? (
+        <div className="form-group">
+          <label className="form-label">
+            {isWebProvider(provider)
+              ? webProviderTokenLabel(t, provider)
+              : isSubscriptionProvider(provider)
+              ? subscriptionTokenLabel(t, provider)
+              : t('common.connectionFields.apiKeyTokenLabel')}
+          </label>
+          {provider === 'openai-oauth' && oauthTest ? (
+            <>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input className="form-input" type="text"
+                  name="apiKey" autoComplete="off"
+                  value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
+                  placeholder={
+                    editing ? 'Leave blank to keep existing path'
+                    : '~/.codex/auth.json (default)'
+                  }
+                  style={{ flex: 1 }} />
+                <button type="button"
+                  onClick={oauthTest.onTest}
+                  disabled={oauthTest.status === 'testing'}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '0 14px', height: 38, background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  {oauthTest.status === 'testing' ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FlaskConical size={14} />}
+                  Test
+                </button>
+              </div>
+              {oauthTest.status === 'ok' && (
+                <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#4ade80' }}>
+                  {oauthTest.msg}
+                </div>
+              )}
+              {oauthTest.status === 'error' && (
+                <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#f87171' }}>
+                  {oauthTest.msg}
+                </div>
+              )}
+            </>
+          ) : (
+            <div style={{ position: 'relative' }}>
+              <input className="form-input" type={showToken ? 'text' : 'password'}
+                name="apiKey" autoComplete="new-password"
+                aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
                 value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
                 placeholder={
-                  editing ? 'Leave blank to keep existing path'
-                  : '/path/to/auth.json'
+                  provider === 'openai-oauth' ? (editing ? 'Leave blank to keep existing path' : '/path/to/auth.json')
+                  : editing ? 'Leave blank to keep existing key'
+                  : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
+                  : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
+                  : provider === 'ollama' ? 'not required for local models'
+                  : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
+                  : provider === 'minimax' ? t('common.connectionFields.minimax.keyPlaceholder')
+                  : 'sk-…'
                 }
-                style={{ flex: 1 }} />
-              <button type="button"
-                onClick={oauthTest.onTest}
-                disabled={oauthTest.status === 'testing'}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '0 14px', height: 38, background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                {oauthTest.status === 'testing' ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FlaskConical size={14} />}
-                Test
+                required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth' || (API_KEY_REQUIRED_PROVIDERS as readonly string[]).includes(provider))}
+                style={{ paddingRight: 40 }} />
+              <button type="button" onClick={() => setShowToken(v => !v)}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
+                {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
+              {tokenMessage && <div id="err-token" className="form-error" style={{ marginTop: 4 }}>{tokenMessage}</div>}
             </div>
-            {oauthTest.status === 'ok' && (
-              <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#4ade80' }}>
-                {oauthTest.msg}
-              </div>
-            )}
-            {oauthTest.status === 'error' && (
-              <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#f87171' }}>
-                {oauthTest.msg}
-              </div>
-            )}
-          </>
-        ) : (
-          <div style={{ position: 'relative' }}>
-            <input className="form-input" type={showToken ? 'text' : 'password'}
-              name="apiKey" autoComplete="new-password"
-              value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
-              placeholder={
-                editing ? 'Leave blank to keep existing key'
-                : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
-                : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
-                : provider === 'ollama' ? 'not required for local models'
-                : 'sk-…'
-              }
-              required={!editing && (isWebProvider(provider) || provider === 'anthropic-oauth')}
-              style={{ paddingRight: 40 }} />
-            <button type="button" onClick={() => setShowToken(v => !v)}
-              style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, display: 'flex', alignItems: 'center' }}>
-              {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+          {provider === 'ollama-cloud' && (
+            <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <Trans i18nKey="common.connectionFields.ollamaCloud.keyInstructions" components={{ site: <a href="https://ollama.com/settings/keys" target="_blank" rel="noreferrer" /> }} />
+            </div>
+          )}
+          {provider === 'minimax' && (
+            <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <Trans i18nKey="common.connectionFields.minimax.keyInstructions" components={{ site: <a href="https://platform.minimax.io" target="_blank" rel="noreferrer" /> }} />
+            </div>
+          )}
+        </div>
+      )}
 
       {isWebProvider(provider) && (
         <div className="form-group">

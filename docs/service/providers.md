@@ -3,7 +3,7 @@ title: Provider Adapters
 sidebar_position: 4
 ---
 
-# Provider Adapters
+# Provider adapters
 
 Each LLM provider has a different HTTP API, authentication scheme, and wire format. Routerly bridges those differences through **provider adapters** — thin classes that translate a normalised internal request into the provider's specific format and translate the response back.
 
@@ -11,7 +11,7 @@ Adapters are selected automatically based on the `provider` field in a model's c
 
 ---
 
-## Adapter Overview
+## Adapter overview
 
 | Provider ID | Class | Protocol | Notes |
 |-------------|-------|----------|-------|
@@ -25,7 +25,7 @@ Adapters are selected automatically based on the `provider` field in a model's c
 
 ---
 
-## OpenAI Adapter
+## OpenAI adapter
 
 Uses the official `openai` Node.js SDK.
 
@@ -47,7 +47,7 @@ Uses the official `openai` Node.js SDK.
 
 ---
 
-## Anthropic Adapter
+## Anthropic adapter
 
 Uses the official `@anthropic-ai/sdk` Node.js SDK.
 
@@ -79,7 +79,7 @@ Uses the official `@anthropic-ai/sdk` Node.js SDK.
 
 ---
 
-## Gemini Adapter
+## Gemini adapter
 
 Uses the `openai` SDK pointed at Google's OpenAI-compatible base URL (`https://generativelanguage.googleapis.com/v1beta/openai`). No format conversion is needed — Gemini's compatibility layer handles it.
 
@@ -94,7 +94,7 @@ Uses the `openai` SDK pointed at Google's OpenAI-compatible base URL (`https://g
 
 ---
 
-## Ollama Adapter
+## Ollama adapter
 
 Uses the `openai` SDK pointed at the Ollama host. No API key is required (Ollama has no auth by default).
 
@@ -114,7 +114,7 @@ If you run Ollama on a different machine, change the `endpoint` to match. Router
 
 ---
 
-## Custom Adapter
+## Custom adapter
 
 For any provider that exposes an OpenAI-compatible `/v1/chat/completions` endpoint.
 
@@ -136,7 +136,7 @@ This adapter works with LM Studio, llama.cpp server, vLLM, LocalAI, DeepSeek, an
 
 ---
 
-## Mistral, Cohere, xAI
+## Mistral, cohere, xAI
 
 These providers use the OpenAI-compatible protocol. Register them using the `custom` adapter with the appropriate `endpoint` and `apiKey`:
 
@@ -158,7 +158,7 @@ These providers use the OpenAI-compatible protocol. Register them using the `cus
 
 ---
 
-## Web Session Adapters (`anthropic-web`, `openai-web`)
+## Web session adapters (`anthropic-web`, `openai-web`)
 
 > **⚠️ Unofficial, use at your own risk.** These adapters authenticate with a **browser session cookie** instead of an official API key, replaying the same internal endpoints the provider's own web/chat interface uses. This is not an officially supported integration path. It relies on undocumented behaviour that can change or break at any time, and using it **may violate the provider's Terms of Service**. Evaluate that risk yourself before using this feature.
 
@@ -180,9 +180,9 @@ Credentials are encrypted at rest (`encryptCredential`/`decryptCredential`, AES-
 
 ---
 
-## Timeout Handling
+## Timeout handling
 
-Two separate timeouts apply. The model `timeout` field (ms, default `60000`) is the total-duration cap of one upstream call, for streaming and non-streaming requests alike; the SDK clients never retry on their own (`maxRetries: 0`), so the cap is not multiplied — retry and failover are Routerly's job. The router `timeoutMs` (default `2000` ms, `0` disables it) is a time-to-first-token budget for streaming requests only. A timed-out attempt fails over to the next candidate and is recorded as `outcome: "timeout"` in usage records; the `health` policy penalises the model accordingly. When every candidate fails before any byte is sent, streaming and non-streaming requests both get HTTP 503 (`server_error`).
+Two separate timeouts apply. The model `timeout` field (ms, default `60000`) is the total-duration cap of one upstream call, for streaming and non-streaming requests alike; the SDK clients never retry on their own (`maxRetries: 0`), so the cap is not multiplied — retry and failover are Routerly's job. The router `timeoutMs` (default `30000` ms for a new router, `0` disables it) is a per-attempt budget: with streaming it bounds the wait for the first chunk, without streaming it bounds the wait for the whole response, since there the first byte is the full answer. The shorter of the two timeouts wins. A timed-out attempt fails over to the next candidate and is recorded as `outcome: "timeout"` in usage records; the `health` policy penalises the model accordingly. A cold local model (`ollama`, `custom`) can take longer than 2 s to produce its first token and fails with "Upstream provider error": for routers that include one, set `timeoutMs` to `30000` or more. The dashboard (Advanced settings, also in the new-router form) and `routerly router show/edit/create/model add` warn when the timeout is below 10 s with a local model; the default for a new router is `30000`. When every candidate fails before any byte is sent, streaming and non-streaming requests both get HTTP 503 (`server_error`).
 
 ---
 

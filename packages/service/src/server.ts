@@ -12,12 +12,24 @@ import { anthropicRoutes } from './modules/api-reverse-proxy/anthropic.js';
 import { passthroughHandler } from './modules/api-reverse-proxy/passthrough.js';
 import { routerPassthroughRoutes } from './modules/api-reverse-proxy/router-passthrough.js';
 import { mcpHttpRoutes } from './modules/mcp/http.js';
+import { mcpGatewayHttpRoutes } from './modules/mcp/gateway/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
 import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
+import { migrateSso } from './modules/sso/migrate.js';
+import { migrateRefreshTokens } from './modules/auth/migrate-refresh-tokens.js';
+import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
+import { runOnce } from './modules/config/run-once.js';
+import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
+import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
+import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
+import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
+import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
 import { pingTelemetry } from './modules/telemetry/telemetry.js';
+import { warnExpiringTokens } from './modules/tokens/tokens.js';
+import { startCatalogSync } from './modules/catalog/sync.js';
 import { updateChecker } from './modules/update-checker/update-checker.js';
 import { protocolError, protocolForUrl } from './lib/protocol-errors.js';
 import { bootstrap } from './bootstrap/index.js';
@@ -82,6 +94,14 @@ export async function buildServer() {
       reply.removeHeader('vary');
     }
   });
+  // A DELETE with `Content-Type: application/json` and no body (some clients always send the header) is a DELETE
+  // without body: drop the header before parsing, so Fastify does not reject it as an empty JSON body (400 FST_ERR_CTP_EMPTY_JSON_BODY).
+  fastify.addHook('onRequest', async (req) => {
+    if (req.method === 'DELETE' && req.headers['content-type']?.startsWith('application/json')
+        && !req.headers['content-length'] && !req.headers['transfer-encoding']) {
+      delete req.headers['content-type'];
+    }
+  });
 
   // ─── Dashboard static files (served before auth plugin) ───────────────────
   if (settings.dashboardEnabled) {
@@ -137,6 +157,7 @@ export async function buildServer() {
 
   // ─── MCP Streamable HTTP endpoint (self-authenticating, in auth skip list) ──
   await fastify.register(mcpHttpRoutes);
+  await fastify.register(mcpGatewayHttpRoutes);
 
   // ─── Root redirect ────────────────────────────────────────────────────────
   fastify.get('/', async (_req, reply) => {
@@ -159,6 +180,7 @@ export async function buildServer() {
 export async function startServer() {
   if (isMcpStdio()) console.log = console.error;
   await initConfigDirs();
+  await secureUsageFile();
 
   // Permission guard runs first, before anything else reads or writes a
   // config file (including both migrations below) — an unsafe secrets file
@@ -197,8 +219,17 @@ export async function startServer() {
     process.stdout.write(`[startup] re-enabled ${reenabled.length} module(s): ${reenabled.join(', ')} (all modules are always active)\n`);
   }
 
+  const strippedPerms = await migrateRolePermissions();
+  if (strippedPerms > 0) {
+    process.stdout.write(`[startup] removed the obsolete modules:manage permission from ${strippedPerms} role/channel record(s)\n`);
+  }
+
   await loadSecret();
   await loadCredentialKey();
+  const sso = await migrateSso();
+  if (sso.provider || sso.users) process.stdout.write(`[startup] single sign-on: migrated the old OIDC configuration to the sign-in system "oidc" (${sso.users} account(s))\n`);
+  const sessions = await migrateRefreshTokens();
+  if (sessions > 0) process.stdout.write(`[startup] sessions: moved ${sessions} refresh token(s) to the list of sessions\n`);
   const settings = await readConfig('settings');
 
   if (settings.telemetry?.enabled === true) {
@@ -221,10 +252,40 @@ export async function startServer() {
 
   const server = await buildServer();
 
+  // ROUT-923: the optimizers switch. Here and not in a module's migrate(): the kernel logs and
+  // continues on a failed module migration, and a failure must stop the boot, never serve with
+  // optimizers switched off by mistake. runOnce records only success, so a failed run is retried.
+  await runOnce('optimizers-enabled-rout-923', async () => {
+    const n = await migrateOptimizersEnabled();
+    if (n > 0) console.log(`[startup] optimizers: ${n} router(s) with optimizers running today switched on (routers.json backed up)`);
+  });
+
+  // ROUT-924: the security switch, same rules as the optimizers switch above (runOnce, backup, boot stops on failure).
+  await runOnce('security-enabled-rout-924', async () => {
+    const { changed, inlineOnly } = await migrateSecurityEnabled();
+    if (changed > 0) console.log(`[startup] security: ${changed} router(s) with guardrails or PII running today switched on (routers.json backed up)`);
+    if (inlineOnly.length > 0) console.log(`[startup] security: router(s) without a security profile, inline guardrails/PII no longer applied on passthrough and orchestrator candidates: ${inlineOnly.join(', ')}`);
+  });
+
+  // ROUT-943: candidates of an orchestrator now get guardrails, PII and optimizers. Listed once, at the upgrade; nothing is switched on.
+  await runOnce('candidate-processing-rout-927', async () => {
+    const names = await candidatesNowProcessed();
+    if (names.length > 0) console.log(`[startup] orchestrator candidates: guardrails, PII, optimizers and rewrite now also apply when reached through an orchestrator: ${names.join(', ')}`);
+  });
+
+  // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
+  await runOnce('compactor-enabled-rout-926', async () => {
+    const n = await migrateCompactorEnabled();
+    if (n > 0) console.log(`[startup] compactor: ${n} saved router config(s) marked enabled, they keep running (routers.json backed up)`);
+  });
+
   if (isMcpStdio()) return;
 
   try {
     await server.listen({ port: effectivePort(settings), host: settings.host });
+    const warnTokens = () => void warnExpiringTokens(server.log).catch(() => { /* non-fatal */ });
+    warnTokens();
+    setInterval(warnTokens, 86_400_000).unref();
     // The 60s integration push is started by the observability module (kernel start).
     // Skipped outside production by default: a dev checkout's package.json version
     // is never bumped by the release job on develop/main (see docs/contributing/
@@ -236,6 +297,8 @@ export async function startServer() {
     if (updateCheckWanted && process.env['ROUTERLY_DISABLE_UPDATE_CHECK'] !== 'true') {
       updateChecker.start(pkgVersion, settings.channel ?? 'latest');
     }
+    // Apply the provider catalog to registered models at startup and on the cache TTL.
+    startCatalogSync(pkgVersion);
   } catch (err) {
     server.log.error(err);
     process.exit(1);

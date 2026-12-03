@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -114,6 +114,8 @@ describe('groupTimeline', () => {
     const proxy = groups.find((g) => g.events[0]!.kind === 'proxy')!;
     expect(mcp).toMatchObject({ userId: 'u1', correlated: false, cost: null, attempts: 0 });
     expect(mcp.events[0]).toMatchObject({ name: 'list_routers', cost: null });
+    const viaGateway = groupTimeline([], [act({ gatewayId: 'main', serverId: 'demo', secretName: 'Claude' }), act({ gatewayId: 'main', anonymous: true })]);
+    expect(viaGateway.flatMap((g) => g.events).map((e) => [e.gatewayId, e.secretName ?? (e.anonymous ? 'anon' : '')]).sort()).toEqual([['main', 'Claude'], ['main', 'anon']]);
     expect(proxy).toMatchObject({ routerId: 'rt1', tokenId: 'tk' });
     expect(proxy.events[0]).toMatchObject({ name: 'GET /v1/models', status: 200, cost: null });
   });
@@ -163,5 +165,34 @@ describe('filterGroups / timelineTotals', () => {
     const usageTotal = usage.filter((r) => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
     expect(t.cost).toBeCloseTo(usageTotal, 10);
     expect(t).toMatchObject({ groups: 4, events: 5, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
+  });
+
+  it('totals: MCP / proxy activity is an event, never a request, a cost or an unpriced call (ROUT-588)', () => {
+    const onlyMcp = timelineTotals(groupTimeline([], [act(), act({ id: 'a2', kind: 'proxy', name: 'GET /x' })]));
+    expect(onlyMcp).toMatchObject({ groups: 2, requests: 0, events: 2, cost: 0, unpricedCalls: 0, eventsByKind: { mcp: 1, proxy: 1 } });
+    const mixed = timelineTotals(groupTimeline([rec({ cost: null }), rec({ cost: 0.1 })], [act()]));
+    expect(mixed).toMatchObject({ groups: 3, requests: 2, events: 3, unpricedCalls: 1 });
+    expect(mixed.cost).toBeCloseTo(0.1, 10);
+  });
+
+  it('totals: a call without a token count is not an unpriced call, it is counted by its own cause (ROUT-663)', () => {
+    const t = timelineTotals(groupTimeline([
+      rec({ cost: null, tokensUnknown: true, inputTokens: 0, outputTokens: 0 }),
+      rec({ cost: null }),
+      rec({ cost: 0.2 }),
+    ], []));
+    expect(t).toMatchObject({ requests: 3, unpricedCalls: 1, unknownTokenCalls: 1 });
+    expect(t.cost).toBeCloseTo(0.2, 10);
+    expect(unpricedCalls([{ cost: null, tokensUnknown: true }, { cost: null }, { cost: 1 }])).toBe(1);
+    expect(unknownTokenCalls([{ tokensUnknown: true }, {}, { tokensUnknown: false }])).toBe(1);
+  });
+});
+
+describe('knownCost (ROUT-778)', () => {
+  it('sums known costs, is null only when there are calls and none is priced, 0 for no calls', () => {
+    expect(knownCost([])).toBe(0);
+    expect(knownCost([{ cost: null }, {}])).toBeNull();
+    expect(knownCost([{ cost: null }, { cost: 0.25 }, { cost: 0 }])).toBe(0.25);
+    expect(knownCost([{ cost: 0 }])).toBe(0);
   });
 });

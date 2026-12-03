@@ -38,7 +38,15 @@ jobs:
             git fetch origin docs-versions
             git checkout FETCH_HEAD -- website/versioned_docs website/versioned_sidebars website/versions.json
             git reset
+            # The snapshots of this ref are the corrected ones (MDX and anchor
+            # fixes); docs-versions keeps the old copies of 0.1.5-0.3.0.
+            git checkout HEAD -- website/versioned_docs website/versioned_sidebars
           fi
+
+      # The newest release tag ahead of the last stable cut is built as
+      # "X.Y.Z (unstable)" (see scripts/docs-prerelease.mjs). Nothing is saved.
+      - name: Add unstable release documentation
+        run: node scripts/docs-prerelease.mjs
 
       - name: Build website
         run: npm run build --prefix website

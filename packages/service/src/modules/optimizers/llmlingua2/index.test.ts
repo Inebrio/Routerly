@@ -227,6 +227,33 @@ describe('llmlingua-2 optimizer', () => {
     expect(registry.get('llmlingua-2')).toBe(llmlingua2Optimizer)
   })
 
+  it('a proxied request with a runtime that cannot load leaves the prompt intact and traces the real cause', async () => {
+    const container = new ServiceContainer()
+    const events = new EventBus()
+    container.register(PROXY_PIPELINE, new ProcessorRegistry<ProxyContext>())
+    await optimizerCoreModule.register({ container, events })
+    await llmlingua2Module.register({ container, events })
+    const proc = container.resolve(PROXY_PIPELINE).orderedFor('request.preprocess').find((p) => p.id === 'optimizer.apply')!
+    vi.spyOn(model, 'isModelAvailable').mockReturnValue(true)
+    const failure = model.classifyRuntimeFailure(Object.assign(
+      new Error('Error loading shared library ld-linux-x86-64.so.2 (needed by libonnxruntime.so.1)'),
+      { code: 'ERR_DLOPEN_FAILED' },
+    ))
+    vi.spyOn(model, 'runtimeProblem').mockReturnValue(failure)
+    vi.spyOn(model, 'isRuntimeInstalled').mockReturnValue(false)
+    const emit = vi.fn()
+    const ctx = { ...ctxWith([{ role: 'user', content: 'please summarise this long text for me' }]), emit } as ProxyContext
+    const before = structuredClone(readMessages(ctx.request))
+
+    await proc.run(ctx)
+
+    const steps = emit.mock.calls.map((c) => c[0]).filter((e) => e.message === 'optimizer:step').map((e) => e.details)
+    expect(steps).toEqual([expect.objectContaining({ id: 'llmlingua-2', outcome: 'skipped', reason: 'unsupported-request' })])
+    expect(steps[0].detail).toContain('ERR_DLOPEN_FAILED')
+    expect(steps[0].detail).not.toMatch(/not installed/)
+    expect(readMessages(ctx.request)).toEqual(before)
+  })
+
   it('module manifest depends on optimizer-core', () => {
     expect(llmlingua2Module.manifest.id).toBe('optimizer-llmlingua2')
     expect(llmlingua2Module.manifest.dependsOn).toEqual({ 'optimizer-core': `^${PRODUCT_VERSION}` })

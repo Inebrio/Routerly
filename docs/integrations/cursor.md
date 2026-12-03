@@ -18,8 +18,8 @@ Download Cursor from [cursor.com](https://cursor.com).
 ## Configure
 
 1. Open Cursor → **Settings** → **Cursor Settings** → **Models**.
-2. Scroll to **OpenAI API Key** and enter: `sk-rt-YOUR_ROUTER_TOKEN`
-3. Enable **Override OpenAI Base URL** and set it to: `http://localhost:3000/v1`
+2. Scroll to **OpenAI API key** and enter: `sk-rt-YOUR_ROUTER_TOKEN`
+3. Enable **Override OpenAI base URL** and set it to: `http://localhost:3000/v1`
 4. Click **Verify** to confirm the connection.
 
 :::note
@@ -48,7 +48,7 @@ or in `.cursor/mcp.json` to scope it to one router:
 ```
 
 The token is a personal MCP token (`sk-rt-mcp-…`), not a router token:
-create one with `routerly mcp token create cursor` or from **Profile → MCP**
+create one with `routerly token create cursor --for mcp` or from **Profile → Access tokens**
 in the dashboard. See [Connect an MCP client](../guides/mcp-clients.md#cursor).
 
 ---

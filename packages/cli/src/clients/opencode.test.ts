@@ -144,6 +144,14 @@ describe('plan + apply', () => {
     expect(parsed.provider.routerly.options.baseURL).toBe('https://routerly.example.com/v1');
   });
 
+  it('plan refuses to overwrite a config file that is not valid JSON', async () => {
+    await mkdir(join(fakeHome, '.config', 'opencode'), { recursive: true });
+    await writeFile(configPath(), '{ "theme": ', 'utf-8');
+    const target = { baseUrl: 'https://routerly.example.com', token: 'sk-rt-test', wireFormat: 'openai' as const };
+    await expect(opencodeIntegration.plan(target)).rejects.toThrow(/not valid JSON/);
+    expect(await readFile(configPath(), 'utf-8')).toBe('{ "theme": ');
+  });
+
   it('plan is idempotent: applying then re-planning with the same target yields identical after', async () => {
     const target = { baseUrl: 'https://routerly.example.com', token: 'sk-rt-test', wireFormat: 'openai' as const };
     const first = await opencodeIntegration.plan(target);

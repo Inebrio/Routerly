@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, act, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterRoutingTab } from './RouterRoutingTab';
@@ -22,6 +22,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getProfiles: vi.fn(),
   assignRouterProfiles: vi.fn(),
+  getRouterPrivacy: vi.fn(() => Promise.resolve({ requirements: { effective: {}, router: null, active: false }, destinations: [] })),
 }));
 
 // ponytail: useBlocker requires a data router; mock the hook so MemoryRouter works
@@ -44,7 +45,7 @@ vi.mock('../../components/SearchableSelect', () => ({
     placeholder,
     disabled,
   }: {
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; blocked?: string }[];
     value: string;
     onChange: (v: string) => void;
     placeholder?: string;
@@ -57,7 +58,7 @@ vi.mock('../../components/SearchableSelect', () => ({
       disabled={disabled}
     >
       <option value="">—</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} data-blocked={o.blocked}>{o.label}</option>)}
     </select>
   ),
 }));
@@ -140,6 +141,11 @@ const mockRouterWithSemanticIntent = {
   ],
 };
 
+async function openAdvanced(n = 0) {
+  const buttons = await screen.findAllByRole('button', { name: /advanced settings/i });
+  await userEvent.click(buttons[n]!);
+}
+
 function renderTab(router: Record<string, unknown> = mockRouter) {
   function LayoutWrapper() {
     return <Outlet context={{ router, setRouter: vi.fn() }} />;
@@ -158,7 +164,7 @@ function renderTab(router: Record<string, unknown> = mockRouter) {
 const sampleProfiles = [
   { id: 'auto', kind: 'routing', version: 1, label: 'Auto', policies: [{ type: 'cheapest', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best', builtin: true },
   { id: 'builtin-balanced', kind: 'routing', version: 1, label: 'Balanced', policies: [], selector: 'argmax', fallbackStrategy: 'next-best', builtin: true },
-  { id: 'user-custom', kind: 'routing', version: 2, label: 'My Profile', policies: [], selector: 'cheapest', fallbackStrategy: 'abort', builtin: false },
+  { id: 'user-custom', kind: 'routing', version: 2, label: 'My profile', policies: [], selector: 'argmax', fallbackStrategy: 'abort', builtin: false },
 ];
 
 beforeEach(() => {
@@ -172,6 +178,12 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 // ── Initial render ────────────────────────────────────────────────────────────
+
+/** Policy parameters live in the closed Advanced settings (L13). */
+async function openAdvancedSettings() {
+  const buttons = await waitFor(() => screen.getAllByRole('button', { name: 'Advanced settings' }));
+  for (const b of buttons) if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
+}
 
 describe('RouterRoutingTab — initial render', () => {
   it('shows loading spinner while getModels is pending', async () => {
@@ -198,7 +210,7 @@ describe('RouterRoutingTab — initial render', () => {
     await waitFor(() => screen.getByText('No target models configured.'));
   });
 
-  it('renders Save Routing Configuration button', async () => {
+  it('renders Save routing configuration button', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
   });
@@ -215,8 +227,8 @@ describe('RouterRoutingTab — loads existing policies', () => {
   it('renders pre-existing policies', async () => {
     renderTab(mockRouterWithPolicies);
     await waitFor(() => {
-      expect(screen.queryByText('Health Policy')).not.toBeNull();
-      expect(screen.queryByText('Cheapest Policy')).not.toBeNull();
+      expect(screen.queryByText('Health policy')).not.toBeNull();
+      expect(screen.queryByText('Cheapest policy')).not.toBeNull();
     });
   });
 
@@ -231,7 +243,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
 
   it('shows correct name for llm policy type', async () => {
     renderTab(mockRouterWithLlmPolicy);
-    await waitFor(() => screen.getByText('AI Routing Policy'));
+    await waitFor(() => screen.getByText('AI routing policy'));
   });
 
   it('shows correct name for rate-limit policy type', async () => {
@@ -239,7 +251,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
-    await waitFor(() => screen.getByText('Rate Limit Policy'));
+    await waitFor(() => screen.getByText('Rate limit policy'));
   });
 
   it('shows correct name for budget-remaining policy type', async () => {
@@ -247,7 +259,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'budget-remaining', enabled: true }],
     });
-    await waitFor(() => screen.getByText('Budget Remaining Policy'));
+    await waitFor(() => screen.getByText('Budget remaining policy'));
   });
 
   it('shows correct name for semantic-intent policy type', async () => {
@@ -255,7 +267,7 @@ describe('RouterRoutingTab — loads existing policies', () => {
       ...mockRouter,
       policies: [{ type: 'semantic-intent', enabled: true, config: { embedding_model: '', intents: {} } }],
     });
-    await waitFor(() => screen.getByText('Semantic Intent Policy'));
+    await waitFor(() => screen.getByText('Semantic intent policy'));
   });
 
   it('router without policies key → empty array (no crash)', async () => {
@@ -299,34 +311,35 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'health');
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
   });
 
   it('adds a performance policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'performance');
-    await waitFor(() => screen.getByText('Performance Policy'));
+    await waitFor(() => screen.getByText('Performance policy'));
   });
 
   it('adds a context policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'context');
-    await waitFor(() => screen.getByText('Context Policy'));
+    await waitFor(() => screen.getByText('Context policy'));
   });
 
   it('adds a capability policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'capability');
-    await waitFor(() => screen.getByText('Capability Policy'));
+    await waitFor(() => screen.getByText('Capability policy'));
   });
 
   it('adds a fairness policy and shows window input', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'fairness');
+    await openAdvancedSettings();
     await waitFor(() => screen.getByText('Window (minutes)'));
   });
 
@@ -334,13 +347,30 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'model-preference');
-    await waitFor(() => screen.getByText(/Bonus/));
+    await waitFor(() => screen.getByText('When the client picks a model'));
+    // the bonus is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText(/Bonus \(/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    screen.getByText(/Bonus \(/);
+  });
+
+  it('adds a quota-first policy and shows its options', async () => {
+    renderTab();
+    const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
+    await userEvent.selectOptions(sel, 'quota-first');
+    await waitFor(() => screen.getByText('When free quota is exhausted'));
+    screen.getByText('Use only as last resort');
+    // the base score is a parameter: inside the closed Advanced settings (L13)
+    expect(screen.queryByText('Base score (0–1)')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /advanced settings/i }));
+    screen.getByText('Base score (0–1)');
   });
 
   it('adds a rate-limit policy and shows window and max-calls inputs', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'rate-limit');
+    await openAdvancedSettings();
     await waitFor(() => screen.getByText('Max calls per window'));
   });
 
@@ -348,14 +378,14 @@ describe('RouterRoutingTab — add / remove policies', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'budget-remaining');
-    await waitFor(() => screen.getByText('Budget Remaining Policy'));
+    await waitFor(() => screen.getByText('Budget remaining policy'));
   });
 
   it('adds a cheapest policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'cheapest');
-    await waitFor(() => screen.getByText('Cheapest Policy'));
+    await waitFor(() => screen.getByText('Cheapest policy'));
   });
 
   it('removes a policy via the remove button', async () => {
@@ -370,10 +400,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
   });
 
   it('once all policies added, add-policy select is disabled', async () => {
-    // Add all 11 policy types
+    // Add every policy type (decision included, ROUT-896)
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -385,51 +415,51 @@ describe('RouterRoutingTab — add / remove policies', () => {
 // ── LLM policy specific fields ────────────────────────────────────────────────
 
 describe('RouterRoutingTab — LLM policy fields', () => {
-  it('renders Routing Models section for llm policy', async () => {
+  it('renders Routing models section for llm policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByText('Routing Models'));
+    await waitFor(() => screen.getByText('Routing models'));
   });
 
-  it('llm policy shows Auto Routing checkbox checked by default', async () => {
+  it('llm policy shows Auto routing checkbox checked by default', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
     await waitFor(() => {
-      const autoChk = screen.getByRole('checkbox', { name: /auto routing/i }) as HTMLInputElement;
+      const autoChk = screen.getByRole('switch', { name: /auto routing/i }) as HTMLInputElement;
       expect(autoChk.checked).toBe(true);
     });
   });
 
-  it('unchecking Auto Routing shows Additional Prompt Info textarea', async () => {
+  it('unchecking Auto routing shows Additional prompt info textarea', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     await waitFor(() => screen.getByPlaceholderText(/Extra instructions to include in the routing prompt/));
   });
 
-  it('typing in Additional Prompt Info textarea works', async () => {
+  it('typing in Additional prompt info textarea works', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     const ta = await waitFor(() => screen.getByPlaceholderText(/Extra instructions/) as HTMLTextAreaElement);
     await userEvent.type(ta, 'prefer fast models');
     expect(ta.value).toContain('prefer fast models');
   });
 
-  it('re-checking Auto Routing hides Additional Prompt Info textarea', async () => {
+  it('re-checking Auto routing hides Additional prompt info textarea', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i })); // off
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i })); // off
     await waitFor(() => screen.getByPlaceholderText(/Extra instructions/));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i })); // on again
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i })); // on again
     await waitFor(() => expect(screen.queryByPlaceholderText(/Extra instructions/)).toBeNull());
   });
 
@@ -439,7 +469,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: false } }],
       models: [{ modelId: 'openai/gpt-4o' }],
     });
-    await waitFor(() => screen.getByText('Prompt Definition'));
+    await waitFor(() => screen.getByText('Prompt definition'));
   });
 
   it('adds a fallback LLM model', async () => {
@@ -452,8 +482,8 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => screen.getByText('Add Fallback Model'));
-    await userEvent.click(screen.getByText('Add Fallback Model'));
+    await waitFor(() => screen.getByText('Add fallback model'));
+    await userEvent.click(screen.getByText('Add fallback model'));
     // Two model rows should now appear (primary + fallback)
     await waitFor(() => {
       const rows = document.querySelectorAll('[id^="llm-model-row-"]');
@@ -497,7 +527,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => document.querySelector('#llm-model-row-0'));
+    await waitFor(() => expect(document.querySelector('#llm-model-row-0')).not.toBeNull());
     const modelSel = document.querySelectorAll('[data-testid="searchable-Select model"]')[0] as HTMLSelectElement;
     await userEvent.selectOptions(modelSel, 'openai/gpt-4o-mini');
     expect(modelSel.value).toBe('openai/gpt-4o-mini');
@@ -507,23 +537,17 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    // Click the Advanced summary (details toggle)
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    expect(details).not.toBeNull();
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
   });
 
   it('toggles Memory checkbox in advanced section', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
-    const memoryCb = screen.getByRole('checkbox', { name: /memory/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
+    const memoryCb = screen.getByRole('switch', { name: /memory/i }) as HTMLInputElement;
     expect(memoryCb.checked).toBe(false);
     await userEvent.click(memoryCb);
     expect(memoryCb.checked).toBe(true);
@@ -535,11 +559,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /thinking/i }));
-    const thinkingCb = screen.getByRole('checkbox', { name: /thinking/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /thinking/i }));
+    const thinkingCb = screen.getByRole('switch', { name: /thinking/i }) as HTMLInputElement;
     expect(thinkingCb.checked).toBe(false);
     await userEvent.click(thinkingCb);
     expect(thinkingCb.checked).toBe(true);
@@ -549,11 +571,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
-    await waitFor(() => screen.getByRole('checkbox', { name: /include reason/i }));
-    const cb = screen.getByRole('checkbox', { name: /include reason/i }) as HTMLInputElement;
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /include reason/i }));
+    const cb = screen.getByRole('switch', { name: /include reason/i }) as HTMLInputElement;
     await userEvent.click(cb);
     expect(cb.checked).toBe(true);
   });
@@ -562,9 +582,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     // Use label text to find the right input to avoid 'auto' ambiguity
     const maxTokensLabel = screen.getByText('Max completion tokens');
@@ -578,9 +596,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -594,9 +610,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -610,8 +624,9 @@ describe('RouterRoutingTab — LLM policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: true } }],
     });
-    await waitFor(() => screen.getByText('Max prompt chars').closest('details') ?? document.body);
-    expect(screen.queryByRole('checkbox', { name: /caching/i })).toBeNull();
+    await openAdvanced();
+    await waitFor(() => screen.getByText('Max prompt chars'));
+    expect(screen.queryByRole('switch', { name: /caching/i })).toBeNull();
   });
 
   it('llm policy pre-existing with memory=true shows memoryCount input', async () => {
@@ -623,6 +638,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, memory: true, memoryCount: 10 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('10'));
   });
 
@@ -635,6 +651,7 @@ describe('RouterRoutingTab — LLM policy fields', () => {
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, memory: true, memoryCount: 5 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('5'));
     const memCountInput = screen.getByDisplayValue('5') as HTMLInputElement;
     const { fireEvent } = await import('@testing-library/react');
@@ -646,11 +663,11 @@ describe('RouterRoutingTab — LLM policy fields', () => {
 // ── Semantic Intent policy fields ─────────────────────────────────────────────
 
 describe('RouterRoutingTab — semantic-intent policy fields', () => {
-  it('renders Embedding Models section for semantic-intent policy', async () => {
+  it('renders Embedding models section for semantic-intent policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getByText('Embedding Models'));
+    await waitFor(() => screen.getByText('Embedding models'));
   });
 
   it('renders Intents section for semantic-intent policy', async () => {
@@ -717,29 +734,18 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     expect(screen.queryAllByText('technical').length).toBeGreaterThan(0);
   });
 
-  it('expanding intent shows examples', async () => {
+  it('intents are open cards: examples are visible without clicking anything', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
-    await waitFor(() => screen.getAllByText('support'));
-    // Click the intent row (the one inside the intent list, not a badge)
-    const intentRows = document.querySelectorAll('[title="Remove intent"]');
-    const _supportRow = Array.from(intentRows).find(btn =>
-      btn.closest('div')?.previousSibling?.textContent?.includes('support') ||
-      btn.closest('div[style]')?.textContent?.includes('support')
-    );
-    // Expand by clicking the header row of the first intent
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement ??
-      screen.getAllByText('support')[0]!.closest('[style*="padding"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
+    expect(screen.getByDisplayValue('I need assistance')).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
   });
 
   it('adds an example to an intent', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.type(exInput, 'please assist me{Enter}');
     await waitFor(() => screen.getByDisplayValue('please assist me'));
@@ -748,10 +754,8 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('Escape key clears example input', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.type(exInput, 'test{Escape}');
     expect(exInput.value).toBe('');
@@ -768,8 +772,6 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('edits an existing example', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
     await userEvent.clear(exInput);
@@ -780,8 +782,6 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('removes an example from intent', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getAllByTitle('Remove example'));
     const removeExBtn = screen.getAllByTitle('Remove example')[0]! as HTMLButtonElement;
     await userEvent.click(removeExBtn);
@@ -792,9 +792,7 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
     expect(screen.queryByText('Ambiguity margin')).not.toBeNull();
   });
@@ -813,8 +811,8 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
         config: { embedding_model: 'openai/text-embedding-3-small', embedding_fallback_models: [], intents: {} },
       }],
     });
-    await waitFor(() => screen.getByText('Embedding Models'));
-    await userEvent.click(screen.getByText('Add Fallback Model'));
+    await waitFor(() => screen.getByText('Embedding models'));
+    await userEvent.click(screen.getByText('Add fallback model'));
     await waitFor(() => {
       const rows = document.querySelectorAll('[id^="sem-model-row-"]');
       expect(rows.length).toBe(2);
@@ -852,6 +850,28 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     expect(screen.queryAllByText('technical').length).toBeGreaterThan(0);
   });
 
+  it('decision policy in mode intents: its intents are associated with the target models the same way (ROUT-896)', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [{ modelId: 'openai/gpt-4o' }],
+      policies: [{
+        type: 'decision' as const,
+        enabled: true,
+        config: { model: 'typesafe/jev', mode: 'intents', intents: { support: { examples: ['help me'], candidate_models: [] } } },
+      }],
+    });
+    await waitFor(() => expect(screen.queryAllByText('support').length).toBeGreaterThan(0));
+    const chip = screen.getAllByRole('button').find(b => b.textContent === 'support')!;
+    await userEvent.click(chip);
+    await waitFor(() => expect(screen.getAllByRole('button').find(b => b.textContent === 'support')!.getAttribute('style')).toContain('var(--primary)'));
+  });
+
+  it.each([['models', true], ['intents', false]])('decision policy in mode %s: per-model prompt field shown = %s (ROUT-896)', async (mode, shown) => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }], policies: [{ type: 'decision' as const, enabled: true, config: { model: 'typesafe/jev', mode } }] });
+    await waitFor(() => screen.getByText('Target models'));
+    expect(screen.queryByText('Prompt definition') !== null).toBe(shown);
+  });
+
   it('toggle intent association for a model', async () => {
     renderTab(mockRouterWithSemanticIntent);
     await waitFor(() => expect(screen.queryAllByText('technical').length).toBeGreaterThan(0));
@@ -883,12 +903,12 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
     const bigHeader = screen.getByText('big').closest('div[style]') as HTMLElement;
     await userEvent.click(bigHeader);
     // Should show "+ 2 more examples" button
-    await waitFor(() => screen.getByText(/\+ 2 more example/));
-    await userEvent.click(screen.getByText(/\+ 2 more example/));
+    await waitFor(() => screen.getByText(/Show 2 more/));
+    await userEvent.click(screen.getByText(/Show 2 more/));
     // Now should show "Show less"
     await waitFor(() => screen.getByText('Show less'));
     await userEvent.click(screen.getByText('Show less'));
-    await waitFor(() => screen.getByText(/\+ 2 more example/));
+    await waitFor(() => screen.getByText(/Show 2 more/));
   });
 
   it('shows empty-examples message when intent has no examples', async () => {
@@ -909,10 +929,8 @@ describe('RouterRoutingTab — semantic-intent policy fields', () => {
   it('existing intent: Enter key with empty example input does nothing', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     await userEvent.click(exInput);
     await userEvent.keyboard('{Enter}');
     // No extra example added — verify input is still there and no error thrown
@@ -928,6 +946,7 @@ describe('RouterRoutingTab — fairness policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'fairness', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('60'));
     const input = screen.getByDisplayValue('60') as HTMLInputElement;
     await userEvent.clear(input);
@@ -944,6 +963,7 @@ describe('RouterRoutingTab — model-preference policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'model-preference', enabled: true }],
     });
+    await userEvent.click(await screen.findByRole('button', { name: /advanced settings/i }));
     await waitFor(() => screen.getByDisplayValue('1'));
     const input = screen.getByDisplayValue('1') as HTMLInputElement;
     await userEvent.clear(input);
@@ -960,6 +980,7 @@ describe('RouterRoutingTab — rate-limit policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('1'));
     const windowInput = screen.getByDisplayValue('1') as HTMLInputElement;
     expect(windowInput.value).toBe('1');
@@ -972,6 +993,7 @@ describe('RouterRoutingTab — rate-limit policy fields', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByPlaceholderText('none'));
     const maxCallsInput = screen.getByPlaceholderText('none') as HTMLInputElement;
     await userEvent.type(maxCallsInput, '100');
@@ -990,10 +1012,10 @@ describe('RouterRoutingTab — rate-limit policy fields', () => {
   });
 });
 
-// ── Target Models ─────────────────────────────────────────────────────────────
+// ── Target models ─────────────────────────────────────────────────────────────
 
 describe('RouterRoutingTab — target models', () => {
-  it('clicking Add Target Model adds a model row', async () => {
+  it('clicking Add target model adds a model row', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /add target model/i }));
     await userEvent.click(screen.getByRole('button', { name: /add target model/i }));
@@ -1030,7 +1052,7 @@ describe('RouterRoutingTab — target models', () => {
     expect(opts).not.toContain('openai/text-embedding-3-small');
   });
 
-  it('Add Target Model is disabled when all models are used', async () => {
+  it('Add target model is disabled when all models are used', async () => {
     mockGetModels.mockResolvedValueOnce([chatModel]);
     renderTab({
       ...mockRouter,
@@ -1118,7 +1140,7 @@ describe('RouterRoutingTab — save', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
     await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => screen.queryByText('Saved!'), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText('Saved!')).not.toBeNull(), { timeout: 4000 });
   });
 
   it('save payload includes policies with enabled=true and stripped internalId', async () => {
@@ -1181,7 +1203,7 @@ describe('RouterRoutingTab — isDirty detection', () => {
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'health');
     // isDirty = true now; to verify, we just check that the modal doesn't show until navigation
-    expect(screen.queryByText('Unsaved Changes')).toBeNull();
+    expect(screen.queryByText('Unsaved changes')).toBeNull();
   });
 });
 
@@ -1398,7 +1420,7 @@ describe('RouterRoutingTab — addTargetModel picks first available', () => {
   });
 
   it('when no non-embedding models available, modelId defaults to empty string', async () => {
-    // No non-embedding models → Add Target Model button disabled (opacity only, not disabled attr in this case)
+    // No non-embedding models → Add target model button disabled (opacity only, not disabled attr in this case)
     // But we can still test the fallback path by having embedding-only and clicking the enabled button
     mockGetModels.mockResolvedValueOnce([embeddingModel]);
     renderTab();
@@ -1419,14 +1441,14 @@ describe('RouterRoutingTab — prompt hover disables drag', () => {
       models: [{ modelId: 'openai/gpt-4o' }],
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
     });
-    await waitFor(() => screen.getByText('Prompt Definition'));
-    const promptGroup = screen.getByText('Prompt Definition').closest('.form-group') as HTMLElement;
+    await waitFor(() => screen.getByText('Prompt definition'));
+    const promptGroup = screen.getByText('Prompt definition').closest('.form-group') as HTMLElement;
     // mouseEnter sets promptHoverIdx
     await userEvent.hover(promptGroup);
     // mouseLeave clears it
     await userEvent.unhover(promptGroup);
     // No crash, just verify rendering is stable
-    expect(screen.getByText('Prompt Definition')).not.toBeNull();
+    expect(screen.getByText('Prompt definition')).not.toBeNull();
   });
 });
 
@@ -1460,7 +1482,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     const { fireEvent } = await import('@testing-library/react');
     // dragStart on row 0
@@ -1470,7 +1492,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     // dragEnd on row 0
     fireEvent.dragEnd(policyRows[0]!);
     // No crash
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 
   it('target model drag handlers do not crash', async () => {
@@ -1490,7 +1512,7 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
   });
 
-  it('llm model drag handlers do not crash', async () => {
+  it('llm model list reorders from the shared fallback list (keyboard)', async () => {
     renderTab({
       ...mockRouter,
       policies: [{
@@ -1503,15 +1525,13 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
       const rows = document.querySelectorAll('[id^="llm-model-row-"]');
       expect(rows.length).toBe(2);
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const llmRows = document.querySelectorAll('[id^="llm-model-row-"]');
-    fireEvent.dragStart(llmRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(llmRows[1]!);
-    fireEvent.dragEnd(llmRows[0]!);
-    expect(document.querySelectorAll('[id^="llm-model-row-"]').length).toBe(2);
+    const { fireEvent, within } = await import('@testing-library/react');
+    fireEvent.click(within(screen.getByTestId('llm-fallback')).getByRole('button', { name: 'Move item 2 up' }));
+    const values = Array.from(screen.getByTestId('llm-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
+    expect(values).toEqual(['openai/gpt-4o-mini', 'openai/gpt-4o']);
   });
 
-  it('sem model drag handlers do not crash', async () => {
+  it('sem model list reorders from the shared fallback list (keyboard)', async () => {
     renderTab({
       ...mockRouter,
       policies: [{
@@ -1528,12 +1548,11 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
       const rows = document.querySelectorAll('[id^="sem-model-row-"]');
       expect(rows.length).toBe(2);
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const semRows = document.querySelectorAll('[id^="sem-model-row-"]');
-    fireEvent.dragStart(semRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(semRows[1]!);
-    fireEvent.dragEnd(semRows[0]!);
-    expect(document.querySelectorAll('[id^="sem-model-row-"]').length).toBe(2);
+    const { fireEvent, within } = await import('@testing-library/react');
+    fireEvent.click(within(screen.getByTestId('sem-fallback')).getByRole('button', { name: 'Move item 2 up' }));
+    const values = Array.from(screen.getByTestId('sem-fallback').querySelectorAll('[data-testid="searchable-Select model"]')).map(el => (el as HTMLSelectElement).value);
+    // ada-002 is not in the mocked pool: it stays as the current value (ROUT-898) and the order flips.
+    expect(values).toEqual(['openai/text-embedding-ada-002', 'openai/text-embedding-3-small']);
   });
 
   it('dragEnter with same idx is a no-op (no reorder)', async () => {
@@ -1544,14 +1563,14 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const { fireEvent } = await import('@testing-library/react');
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     fireEvent.dragStart(policyRows[0]!, { dataTransfer: { effectAllowed: '' } });
     // dragEnter on the same row (idx 0) — should be no-op
     fireEvent.dragEnter(policyRows[0]!);
     fireEvent.dragEnd(policyRows[0]!);
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 });
 
@@ -1562,9 +1581,7 @@ describe('RouterRoutingTab — max completion tokens input: non-numeric filterin
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1581,9 +1598,7 @@ describe('RouterRoutingTab — max completion tokens input: non-numeric filterin
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, maxCompletionTokens: 200 },
       }],
     });
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByDisplayValue('200'));
     const maxTokensInput = screen.getByDisplayValue('200') as HTMLInputElement;
     await userEvent.clear(maxTokensInput);
@@ -1598,9 +1613,7 @@ describe('RouterRoutingTab — max completion tokens onBlur clamp threshold', ()
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max completion tokens'));
     const maxTokensLabel = screen.getByText('Max completion tokens');
     const maxTokensInput = maxTokensLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1618,9 +1631,7 @@ describe('RouterRoutingTab — max prompt chars input: non-numeric filtering', (
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1637,6 +1648,7 @@ describe('RouterRoutingTab — max prompt chars input: non-numeric filtering', (
         config: { routingModelId: '', fallbackModelIds: [], autoRouting: true, maxUserMessageChars: 5000 },
       }],
     });
+    await openAdvanced();
     await waitFor(() => screen.getByText('Max prompt chars'));
     const maxCharsLabel = screen.getByText('Max prompt chars');
     const maxCharsInput = maxCharsLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1648,10 +1660,10 @@ describe('RouterRoutingTab — max prompt chars input: non-numeric filtering', (
 
 // ── Cache embedding model change ──────────────────────────────────────────────
 
-// ── Add Fallback Model: disabled when no more models ─────────────────────────
+// ── Add fallback model: disabled when no more models ─────────────────────────
 
-describe('RouterRoutingTab — Add Fallback Model disabled when exhausted', () => {
-  it('llm Add Fallback Model disabled when all models are already in the list', async () => {
+describe('RouterRoutingTab — Add fallback model disabled when exhausted', () => {
+  it('llm Add fallback model disabled when all models are already in the list', async () => {
     mockGetModels.mockResolvedValueOnce([chatModel]);
     renderTab({
       ...mockRouter,
@@ -1661,16 +1673,16 @@ describe('RouterRoutingTab — Add Fallback Model disabled when exhausted', () =
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [], autoRouting: true },
       }],
     });
-    await waitFor(() => screen.getByText('Add Fallback Model'));
-    const addBtn = screen.getByText('Add Fallback Model') as HTMLButtonElement;
+    await waitFor(() => screen.getByText('Add fallback model'));
+    const addBtn = screen.getByText('Add fallback model') as HTMLButtonElement;
     expect(addBtn.disabled).toBe(true);
   });
 });
 
-// ── semantic-intent Add Fallback Model disabled ───────────────────────────────
+// ── semantic-intent Add fallback model disabled ───────────────────────────────
 
-describe('RouterRoutingTab — sem Add Fallback Model disabled when exhausted', () => {
-  it('sem Add Fallback Model disabled when only one embedding model and it is used', async () => {
+describe('RouterRoutingTab — sem Add fallback model disabled when exhausted', () => {
+  it('sem Add fallback model disabled when only one embedding model and it is used', async () => {
     mockGetModels.mockResolvedValueOnce([chatModel, embeddingModel]);
     renderTab({
       ...mockRouter,
@@ -1680,8 +1692,8 @@ describe('RouterRoutingTab — sem Add Fallback Model disabled when exhausted', 
         config: { embedding_model: 'openai/text-embedding-3-small', embedding_fallback_models: [], intents: {} },
       }],
     });
-    await waitFor(() => screen.getByText('Add Fallback Model'));
-    const addBtn = screen.getByText('Add Fallback Model') as HTMLButtonElement;
+    await waitFor(() => screen.getByText('Add fallback model'));
+    const addBtn = screen.getByText('Add fallback model') as HTMLButtonElement;
     expect(addBtn.disabled).toBe(true);
   });
 });
@@ -1716,7 +1728,7 @@ describe('RouterRoutingTab — sem embedding model onChange', () => {
         config: { embedding_model: 'openai/text-embedding-3-small', embedding_fallback_models: [], intents: {} },
       }],
     });
-    await waitFor(() => screen.getByText('Embedding Models'));
+    await waitFor(() => screen.getByText('Embedding models'));
     const selects = document.querySelectorAll('[data-testid="searchable-Select model"]') as NodeListOf<HTMLSelectElement>;
     await userEvent.selectOptions(selects[0]!, 'openai/text-embedding-ada-002');
     expect(selects[0]!.value).toBe('openai/text-embedding-ada-002');
@@ -1729,8 +1741,6 @@ describe('RouterRoutingTab — example row hover and input focus/blur', () => {
   it('example row mouseEnter/mouseLeave and input focus/blur/keydown do not crash', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const { fireEvent } = await import('@testing-library/react');
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
@@ -1756,9 +1766,7 @@ describe('RouterRoutingTab — semantic-intent advanced threshold inputs', () =>
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
     const confLabel = screen.getByText('Confidence threshold');
     const confInput = confLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1771,9 +1779,7 @@ describe('RouterRoutingTab — semantic-intent advanced threshold inputs', () =>
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    await userEvent.click(details.querySelector('summary')!);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Ambiguity margin'));
     const ambigLabel = screen.getByText('Ambiguity margin');
     const ambigInput = ambigLabel.closest('div')!.querySelector('input') as HTMLInputElement;
@@ -1791,6 +1797,7 @@ describe('RouterRoutingTab — rate-limit windowMinutes onChange', () => {
       ...mockRouter,
       policies: [{ type: 'rate-limit', enabled: true }],
     });
+    await openAdvancedSettings();
     await waitFor(() => screen.getByDisplayValue('1'));
     const { fireEvent } = await import('@testing-library/react');
     const windowInput = screen.getByDisplayValue('1') as HTMLInputElement;
@@ -1808,7 +1815,7 @@ describe('RouterRoutingTab — prompt textarea onChange', () => {
       models: [{ modelId: 'openai/gpt-4o', prompt: 'initial prompt' }],
       policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
     });
-    await waitFor(() => screen.getByText('Prompt Definition'));
+    await waitFor(() => screen.getByText('Prompt definition'));
     const { fireEvent } = await import('@testing-library/react');
     const ta = screen.getByPlaceholderText('Describe exactly when and why the router should pick this model...') as HTMLTextAreaElement;
     fireEvent.change(ta, { target: { value: 'new prompt text' } });
@@ -1816,10 +1823,10 @@ describe('RouterRoutingTab — prompt textarea onChange', () => {
   });
 });
 
-// ── Add Target Model mouseEnter/mouseLeave ────────────────────────────────────
+// ── Add target model mouseEnter/mouseLeave ────────────────────────────────────
 
-describe('RouterRoutingTab — Add Target Model hover', () => {
-  it('mouseEnter/mouseLeave on Add Target Model button do not crash', async () => {
+describe('RouterRoutingTab — Add target model hover', () => {
+  it('mouseEnter/mouseLeave on Add target model button do not crash', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /add target model/i }));
     const btn = screen.getByRole('button', { name: /add target model/i }) as HTMLButtonElement;
@@ -1855,8 +1862,8 @@ describe('RouterRoutingTab — additional prompt textarea drag events', () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /auto routing/i }));
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    await userEvent.click(screen.getByRole('switch', { name: /auto routing/i }));
     const ta = await waitFor(() => screen.getByPlaceholderText(/Extra instructions/) as HTMLTextAreaElement);
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.mouseDown(ta);
@@ -1866,56 +1873,28 @@ describe('RouterRoutingTab — additional prompt textarea drag events', () => {
   });
 });
 
-// ── Advanced section close (onToggle false branch) ───────────────────────────
+// ── Advanced section: a button, not a <details> ──────────────────────────────
 
 describe('RouterRoutingTab — Advanced section open then close', () => {
-  it('closing Advanced details fires next.delete(idx) branch via summary click twice', async () => {
+  it('opens and closes the Advanced section of an AI Routing policy with its button', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'llm');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelector('details') as HTMLDetailsElement;
-    const summary = details.querySelector('summary')!;
-    // Open (click 1)
-    await userEvent.click(summary);
-    await waitFor(() => screen.getByRole('checkbox', { name: /memory/i }));
-    // Simulate close: set details.open=false, dispatch toggle event in act
-    await act(async () => {
-      Object.defineProperty(details, 'open', { value: false, writable: true, configurable: true });
-      details.dispatchEvent(new Event('toggle', { bubbles: false }));
-    });
-    // No crash — covers the next.delete(idx) branch
-    expect(screen.queryAllByText('Advanced').length).toBeGreaterThan(0);
+    expect(document.querySelector('details')).toBeNull();
+    await openAdvanced();
+    await waitFor(() => screen.getByRole('switch', { name: /memory/i }));
+    await userEvent.click(screen.getAllByRole('button', { name: /advanced settings/i })[0]!);
+    expect(screen.queryByRole('switch', { name: /memory/i })).toBeNull();
   });
 
-  it('closing Advanced details for semantic-intent fires next.delete branch', async () => {
+  it('opens and closes the Advanced section of a semantic-intent policy', async () => {
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
     await userEvent.selectOptions(sel, 'semantic-intent');
-    await waitFor(() => screen.getAllByText('Advanced'));
-    const details = document.querySelectorAll('details')[0] as HTMLDetailsElement;
-    const summary = details.querySelector('summary')!;
-    await userEvent.click(summary);
+    await openAdvanced();
     await waitFor(() => screen.getByText('Confidence threshold'));
-    await act(async () => {
-      Object.defineProperty(details, 'open', { value: false, writable: true, configurable: true });
-      details.dispatchEvent(new Event('toggle', { bubbles: false }));
-    });
-    expect(screen.queryAllByText('Advanced').length).toBeGreaterThan(0);
-  });
-});
-
-// ── collapse expanded intent (next.delete branch) ────────────────────────────
-
-describe('RouterRoutingTab — collapse expanded intent', () => {
-  it('clicking an expanded intent collapses it', async () => {
-    renderTab({ ...mockRouterWithSemanticIntent, models: [] });
-    await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader); // expand
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    await userEvent.click(firstIntentHeader); // collapse
-    await waitFor(() => expect(screen.queryByPlaceholderText('Add example and press Enter…')).toBeNull());
+    await userEvent.click(screen.getAllByRole('button', { name: /advanced settings/i })[0]!);
+    expect(screen.queryByText('Confidence threshold')).toBeNull();
   });
 });
 
@@ -1931,8 +1910,8 @@ describe('RouterRoutingTab — llm policy without autoRouting key', () => {
         config: { routingModelId: 'openai/gpt-4o', fallbackModelIds: [] },
       }],
     });
-    await waitFor(() => screen.getByRole('checkbox', { name: /auto routing/i }));
-    const autoChk = screen.getByRole('checkbox', { name: /auto routing/i }) as HTMLInputElement;
+    await waitFor(() => screen.getByRole('switch', { name: /auto routing/i }));
+    const autoChk = screen.getByRole('switch', { name: /auto routing/i }) as HTMLInputElement;
     // autoRouting is undefined → ?? true → checked
     expect(autoChk.checked).toBe(true);
   });
@@ -1957,7 +1936,7 @@ describe('RouterRoutingTab — singular example count', () => {
     });
     await waitFor(() => screen.getByText('solo'));
     // Should show "1 example" not "1 examples"
-    expect(screen.queryByText(/1 example(?!s)/)).not.toBeNull();
+    expect(screen.queryByText('Examples: 1')).not.toBeNull();
   });
 });
 
@@ -2006,7 +1985,6 @@ describe('RouterRoutingTab — intent with undefined examples', () => {
     });
     await waitFor(() => screen.getByText('no ex'));
     const header = screen.getByText('no ex').closest('div[style]') as HTMLElement;
-    await userEvent.click(header);
     await waitFor(() => screen.getByText('No examples yet. Add representative phrases below.'));
   });
 });
@@ -2074,14 +2052,14 @@ describe('RouterRoutingTab — onDragEnterPolicy with no active drag', () => {
         { type: 'cheapest', enabled: true },
       ],
     });
-    await waitFor(() => screen.getByText('Health Policy'));
+    await waitFor(() => screen.getByText('Health policy'));
     const { fireEvent } = await import('@testing-library/react');
     const policyRows = document.querySelectorAll('[id^="policy-row-"]');
     // dragEnter without setting draggedPolicyIdx first → null check fires early return
     fireEvent.dragEnter(policyRows[0]!);
     // No crash, policies unchanged
-    expect(screen.queryByText('Health Policy')).not.toBeNull();
-    expect(screen.queryByText('Cheapest Policy')).not.toBeNull();
+    expect(screen.queryByText('Health policy')).not.toBeNull();
+    expect(screen.queryByText('Cheapest policy')).not.toBeNull();
   });
 });
 
@@ -2114,8 +2092,6 @@ describe('RouterRoutingTab — remove example onClick intents ?? {} branches', (
       models: [],
     });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getAllByTitle('Remove example'));
     // Remove first example — triggers the ?? {} fallback in the onClick handler
     const removeExBtn = screen.getAllByTitle('Remove example')[0]! as HTMLButtonElement;
@@ -2133,8 +2109,6 @@ describe('RouterRoutingTab — edit example onChange ?? {} branches', () => {
       models: [],
     });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
     await waitFor(() => screen.getByDisplayValue('help me'));
     const { fireEvent } = await import('@testing-library/react');
     const exInput = screen.getByDisplayValue('help me') as HTMLInputElement;
@@ -2150,10 +2124,8 @@ describe('RouterRoutingTab — add example Enter empty text (if (!text) return)'
   it('add example Enter with whitespace-only clears input without adding', async () => {
     renderTab({ ...mockRouterWithSemanticIntent, models: [] });
     await waitFor(() => screen.getAllByText('support'));
-    const firstIntentHeader = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(firstIntentHeader);
-    await waitFor(() => screen.getByPlaceholderText('Add example and press Enter…'));
-    const exInput = screen.getByPlaceholderText('Add example and press Enter…') as HTMLInputElement;
+    await waitFor(() => screen.getAllByPlaceholderText('Add example and press Enter…')[0]);
+    const exInput = screen.getAllByPlaceholderText('Add example and press Enter…')[0] as HTMLInputElement;
     // Type whitespace and press Enter → text.trim() is empty → early return
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.change(exInput, { target: { value: '   ' } });
@@ -2184,14 +2156,12 @@ describe('RouterRoutingTab — singular hidden example count', () => {
       }],
     });
     await waitFor(() => screen.getByText('big'));
-    const header = document.querySelector('[style*="cursor: pointer"][style*="user-select"]') as HTMLElement;
-    await userEvent.click(header);
     // With PAGE=5 and 6 examples, hidden=1 → "1 more example" (no 's')
-    await waitFor(() => screen.getByText('+ 1 more example'));
+    await waitFor(() => screen.getByText('Show 1 more'));
   });
 });
 
-// ── Routing Profile assignment control ────────────────────────────────────────
+// ── Routing profile assignment control ────────────────────────────────────────
 
 function getProfileSelect() {
   return screen.getByTestId('searchable-select') as HTMLSelectElement;
@@ -2229,7 +2199,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Profile' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
     screen.getByRole('status');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: 'auto' }));
   });
 
@@ -2238,7 +2208,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     renderTab();
     await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
     await userEvent.click(screen.getByRole('button', { name: 'Profile' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: 'builtin-balanced' }));
   });
 
@@ -2247,7 +2217,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     renderTab();
     await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
     await userEvent.click(screen.getByRole('button', { name: 'Profile' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: 'user-custom' }));
   });
 
@@ -2265,7 +2235,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     const sel = await waitFor(getProfileSelect);
     const opts = Array.from(sel.options).map(o => o.textContent);
     expect(opts).toContain('Balanced (built-in)');
-    expect(opts).toContain('My Profile');
+    expect(opts).toContain('My profile');
     expect(opts).not.toContain("Custom (this router's own policies)");
   });
 
@@ -2279,7 +2249,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
   it('keeps target models configurable while a profile is assigned', async () => {
     renderTab({ ...mockRouterWithPolicies, routingProfileId: 'builtin-balanced' });
     await waitFor(getProfileSelect);
-    expect(screen.getByRole('button', { name: /Add Target Model/ })).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Add target model/ })).not.toBeNull();
   });
 
   it('selecting another profile assigns it only on Save', async () => {
@@ -2287,7 +2257,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     const sel = await waitFor(getProfileSelect);
     await userEvent.selectOptions(sel, 'user-custom');
     expect(mockAssignProfile).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: 'user-custom' }));
   });
 
@@ -2296,8 +2266,8 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await waitFor(getProfileSelect);
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
-    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: null }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { routing: { mode: 'custom' } }));
   });
 
   it('clicking the already active mode does nothing', async () => {
@@ -2312,7 +2282,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await waitFor(getProfileSelect);
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     // 'auto' carries a cheapest policy; it must NOT replace the stored health policy
-    await waitFor(() => screen.getByText('Health Policy', { selector: '*' }));
+    await waitFor(() => screen.getByText('Health policy', { selector: '*' }));
     expect(screen.queryByText(/Scores models inversely proportional/)).toBeNull();
   });
 
@@ -2335,7 +2305,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     renderTab(assignedRouter);
     const sel = await waitFor(getProfileSelect);
     await userEvent.selectOptions(sel, 'user-custom');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(screen.queryByText('assign failed')).not.toBeNull());
   });
 
@@ -2344,7 +2314,7 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     renderTab(assignedRouter);
     const sel = await waitFor(getProfileSelect);
     await userEvent.selectOptions(sel, 'user-custom');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(screen.queryByText('Failed to assign routing profile')).not.toBeNull());
   });
 
@@ -2363,15 +2333,15 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
     const select = await screen.findByTestId('searchable-Add a policy...');
     const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
 
-    expect(optionLabels).toContain('Health Policy');
-    expect(optionLabels).toContain('Rate Limit Policy');
-    expect(optionLabels).toContain('Fairness Policy');
-    expect(optionLabels).not.toContain('Cheapest Policy');
-    expect(optionLabels).not.toContain('Context Policy');
-    expect(optionLabels).not.toContain('Capability Policy');
-    expect(optionLabels).not.toContain('AI Routing Policy');
-    expect(optionLabels).not.toContain('Semantic Intent Policy');
-    expect(optionLabels).not.toContain('Model Preference Policy');
+    expect(optionLabels).toContain('Health policy');
+    expect(optionLabels).toContain('Rate limit policy');
+    expect(optionLabels).toContain('Fairness policy');
+    expect(optionLabels).not.toContain('Cheapest policy');
+    expect(optionLabels).not.toContain('Context policy');
+    expect(optionLabels).not.toContain('Capability policy');
+    expect(optionLabels).not.toContain('AI routing policy');
+    expect(optionLabels).not.toContain('Semantic intent policy');
+    expect(optionLabels).not.toContain('Model preference policy');
   });
 
   it('offers all policy types for a plain router', async () => {
@@ -2379,8 +2349,8 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
     const select = await screen.findByTestId('searchable-Add a policy...');
     const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
 
-    expect(optionLabels).toContain('Cheapest Policy');
-    expect(optionLabels).toContain('Health Policy');
+    expect(optionLabels).toContain('Cheapest policy');
+    expect(optionLabels).toContain('Health policy');
   });
 });
 
@@ -2395,45 +2365,26 @@ describe('RouterRoutingTab — without router:write', () => {
   });
 });
 
-describe('RouterRoutingTab — call configuration', () => {
-  const withCfg = { ...mockRouter, callConfig: { enabled: true, tiers: { low: { effort: 'low' } } } };
-
-  it('is editable with router:write', async () => {
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getAllByRole('spinbutton')[0]!).not.toBeDisabled());
-  });
-
-  it('is read-only without router:write', async () => {
-    mockCanWrite = false;
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
-    screen.getAllByRole('spinbutton').forEach(i => expect(i).toBeDisabled());
-    expect(screen.getAllByRole('checkbox').pop()).toBeDisabled();
-  });
-
-  it('save sends callConfig only after the editor was touched', async () => {
-    mockUpdateRouter.mockResolvedValue({ ...withCfg });
-    renderTab(withCfg);
-    await waitFor(() => expect(screen.getByTestId('call-config-editor')).toBeInTheDocument());
-    fireEvent.change(screen.getAllByRole('spinbutton')[0]!, { target: { value: '2048' } });
-    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
-    expect(mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1]).toMatchObject({ callConfig: { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 2048 } } } });
+describe('RouterRoutingTab — call configuration moved to its own tab (ROUT-841)', () => {
+  it('no longer renders the call configuration editor', async () => {
+    renderTab({ ...mockRouter, callConfig: { enabled: true, tiers: {} } });
+    await screen.findByText('Routing policies');
+    expect(screen.queryByTestId('call-config-editor')).not.toBeInTheDocument();
   });
 });
 
 describe('RouterRoutingTab — ranking algorithm', () => {
-  it('shows the select above Routing Policies with Default selected', async () => {
+  it('shows the select above Routing policies with Default selected', async () => {
     renderTab();
     const sel = await screen.findByDisplayValue('Default');
-    const policies = screen.getByText('Routing Policies');
+    const policies = screen.getByText('Routing policies');
     expect(sel.compareDocumentPosition(policies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('does not send rankingAlgorithm when unchanged', async () => {
     renderTab();
     await screen.findByDisplayValue('Default');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     expect(mockUpdateRouter.mock.calls[0]![1]).not.toHaveProperty('rankingAlgorithm');
   });
@@ -2441,7 +2392,7 @@ describe('RouterRoutingTab — ranking algorithm', () => {
   it('sends rankingAlgorithm when changed', async () => {
     renderTab();
     await userEvent.selectOptions(await screen.findByDisplayValue('Default'), 'alt');
-    await userEvent.click(screen.getByRole('button', { name: 'Save Routing Configuration' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ rankingAlgorithm: 'alt' })));
   });
 
@@ -2451,8 +2402,198 @@ describe('RouterRoutingTab — ranking algorithm', () => {
     expect(await screen.findByDisplayValue('Default')).toBeDisabled();
   });
 
-  it('shows a read-only line in profile mode', async () => {
+  it('lists the profile policies read-only in profile mode (ROUT-685)', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [] });
+    const list = await screen.findByTestId('profile-policies');
+    expect(list).toHaveTextContent('Cheapest policy');
+  });
+
+  it('without profiles:read the saved profile policies still come from the router (ROUT-685)', async () => {
+    mockGetProfiles.mockRejectedValue(new Error('forbidden'));
+    renderTab({ ...mockRouter, routingProfileId: 'auto', policies: [], effectiveRouting: { routingProfile: { id: 'auto', label: 'Auto', version: 1, builtin: true }, optimizerProfile: null, policies: [{ type: 'health', enabled: true }], policiesSource: 'profile', rankingAlgorithm: 'default' } });
+    expect(await screen.findByTestId('profile-policies')).toHaveTextContent('Health policy');
+  });
+
+  it('shows the profile algorithm as a disabled field with a "from profile" badge', async () => {
     renderTab({ ...mockRouter, routingProfileId: 'auto' });
-    expect(await screen.findByText(/Ranking algorithm: Default \(from profile\)/)).toBeInTheDocument();
+    const field = await screen.findByTestId('ranking-algorithm-field');
+    expect(field).toHaveTextContent('from profile');
+    expect(within(field).getByDisplayValue('Default')).toBeDisabled();
+    expect(field.compareDocumentPosition(screen.getByTestId('profile-policies')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// ── Non routable models (ROUT-898, replaces the ROUT-437 suffix) ────────────────
+
+describe('RouterRoutingTab — non routable models', () => {
+  const models = [
+    chatModel,
+    chatModel2,
+    makeModel({ id: 'openai/off', enabled: false }),
+    makeModel({ id: 'openai/never-used', enabled: false }),
+    makeModel({ id: 'openai/noconn', connectionEnabled: false }),
+    makeModel({ id: 'openai/emb-off', capabilities: { embedding: true }, enabled: false }),
+    makeModel({ id: 'openai/emb-never', capabilities: { embedding: true }, connectionEnabled: false }),
+    embeddingModel,
+  ];
+  const router = { ...mockRouter, models: [{ modelId: 'openai/off' }, { modelId: 'openai/emb-off' }] };
+  const optionsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('option')).filter(o => o.value);
+
+  it('offers only routable models; the current value stays, marked blocked, without suffix', async () => {
+    mockGetModels.mockResolvedValue(models);
+    renderTab(router);
+    const target = await screen.findByTestId('searchable-Select model');
+    expect(optionsOf(target).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''], ['openai/off', 'disabled'],
+    ]);
+    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => o.value)).toEqual(['openai/text-embedding-3-small']);
+    expect(screen.getByTestId('embedding-models-section')).toHaveTextContent('openai/emb-off');
+    expect(within(screen.getByTestId('embedding-models-section')).getByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
+    expect(document.body.textContent).not.toContain('(Disabled)');
+  });
+
+  it('add target takes the first routable free model and the save keeps the blocked ids', async () => {
+    mockGetModels.mockResolvedValue(models);
+    mockUpdateRouter.mockResolvedValue(router);
+    renderTab(router);
+    await userEvent.click(await screen.findByRole('button', { name: /add target model/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/off' }, { modelId: 'openai/emb-off' }, { modelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('nothing selectable: message, add disabled', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/off', enabled: false })]);
+    renderTab({ ...mockRouter, models: [] });
+    expect((await screen.findAllByText(/no model can be selected/i)).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
+  });
+
+  it('read error: its own message, never "no model can be selected"', async () => {
+    mockGetModels.mockRejectedValue(new Error('boom'));
+    renderTab(router);
+    expect((await screen.findAllByText(/could not load the models/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/no model can be selected/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /add target model/i })).toBeDisabled();
+  });
+});
+
+// ── Passthrough exceptions card (ROUT-237) ────────────────────────────────────
+
+describe('RouterRoutingTab — passthrough exceptions', () => {
+  const ptRouter = {
+    ...mockRouter,
+    kind: 'passthrough',
+    models: [{ modelId: '__passthrough__' }, { modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
+    exceptions: [
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+    ],
+  };
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+
+  it('reordering and saving sends the rules in the new order, keeping their ids', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.click(screen.getAllByLabelText(/Move item \d+ up/)[1]!);
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { exceptions: unknown[] };
+    expect(payload.exceptions).toEqual([
+      { id: 'exc_2', match: 'claude-*', targetModelId: 'openai/gpt-4o-mini' },
+      { id: 'exc_1', match: 'gpt-4o', targetModelId: 'openai/gpt-4o' },
+    ]);
+  });
+
+  it('a new rule is sent without id; an empty match blocks the save and is flagged on the field', async () => {
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText('Add exception')).toBeTruthy());
+    await userEvent.click(screen.getByText('Add exception'));
+    await save();
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    expect(screen.getAllByText('Every exception needs a match pattern.').length).toBeGreaterThan(0);
+    await userEvent.type(screen.getAllByPlaceholderText('gpt-4*')[2]!, 'new-*');
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const rules = (mockUpdateRouter.mock.calls[0]![1] as { exceptions: { id?: string; match: string }[] }).exceptions;
+    expect(rules[2]).toEqual({ match: 'new-*', targetModelId: 'openai/gpt-4o' });
+  });
+
+  it('maps a service 422 field error onto the offending row', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('Duplicate match "gpt-4o"'), { fields: [{ path: 'exceptions[1].match', message: 'Duplicate match "gpt-4o"' }] }));
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
+    await userEvent.type(screen.getByDisplayValue('claude-*'), 'x');
+    await save();
+    await waitFor(() => expect(screen.getAllByText('Duplicate match "gpt-4o"').length).toBeGreaterThan(1));
+  });
+
+  it('without router:write the card is read-only with the reason', async () => {
+    mockCanWrite = false;
+    renderTab(ptRouter);
+    await waitFor(() => expect(screen.getByText(/router:write permission/)).toBeTruthy());
+    expect((screen.getByText('Add exception').closest('button') as HTMLButtonElement).disabled).toBe(true);
+    for (const b of screen.getAllByLabelText('Remove exception')) expect((b as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('a router that is not passthrough shows no exceptions card', async () => {
+    renderTab(mockRouter);
+    await waitFor(() => expect(screen.getByText('Save routing configuration')).toBeTruthy());
+    expect(screen.queryByText('Add exception')).toBeNull();
+  });
+});
+
+// ── Embedding models for clients (ROUT-834) ───────────────────────────────────
+
+describe('RouterRoutingTab — embedding models for clients', () => {
+  const withEmb = { ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] };
+
+  it('shows a stored embedding in its own section, not among the chat targets, and keeps it on save', async () => {
+    renderTab(withEmb);
+    const section = await screen.findByTestId('embedding-models-section');
+    expect(section.textContent).toContain('openai/text-embedding-3-small');
+    expect(screen.queryAllByTestId('searchable-Select model')).toHaveLength(1);
+  });
+
+  it('adds an embedding from the dedicated select and saves it next to the chat targets', async () => {
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o' }] });
+    const sel = await screen.findByTestId('searchable-Add embedding model');
+    // only embedding models are offered
+    expect([...sel.querySelectorAll('option')].map(o => o.getAttribute('value')).filter(Boolean)).toEqual(['openai/text-embedding-3-small']);
+    await userEvent.selectOptions(sel, 'openai/text-embedding-3-small');
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/text-embedding-3-small' }] });
+  });
+
+  it('saves a router with a stored embedding unchanged (same models, same order)', async () => {
+    renderTab(withEmb);
+    await screen.findByTestId('embedding-models-section');
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual(withEmb.models);
+  });
+
+  it('removes an embedding without touching the chat targets', async () => {
+    renderTab(withEmb);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove embedding model' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([{ modelId: 'openai/gpt-4o' }]);
+  });
+});
+
+describe('embedding targets stay in their own section (ROUT-899 non regression)', () => {
+  it('a saved embedding target is not among the chat targets and cannot be added twice', async () => {
+    mockGetModels.mockResolvedValue([chatModel, embeddingModel]);
+    renderTab({ ...mockRouter, models: [{ modelId: 'openai/text-embedding-3-small' }] });
+    const section = await screen.findByTestId('embedding-models-section');
+    await waitFor(() => expect(section.textContent).toContain('openai/text-embedding-3-small'));
+    expect(screen.queryByTestId('searchable-Select model')).toBeNull();
+    expect(Array.from(section.querySelectorAll('option')).map(o => o.value)).not.toContain('openai/text-embedding-3-small');
+    expect(section.textContent).not.toContain('No embedding models for clients');
+    expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
   });
 });
