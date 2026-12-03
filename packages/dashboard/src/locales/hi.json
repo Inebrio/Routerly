@@ -490,7 +490,7 @@
         "openaiTitle": "Codex ऐप के माध्यम से अपनी ChatGPT Plus/Pro सदस्यता का उपयोग करें।",
         "openaiLoginStep": "Codex डेस्कटॉप ऐप में अपने ChatGPT Plus/Pro खाते से लॉगिन करें।",
         "openaiAutoRefreshStep": "कनेक्शन पेज से अपना खाता जोड़ें: Routerly लॉगिन को अपनी डेटा डायरेक्टरी में रखता है और अपने आप नवीनीकृत करता है। या पथ से Codex <code>auth.json</code> आयात करें।",
-        "openaiAuthFilePathStep": "आयात करने के लिए Routerly होस्ट पर मौजूद Codex लॉगिन फ़ाइल का <em>Auth फ़ाइल पथ</em> दर्ज करें।",
+        "openaiAuthFilePathStep": "आयात करने के लिए Routerly होस्ट पर मौजूद Codex लॉगिन फ़ाइल का <em>auth फ़ाइल पथ</em> दर्ज करें।",
         "openaiTermsNote": "प्रदाता के प्रयोजन हेतु गेटवे के माध्यम से सदस्यता आपके प्रदाता की सेवा शर्तों के विरुद्ध हो सकती है।",
         "tokenWhitespace": "टोकन के अंदर स्पेस या लाइन ब्रेक है। उनके बिना पूरा टोकन फिर से पेस्ट करें।"
       },

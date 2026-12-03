@@ -489,8 +489,8 @@
         "termsNote": "Tạo lại khi hết hạn. Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp.",
         "openaiTitle": "Sử dụng đăng ký ChatGPT Plus/Pro của bạn thông qua ứng dụng Codex.",
         "openaiLoginStep": "Đăng nhập vào ứng dụng máy tính để bàn Codex bằng tài khoản ChatGPT Plus/Pro của bạn.",
-        "openaiAutoRefreshStep": "Kết nối tài khoản từ trang Kết nối: Routerly lưu đăng nhập trong thư mục dữ liệu và tự làm mới. Hoặc nhập tệp <code>auth.json</code> của Codex theo đường dẫn.",
-        "openaiAuthFilePathStep": "Nhập <em>Đường dẫn tệp xác thực</em> của tệp đăng nhập Codex đã có trên máy chủ Routerly để nhập.",
+        "openaiAutoRefreshStep": "kết nối tài khoản từ trang kết nối: Routerly lưu đăng nhập trong thư mục dữ liệu và tự làm mới. Hoặc nhập tệp <code>auth.json</code> của Codex theo đường dẫn.",
+        "openaiAuthFilePathStep": "Nhập <em>đường dẫn tệp xác thực</em> của tệp đăng nhập Codex đã có trên máy chủ Routerly để nhập.",
         "openaiTermsNote": "Sử dụng đăng ký thông qua cổng có thể vi phạm điều khoản dịch vụ của nhà cung cấp.",
         "tokenWhitespace": "Token có khoảng trắng hoặc xuống dòng bên trong. Dán lại toàn bộ token, không có chúng."
       },

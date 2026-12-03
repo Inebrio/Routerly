@@ -489,8 +489,8 @@
         "termsNote": "Bitəndə yenidən yaradın. Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər.",
         "openaiTitle": "Codex tətbiqi vasitəsilə ChatGPT Plus/Pro abunənizdən istifadə edin.",
         "openaiLoginStep": "ChatGPT Plus/Pro hesabınızla Codex desktop tətbiqinə daxil olun.",
-        "openaiAutoRefreshStep": "Hesabınızı Qoşulmalar səhifəsindən qoşun: Routerly girişi öz məlumat qovluğunda saxlayır və avtomatik yeniləyir. Və ya Codex <code>auth.json</code> faylını yolu ilə idxal edin.",
-        "openaiAuthFilePathStep": "Routerly hostunda olan mövcud Codex giriş faylının <em>Autentifikasiya faylının yolu</em> yolunu daxil edin.",
+        "openaiAutoRefreshStep": "Hesabınızı qoşulmalar səhifəsindən qoşun: Routerly girişi öz məlumat qovluğunda saxlayır və avtomatik yeniləyir. Və ya Codex <code>auth.json</code> faylını yolu ilə idxal edin.",
+        "openaiAuthFilePathStep": "Routerly hostunda olan mövcud Codex giriş faylının <em>autentifikasiya faylının yolu</em> yolunu daxil edin.",
         "openaiTermsNote": "Keçid vasitəsilə abunədən istifadə provayderin şərtlərinə zidd ola bilər.",
         "tokenWhitespace": "Tokenin içində boşluq və ya sətir sonu var. Tokeni bunlar olmadan bütöv yenidən yapışdırın."
       },

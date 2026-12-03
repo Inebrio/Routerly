@@ -489,8 +489,8 @@
         "termsNote": "Regenerează când expiră. Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului.",
         "openaiTitle": "Utilizează abonamentul ChatGPT Plus/Pro prin aplicația Codex.",
         "openaiLoginStep": "Conectează-te la aplicația desktop Codex cu contul ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Conectați contul din pagina Conexiuni: Routerly stochează autentificarea în directorul său de date și o reînnoiește automat. Sau importați un <code>auth.json</code> Codex după calea lui.",
-        "openaiAuthFilePathStep": "Introduceți <em>Cale fișier autentificare</em> unui fișier de autentificare Codex existent de pe gazda Routerly, pentru a-l importa.",
+        "openaiAutoRefreshStep": "Conectați contul din pagina conexiuni: Routerly stochează autentificarea în directorul său de date și o reînnoiește automat. Sau importați un <code>auth.json</code> Codex după calea lui.",
+        "openaiAuthFilePathStep": "Introduceți <em>cale fișier autentificare</em> unui fișier de autentificare Codex existent de pe gazda Routerly, pentru a-l importa.",
         "openaiTermsNote": "Utilizarea abonamentului printr-o pasarelă poate fi împotriva termenilor de servicii ai furnizorului.",
         "tokenWhitespace": "Tokenul conține spații sau rânduri noi în interior. Lipiți din nou tokenul întreg, fără ele."
       },

@@ -489,8 +489,8 @@
         "termsNote": "Regenerate ketika hangus. Penggunaan langganan melalui gateway mungkin bertentangan dengan persyaratan penyedia.",
         "openaiTitle": "Gunakan langganan ChatGPT Plus/Pro Anda melalui aplikasi Codex.",
         "openaiLoginStep": "Login ke aplikasi desktop Codex dengan akun ChatGPT Plus/Pro Anda.",
-        "openaiAutoRefreshStep": "Hubungkan akun Anda dari halaman Koneksi: Routerly menyimpan login di direktori datanya dan memperbaruinya secara otomatis. Atau impor auth.json Codex berdasarkan path-nya.",
-        "openaiAuthFilePathStep": "Masukkan <em>Jalur file auth</em> dari file login Codex yang sudah ada di host Routerly untuk mengimpornya.",
+        "openaiAutoRefreshStep": "Hubungkan akun Anda dari halaman koneksi: Routerly menyimpan login di direktori datanya dan memperbaruinya secara otomatis. Atau impor auth.json Codex berdasarkan path-nya.",
+        "openaiAuthFilePathStep": "Masukkan <em>jalur file auth</em> dari file login Codex yang sudah ada di host Routerly untuk mengimpornya.",
         "openaiTermsNote": "Penggunaan langganan melalui gateway mungkin bertentangan dengan persyaratan penyedia.",
         "tokenWhitespace": "Token berisi spasi atau pindah baris di dalamnya. Tempel ulang seluruh token tanpa itu."
       },

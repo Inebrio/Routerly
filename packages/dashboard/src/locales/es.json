@@ -489,8 +489,8 @@
         "termsNote": "Vuelve a generarlo cuando caduque. El uso de la suscripción a través de una pasarela puede infringir las condiciones del proveedor.",
         "openaiTitle": "Usa tu suscripción a ChatGPT Plus/Pro a través de la app Codex.",
         "openaiLoginStep": "Inicia sesión en la app de escritorio Codex con tu cuenta de ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Conecta tu cuenta desde la página de Conexiones: Routerly guarda el inicio de sesión en su directorio de datos y lo renueva automáticamente. También puedes importar un <code>auth.json</code> de Codex por su ruta.",
-        "openaiAuthFilePathStep": "Introduce la <em>Ruta del archivo de autenticación</em> de un archivo de inicio de sesión de Codex existente en el host de Routerly para importarlo.",
+        "openaiAutoRefreshStep": "Conecta tu cuenta desde la página de conexiones: Routerly guarda el inicio de sesión en su directorio de datos y lo renueva automáticamente. También puedes importar un <code>auth.json</code> de Codex por su ruta.",
+        "openaiAuthFilePathStep": "Introduce la <em>ruta del archivo de autenticación</em> de un archivo de inicio de sesión de Codex existente en el host de Routerly para importarlo.",
         "openaiTermsNote": "El uso de la suscripción a través de una pasarela puede infringir las condiciones del proveedor.",
         "tokenWhitespace": "El token tiene espacios o saltos de línea dentro. Pegue de nuevo el token completo, sin ellos."
       },

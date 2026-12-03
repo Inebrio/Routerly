@@ -489,8 +489,8 @@
         "termsNote": "Regenere quando expirar. O uso de inscrição através de um gateway pode ser contra os termos do provedor.",
         "openaiTitle": "Use sua inscrição ChatGPT Plus/Pro através do aplicativo Codex.",
         "openaiLoginStep": "Faça login no aplicativo de desktop Codex com sua conta ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Conecte sua conta pela página Conexões: o Routerly guarda o login no diretório de dados e o renova automaticamente. Ou importe um <code>auth.json</code> do Codex informando o caminho.",
-        "openaiAuthFilePathStep": "Digite o <em>Caminho do arquivo de autenticação</em> de um arquivo de login do Codex existente no host do Routerly para importá-lo.",
+        "openaiAutoRefreshStep": "Conecte sua conta pela página conexões: o Routerly guarda o login no diretório de dados e o renova automaticamente. Ou importe um <code>auth.json</code> do Codex informando o caminho.",
+        "openaiAuthFilePathStep": "Digite o <em>caminho do arquivo de autenticação</em> de um arquivo de login do Codex existente no host do Routerly para importá-lo.",
         "openaiTermsNote": "O uso de inscrição através de um gateway pode ser contra os termos do provedor.",
         "tokenWhitespace": "O token tem espaços ou quebras de linha no meio. Cole o token inteiro de novo, sem eles."
       },

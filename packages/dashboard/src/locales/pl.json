@@ -489,8 +489,8 @@
         "termsNote": "Generuj ponownie po wygaśnięciu. Korzystanie z subskrypcji przez bramę może naruszać warunki świadczenia usług dostawcy.",
         "openaiTitle": "Korzystaj z subskrypcji ChatGPT Plus/Pro za pośrednictwem aplikacji Codex.",
         "openaiLoginStep": "Zaloguj się do aplikacji desktopowej Codex za pomocą konta ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Połącz konto na stronie Połączenia: Routerly przechowuje logowanie w swoim katalogu danych i odświeża je automatycznie. Możesz też zaimportować plik <code>auth.json</code> Codex, podając jego ścieżkę.",
-        "openaiAuthFilePathStep": "Wpisz <em>Ścieżka pliku auth</em> istniejącego pliku logowania Codex na hoście Routerly, aby go zaimportować.",
+        "openaiAutoRefreshStep": "Połącz konto na stronie połączenia: Routerly przechowuje logowanie w swoim katalogu danych i odświeża je automatycznie. Możesz też zaimportować plik <code>auth.json</code> Codex, podając jego ścieżkę.",
+        "openaiAuthFilePathStep": "Wpisz <em>ścieżka pliku auth</em> istniejącego pliku logowania Codex na hoście Routerly, aby go zaimportować.",
         "openaiTermsNote": "Korzystanie z subskrypcji przez bramę może naruszać warunki świadczenia usług dostawcy.",
         "tokenWhitespace": "Token zawiera spacje lub znaki nowej linii w środku. Wklej ponownie cały token, bez nich."
       },

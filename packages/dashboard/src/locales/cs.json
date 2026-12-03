@@ -489,8 +489,8 @@
         "termsNote": "Po vypršení jej obnovte. Použití předplatného přes bránu může být v rozporu s podmínkami poskytovatele.",
         "openaiTitle": "Použijte své předplatné ChatGPT Plus/Pro přes aplikaci Codex.",
         "openaiLoginStep": "Přihlaste se do desktopové aplikace Codex svým účtem ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Připojte účet na stránce Připojení: Routerly ukládá přihlášení do svého datového adresáře a automaticky ho obnovuje. Nebo importujte Codex <code>auth.json</code> podle cesty.",
-        "openaiAuthFilePathStep": "Zadejte <em>Cesta k souboru s ověřením</em> existujícího přihlašovacího souboru Codexu na hostiteli Routerly, abyste ho importovali.",
+        "openaiAutoRefreshStep": "Připojte účet na stránce připojení: Routerly ukládá přihlášení do svého datového adresáře a automaticky ho obnovuje. Nebo importujte Codex <code>auth.json</code> podle cesty.",
+        "openaiAuthFilePathStep": "Zadejte <em>cesta k souboru s ověřením</em> existujícího přihlašovacího souboru Codexu na hostiteli Routerly, abyste ho importovali.",
         "openaiTermsNote": "Použití předplatného přes bránu může být v rozporu s podmínkami poskytovatele.",
         "tokenWhitespace": "Token obsahuje mezery nebo zalomení řádku uvnitř. Vložte celý token znovu, bez nich."
       },

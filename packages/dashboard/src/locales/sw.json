@@ -489,8 +489,8 @@
         "termsNote": "Tengeneza upya wakati inaendesha. Matumizi ya usambaji kupitia njia inaweza kuwa dhidi ya hati za mtoa huduma.",
         "openaiTitle": "Tumia usambaji wako wa ChatGPT Plus/Pro kupitia programu ya Codex.",
         "openaiLoginStep": "Andika katika programu ya buruu ya Codex na akaunti yako ya ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Unganisha akaunti yako kutoka ukurasa wa Miunganisho: Routerly huhifadhi kuingia kwenye saraka yake ya data na kuihuisha kiotomatiki. Au ingiza auth.json ya Codex kwa njia yake.",
-        "openaiAuthFilePathStep": "Weka <em>Njia ya faili ya uthibitishaji</em> ya faili lililopo la kuingia la Codex kwenye seva ya Routerly ili kuliingiza.",
+        "openaiAutoRefreshStep": "Unganisha akaunti yako kutoka ukurasa wa miunganisho: Routerly huhifadhi kuingia kwenye saraka yake ya data na kuihuisha kiotomatiki. Au ingiza auth.json ya Codex kwa njia yake.",
+        "openaiAuthFilePathStep": "Weka <em>njia ya faili ya uthibitishaji</em> ya faili lililopo la kuingia la Codex kwenye seva ya Routerly ili kuliingiza.",
         "openaiTermsNote": "Matumizi ya usambaji kupitia njia inaweza kuwa dhidi ya hati za mtoa huduma.",
         "tokenWhitespace": "Tokeni ina nafasi au mapumziko ya mstari ndani yake. Bandika tena tokeni nzima bila hizo."
       },

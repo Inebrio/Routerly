@@ -489,8 +489,8 @@
         "termsNote": "Generer på nytt når den utløper. Abonnementbruk via en gateway kan være i strid med leverandørens vilkår.",
         "openaiTitle": "Bruk ChatGPT Plus/Pro-abonnementet ditt via Codex-appen.",
         "openaiLoginStep": "Logg inn på Codex-skrivebordsmappen med ChatGPT Plus/Pro-kontoen din.",
-        "openaiAutoRefreshStep": "Koble til kontoen din fra Tilkoblinger-siden: Routerly lagrer innloggingen i datamappen sin og fornyer den automatisk. Eller importer en Codex <code>auth.json</code> via stien.",
-        "openaiAuthFilePathStep": "Skriv inn <em>Autentiseringsstibane</em> for en eksisterende Codex-innloggingsfil på Routerly-verten for å importere den.",
+        "openaiAutoRefreshStep": "Koble til kontoen din fra tilkoblinger-siden: Routerly lagrer innloggingen i datamappen sin og fornyer den automatisk. Eller importer en Codex <code>auth.json</code> via stien.",
+        "openaiAuthFilePathStep": "Skriv inn <em>autentiseringsstibane</em> for en eksisterende Codex-innloggingsfil på Routerly-verten for å importere den.",
         "openaiTermsNote": "Abonnementbruk via en gateway kan være i strid med leverandørens vilkår.",
         "tokenWhitespace": "Tokenet inneholder mellomrom eller linjeskift. Lim inn hele tokenet på nytt, uten dem."
       },

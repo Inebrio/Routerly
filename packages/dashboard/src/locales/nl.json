@@ -489,8 +489,8 @@
         "termsNote": "Regenereer wanneer het verloopt. Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn.",
         "openaiTitle": "Gebruik uw ChatGPT Plus/Pro-abonnement via de Codex-app.",
         "openaiLoginStep": "Meld u aan bij de Codex-desktopapp met uw ChatGPT Plus/Pro-account.",
-        "openaiAutoRefreshStep": "Koppel je account via de pagina Verbindingen: Routerly bewaart de inlog in de eigen datamap en vernieuwt die automatisch. Of importeer een Codex-<code>auth.json</code> via het pad.",
-        "openaiAuthFilePathStep": "Voer het <em>Auth-bestandspad</em> in van een bestaand Codex-inlogbestand op de Routerly-host om het te importeren.",
+        "openaiAutoRefreshStep": "Koppel je account via de pagina verbindingen: Routerly bewaart de inlog in de eigen datamap en vernieuwt die automatisch. Of importeer een Codex-<code>auth.json</code> via het pad.",
+        "openaiAuthFilePathStep": "Voer het <em>auth-bestandspad</em> in van een bestaand Codex-inlogbestand op de Routerly-host om het te importeren.",
         "openaiTermsNote": "Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn.",
         "tokenWhitespace": "Het token bevat spaties of regeleinden. Plak het volledige token opnieuw, zonder die."
       },

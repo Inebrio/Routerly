@@ -489,8 +489,8 @@
         "termsNote": "Buat ulang ketika berakhir. Penggunaan langganan melalui gateway mungkin bertentangan dengan syarat layanan penyedia.",
         "openaiTitle": "Gunakan langganan ChatGPT Plus/Pro anda melalui aplikasi Codex.",
         "openaiLoginStep": "Login ke aplikasi desktop Codex dengan akun ChatGPT Plus/Pro anda.",
-        "openaiAutoRefreshStep": "Sambungkan akaun anda dari halaman Sambungan: Routerly menyimpan log masuk dalam direktori data dan memperbaharuinya secara automatik. Atau import auth.json Codex mengikut laluannya.",
-        "openaiAuthFilePathStep": "Masukkan <em>Path file auth</em> fail log masuk Codex sedia ada pada hos Routerly untuk mengimportnya.",
+        "openaiAutoRefreshStep": "Sambungkan akaun anda dari halaman sambungan: Routerly menyimpan log masuk dalam direktori data dan memperbaharuinya secara automatik. Atau import auth.json Codex mengikut laluannya.",
+        "openaiAuthFilePathStep": "Masukkan <em>path file auth</em> fail log masuk Codex sedia ada pada hos Routerly untuk mengimportnya.",
         "openaiTermsNote": "Penggunaan langganan melalui gateway mungkin bertentangan dengan syarat layanan penyedia.",
         "tokenWhitespace": "Token mengandungi ruang atau pemisahan baris di dalamnya. Tampal semula token penuh tanpanya."
       },

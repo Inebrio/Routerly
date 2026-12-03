@@ -489,8 +489,8 @@
         "termsNote": "Süre dolduğunda yeniden oluşturun. Bir ağ geçidi üzerinden abonelik kullanımı, sağlayıcının hizmet koşullarına karşı olabilir.",
         "openaiTitle": "ChatGPT Plus/Pro aboneliğinizi Codex uygulaması aracılığıyla kullanın.",
         "openaiLoginStep": "Codex masaüstü uygulamasında ChatGPT Plus/Pro hesabınızla oturum açın.",
-        "openaiAutoRefreshStep": "Hesabınızı Bağlantılar sayfasından bağlayın: Routerly oturumu kendi veri dizininde saklar ve otomatik yeniler. Ya da yolunu vererek bir Codex <code>auth.json</code> dosyasını içe aktarın.",
-        "openaiAuthFilePathStep": "İçe aktarmak için Routerly sunucusundaki mevcut bir Codex oturum dosyasının <em>Kimlik doğrulama dosyası yolu</em> alanını girin.",
+        "openaiAutoRefreshStep": "Hesabınızı bağlantılar sayfasından bağlayın: Routerly oturumu kendi veri dizininde saklar ve otomatik yeniler. Ya da yolunu vererek bir Codex <code>auth.json</code> dosyasını içe aktarın.",
+        "openaiAuthFilePathStep": "İçe aktarmak için Routerly sunucusundaki mevcut bir Codex oturum dosyasının <em>kimlik doğrulama dosyası yolu</em> alanını girin.",
         "openaiTermsNote": "Bir ağ geçidi üzerinden abonelik kullanımı, sağlayıcının hizmet koşullarına karşı olabilir.",
         "tokenWhitespace": "Belirteçte boşluk veya satır sonu var. Belirteci bunlar olmadan baştan yapıştırın."
       },

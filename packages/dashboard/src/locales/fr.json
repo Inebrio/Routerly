@@ -489,8 +489,8 @@
         "termsNote": "Régénérer à l'expiration. L'utilisation d'un abonnement via une passerelle peut être contraire aux conditions de service du fournisseur.",
         "openaiTitle": "Utilisez votre abonnement ChatGPT Plus/Pro via l'app Codex.",
         "openaiLoginStep": "Connectez-vous à l'app de bureau Codex avec votre compte ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Connectez votre compte depuis la page Connexions : Routerly stocke la connexion dans son répertoire de données et la renouvelle automatiquement. Ou importez un <code>auth.json</code> Codex par son chemin.",
-        "openaiAuthFilePathStep": "Saisissez le <em>Chemin du fichier d'authentification</em> d'un fichier de connexion Codex existant sur l'hôte de Routerly pour l'importer.",
+        "openaiAutoRefreshStep": "Connectez votre compte depuis la page connexions : Routerly stocke la connexion dans son répertoire de données et la renouvelle automatiquement. Ou importez un <code>auth.json</code> Codex par son chemin.",
+        "openaiAuthFilePathStep": "Saisissez le <em>chemin du fichier d'authentification</em> d'un fichier de connexion Codex existant sur l'hôte de Routerly pour l'importer.",
         "openaiTermsNote": "L'utilisation d'un abonnement via une passerelle peut être contraire aux conditions de service du fournisseur.",
         "tokenWhitespace": "Le jeton contient des espaces ou des sauts de ligne à l'intérieur. Collez de nouveau le jeton entier, sans eux."
       },

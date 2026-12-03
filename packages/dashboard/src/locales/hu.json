@@ -489,8 +489,8 @@
         "termsNote": "Újragenerálja, amikor lejár. Az előfizetés átjárón keresztüli használata megsértheti a szolgáltató feltételeit.",
         "openaiTitle": "Használja ChatGPT Plus/Pro előfizetését a Codex alkalmazáson keresztül.",
         "openaiLoginStep": "Jelentkezzen be a Codex asztali alkalmazásba ChatGPT Plus/Pro fiókjával.",
-        "openaiAutoRefreshStep": "Csatlakoztassa fiókját a Kapcsolatok oldalon: a Routerly a bejelentkezést az adatkönyvtárában tárolja, és automatikusan megújítja. Vagy importáljon egy Codex <code>auth.json</code> fájlt az elérési útjával.",
-        "openaiAuthFilePathStep": "Adja meg a Routerly gépén lévő meglévő Codex-bejelentkezési fájl <em>Auth fájl elérési útvonala</em> mezőjét az importáláshoz.",
+        "openaiAutoRefreshStep": "Csatlakoztassa fiókját a kapcsolatok oldalon: a Routerly a bejelentkezést az adatkönyvtárában tárolja, és automatikusan megújítja. Vagy importáljon egy Codex <code>auth.json</code> fájlt az elérési útjával.",
+        "openaiAuthFilePathStep": "Adja meg a Routerly gépén lévő meglévő Codex-bejelentkezési fájl <em>auth fájl elérési útvonala</em> mezőjét az importáláshoz.",
         "openaiTermsNote": "Az előfizetés átjárón keresztüli használata megsértheti a szolgáltató feltételeit.",
         "tokenWhitespace": "A tokenben szóköz vagy sortörés van. Illessze be újra a teljes tokent ezek nélkül."
       },

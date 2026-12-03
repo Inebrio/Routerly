@@ -489,8 +489,8 @@
         "termsNote": "I-regenerate kapag nag-expire ito. Ang paggamit ng subscription sa pamamagitan ng gateway ay maaaring labag sa terms ng provider.",
         "openaiTitle": "Gamitin ang iyong ChatGPT Plus/Pro subscription sa pamamagitan ng Codex app.",
         "openaiLoginStep": "Mag-log in sa Codex desktop app gamit ang iyong ChatGPT Plus/Pro account.",
-        "openaiAutoRefreshStep": "Ikonekta ang account mo mula sa pahina ng Connections: iniimbak ng Routerly ang login sa data directory nito at awtomatikong nire-refresh ito. O mag-import ng Codex <code>auth.json</code> gamit ang path nito.",
-        "openaiAuthFilePathStep": "Ilagay ang <em>Path ng auth file</em> ng umiiral na Codex login file sa Routerly host para ma-import ito.",
+        "openaiAutoRefreshStep": "Ikonekta ang account mo mula sa pahina ng connections: iniimbak ng Routerly ang login sa data directory nito at awtomatikong nire-refresh ito. O mag-import ng Codex <code>auth.json</code> gamit ang path nito.",
+        "openaiAuthFilePathStep": "Ilagay ang <em>path ng auth file</em> ng umiiral na Codex login file sa Routerly host para ma-import ito.",
         "openaiTermsNote": "Ang paggamit ng subscription sa pamamagitan ng gateway ay maaaring labag sa terms ng provider.",
         "tokenWhitespace": "May espasyo o line break sa loob ng token. I-paste muli ang buong token nang wala ang mga iyon."
       },

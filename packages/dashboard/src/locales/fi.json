@@ -489,8 +489,8 @@
         "termsNote": "Uusi, kun se vanhenee. Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja.",
         "openaiTitle": "Käytä ChatGPT Plus/Pro -tilaustasi Codex-sovelluksen kautta.",
         "openaiLoginStep": "Kirjaudu Codex-työpöytäsovellukseen ChatGPT Plus/Pro -tilillä.",
-        "openaiAutoRefreshStep": "Yhdistä tilisi Yhteydet-sivulta: Routerly tallentaa kirjautumisen datahakemistoonsa ja uusii sen automaattisesti. Tai tuo Codexin <code>auth.json</code> polun kautta.",
-        "openaiAuthFilePathStep": "Syötä Routerly-isännällä olevan olemassa olevan Codex-kirjautumistiedoston <em>Tunnistetiedoston polku</em> tuodaksesi sen.",
+        "openaiAutoRefreshStep": "Yhdistä tilisi yhteydet-sivulta: Routerly tallentaa kirjautumisen datahakemistoonsa ja uusii sen automaattisesti. Tai tuo Codexin <code>auth.json</code> polun kautta.",
+        "openaiAuthFilePathStep": "Syötä Routerly-isännällä olevan olemassa olevan Codex-kirjautumistiedoston <em>tunnistetiedoston polku</em> tuodaksesi sen.",
         "openaiTermsNote": "Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja.",
         "tokenWhitespace": "Tokenissa on välilyöntejä tai rivinvaihtoja sen sisällä. Liitä koko token uudelleen ilman niitä."
       },
