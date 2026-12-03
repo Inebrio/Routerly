@@ -1,11 +1,11 @@
-import { readFile, writeFile, appendFile, rename, unlink, mkdir, chmod, open, stat } from 'node:fs/promises';
+import { appendFile, rename, unlink, mkdir, chmod, open, stat, writeFile, type FileHandle } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import lockfile from 'proper-lockfile';
 import type { UsageRecord, UsageRetentionConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
 // Same retry budget as writeConfig()'s lock in loader.ts — this file shares
-// the lock with that discipline: append and full-rewrite callers serialize
+// the lock with that discipline: append and rewrite callers serialize
 // through the same proper-lockfile lock on usage.ndjson, so a sweep never
 // loses a concurrently-queued append (and vice versa).
 export const LOCK_RETRIES = { retries: 10, minTimeout: 50, maxTimeout: 500 };
@@ -58,44 +58,75 @@ export async function secureUsageFile(filePath: string = CONFIG_PATHS.usage): Pr
   }
 }
 
+// ─── Reading: the file is streamed, never loaded whole ────────────────────────
+//
+// usage.ndjson grows without bound and can pass V8's maximum string length
+// (~512 MB). Nothing below reads the file as one string: lines are cut from
+// fixed-size chunks, and the in-memory mirror keeps every record WITHOUT its
+// captured prompt/response text (`trace[].content`), which is read from disk
+// only when one record is opened (ROUT-1005). The mirror is what every reader
+// of `readConfig('usage')` gets.
+
+const CHUNK_BYTES = 1024 * 1024;
+const NEWLINE = 0x0a;
+const NEWLINE_BYTE = Buffer.from('\n');
+
 /**
- * Parses a whole NDJSON text. A malformed *trailing* line — the only line a
- * mid-write crash can leave partial, since appends are lock-serialized one
- * write at a time (EC3) — is dropped with a warning instead of failing the
- * read. A malformed line anywhere else is real corruption and throws (do not
- * generalize the trailing-line tolerance to "catch any parse error").
+ * Calls `onLine` for every newline-terminated line in the byte range [from, to),
+ * in order, with the line's byte offset and its length including the newline.
+ * Memory is one chunk plus the longest line. Returns the offset just after the
+ * last newline, and the unterminated tail if there is one (an append in flight,
+ * or a line a crash left incomplete).
  */
-function parseNdjson(raw: string): UsageRecord[] {
-  const lines = raw.split('\n').filter((l) => l.trim().length > 0);
-  const records: UsageRecord[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    try {
-      records.push(JSON.parse(line) as UsageRecord);
-    } catch (err) {
-      if (i === lines.length - 1) {
-        console.warn(`[usage] dropped malformed trailing line in usage.ndjson (likely an interrupted write): ${line.slice(0, 200)}`);
-        break;
+async function scanLines(
+  filePath: string,
+  from: number,
+  to: number,
+  onLine: (line: Buffer, offset: number, length: number) => void | Promise<void>,
+): Promise<{ end: number; tail: Buffer | null }> {
+  if (to <= from) return { end: from, tail: null };
+  const fh = await open(filePath, 'r');
+  try {
+    let pos = from;
+    let carry = Buffer.alloc(0);
+    let carryStart = from; // file offset of carry[0]
+    while (pos < to) {
+      const want = Math.min(CHUNK_BYTES, to - pos);
+      const buf = Buffer.alloc(want);
+      const { bytesRead } = await fh.read(buf, 0, want, pos);
+      if (bytesRead === 0) break;
+      pos += bytesRead;
+      const data = carry.length ? Buffer.concat([carry, buf.subarray(0, bytesRead)]) : buf.subarray(0, bytesRead);
+      let start = 0;
+      let nl = data.indexOf(NEWLINE, start);
+      while (nl >= 0) {
+        await onLine(data.subarray(start, nl), carryStart + start, nl - start + 1);
+        start = nl + 1;
+        nl = data.indexOf(NEWLINE, start);
       }
-      throw new Error(`usage.ndjson is corrupted at line ${i + 1}: ${(err as Error).message}`);
+      carry = Buffer.from(data.subarray(start)); // a copy, so the chunk can be released
+      carryStart += start;
     }
+    return { end: carryStart, tail: carry.length ? carry : null };
+  } finally {
+    await fh.close();
   }
-  return records;
 }
 
-// In-memory mirror of usage.ndjson, refreshed incrementally: each read stats the
-// file and parses only the bytes appended since the previous read, so the cost of
-// a read no longer grows with the history (ROUT-740). Any rewrite (retention sweep
-// = temp file + rename => new inode, or a shrunk file) triggers a full reload.
 interface UsageCache {
   path: string;
   ino: number;
   mtimeMs: number;
-  /** Bytes of the file already parsed (always ends on a newline boundary). */
+  /** Bytes already in the mirror: always ends just after a newline. */
   consumed: number;
+  /** Every record, without captured text, oldest first. */
   records: UsageRecord[];
   /** Epoch ms of each record, parallel to `records`. */
   ts: number[];
+  /** Byte offset of each record's line, parallel to `records`. */
+  offsets: number[];
+  /** Bytes of each record's line including its newline, parallel to `records`. */
+  lengths: number[];
 }
 
 let cache: UsageCache | null = null;
@@ -105,24 +136,72 @@ let refreshing: Promise<void> = Promise.resolve();
 // compares numbers instead of re-parsing ISO strings for every record.
 const tsIndex = new WeakMap<UsageRecord[], number[]>();
 
+// Where a mirror record's captured text sits on disk. Set only for records that
+// have text; the mirror object itself holds none.
+const contentSlot = new WeakMap<UsageRecord, { offset: number; length: number }>();
+
 function toMs(r: UsageRecord): number {
   return new Date(r.timestamp).getTime();
 }
 
-async function fullReload(filePath: string): Promise<void> {
-  const raw = await readFile(filePath, 'utf-8');
-  const st = await stat(filePath);
-  const records = parseNdjson(raw);
-  // Only a newline-terminated file can be extended by byte offset; otherwise
-  // (hand-edited / interrupted tail) keep re-reading in full.
-  cache = raw.length === 0 || raw.endsWith('\n')
-    ? { path: filePath, ino: st.ino, mtimeMs: st.mtimeMs, consumed: Buffer.byteLength(raw, 'utf-8'), records, ts: records.map(toMs) }
-    : null;
-  if (!cache) tsIndex.set(records, records.map(toMs));
-  uncached = records;
+/** The record without captured prompt/response text; the same object when it has none. */
+function withoutCapturedText(r: UsageRecord): UsageRecord {
+  if (!r.trace?.some((e) => e.content)) return r;
+  return { ...r, trace: r.trace.map(({ content: _content, ...e }) => e) };
 }
-// Result of the last full reload when the file could not be cached (see above).
-let uncached: UsageRecord[] = [];
+
+/**
+ * Parses the complete lines of [from, to) into `c`. A malformed line is never
+ * fatal: a malformed LAST line is dropped with a warning (an interrupted write);
+ * any other is logged with its byte offset and skipped, and it stays on disk
+ * (rewrites copy it byte for byte). Advances `c.consumed` to the last newline.
+ */
+async function ingest(c: UsageCache, from: number, to: number, warnTail: boolean): Promise<void> {
+  let seq = 0;
+  let lastSeq = -1;
+  const bad: { offset: number; seq: number; reason: string; text: string }[] = [];
+  const { end, tail } = await scanLines(c.path, from, to, (line, offset, length) => {
+    const text = line.toString('utf-8');
+    if (text.trim() === '') return;
+    const mySeq = ++seq;
+    lastSeq = mySeq;
+    let record: UsageRecord;
+    try {
+      record = JSON.parse(text) as UsageRecord;
+    } catch (err) {
+      bad.push({ offset, seq: mySeq, reason: (err as Error).message, text });
+      return;
+    }
+    const stored = withoutCapturedText(record);
+    if (stored !== record) contentSlot.set(stored, { offset, length });
+    c.records.push(stored);
+    c.ts.push(toMs(stored));
+    c.offsets.push(offset);
+    c.lengths.push(length);
+  });
+  c.consumed = end;
+  for (const b of bad) {
+    if (b.seq === lastSeq) {
+      console.warn(`[usage] dropped malformed trailing line in usage.ndjson (likely an interrupted write): ${b.text.slice(0, 200)}`);
+    } else {
+      console.error(`[usage] usage.ndjson has a malformed line at byte ${b.offset} (${b.reason}); it is skipped and left on disk`);
+    }
+  }
+  if (tail && warnTail) {
+    try {
+      JSON.parse(tail.toString('utf-8'));
+    } catch {
+      console.warn(`[usage] dropped malformed trailing line in usage.ndjson (likely an interrupted write): ${tail.toString('utf-8').slice(0, 200)}`);
+    }
+  }
+}
+
+async function fullReload(filePath: string): Promise<UsageCache> {
+  const st = await stat(filePath);
+  const c: UsageCache = { path: filePath, ino: st.ino, mtimeMs: st.mtimeMs, consumed: 0, records: [], ts: [], offsets: [], lengths: [] };
+  await ingest(c, 0, st.size, true);
+  return c;
+}
 
 async function refresh(filePath: string): Promise<void> {
   const st = await stat(filePath);
@@ -131,55 +210,40 @@ async function refresh(filePath: string): Promise<void> {
     if (st.size === c.consumed) {
       if (st.mtimeMs === c.mtimeMs) return;
     } else {
-      const fh = await open(filePath, 'r');
-      let chunk: string;
-      try {
-        const len = st.size - c.consumed;
-        const buf = Buffer.alloc(len);
-        const { bytesRead } = await fh.read(buf, 0, len, c.consumed);
-        chunk = buf.subarray(0, bytesRead).toString('utf-8');
-      } finally {
-        await fh.close();
-      }
-      const lastNl = chunk.lastIndexOf('\n');
-      if (lastNl < 0) return; // append in flight: wait for its newline
-      const complete = chunk.slice(0, lastNl + 1);
-      const added: UsageRecord[] = [];
-      let ok = true;
-      for (const line of complete.split('\n')) {
-        if (!line.trim()) continue;
-        try { added.push(JSON.parse(line) as UsageRecord); } catch { ok = false; break; }
-      }
-      if (ok) {
-        for (const r of added) { c.records.push(r); c.ts.push(toMs(r)); }
-        c.consumed += Buffer.byteLength(complete, 'utf-8');
-        c.mtimeMs = st.mtimeMs;
-        return;
-      }
-      // Malformed line in the delta: let the full parser apply its tolerance rules.
+      // Only the bytes appended since the last read are parsed.
+      await ingest(c, c.consumed, st.size, false);
+      c.mtimeMs = st.mtimeMs;
+      return;
     }
   }
-  await fullReload(filePath);
+  cache = await fullReload(filePath);
 }
 
-/**
- * Returns every usage record, oldest first. Served from the incrementally
- * refreshed in-memory mirror; the returned array is a private copy callers may
- * freely mutate.
- */
-export async function readUsageNdjson(): Promise<UsageRecord[]> {
+/** The refreshed mirror, or null when the file does not exist yet. */
+async function currentCache(): Promise<UsageCache | null> {
   const filePath = CONFIG_PATHS.usage;
   const run = refreshing.then(() => refresh(filePath));
   refreshing = run.catch(() => {});
   try {
     await run;
   } catch (err: unknown) {
-    if (isNodeError(err) && err.code === 'ENOENT') { cache = null; return []; }
+    if (isNodeError(err) && err.code === 'ENOENT') { cache = null; return null; }
     throw err;
   }
-  if (!cache) return uncached.slice();
-  const snapshot = cache.records.slice();
-  tsIndex.set(snapshot, cache.ts); // append-only; usageSince reads only snapshot.length entries
+  return cache;
+}
+
+/**
+ * Returns every usage record, oldest first, WITHOUT captured prompt/response
+ * text. Served from the incrementally refreshed in-memory mirror; the returned
+ * array is a private copy callers may freely mutate. Use withStoredTraceContent
+ * to read the text of one record.
+ */
+export async function readUsageNdjson(): Promise<UsageRecord[]> {
+  const c = await currentCache();
+  if (!c) return [];
+  const snapshot = c.records.slice();
+  tsIndex.set(snapshot, c.ts); // append-only; usageSince reads only snapshot.length entries
   return snapshot;
 }
 
@@ -199,44 +263,57 @@ export function usageSince(all: UsageRecord[], sinceMs: number): UsageRecord[] {
 }
 
 /**
- * Temp file + rename publish, WITHOUT acquiring the lock itself — callers
- * that already hold the lock (applyUsageRetention's locked read-modify-write)
- * call this directly; writeUsageNdjson (below) wraps it with its own lock for
- * every other caller.
+ * One record as stored on disk, captured text included (ROUT-1005). The mirror
+ * holds records without the text; only the single-record view asks for it, and
+ * only for a caller with `trace:read`. A record the mirror does not know (or a
+ * line that moved because a rewrite ran after the snapshot) is found by a scan.
  */
-async function publishUsageNdjson(filePath: string, records: UsageRecord[]): Promise<void> {
-  const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
-  try {
-    const content = records.map((r) => JSON.stringify(r)).join('\n') + (records.length ? '\n' : '');
-    await writeFile(tmpPath, content, { encoding: 'utf-8', mode: 0o600 });
-    await rename(tmpPath, filePath);
-  } catch (err) {
-    await unlink(tmpPath).catch(() => {});
-    throw err;
-  }
-}
-
-/**
- * Full atomic rewrite of the usage history — temp file + rename, the same
- * publish pattern writeConfig() uses for every other config key. O(n): only
- * for the occasional full-rewrite callers (the retention
- * sweep), never the per-request append path.
- */
-export function writeUsageNdjson(records: UsageRecord[]): Promise<void> {
-  return serialized(() => writeUsageNdjsonLocked(records));
-}
-
-async function writeUsageNdjsonLocked(records: UsageRecord[]): Promise<void> {
+export async function withStoredTraceContent(record: UsageRecord): Promise<UsageRecord> {
+  const slot = contentSlot.get(record);
+  if (!slot) return record;
   const filePath = CONFIG_PATHS.usage;
-  await ensureFileExists(filePath);
-  let release: (() => Promise<void>) | undefined;
+  const direct = await readRecordAt(filePath, slot);
+  if (direct?.id === record.id) return direct;
+  let found: UsageRecord | undefined;
+  let size: number;
   try {
-    release = await lockfile.lock(filePath, { retries: LOCK_RETRIES });
-    await publishUsageNdjson(filePath, records);
+    size = (await stat(filePath)).size;
+  } catch {
+    return record;
+  }
+  await scanLines(filePath, 0, size, (line) => {
+    if (found) return;
+    const text = line.toString('utf-8');
+    if (!text.includes(record.id)) return;
+    try {
+      const parsed = JSON.parse(text) as UsageRecord;
+      if (parsed.id === record.id) found = parsed;
+    } catch {
+      // not this line
+    }
+  });
+  return found ?? record;
+}
+
+async function readRecordAt(filePath: string, slot: { offset: number; length: number }): Promise<UsageRecord | undefined> {
+  let fh: FileHandle;
+  try {
+    fh = await open(filePath, 'r');
+  } catch {
+    return undefined;
+  }
+  try {
+    const buf = Buffer.alloc(slot.length);
+    const { bytesRead } = await fh.read(buf, 0, slot.length, slot.offset);
+    return JSON.parse(buf.subarray(0, bytesRead).toString('utf-8').trim()) as UsageRecord;
+  } catch {
+    return undefined;
   } finally {
-    if (release) await release();
+    await fh.close();
   }
 }
+
+// ─── Writing ──────────────────────────────────────────────────────────────────
 
 /**
  * Appends without ever reading or parsing the file's existing content — the
@@ -261,84 +338,171 @@ async function appendUsageRecordsLocked(records: UsageRecord[]): Promise<void> {
   }
 }
 
+/** What a rewrite does to one line: drop it without reading it, or map its parsed record (null = drop). */
+type LineEdit = { kind: 'drop' } | { kind: 'map'; fn: (r: UsageRecord) => UsageRecord | null };
+
 /**
- * Age- and/or size-based retention sweep (AC3). Drops the oldest records
- * first when trimming by size. Runs off the request hot path only (from
- * usageModule's start()/interval) — applying this per-append would
- * reintroduce the O(n)-per-write cost the NDJSON switch removes.
- *
- * The read and the conditional write both happen under ONE lock acquisition
- * (not read-then-separately-lock-to-write): appendUsageRecordsNdjson takes
- * the same lock, so without this an append landing between this function's
- * read and its write would be silently overwritten away by a rewrite based
- * on stale data — the exact race the blueprint calls out for this task.
- *
- * Returns the number of records removed.
+ * Streams the file into a temp file, copying every line byte for byte except the
+ * ones `edits` names (keyed by byte offset), then publishes it by rename. Lines
+ * that are malformed or unterminated are copied as they are, so a rewrite never
+ * destroys what it cannot read. Memory is one chunk. The caller holds the lock.
  */
-export function applyUsageRetention(policy: UsageRetentionConfig): Promise<number> {
-  if (!policy.maxAgeDays && !policy.maxSizeMb) return Promise.resolve(0);
-  return serialized(() => applyUsageRetentionLocked(policy));
+async function rewriteLines(filePath: string, size: number, edits: Map<number, LineEdit>): Promise<void> {
+  const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
+  const out = await open(tmpPath, 'w', 0o600);
+  let pending: Buffer[] = [];
+  let pendingBytes = 0;
+  const put = async (b: Buffer): Promise<void> => {
+    pending.push(b);
+    pendingBytes += b.length;
+    if (pendingBytes >= CHUNK_BYTES) {
+      await out.write(Buffer.concat(pending));
+      pending = [];
+      pendingBytes = 0;
+    }
+  };
+  try {
+    const { tail } = await scanLines(filePath, 0, size, async (line, offset) => {
+      const edit = edits.get(offset);
+      if (!edit) {
+        await put(line);
+        await put(NEWLINE_BYTE);
+        return;
+      }
+      if (edit.kind === 'drop') return;
+      let record: UsageRecord;
+      try {
+        record = JSON.parse(line.toString('utf-8')) as UsageRecord;
+      } catch {
+        await put(line);
+        await put(NEWLINE_BYTE);
+        return;
+      }
+      const next = edit.fn(record);
+      if (next) {
+        await put(Buffer.from(JSON.stringify(next) + '\n', 'utf-8'));
+      }
+    });
+    if (tail) await put(tail);
+    if (pendingBytes > 0) await out.write(Buffer.concat(pending));
+    await out.sync();
+  } catch (err) {
+    await out.close().catch(() => {});
+    await unlink(tmpPath).catch(() => {});
+    throw err;
+  }
+  await out.close();
+  try {
+    await rename(tmpPath, filePath);
+  } catch (err) {
+    await unlink(tmpPath).catch(() => {});
+    throw err;
+  }
 }
 
-async function applyUsageRetentionLocked(policy: UsageRetentionConfig): Promise<number> {
+/**
+ * Under the usage lock: refreshes the mirror, lets `plan` choose the lines to
+ * edit, and rewrites the file only when there is something to change. Returns
+ * the number of lines edited or dropped.
+ */
+async function editUsageLocked(plan: (c: UsageCache, size: number) => Map<number, LineEdit>): Promise<number> {
   const filePath = CONFIG_PATHS.usage;
   await ensureFileExists(filePath);
   let release: (() => Promise<void>) | undefined;
   try {
     release = await lockfile.lock(filePath, { retries: LOCK_RETRIES });
-    const records = await readUsageNdjson();
-    let kept = records;
-
-    if (policy.maxAgeDays) {
-      const cutoff = Date.now() - policy.maxAgeDays * 24 * 60 * 60 * 1000;
-      kept = kept.filter((r) => new Date(r.timestamp).getTime() >= cutoff);
-    }
-
-    if (policy.maxSizeMb) {
-      const maxBytes = policy.maxSizeMb * 1024 * 1024;
-      // Records are appended in chronological order, so the oldest are at the
-      // front — trim from there until the remaining set fits the budget.
-      let totalBytes = kept.reduce((sum, r) => sum + Buffer.byteLength(JSON.stringify(r), 'utf-8') + 1, 0);
-      let start = 0;
-      while (totalBytes > maxBytes && start < kept.length) {
-        totalBytes -= Buffer.byteLength(JSON.stringify(kept[start]!), 'utf-8') + 1;
-        start++;
-      }
-      kept = kept.slice(start);
-    }
-
-    const removed = records.length - kept.length;
-    if (removed > 0) await publishUsageNdjson(filePath, kept);
-    return removed;
+    const c = await currentCache();
+    if (!c) return 0;
+    const size = (await stat(filePath)).size;
+    const edits = plan(c, size);
+    if (edits.size === 0) return 0;
+    await rewriteLines(filePath, size, edits);
+    return edits.size;
   } finally {
     if (release) await release();
   }
 }
 
 /**
+ * Rewrites the records `select` picks: `edit` returns the record that replaces
+ * it, or null to drop it. Records are read from disk one line at a time, so the
+ * captured text they carry is kept unless `edit` removes it. Returns the number
+ * of records changed or dropped. Used by one-off migrations.
+ */
+export function rewriteUsageRecords(
+  select: (r: UsageRecord) => boolean,
+  edit: (r: UsageRecord) => UsageRecord | null,
+): Promise<number> {
+  return serialized(() => editUsageLocked((c) => {
+    const edits = new Map<number, LineEdit>();
+    for (let i = 0; i < c.records.length; i++) {
+      if (select(c.records[i]!)) edits.set(c.offsets[i]!, { kind: 'map', fn: edit });
+    }
+    return edits;
+  }));
+}
+
+/**
+ * Age- and/or size-based retention sweep (AC3). Drops the oldest records
+ * first when trimming by size. Runs off the request hot path only (from
+ * usageModule's start()/interval) — applying this per-append would
+ * reintroduce the O(n)-per-write cost the NDJSON switch removes.
+ *
+ * The decision is made on the mirror and the rewrite streams the file, both
+ * under ONE lock acquisition, so an append landing meanwhile is never lost.
+ * The size budget is the file's bytes on disk (malformed lines included).
+ *
+ * Returns the number of records removed.
+ */
+export function applyUsageRetention(policy: UsageRetentionConfig): Promise<number> {
+  if (!policy.maxAgeDays && !policy.maxSizeMb) return Promise.resolve(0);
+  return serialized(() => editUsageLocked((c, size) => {
+    const edits = new Map<number, LineEdit>();
+    const n = c.records.length;
+    const dropped = new Array<boolean>(n).fill(false);
+    let total = size;
+    if (policy.maxAgeDays) {
+      const cutoff = Date.now() - policy.maxAgeDays * 24 * 60 * 60 * 1000;
+      for (let i = 0; i < n; i++) {
+        if (!(c.ts[i]! >= cutoff)) {
+          dropped[i] = true;
+          total -= c.lengths[i]!;
+        }
+      }
+    }
+    if (policy.maxSizeMb) {
+      // Records are appended in chronological order, so the oldest are at the
+      // front — trim from there until the file fits the budget.
+      const maxBytes = policy.maxSizeMb * 1024 * 1024;
+      for (let i = 0; i < n && total > maxBytes; i++) {
+        if (dropped[i]) continue;
+        dropped[i] = true;
+        total -= c.lengths[i]!;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (dropped[i]) edits.set(c.offsets[i]!, { kind: 'drop' });
+    }
+    return edits;
+  }));
+}
+
+/**
  * Removes captured prompt/response text (`trace[].content`) from the stored
  * records `shouldStrip` selects, under the same lock as the retention sweep. The
- * rest of the record (metadata, cost, trace entries) is kept. Returns the number of
- * records that lost content.
+ * rest of the record (metadata, cost, trace entries) is kept. Returns the number
+ * of records that lost content.
  */
 export function stripStoredTraceContent(shouldStrip: (r: UsageRecord) => boolean): Promise<number> {
-  return serialized(async () => {
-    const filePath = CONFIG_PATHS.usage;
-    await ensureFileExists(filePath);
-    let release: (() => Promise<void>) | undefined;
-    try {
-      release = await lockfile.lock(filePath, { retries: LOCK_RETRIES });
-      const records = await readUsageNdjson();
-      let changed = 0;
-      const next = records.map((r) => {
-        if (!r.trace?.some((e) => e.content) || !shouldStrip(r)) return r;
-        changed++;
-        return { ...r, trace: r.trace.map(({ content: _content, ...e }) => e) };
+  return serialized(() => editUsageLocked((c) => {
+    const edits = new Map<number, LineEdit>();
+    for (let i = 0; i < c.records.length; i++) {
+      if (!contentSlot.has(c.records[i]!) || !shouldStrip(c.records[i]!)) continue;
+      edits.set(c.offsets[i]!, {
+        kind: 'map',
+        fn: (r) => (r.trace ? { ...r, trace: r.trace.map(({ content: _content, ...e }) => e) } : r),
       });
-      if (changed > 0) await publishUsageNdjson(filePath, next);
-      return changed;
-    } finally {
-      if (release) await release();
     }
-  });
+    return edits;
+  }));
 }

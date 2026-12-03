@@ -286,7 +286,9 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `outcome` | `string` | `"success"`, `"error"`, or `"blocked"` |
 | `orchestratorId` | `string` | Set when the call was forwarded through an Orchestrator; `routerId`/`modelId` still identify the Router and model that actually executed it |
 
-This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first; both are unset by default and Routerly does not rotate or archive the file on its own.
+This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first. A fresh install writes `usageRetention: { "maxAgeDays": 30, "maxSizeMb": 200 }` into `settings.json` when it creates that file, so its history stays bounded. An existing install keeps what its `settings.json` says: when `usageRetention` is absent there is no limit, and the service logs a warning at startup. Routerly does not rotate or archive the file on its own.
+
+The service reads the file line by line and never loads it whole, so a large history does not stop it from starting or serving. The captured prompt/response text of a record (`trace` content, kept for `traceContentRetentionHours`) is not held in memory: `GET /api/usage/:id` reads it from this file for a caller with `trace:read`.
 
 ---
 

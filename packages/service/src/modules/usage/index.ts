@@ -15,6 +15,7 @@ import { trackUsage } from './tracker.js'
 // this codebase for "periodic background sweep interval", reused rather than
 // invented (RTR-06/AC3).
 let sweepTimer: NodeJS.Timeout | null = null
+let warnedUnbounded = false
 
 async function runRetentionSweep(): Promise<void> {
   try {
@@ -22,7 +23,13 @@ async function runRetentionSweep(): Promise<void> {
     // Captured text has its own, shorter life than the usage history (default 24h).
     const keepMs = (traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS) * 3_600_000
     await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs).catch(() => 0)
-    if (!usageRetention) return
+    if (!usageRetention) {
+      if (!warnedUnbounded) {
+        warnedUnbounded = true;
+        console.warn('[usage] usageRetention is not set: usage.ndjson has no size or age limit and grows without bound. Set usageRetention in settings.json (a fresh install writes a default).');
+      }
+      return
+    }
     // Independent files: one failing sweep must not skip the other.
     await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
   } catch (_) {

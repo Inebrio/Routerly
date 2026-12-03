@@ -5,7 +5,7 @@ import lockfile from 'proper-lockfile';
 import type { ModelConfig, RouterConfig, UserConfig, RoleConfig, Settings, UsageRecord, NotificationInboxItem, ModuleRecord, ProviderConnection, ModelInstance, Profile, ExperimentConfig, SpendGroupConfig, McpServerConfig, McpGatewayConfig, McpOAuthState, SsoProvider } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { notifyWrite } from './write-hooks.js';
-import { readUsageNdjson, writeUsageNdjson, appendUsageRecordsNdjson } from './usageNdjson.js';
+import { readUsageNdjson, appendUsageRecordsNdjson } from './usageNdjson.js';
 import { SECRET_KEYS } from './permission-guard.js';
 
 /** Mirrors audit/logger.ts AuditEntry — defined here to avoid circular import */
@@ -38,6 +38,10 @@ const DEFAULTS: Record<string, unknown> = {
     logLevel: 'info',
     publicUrl: 'http://localhost:3000',
     channel: 'latest',
+    // Written only when settings.json is created (a fresh install), so the
+    // history of an existing install is never trimmed by a new default. Explicit,
+    // visible and editable in settings.json. Keeps usage.ndjson bounded (ROUT-1005).
+    usageRetention: { maxAgeDays: 30, maxSizeMb: 200 },
   } satisfies Settings,
   models: [] as ModelConfig[],
   routers: [] as RouterConfig[],
@@ -161,12 +165,11 @@ export async function writeConfig<K extends keyof StoredTypeMap>(
   key: K,
   data: StoredTypeMap[K],
 ): Promise<void> {
-  // Usage history: same NDJSON delegation as readConfig above. Still a full
-  // atomic rewrite (used by the retention sweep — both
-  // occasional, off the per-request hot path), just via the NDJSON writer.
+  // Usage history is append-only NDJSON and is never rewritten from the mirror:
+  // the mirror holds no captured text, so a full write from it would destroy
+  // that text. Rewrites go through rewriteUsageRecords / applyUsageRetention.
   if (key === 'usage') {
-    await writeUsageNdjson(data as UsageRecord[]);
-    return;
+    throw new Error(`writeConfig does not support 'usage' — use rewriteUsageRecords (usageNdjson.ts)`);
   }
   const filePath = CONFIG_PATHS[key];
 
