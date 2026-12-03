@@ -1,9 +1,9 @@
-import { readFile, appendFile, writeFile, rename, unlink } from 'node:fs/promises';
+import { appendFile, open, rename, stat, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import lockfile from 'proper-lockfile';
 import type { ActivityRecord, UsageRetentionConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
-import { ensureFileExists, LOCK_RETRIES } from '../config/usageNdjson.js';
+import { ensureFileExists, scanLines, LOCK_RETRIES } from '../config/usageNdjson.js';
 
 // Activity log (ROUT-563): what Usage does not hold — MCP tool calls and non-model
 // proxy routes. Same lock / append / retention discipline as usageNdjson.ts, on its
@@ -34,29 +34,39 @@ export async function appendActivity(event: Omit<ActivityRecord, 'id' | 'timesta
   }
 }
 
-/** Reads every event. A malformed trailing line (interrupted write) is dropped; any other is corruption. */
+/**
+ * Reads every event, streaming the file line by line (never one string of the
+ * whole file: it can pass V8's ~512 MB string limit). A malformed trailing line
+ * (interrupted write) is dropped; any other is corruption.
+ */
 export async function readActivity(): Promise<ActivityRecord[]> {
-  let raw: string;
+  const records: ActivityRecord[] = [];
+  let size: number;
   try {
-    raw = await readFile(CONFIG_PATHS.activity, 'utf-8');
+    size = (await stat(CONFIG_PATHS.activity)).size;
   } catch (err: unknown) {
     if (isNodeError(err) && err.code === 'ENOENT') return [];
     throw err;
   }
-  const lines = raw.split('\n').filter((l) => l.trim().length > 0);
-  const records: ActivityRecord[] = [];
-  for (let i = 0; i < lines.length; i++) {
+  let lineNo = 0;
+  await scanLines(CONFIG_PATHS.activity, 0, size, (line, offset) => {
+    if (line.length === 0 || line.toString('utf-8').trim() === '') return;
+    lineNo++;
     try {
-      records.push(JSON.parse(lines[i]!) as ActivityRecord);
+      records.push(JSON.parse(line.toString('utf-8')) as ActivityRecord);
     } catch (err) {
-      if (i === lines.length - 1) break;
-      throw new Error(`activity.ndjson is corrupted at line ${i + 1}: ${(err as Error).message}`);
+      throw new Error(`activity.ndjson is corrupted at byte ${offset} (event ${lineNo}): ${(err as Error).message}`);
     }
-  }
+  });
+  // An unterminated last line (interrupted write) is not returned by scanLines: dropped.
   return records;
 }
 
-/** Age- and/or size-based sweep under one lock, same policy as applyUsageRetention. Returns events removed. */
+/**
+ * Age- and/or size-based sweep under one lock, same policy as applyUsageRetention.
+ * Two streamed passes (decide on timestamps and byte lengths, then copy the lines
+ * that stay), so a file past the string limit can still be trimmed. Returns events removed.
+ */
 export async function applyActivityRetention(policy: UsageRetentionConfig): Promise<number> {
   if (!policy.maxAgeDays && !policy.maxSizeMb) return 0;
   const filePath = CONFIG_PATHS.activity;
@@ -64,34 +74,61 @@ export async function applyActivityRetention(policy: UsageRetentionConfig): Prom
   let release: (() => Promise<void>) | undefined;
   try {
     release = await lockfile.lock(filePath, { retries: LOCK_RETRIES });
-    const records = await readActivity();
-    let kept = records;
+    const size = (await stat(filePath)).size;
+    // Pass 1: one slot per line (offset, bytes incl. newline, timestamp). Unreadable lines are kept.
+    const slots: { offset: number; length: number; ts: number }[] = [];
+    await scanLines(filePath, 0, size, (line, offset, length) => {
+      let ts = Number.POSITIVE_INFINITY;
+      try {
+        ts = new Date((JSON.parse(line.toString('utf-8')) as ActivityRecord).timestamp).getTime();
+      } catch { /* keep: never destroy what cannot be read */ }
+      slots.push({ offset, length, ts });
+    });
+    const drop = new Set<number>();
+    let total = size;
     if (policy.maxAgeDays) {
       const cutoff = Date.now() - policy.maxAgeDays * 24 * 60 * 60 * 1000;
-      kept = kept.filter((r) => new Date(r.timestamp).getTime() >= cutoff);
+      for (const s of slots) if (!(s.ts >= cutoff)) { drop.add(s.offset); total -= s.length; }
     }
     if (policy.maxSizeMb) {
       const maxBytes = policy.maxSizeMb * 1024 * 1024;
-      let totalBytes = kept.reduce((sum, r) => sum + Buffer.byteLength(JSON.stringify(r), 'utf-8') + 1, 0);
-      let start = 0;
-      while (totalBytes > maxBytes && start < kept.length) {
-        totalBytes -= Buffer.byteLength(JSON.stringify(kept[start]!), 'utf-8') + 1;
-        start++;
-      }
-      kept = kept.slice(start);
-    }
-    const removed = records.length - kept.length;
-    if (removed > 0) {
-      const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
-      try {
-        await writeFile(tmpPath, kept.map((r) => JSON.stringify(r)).join('\n') + (kept.length ? '\n' : ''), { encoding: 'utf-8', mode: 0o600 });
-        await rename(tmpPath, filePath);
-      } catch (err) {
-        await unlink(tmpPath).catch(() => {});
-        throw err;
+      for (let i = 0; i < slots.length && total > maxBytes; i++) {
+        const s = slots[i]!;
+        if (drop.has(s.offset)) continue;
+        drop.add(s.offset);
+        total -= s.length;
       }
     }
-    return removed;
+    if (drop.size === 0) return 0;
+    // Pass 2: stream the kept lines into a temp file, then publish by rename.
+    const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
+    const out = await open(tmpPath, 'w', 0o600);
+    try {
+      let pending: Buffer[] = [];
+      let pendingBytes = 0;
+      const flush = async (): Promise<void> => {
+        if (pendingBytes === 0) return;
+        await out.write(Buffer.concat(pending));
+        pending = [];
+        pendingBytes = 0;
+      };
+      const { tail } = await scanLines(filePath, 0, size, async (line, offset) => {
+        if (drop.has(offset)) return;
+        pending.push(line, Buffer.from('\n'));
+        pendingBytes += line.length + 1;
+        if (pendingBytes >= 1024 * 1024) await flush();
+      });
+      if (tail) { pending.push(tail); pendingBytes += tail.length; }
+      await flush();
+      await out.sync();
+      await out.close();
+      await rename(tmpPath, filePath);
+    } catch (err) {
+      await out.close().catch(() => {});
+      await unlink(tmpPath).catch(() => {});
+      throw err;
+    }
+    return drop.size;
   } finally {
     if (release) await release();
   }

@@ -854,6 +854,8 @@ if (!fs.existsSync(settingsPath)) {
     publicUrl,
     // pinned installs: 'custom' is not a valid channel (update check 404); follow 'latest' after the pinned install
     channel: INSTALL_PINNED ? 'latest' : INSTALL_CHANNEL,
+    // Bounded usage history on a fresh install (ROUT-1005); 366 days keeps yearly spend limits whole.
+    usageRetention: { maxAgeDays: 366, maxSizeMb: 500 },
   };
   await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600);
   success('settings.json written');
