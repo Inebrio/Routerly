@@ -10,6 +10,11 @@ import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
 export const API_KEY_REQUIRED_PROVIDERS = ['ollama-cloud', 'minimax'] as const;
+/** Providers billed against a subscription quota (OAuth login), not per token. A fallback onto one of them is a quota fallback (ROUT-1063). */
+export const QUOTA_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
+export function isQuotaProvider(provider: string): boolean {
+  return (QUOTA_PROVIDERS as readonly string[]).includes(provider);
+}
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;

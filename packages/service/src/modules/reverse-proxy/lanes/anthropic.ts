@@ -11,9 +11,10 @@ import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
+import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
@@ -272,18 +273,30 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
     let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'anthropic')
+    // The primary is the first candidate attempted; a fallback event needs it to have failed (ROUT-1063).
+    let primaryModelId: string | undefined
+    let primaryFailed = false
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
       const model = allModels.find((m) => m.id === candidate.model)
       if (!model) return false
       if (moderation.skip(model)) return false
+      if (!primaryModelId) primaryModelId = model.id
       ctx.attempt = { model, candidate }
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget
       if (ctx.result) return true
       if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)
-      if (ctx.result && await moderation.inspect(model)) return false
-      if (ctx.result) { forgetUpstreamError(ctx.router.id); moderation.onSuccess(model); return true }
+      if (ctx.result && await moderation.inspect(model)) {
+        if (model.id === primaryModelId) primaryFailed = true
+        return false
+      }
+      if (ctx.result) {
+        forgetUpstreamError(ctx.router.id)
+        moderation.onSuccess(model)
+        if (primaryFailed && primaryModelId && model.id !== primaryModelId) reportFallbackUsed(ctx, primaryModelId, model)
+        return true
+      }
       const ar = ctx.attemptResponse
       if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
         const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
@@ -291,13 +304,14 @@ export const anthropicAttempt: Processor<ProxyContext> = {
         rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
       } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
       if (moderation.onFailure(model)) return true
+      if (model.id === primaryModelId) primaryFailed = true
       // The fault (if any) was already recorded once by handleProviderResult inside
       // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
       // candidate here; clearing the stash keeps it from leaking into the next iteration.
       if (ar?.status === undefined) lastFailure = describeAttemptFailure(ctx) ?? lastFailure // con stato HTTP resta il testo del provider (ROUT-662)
       return takeAttemptFailure(ctx)
     }, () => {
-      // Exhausted, no events on the Anthropic lane (decision #8).
+      // Exhausted: no `routing.no_candidates` event on the Anthropic lane (decision #8, kept).
       const refused = moderation.exhausted()
       ctx.result = refused ?? (clientError
         ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }

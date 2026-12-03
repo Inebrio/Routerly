@@ -115,6 +115,7 @@ export function notificationCause(event: string, details: Record<string, unknown
       const primary = text(details['primaryModelId']);
       const fallback = text(details['fallbackModelId']);
       if (primary && fallback) parts.push(`${primary} replaced by ${fallback}`);
+      if (details['quotaFallback'] === true) parts.push('quota model');
       break;
     }
     case 'provider.degraded': {

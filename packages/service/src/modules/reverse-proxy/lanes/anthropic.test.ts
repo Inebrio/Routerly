@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { ProcessorRegistry } from '../../../core/index.js'
 
 vi.mock('../execute.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../execute.js')>()
   return { ...actual, llmChat: vi.fn(), llmStream: vi.fn() }
 })
+vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('./oauthForward.js', () => ({
   forwardAnthropicOAuth: vi.fn().mockResolvedValue(undefined),
   forwardAnthropicApiKey: vi.fn().mockResolvedValue(undefined),
@@ -28,6 +29,8 @@ import { setProxyPipeline } from '../run.js'
 import { writeConfig } from '../../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { setResilienceStore } from '../../resilience/index.js'
+import { emitEvent } from '../../notifications/emitter.js'
+import { getFallbackCounts, resetFallbackCounts } from '../../observability/fallback-counter.js'
 import type { ProxyContext } from '../context.js'
 import type { ModelConfig, ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
@@ -41,6 +44,7 @@ const mockLlmChat = vi.mocked(llmChat)
 const mockLlmStream = vi.mocked(llmStream)
 const mockForwardOAuth = vi.mocked(forwardAnthropicOAuth)
 const mockForwardApiKey = vi.mocked(forwardAnthropicApiKey)
+const mockEmitEvent = vi.mocked(emitEvent)
 
 afterEach(() => vi.clearAllMocks())
 
@@ -799,21 +803,72 @@ describe('anthropic:attempt', () => {
     expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-a' } })
   })
 
-  it('falls back to the next candidate on failure (no events emitted on this lane)', async () => {
-    const models: ModelConfig[] = [
-      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
-      { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
-    ]
-    await seedModels(models)
-    const reg = new ProcessorRegistry<ProxyContext>()
-    reg.contribute(fakeUpstream(['model-a']))
-    setProxyPipeline(reg)
-    const ctx = {
-      protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
-      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
-    } as unknown as ProxyContext
-    await anthropicAttempt.run(ctx)
-    expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-b' } })
+  describe('fallback event and counter (ROUT-1063)', () => {
+    beforeEach(() => resetFallbackCounts())
+
+    it('falls back to the next candidate on failure and emits routing.fallback_used with quotaFallback false', async () => {
+      const models: ModelConfig[] = [
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ]
+      await seedModels(models)
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream(['model-a']))
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-b' } })
+      expect(mockEmitEvent).toHaveBeenCalledWith(
+        'routing.fallback_used', 'info',
+        { routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b', traceId: 't1', quotaFallback: false },
+        expect.anything(),
+      )
+      expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-b', quota: false, value: 1 }])
+    })
+
+    it('quota fallback: anthropic-oauth answers after the primary failed, quotaFallback true and counted', async () => {
+      const models: ModelConfig[] = [
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-q', name: 'model-q', provider: 'anthropic-oauth', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ]
+      await seedModels(models)
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream(['model-a']))
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-q', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-q' } })
+      expect(mockEmitEvent).toHaveBeenCalledWith(
+        'routing.fallback_used', 'info',
+        expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-q', quotaFallback: true }),
+        expect.anything(),
+      )
+      expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-q', quota: true, value: 1 }])
+    })
+
+    it('emits no event and counts nothing when the primary answers', async () => {
+      await seedModels([
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ])
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream())
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-a' } })
+      expect(mockEmitEvent).not.toHaveBeenCalled()
+      expect(getFallbackCounts()).toEqual([])
+    })
   })
 
   it('all candidates exhausted with a provider 429: returns 429 rate_limit_error, not 503', async () => {

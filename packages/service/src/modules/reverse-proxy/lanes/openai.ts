@@ -13,9 +13,10 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
+import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
@@ -269,9 +270,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       if (ctx.result) {
         forgetUpstreamError(router.id)
         moderation.onSuccess(model)
-        if (primaryFailed && model.id !== primaryModelId) {
-          void emitEvent('routing.fallback_used', 'info', { routerId: router.id, primaryModelId, fallbackModelId: model.id, traceId: ctx.traceId }, { routerId: router.id, log })
-        }
+        if (primaryFailed && model.id !== primaryModelId && primaryModelId) reportFallbackUsed(ctx, primaryModelId, model)
         return true
       }
       // The fault (if any) was already recorded once by handleProviderResult inside

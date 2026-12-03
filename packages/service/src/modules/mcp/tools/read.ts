@@ -307,6 +307,10 @@ export const metricsSnapshotTool: McpToolEntry = {
       requests: rows(snap.agg.requests),
       tokens: rows(snap.agg.tokens),
       cost: rows(snap.agg.cost),
+      // Requests answered by a fallback model since the service started (ROUT-1063).
+      fallbacks: [...snap.agg.fallbacks.values()]
+        .filter((e) => e.labels.router === pname)
+        .map((e) => ({ model: e.labels.model, quota: e.labels.quota === 'true', value: e.value })),
       latency,
     })
   },
