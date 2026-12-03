@@ -275,7 +275,8 @@ describe('pii list', () => {
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
-    const rows = lines.join('\n').split('\n');
+    // Colour codes depend on the terminal (chalk): compare the plain text of each row.
+    const rows = lines.join('\n').replace(/\x1b\[[0-9;]*m/g, '').split('\n');
     const row = (e: string) => rows.find(r => r.includes(e))!;
     expect(row('EMAIL')).not.toContain('request');
     expect(row('EMAIL')).toMatch(/reversible │ -\s+│.*│\s+-\s+│$/);
