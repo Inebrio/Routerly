@@ -300,7 +300,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       } else {
         ctx.result = { kind: 'block', status: 503, body: { error: { message: `All candidate models failed or are budget-exhausted.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}`, type: 'server_error' } } }
       }
-    }, laneFallbackOptions(ctx))
+    }, laneFallbackOptions(ctx, allModels))
   },
 }
 

@@ -14,7 +14,7 @@ import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { UPSTREAM_PASSTHROUGH_STATUS } from '../../lib/protocol-errors.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
-import type { FallbackStrategyType } from '@routerly/shared';
+import { isQuotaProvider, type FallbackStrategyType } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
 
 export interface CandidateLoopItem {
@@ -42,6 +42,8 @@ export interface FallbackEvent<T> {
   strategy: FallbackStrategyType;
   action: 'retry' | 'next' | 'abort' | 'exhausted';
   candidate: T;
+  /** With `action: 'next'`: the candidate next in line. */
+  nextCandidate?: T;
   reason: string;
   retry?: number;
   waitMs?: number;
@@ -106,7 +108,9 @@ export async function runCandidateLoop<T>(
           continue;
         }
       }
-      event(index < ordered.length - 1 ? 'next' : 'exhausted');
+      const nextCandidate = ordered[index + 1];
+      if (nextCandidate === undefined) event('exhausted');
+      else event('next', { nextCandidate });
       break;
     }
   }
@@ -146,8 +150,11 @@ export function describeAttemptFailure(ctx: ProxyContext): string | undefined {
   return typeof code === 'string' && /^[A-Za-z_]{1,40}$/.test(code) ? code : e instanceof Error ? e.name : 'error';
 }
 
-/** Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback` trace. */
-export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions {
+/**
+ * Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback`
+ * trace. `models` resolves the next candidate in line, to flag a fallback onto a quota model (ROUT-1063).
+ */
+export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ id: string; provider: string }>): RunCandidateLoopOptions {
   return {
     ...(ctx.fallbackStrategy ? { strategy: ctx.fallbackStrategy } : {}),
     canRetry: () => {
@@ -158,11 +165,14 @@ export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions 
     },
     onFallback: (e) => {
       const modelId = ctx.attempt?.model.id;
-      ctx.log.info({ modelId, ...e, candidate: undefined }, 'routing: fallback decision');
+      const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
+      const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
+      const quota = next ? { quotaModel: isQuotaProvider(next.provider) } : {};
+      ctx.log.info({ modelId, ...e, ...quota, candidate: undefined, nextCandidate: undefined }, 'routing: fallback decision');
       ctx.emit?.({
         panel: 'router-response',
         message: 'router:fallback',
-        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
+        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...quota, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
       });
     },
   };

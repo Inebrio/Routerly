@@ -316,7 +316,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       ctx.result = refused ?? (clientError
         ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
         : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: `All candidate models are budget-exhausted or unavailable.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}` } } })
-    }, laneFallbackOptions(ctx))
+    }, laneFallbackOptions(ctx, allModels))
   },
 }
 

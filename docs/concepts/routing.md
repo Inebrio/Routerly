@@ -508,7 +508,7 @@ Notes:
 
 - A deterministic client error (400, 401, 403, 404, 422) is never retried, whatever the strategy: the request itself is wrong.
 - Streaming requests fail over only before the first chunk is sent; once bytes reached the client nothing is retried.
-- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
+- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a subscription quota provider). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
 

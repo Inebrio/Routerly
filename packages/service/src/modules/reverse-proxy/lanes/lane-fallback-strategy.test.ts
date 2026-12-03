@@ -5,7 +5,7 @@ import type { ProxyContext } from '../context.js'
 // The profile fallback strategy drives the retry loop of both plain-Router lanes (ROUT-682).
 const runPhase = vi.fn()
 vi.mock('../run.js', () => ({ getProxyPipeline: () => ({ runPhase }) }))
-vi.mock('../../provider/list-effective.js', () => ({ listEffectiveModels: async () => [{ id: 'm1' }, { id: 'm2' }] }))
+vi.mock('../../provider/list-effective.js', () => ({ listEffectiveModels: async () => [{ id: 'm1', provider: 'openai' }, { id: 'm2', provider: 'anthropic-oauth' }] }))
 vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn(async () => {}) }))
 
 const { openaiAttempt } = await import('./openai.js')
@@ -52,6 +52,22 @@ describe.each(['openai', 'anthropic'] as const)('%s lane honours the profile fal
       await run(protocol, ctx)
       expect(calls).toEqual(['m1', 'm2'])
     }
+  })
+
+  it('flags router:fallback with quotaModel when the next candidate is on a quota provider (ROUT-1063)', async () => {
+    const { ctx, emit } = setup(protocol, 'next-best', { m1: [500], m2: [0] })
+    await run(protocol, ctx)
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:fallback', details: expect.objectContaining({ action: 'next', model: 'm1', quotaModel: true }) }))
+  })
+
+  it('flags quotaModel false towards a metered provider, and omits it when nothing is next (ROUT-1063)', async () => {
+    const { ctx, emit } = setup(protocol, 'next-best', { m2: [500], m1: [500] })
+    ctx.candidates = [{ model: 'm2', weight: 2 }, { model: 'm1', weight: 1 }] as NonNullable<ProxyContext['candidates']>
+    await run(protocol, ctx)
+    const traced = emit.mock.calls.map((c) => c[0]).filter((e) => e.message === 'router:fallback').map((e) => e.details)
+    expect(traced[0]).toMatchObject({ action: 'next', quotaModel: false })
+    expect(traced[1]).toMatchObject({ action: 'exhausted' })
+    expect(traced[1]).not.toHaveProperty('quotaModel')
   })
 
   it('abort stops at the first failure', async () => {
