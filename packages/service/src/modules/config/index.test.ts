@@ -3,6 +3,7 @@ import { ServiceContainer, EventBus } from '../../core/index.js'
 import { CONFIG_STORE } from '../../core/tokens.js'
 
 vi.mock('./migrate.js', () => ({
+  migrateMemberOrigin: vi.fn(async () => 0),
   migrateProjectConfigs: vi.fn(async () => 0),
   migrateSettings: vi.fn(async () => [] as string[]),
   migrateRouterStorage: vi.fn(async () => undefined as number | undefined),
