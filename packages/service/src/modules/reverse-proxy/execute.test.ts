@@ -168,6 +168,23 @@ describe('llmChat', () => {
     expect(emitted.some(e => e.message === 'model:success')).toBe(true)
   })
 
+  it('ROUT-1057: a compat decision of the provider lands in the call trace, on the request panel', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn(async (_r: unknown, _m: unknown, opts: any) => {
+        opts.onCompat({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'm1' })
+        return makeChatResponse()
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const entry = emitted.find(e => e.message === 'compat:thinking-disabled')
+    expect(entry).toBeDefined()
+    expect(entry.details).toEqual({ modelId: 'm1', reason: 'upstream_400_retry' })
+    expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
+  })
+
   it('emits error trace when chatCompletion throws', async () => {
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('oops')) } as any)

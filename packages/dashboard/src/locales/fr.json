@@ -681,6 +681,13 @@
         "no_signal": "aucune policy ne distingue les candidats"
       },
       "providerError": "Réponse du fournisseur",
+      "compat": {
+        "title": "Raisonnement désactivé",
+        "reason": {
+          "missing_reasoning": "Un tour précédent avec appels d'outils n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
+          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mesuré par Routerly",
         "demotesTitle": "Modèles déplacés en dernier",

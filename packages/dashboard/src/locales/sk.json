@@ -681,6 +681,13 @@
         "no_signal": "žiadna politika kandidátov nerozlišuje"
       },
       "providerError": "Odpoveď poskytovateľa",
+      "compat": {
+        "title": "Uvažovanie vypnuté",
+        "reason": {
+          "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
+          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+        }
+      },
       "quota": {
         "sourceMeasured": "Merané Routerly",
         "demotesTitle": "Modely presunuté na koniec",

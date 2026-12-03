@@ -681,6 +681,13 @@
         "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
       },
       "providerError": "Provayderin cavabı",
+      "compat": {
+        "title": "Əsaslandırma söndürülüb",
+        "reason": {
+          "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
+          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly tərəfindən ölçülmüş",
         "demotesTitle": "Sonuncu köçürülən modellər",

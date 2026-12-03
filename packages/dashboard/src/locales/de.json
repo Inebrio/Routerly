@@ -681,6 +681,13 @@
         "no_signal": "keine Policy unterscheidet die Kandidaten"
       },
       "providerError": "Antwort des Anbieters",
+      "compat": {
+        "title": "Schlussfolgerung deaktiviert",
+        "reason": {
+          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
+          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+        }
+      },
       "quota": {
         "sourceMeasured": "Vom Routerly gemessen",
         "demotesTitle": "Zuletzt verschobene Modelle",

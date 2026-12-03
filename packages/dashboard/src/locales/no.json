@@ -681,6 +681,13 @@
         "no_signal": "ingen policy skiller kandidatene fra hverandre"
       },
       "providerError": "Leverandørens svar",
+      "compat": {
+        "title": "Resonnering av",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
+          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
+        }
+      },
       "quota": {
         "sourceMeasured": "Målt av Routerly",
         "demotesTitle": "Modeller flyttet sist",

@@ -681,6 +681,13 @@
         "no_signal": "hiçbir politika adayları ayırt etmiyor"
       },
       "providerError": "Sağlayıcı yanıtı",
+      "compat": {
+        "title": "Akıl yürütme kapatıldı",
+        "reason": {
+          "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
+          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly tarafından ölçülen",
         "demotesTitle": "En son taşınan modeller",

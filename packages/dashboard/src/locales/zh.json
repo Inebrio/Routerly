@@ -681,6 +681,13 @@
         "no_signal": "没有策略能区分这些候选"
       },
       "providerError": "提供商的回答",
+      "compat": {
+        "title": "已关闭推理",
+        "reason": {
+          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+        }
+      },
       "quota": {
         "sourceMeasured": "由 Routerly 测量",
         "demotesTitle": "移至末尾的模型",

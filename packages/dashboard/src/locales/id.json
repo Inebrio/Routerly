@@ -681,6 +681,13 @@
         "no_signal": "tidak ada kebijakan yang membedakan kandidat"
       },
       "providerError": "Jawaban penyedia",
+      "compat": {
+        "title": "Penalaran dimatikan",
+        "reason": {
+          "missing_reasoning": "Giliran sebelumnya dengan pemanggilan alat tidak punya penalaran untuk dikirim balik, jadi mode penalaran mati untuk panggilan ini.",
+          "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati."
+        }
+      },
       "quota": {
         "sourceMeasured": "Diukur oleh Routerly",
         "demotesTitle": "Model yang dipindahkan terakhir",

@@ -1465,6 +1465,18 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
+  it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
+    expect(screen.getByText('Reasoning turned off')).toBeTruthy();
+    expect(screen.getByText(/retried once with the reasoning mode off/)).toBeTruthy();
+    expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
+    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,

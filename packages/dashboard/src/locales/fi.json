@@ -681,6 +681,13 @@
         "no_signal": "mikään käytäntö ei erota ehdokkaita"
       },
       "providerError": "Palveluntarjoajan vastaus",
+      "compat": {
+        "title": "Päättely pois päältä",
+        "reason": {
+          "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly mittaama",
         "demotesTitle": "Mallit siirretty viimeiseksi",
