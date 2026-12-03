@@ -30,7 +30,7 @@ import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, no
 import { z } from 'zod';
 import { firstPrometheus } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
-import { stripStoredTraceContent } from '../config/usageNdjson.js';
+import { stripStoredTraceContent, withStoredTraceContent } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
@@ -3165,8 +3165,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const record = records.find(r => r.id === req.params.id) ??
       records.find(r => r.traceId === req.params.id);
     if (!record) return reply.status(404).send({ error: 'Record not found' });
-    const trace = traceForViewer(req, record.trace, record.id);
-    return reply.send(trace ? { ...record, trace } : record);
+    // The mirror holds no captured text (ROUT-1005): it is read from disk only for a viewer who may see it.
+    const full = req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
+    const trace = traceForViewer(req, full.trace, record.id);
+    return reply.send(trace ? { ...full, trace } : full);
   });
 
   // ─── GET /api/timeline, /api/timeline/:id (ROUT-563) ──────────────────────

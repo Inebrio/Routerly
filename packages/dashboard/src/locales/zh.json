@@ -561,6 +561,10 @@
       "cacheMiss": "缓存未命中",
       "excludedByLimits": "被限制排除",
       "finalRanking": "最终排名",
+      "toolLoopKept": {
+        "title": "工具调用期间使用同一模型",
+        "text": "本轮的工具结果会发送给第一轮选定的模型：{{model}}。"
+      },
       "noRankingData": "无排名数据(记录可能损坏或来自较早版本)",
       "policyScores": "策略分数",
       "weight": "权重 {{value}}",

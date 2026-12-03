@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
+      "toolLoopKept": {
+        "title": "Model yang sama selama penggunaan tool",
+        "text": "Hasil tool pada giliran ini diteruskan ke model yang dipilih pada putaran pertama: {{model}}."
+      },
       "noRankingData": "Tidak ada data peringkat (record mungkin rusak atau dari versi lama)",
       "policyScores": "SKOR KEBIJAKAN",
       "weight": "bobot {{value}}",

@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UDELUKKET AF GRÆNSER",
       "finalRanking": "ENDELIG RANGERING",
+      "toolLoopKept": {
+        "title": "Samme model under brug af værktøjer",
+        "text": "Værktøjsresultater i denne tur går til modellen valgt i første runde: {{model}}."
+      },
       "noRankingData": "Ingen rangeringsdata (posten kan være korrupt eller fra en ældre version)",
       "policyScores": "POLITIK-SCORER",
       "weight": "vægt {{value}}",

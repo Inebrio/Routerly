@@ -561,6 +561,10 @@
       "cacheMiss": "キャッシュミス",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
+      "toolLoopKept": {
+        "title": "ツール使用中も同じモデル",
+        "text": "このターンのツール結果は、最初のラウンドで選ばれたモデルに送られます: {{model}}"
+      },
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "policyScores": "ポリシースコア",
       "weight": "重み{{value}}",

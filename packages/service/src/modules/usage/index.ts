@@ -15,19 +15,32 @@ import { trackUsage } from './tracker.js'
 // this codebase for "periodic background sweep interval", reused rather than
 // invented (RTR-06/AC3).
 let sweepTimer: NodeJS.Timeout | null = null
+let warnedUnbounded = false
 
 async function runRetentionSweep(): Promise<void> {
   try {
     const { usageRetention, traceContentRetentionHours } = await readConfig('settings')
     // Captured text has its own, shorter life than the usage history (default 24h).
     const keepMs = (traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS) * 3_600_000
-    await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs).catch(() => 0)
-    if (!usageRetention) return
-    // Independent files: one failing sweep must not skip the other.
-    await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
-  } catch (_) {
-    // ponytail: sweep failures must not crash the server — same discipline as
-    // observability/runner.ts's silent catch around its periodic push.
+    try {
+      await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs)
+    } catch (err) {
+      console.error('[usage] removing old captured text from usage.ndjson failed:', err)
+    }
+    if (!usageRetention) {
+      if (!warnedUnbounded) {
+        warnedUnbounded = true;
+        console.warn('[usage] usageRetention is not set: usage.ndjson has no size or age limit and grows without bound. Set usageRetention in settings.json (a fresh install writes a default).');
+      }
+      return
+    }
+    // Independent files: one failing sweep must not skip the other, and neither fails silently.
+    const [usage, activity] = await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
+    if (usage.status === 'rejected') console.error('[usage] usage.ndjson retention sweep failed:', usage.reason)
+    if (activity.status === 'rejected') console.error('[usage] activity.ndjson retention sweep failed:', activity.reason)
+  } catch (err) {
+    // A sweep failure must never crash the server, but it is always logged.
+    console.error('[usage] retention sweep failed:', err)
   }
 }
 
@@ -104,7 +117,8 @@ export const usageModule: RouterlyModule = defineModule({
   // run on start (so a freshly-configured policy takes effect without
   // waiting a full interval), then on the interval until stop().
   async start() {
-    await runRetentionSweep()
+    // Not awaited: an oversized file can take minutes to trim and must not hold up startup.
+    void runRetentionSweep()
     // ponytail: unref'd — the listening socket is what keeps the process alive.
     sweepTimer ??= setInterval(() => { void runRetentionSweep() }, 60_000).unref()
   },

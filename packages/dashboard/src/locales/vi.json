@@ -561,6 +561,10 @@
       "cacheMiss": "BỎ LỠ CACHE",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
+      "toolLoopKept": {
+        "title": "Cùng một mô hình trong khi dùng công cụ",
+        "text": "Kết quả công cụ của lượt này được gửi tới mô hình đã chọn ở vòng đầu: {{model}}."
+      },
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "policyScores": "ĐIỂM CHÍNH SÁCH",
       "weight": "trọng lượng {{value}}",

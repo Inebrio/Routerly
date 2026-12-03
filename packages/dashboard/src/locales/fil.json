@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
+      "toolLoopKept": {
+        "title": "Parehong modelo habang gumagamit ng tool",
+        "text": "Ang mga resulta ng tool sa turn na ito ay napupunta sa modelong pinili sa unang ikot: {{model}}."
+      },
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
       "weight": "timbang {{value}}",
