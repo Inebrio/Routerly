@@ -13,7 +13,7 @@
 ## Decisioni (con principio)
 - Opzione B del piano: campo router + demote nel meccanismo esistente. È una preferenza del router, non una policy: evita una logica parallela (principi 2 e 11). `quota-reserve` resta com'è.
 - `quotaBased` sulla connessione a tre stati (derivato / sì / no): il «non dichiarato» è diverso da «no» (principi 5 e 6 di DESIGN). La UI usa il `TriStateToggle` esistente.
-- Creazione da dashboard e CLI scrive `quotaLastResort: true` esplicito (decisione del piano). L'API senza il campo lascia off. Nota: è un default «acceso» in apparente conflitto con L12; vale solo per il form di creazione, visibile e disattivabile. I router esistenti non cambiano.
+- Creazione da dashboard e CLI scrive `quotaLastResort: true` esplicito (decisione del piano). Anche `POST /api/routers` senza il campo (kind router) scrive `true` esplicito; `false` esplicito resta false; passthrough/orchestrator senza campo; il PUT non aggiunge mai il campo (router esistenti invariati). Nota: è un default «acceso» in apparente conflitto con L12; vale solo per il form di creazione, visibile e disattivabile. I router esistenti non cambiano.
 - Trace renderer: un box dedicato, come per `router:demotes`.
 
 ## Criteri

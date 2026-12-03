@@ -300,7 +300,7 @@ A model is **quota-based** when its connection has a quota window of kind sessio
 
 ### Quota models last
 
-A router with the **quota last resort** switch (`quotaLastResort`, dashboard General tab, `routerly router edit --quota-last-resort`) serves its quota-based models after every other model. It is a router setting, not a policy: it uses the same demotion as the policies, so the candidate is never removed and the pool never empties. A model requested explicitly by the client is not affected.
+A router with the **quota last resort** switch (`quotaLastResort`, dashboard General tab, `routerly router edit --quota-last-resort`) serves its quota-based models after every other model. It is a router setting, not a policy: it uses the same demotion as the policies, so the candidate is never removed and the pool never empties. A model requested explicitly by the client is not affected. New routers of kind `router` are created with the switch on (explicitly written `true`, from the dashboard, the CLI and the API); routers that already exist keep their value, and a router without the field stays off.
 
 A connection is **quota-based** when:
 

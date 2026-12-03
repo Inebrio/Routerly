@@ -83,6 +83,28 @@ describe('quotaLastResort on /api/routers (ROUT-1058)', () => {
     await app.close()
   })
 
+  it('POST without the field writes quotaLastResort true on a router of kind router; an explicit false stays false', async () => {
+    const app = await buildApp()
+    const created = await app.inject({ method: 'POST', url: '/api/routers', headers: authWith('router:write'), payload: { name: 'Q' } })
+    expect(created.statusCode).toBe(201)
+    expect(written('routers').at(-1).quotaLastResort).toBe(true)
+    expect(created.json().quotaLastResort).toBe(true)
+    const off = await app.inject({ method: 'POST', url: '/api/routers', headers: authWith('router:write'), payload: { name: 'Q2', quotaLastResort: false } })
+    expect(off.statusCode).toBe(201)
+    expect(written('routers').at(-1).quotaLastResort).toBe(false)
+    await app.close()
+  })
+
+  it('POST without the field leaves passthrough and orchestrator routers without quotaLastResort', async () => {
+    const app = await buildApp()
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const res = await app.inject({ method: 'POST', url: '/api/routers', headers: authWith('router:write'), payload: { name: `K-${kind}`, kind } })
+      expect(res.statusCode).toBe(201)
+      expect(written('routers').at(-1)).not.toHaveProperty('quotaLastResort')
+    }
+    await app.close()
+  })
+
   it('absent stays absent: a router saved before ROUT-1058 is not switched on (L12)', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'PUT', url: '/api/routers/r1', headers: authWith('router:write', { routers: [routerConfig] }), payload: { name: 'R' } })

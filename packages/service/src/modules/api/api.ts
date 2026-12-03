@@ -1941,7 +1941,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
-      ...(kind === 'router' && req.body.quotaLastResort !== undefined ? { quotaLastResort: req.body.quotaLastResort } : {}),
+      ...(kind === 'router' ? { quotaLastResort: req.body.quotaLastResort ?? true } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
     };
