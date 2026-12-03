@@ -54,6 +54,9 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
   const overheadUnknown = overhead.some((e) => e.details.totalCostUsd === null || e.details.tokensUnknown === true)
   const last = served[served.length - 1]
   const tokensUnknown = served.some((e) => e.details.tokensUnknown === true)
+  // A served call without a known price makes the total unknown, never a partial sum of the priced ones:
+  // calculateCost returns null for a model with no price, and num(null) would turn it into 0 (ROUT-986).
+  const costUnknown = served.some((e) => typeof e.details.totalCostUsd !== 'number')
 
   const rules = [...of('guardrail:evaluated', 'request'), ...of('guardrail:evaluated', 'response')]
     .flatMap((e) => (Array.isArray(e.details.rules) ? (e.details.rules as Array<Record<string, unknown>>) : []))
@@ -83,6 +86,10 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
 
   const outcome = blockedBy ? 'blocked' : served.length > 0 ? 'ok' : failed.length > 0 ? 'error' : passthroughOutcome ?? 'incomplete'
 
+  // Without any completion call the usage is either measured as zero (the call failed or was blocked) or
+  // not measured at all (the passthrough lane, or an incomplete request): the recap says which, never 0 for the latter.
+  const unmeasured = served.length === 0 && (passthrough !== undefined || outcome === 'incomplete')
+
   return {
     panel: 'router-response',
     message: 'trace:recap',
@@ -100,16 +107,18 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
       // the recap says so instead of summing it as 0 (ROUT-663).
       ...(tokensUnknown
         ? { tokensUnknown: true, costUsd: null }
-        : {
-            tokens: {
-              input: sum(served, 'inputTokens'),
-              cachedInput: sum(served, 'cachedInputTokens'),
-              output: sum(served, 'outputTokens'),
-            },
-            costUsd: sum(served, 'totalCostUsd'),
-            ...(last?.details.tokensPerSec != null ? { tokensPerSec: num(last.details.tokensPerSec) } : {}),
-          }),
-      latencyMs: sum(served, 'latencyMs'),
+        : unmeasured
+          ? { costUsd: null }
+          : {
+              tokens: {
+                input: sum(served, 'inputTokens'),
+                cachedInput: sum(served, 'cachedInputTokens'),
+                output: sum(served, 'outputTokens'),
+              },
+              costUsd: costUnknown ? null : sum(served, 'totalCostUsd'),
+              ...(last?.details.tokensPerSec != null ? { tokensPerSec: num(last.details.tokensPerSec) } : {}),
+            }),
+      ...(served.length > 0 ? { latencyMs: sum(served, 'latencyMs') } : {}),
       ...(last?.details.ttftMs != null ? { ttftMs: num(last.details.ttftMs) } : {}),
       // Routerly's own calls, kept apart so "what did this request cost me" stays
       // the client-facing number and the router's overhead is still visible.
