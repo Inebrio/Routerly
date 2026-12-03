@@ -276,7 +276,8 @@ describe('pii list', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'pii', 'list', 'my-api']);
     const rows = lines.join('\n').split('\n');
-    const row = (e: string) => rows.find(r => r.includes(e))!;
+    // Strip colour codes: chalk.dim('-') is coloured only on a terminal, so the row text must not depend on it.
+    const row = (e: string) => rows.find(r => r.includes(e))!.replace(/\x1b\[[0-9;]*m/g, '');
     expect(row('EMAIL')).not.toContain('request');
     expect(row('EMAIL')).toMatch(/reversible │ -\s+│.*│\s+-\s+│$/);
     expect(row('PHONE')).toContain('request');
