@@ -269,17 +269,19 @@ export async function scoreCandidates(
   const excludedByLimits: LimitExclusion[] = [];
   const validCandidates: CandidateModel[] = [];
 
-  await Promise.all(
+  // Outcomes are collected by index and folded in candidate order, so the order
+  // declared in the router never depends on which limit check finishes first.
+  const limitOutcomes = await Promise.all(
     candidates.map(async (c) => {
       const allowed = await isAllowed(c.model, router, token);
-      if (!allowed) {
-        const violated = await getViolatedLimits(c.model, router, token);
-        excludedByLimits.push({ modelId: c.model.id, violated });
-      } else {
-        validCandidates.push(c);
-      }
+      if (allowed) return { c, violated: null as LimitSnapshot[] | null };
+      return { c, violated: await getViolatedLimits(c.model, router, token) };
     }),
   );
+  for (const o of limitOutcomes) {
+    if (o.violated) excludedByLimits.push({ modelId: o.c.model.id, violated: o.violated });
+    else validCandidates.push(o.c);
+  }
 
   if (excludedByLimits.length > 0) {
     for (const exc of excludedByLimits) {

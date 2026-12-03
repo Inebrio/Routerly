@@ -164,6 +164,23 @@ describe('client model name vs connection id (ROUT-1029)', () => {
     expect(only.models.map(m => m.model)).toEqual(['conn-a/claude-sonnet-5-5', 'conn-b/claude-sonnet-5-5'])
   })
 
+  it('keeps the declared order when limit checks finish out of order (AC2)', async () => {
+    setup([upstream('conn-a/claude-sonnet-5-5', 'claude-sonnet-5-5'), upstream('conn-b/claude-sonnet-5-5', 'claude-sonnet-5-5')])
+    // The first declared connection answers last.
+    vi.mocked(isAllowed).mockImplementation(async (m: ModelConfig) => {
+      await new Promise(r => setTimeout(r, m.id === 'conn-a/claude-sonnet-5-5' ? 30 : 0))
+      return true
+    })
+    const r = router({
+      models: [{ modelId: 'conn-a/claude-sonnet-5-5' }, { modelId: 'conn-b/claude-sonnet-5-5' }],
+      policies: [{ type: 'model-preference', enabled: true, config: { required: true } }],
+    })
+    for (let i = 0; i < 3; i++) {
+      const res = await routeRequest(req('claude-sonnet-5-5'), r)
+      expect(res.models.map(m => m.model)).toEqual(['conn-a/claude-sonnet-5-5', 'conn-b/claude-sonnet-5-5'])
+    }
+  })
+
   it('traces the requested name and the resolved model (AC3)', async () => {
     setup([upstream(sonnet, 'claude-sonnet-5-5'), upstream('anthropic-oauth/claude-haiku-5-5', 'claude-haiku-5-5')])
     const res = await routeRequest(req('claude-sonnet-5-5'), claudeRouter({ required: true }))
