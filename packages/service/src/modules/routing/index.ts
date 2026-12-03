@@ -3,6 +3,7 @@ import { defineModule, shortCircuit, type Processor, type RouterlyModule, type S
 import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
 import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
+import { weightOrder } from '../reverse-proxy/candidate-loop.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
@@ -230,9 +231,11 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // keepModelInToolLoop: remember the model chosen at the first round of a turn (both lanes).
-    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0] && !isToolLoopContinuation(ctx.request)) {
-      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
+    // keepModelInToolLoop: remember the model the first round is tried on (both lanes). The lanes try
+    // the heaviest candidate first, so the list order is not the one to remember.
+    const firstTried = ctx.candidates ? weightOrder(ctx.candidates)[0] : undefined;
+    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && firstTried && !isToolLoopContinuation(ctx.request)) {
+      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, firstTried.model)
     }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return

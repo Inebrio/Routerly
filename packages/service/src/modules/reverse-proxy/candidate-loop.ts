@@ -66,6 +66,12 @@ export interface RunCandidateLoopOptions {
   onFallback?: (event: FallbackEvent<unknown>) => void;
 }
 
+/** The order a candidate loop tries a plain router's candidates in: the heaviest first, ties keep the list order. */
+export function weightOrder<T>(candidates: T[]): T[] {
+  const weightOf = (item: T) => (item as CandidateLoopItem).weight ?? 0;
+  return [...candidates].sort((a, b) => weightOf(b) - weightOf(a));
+}
+
 /**
  * @param candidates Candidate list. Sorted by descending weight before iterating, unless
  *   `options.presorted` is set, in which case it is tried in the order given.
@@ -80,8 +86,7 @@ export async function runCandidateLoop<T>(
   onExhausted: () => void,
   options?: RunCandidateLoopOptions,
 ): Promise<void> {
-  const weightOf = (item: T) => (item as CandidateLoopItem).weight ?? 0;
-  const ordered = options?.presorted ? candidates : [...candidates].sort((a, b) => weightOf(b) - weightOf(a));
+  const ordered = options?.presorted ? candidates : weightOrder(candidates);
   const strategy = options?.strategy ?? 'next-best';
   let retries = 0;
   for (const [index, candidate] of ordered.entries()) {
