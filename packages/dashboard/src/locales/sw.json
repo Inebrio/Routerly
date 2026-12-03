@@ -561,6 +561,10 @@
       "cacheMiss": "KACHE IMEPOTEA",
       "excludedByLimits": "KUKATALIWA NA VIKOMO",
       "finalRanking": "CHEO CHA MWISHO",
+      "toolLoopKept": {
+        "title": "Modeli ile ile wakati wa matumizi ya zana",
+        "text": "Matokeo ya zana katika zamu hii yanakwenda kwa modeli iliyochaguliwa katika raundi ya kwanza: {{model}}."
+      },
       "noRankingData": "Hakuna data ya cheo (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
       "policyScores": "ALAMA ZA SERA",
       "weight": "uzani {{value}}",

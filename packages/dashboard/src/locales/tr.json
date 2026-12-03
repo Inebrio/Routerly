@@ -561,6 +561,10 @@
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
       "excludedByLimits": "LIMITS TARAFINDA HARIC TUTULDU",
       "finalRanking": "NİHAİ SIRALAMA",
+      "toolLoopKept": {
+        "title": "Araç kullanımı sırasında aynı model",
+        "text": "Bu turdaki araç sonuçları ilk turda seçilen modele gider: {{model}}."
+      },
       "noRankingData": "Sıralama verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
       "policyScores": "POLİTİKA PUANLARI",
       "weight": "ağırlık {{value}}",

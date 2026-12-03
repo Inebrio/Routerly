@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
+      "toolLoopKept": {
+        "title": "Same model during tool use",
+        "text": "Tool results of this turn go to the model chosen at the first round: {{model}}."
+      },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
       "weight": "weight {{value}}",

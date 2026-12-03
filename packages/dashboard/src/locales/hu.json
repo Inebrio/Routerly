@@ -561,6 +561,10 @@
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",
       "excludedByLimits": "KIZÁRT KORLÁTOK MIATT",
       "finalRanking": "VÉGSŐ RANGSOR",
+      "toolLoopKept": {
+        "title": "Ugyanaz a modell eszközhasználat közben",
+        "text": "A kör eszközeredményei az első körben kiválasztott modellhez érkeznek: {{model}}."
+      },
       "noRankingData": "Nincs rangsorerdeti adat (a rekord megsérült vagy régebbi verzióból származhat)",
       "policyScores": "SZABÁLYZAT PONTSZÁMOK",
       "weight": "súly {{value}}",

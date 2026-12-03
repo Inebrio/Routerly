@@ -561,6 +561,10 @@
       "cacheMiss": "MIMO MEZIPAMĚŤ",
       "excludedByLimits": "VYLOUČENO LIMITY",
       "finalRanking": "FINÁLNÍ POŘADÍ",
+      "toolLoopKept": {
+        "title": "Stejný model při použití nástrojů",
+        "text": "Výsledky nástrojů v tomto kole jdou k modelu vybranému v prvním kole: {{model}}."
+      },
       "noRankingData": "Žádná data o pořadí (záznam může být poškozený nebo ze starší verze)",
       "policyScores": "SKÓRE POLITIK",
       "weight": "váha {{value}}",

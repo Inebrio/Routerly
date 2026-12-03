@@ -561,6 +561,10 @@
       "cacheMiss": "NEÚSPECH V KEŠI",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
+      "toolLoopKept": {
+        "title": "Rovnaký model pri používaní nástrojov",
+        "text": "Výsledky nástrojov v tomto kole idú k modelu vybranému v prvom kole: {{model}}."
+      },
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
       "policyScores": "SKÓRE POLITIKY",
       "weight": "váha {{value}}",
