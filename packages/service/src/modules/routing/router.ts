@@ -634,7 +634,11 @@ export async function routeRequest(
   const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
-  const finalCandidates = (last ? [...first.models, ...last.models] : first.models)
+  // The lanes iterate candidates by descending weight, and the demoted group was ranked apart (its weights
+  // can exceed the kept ones): cap them at the lowest kept weight (stable sort keeps kept ones first on ties).
+  const keptFloor = Math.min(...first.models.map(c => c.weight));
+  const capped = last ? last.models.map(c => (c.weight > keptFloor ? { ...c, weight: keptFloor } : c)) : [];
+  const finalCandidates = (last ? [...first.models, ...capped] : first.models)
     .map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
   // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
   // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.

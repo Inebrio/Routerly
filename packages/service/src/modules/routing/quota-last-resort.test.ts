@@ -39,6 +39,14 @@ describe('quotaLastResort (ROUT-1058)', () => {
     expect(emit.mock.calls.map(c => c[0].message)).toContain('router:demotes')
   })
 
+  it('the lanes reorder candidates by weight: the demoted model must still sort last', async () => {
+    mockModels([CLAUDE, DEEPSEEK, OLLAMA]); vi.mocked(isAllowed).mockResolvedValue(true)
+    const r = await routeRequest(request, router(['claude', 'deepseek', 'ollama'], { quotaLastResort: true }))
+    const byWeight = [...r.models].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).map(m => m.model)
+    expect(byWeight.at(-1)).toBe('claude')
+    expect(byWeight[0]).not.toBe('claude')
+  })
+
   it('without the switch (absent = off) nothing is demoted and no quota event is traced', async () => {
     mockModels([CLAUDE, DEEPSEEK, OLLAMA]); vi.mocked(isAllowed).mockResolvedValue(true)
     const emit = vi.fn()
