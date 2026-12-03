@@ -568,6 +568,7 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL forlænget",
       "model": "Model",
+      "resolvedModel": "Løst til",
       "similarity": "Lighed",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",

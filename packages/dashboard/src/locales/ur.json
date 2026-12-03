@@ -568,6 +568,7 @@
       "cacheHit": "کیچ ہٹ",
       "ttlExtended": "TTL میں اضافہ",
       "model": "ماڈل",
+      "resolvedModel": "حل شدہ بطور",
       "similarity": "مماثلت",
       "embedding": "ایمبیڈنگ",
       "cacheMiss": "کیچ مس",

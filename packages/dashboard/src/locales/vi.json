@@ -568,6 +568,7 @@
       "cacheHit": "BẮT ĐƯỢC CACHE",
       "ttlExtended": "TTL được mở rộng",
       "model": "Mô hình",
+      "resolvedModel": "Phân giải thành",
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",

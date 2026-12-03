@@ -26,6 +26,7 @@ import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
+import { matchClientModel } from './client-model.js';
 import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { recallToolLoopRound, toolLoopState, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
@@ -186,10 +187,16 @@ export async function scoreCandidates(
   // Opt-in della policy model-preference abilitata con config.required: il nome scelto dal client (picker)
   // e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
+  // The name may be the upstream name of a candidate (`claude-sonnet-5-5` for `anthropic-oauth/claude-sonnet-5-5`):
+  // the same resolver as model-preference (ROUT-1029). Its ids go to the intake trace, before limits and privacy.
+  const clientModelNamed = !!request.model && request.model !== 'routerly/ada';
+  const clientModelIds = clientModelNamed
+    ? matchClientModel(request.model, candidates).map(c => c.model.id)
+    : undefined;
   const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
-    && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
+    && router.kind !== 'passthrough' && clientModelNamed;
   if (clientModelRequired) {
-    const wanted = candidates.filter(c => c.model.id === request.model);
+    const wanted = matchClientModel(request.model, candidates);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
   }
@@ -296,6 +303,7 @@ export async function scoreCandidates(
   // ── Emit intake subito ────────────────────────────────────────────────────
   const intakeEntry = te('router-request', 'router:intake', {
     model: request.model,
+    ...(clientModelIds ? { resolvedModels: clientModelIds } : {}),
     messageCount: request.messages?.length ?? 0,
     routerId: router.id,
     ...(excludedByLimits.length > 0
@@ -349,8 +357,10 @@ export async function scoreCandidates(
       'routing: single valid model — bypassing policies, forwarding directly',
     );
     const singleResult: RoutingCandidate = { model: only.model.id, weight: 1, ...(only.prompt ? { prompt: only.prompt } : {}) };
-    const fallbacks: RoutingCandidate[] = pinned
-      ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
+    // A pinned tool loop keeps the others as fallback. `required` keeps the other connections that serve the
+    // same requested model, in the router's declared order (ROUT-1029): another model is never a fallback.
+    const fallbacks: RoutingCandidate[] = pinned || clientModelRequired
+      ? validCandidates.filter(c => c !== only).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),

@@ -568,6 +568,7 @@
       "cacheHit": "פגיעה במטמון",
       "ttlExtended": "TTL הוארך",
       "model": "מודל",
+      "resolvedModel": "נפתר ל",
       "similarity": "דמיון",
       "embedding": "הטמעה",
       "cacheMiss": "פספוס במטמון",

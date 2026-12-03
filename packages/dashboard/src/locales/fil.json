@@ -568,6 +568,7 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "Pinahaba ang TTL",
       "model": "Model",
+      "resolvedModel": "Naresolba sa",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",

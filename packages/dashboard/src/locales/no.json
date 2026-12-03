@@ -568,6 +568,7 @@
       "cacheHit": "HURTIGLAGRINGSTREFF",
       "ttlExtended": "TTL forlenget",
       "model": "Modell",
+      "resolvedModel": "Løst til",
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",

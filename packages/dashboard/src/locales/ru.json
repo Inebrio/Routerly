@@ -568,6 +568,7 @@
       "cacheHit": "ПОПАДАНИЕ В КЭШ",
       "ttlExtended": "TTL продлён",
       "model": "Модель",
+      "resolvedModel": "Сопоставлено с",
       "similarity": "Сходство",
       "embedding": "Внедрение",
       "cacheMiss": "ПРОМАХ КЭША",

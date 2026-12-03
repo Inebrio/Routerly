@@ -8,6 +8,7 @@ vi.mock('../budget/budget.js', () => ({
 }))
 
 import { routeRequest } from './router.js'
+import { matchClientModel } from './client-model.js'
 import { rememberToolLoopModel } from './routingMemoryStore.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
@@ -123,5 +124,69 @@ describe('model-preference required (ROUT-904)', () => {
     three()
     const res = await routeRequest(req('openai/no-such-model'), r)
     expect(res.models.length).toBe(3)
+  })
+})
+
+describe('client model name vs connection id (ROUT-1029)', () => {
+  // Claude Code sends the upstream name; the router registers it under its connection id.
+  const upstream = (id: string, upstreamModelId: string): ModelConfig => ({ ...model(id), upstreamModelId })
+  const claudeRouter = (config: Record<string, unknown>, enabled = true): RouterConfig => router({
+    models: ['anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth/claude-haiku-5-5'].map(modelId => ({ modelId })),
+    policies: [{ type: 'model-preference', enabled, config }],
+  })
+  const sonnet = 'anthropic-oauth/claude-sonnet-5-5'
+
+  it('gives the bonus to the connection model named by its upstream name (AC1)', async () => {
+    setup([upstream(sonnet, 'claude-sonnet-5-5'), upstream('anthropic-oauth/claude-haiku-5-5', 'claude-haiku-5-5')])
+    const res = await routeRequest(req('claude-sonnet-5-5'), claudeRouter({ bonus: 1 }))
+    const entries = res.trace?.find(e => e.message === 'policy:result:model-preference')?.details?.routing as any[]
+    expect(entries.find(e => e.model === sonnet)).toMatchObject({ point: 1 })
+    expect(entries.find(e => e.model === 'anthropic-oauth/claude-haiku-5-5')).toMatchObject({ point: 0 })
+  })
+
+  it('serves the connection model for required when the name is the upstream one (AC1)', async () => {
+    setup([upstream(sonnet, 'claude-sonnet-5-5'), upstream('anthropic-oauth/claude-haiku-5-5', 'claude-haiku-5-5')])
+    const res = await routeRequest(req('claude-sonnet-5-5'), claudeRouter({ required: true }))
+    expect(res.models.map(m => m.model)).toEqual([sonnet])
+  })
+
+  it('treats two connections with the same model as one name: both get the bonus and both are served for required (AC2)', async () => {
+    setup([upstream('conn-a/claude-sonnet-5-5', 'claude-sonnet-5-5'), upstream('conn-b/claude-sonnet-5-5', 'claude-sonnet-5-5')])
+    const twoRouter = (config: Record<string, unknown>) => router({
+      models: [{ modelId: 'conn-a/claude-sonnet-5-5' }, { modelId: 'conn-b/claude-sonnet-5-5' }],
+      policies: [{ type: 'model-preference', enabled: true, config }],
+    })
+    const bonus = await routeRequest(req('claude-sonnet-5-5'), twoRouter({ bonus: 1 }))
+    const entries = bonus.trace?.find(e => e.message === 'policy:result:model-preference')?.details?.routing as any[]
+    expect(entries.filter(e => e.point === 1).map(e => e.model).sort()).toEqual(['conn-a/claude-sonnet-5-5', 'conn-b/claude-sonnet-5-5'])
+    const only = await routeRequest(req('claude-sonnet-5-5'), twoRouter({ required: true }))
+    // Declared order: the first connection serves, the other one is its fallback (same model, no other model).
+    expect(only.models.map(m => m.model)).toEqual(['conn-a/claude-sonnet-5-5', 'conn-b/claude-sonnet-5-5'])
+  })
+
+  it('traces the requested name and the resolved model (AC3)', async () => {
+    setup([upstream(sonnet, 'claude-sonnet-5-5'), upstream('anthropic-oauth/claude-haiku-5-5', 'claude-haiku-5-5')])
+    const res = await routeRequest(req('claude-sonnet-5-5'), claudeRouter({ required: true }))
+    expect(res.trace?.find(e => e.message === 'router:intake')?.details).toMatchObject({
+      model: 'claude-sonnet-5-5',
+      resolvedModels: [sonnet],
+    })
+  })
+
+  it('does not trace resolved models for the virtual model', async () => {
+    setup([upstream(sonnet, 'claude-sonnet-5-5')])
+    const res = await routeRequest(req('routerly/ada'), claudeRouter({ required: true }))
+    expect(res.trace?.find(e => e.message === 'router:intake')?.details).not.toHaveProperty('resolvedModels')
+  })
+
+  it('an exact connection id wins over an upstream name that matches another model', () => {
+    const candidates = [
+      { model: upstream('anthropic-oauth/claude-sonnet-5-5', 'claude-sonnet-5-5') },
+      { model: upstream('conn-x/anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth/claude-sonnet-5-5') },
+    ]
+    expect(matchClientModel('anthropic-oauth/claude-sonnet-5-5', candidates).map(c => c.model.id))
+      .toEqual(['anthropic-oauth/claude-sonnet-5-5'])
+    expect(matchClientModel('claude-opus-5-5', candidates)).toEqual([])
+    expect(matchClientModel(undefined, candidates)).toEqual([])
   })
 })
