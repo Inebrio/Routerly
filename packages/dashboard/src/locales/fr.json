@@ -561,6 +561,10 @@
       "cacheMiss": "ÉCHEC EN CACHE",
       "excludedByLimits": "EXCLU PAR LES LIMITES",
       "finalRanking": "CLASSEMENT FINAL",
+      "toolLoopKept": {
+        "title": "Même modèle pendant l'utilisation des outils",
+        "text": "Les résultats des outils de ce tour vont au modèle choisi au premier tour : {{model}}."
+      },
       "noRankingData": "Aucune donnée de classement (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
       "policyScores": "SCORES DE POLITIQUE",
       "weight": "poids {{value}}",

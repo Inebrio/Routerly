@@ -561,6 +561,10 @@
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "RANKING FINAL",
+      "toolLoopKept": {
+        "title": "Mesmo modelo durante o uso de ferramentas",
+        "text": "Os resultados das ferramentas deste turno vão para o modelo escolhido na primeira rodada: {{model}}."
+      },
       "noRankingData": "Nenhum dado de ranking (registro pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
       "weight": "peso {{value}}",

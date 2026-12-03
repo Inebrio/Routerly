@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
+      "toolLoopKept": {
+        "title": "Zelfde model tijdens gebruik van tools",
+        "text": "Toolresultaten van deze beurt gaan naar het model dat in de eerste ronde is gekozen: {{model}}."
+      },
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
       "policyScores": "BELEIDSSCORES",
       "weight": "gewicht {{value}}",

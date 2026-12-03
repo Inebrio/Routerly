@@ -561,6 +561,10 @@
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
+      "toolLoopKept": {
+        "title": "도구 사용 중 같은 모델",
+        "text": "이번 턴의 도구 결과는 첫 라운드에서 선택된 모델로 보냅니다: {{model}}"
+      },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
       "weight": "가중치 {{value}}",
