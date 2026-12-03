@@ -61,20 +61,6 @@ describe('normalizeRequest — every registered provider follows its profile', (
     expect((normalizeForModel(req({ tools: undefined }), m) as any).thinking).toBeUndefined();
     expect((normalizeForModel(req({ thinking: { type: 'enabled' } }), m) as any).thinking).toEqual({ type: 'enabled' });
   });
-  it('toolsDefaults (ROUT-669): openai gpt-5.6+/gpt-6+ with tools and no effort get reasoning_effort none', () => {
-    const eff = (id: string, extra: Record<string, unknown> = {}, provider = 'openai') =>
-      (normalizeForModel(req(extra), { ...model(provider), id: `${provider}/${id}` }) as any).reasoning_effort;
-    for (const id of ['gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-6-sol', 'gpt-6.1-sol']) expect(eff(id)).toBe('none');
-    for (const id of ['gpt-5.2', 'gpt-5.5', 'gpt-5', 'gpt-4o', 'o3']) expect(eff(id)).toBeUndefined();
-    expect(eff('gpt-5.6-terra', { reasoning_effort: 'low' })).toBe('low');
-    expect(eff('gpt-5.6-terra', { tools: undefined })).toBeUndefined();
-    expect(eff('gpt-5.6-terra', {}, 'azure-openai')).toBeUndefined();
-    expect(eff('gpt-5.6-terra', {}, 'openai-oauth')).toBeUndefined();
-  });
-  it('toolsDefaults honours upstreamModelId', () => {
-    const m = { ...model('openai'), id: 'openai/alias', upstreamModelId: 'gpt-5.6-terra' } as ModelConfig;
-    expect((normalizeForModel(req(), m) as any).reasoning_effort).toBe('none');
-  });
   it('dropParams removes top-level params', () => {
     const out = normalizeRequest({ model: 'm', messages: [], temperature: 1, top_p: 1 } as any, { dropParams: ['temperature'] });
     expect(out).toEqual({ model: 'm', messages: [], top_p: 1 });

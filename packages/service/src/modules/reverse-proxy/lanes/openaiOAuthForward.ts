@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
 import type { ServerResponse } from 'node:http';
 import type {
-  AppliedCallConfig, CallSettings, ChatCompletionRequest, ChatCompletionResponse, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
+  AppliedCallConfig, CallSettings, ChatCompletionRequest, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
@@ -14,6 +14,9 @@ import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
+import { contentText, createResponsesEventMapper, toResponsesInput, toResponsesToolChoice, toResponsesTools } from '../../provider/responses-compat.js';
+
+export { chunksToChatResponse } from '../../provider/responses-compat.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -149,91 +152,6 @@ export async function resolveOpenAICodexAuth(
   return resolveCodexToken(DEFAULT_AUTH_PATH, log);
 }
 
-/** Renders chat message content (plain string or OpenAI part list) as text. */
-function contentText(content: unknown): string {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  return content
-    .map((p) => (typeof (p as { text?: unknown })?.text === 'string' ? (p as { text: string }).text : ''))
-    .filter(Boolean)
-    .join('');
-}
-
-/**
- * Chat-completions messages → Responses `input` items.
- *
- * The Codex backend speaks the Responses API only and rejects chat shapes.
- * Verified against the live endpoint:
- *   assistant `tool_calls` message → 400 "Invalid type for 'input[1].content'"
- *   assistant part `input_text`    → 400 "Supported values are: 'output_text'"
- * So: user parts become `input_text`/`input_image`, assistant parts `output_text`,
- * tool calls and their results become their own top-level items.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function toResponsesInput(messages: Array<Record<string, any>>): Array<Record<string, unknown>> {
-  const items: Array<Record<string, unknown>> = [];
-  for (const m of messages) {
-    const role = m.role as string;
-    if (role === 'system') continue;
-    if (role === 'tool') {
-      items.push({ type: 'function_call_output', call_id: String(m.tool_call_id ?? ''), output: contentText(m.content) });
-      continue;
-    }
-    const content = m.content;
-    if (Array.isArray(content)) {
-      const parts = content.map((p) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const part = p as any;
-        if (part?.type === 'image_url') return { type: 'input_image', image_url: part.image_url?.url ?? '' };
-        return {
-          type: role === 'assistant' ? 'output_text' : 'input_text',
-          text: typeof part?.text === 'string' ? part.text : '',
-        };
-      });
-      if (parts.length > 0) items.push({ type: 'message', role, content: parts });
-    } else if (typeof content === 'string' && content) {
-      items.push({ type: 'message', role, content });
-    }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    for (const call of (m.tool_calls as Array<Record<string, any>> | undefined) ?? []) {
-      items.push({
-        type: 'function_call',
-        call_id: String(call?.id ?? ''),
-        name: call?.function?.name ?? '',
-        arguments: call?.function?.arguments ?? '{}',
-      });
-    }
-  }
-  return items;
-}
-
-/** Chat tool definitions → Responses tools (flat `name`, not nested under `function`). */
-function toResponsesTools(tools: unknown): Array<Record<string, unknown>> | undefined {
-  if (!Array.isArray(tools) || tools.length === 0) return undefined;
-  return tools.map((t) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const raw = t as any;
-    const fn = raw?.function ?? raw ?? {};
-    return {
-      type: 'function',
-      name: fn.name ?? '',
-      description: fn.description ?? '',
-      parameters: fn.parameters ?? { type: 'object', properties: {} },
-      // Client schemas (Claude Code ships 25 of them) are not strict-mode compliant.
-      strict: false,
-    };
-  });
-}
-
-/** Chat tool_choice → Responses tool_choice (`{ type: 'function', name }`, no nesting). */
-function toResponsesToolChoice(choice: unknown): unknown {
-  if (typeof choice === 'string') return choice;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const c = choice as any;
-  if (c?.type === 'function') return { type: 'function', name: c.function?.name ?? c.name ?? '' };
-  return undefined;
-}
-
 export function buildCodexPayload(
   body: Record<string, unknown>,
   modelId: string,
@@ -358,12 +276,7 @@ export async function* streamOpenAIOAuthChunks(
     }
     if (!upstream.body) throw new Error('openai-oauth upstream returned no body');
 
-    // Responses streams one item per output; `slotByItem` maps its id onto the
-    // tool_call index OpenAI chunks are keyed by.
-    const slotByItem = new Map<string, number>();
-    const streamedArgs = new Set<string>();
-    let nextSlot = 0;
-    let sawTool = false;
+    const mapper = createResponsesEventMapper(chunk, (text) => (scrubber ? scrubber.push(text) : text), 'openai-oauth stream failed');
 
     const handle = (block: string): StreamChunk[] => {
       let eventType = '';
@@ -376,57 +289,13 @@ export async function* streamOpenAIOAuthChunks(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let data: any;
       try { data = JSON.parse(dataStr); } catch { return []; }
-
-      switch (eventType) {
-        case 'response.output_text.delta': {
-          const text = typeof data.delta === 'string' ? data.delta : '';
-          if (!text) return [];
-          const content = scrubber ? scrubber.push(text) : text;
-          return content ? [chunk({ content })] : [];
-        }
-        case 'response.output_item.added': {
-          const item = data.item ?? {};
-          if (item.type !== 'function_call') return [];
-          sawTool = true;
-          const slot = nextSlot++;
-          slotByItem.set(String(item.id ?? ''), slot);
-          return [chunk({
-            tool_calls: [{
-              index: slot,
-              id: String(item.call_id ?? item.id ?? ''),
-              type: 'function',
-              function: { name: item.name ?? '', arguments: '' },
-            }],
-          })];
-        }
-        case 'response.function_call_arguments.delta': {
-          const itemId = String(data.item_id ?? '');
-          const args = typeof data.delta === 'string' ? data.delta : '';
-          if (!args) return [];
-          streamedArgs.add(itemId);
-          return [chunk({ tool_calls: [{ index: slotByItem.get(itemId) ?? 0, function: { arguments: args } }] })];
-        }
-        case 'response.output_item.done': {
-          // Fallback for a call whose arguments never arrived as deltas.
-          const item = data.item ?? {};
-          const itemId = String(item.id ?? '');
-          if (item.type !== 'function_call' || streamedArgs.has(itemId)) return [];
-          const args = typeof item.arguments === 'string' ? item.arguments : '';
-          if (!args) return [];
-          return [chunk({ tool_calls: [{ index: slotByItem.get(itemId) ?? 0, function: { arguments: args } }] })];
-        }
-        case 'response.completed': {
-          const usage = data.response?.usage ?? {};
-          inputTokens = usage.input_tokens ?? 0;
-          outputTokens = usage.output_tokens ?? 0;
-          return [];
-        }
-        case 'response.failed':
-        case 'error':
-          throw new Error(String(data.response?.error?.message ?? data.error?.message ?? data.message ?? 'openai-oauth stream failed'));
-        default:
-          return [];
+      if (eventType === 'response.completed') {
+        const usage = data.response?.usage ?? {};
+        inputTokens = usage.input_tokens ?? 0;
+        outputTokens = usage.output_tokens ?? 0;
+        return [];
       }
+      return mapper.handle(eventType, data);
     };
 
     const reader = upstream.body.getReader();
@@ -454,7 +323,7 @@ export async function* streamOpenAIOAuthChunks(
       const flushed = scrubber.flush();
       if (flushed.length > 0) yield chunk({ content: flushed });
     }
-    yield chunk({}, sawTool ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens });
+    yield chunk({}, mapper.sawTool() ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens });
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
@@ -491,50 +360,6 @@ export async function* streamOpenAIOAuthChunks(
       }).catch(() => {});
     }
   }
-}
-
-/** Collapses a chunk stream into a single chat completion, for non-streaming callers. */
-export async function chunksToChatResponse(
-  chunks: AsyncIterable<StreamChunk>,
-  modelId: string,
-): Promise<ChatCompletionResponse> {
-  let id = '';
-  let upstreamModel = '';
-  let content = '';
-  let finish: string | null = null;
-  let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-  const calls: Array<{ id: string; type: 'function'; function: { name: string; arguments: string } }> = [];
-
-  for await (const c of chunks) {
-    id ||= c.id;
-    upstreamModel ||= c.model;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const u = (c as any).usage;
-    if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0) };
-    const choice = c.choices?.[0];
-    if (choice?.delta?.content) content += choice.delta.content;
-    for (const call of choice?.delta?.tool_calls ?? []) {
-      const slot = (calls[call.index] ??= { id: '', type: 'function', function: { name: '', arguments: '' } });
-      if (call.id) slot.id = call.id;
-      if (call.function?.name) slot.function.name = call.function.name;
-      if (call.function?.arguments) slot.function.arguments += call.function.arguments;
-    }
-    if (choice?.finish_reason) finish = choice.finish_reason;
-  }
-
-  return {
-    id: id || `chatcmpl-${Date.now()}`,
-    object: 'chat.completion',
-    created: Math.floor(Date.now() / 1000),
-    // Same value the stream reports (upstream id), the given id only when no chunk carried one.
-    model: upstreamModel || modelId,
-    choices: [{
-      index: 0,
-      message: { role: 'assistant', content: content || null, ...(calls.length ? { tool_calls: calls } : {}) },
-      finish_reason: (finish ?? 'stop'),
-    }],
-    usage,
-  } as ChatCompletionResponse;
 }
 
 /**
