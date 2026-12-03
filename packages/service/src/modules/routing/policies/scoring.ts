@@ -31,9 +31,9 @@ export function decayWeightedErrorScore(
   pseudoCounts: number,
   circuitBreaker: number,
   isError: (r: UsageRecord) => boolean = isModelFault,
-): { point: number; weightedErrorRate: number; errorScore: number } {
+): { point: number; weightedErrorRate: number; errorScore: number; smoothedScore: number } {
   if (records.length === 0) {
-    return { point: 1.0, weightedErrorRate: 0, errorScore: 1.0 };
+    return { point: 1.0, weightedErrorRate: 0, errorScore: 1.0, smoothedScore: 1.0 };
   }
 
   let weightedErrors = 0;
@@ -62,6 +62,8 @@ export function decayWeightedErrorScore(
     point: Math.max(0, Math.min(1, errorScore)),
     weightedErrorRate: rawWeightedErrorRate,
     errorScore,
+    // Score before the breaker cut: ranks models that are all over the threshold.
+    smoothedScore: Math.max(0, Math.min(1, 1 - smoothedErrorRate)),
   };
 }
 

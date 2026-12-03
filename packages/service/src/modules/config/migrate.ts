@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import type { RouterConfig, GuardrailConfig, PiiConfig, GuardrailRule, PiiPolicy, Settings, UsageRecord } from '@routerly/shared';
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
+import { rewriteUsageRecords } from './usageNdjson.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
 function isEnoent(err: unknown): boolean {
@@ -100,17 +101,14 @@ export async function migrateRolePermissions(): Promise<number> {
  * `projectId`. Returns the number of records rewritten.
  */
 export async function migrateUsageRouterId(): Promise<number> {
-  const usage = await readConfig('usage') as unknown as Array<Record<string, unknown>>;
-  if (usage.length === 0 || !('projectId' in usage[0]!)) return 0;
-  let count = 0;
-  const updated = usage.map((record) => {
-    if (!('projectId' in record)) return record;
-    const { projectId, ...rest } = record;
-    count++;
-    return { ...rest, routerId: projectId };
-  });
-  await writeConfig('usage', updated as unknown as Awaited<ReturnType<typeof readConfig<'usage'>>>);
-  return count;
+  // Streamed rewrite of the selected lines only (captured text is kept, ROUT-1005).
+  return rewriteUsageRecords(
+    (record) => 'projectId' in record,
+    (record) => {
+      const { projectId, ...rest } = record as UsageRecord & { projectId: string };
+      return { ...rest, routerId: projectId };
+    },
+  );
 }
 
 /**

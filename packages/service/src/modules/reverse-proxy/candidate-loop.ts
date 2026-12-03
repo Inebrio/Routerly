@@ -23,6 +23,8 @@ export interface CandidateLoopItem {
   // priority is array order there, not a stored number. Only the plain-Router model
   // loop's unsorted path reads this field.
   weight?: number;
+  /** `RoutingCandidate.unhealthy`. */
+  unhealthy?: true;
 }
 
 /** Retries of the same model a `retry-after-cooldown` profile may spend on ONE request, across all candidates. */
@@ -95,7 +97,8 @@ export async function runCandidateLoop<T>(
         onExhausted();
         return;
       }
-      if (strategy === 'retry-after-cooldown' && failure.retryable && retries < MAX_COOLDOWN_RETRIES) {
+      // A model already demoted as unhealthy is not retried (nor waited for).
+      if (strategy === 'retry-after-cooldown' && failure.retryable && !(candidate as CandidateLoopItem).unhealthy && retries < MAX_COOLDOWN_RETRIES) {
         await new Promise((resolve) => setTimeout(resolve, COOLDOWN_MS));
         if (options?.canRetry?.(candidate) ?? true) {
           retries++;

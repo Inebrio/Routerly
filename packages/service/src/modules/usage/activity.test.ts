@@ -45,7 +45,7 @@ describe('activity log', () => {
     await writeFile(pathState.activity, line('a', 1) + '{"id":"b"');
     expect((await readActivity()).map((r) => r.id)).toEqual(['a']);
     await writeFile(pathState.activity, line('a', 1) + 'garbage\n' + line('c', 3));
-    await expect(readActivity()).rejects.toThrow(/corrupted at line 2/);
+    await expect(readActivity()).rejects.toThrow(/corrupted at byte/);
   });
 
   it('file is created with 0600 permissions', async () => {
@@ -78,5 +78,27 @@ describe('applyActivityRetention (AC9)', () => {
     expect(await applyActivityRetention({ maxSizeMb: 1 })).toBe(2);
     expect((await readActivity()).map((r) => r.id)).toEqual(['c']);
     expect((await readFile(pathState.activity, 'utf-8')).endsWith('\n')).toBe(true);
+  });
+
+  it('reads and trims a file much larger than one read chunk by streaming (ROUT-1005)', async () => {
+    const now = Date.now();
+    const day = 86_400_000;
+    // ~3.5 MB: old events (40 days) then recent ones, each with a long name so lines span chunks.
+    const pad = 'x'.repeat(5000);
+    const mk = (id: string, at: number) => JSON.stringify({ id, timestamp: new Date(at).toISOString(), kind: 'mcp', outcome: 'success', durationMs: 1, name: pad }) + '\n';
+    let body = '';
+    for (let i = 0; i < 350; i++) body += mk(`old${i}`, now - 40 * day);
+    for (let i = 0; i < 350; i++) body += mk(`new${i}`, now - 1000);
+    await writeFile(pathState.activity, body);
+    expect(await readActivity()).toHaveLength(700);
+    expect(await applyActivityRetention({ maxAgeDays: 30 })).toBe(350);
+    const left = await readActivity();
+    expect(left).toHaveLength(350);
+    expect(left[0]!.id).toBe('new0');
+    // size trim keeps the newest events
+    expect(await applyActivityRetention({ maxSizeMb: 1 })).toBeGreaterThan(0);
+    const after = await readActivity();
+    expect(after.at(-1)!.id).toBe('new349');
+    expect((await readFile(pathState.activity)).length).toBeLessThanOrEqual(1024 * 1024);
   });
 });

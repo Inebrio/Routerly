@@ -78,6 +78,24 @@ describe('runCandidateLoop strategies', () => {
   })
 })
 
+describe('retry-after-cooldown and demoted candidates (ROUT-985)', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('neither waits for nor retries a candidate demoted as unhealthy', async () => {
+    vi.useFakeTimers()
+    const t0 = Date.now()
+    const calls: string[] = []
+    const p = runCandidateLoop([{ id: 'b', weight: 2 }, { id: 'a', weight: 1, unhealthy: true as const }], async (c) => {
+      calls.push(c.id)
+      return c.id === 'b' ? { reason: 'HTTP 401', retryable: false } : fail
+    }, vi.fn(), { strategy: 'retry-after-cooldown' })
+    await vi.runAllTimersAsync()
+    await p
+    expect(calls).toEqual(['b', 'a'])
+    expect(Date.now() - t0).toBe(0)
+  })
+})
+
 describe('takeAttemptFailure', () => {
   it('skip when nothing failed, status reason + clears the stash otherwise', () => {
     expect(takeAttemptFailure({} as ProxyContext)).toBe('skip')

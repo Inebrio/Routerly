@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
         "cheapest": "Puntúa los modelos de forma inversamente proporcional a su costo por rombo. El modelo más barato obtiene 1.0, el más caro 0.0, ayudando a reducir el gasto en API.",
-        "health": "Puntúa los modelos según su tasa de error reciente usando decaimiento exponencial (los errores recientes pesan más). Aplica un disyuntor que fija la puntuación en 0 cuando la tasa de error ponderada supera un umbral crítico.",
+        "health": "Puntúa los modelos según su tasa de error reciente (los errores recientes pesan más). Al superar el umbral, o tras errores consecutivos, el modelo pasa al final de la cola: se usa solo si fallan los demás.",
         "performance": "Puntúa los modelos según su latencia media reciente usando decaimiento exponencial. El más rápido obtiene 1.0, el más lento 0.0. Los modelos sin datos recientes usan 1.0 por defecto.",
         "llm": "Usa un modelo de IA para puntuar candidatos según el contenido semántico de la solicitud. Admite instrucciones de enrutamiento por modelo y considera el margen de presupuesto cuando hay límites configurados.",
         "capability": "Filtro estricto: asigna 0 a los modelos que explícitamente carecen de una característica requerida por la solicitud (visión, llamadas a funciones, modo JSON). Los modelos sin declaraciones explícitas de capacidad no son penalizados.",
