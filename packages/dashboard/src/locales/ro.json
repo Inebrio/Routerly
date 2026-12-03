@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
         "cheapest": "Notează modelele invers proporțional cu costul lor de jetons. Modelul cel mai ieftin obține 1,0, cel mai scump obține 0,0, ajutând la reducerea cheltuielilor API pe cererile.",
-        "health": "Notează modelele pe baza ratei de eroare recente folosind dezintegrare exponențială (erorile recente cântăresc mai mult). Aplică un dispozitiv de întrerupere care setează scorul la 0 atunci când rata ponderată a erorilor depășește pragul critic.",
+        "health": "Notează modelele pe baza ratei recente de erori (erorile recente cântăresc mai mult). Peste prag, sau după erori consecutive, modelul trece la coada din spate: este folosit doar dacă celelalte eșuează.",
         "performance": "Notează modelele pe baza latenței medii recente folosind dezintegrare exponențială. Modelul cel mai rapid obține 1,0, cel mai lent obține 0,0. Modelele fără date recente sunt implicit 1,0.",
         "llm": "Folosește un model IA pentru a nota candidații pe baza conținutului semantic al cererii. Acceptă instrucțiuni de ghidare de rutare per model și ia în considerare spațiul bugetar atunci când sunt configurate limite.",
         "capability": "Filtru greu: atribuie 0 modelelor care lipsesc în mod explicit o caracteristică necesară de cerere (vedere, apeluri funcționale, mod JSON). Modelele fără declarații de capacitate explicite nu sunt penalizate.",
@@ -561,6 +561,10 @@
       "cacheMiss": "LIPSĂ CACHE",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
+      "toolLoopKept": {
+        "title": "Același model în timpul utilizării instrumentelor",
+        "text": "Rezultatele instrumentelor din această tură merg la modelul ales în prima rundă: {{model}}."
+      },
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "policyScores": "SCORURI POLITICE",
       "weight": "greutate {{value}}",
@@ -2934,7 +2938,7 @@
           "model": "Model",
           "provider": "Furnizor",
           "status": "Stare",
-          "circuit": "Circuit",
+          "circuit": "Întrerupător",
           "errorRate": "Rată erori (5m)",
           "p95Latency": "Latență P95 (1h)",
           "requests": "Cereri (1h)",

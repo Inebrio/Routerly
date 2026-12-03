@@ -1866,3 +1866,20 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
     cleanup();
   });
 });
+
+describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)', () => {
+  it('says the turn kept the first round model, in a sentence instead of the raw note and list', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'router:result',
+        panel: 'router-response',
+        details: { note: 'tool_loop_model_kept', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] },
+      }} />
+    );
+    const line = screen.getByTestId('trace-tool-loop-kept');
+    expect(line.textContent).toContain('openai/c');
+    expect(line.textContent).not.toContain('openai/a');
+    expect(container.textContent).not.toContain('tool_loop_model_kept');
+    cleanup();
+  });
+});

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
         "cheapest": "Mencetak model berbanding terbalik dengan biaya token mereka. Model termurah mendapat 1,0, yang paling mahal mendapat 0,0, membantu mengurangi pengeluaran API di seluruh permintaan.",
-        "health": "Mencetak model berdasarkan tingkat kesalahan terakhirnya menggunakan peluruhan eksponensial (kesalahan terbaru memiliki bobot lebih). Menerapkan pemutus sirkuit yang menetapkan skor ke 0 ketika tingkat kesalahan tertimbang melebihi ambang batas kritis.",
+        "health": "Menilai model mengikut kadar ralat terkini (ralat terkini lebih berat). Melepasi had, atau selepas ralat berturut-turut, model beralih ke belakang barisan: hanya digunakan jika yang lain gagal.",
         "performance": "Mencetak model berdasarkan latensi rata-rata terakhirnya menggunakan peluruhan eksponensial. Model tercepat mendapat 1,0, yang paling lambat mendapat 0,0. Model tanpa data terakhir default ke 1,0.",
         "llm": "Menggunakan model AI untuk mencetak kandidat berdasarkan konten semantik permintaan. Mendukung prompt panduan routing per model dan mempertimbangkan ruang kepala anggaran ketika batas dikonfigurasi.",
         "capability": "Filter keras: memberikan 0 ke model yang secara eksplisit kekurangan fitur yang diperlukan oleh permintaan (penglihatan, pemanggilan fungsi, mode JSON). Model tanpa deklarasi kemampuan eksplisit tidak dihukum.",
@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
+      "toolLoopKept": {
+        "title": "Model yang sama semasa penggunaan alat",
+        "text": "Hasil alat bagi giliran ini dihantar ke model yang dipilih pada pusingan pertama: {{model}}."
+      },
       "noRankingData": "Tidak ada data peringkat (catatan mungkin rusak atau dari versi yang lebih lama)",
       "policyScores": "SKOR KEBIJAKAN",
       "weight": "berat {{value}}",

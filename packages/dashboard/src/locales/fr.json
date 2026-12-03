@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Note les modèles en fonction de la fenêtre de contexte disponible. Attribue 0 aux modèles dont la fenêtre de contexte est plus petite que la longueur estimée de la requête, prévenant les erreurs de troncature.",
         "cheapest": "Note les modèles inversement proportionnels à leur coût de jeton. Le modèle le moins cher obtient 1,0, le plus cher obtient 0,0, aidant à réduire les dépenses API.",
-        "health": "Note les modèles en fonction de leur taux d'erreur récent utilisant une décroissance exponentielle (les erreurs récentes pèsent plus). Applique un disjoncteur qui met le score à 0 quand le taux d'erreur pondéré dépasse un seuil critique.",
+        "health": "Note les modèles selon leur taux d'erreur récent (les erreurs récentes pèsent davantage). Au-delà du seuil, ou après des erreurs consécutives, le modèle passe en fin de file : il n'est utilisé que si les autres échouent.",
         "performance": "Note les modèles en fonction de leur latence moyenne récente utilisant une décroissance exponentielle. Le modèle le plus rapide obtient 1,0, le plus lent obtient 0,0. Les modèles sans données récentes obtiennent 1,0 par défaut.",
         "llm": "Utilise un modèle IA pour noter les candidats en fonction du contenu sémantique de la requête. Supporte les prompts de guidance de routage par modèle et considère la marge budgétaire quand les limites sont configurées.",
         "capability": "Filtre dur : attribue 0 aux modèles qui manquent explicitement d'une fonctionnalité requise par la requête (vision, appels de fonction, mode JSON). Les modèles sans déclaration de capacité explicite ne sont pas pénalisés.",
@@ -561,6 +561,10 @@
       "cacheMiss": "ÉCHEC EN CACHE",
       "excludedByLimits": "EXCLU PAR LES LIMITES",
       "finalRanking": "CLASSEMENT FINAL",
+      "toolLoopKept": {
+        "title": "Même modèle pendant l'utilisation des outils",
+        "text": "Les résultats des outils de ce tour vont au modèle choisi au premier tour : {{model}}."
+      },
       "noRankingData": "Aucune donnée de classement (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
       "policyScores": "SCORES DE POLITIQUE",
       "weight": "poids {{value}}",

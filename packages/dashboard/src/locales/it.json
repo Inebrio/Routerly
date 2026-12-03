@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Valuta i modelli in base alla finestra di contesto disponibile. Assegna 0 ai modelli la cui finestra di contesto è inferiore alla lunghezza stimata della richiesta, per evitare errori di troncamento.",
         "cheapest": "Valuta i modelli in modo inversamente proporzionale al costo dei token. Il modello più economico riceve 1,0, il più costoso 0,0, aiutando a ridurre la spesa API sulle richieste.",
-        "health": "Valuta i modelli in base al loro tasso di errore recente con decadimento esponenziale (gli errori più recenti pesano di più). Applica un circuit breaker che azzera il punteggio se il tasso di errore pesato supera una soglia critica.",
+        "health": "Valuta i modelli sul tasso di errore recente (gli errori recenti pesano di più). Oltre la soglia, o dopo errori consecutivi, il modello va in coda: si usa solo se gli altri falliscono.",
         "performance": "Valuta i modelli in base alla loro latenza media recente con decadimento esponenziale. Il modello più rapido riceve 1,0, il più lento 0,0. I modelli senza dati recenti ricevono di default 1,0.",
         "llm": "Usa un modello AI per valutare i candidati in base al contenuto semantico della richiesta. Supporta prompt di suggerimento per il routing per modello e tiene conto del margine di budget quando sono configurati dei limiti.",
         "capability": "Filtro rigido: assegna 0 ai modelli a cui manca esplicitamente una funzionalità richiesta dalla richiesta (visione, function calling, modalità JSON). I modelli senza dichiarazioni esplicite di capacità non vengono penalizzati.",
@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MANCATA",
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
+      "toolLoopKept": {
+        "title": "Stesso modello durante l'uso dei tool",
+        "text": "I risultati dei tool di questo turno vanno al modello scelto al primo giro: {{model}}."
+      },
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "policyScores": "PUNTEGGI POLICY",
       "weight": "Peso {{value}}",
@@ -2973,7 +2977,7 @@
           "model": "Modello",
           "provider": "Provider",
           "status": "Stato",
-          "circuit": "Circuit",
+          "circuit": "Circuito",
           "errorRate": "Tasso di errore (5min)",
           "p95Latency": "Latenza P95 (1h)",
           "requests": "Richieste (1h)",

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Avalia modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado do pedido, prevenindo erros de truncamento.",
         "cheapest": "Avalia modelos inversamente proporcional ao seu custo de token. O modelo mais barato obtém 1,0, o mais caro obtém 0,0, ajudando a reduzir a despesa de API entre pedidos.",
-        "health": "Avalia modelos com base na taxa de erro recente usando decaimento exponencial (erros recentes pesam mais). Aplica um disjuntor que define a pontuação para 0 quando a taxa de erro ponderada excede um limite crítico.",
+        "health": "Avalia modelos pela taxa de erro recente (erros recentes pesam mais). Acima do limite, ou após erros consecutivos, o modelo vai para o fim da fila: só é usado se os outros falharem.",
         "performance": "Avalia modelos com base na latência média recente usando decaimento exponencial. O modelo mais rápido obtém 1,0, o mais lento obtém 0,0. Modelos sem dados recentes predefinam para 1,0.",
         "llm": "Usa um modelo de IA para avaliar candidatos com base no conteúdo semântico do pedido. Suporta prompts de orientação de encaminhamento por modelo e considera margem de orçamento quando limites são configurados.",
         "capability": "Filtro rígido: atribui 0 a modelos que explicitamente carecem de uma funcionalidade exigida pelo pedido (visão, chamada de função, modo JSON). Modelos sem declarações explícitas de capacidade não são penalizados.",
@@ -561,6 +561,10 @@
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "CLASSIFICAÇÃO FINAL",
+      "toolLoopKept": {
+        "title": "Mesmo modelo durante o uso de ferramentas",
+        "text": "Os resultados das ferramentas deste turno seguem para o modelo escolhido na primeira ronda: {{model}}."
+      },
       "noRankingData": "Sem dados de classificação (registo pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
       "weight": "peso {{value}}",

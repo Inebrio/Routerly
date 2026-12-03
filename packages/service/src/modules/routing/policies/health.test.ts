@@ -44,7 +44,7 @@ describe('healthPolicy', () => {
     ]))
     expect(result.routing[0]!.point).toBe(1.0)
     expect(result.routing[1]!.point).toBe(1.0)
-    expect(result.excludes).toBeUndefined()
+    expect(result.demotes).toBeUndefined()
   })
 
   it('returns 1.0 for model with only successful records', async () => {
@@ -72,12 +72,12 @@ describe('healthPolicy', () => {
     ])
     const result = await healthPolicy(makeInput([{ model: makeModel('a') }]))
     expect(result.routing[0]!.point).toBe(1.0)
-    expect(result.excludes).toBeUndefined()
+    expect(result.demotes).toBeUndefined()
 
     // Control: the same record without the marker trips the breaker.
     mockReadConfig.mockResolvedValue([makeRecord('a', 1, 'error')])
     const tripped = await healthPolicy(makeInput([{ model: makeModel('a') }]))
-    expect(tripped.excludes).toEqual(['a'])
+    expect(tripped.demotes).toEqual(['a'])
   })
 
   it('trips circuit breaker when error rate >= threshold', async () => {
@@ -96,7 +96,22 @@ describe('healthPolicy', () => {
     ])
     const result = await healthPolicy(makeInput([{ model: makeModel('a') }], { circuitBreaker: 0.5 }))
     expect(result.routing[0]!.point).toBe(0.0)
-    expect(result.excludes).toContain('a')
+    expect(result.demotes).toContain('a')
+  })
+
+  it('both demoted: over-rate only ranks ahead of a model still in cooldown', async () => {
+    mockReadConfig.mockResolvedValue([
+      // a: breaker over the rate, last 3 are successes -> no cooldown
+      ...[20, 19, 18, 17, 16, 15, 14, 13].map(m => makeRecord('a', m, 'error')),
+      makeRecord('a', 3, 'success'), makeRecord('a', 2, 'success'), makeRecord('a', 1, 'success'),
+      // b: 3 consecutive recent errors -> cooldown
+      makeRecord('b', 3, 'error'), makeRecord('b', 2, 'error'), makeRecord('b', 1, 'error'),
+    ])
+    const result = await healthPolicy(makeInput([{ model: makeModel('a') }, { model: makeModel('b') }], { circuitBreaker: 0.2 }))
+    const [a, b] = result.routing
+    expect(result.demotes).toEqual(expect.arrayContaining(['a', 'b']))
+    expect(b!.point).toBe(0)
+    expect(a!.point).toBeGreaterThan(0)
   })
 
   it('counts timeout as error for health', async () => {
@@ -127,15 +142,15 @@ describe('healthPolicy', () => {
     expect(result.routing[0]!.weightedErrorRate).toBe(0)
   })
 
-  it('does not add excludes when no circuit breaker trips', async () => {
+  it('does not add demotes when no circuit breaker trips', async () => {
     mockReadConfig.mockResolvedValue([
       makeRecord('a', 5, 'success'),
     ])
     const result = await healthPolicy(makeInput([{ model: makeModel('a') }]))
-    expect(result.excludes).toBeUndefined()
+    expect(result.demotes).toBeUndefined()
   })
 
-  it('excludes guardrail-blocked records from the health window (#77)', async () => {
+  it('does not count guardrail-blocked records from the health window (#77)', async () => {
     // A blocked record never ran the model — it must not enter the window, so it
     // neither counts as a call nor dilutes the error-rate denominator.
     mockReadConfig.mockResolvedValue([
@@ -158,29 +173,29 @@ describe('healthPolicy', () => {
     const ok = (m: number) => makeRecord('a', m, 'success')
     const ko = (m: number) => makeRecord('a', m, 'error')
 
-    it('excludes after 3 consecutive errors inside cooldown', async () => {
+    it('demotes after 3 consecutive errors inside cooldown', async () => {
       const r = await run([ok(10), ko(0.5), ko(0.4), ko(0.3)], { circuitBreaker: 1.1 })
-      expect(r.excludes).toEqual(['a'])
+      expect(r.demotes).toEqual(['a'])
     })
     it('timeout counts as error', async () => {
       const r = await run([ok(10), ko(0.5), ko(0.4), makeRecord('a', 0.3, 'timeout')], { circuitBreaker: 1.1 })
-      expect(r.excludes).toEqual(['a'])
+      expect(r.demotes).toEqual(['a'])
     })
     it('cooldown expired → probe allowed', async () => {
       const r = await run([ok(10), ko(5), ko(4), ko(3)], { circuitBreaker: 1.1 })
-      expect(r.excludes).toBeUndefined()
+      expect(r.demotes).toBeUndefined()
     })
     it('success in the series → not excluded', async () => {
       const r = await run([ko(0.5), ok(0.4), ko(0.3)], { circuitBreaker: 1.1 })
-      expect(r.excludes).toBeUndefined()
+      expect(r.demotes).toBeUndefined()
     })
     it('blocked ignored', async () => {
       const r = await run([ko(0.5), ko(0.4), makeRecord('a', 0.35, 'blocked'), ko(0.3)], { circuitBreaker: 1.1 })
-      expect(r.excludes).toEqual(['a'])
+      expect(r.demotes).toEqual(['a'])
     })
     it('consecutiveErrors=0 disables', async () => {
       const r = await run([ok(10), ko(0.5), ko(0.4), ko(0.3)], { circuitBreaker: 1.1, consecutiveErrors: 0 })
-      expect(r.excludes).toBeUndefined()
+      expect(r.demotes).toBeUndefined()
     })
   })
 })
@@ -193,11 +208,11 @@ describe('healthPolicy dopo resilience reset', () => {
       Array.from({ length: 8 }, (_, i) => makeRecord('m1', 2 + i * 0.1, 'timeout')),
     )
     const input = makeInput([{ model: makeModel('m1') }] as any)
-    expect((await healthPolicy(input)).excludes).toEqual(['m1'])
+    expect((await healthPolicy(input)).demotes).toEqual(['m1'])
     await new Promise(r => setTimeout(r, 5))
     markHealthReset()
     const out = await healthPolicy(input)
-    expect(out.excludes).toBeUndefined()
+    expect(out.demotes).toBeUndefined()
     expect(out.routing[0]!.point).toBe(1)
     _clearHealthReset()
     spy.mockRestore()

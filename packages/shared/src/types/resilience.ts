@@ -1,7 +1,7 @@
 // ─── Resilience (circuit breaker) types ──────────────────────────────────────
 
 /** Scope a circuit breaker key applies to. */
-export type ResilienceLevel = 'provider' | 'connection' | 'model';
+export type ResilienceLevel = 'connection' | 'model';
 
 /** Circuit breaker state machine. */
 export type ResilienceState = 'closed' | 'open' | 'half-open';
@@ -23,7 +23,7 @@ export interface ResilienceFault {
   resetAt?: number;
 }
 
-/** Identifies the breaker for a given provider, connection, or model. */
+/** Identifies the breaker for a given connection or model. */
 export interface ResilienceKey {
   level: ResilienceLevel;
   id: string;
@@ -46,7 +46,7 @@ export interface ResilienceSnapshot {
   generatedAt: number;
 }
 
-/** Tracks circuit-breaker / cooldown / lockout state across provider, connection, and model levels. */
+/** Tracks circuit-breaker / cooldown / lockout state across connection and model levels. */
 export interface ResilienceStore {
   record(key: ResilienceKey, fault: ResilienceFault): void;
   recordSuccess(key: ResilienceKey): void; // closes a half-open probe; no-op otherwise

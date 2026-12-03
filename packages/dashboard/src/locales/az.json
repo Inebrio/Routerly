@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
         "cheapest": "Modelləri token dəyərinə tərs mütənasib qiymətləndirir. Ən ucuz model 1.0, ən dəyərli model 0.0 alır, bu da sorğular üzrə API xərcini azaltmağa kömək edir.",
-        "health": "Modelləri son xəta nisbətinə əsasən eksponensial azalma ilə qiymətləndirir (son xətalar daha çox çəki alır). Çəkili xəta nisbəti kritik həddi keçəndə balı 0-a təyin edən dövrə kəsici tətbiq edir.",
+        "health": "Modelləri son xəta nisbətinə görə qiymətləndirir (son xətalar daha çox çəkilir). Həddi keçdikdə və ya ardıcıl xətalardan sonra model növbənin sonuna keçir: yalnız digərləri uğursuz olduqda istifadə olunur.",
         "performance": "Modelləri son orta gecikməyə əsasən eksponensial azalma ilə qiymətləndirir. Ən sürətli model 1.0, ən yavaş model 0.0 alır. Son məlumatı olmayan modellər standart olaraq 1.0 alır.",
         "llm": "Sorğunun semantik məzmununa əsasən namizədləri qiymətləndirmək üçün AI modelindən istifadə edir. Model üzrə yönləndirmə təlimat sorğularını dəstəkləyir və limitlər təyin ediləndə büdcə marjasını nəzərə alır.",
         "capability": "Sərt filtr: sorğu tərəfindən tələb olunan xüsusiyyəti (görmə, funksiya çağırışı, JSON rejimi) açıq şəkildə olmayan modellərə 0 bal verir. Açıq qabiliyyət bəyanatı olmayan modellər cəzalandırılmır.",
@@ -561,6 +561,10 @@
       "cacheMiss": "KEŞ UĞURSUZ",
       "excludedByLimits": "LİMİTLƏRLƏ İSTİSNA EDİLDİ",
       "finalRanking": "YEKUN SIRALAMA",
+      "toolLoopKept": {
+        "title": "Alətlərin istifadəsi zamanı eyni model",
+        "text": "Bu dövrün alət nəticələri birinci dövrədə seçilmiş modelə gedir: {{model}}."
+      },
       "noRankingData": "Sıralama məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
       "policyScores": "SİYASƏT BALLARI",
       "weight": "çəki {{value}}",

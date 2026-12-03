@@ -126,7 +126,9 @@ Selects the model with the lowest estimated cost for the current request. Estima
 
 ### `health`
 
-Filters out models that have had a high error rate in the recent window, or that failed the last health check. Keeps Routerly routing away from degraded providers automatically.
+Demotes models that have had a high error rate in the recent window, or a run of consecutive errors. A demoted model goes last and is used only when the others fail: it is never removed, so a request never runs out of candidates because of health. Keeps Routerly routing away from degraded providers automatically.
+
+The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
 
 **Use when:** you want automatic failover.
 
@@ -499,7 +501,7 @@ chosen model fails before answering (network error, timeout, 5xx, 429):
 | Strategy | Behaviour |
 |----------|-----------|
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model the health policy has put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
+| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model demoted as unhealthy (by the health policy or by an open circuit breaker) or put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
 | `abort` | Stop at the first failure and return the provider error. No other model is tried. |
 
 Notes:
@@ -512,7 +514,7 @@ Notes:
 
 ### Same model during tool use (`keepModelInToolLoop`)
 
-When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one answer can take several rounds. By default every round is routed on its own: a `llm` policy calls the routing model again and a different model may answer inside the same turn. Per router, off by default: with `keepModelInToolLoop` on, a request whose last message is a tool result is served by the model chosen at the first round of that turn, with no scoring and no routing-model call; the other models stay as fallback. The turn is recognised by the conversation up to the last user message, so no conversation id is needed. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered (first round, restart, memory older than one hour), normal routing applies. Router kind only (not passthrough). Dashboard: router **General** tab, **Same model during tool use**. CLI: `routerly router edit <router> --keep-model-in-tool-loop`. The trace shows `tool_loop_model_kept`.
+When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one answer can take several rounds. By default every round is routed on its own: a `llm` policy calls the routing model again and a different model may answer inside the same turn. Per router, off by default: with `keepModelInToolLoop` on, a request whose last message is a tool result is served by the model chosen at the first round of that turn, with no scoring and no routing-model call; the other models stay as fallback. The request is recognised the same way on every protocol: chat sends the result as a `tool` message, `/v1/messages` as a `tool_result` block, `/v1/responses` as a `function_call_output` (converted to chat before routing). The turn starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a turn, and cache markers or reminders that change between rounds do not change the turn either, so no conversation id is needed. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered (first round, restart, memory older than one hour), normal routing applies. Router kind only (not passthrough). Dashboard: router **General** tab, **Same model during tool use**. CLI: `routerly router edit <router> --keep-model-in-tool-loop`. The trace shows `tool_loop_model_kept`; the call detail says in a sentence which model the round kept. When a round is served by a model that is no longer valid, routing chooses again and that model is the one the following rounds keep.
 
 ### Moderation fallback
 

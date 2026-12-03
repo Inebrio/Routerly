@@ -14,6 +14,7 @@ vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn(
 
 import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
+import { InMemoryResilienceStore } from '../resilience/store.js'
 import { getProviderAdapter } from '../provider/registry.js'
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
@@ -1794,7 +1795,7 @@ describe('loadEffectiveModel', () => {
 
 // ─── Task 7: resilience store integration (handleProviderResult / recordSuccess) ─────────────
 // A fake ResilienceStore, injected via setResilienceStore — deliberately NOT InMemoryResilienceStore,
-// so "provider.degraded" is asserted against the store's real availability transition (tuned to
+// so "provider.degraded" is asserted against the store's real breaker-open transition (tuned to
 // open at exactly 3 record() calls here) rather than coupling this test to Task 3's own thresholds.
 function makeFakeStore(openAfter = 3) {
   const mapKey = (k: ResilienceKey) => `${k.level}:${k.id}`
@@ -1821,7 +1822,13 @@ function makeFakeStore(openAfter = 3) {
       return !open.has(mapKey(key))
     },
     tryProbe() { return true },
-    snapshot() { return { entries: [], generatedAt: Date.now() } },
+    snapshot() {
+      const entries = [...open].map(mk => {
+        const i = mk.indexOf(':')
+        return { key: { level: mk.slice(0, i), id: mk.slice(i + 1) } as ResilienceKey, state: 'open' as const, failureCount: 0 }
+      })
+      return { entries, generatedAt: Date.now() }
+    },
     reset() { counts.clear(); open.clear() },
   }
   return store
@@ -1832,7 +1839,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     setResilienceStore(undefined as unknown as ResilienceStore)
   })
 
-  it('on 3 consecutive failures, still emits provider.degraded with the same payload shape, driven by the store transitioning the provider key to unavailable — and the store received the classified fault', async () => {
+  it('on 3 consecutive failures, still emits provider.degraded with the same payload shape, driven by the store opening the connection breaker — and the store received the classified fault', async () => {
     const store = makeFakeStore(3)
     setResilienceStore(store)
     const model = makeModel('resilience-degrade')
@@ -1842,7 +1849,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
       await expect(llmChat({ messages: [] } as any, model, makeCtx())).rejects.toThrow('500 boom')
     }
     expect(store.records).toHaveLength(3)
-    expect(store.records[0]!.key).toEqual({ level: 'provider', id: 'openai' })
+    expect(store.records[0]!.key).toEqual({ level: 'connection', id: 'openai' })
     expect(store.records[0]!.fault).toEqual({ category: 'server' })
     expect(mockEmitEvent).toHaveBeenCalledWith(
       'provider.degraded', 'warning',
@@ -1862,7 +1869,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     }
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
     await llmChat({ messages: [] } as any, model, makeCtx())
-    expect(store.recordSuccessCalls).toContainEqual({ level: 'provider', id: 'openai' })
+    expect(store.recordSuccessCalls).toContainEqual({ level: 'connection', id: 'openai' })
     expect(mockEmitEvent).toHaveBeenCalledWith(
       'provider.recovered', 'info',
       { modelId: 'resilience-recover', provider: 'openai', routerId: 'proj-1' },
@@ -1918,7 +1925,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(failFirst()) } as any)
     await expect(llmStream({ messages: [] } as any, model, makeCtx())).rejects.toThrow('connect fail')
     expect(store.records).toHaveLength(1)
-    expect(store.records[0]!.key).toEqual({ level: 'provider', id: 'openai' })
+    expect(store.records[0]!.key).toEqual({ level: 'connection', id: 'openai' })
   })
 
   it('llmStream mid-stream failure records a classified fault at the provider key', async () => {
@@ -1934,7 +1941,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     const result = await llmStream({ messages: [] } as any, model, makeCtx())
     await expect(async () => { for await (const _ of result.chunks) { /* drain */ } }).rejects.toThrow('mid fail')
     expect(store.records).toHaveLength(1)
-    expect(store.records[0]!.key).toEqual({ level: 'provider', id: 'openai' })
+    expect(store.records[0]!.key).toEqual({ level: 'connection', id: 'openai' })
   })
 
   it('llmStream success path also calls resilienceStore.recordSuccess for the provider key', async () => {
@@ -1945,7 +1952,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'ok' } }] })) } as any)
     const result = await llmStream({ messages: [] } as any, model, makeCtx())
     for await (const _ of result.chunks) { /* drain */ }
-    expect(store.recordSuccessCalls).toContainEqual({ level: 'provider', id: 'openai' })
+    expect(store.recordSuccessCalls).toContainEqual({ level: 'connection', id: 'openai' })
   })
 
   it('llmMessages success path also calls resilienceStore.recordSuccess for the provider key', async () => {
@@ -1955,7 +1962,7 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ messages: vi.fn().mockResolvedValue(makeMessagesResponse()) } as any)
     await llmMessages({ messages: [] } as any, model, makeCtx())
-    expect(store.recordSuccessCalls).toContainEqual({ level: 'provider', id: 'openai' })
+    expect(store.recordSuccessCalls).toContainEqual({ level: 'connection', id: 'openai' })
   })
 })
 
@@ -2195,3 +2202,40 @@ describe('content capture of streamed answers and extra calls (ROUT-439)', () =>
     expect(emitted.find(e => e.message === 'model:success')?.content).toBeUndefined()
   })
 })
+
+// ─── ROUT-985: connection breaker drives provider.degraded / provider.recovered ─────────────
+describe('connection breaker events (ROUT-985)', () => {
+  afterEach(() => {
+    setResilienceStore(undefined as unknown as ResilienceStore)
+  })
+
+  it('a single rate limit (429) cools the connection down but does not emit provider.degraded', async () => {
+    setResilienceStore(new InMemoryResilienceStore())
+    const model = makeModel('breaker-429')
+    mockIsAllowed.mockResolvedValue(true)
+    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, error: { type: 'rate_limit_error' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(sdkErr) } as any)
+    await expect(llmChat({ messages: [] } as any, model, makeCtx())).rejects.toThrow('rate limited')
+    expect(mockEmitEvent).not.toHaveBeenCalledWith('provider.degraded', expect.anything(), expect.anything(), expect.anything())
+  })
+
+  it('five hard faults open the connection breaker and emit provider.degraded once; a success emits provider.recovered', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    const model = makeModel('breaker-open')
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('500 boom')) } as any)
+    for (let i = 0; i < 5; i++) {
+      await expect(llmChat({ messages: [] } as any, model, makeCtx())).rejects.toThrow('500 boom')
+    }
+    expect(store.snapshot().entries.find(e => e.key.level === 'connection')?.state).toBe('open')
+    const degraded = mockEmitEvent.mock.calls.filter(c => c[0] === 'provider.degraded')
+    expect(degraded).toHaveLength(1)
+
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    await llmChat({ messages: [] } as any, model, makeCtx())
+    expect(store.snapshot().entries.find(e => e.key.level === 'connection')?.state).toBe('closed')
+    expect(mockEmitEvent).toHaveBeenCalledWith('provider.recovered', 'info', expect.objectContaining({ modelId: 'breaker-open' }), expect.anything())
+  })
+})
+

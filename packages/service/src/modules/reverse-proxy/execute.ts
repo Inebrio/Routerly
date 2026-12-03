@@ -270,10 +270,10 @@ export function handleProviderResult(model: ModelConfig, success: boolean, fault
   const modelId = model.id;
   const provider = model.provider;
   const store = getResilienceStore();
-  const providerKey = resilienceKeys(model).provider;
+  const connectionKey = resilienceKeys(model).connection;
 
   if (success) {
-    store?.recordSuccess(providerKey);
+    store?.recordSuccess(connectionKey);
     providerFailCounts.set(modelId, 0);
     if (providerDegraded.delete(modelId)) {
       emitEvent('provider.recovered', 'info', { modelId, provider, routerId }, log ? { log } : {}).catch(() => {});
@@ -283,17 +283,19 @@ export function handleProviderResult(model: ModelConfig, success: boolean, fault
 
   // Single authoritative fault recorder for every LLM path (SDK routing/guardrail + proxy lanes,
   // which all route their upstream calls through llmChat/llmStream → here). recordFault maps the
-  // category to the correct level (provider/connection/model); the lane loop no longer records, so
-  // a given fault is recorded exactly once. The degraded/recovered events below still key off the
-  // PROVIDER breaker's availability — correct: a model-level lockout must not mark the provider down.
+  // category to the correct level (connection/model); the lane loop no longer records, so
+  // a given fault is recorded exactly once. The degraded/recovered events below key off the
+  // CONNECTION breaker being open: a single 429 (cooldown) must not notify, a model-level lockout must not either.
   if (fault) recordFault(store, model, fault);
   const n = (providerFailCounts.get(modelId) ?? 0) + 1;
   providerFailCounts.set(modelId, n);
-  // Drive "degraded" off the store's real availability when a store is wired (production);
+  // Drive "degraded" off the store's real breaker state when a store is wired (production);
   // fall back to the legacy 3-consecutive-failure heuristic when no store is present (keeps
   // every pre-existing test that builds an LLMCallContext directly, without bootstrapping the
   // resilience module, passing unmodified — see resilience/index.ts's getResilienceStore()).
-  const isOpen = store ? !store.isAvailable(providerKey) : n >= 3;
+  const isOpen = store
+    ? store.snapshot().entries.some(e => e.key.level === 'connection' && e.key.id === connectionKey.id && e.state === 'open')
+    : n >= 3;
   if (isOpen && !providerDegraded.has(modelId)) {
     providerDegraded.add(modelId);
     emitEvent('provider.degraded', 'warning', { modelId, provider, consecutiveErrors: n, routerId }, log ? { log } : {}).catch(() => {});
@@ -1032,7 +1034,7 @@ export async function llmMessages(
     // half-open breaker tripped by llmChat/llmStream failures can still close on an Anthropic
     // messages-API success against the same provider); a messages-API failure does NOT record a
     // fault, matching the pre-existing behavior of this function (out of Task 7's stated scope).
-    getResilienceStore()?.recordSuccess(resilienceKeys(model).provider);
+    getResilienceStore()?.recordSuccess(resilienceKeys(model).connection);
 
     return response;
   } catch (err: unknown) {

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari panjang permintaan yang diperkirakan, mencegah kesalahan pemotongan.",
         "cheapest": "Mencetak model secara terbalik sebanding dengan biaya token mereka. Model termurah mendapat 1.0, yang paling mahal mendapat 0.0, membantu mengurangi pengeluaran API di seluruh permintaan.",
-        "health": "Mencetak model berdasarkan tingkat kesalahan terbaru mereka menggunakan peluruhan eksponensial (kesalahan terbaru memiliki bobot lebih). Menerapkan pemutus sirkuit yang menetapkan skor ke 0 ketika tingkat kesalahan tertimbang melebihi ambang kritis.",
+        "health": "Menilai model berdasarkan tingkat kesalahan terbaru (kesalahan terbaru lebih berbobot). Melewati ambang, atau setelah kesalahan berturut-turut, model pindah ke antrean paling belakang: hanya dipakai jika yang lain gagal.",
         "performance": "Mencetak model berdasarkan latensi rata-rata terbaru mereka menggunakan peluruhan eksponensial. Model tercepat mendapat 1.0, yang paling lambat mendapat 0.0. Model tanpa data terbaru default ke 1.0.",
         "llm": "Menggunakan model AI untuk mencetak kandidat berdasarkan konten semantik permintaan. Mendukung prompt panduan routing per model dan mempertimbangkan ruang anggaran ketika batas dikonfigurasi.",
         "capability": "Filter keras: memberikan 0 ke model yang secara eksplisit kekurangan fitur yang diperlukan oleh permintaan (visi, function calling, JSON mode). Model tanpa deklarasi kemampuan eksplisit tidak dihukum.",
@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
+      "toolLoopKept": {
+        "title": "Model yang sama selama penggunaan tool",
+        "text": "Hasil tool pada giliran ini diteruskan ke model yang dipilih pada putaran pertama: {{model}}."
+      },
       "noRankingData": "Tidak ada data peringkat (record mungkin rusak atau dari versi lama)",
       "policyScores": "SKOR KEBIJAKAN",
       "weight": "bobot {{value}}",

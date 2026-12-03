@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
         "cheapest": "Boduje modely nepriamo úmerné ich nákladom na token. Najlacnejší model dostane 1,0, najdrahší dostane 0,0, čo pomáha znížiť výdavky API medzi požiadavkami.",
-        "health": "Boduje modely na základe ich nedávnej chybovosti pomocou exponenciálneho rozpadu (nedávne chyby majú väčšiu váhu). Používa prerušovač obvodu, ktorý nastaví skóre na 0, keď vážená chybovosť presiahnú kritický prah.",
+        "health": "Hodnotí modely podľa nedávnej chybovosti (nedávne chyby váhu viac). Po prekročení prahu alebo po sérii chýb ide model na koniec poradia: použije sa, len keď ostatné zlyhajú.",
         "performance": "Boduje modely na základe ich nedávnej priemernej latencie pomocou exponenciálneho rozpadu. Najrýchlejší model dostane 1,0, najpomalší dostane 0,0. Modely bez nedávnych údajov sú predvolene 1,0.",
         "llm": "Používa AI model na bodovanie kandidátov na základe sémantického obsahu požiadavky. Podporuje smerovacie pokyny na model a zvažuje zvyšok rozpočtu, keď sú limity nakonfigurované.",
         "capability": "Tvrdý filter: prideľuje 0 modelom, ktorým explicitne chýba funkcia vyžadovaná požiadavkou (videnie, volanie funkcií, režim JSON). Modely bez explicitných deklarácií schopnosti nie sú penalizované.",
@@ -561,6 +561,10 @@
       "cacheMiss": "NEÚSPECH V KEŠI",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
+      "toolLoopKept": {
+        "title": "Rovnaký model pri používaní nástrojov",
+        "text": "Výsledky nástrojov v tomto kole idú k modelu vybranému v prvom kole: {{model}}."
+      },
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
       "policyScores": "SKÓRE POLITIKY",
       "weight": "váha {{value}}",

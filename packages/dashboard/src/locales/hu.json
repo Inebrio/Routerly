@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
         "cheapest": "Modellek inverz pontozása tokenköltségükhöz képest. A legolcsóbb modell 1,0-t kap, a legdrágább 0,0-t, segítve az API-költségek csökkentését a kéréseken keresztül.",
-        "health": "Modellek pontozása legutóbbi hibaarányuk alapján exponenciális csökkenés használatával (a közelmúltbeli hibák nagyobb súllyal számítanak). Egy áramkör-kéző alkalmazt, amely 0-ra állítja a pontszámot, amikor a súlyozott hibaarány túllépett egy kritikus küszöbértéket.",
+        "health": "A modelleket a közelmúltbeli hibaarányuk alapján pontozza (a friss hibák nagyobb súllyal számítanak). A küszöb átlépésekor, vagy egymás utáni hibák után a modell a sor végére kerül: csak akkor használja, ha a többi meghibásodik.",
         "performance": "Modellek pontozása legutóbbi átlagos latenturijuk alapján exponenciális csökkenés használatával. A leggyorsabb modell 1,0-t kap, a leglassúbb 0,0-t. A közelmúltbeli adat nélküli modellek alapértelmezés szerint 1,0-ra vannak beállítva.",
         "llm": "AI-modellt használ a jelöltek pontszámozásához a kérés szemantikai tartalma alapján. Támogatja az útválasztási útmutatást modellenként, és figyelembe veszi a költségvetési tartalékot, ha korlátok vannak konfigurálva.",
         "capability": "Kemény szűrő: 0-t rendel azokhoz a modellekhez, amelyekből nyilvánvalóan hiányzik a kérés által szükséges funkció (látás, függvényhívás, JSON mód). Az explicit képesség-nyilatkozat nélküli modellek nem kerülnek büntetésre.",
@@ -561,6 +561,10 @@
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",
       "excludedByLimits": "KIZÁRT KORLÁTOK MIATT",
       "finalRanking": "VÉGSŐ RANGSOR",
+      "toolLoopKept": {
+        "title": "Ugyanaz a modell eszközhasználat közben",
+        "text": "A kör eszközeredményei az első körben kiválasztott modellhez érkeznek: {{model}}."
+      },
       "noRankingData": "Nincs rangsorerdeti adat (a rekord megsérült vagy régebbi verzióból származhat)",
       "policyScores": "SZABÁLYZAT PONTSZÁMOK",
       "weight": "súly {{value}}",
