@@ -29,7 +29,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 }
 
 const resetBodySchema = z.object({
-  level: z.enum(['provider', 'connection', 'model']).optional(),
+  level: z.enum(['connection', 'model']).optional(),
   id: z.string().optional(),
 }).refine(
   (body) => (body.level === undefined) === (body.id === undefined),

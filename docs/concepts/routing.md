@@ -126,7 +126,9 @@ Selects the model with the lowest estimated cost for the current request. Estima
 
 ### `health`
 
-Filters out models that have had a high error rate in the recent window, or that failed the last health check. Keeps Routerly routing away from degraded providers automatically.
+Demotes models that have had a high error rate in the recent window, or a run of consecutive errors. A demoted model goes last and is used only when the others fail: it is never removed, so a request never runs out of candidates because of health. Keeps Routerly routing away from degraded providers automatically.
+
+The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
 
 **Use when:** you want automatic failover.
 
@@ -499,7 +501,7 @@ chosen model fails before answering (network error, timeout, 5xx, 429):
 | Strategy | Behaviour |
 |----------|-----------|
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model the health policy has put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
+| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model demoted as unhealthy (by the health policy or by an open circuit breaker) or put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
 | `abort` | Stop at the first failure and return the provider error. No other model is tried. |
 
 Notes:

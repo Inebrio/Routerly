@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Pontua modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado da solicitação, prevenindo erros de truncamento.",
         "cheapest": "Pontua modelos inversamente proporcionais ao seu custo de token. O modelo mais barato recebe 1,0, o mais caro recebe 0,0, ajudando a reduzir gastos de API entre solicitações.",
-        "health": "Pontua modelos com base na taxa de erro recente usando decaimento exponencial (erros recentes têm mais peso). Aplica um disjuntor que define a pontuação para 0 quando a taxa de erro ponderada excede um limite crítico.",
+        "health": "Avalia modelos pela taxa de erro recente (erros recentes pesam mais). Acima do limite, ou após erros consecutivos, o modelo vai para o fim da fila: é usado só se os outros falharem.",
         "performance": "Pontua modelos com base na latência média recente usando decaimento exponencial. O modelo mais rápido recebe 1,0, o mais lento recebe 0,0. Modelos sem dados recentes padrão para 1,0.",
         "llm": "Usa um modelo de IA para pontuar candidatos com base no conteúdo semântico da solicitação. Oferece suporte a prompts de orientação de roteamento por modelo e considera espaço orçamentário quando os limites são configurados.",
         "capability": "Filtro rígido: atribui 0 a modelos que explicitamente carecem de um recurso necessário pela solicitação (visão, chamada de função, modo JSON). Modelos sem declarações explícitas de capacidade não são penalizados.",

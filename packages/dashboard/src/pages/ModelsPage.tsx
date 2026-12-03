@@ -235,12 +235,10 @@ export function ModelsPage() {
     setResetBusy(m.id);
     setResetError('');
     try {
-      // A model row aggregates three breaker keys: provider circuit, connection
-      // cooldown, and model lockout. Reset ALL THREE so the row returns to
-      // closed/available — resetting only the model key would leave a
-      // provider-open circuit or connection cooldown still blocking the row.
+      // A model row aggregates two breaker keys: connection (circuit + cooldown) and
+      // model lockout. Reset BOTH so the row returns to closed/available — resetting only
+      // the model key would leave a connection circuit still blocking the row.
       await Promise.all([
-        resetResilience({ level: 'provider', id: m.provider }),
         resetResilience({ level: 'connection', id: m.connectionId ?? m.provider }),
         resetResilience({ level: 'model', id: m.id }),
       ]);
