@@ -210,7 +210,7 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     const ctx = buildCtx(orchestrator)
     await openaiAttempt.run(ctx)
 
-    expect(ctx.result).toEqual({ kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted.', type: 'server_error' } } })
+    expect(ctx.result).toEqual({ kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted. Last failure: Error.', type: 'server_error' } }, headers: { 'retry-after': '2' } })
     expect(mockLlmChat).toHaveBeenCalledTimes(2)
     const calledModelIds = mockLlmChat.mock.calls.map((call) => (call[1] as ModelConfig).id)
     expect(calledModelIds.every((id) => id === modelA.id || id === modelB.id)).toBe(true)

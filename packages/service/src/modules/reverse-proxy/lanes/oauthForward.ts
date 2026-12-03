@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } from '@routerly/shared';
-import { protocolError, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
+import { protocolError, retryAfterHeaders, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
@@ -173,7 +173,8 @@ export function buildOAuthForwardHeaders(
 }
 
 /** A non-2xx upstream answer, drained so it can be recorded and, when another candidate remains, skipped. */
-export interface UpstreamFailure { status: number; body: unknown; message: string }
+/** A failed upstream answer. The caller (the lane) decides what the client gets: nothing is sent here (ROUT-1002). */
+export interface UpstreamFailure { status: number; body: unknown; message: string; headers?: Record<string, string> }
 
 const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
 
@@ -194,7 +195,8 @@ async function drainFailure(upstream: Response, model?: { provider: string; conn
   }
   const inner = (body as { error?: { message?: unknown } } | null)?.error?.message;
   const detail = typeof inner === 'string' ? inner : text.trim().slice(0, 500);
-  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}` };
+  const headers = retryAfterHeaders(upstream.headers);
+  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}`, ...(headers ? { headers } : {}) };
 }
 
 /**
@@ -206,8 +208,6 @@ export async function forwardAnthropicOAuth(
   reply: FastifyReply,
   model: ModelConfig,
   scrub?: PassthroughScrub,
-  /** More candidates remain: a non-2xx answer is returned (nothing sent to the client) so the caller can fall back. */
-  deferFailure = false,
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig,
   /** Set when a passthrough exception rule picked this model (usage attribution only). */
@@ -242,8 +242,7 @@ export async function forwardAnthropicOAuth(
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -286,11 +285,7 @@ export async function forwardAnthropicOAuth(
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   upstream.headers.forEach((value, key) => {
@@ -329,8 +324,6 @@ export async function forwardAnthropicApiKey(
   reply: FastifyReply,
   model: ModelConfig,
   scrub?: PassthroughScrub,
-  /** More candidates remain: a non-2xx answer is returned (nothing sent to the client) so the caller can fall back. */
-  deferFailure = false,
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig,
   /** Set when a passthrough exception rule picked this model (usage attribution only). */
@@ -372,8 +365,7 @@ export async function forwardAnthropicApiKey(
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -410,11 +402,7 @@ export async function forwardAnthropicApiKey(
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   // anthropic-web talks to claude.ai, a website: its Cloudflare headers and cookies are not

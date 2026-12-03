@@ -5,14 +5,14 @@ import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@route
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop, hasLaterCandidate, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { exhaustionOf, recordAttemptFailure } from '../exhaustion.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
-import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
+import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
@@ -86,7 +86,7 @@ function deferredFailure(ctx: ProxyContext, sent: unknown): boolean {
   const f = sent as Partial<UpstreamFailure> | undefined
   if (typeof f?.status !== 'number' || typeof f.message !== 'string') return false
   ctx.attemptError = new Error(f.message)
-  ctx.attemptResponse = { status: f.status, body: f.body }
+  ctx.attemptResponse = { status: f.status, body: f.body, ...(f.headers ? { headers: f.headers } : {}) }
   return true
 }
 
@@ -141,7 +141,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic-oauth') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicOAuth(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
+      if (deferredFailure(ctx, await forwardAnthropicOAuth(req, reply, liveModel, outputScrub(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -152,7 +152,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicApiKey(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
+      if (deferredFailure(ctx, await forwardAnthropicApiKey(req, reply, liveModel, outputScrub(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -267,10 +267,6 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     // execution: only route to models on enabled connections
     const allModels = await listEffectiveModels()
 
-    // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
-    // candidate succeeds, instead of a generic 503, like a direct provider call.
-    let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
-    let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'anthropic')
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
@@ -284,24 +280,16 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       await pipeline.runPhase('upstream.execute', ctx)
       if (ctx.result && await moderation.inspect(model)) return false
       if (ctx.result) { forgetUpstreamError(ctx.router.id); moderation.onSuccess(model); return true }
-      const ar = ctx.attemptResponse
-      if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
-        const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
-        clientError = { status: ar.status, body: upstreamErrorBodyFor('anthropic', model, ar.status, ar.body), ...(headers ? { headers } : {}) }
-        rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
-      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
-      if (moderation.onFailure(model)) return true
       // The fault (if any) was already recorded once by handleProviderResult inside
-      // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
-      // candidate here; clearing the stash keeps it from leaking into the next iteration.
-      if (ar?.status === undefined) lastFailure = describeAttemptFailure(ctx) ?? lastFailure // con stato HTTP resta il testo del provider (ROUT-662)
+      // llmChat/llmStream — the single authoritative recorder. Here it is only read into the
+      // request's exhaustion log, before the stash is cleared (ROUT-1002).
+      recordAttemptFailure(ctx, model)
+      if (moderation.onFailure(model)) return true
+      // The loop only advances to the next candidate here.
       return takeAttemptFailure(ctx)
     }, () => {
       // Exhausted, no events on the Anthropic lane (decision #8).
-      const refused = moderation.exhausted()
-      ctx.result = refused ?? (clientError
-        ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: `All candidate models are budget-exhausted or unavailable.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}` } } })
+      ctx.result = moderation.exhausted() ?? exhaustionOf(ctx).decide('anthropic', 'All candidate models are budget-exhausted or unavailable.')
     }, laneFallbackOptions(ctx))
   },
 }

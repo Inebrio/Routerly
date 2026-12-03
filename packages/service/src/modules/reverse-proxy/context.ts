@@ -15,6 +15,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { ExhaustionLog } from './exhaustion.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -126,6 +127,8 @@ export interface ProxyContext {
    * untagged entries (the orchestrator's own) carry no content. The candidate views expose false (their text is what they send).
    */
   withholdOriginals?: boolean
+  /** Failures of every candidate this request tried, and the cooldowns that removed some (ROUT-1002); shared with orchestrator candidate views. */
+  exhaustion?: ExhaustionLog
   noModelsError?: string      // router had no available model (503 / last upstream error); usage.finalize records an 'error' row (ROUT-794)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution

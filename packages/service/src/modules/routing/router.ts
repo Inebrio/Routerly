@@ -2,7 +2,7 @@ import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, i
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
-import { filterAvailable } from '../resilience/filter.js';
+import { filterAvailable, type ResilienceExclusion } from '../resilience/filter.js';
 import type { CandidateModel } from './policies/types.js';
 import { contextPolicy } from './policies/context.js';
 import { cheapestPolicy } from './policies/cheapest.js';
@@ -46,6 +46,8 @@ export interface RouteResult {
   fallbackStrategy?: FallbackStrategyType;
   /** Present only when the resolved call configuration is enabled. */
   callDecision?: CallDecision;
+  /** Candidates the resilience pre-filter removed (cooldown or lockout) before scoring; read by the exhaustion decision. */
+  resilienceExcluded?: ResilienceExclusion[];
 }
 
 type Logger = {
@@ -91,6 +93,8 @@ export interface ScoringResult {
   /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
+  /** Candidates the resilience pre-filter removed (see RouteResult.resilienceExcluded). */
+  resilienceExcluded: ResilienceExclusion[];
 }
 
 export async function scoreCandidates(
@@ -212,9 +216,11 @@ export async function scoreCandidates(
   // in cooldown o in lockout, prima ancora del controllo limiti. store è
   // opzionale (container-resolved un livello sopra): se assente, nessun filtro.
   let resilienceTraceEntry: TraceEntry | undefined;
+  let resilienceExcluded: ResilienceExclusion[] = [];
   if (store) {
     const { available, excluded } = filterAvailable(candidates, store);
     candidates = available;
+    resilienceExcluded = excluded;
     if (excluded.length > 0) {
       resilienceTraceEntry = te('router-request', 'resilience:excluded', { excluded });
       emit?.(resilienceTraceEntry);
@@ -334,6 +340,7 @@ export async function scoreCandidates(
       failedPolicies: [],
       trace: bypass.trace,
       bypass,
+      resilienceExcluded,
     };
   }
 
@@ -528,6 +535,7 @@ export async function scoreCandidates(
     excludeReasons,
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
+    resilienceExcluded,
   };
 }
 
@@ -572,7 +580,7 @@ export async function routeRequest(
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
   const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
-  if (sc.bypass) return withCallConfig(sc.bypass);
+  if (sc.bypass) return withCallConfig({ ...sc.bypass, resilienceExcluded: sc.resilienceExcluded });
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
   // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
@@ -682,6 +690,6 @@ export async function routeRequest(
 
   const trace: TraceEntry[] = [...preTrace, recapEntry, resultEntry];
 
-  return withCallConfig({ models: finalCandidates, trace });
+  return withCallConfig({ models: finalCandidates, trace, resilienceExcluded: sc.resilienceExcluded });
 }
 
