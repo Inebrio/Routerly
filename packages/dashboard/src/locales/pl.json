@@ -697,7 +697,10 @@
         "sourceDeclared": "Zadeklarowano",
         "demoted": "Przesunięty na ostatnie miejsce",
         "priority": "Priorytet router",
-        "sourceHeader": "Nagłówek dostawcy"
+        "sourceHeader": "Nagłówek dostawcy",
+        "lastResortTitle": "Modele z limitem na końcu",
+        "lastResortDemoted": "oparty na limicie, obsługiwany po innych",
+        "lastResortChosen": "obsłużony: nie zostały inne modele"
       },
       "decisionPolicy": {
         "abstained": "Nie zadziałała",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Utwórz passthrough",
         "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki „$t(common.routingPolicies.labels.quota-reserve)”; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriority": "Priorytet kwotowy",
-        "quotaPriorityToggle": "Priorytet router dla kwot"
+        "quotaPriorityToggle": "Priorytet router dla kwot",
+        "quotaLastResort": "Limit jako ostatnia opcja",
+        "quotaLastResortHint": "Modele z subskrypcją lub z limitem odnawianym codziennie, co tydzień lub co miesiąc są obsługiwane po wszystkich innych modelach tego routera. Nigdy nie są usuwane: jeśli zostały tylko one, nadal obsługują żądania.",
+        "quotaLastResortToggle": "Modele z limitem na końcu"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Przed zapisaniem autoryzuj przez GitHub.",
         "noAccess": "To konto nie ma dostępu do GitHub Copilot.",
         "unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+      },
+      "quotaBased": {
+        "label": "Model z limitem",
+        "hint": "Automatycznie za oparty na limicie uznawany jest dostawca subskrypcji lub połączenie, które deklaruje dzienny, tygodniowy lub miesięczny limit.",
+        "automatic": "Automatycznie",
+        "yes": "Oparty na limicie",
+        "no": "Nieoparty na limicie"
       }
     },
     "tree": {

@@ -697,7 +697,10 @@
         "sourceDeclared": "Imebainishwa",
         "demoted": "alihamishwa mwisho",
         "priority": "Router wa kipaumbele",
-        "sourceHeader": "Kichwa cha mtoa huduma"
+        "sourceHeader": "Kichwa cha mtoa huduma",
+        "lastResortTitle": "Miundo yenye mgao mwishoni",
+        "lastResortDemoted": "unaotegemea mgao, hutumika baada ya mengine",
+        "lastResortChosen": "imetumika: hakuna muundo mwingine uliobaki"
       },
       "decisionPolicy": {
         "abstained": "Haikufanya kazi",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Tengeneza passthrough",
         "quotaPriorityHint": "Router ya kipaumbele huendelea kutumia modeli inayotegemea quota hata chini ya hifadhi ya sera \"$t(common.routingPolicies.labels.quota-reserve)\"; chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use. Hili lina maana tu router inapotumia sera hiyo.",
         "quotaPriority": "Kipaumbele cha quota",
-        "quotaPriorityToggle": "Router wa kipaumbele kwa quota"
+        "quotaPriorityToggle": "Router wa kipaumbele kwa quota",
+        "quotaLastResort": "Mgao kama njia ya mwisho",
+        "quotaLastResortHint": "Miundo ya usajili, au yenye mgao unaojazwa upya kila siku, wiki au mwezi, hutumiwa baada ya miundo mingine yote ya kipanga njia hiki. Haiondolewi kamwe: ikibaki yenyewe tu, bado hutumika.",
+        "quotaLastResortToggle": "Miundo yenye mgao mwishoni"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Idhinisha kwa GitHub kabla ya kuhifadhi.",
         "noAccess": "Akaunti hii haina ufikiaji wa GitHub Copilot.",
         "unreachable": "Imeshindwa kufikia GitHub. Jaribu tena."
+      },
+      "quotaBased": {
+        "label": "Muundo unaotegemea mgao",
+        "hint": "Kiotomatiki huchukulia mtoa huduma wa usajili, au muunganisho unaotangaza mgao wa kila siku, wiki au mwezi, kama unaotegemea mgao.",
+        "automatic": "Kiotomatiki",
+        "yes": "Unaotegemea mgao",
+        "no": "Usiotegemea mgao"
       }
     },
     "tree": {

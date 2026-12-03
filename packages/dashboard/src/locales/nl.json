@@ -697,7 +697,10 @@
         "sourceDeclared": "Opgegeven",
         "demoted": "als laatste verplaatst",
         "priority": "Prioriteitsrouter",
-        "sourceHeader": "Provider-koptekst"
+        "sourceHeader": "Provider-koptekst",
+        "lastResortTitle": "Modellen met quotum als laatste",
+        "lastResortDemoted": "quotumgebaseerd, na de andere bediend",
+        "lastResortChosen": "bediend: geen ander model over"
       },
       "decisionPolicy": {
         "abstained": "Niet opgetreden",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough maken",
         "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van \"$t(common.routingPolicies.labels.quota-reserve)\"; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
         "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
+        "quotaLastResort": "Quotum als laatste redmiddel",
+        "quotaLastResortHint": "Modellen met een abonnement, of met een quotum dat per dag, week of maand wordt hernieuwd, worden na alle andere modellen van deze router bediend. Ze worden nooit uitgesloten: zijn ze de enige die over zijn, dan worden ze alsnog bediend.",
+        "quotaLastResortToggle": "Modellen met quotum als laatste"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autoriseer met GitHub voordat je opslaat.",
         "noAccess": "Dit account heeft geen toegang tot GitHub Copilot.",
         "unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+      },
+      "quotaBased": {
+        "label": "Model met quotum",
+        "hint": "Automatisch beschouwt een abonnementsaanbieder, of een verbinding die een dagelijks, wekelijks of maandelijks quotum opgeeft, als quotumgebaseerd.",
+        "automatic": "Automatisch",
+        "yes": "Quotumgebaseerd",
+        "no": "Niet quotumgebaseerd"
       }
     },
     "tree": {

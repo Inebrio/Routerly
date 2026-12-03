@@ -472,6 +472,39 @@ describe('connections sync', () => {
   });
 });
 
+describe('connections --quota-based (ROUT-1058)', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  it('edit --quota-based and --no-quota-based send true and false', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: true });
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--no-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: false });
+  });
+
+  it('edit --clear-quota-based sends null (back to derived), and refuses it together with --quota-based', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--clear-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: null });
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota-based', '--clear-quota-based'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('add sends quotaBased only when the flag is given', async () => {
+    mockApi.mockResolvedValue({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--no-quota-based']);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quotaBased: false });
+    mockApi.mockClear();
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('quotaBased');
+  });
+});
+
 describe('connections --quota', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

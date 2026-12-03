@@ -697,7 +697,10 @@
         "sourceDeclared": "Dideklarasikan",
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model kuota di urutan terakhir",
+        "lastResortDemoted": "berbasis kuota, dilayani setelah yang lain",
+        "lastResortChosen": "dilayani: tidak ada model lain tersisa"
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router prioritas tetap menggunakan model berbasis kuota bahkan di bawah cadangan kebijakan „$t(common.routingPolicies.labels.quota-reserve)”; di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu. Ini hanya berlaku saat router menggunakan kebijakan tersebut.",
         "quotaPriority": "Prioritas kuota",
-        "quotaPriorityToggle": "Router prioritas untuk kuota"
+        "quotaPriorityToggle": "Router prioritas untuk kuota",
+        "quotaLastResort": "Kuota sebagai pilihan terakhir",
+        "quotaLastResortHint": "Model berlangganan, atau model dengan kuota yang diperbarui setiap hari, minggu, atau bulan, dilayani setelah semua model lain di router ini. Model ini tidak pernah dikeluarkan: jika hanya model ini yang tersisa, tetap dilayani.",
+        "quotaLastResortToggle": "Model kuota di urutan terakhir"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Otorisasi dengan GitHub sebelum menyimpan.",
         "noAccess": "Akun ini tidak memiliki akses ke GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Coba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berbasis kuota",
+        "hint": "Otomatis menganggap penyedia langganan, atau koneksi yang menyatakan kuota harian, mingguan, atau bulanan, sebagai berbasis kuota.",
+        "automatic": "Otomatis",
+        "yes": "Berbasis kuota",
+        "no": "Tidak berbasis kuota"
       }
     },
     "tree": {

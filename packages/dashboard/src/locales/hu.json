@@ -697,7 +697,10 @@
         "sourceDeclared": "Bejelentett",
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
-        "sourceHeader": "Szolgáltató fejléc"
+        "sourceHeader": "Szolgáltató fejléc",
+        "lastResortTitle": "Kvótás modellek a végén",
+        "lastResortDemoted": "kvótás, a többi után kerül sorra",
+        "lastResortChosen": "kiszolgálva: nincs más megmaradt modell"
       },
       "decisionPolicy": {
         "abstained": "Nem lépett működésbe",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough létrehozása",
         "quotaPriorityHint": "A prioritásos router a „$t(common.routingPolicies.labels.quota-reserve)” tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriority": "Kvóta prioritás",
-        "quotaPriorityToggle": "Prioritás router a kvótához"
+        "quotaPriorityToggle": "Prioritás router a kvótához",
+        "quotaLastResort": "Kvóta mint utolsó lehetőség",
+        "quotaLastResortHint": "Az előfizetéses, vagy napi, heti vagy havi kvótával megújuló modellek ennek az útválasztónak a többi modellje után kerülnek sorra. Soha nem zárják ki őket: ha csak ezek maradnak, akkor is kiszolgálnak.",
+        "quotaLastResortToggle": "Kvótás modellek a végén"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Mentés előtt engedélyezze GitHubbal.",
         "noAccess": "Ennek a fióknak nincs GitHub Copilot-hozzáférése.",
         "unreachable": "A GitHub nem érhető el. Próbálja újra."
+      },
+      "quotaBased": {
+        "label": "Kvótás modell",
+        "hint": "Az automatikus mód kvótásnak veszi az előfizetéses szolgáltatót, vagy azt a kapcsolatot, amely napi, heti vagy havi kvótát jelez.",
+        "automatic": "Automatikus",
+        "yes": "Kvótás",
+        "no": "Nem kvótás"
       }
     },
     "tree": {

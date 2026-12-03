@@ -697,7 +697,10 @@
         "sourceDeclared": "Bildirilmiş",
         "demoted": "son sıraya taşındı",
         "priority": "Öncelikli router",
-        "sourceHeader": "Sağlayıcı başlığı"
+        "sourceHeader": "Sağlayıcı başlığı",
+        "lastResortTitle": "Kotalı modeller en sona",
+        "lastResortDemoted": "kotalı, diğerlerinden sonra kullanılır",
+        "lastResortChosen": "kullanıldı: başka model kalmadı"
       },
       "decisionPolicy": {
         "abstained": "Devreye girmedi",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough oluştur",
         "quotaPriorityHint": "Öncelikli bir yönlendirici, „$t(common.routingPolicies.labels.quota-reserve)“ rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
         "quotaPriority": "Kota önceliği",
-        "quotaPriorityToggle": "Kota için öncelikli router"
+        "quotaPriorityToggle": "Kota için öncelikli router",
+        "quotaLastResort": "Son çare olarak kota",
+        "quotaLastResortHint": "Abonelikli modeller ya da her gün, hafta veya ay yenilenen kotalı modeller, bu router'ın diğer tüm modellerinden sonra kullanılır. Hiçbir zaman dışlanmazlar: yalnızca onlar kaldıysa yine de yanıt verirler.",
+        "quotaLastResortToggle": "Kotalı modeller en sona"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Kaydetmeden önce GitHub ile yetkilendirin.",
         "noAccess": "Bu hesabın GitHub Copilot erişimi yok.",
         "unreachable": "GitHub'a ulaşılamadı. Yeniden deneyin."
+      },
+      "quotaBased": {
+        "label": "Kotalı model",
+        "hint": "Otomatik, bir abonelik sağlayıcısını veya günlük, haftalık ya da aylık kota bildiren bağlantıyı kotalı sayar.",
+        "automatic": "Otomatik",
+        "yes": "Kotalı",
+        "no": "Kotalı değil"
       }
     },
     "tree": {

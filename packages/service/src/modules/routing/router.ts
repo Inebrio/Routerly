@@ -1,5 +1,6 @@
-import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, isQuotaBasedConnection, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { readConfig } from '../config/loader.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable } from '../resilience/filter.js';
@@ -86,11 +87,25 @@ export interface ScoringResult {
   policyExcludes: Set<string>;
   /** Candidates moved last by policies (model id -> policy types); never removed, excludes win. */
   demoteReasons: Map<string, string[]>;
+  /** Quota-based candidates when `quotaLastResort` is on (model id -> connection label), ROUT-1058. */
+  quotaModels: Map<string, string>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
   /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
+}
+
+/**
+ * Quota last resort (ROUT-1058): the trace entry of the one model served when it sits on a quota-based
+ * connection and the router has the switch on; undefined otherwise.
+ */
+async function quotaServedEntry(router: RouterConfig, model: { id: string }): Promise<TraceEntry | undefined> {
+  if (router.quotaLastResort !== true) return undefined;
+  const connectionId = (model as { connectionId?: string }).connectionId;
+  const connection = (await readConfig('connections')).find(c => c.id === connectionId && isQuotaBasedConnection(c));
+  if (!connection) return undefined;
+  return te('router-response', 'router:quota-model', { phase: 'chosen', models: [{ model: model.id, connection: connection.label, reason: 'only-quota-models' }] });
 }
 
 export async function scoreCandidates(
@@ -319,9 +334,12 @@ export async function scoreCandidates(
       note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
+    // Quota last resort (ROUT-1058): a lone candidate that is quota-based is the choice of the only model left.
+    const quotaOnly = !clientModelRequired && !pinned ? await quotaServedEntry(router, only.model) : undefined;
+    if (quotaOnly) emit?.(quotaOnly);
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
-      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
+      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry, ...(quotaOnly ? [quotaOnly] : [])],
     };
     return {
       scoringCandidates: [],
@@ -330,6 +348,7 @@ export async function scoreCandidates(
       scoringIds: new Set(),
       policyExcludes: new Set(),
       demoteReasons: new Map(),
+      quotaModels: new Map(),
       excludeReasons: new Map(),
       failedPolicies: [],
       trace: bypass.trace,
@@ -477,6 +496,25 @@ export async function scoreCandidates(
     if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
     demoteReasons.get(c.model.id)!.push('resilience');
   }
+  // Quota last resort (ROUT-1058): candidates on a quota-based connection go after every other one.
+  // Same demotes mechanism as the policies: never removed, excludes win, and an explicit request never gets here.
+  const quotaModels = new Map<string, string>();
+  if (router.quotaLastResort === true) {
+    const connections = await readConfig('connections');
+    const quotaConnections = new Map(connections.filter(c => isQuotaBasedConnection(c)).map(c => [c.id, c.label] as const));
+    for (const c of validCandidates) {
+      const label = quotaConnections.get((c.model as { connectionId?: string }).connectionId ?? '');
+      if (label === undefined || policyExcludes.has(c.model.id)) continue;
+      quotaModels.set(c.model.id, label);
+      if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
+      demoteReasons.get(c.model.id)!.push('quota-last-resort');
+    }
+    if (quotaModels.size > 0) {
+      const demoted = [...quotaModels].map(([model, connection]) => ({ model, connection, reason: 'quota-last-resort' }));
+      log?.info({ demoted }, 'routing: quota-based models demoted (quotaLastResort)');
+      emit?.(te('router-response', 'router:quota-model', { phase: 'demoted', models: demoted }));
+    }
+  }
   if (demoteReasons.size > 0) {
     log?.info({ demoted: Object.fromEntries(demoteReasons) }, 'routing: models demoted by policies');
     emit?.(te('router-response', 'router:demotes', { demoted: Object.fromEntries(demoteReasons) }));
@@ -525,6 +563,7 @@ export async function scoreCandidates(
     scoringIds,
     policyExcludes,
     demoteReasons,
+    quotaModels,
     excludeReasons,
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
@@ -573,7 +612,7 @@ export async function routeRequest(
   };
   const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
   if (sc.bypass) return withCallConfig(sc.bypass);
-  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
+  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, quotaModels, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
   // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
   // fallbacks ranked with the deterministic default algorithm (no second model call).
@@ -680,7 +719,14 @@ export async function routeRequest(
   });
   emit?.(resultEntry);
 
-  const trace: TraceEntry[] = [...preTrace, recapEntry, resultEntry];
+  // Quota last resort (ROUT-1058): the served model is quota-based only when no other candidate was left.
+  const quotaChosen = finalCandidates[0] && quotaModels.get(finalCandidates[0].model);
+  const quotaChosenEntry = quotaChosen !== undefined && kept.length === 0
+    ? te('router-response', 'router:quota-model', { phase: 'chosen', models: [{ model: finalCandidates[0]!.model, connection: quotaChosen, reason: 'only-quota-models' }] })
+    : undefined;
+  if (quotaChosenEntry) emit?.(quotaChosenEntry);
+
+  const trace: TraceEntry[] = [...preTrace, ...(quotaChosenEntry ? [quotaChosenEntry] : []), recapEntry, resultEntry];
 
   return withCallConfig({ models: finalCandidates, trace });
 }

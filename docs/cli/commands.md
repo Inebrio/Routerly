@@ -254,7 +254,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota-based` / `--no-quota-based` (ROUT-1058: a quota-based model, or not one; without either flag it is derived from the provider and the declared windows) and `edit` accepts `--clear-quota-based` to return to the derived value. `connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -718,6 +718,8 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--quota-last-resort` | Quota models last: quota-based models (subscriptions, declared non-rolling quotas) are served after every other model of the router, never excluded. Kind `router` only; a new router is created with it on |
+| `--no-quota-last-resort` | Quota-based models are not demoted by this router |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
@@ -3444,6 +3446,8 @@ routerly mcp tools
 │ create_router_token │ write │ config.store          │ token:write   │
 ├──────────────────────┼───────┼───────────────────────┼───────────────┤
 │ toggle_model         │ write │ config.store          │ router:write │
+├──────────────────────┼───────┼───────────────────────┼───────────────┤
+│ set_router_quota_last_resort │ write │ config.store   │ router:write │
 └──────────────────────┴───────┴───────────────────────┴───────────────┘
 ```
 

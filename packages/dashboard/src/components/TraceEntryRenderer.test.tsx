@@ -1465,6 +1465,20 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — quota models last (ROUT-1058)', () => {
+  it('names the demoted quota-based model, its connection and why it went last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { phase: 'demoted', models: [{ model: 'claude/sonnet', connection: 'Claude Pro', reason: 'quota-last-resort' }] } }} />);
+    expect(screen.getByText('Quota models last')).toBeTruthy();
+    expect(screen.getByText('claude/sonnet')).toBeTruthy();
+    expect(screen.getByText(/Claude Pro · quota-based, served after the others/)).toBeTruthy();
+  });
+
+  it('says when the served model is quota-based because no other model was left', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { phase: 'chosen', models: [{ model: 'claude/sonnet', connection: 'Claude Pro', reason: 'only-quota-models' }] } }} />);
+    expect(screen.getByText(/served: no other model left/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,

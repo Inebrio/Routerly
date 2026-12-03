@@ -697,7 +697,10 @@
         "sourceDeclared": "Declarat",
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
-        "sourceHeader": "Antet furnizorului"
+        "sourceHeader": "Antet furnizorului",
+        "lastResortTitle": "Modele cu cotă la final",
+        "lastResortDemoted": "bazat pe cotă, servit după celelalte",
+        "lastResortChosen": "servit: nu mai rămâne niciun alt model"
       },
       "decisionPolicy": {
         "abstained": "Nu a acționat",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Creează passthrough",
         "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii „$t(common.routingPolicies.labels.quota-reserve)”; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriority": "Prioritate pentru cotă",
-        "quotaPriorityToggle": "Router cu prioritate pentru cotă"
+        "quotaPriorityToggle": "Router cu prioritate pentru cotă",
+        "quotaLastResort": "Cotă ca ultimă soluție",
+        "quotaLastResortHint": "Modelele cu abonament sau cu o cotă care se reînnoiește zilnic, săptămânal sau lunar sunt servite după toate celelalte modele ale acestui router. Nu sunt niciodată excluse: dacă rămân doar ele, sunt servite totuși.",
+        "quotaLastResortToggle": "Modele cu cotă la final"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autorizați cu GitHub înainte de salvare.",
         "noAccess": "Acest cont nu are acces la GitHub Copilot.",
         "unreachable": "GitHub nu poate fi accesat. Încercați din nou."
+      },
+      "quotaBased": {
+        "label": "Model cu cotă",
+        "hint": "Automat, un furnizor cu abonament sau o conexiune care declară o cotă zilnică, săptămânală sau lunară este considerat bazat pe cotă.",
+        "automatic": "Automat",
+        "yes": "Bazat pe cotă",
+        "no": "Nebazat pe cotă"
       }
     },
     "tree": {

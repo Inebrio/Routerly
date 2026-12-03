@@ -697,7 +697,10 @@
         "sourceDeclared": "घोषित",
         "demoted": "सबसे अंत में बदला गया",
         "priority": "प्राथमिक router",
-        "sourceHeader": "प्रदाता शीर्षक"
+        "sourceHeader": "प्रदाता शीर्षक",
+        "lastResortTitle": "कोटा वाले मॉडल आखिर में",
+        "lastResortDemoted": "कोटा-आधारित, बाकियों के बाद सेवा",
+        "lastResortChosen": "सेवा दी गई: कोई और मॉडल नहीं बचा"
       },
       "decisionPolicy": {
         "abstained": "कार्य नहीं किया",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "पास-थ्रू बनाएं",
         "quotaPriorityHint": "प्राथमिकता वाला router \"$t(common.routingPolicies.labels.quota-reserve)\" के रिज़र्व से नीचे भी क्वोटा-आधारित मॉडल का उपयोग जारी रखता है; रिज़र्व से नीचे, बाकी routers पहले pay-per-use मॉडल आज़माते हैं। यह केवल तब मायने रखता है जब router उस नीति का उपयोग करता है।",
         "quotaPriority": "क्वोटा प्राथमिकता",
-        "quotaPriorityToggle": "Quota के लिए प्राथमिक router"
+        "quotaPriorityToggle": "Quota के लिए प्राथमिक router",
+        "quotaLastResort": "अंतिम विकल्प के रूप में कोटा",
+        "quotaLastResortHint": "सब्सक्रिप्शन वाले, या हर दिन, हफ़्ते या महीने में रीसेट होने वाले कोटे के मॉडल, इस राउटर के बाकी सभी मॉडलों के बाद इस्तेमाल होते हैं। उन्हें कभी हटाया नहीं जाता: अगर बस वही बचे हों, तो भी वे सेवा देते हैं।",
+        "quotaLastResortToggle": "कोटा वाले मॉडल आखिर में"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "सहेजने से पहले GitHub से अधिकृत करें।",
         "noAccess": "इस खाते को GitHub Copilot की पहुँच नहीं है।",
         "unreachable": "GitHub तक नहीं पहुँचा जा सका। फिर से प्रयास करें।"
+      },
+      "quotaBased": {
+        "label": "कोटा-आधारित मॉडल",
+        "hint": "स्वचालित मोड सब्सक्रिप्शन प्रदाता, या दिन, हफ़्ते या महीने के कोटे वाले कनेक्शन को कोटा-आधारित मानता है।",
+        "automatic": "स्वचालित",
+        "yes": "कोटा-आधारित",
+        "no": "कोटा-आधारित नहीं"
       }
     },
     "tree": {

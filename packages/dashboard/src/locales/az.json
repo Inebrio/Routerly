@@ -697,7 +697,10 @@
         "sourceDeclared": "Deklarasiya olunmuş",
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
-        "sourceHeader": "Provayder başlığı"
+        "sourceHeader": "Provayder başlığı",
+        "lastResortTitle": "Kvotalı modellər sonda",
+        "lastResortDemoted": "kvotaya əsaslanan, digərlərindən sonra xidmət",
+        "lastResortChosen": "xidmət göstərildi: başqa model qalmadı"
       },
       "decisionPolicy": {
         "abstained": "Tətbiq olunmadı",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough yarat",
         "quotaPriorityHint": "Prioritet router \"$t(common.routingPolicies.labels.quota-reserve)\" rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriority": "Kvota prioriteti",
-        "quotaPriorityToggle": "Kvota üçün prioritet router"
+        "quotaPriorityToggle": "Kvota üçün prioritet router",
+        "quotaLastResort": "Son çarə kimi kvota",
+        "quotaLastResortHint": "Abunəlik modelləri və ya hər gün, həftə və ya ay yenilənən kvotası olan modellər bu routerin digər bütün modellərindən sonra xidmət göstərir. Heç vaxt xaric edilmirlər: yalnız onlar qalsa da, xidmət göstərirlər.",
+        "quotaLastResortToggle": "Kvotalı modellər sonda"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Yadda saxlamazdan əvvəl GitHub ilə avtorizasiya edin.",
         "noAccess": "Bu hesabın GitHub Copilot-a girişi yoxdur.",
         "unreachable": "GitHub ilə əlaqə qurmaq mümkün olmadı. Yenidən cəhd edin."
+      },
+      "quotaBased": {
+        "label": "Kvotaya əsaslanan model",
+        "hint": "Avtomatik rejim abunə provayderini və ya gündəlik, həftəlik və ya aylıq kvota elan edən bağlantını kvotaya əsaslanan sayır.",
+        "automatic": "Avtomatik",
+        "yes": "Kvotaya əsaslanan",
+        "no": "Kvotaya əsaslanmayan"
       }
     },
     "tree": {

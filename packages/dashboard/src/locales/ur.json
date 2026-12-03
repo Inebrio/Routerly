@@ -697,7 +697,10 @@
         "sourceDeclared": "اعلان کیا گیا",
         "demoted": "آخری پر منتقل کیا گیا",
         "priority": "ترجیحی router",
-        "sourceHeader": "فراہم کنندہ ہیڈر"
+        "sourceHeader": "فراہم کنندہ ہیڈر",
+        "lastResortTitle": "کوٹے والے ماڈلز آخر میں",
+        "lastResortDemoted": "کوٹے پر مبنی، دوسروں کے بعد سروس",
+        "lastResortChosen": "سروس دی گئی: کوئی دوسرا ماڈل باقی نہیں"
       },
       "decisionPolicy": {
         "abstained": "عمل نہیں کیا",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough بنائیں",
         "quotaPriorityHint": "ترجیحی router \"$t(common.routingPolicies.labels.quota-reserve)\" کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
         "quotaPriority": "کوٹے کی ترجیح",
-        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router"
+        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router",
+        "quotaLastResort": "آخری حل کے طور پر کوٹا",
+        "quotaLastResortHint": "سبسکرپشن والے، یا ہر دن، ہفتے یا مہینے میں ری سیٹ ہونے والے کوٹے کے ماڈلز اس راؤٹر کے باقی تمام ماڈلز کے بعد استعمال ہوتے ہیں۔ انہیں کبھی خارج نہیں کیا جاتا: اگر صرف یہی باقی ہوں تو بھی یہ سروس دیتے ہیں۔",
+        "quotaLastResortToggle": "کوٹے والے ماڈلز آخر میں"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "محفوظ کرنے سے پہلے GitHub سے اجازت دیں۔",
         "noAccess": "اس اکاؤنٹ کو GitHub Copilot تک رسائی حاصل نہیں۔",
         "unreachable": "GitHub تک رسائی نہ ہو سکی۔ دوبارہ کوشش کریں۔"
+      },
+      "quotaBased": {
+        "label": "کوٹے پر مبنی ماڈل",
+        "hint": "خودکار طریقہ سبسکرپشن فراہم کنندہ، یا روزانہ، ہفتہ وار یا ماہانہ کوٹے کا اعلان کرنے والے کنکشن کو کوٹے پر مبنی سمجھتا ہے۔",
+        "automatic": "خودکار",
+        "yes": "کوٹے پر مبنی",
+        "no": "کوٹے پر مبنی نہیں"
       }
     },
     "tree": {

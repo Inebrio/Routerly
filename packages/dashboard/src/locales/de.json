@@ -697,7 +697,10 @@
         "sourceDeclared": "Deklariert",
         "demoted": "Zuletzt verschoben",
         "priority": "Prioritätsrouter",
-        "sourceHeader": "Anbieter-Header"
+        "sourceHeader": "Anbieter-Header",
+        "lastResortTitle": "Modelle mit Quote zuletzt",
+        "lastResortDemoted": "mit Quote, nach den anderen bedient",
+        "lastResortChosen": "bedient: kein anderes Modell übrig"
       },
       "decisionPolicy": {
         "abstained": "Nicht eingegriffen",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Passthrough erstellen",
         "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
-        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
+        "quotaLastResort": "Quote als letzte Option",
+        "quotaLastResortHint": "Modelle mit Abo oder mit einer Quote, die sich täglich, wöchentlich oder monatlich erneuert, werden nach allen anderen Modellen dieses Routers bedient. Sie werden nie ausgeschlossen: Sind nur sie übrig, werden sie trotzdem bedient.",
+        "quotaLastResortToggle": "Modelle mit Quote zuletzt"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autorisieren Sie vor dem Speichern mit GitHub.",
         "noAccess": "Dieses Konto hat keinen Zugriff auf GitHub Copilot.",
         "unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+      },
+      "quotaBased": {
+        "label": "Modell mit Quote",
+        "hint": "Automatisch gilt ein Abo-Anbieter oder eine Verbindung mit täglicher, wöchentlicher oder monatlicher Quote als Modell mit Quote.",
+        "automatic": "Automatisch",
+        "yes": "Mit Quote",
+        "no": "Ohne Quote"
       }
     },
     "tree": {

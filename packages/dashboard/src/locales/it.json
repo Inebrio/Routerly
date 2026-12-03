@@ -697,7 +697,10 @@
         "sourceDeclared": "Dichiarato",
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
-        "sourceHeader": "Intestazione del provider"
+        "sourceHeader": "Intestazione del provider",
+        "lastResortTitle": "Modelli a quota per ultimi",
+        "lastResortDemoted": "basato su quota, servito dopo gli altri",
+        "lastResortChosen": "servito: non resta nessun altro modello"
       },
       "decisionPolicy": {
         "abstained": "Non intervenuta",
@@ -1961,7 +1964,10 @@
         "createPassthrough": "Crea passthrough",
         "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy «$t(common.routingPolicies.labels.quota-reserve)»; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriority": "Priorità quota",
-        "quotaPriorityToggle": "Router prioritario per la quota"
+        "quotaPriorityToggle": "Router prioritario per la quota",
+        "quotaLastResort": "Ultima risorsa per i modelli a quota",
+        "quotaLastResortHint": "I modelli con abbonamento, o con una quota che si rinnova ogni giorno, settimana o mese, vengono serviti dopo tutti gli altri modelli di questo router. Non vengono mai esclusi: se restano solo loro, vengono serviti.",
+        "quotaLastResortToggle": "Modelli a quota per ultimi"
       }
     },
     "orchestrator": {
@@ -2606,6 +2612,13 @@
         "authorizeFirst": "Autorizza con GitHub prima di salvare.",
         "noAccess": "Questo account non ha accesso a GitHub Copilot.",
         "unreachable": "GitHub non è raggiungibile. Riprova."
+      },
+      "quotaBased": {
+        "label": "Modello basato su quota",
+        "hint": "Automatico considera basato su quota un fornitore con abbonamento o una connessione che dichiara una quota giornaliera, settimanale o mensile.",
+        "automatic": "Automatico",
+        "yes": "Basato su quota",
+        "no": "Non basato su quota"
       }
     },
     "tree": {

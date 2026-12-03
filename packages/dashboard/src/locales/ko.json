@@ -697,7 +697,10 @@
         "sourceDeclared": "선언됨",
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
-        "sourceHeader": "프로바이더 헤더"
+        "sourceHeader": "프로바이더 헤더",
+        "lastResortTitle": "쿼터 모델을 마지막에",
+        "lastResortDemoted": "쿼터 기반, 다른 모델 뒤에 제공",
+        "lastResortChosen": "제공됨: 남은 다른 모델 없음"
       },
       "decisionPolicy": {
         "abstained": "작동하지 않음",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "패스스루 생성",
         "quotaPriorityHint": "우선 라우터는 \"$t(common.routingPolicies.labels.quota-reserve)\"의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
         "quotaPriority": "쿼터 우선순위",
-        "quotaPriorityToggle": "쿼터 우선 라우터"
+        "quotaPriorityToggle": "쿼터 우선 라우터",
+        "quotaLastResort": "최후 수단으로서의 쿼터",
+        "quotaLastResortHint": "구독 또는 일, 주, 월 단위로 갱신되는 쿼터를 가진 모델은 이 라우터의 다른 모든 모델 뒤에 제공됩니다. 제외되지는 않으며, 남은 모델이 이것뿐이라면 그래도 제공됩니다.",
+        "quotaLastResortToggle": "쿼터 모델을 마지막에"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "저장하기 전에 GitHub로 인증하세요.",
         "noAccess": "이 계정에는 GitHub Copilot 접근 권한이 없습니다.",
         "unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
+      },
+      "quotaBased": {
+        "label": "쿼터 기반 모델",
+        "hint": "자동은 구독 제공자나 일, 주, 월 쿼터를 선언한 연결을 쿼터 기반으로 봅니다.",
+        "automatic": "자동",
+        "yes": "쿼터 기반",
+        "no": "쿼터 기반 아님"
       }
     },
     "tree": {

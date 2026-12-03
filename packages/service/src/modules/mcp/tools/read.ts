@@ -320,14 +320,14 @@ export const metricsSnapshotTool: McpToolEntry = {
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, quota last resort). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     return jsonResult(
-      authCtx.routers.map((p) => ({ id: p.id, name: p.name, modelCount: p.models.length })),
+      authCtx.routers.map((p) => ({ id: p.id, name: p.name, modelCount: p.models.length, quotaLastResort: p.quotaLastResort === true })),
     )
   },
 }

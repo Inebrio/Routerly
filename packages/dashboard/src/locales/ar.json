@@ -697,7 +697,10 @@
         "sourceDeclared": "معلن",
         "demoted": "نُقل للمركز الأخير",
         "priority": "router ذو الأولوية",
-        "sourceHeader": "رأس المزود"
+        "sourceHeader": "رأس المزود",
+        "lastResortTitle": "نماذج الحصة في الآخر",
+        "lastResortDemoted": "قائم على الحصة، يُخدم بعد الآخرين",
+        "lastResortChosen": "خُدم: لم يبقَ نموذج آخر"
       },
       "decisionPolicy": {
         "abstained": "لم تعمل",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "إنشاء تمرير مباشر",
         "quotaPriorityHint": "يواصل جهاز التوجيه ذو الأولوية استخدام نموذج قائم على الحصة حتى تحت احتياطي \"$t(common.routingPolicies.labels.quota-reserve)\"؛ أما تحت الاحتياطي فتجرّب أجهزة التوجيه الأخرى نماذج pay-per-use أولاً. لا يهم ذلك إلا عندما يستخدم جهاز التوجيه هذه السياسة.",
         "quotaPriority": "أولوية الحصة",
-        "quotaPriorityToggle": "router ذو الأولوية للحصة"
+        "quotaPriorityToggle": "router ذو الأولوية للحصة",
+        "quotaLastResort": "الحصة كملاذ أخير",
+        "quotaLastResortHint": "تُخدَم النماذج المشتركة في اشتراك، أو ذات الحصة التي تتجدد يومياً أو أسبوعياً أو شهرياً، بعد جميع النماذج الأخرى في هذا الموجِّه. لا تُستبعد أبداً: إن بقيت هي وحدها، فإنها تُخدم أيضاً.",
+        "quotaLastResortToggle": "نماذج الحصة في الآخر"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "فوّض عبر GitHub قبل الحفظ.",
         "noAccess": "لا يملك هذا الحساب صلاحية استخدام GitHub Copilot.",
         "unreachable": "تعذّر الوصول إلى GitHub. أعد المحاولة."
+      },
+      "quotaBased": {
+        "label": "نموذج بحصة",
+        "hint": "يعدّ «تلقائي» مزوّد الاشتراك أو الاتصال الذي يعلن حصة يومية أو أسبوعية أو شهرية نموذجاً قائماً على الحصة.",
+        "automatic": "تلقائي",
+        "yes": "قائم على الحصة",
+        "no": "غير قائم على الحصة"
       }
     },
     "tree": {

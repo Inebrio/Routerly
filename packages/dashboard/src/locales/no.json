@@ -697,7 +697,10 @@
         "sourceDeclared": "Oppgitt",
         "demoted": "flyttet sist",
         "priority": "Prioritets-router",
-        "sourceHeader": "Leverandøroverskrift"
+        "sourceHeader": "Leverandøroverskrift",
+        "lastResortTitle": "Kvotemodeller sist",
+        "lastResortDemoted": "kvotebasert, betjent etter de andre",
+        "lastResortChosen": "betjent: ingen annen modell igjen"
       },
       "decisionPolicy": {
         "abstained": "Handlet ikke",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Opprett passthrough",
         "quotaPriorityHint": "En prioritets-router fortsetter å bruke en kvotebasert modell også under reserven i policyen „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de andre routerne pay-per-use-modellene først. Det har bare betydning når routeren bruker den policyen.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router for kvoten"
+        "quotaPriorityToggle": "Prioritets-router for kvoten",
+        "quotaLastResort": "Kvote som siste utvei",
+        "quotaLastResortHint": "Modeller med abonnement, eller med en kvote som fornyes daglig, ukentlig eller månedlig, betjenes etter alle andre modeller i denne ruteren. De utelukkes aldri: er det bare de som er igjen, betjenes de likevel.",
+        "quotaLastResortToggle": "Kvotemodeller sist"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autoriser med GitHub før du lagrer.",
         "noAccess": "Denne kontoen har ikke tilgang til GitHub Copilot.",
         "unreachable": "Fikk ikke kontakt med GitHub. Prøv igjen."
+      },
+      "quotaBased": {
+        "label": "Kvotemodell",
+        "hint": "Automatisk regner en abonnementsleverandør, eller en tilkobling som oppgir en daglig, ukentlig eller månedlig kvote, som kvotebasert.",
+        "automatic": "Automatisk",
+        "yes": "Kvotebasert",
+        "no": "Ikke kvotebasert"
       }
     },
     "tree": {

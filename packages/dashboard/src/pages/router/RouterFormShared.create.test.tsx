@@ -50,6 +50,32 @@ describe('shared router creation form', () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty('kind');
   });
 
+  it('writes quotaLastResort explicitly true for a new router by default (ROUT-1058)', async () => {
+    create.mockResolvedValueOnce({ id: 'r1' });
+    form();
+    enterName();
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ quotaLastResort: true })));
+  });
+
+  it('writes quotaLastResort false when the switch is turned off (ROUT-1058)', async () => {
+    create.mockResolvedValueOnce({ id: 'r1' });
+    form();
+    enterName();
+    fireEvent.click(screen.getByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' }));
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ quotaLastResort: false })));
+  });
+
+  it('does not send quotaLastResort for a passthrough router (ROUT-1058)', async () => {
+    create.mockResolvedValueOnce({ id: 'p1' });
+    form('passthrough');
+    enterName();
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![0]).not.toHaveProperty('quotaLastResort');
+  });
+
   it('reveals the token once, copies it, and proceeds', async () => {
     create.mockResolvedValueOnce({ id: 'r2', token: 'test-token-value' });
     copy.mockResolvedValueOnce(undefined);

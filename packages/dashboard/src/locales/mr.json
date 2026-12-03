@@ -697,7 +697,10 @@
         "sourceDeclared": "घोषित",
         "demoted": "शेवटला हलवले",
         "priority": "प्राधान्य router",
-        "sourceHeader": "प्रदाता हेडर"
+        "sourceHeader": "प्रदाता हेडर",
+        "lastResortTitle": "कोट्याचे मॉडेल शेवटी",
+        "lastResortDemoted": "कोटा-आधारित, इतरांनंतर सेवा",
+        "lastResortChosen": "सेवा दिली: दुसरे मॉडेल उरले नाही"
       },
       "decisionPolicy": {
         "abstained": "कार्य केले नाही",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "पास-थ्रू तयार करा",
         "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
         "quotaPriority": "कोटा प्राधान्य",
-        "quotaPriorityToggle": "कोटा साठी प्राधान्य router"
+        "quotaPriorityToggle": "कोटा साठी प्राधान्य router",
+        "quotaLastResort": "शेवटचा पर्याय म्हणून कोटा",
+        "quotaLastResortHint": "सबस्क्रिप्शन किंवा दररोज, आठवड्याला किंवा महिन्याला रीसेट होणाऱ्या कोट्याचे मॉडेल या राउटरच्या इतर सर्व मॉडेलनंतर सेवा देतात. ते कधीही वगळले जात नाहीत: फक्त तेच उरले तरी ते सेवा देतात.",
+        "quotaLastResortToggle": "कोट्याचे मॉडेल शेवटी"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "जतन करण्यापूर्वी GitHub ने अधिकृत करा.",
         "noAccess": "या खात्याला GitHub Copilot चा प्रवेश नाही.",
         "unreachable": "GitHub पर्यंत पोहोचता आले नाही. पुन्हा प्रयत्न करा."
+      },
+      "quotaBased": {
+        "label": "कोटा-आधारित मॉडेल",
+        "hint": "स्वयंचलित मोड सबस्क्रिप्शन पुरवठादार किंवा दैनिक, साप्ताहिक किंवा मासिक कोटा जाहीर करणारे कनेक्शन कोटा-आधारित मानतो.",
+        "automatic": "स्वयंचलित",
+        "yes": "कोटा-आधारित",
+        "no": "कोटा-आधारित नाही"
       }
     },
     "tree": {

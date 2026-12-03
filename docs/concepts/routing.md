@@ -298,6 +298,21 @@ A model is **quota-based** when its connection has a quota window of kind sessio
 
 **Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
 
+### Quota models last
+
+A router with the **quota last resort** switch (`quotaLastResort`, dashboard General tab, `routerly router edit --quota-last-resort`) serves its quota-based models after every other model. It is a router setting, not a policy: it uses the same demotion as the policies, so the candidate is never removed and the pool never empties. A model requested explicitly by the client is not affected.
+
+A connection is **quota-based** when:
+
+- its `quotaBased` is `true` (set on the connection: dashboard connection form, `routerly connections edit --quota-based`), or
+- `quotaBased` is absent and the provider is a subscription (`anthropic-oauth`, `openai-oauth`, `github-copilot`), or the connection declares a window that is not rolling (session, daily, weekly or monthly).
+
+`quotaBased: false` excludes a connection even when its provider is a subscription. Rate-limit windows (`requests`, `tokens` per minute) never make a connection quota-based. The switch is off by default: an existing router is not changed by the upgrade. A new router created from the dashboard or the CLI is written with it on; the API keeps the value you send.
+
+**Trace:** `router:quota-model` with `phase: demoted` names each quota-based model moved last, with its connection and reason; `phase: chosen` names the quota-based model served because no other model was left.
+
+**Use when:** a healthy pay-per-use provider should take the requests and the subscription should be used only when the others are unavailable or not in the pool.
+
 ### `semantic-intent`
 
 Classifies each incoming request by semantic intent using embeddings, then restricts the candidate pool to the models you have mapped to that intent.

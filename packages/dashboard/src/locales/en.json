@@ -697,7 +697,10 @@
         "sourceDeclared": "Declared",
         "demoted": "moved last",
         "priority": "Priority router",
-        "sourceHeader": "Provider header"
+        "sourceHeader": "Provider header",
+        "lastResortTitle": "Quota models last",
+        "lastResortDemoted": "quota-based, served after the others",
+        "lastResortChosen": "served: no other model left"
       },
       "decisionPolicy": {
         "abstained": "Did not act",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Create passthrough",
         "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
-        "quotaPriorityToggle": "Priority router for the quota"
+        "quotaPriorityToggle": "Priority router for the quota",
+        "quotaLastResort": "Quota last resort",
+        "quotaLastResortHint": "Models on a subscription, or on a quota that resets by the day, week or month, are served after every other model of this router. They are never removed: if they are the only ones left, they still serve.",
+        "quotaLastResortToggle": "Quota models last"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Authorize with GitHub before saving.",
         "noAccess": "This account has no access to GitHub Copilot.",
         "unreachable": "GitHub could not be reached. Try again."
+      },
+      "quotaBased": {
+        "label": "Quota-based model",
+        "hint": "Automatic counts a subscription provider, or a connection that declares a daily, weekly or monthly quota, as quota-based.",
+        "automatic": "Automatic",
+        "yes": "Quota-based",
+        "no": "Not quota-based"
       }
     },
     "tree": {

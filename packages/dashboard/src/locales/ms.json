@@ -697,7 +697,10 @@
         "sourceDeclared": "Dinyatakan",
         "demoted": "diturunkan terakhir",
         "priority": "Router keutamaan",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model kuota di hujung",
+        "lastResortDemoted": "berasaskan kuota, dilayani selepas yang lain",
+        "lastResortChosen": "dilayani: tiada model lain tinggal"
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab \"$t(common.routingPolicies.labels.quota-reserve)\"; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
         "quotaPriority": "Keutamaan kuota",
-        "quotaPriorityToggle": "Router keutamaan untuk kuota"
+        "quotaPriorityToggle": "Router keutamaan untuk kuota",
+        "quotaLastResort": "Kuota sebagai pilihan terakhir",
+        "quotaLastResortHint": "Model langganan, atau model dengan kuota yang diset semula setiap hari, minggu atau bulan, dilayani selepas semua model lain router ini. Ia tidak sekali-kali dikeluarkan: jika tinggal ia sahaja, ia tetap dilayani.",
+        "quotaLastResortToggle": "Model kuota di hujung"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Beri kebenaran dengan GitHub sebelum menyimpan.",
         "noAccess": "Akaun ini tiada akses kepada GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berasaskan kuota",
+        "hint": "Automatik menganggap pembekal langganan, atau sambungan yang mengisytiharkan kuota harian, mingguan atau bulanan, sebagai berasaskan kuota.",
+        "automatic": "Automatik",
+        "yes": "Berasaskan kuota",
+        "no": "Tidak berasaskan kuota"
       }
     },
     "tree": {

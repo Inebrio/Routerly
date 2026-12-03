@@ -697,7 +697,10 @@
         "sourceDeclared": "已申报",
         "demoted": "置于末尾",
         "priority": "优先路由",
-        "sourceHeader": "提供商头部"
+        "sourceHeader": "提供商头部",
+        "lastResortTitle": "配额模型放在最后",
+        "lastResortDemoted": "配额模型，排在其他之后",
+        "lastResortChosen": "已提供服务：没有其他可用模型"
       },
       "decisionPolicy": {
         "abstained": "未生效",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "创建直通",
         "quotaPriorityHint": "优先路由在低于「$t(common.routingPolicies.labels.quota-reserve)」保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
         "quotaPriority": "配额优先级",
-        "quotaPriorityToggle": "配额优先路由"
+        "quotaPriorityToggle": "配额优先路由",
+        "quotaLastResort": "配额作为最后选择",
+        "quotaLastResortHint": "订阅或按日、周、月重置配额的模型，会排在本路由器所有其他模型之后。它们不会被排除：若只剩下它们，仍会提供服务。",
+        "quotaLastResortToggle": "配额模型放在最后"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "保存前请先使用 GitHub 授权。",
         "noAccess": "此账户无权访问 GitHub Copilot。",
         "unreachable": "无法连接 GitHub。请重试。"
+      },
+      "quotaBased": {
+        "label": "配额模型",
+        "hint": "自动模式下，订阅类提供商，或声明了日、周、月配额的连接，将被视为配额模型。",
+        "automatic": "自动",
+        "yes": "配额模型",
+        "no": "非配额模型"
       }
     },
     "tree": {

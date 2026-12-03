@@ -697,7 +697,10 @@
         "sourceDeclared": "Ilmoitettu",
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
-        "sourceHeader": "Tarjoajan otsikko"
+        "sourceHeader": "Tarjoajan otsikko",
+        "lastResortTitle": "Kiintiömallit viimeisinä",
+        "lastResortDemoted": "kiintiöön perustuva, palvellaan muiden jälkeen",
+        "lastResortChosen": "palvellaan: muita malleja ei ole jäljellä"
       },
       "decisionPolicy": {
         "abstained": "Ei toiminut",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Luo passthrough",
         "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
-        "quotaPriorityToggle": "Kiintiöprioriteettireititin"
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin",
+        "quotaLastResort": "Kiintiö viimeisenä vaihtoehtona",
+        "quotaLastResortHint": "Tilausmallit tai kiintiöt, jotka nollautuvat päivittäin, viikoittain tai kuukausittain, palvellaan kaikkien muiden tämän reitittimen mallien jälkeen. Niitä ei koskaan poisteta: jos vain ne ovat jäljellä, ne palvelevat silti.",
+        "quotaLastResortToggle": "Kiintiömallit viimeisinä"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Valtuuta GitHubilla ennen tallentamista.",
         "noAccess": "Tällä tilillä ei ole GitHub Copilot -käyttöoikeutta.",
         "unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
+      },
+      "quotaBased": {
+        "label": "Kiintiöön perustuva malli",
+        "hint": "Automaattinen pitää kiintiöön perustuvana tilaustoimittajaa tai yhteyttä, joka ilmoittaa päivittäisen, viikoittaisen tai kuukausikiintiön.",
+        "automatic": "Automaattinen",
+        "yes": "Kiintiöön perustuva",
+        "no": "Ei kiintiöön perustuva"
       }
     },
     "tree": {

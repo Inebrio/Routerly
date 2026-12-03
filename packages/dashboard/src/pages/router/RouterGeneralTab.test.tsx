@@ -253,6 +253,40 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
+  it('shows the quota last resort switch in the main form, not in Advanced settings (ROUT-1058)', async () => {
+    renderTab();
+    const sw = await screen.findByRole('switch', { name: /Quota models last/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('button', { name: /Advanced settings/i })).toBeTruthy();
+  });
+
+  it('saves the quota last resort switch explicitly (ROUT-1058)', async () => {
+    renderTab();
+    await userEvent.click(await screen.findByRole('switch', { name: /Quota models last/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: true })));
+  });
+
+  it('shows the switch on, and saves it off, for a router that has it on (ROUT-1058)', async () => {
+    renderTab({ ...mockRouter, quotaLastResort: true });
+    const sw = await screen.findByRole('switch', { name: /Quota models last/i });
+    expect((sw as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: false })));
+  });
+
+  it('hides the switch for orchestrators and passthrough routers, and never sends it for them (ROUT-1058)', async () => {
+    renderTab({ ...mockRouter, kind: 'orchestrator' });
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    expect(screen.queryByRole('switch', { name: /Quota models last/i })).toBeNull();
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Other');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls.at(-1)![1]).not.toHaveProperty('quotaLastResort');
+  });
+
   it('saves the quota priority toggle (ROUT-573)', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));

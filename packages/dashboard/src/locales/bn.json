@@ -697,7 +697,10 @@
         "sourceDeclared": "ঘোষিত",
         "demoted": "শেষে স্থানান্তরিত",
         "priority": "প্রাধান্য router",
-        "sourceHeader": "প্রদানকারী হেডার"
+        "sourceHeader": "প্রদানকারী হেডার",
+        "lastResortTitle": "কোটার মডেল শেষে",
+        "lastResortDemoted": "কোটা-ভিত্তিক, অন্যদের পরে সেবা",
+        "lastResortChosen": "সেবা দেওয়া হয়েছে: আর কোনো মডেল নেই"
       },
       "decisionPolicy": {
         "abstained": "পদক্ষেপ নেয়নি",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "পাস-থ্রু তৈরি করুন",
         "quotaPriorityHint": "অগ্রাধিকার router \"$t(common.routingPolicies.labels.quota-reserve)\"-এর রিজার্ভের নিচেও কোটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
         "quotaPriority": "কোয়াটা অগ্রাধিকার",
-        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router"
+        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router",
+        "quotaLastResort": "শেষ উপায় হিসেবে কোটা",
+        "quotaLastResortHint": "সাবস্ক্রিপশন বা প্রতিদিন, সপ্তাহে বা মাসে রিসেট হওয়া কোটার মডেল এই রাউটারের বাকি সব মডেলের পরে সেবা পায়। এগুলো কখনো বাদ যায় না: শুধু এগুলোই বাকি থাকলে তখনও সেবা দেয়।",
+        "quotaLastResortToggle": "কোটার মডেল শেষে"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "সেভ করার আগে GitHub দিয়ে অনুমোদন করুন।",
         "noAccess": "এই অ্যাকাউন্টের GitHub Copilot ব্যবহারের অনুমতি নেই।",
         "unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
+      },
+      "quotaBased": {
+        "label": "কোটা-ভিত্তিক মডেল",
+        "hint": "স্বয়ংক্রিয় মোডে সাবস্ক্রিপশন প্রদানকারী, বা দৈনিক, সাপ্তাহিক বা মাসিক কোটা ঘোষণাকারী সংযোগকে কোটা-ভিত্তিক ধরা হয়।",
+        "automatic": "স্বয়ংক্রিয়",
+        "yes": "কোটা-ভিত্তিক",
+        "no": "কোটা-ভিত্তিক নয়"
       }
     },
     "tree": {

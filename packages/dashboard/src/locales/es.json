@@ -697,7 +697,10 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido al último",
         "priority": "router de prioridad",
-        "sourceHeader": "Encabezado del proveedor"
+        "sourceHeader": "Encabezado del proveedor",
+        "lastResortTitle": "Modelos con cuota al final",
+        "lastResortDemoted": "con cuota, se sirve después de los demás",
+        "lastResortChosen": "servido: no queda ningún otro modelo"
       },
       "decisionPolicy": {
         "abstained": "No actuó",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Crear passthrough",
         "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política «$t(common.routingPolicies.labels.quota-reserve)»; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
         "quotaPriority": "Prioridad de cuota",
-        "quotaPriorityToggle": "router de prioridad para la cuota"
+        "quotaPriorityToggle": "router de prioridad para la cuota",
+        "quotaLastResort": "Cuota como último recurso",
+        "quotaLastResortHint": "Los modelos con suscripción, o con una cuota que se renueva cada día, semana o mes, se sirven después de todos los demás modelos de este router. Nunca se excluyen: si solo quedan ellos, se sirven igualmente.",
+        "quotaLastResortToggle": "Modelos con cuota al final"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autoriza con GitHub antes de guardar.",
         "noAccess": "Esta cuenta no tiene acceso a GitHub Copilot.",
         "unreachable": "No se pudo conectar con GitHub. Vuelve a intentarlo."
+      },
+      "quotaBased": {
+        "label": "Modelo con cuota",
+        "hint": "Automático considera con cuota a un proveedor de suscripción o a una conexión que declara una cuota diaria, semanal o mensual.",
+        "automatic": "Automático",
+        "yes": "Con cuota",
+        "no": "Sin cuota"
       }
     },
     "tree": {

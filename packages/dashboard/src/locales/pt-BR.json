@@ -697,7 +697,10 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido para o último",
         "priority": "Roteador prioritário",
-        "sourceHeader": "Cabeçalho do provedor"
+        "sourceHeader": "Cabeçalho do provedor",
+        "lastResortTitle": "Modelos com cota por último",
+        "lastResortDemoted": "com cota, atendido depois dos outros",
+        "lastResortChosen": "atendido: nenhum outro modelo restante"
       },
       "decisionPolicy": {
         "abstained": "Não agiu",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Criar passthrough",
         "quotaPriorityHint": "Um router prioritário continua usando um modelo com cota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade de quota",
-        "quotaPriorityToggle": "Roteador prioritário para a quota"
+        "quotaPriorityToggle": "Roteador prioritário para a quota",
+        "quotaLastResort": "Cota como último recurso",
+        "quotaLastResortHint": "Modelos de assinatura, ou com cota que renova por dia, semana ou mês, são atendidos depois de todos os outros modelos deste roteador. Nunca são excluídos: se só restarem eles, ainda atendem.",
+        "quotaLastResortToggle": "Modelos com cota por último"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autorize com o GitHub antes de salvar.",
         "noAccess": "Esta conta não tem acesso ao GitHub Copilot.",
         "unreachable": "Não foi possível acessar o GitHub. Tente novamente."
+      },
+      "quotaBased": {
+        "label": "Modelo com cota",
+        "hint": "Automático considera com cota um provedor de assinatura ou uma conexão que declara cota diária, semanal ou mensal.",
+        "automatic": "Automático",
+        "yes": "Com cota",
+        "no": "Sem cota"
       }
     },
     "tree": {

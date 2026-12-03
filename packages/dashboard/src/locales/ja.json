@@ -697,7 +697,10 @@
         "sourceDeclared": "宣言済み",
         "demoted": "最後に移動",
         "priority": "優先 router",
-        "sourceHeader": "提供元ヘッダ"
+        "sourceHeader": "提供元ヘッダ",
+        "lastResortTitle": "クォータのモデルを最後に",
+        "lastResortDemoted": "クォータ制、他の後に使用",
+        "lastResortChosen": "使用: 他に残るモデルがありません"
       },
       "decisionPolicy": {
         "abstained": "動作しませんでした",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "パススルーを作成",
         "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
-        "quotaPriorityToggle": "クォータの優先 router"
+        "quotaPriorityToggle": "クォータの優先 router",
+        "quotaLastResort": "最後の手段としてのクォータ",
+        "quotaLastResortHint": "サブスクリプション、または日・週・月単位で更新されるクォータのモデルは、この router の他のすべてのモデルの後に使われます。除外されることはなく、それしか残っていない場合も使われます。",
+        "quotaLastResortToggle": "クォータのモデルを最後に"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "保存する前に GitHub で認可してください。",
         "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
         "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+      },
+      "quotaBased": {
+        "label": "クォータ制のモデル",
+        "hint": "自動では、サブスクリプションのプロバイダー、または日次・週次・月次のクォータを宣言した接続をクォータ制とみなします。",
+        "automatic": "自動",
+        "yes": "クォータ制",
+        "no": "クォータ制ではない"
       }
     },
     "tree": {

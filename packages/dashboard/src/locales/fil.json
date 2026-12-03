@@ -697,7 +697,10 @@
         "sourceDeclared": "Itinakda",
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
-        "sourceHeader": "Header ng provider"
+        "sourceHeader": "Header ng provider",
+        "lastResortTitle": "Mga modelong may quota sa huli",
+        "lastResortDemoted": "batay sa quota, pagkatapos ng iba",
+        "lastResortChosen": "pinagsilbihan: walang natitirang ibang modelo"
       },
       "decisionPolicy": {
         "abstained": "Hindi kumilos",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Lumikha ng passthrough",
         "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityToggle": "Priority router para sa quota"
+        "quotaPriorityToggle": "Priority router para sa quota",
+        "quotaLastResort": "Quota bilang huling opsyon",
+        "quotaLastResortHint": "Ang mga modelong may subscription, o may quota na nire-reset araw-araw, lingguhan, o buwanan, ay pagsisilbihan pagkatapos ng lahat ng ibang modelo ng router na ito. Hindi sila inaalis: kung sila na lang ang natira, pagsisilbihan pa rin sila.",
+        "quotaLastResortToggle": "Mga modelong may quota sa huli"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Mag-authorize gamit ang GitHub bago mag-save.",
         "noAccess": "Walang access sa GitHub Copilot ang account na ito.",
         "unreachable": "Hindi maabot ang GitHub. Subukang muli."
+      },
+      "quotaBased": {
+        "label": "Modelong batay sa quota",
+        "hint": "Itinuturing ng awtomatiko na batay sa quota ang provider ng subscription, o ang koneksyong nagdedeklara ng araw-araw, lingguhan, o buwanang quota.",
+        "automatic": "Awtomatiko",
+        "yes": "Batay sa quota",
+        "no": "Hindi batay sa quota"
       }
     },
     "tree": {

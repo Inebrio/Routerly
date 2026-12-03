@@ -697,7 +697,10 @@
         "sourceDeclared": "Uvedené",
         "demoted": "presunuté na koniec",
         "priority": "Prioritný smerovač",
-        "sourceHeader": "Hlavička poskytovateľa"
+        "sourceHeader": "Hlavička poskytovateľa",
+        "lastResortTitle": "Modely s kvótou na konci",
+        "lastResortDemoted": "založené na kvóte, obsluhované až po ostatných",
+        "lastResortChosen": "obsluhované: nezostal žiadny iný model"
       },
       "decisionPolicy": {
         "abstained": "Nezasiahla",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Vytvoriť passthrough",
         "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
         "quotaPriority": "Priorita kvóty",
-        "quotaPriorityToggle": "Prioritný smerovač pre kvótu"
+        "quotaPriorityToggle": "Prioritný smerovač pre kvótu",
+        "quotaLastResort": "Kvóta ako posledná možnosť",
+        "quotaLastResortHint": "Modely s predplatným alebo s kvótou obnovovanou denne, týždenne alebo mesačne sa obsluhujú až po všetkých ostatných modeloch tohto smerovača. Nikdy sa nevyraďujú: ak zostanú len ony, obsluhujú sa.",
+        "quotaLastResortToggle": "Modely s kvótou na konci"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Pred uložením sa autorizujte cez GitHub.",
         "noAccess": "Tento účet nemá prístup ku GitHub Copilot.",
         "unreachable": "GitHub nie je dostupný. Skúste to znova."
+      },
+      "quotaBased": {
+        "label": "Model s kvótou",
+        "hint": "Automaticky sa ako založené na kvóte berie poskytovateľ predplatného alebo pripojenie, ktoré deklaruje dennú, týždennú alebo mesačnú kvótu.",
+        "automatic": "Automaticky",
+        "yes": "Založené na kvóte",
+        "no": "Nezaložené na kvóte"
       }
     },
     "tree": {

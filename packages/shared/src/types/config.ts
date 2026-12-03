@@ -107,6 +107,12 @@ export interface ProviderConnection {
   catalogSeen?: string[];
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /**
+   * Whether this connection is a quota-based model (ROUT-1058): `true` and `false` are the
+   * operator's word; absent = derived by `isQuotaBasedConnection` (subscription provider or
+   * declared non-rolling window).
+   */
+  quotaBased?: boolean;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -179,6 +185,21 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   if (key === 'daily') return 'daily';
   if (key === 'monthly') return 'monthly';
   return 'rolling';
+}
+
+/** Providers that sell a subscription: their models draw on a quota (ROUT-1058). */
+export const SUBSCRIPTION_PROVIDER_IDS = ['anthropic-oauth', 'openai-oauth', 'github-copilot'] as const;
+
+/**
+ * The one definition of a quota-based connection (ROUT-1058), used by routing and the surfaces that show it.
+ * Order: an explicit `quotaBased` wins (`false` excludes even a subscription); else a subscription
+ * provider; else a declared window that is not rolling (session, daily, weekly, monthly).
+ * Rate-limit windows (requests or tokens per minute) never make a connection quota-based.
+ */
+export function isQuotaBasedConnection(connection: { providerId: string; quotaBased?: boolean; quota?: ConnectionQuota }): boolean {
+  if (connection.quotaBased !== undefined) return connection.quotaBased;
+  if ((SUBSCRIPTION_PROVIDER_IDS as readonly string[]).includes(connection.providerId)) return true;
+  return (connection.quota?.declared ?? []).some(w => quotaWindowKind(w.window) !== 'rolling');
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
@@ -1517,6 +1538,12 @@ export interface RouterConfig {
    * below the reserve threshold, while the other routers try pay-per-use models first. Absent = false.
    */
   quotaPriority?: boolean;
+  /**
+   * Quota models last (ROUT-1058): a candidate on a quota-based connection (`isQuotaBasedConnection`)
+   * is demoted after every other candidate, never removed, so the pool never empties. An explicitly
+   * requested model is not affected. Absent = false: nothing is on by default (L12).
+   */
+  quotaLastResort?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.

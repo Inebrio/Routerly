@@ -9,6 +9,7 @@ import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedCh
 import { writeToClipboard } from '../../utils/clipboard';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { Toggle } from '../../components/Toggle';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -49,6 +50,8 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   const [err, setErr] = useState('');
   const [revealedToken, setRevealedToken] = useState<{ token: string; routerId: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  // Quota last resort (ROUT-1058): a new router of kind router starts with it on; the operator can switch it off here.
+  const [quotaLastResort, setQuotaLastResort] = useState(true);
 
   const isDirty = common.name !== '';
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty && !revealedToken);
@@ -61,6 +64,7 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
       const payload = {
         name: common.name,
         ...(kind !== 'router' ? { kind } : {}),
+        ...(kind === 'router' ? { quotaLastResort } : {}),
         models: [],
         timeoutMs: parseInt(common.timeoutMs),
         traceContent: common.traceContent,
@@ -143,6 +147,20 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
         </div>
 
         {children}
+
+        {kind === 'router' && (
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.quotaLastResort')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.quotaLastResortHint')}
+            </p>
+            <Toggle
+              checked={quotaLastResort}
+              onChange={setQuotaLastResort}
+              label={t('routers.general.form.quotaLastResortToggle')}
+            />
+          </div>
+        )}
 
         <AdvancedSettings>
             <div style={{ marginTop: 16 }}>

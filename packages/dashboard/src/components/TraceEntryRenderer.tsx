@@ -286,6 +286,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
+  const isQuotaModel = e.message === 'router:quota-model';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
@@ -293,7 +294,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -954,6 +955,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
               <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : policyLabel(t, p))).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isQuotaModel ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.lastResortTitle')}>
+          {((e.details?.models ?? []) as { model: string; connection: string }[]).map(m => (
+            <div key={m.model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={m.model} color="#f59e0b" />
+              <span style={{ color: 'var(--text-muted)' }}>
+                {m.connection} · {e.details?.phase === 'chosen' ? t('common.trace.quota.lastResortChosen') : t('common.trace.quota.lastResortDemoted')}
+              </span>
             </div>
           ))}
         </Box>

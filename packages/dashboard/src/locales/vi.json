@@ -697,7 +697,10 @@
         "sourceDeclared": "Khai báo",
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
-        "sourceHeader": "Tiêu đề nhà cung cấp"
+        "sourceHeader": "Tiêu đề nhà cung cấp",
+        "lastResortTitle": "Mô hình theo hạn mức xếp cuối",
+        "lastResortDemoted": "theo hạn mức, phục vụ sau các mô hình khác",
+        "lastResortChosen": "đã phục vụ: không còn mô hình nào khác"
       },
       "decisionPolicy": {
         "abstained": "Đã không hành động",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Tạo passthrough",
         "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
-        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
+        "quotaLastResort": "Hạn mức như phương án cuối cùng",
+        "quotaLastResortHint": "Các mô hình theo gói đăng ký, hoặc có hạn mức đặt lại theo ngày, tuần hoặc tháng, được phục vụ sau tất cả mô hình khác của router này. Chúng không bao giờ bị loại bỏ: nếu chỉ còn chúng, chúng vẫn phục vụ.",
+        "quotaLastResortToggle": "Mô hình theo hạn mức xếp cuối"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Hãy ủy quyền bằng GitHub trước khi lưu.",
         "noAccess": "Tài khoản này không có quyền truy cập GitHub Copilot.",
         "unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+      },
+      "quotaBased": {
+        "label": "Mô hình theo hạn mức",
+        "hint": "Tự động coi nhà cung cấp gói đăng ký, hoặc kết nối khai báo hạn mức theo ngày, tuần hoặc tháng, là theo hạn mức.",
+        "automatic": "Tự động",
+        "yes": "Theo hạn mức",
+        "no": "Không theo hạn mức"
       }
     },
     "tree": {

@@ -697,7 +697,10 @@
         "sourceDeclared": "Déclaré",
         "demoted": "déplacé en dernier",
         "priority": "Routeur prioritaire",
-        "sourceHeader": "En-tête du fournisseur"
+        "sourceHeader": "En-tête du fournisseur",
+        "lastResortTitle": "Modèles à quota en dernier",
+        "lastResortDemoted": "à quota, servi après les autres",
+        "lastResortChosen": "servi : aucun autre modèle restant"
       },
       "decisionPolicy": {
         "abstained": "N'a pas agi",
@@ -1922,7 +1925,10 @@
         "createPassthrough": "Créer un passthrough",
         "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique « $t(common.routingPolicies.labels.quota-reserve) » ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
         "quotaPriority": "Priorité du quota",
-        "quotaPriorityToggle": "Routeur prioritaire pour le quota"
+        "quotaPriorityToggle": "Routeur prioritaire pour le quota",
+        "quotaLastResort": "Quota en dernier recours",
+        "quotaLastResortHint": "Les modèles d'abonnement, ou dont le quota se renouvelle chaque jour, semaine ou mois, sont servis après tous les autres modèles de ce routeur. Ils ne sont jamais exclus : s'il ne reste qu'eux, ils servent quand même.",
+        "quotaLastResortToggle": "Modèles à quota en dernier"
       }
     },
     "orchestrator": {
@@ -2567,6 +2573,13 @@
         "authorizeFirst": "Autorisez avec GitHub avant d'enregistrer.",
         "noAccess": "Ce compte n'a pas accès à GitHub Copilot.",
         "unreachable": "GitHub est injoignable. Réessayez."
+      },
+      "quotaBased": {
+        "label": "Modèle à quota",
+        "hint": "Automatique considère à quota un fournisseur d'abonnement, ou une connexion qui déclare un quota quotidien, hebdomadaire ou mensuel.",
+        "automatic": "Automatique",
+        "yes": "À quota",
+        "no": "Sans quota"
       }
     },
     "tree": {
