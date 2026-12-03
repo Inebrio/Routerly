@@ -561,6 +561,10 @@
       "cacheMiss": "HURTIGLAGRINGSBRIST",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
+      "toolLoopKept": {
+        "title": "Samme modell under bruk av verktøy",
+        "text": "Verktøyresultater i denne runden går til modellen som ble valgt i første runde: {{model}}."
+      },
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
       "policyScores": "POLICYPOENGSUM",
       "weight": "vekt {{value}}",

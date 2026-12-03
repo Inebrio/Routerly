@@ -9,7 +9,7 @@ import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, 
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
-import { addRoutingDecision, isToolLoopContinuation, rememberToolLoopModel } from './routingMemoryStore.js'
+import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -230,8 +230,10 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // keepModelInToolLoop: remember the model chosen at the first round of a turn (both lanes).
-    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0] && !isToolLoopContinuation(ctx.request)) {
+    // keepModelInToolLoop: remember the model that serves each round of a turn (both lanes). On a
+    // pinned round it is the same model; when the remembered one is no longer valid, the round is
+    // routed again and the new model is what the following rounds keep.
+    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0]) {
       rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
     }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).

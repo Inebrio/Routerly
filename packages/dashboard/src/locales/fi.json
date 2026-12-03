@@ -561,6 +561,10 @@
       "cacheMiss": "VÄLIMUISTIHUTI",
       "excludedByLimits": "SULJETTU POIS RAJOJEN VUOKSI",
       "finalRanking": "LOPULLINEN SIJOITUS",
+      "toolLoopKept": {
+        "title": "Sama malli työkalujen käytön aikana",
+        "text": "Tämän vuoron työkalutulokset menevät ensimmäisellä kierroksella valittuun malliin: {{model}}."
+      },
       "noRankingData": "Ei sijoitustietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
       "policyScores": "KÄYTÄNTÖPISTEET",
       "weight": "paino {{value}}",
