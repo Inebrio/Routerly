@@ -14,10 +14,10 @@ export function markHealthReset(key?: ResilienceKey): void {
   else { globalResetAt = Date.now(); resetAt.clear(); }
 }
 
-/** Timestamp (ms) dell'ultimo reset che copre il modello (globale, provider, connection o model). */
+/** Timestamp (ms) dell'ultimo reset che copre il modello (globale, connection o model). */
 export function healthResetAtFor(model: ModelConfig): number {
   const keys = resilienceKeys(model);
-  return Math.max(globalResetAt, resetAt.get(k(keys.provider)) ?? 0, resetAt.get(k(keys.connection)) ?? 0, resetAt.get(k(keys.model)) ?? 0);
+  return Math.max(globalResetAt, resetAt.get(k(keys.connection)) ?? 0, resetAt.get(k(keys.model)) ?? 0);
 }
 
 export function _clearHealthReset(): void { globalResetAt = 0; resetAt.clear(); }

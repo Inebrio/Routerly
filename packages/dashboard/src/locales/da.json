@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
         "cheapest": "Bedømmer modeller omvendt proportionalt med deres token-omkostning. Den billigste model får 1,0, den dyreste får 0,0, hvilket hjælper med at reducere API-udgifter over forespørgsler.",
-        "health": "Bedømmer modeller baseret på deres seneste fejlrate ved brug af eksponentiel henfald (nye fejl vægter mere). Anvender en circuit breaker, der sætter score til 0, når den vægtede fejlrate overstiger en kritisk tærskel.",
+        "health": "Bedømmer modeller ud fra deres seneste fejlrate (nyere fejl vejer mere). Over tærsklen, eller efter fejl i træk, sendes modellen bagerst i køen: den bruges kun, når de andre fejler.",
         "performance": "Bedømmer modeller baseret på deres seneste gennemsnitlige svartid ved brug af eksponentiel henfald. Den hurtigste model får 1,0, den langsomste får 0,0. Modeller uden nylige data får standardværdien 1,0.",
         "llm": "Bruger en AI-model til at bedømme kandidater baseret på forespørgslens semantiske indhold. Understøtter routingvejledningsprompts pr. model og tager højde for budgetmargin, når grænser er konfigureret.",
         "capability": "Hårdt filter: giver 0 til modeller, der udtrykkeligt mangler en funktion, som forespørgslen kræver (vision, funktionskald, JSON-tilstand). Modeller uden udtrykkelige kapabilitetserklæringer straffes ikke.",
@@ -2931,7 +2931,7 @@
           "model": "Model",
           "provider": "Udbyder",
           "status": "Status",
-          "circuit": "Circuit",
+          "circuit": "Afbryder",
           "errorRate": "Fejlrate (5 min)",
           "p95Latency": "P95-svartid (1 time)",
           "requests": "Forespørgsler (1 time)",

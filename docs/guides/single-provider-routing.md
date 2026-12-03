@@ -66,7 +66,7 @@ What each policy contributes here (see [Routing](../concepts/routing.md)):
 
 | Policy | Role in a one-provider pool |
 |--------|-----------------------------|
-| `health` | Down-ranks models with recent errors; opens a circuit so a failing model is skipped. |
+| `health` | Demotes models with recent errors: they go last, and are used only when the others fail. |
 | `capability` | Removes models that lack a feature the request needs (vision, tools, JSON mode). |
 | `context` | Removes models whose context window cannot hold the request. |
 | `cheapest` | Prefers the lowest-cost model (needs model prices, set above). |
@@ -130,8 +130,9 @@ trace:recap     outcome ok, attempts 2, errors: [gpt-4.1-nano]
 
 The client got a normal `200` from `gpt-5-nano`. The retry walks the **rest of
 the ranked pool**, never another provider. The failed model then gets a
-circuit (`resilience:excluded`) and is skipped on the next requests until its
-cooldown ends.
+connection circuit (`router:demotes`, reason `resilience`): it goes last and is used
+on the next requests only when the other candidates fail, until a success on its
+connection closes the circuit.
 
 ## When no model is eligible
 

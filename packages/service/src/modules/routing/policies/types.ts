@@ -8,6 +8,8 @@ export interface CandidateModel {
   prompt?: string;
   /** Soglie di budget per-progetto (opzionale) */
   thresholds?: BudgetThresholds;
+  /** Set by the resilience pre-filter: connection breaker open, so the router sends it last (demoted, never removed). */
+  resilienceDemoted?: boolean;
 }
 
 /** Singola voce nel risultato standard di una policy */

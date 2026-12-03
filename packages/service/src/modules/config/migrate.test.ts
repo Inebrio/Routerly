@@ -23,6 +23,8 @@ vi.mock('../../lib/paths.js', () => ({
   },
 }));
 
+vi.mock('./usageNdjson.js', () => ({ rewriteUsageRecords: vi.fn() }));
+
 import {
   migrateProjectConfigs,
   migrateSettings,
@@ -39,6 +41,7 @@ import {
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
+import { rewriteUsageRecords } from './usageNdjson.js';
 import { readFile, writeFile, rename, unlink, access, chmod } from 'node:fs/promises';
 
 const mockReadConfig = vi.mocked(readConfig);
@@ -753,37 +756,46 @@ describe('migrateRolePermissions', () => {
 // ─── migrateUsageRouterId (RTR-01: projectId → routerId) ──────────────────────
 
 describe('migrateUsageRouterId', () => {
-  it('renames projectId to routerId on every record, writes back', async () => {
-    mockReadConfig.mockResolvedValue([
+  // The rewrite itself is tested on a real file in usageNdjson.test.ts; here the
+  // migration's select/edit are applied to fixture records the way the rewrite does.
+  function runOver(records: any[]) {
+    const kept: any[] = [];
+    vi.mocked(rewriteUsageRecords).mockImplementation(async (select, edit) => {
+      let changed = 0;
+      for (const r of records) {
+        if (!select(r)) { kept.push(r); continue; }
+        const next = edit(r);
+        if (next) kept.push(next);
+        changed++;
+      }
+      return changed;
+    });
+    return kept;
+  }
+
+  it('renames projectId to routerId on every record it selects', async () => {
+    const kept = runOver([
       { projectId: 'p1', modelId: 'm1', tokensIn: 10 },
       { projectId: 'p2', modelId: 'm2', tokensIn: 20 },
-    ] as any);
+    ]);
 
     const count = await migrateUsageRouterId();
 
     expect(count).toBe(2);
-    const saved = (mockWriteConfig.mock.calls[0]![1] as any[]);
-    expect(saved[0]).toEqual({ modelId: 'm1', tokensIn: 10, routerId: 'p1' });
-    expect(saved[0].projectId).toBeUndefined();
+    expect(kept[0]).toEqual({ modelId: 'm1', tokensIn: 10, routerId: 'p1' });
+    expect(kept[0].projectId).toBeUndefined();
   });
 
-  it('EC1: first record already has no projectId → no-op, no write', async () => {
-    mockReadConfig.mockResolvedValue([
-      { routerId: 'r1', modelId: 'm1', tokensIn: 10 },
-    ] as any);
+  it('EC1: no record carries projectId → nothing selected, count 0', async () => {
+    runOver([{ routerId: 'r1', modelId: 'm1', tokensIn: 10 }]);
 
-    const count = await migrateUsageRouterId();
-
-    expect(count).toBe(0);
-    expect(mockWriteConfig).not.toHaveBeenCalled();
+    expect(await migrateUsageRouterId()).toBe(0);
   });
 
-  it('EC2: empty usage array → no-op, no write', async () => {
-    mockReadConfig.mockResolvedValue([] as any);
+  it('EC2: empty usage → count 0, no file touched beyond the rewrite call', async () => {
+    runOver([]);
 
-    const count = await migrateUsageRouterId();
-
-    expect(count).toBe(0);
+    expect(await migrateUsageRouterId()).toBe(0);
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });

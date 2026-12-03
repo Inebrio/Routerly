@@ -16,7 +16,7 @@ vi.mock('../../lib/paths.js', async () => {
 });
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }));
 
-const { writeUsageNdjson } = await import('../config/usageNdjson.js');
+const { appendUsageRecordsNdjson } = await import('../config/usageNdjson.js');
 const { healthPolicy } = await import('../routing/policies/health.js');
 const { resetResilienceHandler } = await import('./routes.js');
 const { setResilienceStore } = await import('./index.js');
@@ -54,9 +54,9 @@ afterEach(async () => {
 });
 
 describe('resilience reset + policy health (usage reale)', () => {
-  it('esclude il modello dopo i timeout e lo riabilita dopo POST /api/resilience/reset', async () => {
-    await writeUsageNdjson(timeouts());
-    expect((await healthPolicy(input)).excludes).toEqual(['m1']);
+  it('declassa il modello dopo i timeout e lo riabilita dopo POST /api/resilience/reset', async () => {
+    await appendUsageRecordsNdjson(timeouts());
+    expect((await healthPolicy(input)).demotes).toEqual(['m1']);
 
     await new Promise(r => setTimeout(r, 5));
     const rep = reply();
@@ -64,14 +64,14 @@ describe('resilience reset + policy health (usage reale)', () => {
     expect(rep.body).toEqual({ ok: true });
 
     const after = await healthPolicy(input);
-    expect(after.excludes).toBeUndefined();
+    expect(after.demotes).toBeUndefined();
     expect(after.routing[0]!.point).toBe(1);
   });
 
   it('il reset di un altro provider non riabilita il modello', async () => {
-    await writeUsageNdjson(timeouts());
+    await appendUsageRecordsNdjson(timeouts());
     await new Promise(r => setTimeout(r, 5));
-    await resetResilienceHandler({ method: 'POST', url: '/x', body: { level: 'provider', id: 'anthropic' }, dashUser: { id: 'u', email: 'u@x', permissions: ['resilience:manage'] } }, reply());
-    expect((await healthPolicy(input)).excludes).toEqual(['m1']);
+    await resetResilienceHandler({ method: 'POST', url: '/x', body: { level: 'connection', id: 'anthropic' }, dashUser: { id: 'u', email: 'u@x', permissions: ['resilience:manage'] } }, reply());
+    expect((await healthPolicy(input)).demotes).toEqual(['m1']);
   });
 });

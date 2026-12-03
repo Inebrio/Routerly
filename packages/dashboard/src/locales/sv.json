@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
         "cheapest": "Poängsätter modeller omvänt proportionellt mot deras tokenkostnad. Den billigaste modellen får 1,0, den dyraste får 0,0, vilket hjälper till att minska API-kostnaderna över förfrågningar.",
-        "health": "Poängsätter modeller baserat på deras senaste felfrekvens med exponentiell förfall (senaste fel väger mer). Tillämpar en kretsvakt som sätter poängen till 0 när den vägda felfrekvensen överstiger en kritisk gräns.",
+        "health": "Poängsätter modeller efter deras senaste felfrekvens (nyare fel väger tyngre). Över tröskeln, eller efter fel i rad, flyttas modellen längst bak i kön: den används bara när de andra misslyckas.",
         "performance": "Poängsätter modeller baserat på deras senaste genomsnittliga latens med exponentiell förfall. Den snabbaste modellen får 1,0, den långsammaste får 0,0. Modeller utan senaste data blir standardvärdet 1,0.",
         "llm": "Använder en AI-modell för att poängsätta kandidater baserat på det semantiska innehållet i förfrågningen. Stöder routningvägledningsprompter per modell och tar hänsyn till budgetutrymme när begränsningar är konfigurerade.",
         "capability": "Hårdfilter: tilldelar 0 till modeller som uttryckligen saknar en funktion som krävs av förfrågningen (vision, funktionsanrop, JSON-läge). Modeller utan uttryckliga möjlighetsdeklarationer straffas inte.",

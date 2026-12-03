@@ -1215,7 +1215,7 @@ describe('RouterRoutingTab — policy descriptions rendered', () => {
       ...mockRouter,
       policies: [{ type: 'health', enabled: true }],
     });
-    await waitFor(() => screen.getByText(/Scores models based on their recent error rate/));
+    await waitFor(() => screen.getByText(/Scores models on their recent error rate/));
   });
 
   it('context policy shows its description', async () => {

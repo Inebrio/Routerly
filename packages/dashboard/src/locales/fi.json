@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
         "cheapest": "Pisteyttää mallit käänteisesti niiden tokenikustannuksen mukaan. Halvin malli saa pisteet 1.0, kallein 0.0, mikä auttaa vähentämään API-kuluja pyyntöjen yli.",
-        "health": "Pisteyttää mallit niiden viimeaikaisen virhesuhteen perusteella eksponentiaalisella vaimennuksella (viimeisimmät virheet painavat enemmän). Käyttää sulkukatkaisijaa, joka asettaa pisteen 0:ksi, kun painotettu virhesuhde ylittää kriittisen kynnyksen.",
+        "health": "Pisteyttää mallit viimeaikaisen virheprosentin perusteella (tuoreet virheet painavat enemmän). Kynnyksen ylittyessä tai peräkkäisten virheiden jälkeen malli siirtyy jonon loppuun: sitä käytetään vain, kun muut epäonnistuvat.",
         "performance": "Pisteyttää mallit niiden viimeaikaisen keskimääräisen vasteajan perusteella eksponentiaalisella vaimennuksella. Nopein malli saa pisteet 1.0, hitain 0.0. Mallit, joilla ei ole viimeaikaista dataa, saavat oletuksena 1.0.",
         "llm": "Käyttää AI-mallia pisteyttämään ehdokkaat pyynnön semanttisen sisällön perusteella. Tukee mallikohtaisia reititysohjekehotteita ja huomioi budjettivaraa, kun rajat on määritetty.",
         "capability": "Kova suodatin: antaa pisteen 0 malleille, joilta puuttuu nimenomaisesti pyynnön vaatima ominaisuus (näkö, funktiokutsut, JSON-tila). Malleja, joilla ei ole nimenomaisia ominaisuusilmoituksia, ei rangaista.",

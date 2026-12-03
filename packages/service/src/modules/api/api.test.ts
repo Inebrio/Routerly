@@ -9689,9 +9689,9 @@ describe('GET /api/health/providers', () => {
     // Matches the connectionId splitModelsIntoInstancesConnections derives below (`conn-${id}`),
     // which is what /api/health/providers now resolves via the real EffectiveModel.
     const keys = resilienceKeys({ ...model, connectionId: `conn-${model.id}` } as any)
-    // Provider circuit → open: 5 hard faults (auth) trips the breaker.
-    for (let i = 0; i < 5; i++) store.record(keys.provider, { category: 'auth' })
-    // Connection cooldown ← rate-limit.
+    // Connection circuit → open: 5 hard faults (auth) trip the connection breaker (ROUT-985: no provider level).
+    for (let i = 0; i < 5; i++) store.record(keys.connection, { category: 'auth' })
+    // Connection cooldown ← rate-limit (same entry as the breaker).
     store.record(keys.connection, { category: 'rate-limit' })
     // Model lockout ← model-not-found.
     store.record(keys.model, { category: 'model-not-found' })

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
         "cheapest": "Scores modellen omgekeerd evenredig aan hun tokenkost. Het goedkoopste model krijgt 1.0, het duurste krijgt 0.0, wat helpt de API-uitgaven per verzoek te verminderen.",
-        "health": "Scores modellen op basis van hun recente foutpercentage met exponentieel verval (recente fouten wegen zwaarder). Past een circuitonderbreker toe die het score op 0 zet wanneer het gewogen foutpercentage een kritieke drempel overschrijdt.",
+        "health": "Beoordeelt modellen op hun recente foutpercentage (recente fouten wegen zwaarder). Boven de drempel, of na opeenvolgende fouten, gaat het model naar het eind van de wachtrij: het wordt alleen gebruikt als de andere falen.",
         "performance": "Scores modellen op basis van hun recente gemiddelde latentie met exponentieel verval. Het snelste model krijgt 1.0, het langzaamste krijgt 0.0. Modellen zonder recente gegevens krijgen standaard 1.0.",
         "llm": "Gebruikt een AI-model om kandidaten te scoren op basis van de semantische inhoud van het verzoek. Ondersteunt routeringsguidance prompts per model en houdt rekening met budgetruimte wanneer limieten zijn geconfigureerd.",
         "capability": "Harde filter: wijst 0 toe aan modellen die expliciet een functie missen die door het verzoek is vereist (visie, functie aanroep, JSON-modus). Modellen zonder expliciete capabiliteitsverklaringen worden niet gestraft.",

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
         "cheapest": "Hodnotí modely nepřímo úměrně jejich cenu za token. Nejlevnější model získá 1,0, nejdražší 0,0, což pomáhá snížit náklady na API u požadavků.",
-        "health": "Hodnotí modely na základě jejich nedávné chybovosti pomocí exponenciálního útlumu (nedávné chyby mají větší váhu). Aplikuje pojistku (circuit breaker), která nastaví skóre na 0, pokud váhovaná chybovost překročí kritickou hranici.",
+        "health": "Hodnotí modely podle nedávné chybovosti (nedávné chyby váží více). Po překročení prahu nebo po sérii chyb jde model na konec fronty: použije se, jen když ostatní selžou.",
         "performance": "Hodnotí modely na základě jejich nedávné průměrné latence pomocí exponenciálního útlumu. Nejrychlejší model získá 1,0, nejpomalejší 0,0. Modely bez nedávných dat mají výchozí hodnotu 1,0.",
         "llm": "Používá AI model k ohodnocení kandidátů na základě sémantického obsahu požadavku. Podporuje směrovací nápovědy pro jednotlivé modely a zohledňuje rezervu v rozpočtu, pokud jsou nastaveny limity.",
         "capability": "Tvrdý filtr: přiřadí 0 modelům, které explicitně postrádají funkci vyžadovanou požadavkem (vidění, volání funkcí, JSON režim). Modely bez explicitní deklarace schopností nejsou penalizovány.",

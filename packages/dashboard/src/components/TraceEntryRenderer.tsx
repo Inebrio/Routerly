@@ -963,7 +963,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
-              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => policyLabel(t, p)).join(', ')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : policyLabel(t, p))).join(', ')}</span>
             </div>
           ))}
         </Box>

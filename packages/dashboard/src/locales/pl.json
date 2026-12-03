@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
         "cheapest": "Ocenia modele odwrotnie proporcjonalnie do ich kosztu tokena. Najtańszy model otrzymuje 1,0, najdroższy otrzymuje 0,0, co pomaga zmniejszyć wydatki API na żądania.",
-        "health": "Ocenia modele na podstawie ich ostatniej częstości błędów przy użyciu rozkładu wykładniczego (ostatnie błędy mają większą wagę). Stosuje wyłącznik obwodu, który ustawia wynik na 0, gdy ważona częstość błędów przekracza krytyczny próg.",
+        "health": "Ocenia modele na podstawie ostatniego odsetka błędów (nowsze błędy ważą więcej). Po przekroczeniu progu lub po kolejnych błędach model trafia na koniec kolejki: jest używany, tylko gdy inne zawiodą.",
         "performance": "Ocenia modele na podstawie ich ostatniej średniej opóźnienia przy użyciu rozkładu wykładniczego. Najszybszy model otrzymuje 1,0, najwolniejszy otrzymuje 0,0. Modele bez ostatnich danych domyślnie otrzymują 1,0.",
         "llm": "Używa modelu AI do oceny kandydatów na podstawie semantycznej zawartości żądania. Obsługuje wskazówki routingu na model i bierze pod uwagę zapas budżetu, gdy skonfigurowane są limity.",
         "capability": "Twardy filtr: przypisuje 0 modelom, którym wyraźnie brakuje funkcji wymaganej przez żądanie (wizja, wywoływanie funkcji, tryb JSON). Modele bez wyraźnych deklaracji możliwości nie są karane.",

@@ -244,7 +244,7 @@
       "descriptions": {
         "context": "Poengsum-modeller basert på tilgjengelig kontekstvindu. Tildeler 0 til modeller hvis kontekstvindu er mindre enn estimert forespørselslengde, for å forhindre avkuttingsfeil.",
         "cheapest": "Poengsum-modeller omvendt proporsjonal med deres tokenkostnad. Den billigste modellen får 1,0, den dyreste får 0,0, som hjelper til med å redusere API-utgifter på tvers av forespørsler.",
-        "health": "Poengsum-modeller basert på deres nylige feilrate ved hjelp av eksponentiell forfall (nylige feil veier mer). Bruker en kretsbrytar som setter poengsum til 0 når den vektede feilraten overskrider en kritisk terskel.",
+        "health": "Poengsetter modeller basert på nylig feilrate (nyere feil veier tyngre). Over terskelen, eller etter feil på rad, flyttes modellen bakerst i køen: den brukes bare når de andre feiler.",
         "performance": "Poengsum-modeller basert på deres nylige gjennomsnittlige latens ved hjelp av eksponentiell forfall. Den raskeste modellen får 1,0, den langsomste får 0,0. Modeller uten nylige data er som standard 1,0.",
         "llm": "Bruker en AI-modell for å poengsum-kandidater basert på det semantiske innholdet i forespørselen. Støtter rutingveiledning meldinger per modell og vurderer budsjettrom når grenser er konfigurert.",
         "capability": "Hard-filter: tildeler 0 til modeller som eksplisitt mangler en funksjon som kreves av forespørselen (syn, funksjonsanrop, JSON-modus). Modeller uten eksplisitte evner-erklæringer straffes ikke.",

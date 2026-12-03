@@ -1460,17 +1460,17 @@ describe('ModelsPage — per-model Reset', () => {
     await switchToHealthTab();
     await userEvent.click(await screen.findByTitle('Reset circuit breaker'));
     await userEvent.click(await screen.findByText('Confirm'));
-    await waitFor(() => expect(mockResetResilience).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(mockResetResilience).toHaveBeenCalledTimes(2));
   }
 
   it('resets the connection key by connectionId', async () => {
     await reset({ connectionId: 'conn-1' });
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'connection', id: 'conn-1' });
-    expect(mockResetResilience).toHaveBeenCalledWith({ level: 'provider', id: 'openai' });
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'model', id: 'gpt-4o' });
+    expect(mockResetResilience).not.toHaveBeenCalledWith(expect.objectContaining({ level: 'provider' }));
   });
 
-  it('falls back to provider for legacy models without connectionId', async () => {
+  it('falls back to the provider id for legacy models without connectionId', async () => {
     await reset({});
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'connection', id: 'openai' });
   });
