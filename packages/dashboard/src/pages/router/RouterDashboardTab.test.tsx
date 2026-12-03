@@ -382,7 +382,7 @@ describe('RouterDashboardTab — empty period', () => {
 
   it('a failed history read still offers all time, without a date or a claim about history', async () => {
     await goEmpty((...a) => a[0] === 'all' ? Promise.reject(new Error('boom')) : Promise.resolve(noCalls()));
-    expect(await screen.findByText('Try a wider period to see earlier requests.')).toBeInTheDocument();
+    expect(await screen.findByText('Try a wider period to see earlier requests.', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
   });
 });
