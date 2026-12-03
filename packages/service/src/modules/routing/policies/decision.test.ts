@@ -324,6 +324,17 @@ describe('decision policy: what the deciding model reads, and the shape of an ab
     expect(state).not.toContain('https://x')
   })
 
+  it('cuts the operator guidance at 400 characters, and says nothing about capabilities or context the config does not state', async () => {
+    decide.mockResolvedValue(scores([1, 4, 2]))
+    const { inp } = input({ candidates: [{ model: chat('a'), prompt: 'g'.repeat(500) }, { model: chat('b') }, { model: chat('c') }] })
+    await decisionPolicy(inp)
+    const state = decide.mock.calls[0]![1] as string
+    expect(state).toContain(`operator guidance "${'g'.repeat(400)}"`)
+    expect(state).not.toContain('g'.repeat(401))
+    expect(state).not.toContain('capabilities:')
+    expect(state).not.toContain('context ')
+  })
+
   it('gives each candidate its own unscored entry with the abstention code, and no point', async () => {
     decide.mockResolvedValue(scores([3, 3, 3], 0.95))
     const { inp, result } = input()

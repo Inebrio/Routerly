@@ -317,7 +317,6 @@ export async function scoreCandidates(
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
       note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
-      unscored: pinned ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, reason: 'skipped_in_bypass' })) : [],
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
@@ -423,11 +422,9 @@ export async function scoreCandidates(
         ...(r.unscored.length > 0 ? { unscored: r.unscored } : {}),
         ...(r.excludes.length > 0 ? { excludes: r.excludes } : {}),
         ...(r.demotes.length > 0 ? { demotes: r.demotes } : {}),
-        ...(r.yielding === true ? { yielding: true } : {}),
       }));
     }
   }
-
 
   // ── Fase 1: raccolta esclusioni hard ──────────────────────────────────────
   const policyExcludes = new Set<string>();

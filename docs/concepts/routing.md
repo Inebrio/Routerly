@@ -258,6 +258,8 @@ Asks a [decision model](decision-providers.md) how well every candidate fits the
 | `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
 | `intents` | none | Mode `intents` only: a map from intent name to `{ "examples": [...], "candidate_models": [...] }`, the same shape as the [`semantic-intent`](#semantic-intent) intents. |
 
+**Abstention.** When the policy cannot judge, it gives no point to any candidate: every candidate is listed in `unscored` with the reason (`uncertain`, `unavailable`, `skipped`, `no_intent`, `no_candidate`), the trace shows that reason instead of a score, and the other policies decide alone. The decision model reads for each candidate its provider, its price (base and usable tiers, or "price not tracked"), its capabilities, its context window and the operator guidance (cut at 400 characters), never credentials or endpoints. Routers that already run `decision` send these facts from this version on, so their scores can change; no policy is switched on by the upgrade.
+
 **Mode `intents`.** The decision model answers one question: which intent the request belongs to, one option per intent (its name and examples, cut at 600 characters) or none. The intents are the operator's words, so the same intents can serve `semantic-intent` as well; that policy is not changed. Then:
 
 - an intent recognised with a confidence at or above `minConfidence` **excludes** the candidates that are not in its `candidate_models`; the candidates left keep the same point, so the choice among them stays with the other policies (cheapest, performance, and so on);
