@@ -254,7 +254,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -718,6 +718,8 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--quota-last-resort` | Quota models (subscriptions, connections with `quotaBased`, declared non-rolling windows) go after the other models, unless the request names one. Kind `router` only. New routers get it by default |
+| `--no-quota-last-resort` | Quota models are ranked like the others |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |

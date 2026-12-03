@@ -697,7 +697,15 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido al último",
         "priority": "router de prioridad",
-        "sourceHeader": "Encabezado del proveedor"
+        "sourceHeader": "Encabezado del proveedor",
+        "lastResortTitle": "Modelos con cuota al final",
+        "lastResortBy": "Consume una cuota: {{reason}}",
+        "lastResortLabel": "modelos con cuota al final",
+        "reason": {
+          "subscription": "suscripción",
+          "flag": "marcado como con cuota",
+          "declared-window": "ventana de cuota declarada"
+        }
       },
       "decisionPolicy": {
         "abstained": "No actuó",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Crear passthrough",
         "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política «$t(common.routingPolicies.labels.quota-reserve)»; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
         "quotaPriority": "Prioridad de cuota",
-        "quotaPriorityToggle": "router de prioridad para la cuota"
+        "quotaPriorityToggle": "router de prioridad para la cuota",
+        "quotaLastResort": "Modelos con cuota al final",
+        "quotaLastResortHint": "Un modelo que consume una cuota (una suscripción o una ventana de cuota declarada) pasa detrás de los demás modelos de este router. No se elimina: si solo quedan modelos con cuota, se siguen sirviendo. Un modelo que la petición nombra explícitamente no se mueve.",
+        "quotaLastResortToggle": "Enviar los modelos con cuota al final"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Autoriza con GitHub antes de guardar.",
         "noAccess": "Esta cuenta no tiene acceso a GitHub Copilot.",
         "unreachable": "No se pudo conectar con GitHub. Vuelve a intentarlo."
+      },
+      "quotaBased": {
+        "label": "Modelos con cuota",
+        "hint": "Sí: los modelos consumen una cuota (plan o suscripción). No: de pago por uso, incluso con un proveedor de suscripción. Automático: lo deciden el proveedor y las ventanas de cuota declaradas.",
+        "auto": "Automático",
+        "yes": "Sí",
+        "no": "No"
       }
     },
     "tree": {

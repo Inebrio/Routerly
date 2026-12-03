@@ -697,7 +697,15 @@
         "sourceDeclared": "Angivet",
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
-        "sourceHeader": "Udbyder-header"
+        "sourceHeader": "Udbyder-header",
+        "lastResortTitle": "Kvotemodeller sidst",
+        "lastResortBy": "Bruger en kvote: {{reason}}",
+        "lastResortLabel": "kvotemodeller sidst",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "markeret som kvotebaseret",
+          "declared-window": "angivet kvotevindue"
+        }
       },
       "decisionPolicy": {
         "abstained": "Handlede ikke",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Opret passthrough",
         "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router til kvoten"
+        "quotaPriorityToggle": "Prioritets-router til kvoten",
+        "quotaLastResort": "Kvotemodeller sidst",
+        "quotaLastResortHint": "En model der bruger en kvote (et abonnement eller et angivet kvotevindue) kommer efter de andre modeller i denne router. Intet fjernes: er der kun kvotemodeller tilbage, betjenes de stadig. En model som anmodningen navngiver udtrykkeligt flyttes ikke.",
+        "quotaLastResortToggle": "Send kvotebaserede modeller sidst"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Godkend med GitHub, før du gemmer.",
         "noAccess": "Denne konto har ikke adgang til GitHub Copilot.",
         "unreachable": "GitHub kunne ikke nås. Prøv igen."
+      },
+      "quotaBased": {
+        "label": "Kvotebaserede modeller",
+        "hint": "Ja: modellerne bruger en kvote (abonnement eller pakke). Nej: betaling pr. brug, også hos en abonnementsudbyder. Automatisk: afgøres af udbyderen og de angivne kvotevinduer.",
+        "auto": "Automatisk",
+        "yes": "Ja",
+        "no": "Nej"
       }
     },
     "tree": {

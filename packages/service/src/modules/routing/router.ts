@@ -1,5 +1,6 @@
-import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { readConfig } from '../config/loader.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable } from '../resilience/filter.js';
@@ -476,6 +477,21 @@ export async function scoreCandidates(
     if (!c.resilienceDemoted || policyExcludes.has(c.model.id)) continue;
     if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
     demoteReasons.get(c.model.id)!.push('resilience');
+  }
+  // Quota last resort (ROUT-1059): a model that draws on a quota goes after the others, as a demoted one,
+  // unless the client names it. Never removed: when only quota models remain, they are served.
+  if (router.quotaLastResort === true) {
+    const connections = await readConfig('connections');
+    for (const c of validCandidates) {
+      if (policyExcludes.has(c.model.id) || c.model.id === request.model) continue;
+      const connectionId = (c.model as { connectionId?: string }).connectionId;
+      const connection = connections.find(x => x.id === connectionId);
+      const reason = quotaModelReason(connection);
+      if (reason === null) continue;
+      if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
+      demoteReasons.get(c.model.id)!.push('quota-last-resort');
+      emit?.(te('router-response', 'router:quota-model', { model: c.model.id, connection: connection?.id, reason }));
+    }
   }
   if (demoteReasons.size > 0) {
     log?.info({ demoted: Object.fromEntries(demoteReasons) }, 'routing: models demoted by policies');

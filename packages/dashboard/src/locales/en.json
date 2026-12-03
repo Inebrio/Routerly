@@ -697,7 +697,15 @@
         "sourceDeclared": "Declared",
         "demoted": "moved last",
         "priority": "Priority router",
-        "sourceHeader": "Provider header"
+        "sourceHeader": "Provider header",
+        "lastResortTitle": "Quota models last",
+        "lastResortBy": "Draws on a quota: {{reason}}",
+        "lastResortLabel": "quota models last",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "marked as quota-based",
+          "declared-window": "declared quota window"
+        }
       },
       "decisionPolicy": {
         "abstained": "Did not act",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Create passthrough",
         "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
-        "quotaPriorityToggle": "Priority router for the quota"
+        "quotaPriorityToggle": "Priority router for the quota",
+        "quotaLastResort": "Quota models last",
+        "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
+        "quotaLastResortToggle": "Send quota-based models last"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Authorize with GitHub before saving.",
         "noAccess": "This account has no access to GitHub Copilot.",
         "unreachable": "GitHub could not be reached. Try again."
+      },
+      "quotaBased": {
+        "label": "Quota-based models",
+        "hint": "Yes: the models draw on a quota (a plan or subscription). No: pay-per-use, even on a subscription provider. Automatic: decided by the provider and the declared quota windows.",
+        "auto": "Automatic",
+        "yes": "Yes",
+        "no": "No"
       }
     },
     "tree": {

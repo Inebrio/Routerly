@@ -697,7 +697,15 @@
         "sourceDeclared": "घोषित",
         "demoted": "शेवटला हलवले",
         "priority": "प्राधान्य router",
-        "sourceHeader": "प्रदाता हेडर"
+        "sourceHeader": "प्रदाता हेडर",
+        "lastResortTitle": "कोटा असलेली मॉडेल शेवटी",
+        "lastResortBy": "कोटा वापरते: {{reason}}",
+        "lastResortLabel": "कोटा असलेली मॉडेल शेवटी",
+        "reason": {
+          "subscription": "सबस्क्रिप्शन",
+          "flag": "कोटा-आधारित म्हणून चिन्हांकित",
+          "declared-window": "घोषित कोटा विंडो"
+        }
       },
       "decisionPolicy": {
         "abstained": "कार्य केले नाही",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "पास-थ्रू तयार करा",
         "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
         "quotaPriority": "कोटा प्राधान्य",
-        "quotaPriorityToggle": "कोटा साठी प्राधान्य router"
+        "quotaPriorityToggle": "कोटा साठी प्राधान्य router",
+        "quotaLastResort": "कोटा असलेली मॉडेल शेवटी",
+        "quotaLastResortHint": "जे मॉडेल कोटा वापरते (सबस्क्रिप्शन किंवा घोषित कोटा विंडो), ते या राउटरमधील इतर मॉडेलनंतर जाते. काहीही काढले जात नाही: फक्त कोटा मॉडेल उरली तरी ती सेवा देतात. विनंती स्पष्टपणे नाव देणारे मॉडेल हलवले जात नाही.",
+        "quotaLastResortToggle": "कोटा असलेली मॉडेल शेवटी पाठवा"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "जतन करण्यापूर्वी GitHub ने अधिकृत करा.",
         "noAccess": "या खात्याला GitHub Copilot चा प्रवेश नाही.",
         "unreachable": "GitHub पर्यंत पोहोचता आले नाही. पुन्हा प्रयत्न करा."
+      },
+      "quotaBased": {
+        "label": "कोटा असलेली मॉडेल",
+        "hint": "होय: मॉडेल कोटा वापरतात (प्लॅन किंवा सबस्क्रिप्शन). नाही: वापरानुसार पैसे, सबस्क्रिप्शन प्रदात्यावरही. स्वयंचलित: प्रदाता आणि घोषित कोटा विंडो ठरवतात.",
+        "auto": "स्वयंचलित",
+        "yes": "होय",
+        "no": "नाही"
       }
     },
     "tree": {

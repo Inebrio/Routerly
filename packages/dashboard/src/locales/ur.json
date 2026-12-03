@@ -697,7 +697,15 @@
         "sourceDeclared": "اعلان کیا گیا",
         "demoted": "آخری پر منتقل کیا گیا",
         "priority": "ترجیحی router",
-        "sourceHeader": "فراہم کنندہ ہیڈر"
+        "sourceHeader": "فراہم کنندہ ہیڈر",
+        "lastResortTitle": "کوٹے پر مبنی ماڈلز آخر میں",
+        "lastResortBy": "کوٹہ استعمال کرتا ہے: {{reason}}",
+        "lastResortLabel": "کوٹے پر مبنی ماڈلز آخر میں",
+        "reason": {
+          "subscription": "سبسکرپشن",
+          "flag": "کوٹے پر مبنی کے طور پر نشان زد",
+          "declared-window": "اعلان شدہ کوٹہ ونڈو"
+        }
       },
       "decisionPolicy": {
         "abstained": "عمل نہیں کیا",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Passthrough بنائیں",
         "quotaPriorityHint": "ترجیحی router \"$t(common.routingPolicies.labels.quota-reserve)\" کے ریزرو سے نیچے بھی کوٹے پر مبنی ماڈل استعمال کرتا رہتا ہے؛ ریزرو سے نیچے، دوسرے routers پہلے pay-per-use ماڈلز آزماتے ہیں۔ یہ صرف تب اہم ہے جب router وہ پالیسی استعمال کرے۔",
         "quotaPriority": "کوٹے کی ترجیح",
-        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router"
+        "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router",
+        "quotaLastResort": "کوٹے پر مبنی ماڈلز آخر میں",
+        "quotaLastResortHint": "جو ماڈل کوٹہ استعمال کرتا ہے (سبسکرپشن یا اعلان شدہ کوٹہ ونڈو)، وہ اس router کے باقی ماڈلز کے بعد آتا ہے۔ کچھ نہیں ہٹایا جاتا: صرف کوٹے والے ماڈلز بچیں تب بھی وہ خدمت دیتے ہیں۔ جس ماڈل کا درخواست واضح طور پر نام لے، وہ منتقل نہیں ہوتا۔",
+        "quotaLastResortToggle": "کوٹے پر مبنی ماڈلز آخر میں بھیجیں"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "محفوظ کرنے سے پہلے GitHub سے اجازت دیں۔",
         "noAccess": "اس اکاؤنٹ کو GitHub Copilot تک رسائی حاصل نہیں۔",
         "unreachable": "GitHub تک رسائی نہ ہو سکی۔ دوبارہ کوشش کریں۔"
+      },
+      "quotaBased": {
+        "label": "کوٹے پر مبنی ماڈلز",
+        "hint": "ہاں: ماڈلز کوٹہ استعمال کرتے ہیں (پلان یا سبسکرپشن)۔ نہیں: استعمال کے حساب سے ادائیگی، سبسکرپشن فراہم کنندہ پر بھی۔ خودکار: فراہم کنندہ اور اعلان شدہ کوٹہ ونڈوز طے کرتے ہیں۔",
+        "auto": "خودکار",
+        "yes": "ہاں",
+        "no": "نہیں"
       }
     },
     "tree": {

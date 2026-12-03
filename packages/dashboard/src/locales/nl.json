@@ -697,7 +697,15 @@
         "sourceDeclared": "Opgegeven",
         "demoted": "als laatste verplaatst",
         "priority": "Prioriteitsrouter",
-        "sourceHeader": "Provider-koptekst"
+        "sourceHeader": "Provider-koptekst",
+        "lastResortTitle": "Quotamodellen als laatste",
+        "lastResortBy": "Verbruikt een quota: {{reason}}",
+        "lastResortLabel": "quotamodellen als laatste",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "als quotamodel gemarkeerd",
+          "declared-window": "opgegeven quotavenster"
+        }
       },
       "decisionPolicy": {
         "abstained": "Niet opgetreden",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Passthrough maken",
         "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van \"$t(common.routingPolicies.labels.quota-reserve)\"; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
         "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
+        "quotaLastResort": "Quotamodellen als laatste",
+        "quotaLastResortHint": "Een model dat een quota verbruikt (een abonnement of een opgegeven quotavenster) komt in deze router na de andere modellen. Er wordt niets verwijderd: blijven alleen quotamodellen over, dan worden ze nog steeds gebruikt. Een model dat het verzoek expliciet noemt, wordt niet verplaatst.",
+        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Autoriseer met GitHub voordat je opslaat.",
         "noAccess": "Dit account heeft geen toegang tot GitHub Copilot.",
         "unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+      },
+      "quotaBased": {
+        "label": "Quotamodellen",
+        "hint": "Ja: de modellen verbruiken een quota (abonnement of pakket). Nee: betalen per gebruik, ook bij een abonnementsaanbieder. Automatisch: bepaald door de aanbieder en de opgegeven quotavensters.",
+        "auto": "Automatisch",
+        "yes": "Ja",
+        "no": "Nee"
       }
     },
     "tree": {

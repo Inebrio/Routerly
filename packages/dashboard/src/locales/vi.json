@@ -697,7 +697,15 @@
         "sourceDeclared": "Khai báo",
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
-        "sourceHeader": "Tiêu đề nhà cung cấp"
+        "sourceHeader": "Tiêu đề nhà cung cấp",
+        "lastResortTitle": "Mô hình theo hạn ngạch xếp cuối",
+        "lastResortBy": "Tiêu hao hạn ngạch: {{reason}}",
+        "lastResortLabel": "mô hình theo hạn ngạch xếp cuối",
+        "reason": {
+          "subscription": "gói đăng ký",
+          "flag": "đánh dấu là theo hạn ngạch",
+          "declared-window": "cửa sổ hạn ngạch đã khai báo"
+        }
       },
       "decisionPolicy": {
         "abstained": "Đã không hành động",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Tạo passthrough",
         "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
-        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
+        "quotaLastResort": "Mô hình hạn ngạch xếp cuối",
+        "quotaLastResortHint": "Mô hình tiêu hao hạn ngạch (gói đăng ký hoặc cửa sổ hạn ngạch đã khai báo) sẽ đứng sau các mô hình khác của router này. Không xóa gì: nếu chỉ còn mô hình hạn ngạch, chúng vẫn phục vụ. Mô hình mà yêu cầu nêu rõ tên sẽ không bị chuyển.",
+        "quotaLastResortToggle": "Gửi mô hình theo hạn ngạch xuống cuối"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Hãy ủy quyền bằng GitHub trước khi lưu.",
         "noAccess": "Tài khoản này không có quyền truy cập GitHub Copilot.",
         "unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+      },
+      "quotaBased": {
+        "label": "Mô hình theo hạn ngạch",
+        "hint": "Có: mô hình tiêu hao hạn ngạch (gói cước hoặc đăng ký). Không: trả theo mức dùng, kể cả với nhà cung cấp đăng ký. Tự động: nhà cung cấp và các cửa sổ hạn ngạch đã khai báo quyết định.",
+        "auto": "Tự động",
+        "yes": "Có",
+        "no": "Không"
       }
     },
     "tree": {

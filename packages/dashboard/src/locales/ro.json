@@ -697,7 +697,15 @@
         "sourceDeclared": "Declarat",
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
-        "sourceHeader": "Antet furnizorului"
+        "sourceHeader": "Antet furnizorului",
+        "lastResortTitle": "Modele cu cotă la final",
+        "lastResortBy": "Consumă o cotă: {{reason}}",
+        "lastResortLabel": "modele cu cotă la final",
+        "reason": {
+          "subscription": "abonament",
+          "flag": "marcat ca bazat pe cotă",
+          "declared-window": "fereastră de cotă declarată"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nu a acționat",
@@ -1922,7 +1930,10 @@
         "createPassthrough": "Creează passthrough",
         "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii „$t(common.routingPolicies.labels.quota-reserve)”; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriority": "Prioritate pentru cotă",
-        "quotaPriorityToggle": "Router cu prioritate pentru cotă"
+        "quotaPriorityToggle": "Router cu prioritate pentru cotă",
+        "quotaLastResort": "Modelele cu cotă la final",
+        "quotaLastResortHint": "Un model care consumă o cotă (un abonament sau o fereastră de cotă declarată) trece după celelalte modele ale acestui router. Nimic nu se elimină: dacă rămân doar modele cu cotă, ele servesc în continuare. Un model numit explicit de cerere nu este mutat.",
+        "quotaLastResortToggle": "Trimite modelele cu cotă la final"
       }
     },
     "orchestrator": {
@@ -2567,6 +2578,13 @@
         "authorizeFirst": "Autorizați cu GitHub înainte de salvare.",
         "noAccess": "Acest cont nu are acces la GitHub Copilot.",
         "unreachable": "GitHub nu poate fi accesat. Încercați din nou."
+      },
+      "quotaBased": {
+        "label": "Modele bazate pe cotă",
+        "hint": "Da: modelele consumă o cotă (plan sau abonament). Nu: plată pe utilizare, chiar și la un furnizor cu abonament. Automat: decid furnizorul și ferestrele de cotă declarate.",
+        "auto": "Automat",
+        "yes": "Da",
+        "no": "Nu"
       }
     },
     "tree": {
