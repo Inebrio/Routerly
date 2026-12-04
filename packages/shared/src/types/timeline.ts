@@ -59,6 +59,8 @@ export interface TimelineEvent {
   /** True on the attempt that answered the client */
   final?: boolean;
   blockedBy?: string;
+  /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
+  routingReserve?: number;
   errorMessage?: string;
   /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
   clientAborted?: true;

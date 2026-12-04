@@ -369,8 +369,8 @@ export async function scoreCandidates(
   const compactor = activeCompactor(router.compactor);
   const compactorActive = compactor !== undefined && compactor.mode !== 'never' && compactor.policies.some(p => p.enabled);
 
-  // The decision policy's own entries (calls, outcome, abstention reason) also go in the returned trace, so
-  // route preview and simulation show them, not only the live stream of a real request.
+  // The decision and llm policies' own entries (calls, outcome, abstention reason, attempts of the reserves) also go in the
+  // returned trace, so route preview and simulation show them, not only the live stream of a real request (ROUT-1118).
   const decisionEntries: TraceEntry[] = [];
   const emitDecision = (entry: TraceEntry): void => { decisionEntries.push(entry); emit?.(entry); };
 
@@ -383,7 +383,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);

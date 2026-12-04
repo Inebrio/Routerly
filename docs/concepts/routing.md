@@ -169,6 +169,17 @@ Uses a separate LLM call to decide which model to route to, based on request con
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `thinking` | `boolean` | `false` | If `true` and the routing model supports extended thinking (e.g. Claude with thinking capability), the routing call uses it for more accurate decisions. **Warning:** this increases routing latency significantly. |
+| `routingModelId` | `string` | router `routingModelId` | The routing model of this policy. Absent = the router's `routingModelId` (see precedence below). |
+| `fallbackModelIds` | `string[]` | router `fallbackRoutingModelIds` | Reserve routing models, tried in order. `[]` = no reserve, even if the router has some. |
+| `timeoutMs` | `integer` | none | Whole time budget of the policy, 500 to 120000 ms. Absent = each model keeps its own provider timeout. |
+
+**Which models ask, in order (ROUT-1118).** One precedence decides the models of this policy, the same one the privacy diagnostics and the effective routing use: the policy's `routingModelId` and `fallbackModelIds` when set, otherwise the router's `routingModelId` and `fallbackRoutingModelIds`. No migration: a router that has no routing model keeps routing as before, and no policy is switched on by it. The effective routing of a router reports the model, the reserves, the time budget and the source (`policy` or `router`) in `effectiveRouting.llmRouting`.
+
+**An unusable answer moves on.** The main model is asked first. Its answer is unusable when it is not JSON, when it names none of the candidates, or when the call fails, times out or is refused by the budget or the privacy requirements. The next reserve is then asked. Only the last model of the chain tries a repair call, so a model that answers badly does not cost a second call before its reserve is tried. Entries of a usable answer that name no candidate are dropped; the valid ones are kept.
+
+**Time budget.** With `timeoutMs`, the whole policy waits at most that long: the models left share the time left, each attempt gets an equal share (at least 500 ms) and is aborted when it runs out, then the next model is tried. A model that is skipped because the budget is already used is recorded as `timeout`.
+
+**When every model fails.** The request is still served with neutral scores, as before. The trace records `router:policies-failed` with the error, which lists every attempt and its reason (`model (code: reason)`, no prompt and no secret), and `llm-policy:unavailable` with the same `attempts` (`model`, `status` `ok`/`failed`/`timeout`/`skipped`, `code`, `reason`, `latencyMs`). The `llm-policy:result` entry names the model that answered and its `reserve` position (0 = the main model). The usage record of a routing call answered by a reserve carries `routingReserve` (1 = the first reserve); it is absent for the main model.
 
 **What the routing model sees and how stable it is.** The routing call gets the system prompt and the last user message as text, without `<system-reminder>` blocks (Claude Code adds them before the real request). With `maxUserMessageChars` set, the request keeps its tail (the actual question) and the system prompt gets what is left of the budget. The call uses temperature 0 so the same request gets the same scores; reasoning models (`o*`, `gpt-5*`) reject temperature, so with them the scores can still vary slightly between identical requests. Choose a non-reasoning routing model (e.g. `gpt-4.1-nano`, `gpt-4o-mini`) when repeatable choices matter.
 

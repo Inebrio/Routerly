@@ -54,6 +54,8 @@ export interface TrackUsageParams {
   /** Experiment that routed this call, and the variant it drew (T71) */
   experimentId?: string;
   experimentVariantId?: string;
+  /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
+  routingReserve?: number;
   /** Set when this call was forwarded through an Orchestrator (RTR-02). */
   orchestratorId?: string;
   /** Set when a passthrough exception rule diverted this call. */
@@ -131,6 +133,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.experimentId ? { experimentId: params.experimentId } : {}),
     ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
   };

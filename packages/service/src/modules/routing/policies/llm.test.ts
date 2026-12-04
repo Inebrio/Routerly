@@ -75,6 +75,7 @@ function makeSuccessResponse(routing: { model: string; point: number }[]) {
 
 describe('llmPolicy', () => {
   it('throws when routingModelId is not configured', async () => {
+    mockModelsAndRouters([candidateA, candidateB, routingModel], [router])
     await expect(llmPolicy(makeInput({}))).rejects.toThrow('routingModelId not configured')
   })
 

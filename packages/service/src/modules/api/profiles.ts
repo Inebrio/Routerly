@@ -14,7 +14,7 @@ import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -50,8 +50,8 @@ const routingPolicySchema = z.object({
     windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
     return;
   }
-  if (p.type !== 'context' && p.type !== 'quota-reserve') return;
-  const r = (p.type === 'context' ? contextPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
+  if (p.type !== 'context' && p.type !== 'quota-reserve' && p.type !== 'llm') return;
+  const r = (p.type === 'context' ? contextPolicyConfigSchema : p.type === 'llm' ? llmPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */

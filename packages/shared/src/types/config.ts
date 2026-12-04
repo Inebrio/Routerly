@@ -1136,6 +1136,15 @@ export interface RouterProfileRef {
  * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
  * at a routing profile that no longer exists: routing then uses the default policies.
  */
+/** The models and time budget the `llm` routing policy really uses (ROUT-1118), read-only. */
+export interface RouterEffectiveLlmRouting {
+  model: string;
+  fallbackModelIds: string[];
+  timeoutMs?: number;
+  /** `policy` when the enabled llm policy names its own model, `router` when it inherits the router field. */
+  source: 'policy' | 'router';
+}
+
 export interface RouterEffectiveRouting {
   routingProfile: RouterProfileRef | null;
   optimizerProfile: RouterProfileRef | null;
@@ -1145,6 +1154,8 @@ export interface RouterEffectiveRouting {
   rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
+  /** Present when an enabled `llm` policy runs: the model, reserves and time budget it really uses. */
+  llmRouting?: RouterEffectiveLlmRouting;
 }
 
 /** Maps a ProfileKind to its concrete profile type. */
@@ -2299,6 +2310,8 @@ export interface UsageRecord {
    * (and model) that actually executed the call — never the Orchestrator.
    */
   orchestratorId?: string;
+  /** Routing calls only: the reserve model that made the call (1 = first reserve); absent for the main model (ROUT-1118). */
+  routingReserve?: number;
   /** Set when the call was diverted by a passthrough exception rule. Absent otherwise. */
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */

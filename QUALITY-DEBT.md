@@ -96,6 +96,11 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 - Decision models — storage held price 0 for a provider with no published price and `listedPrice` showed 0 as `-`: a second mechanism for «price not tracked». Status: fixed in ROUT-547 (25/11/2026): the price is absent (`hasPrice`), `listedPrice` is removed, the migration clears the stored 0.
 
+## Added by ROUT-1118 (llm routing policy, 04/12/2026)
+- `llm` routing policy — `llmChat` may override the `thinking: false` the policy asks for the routing model (noted at planning, 04/12/2026, to verify with a call trace), and the repair call (`repairRoutingResponse`, last model of the chain only) is a second routing call with no user request in it, so it costs a call on a model that already answered badly. Good: the policy's thinking choice is respected by `llmChat`, and the repair is an explicit, traced decision. Where: `routing/policies/llm.ts` (`repairRoutingResponse`), `reverse-proxy/execute.ts` (`llmChat`). Status: open.
+- `llm` routing policy — `policy:error:llm` and `router:policies-failed` reach the dashboard and the CLI as English text only; the new `llm-policy:result` / `llm-policy:unavailable` attempts have no screen yet (follow-up ROUT-1120). Where: `TraceEntryRenderer`, `routingPolicyValidation.ts`. Status: open (ROUT-1120).
+- Profile routes (`service/src/modules/api/profiles.ts`) — the `timeoutMs` of an `llm` policy is validated with the zod body (`fieldErrors`), not the error contract with `fields[].path`, the same debt as the other policy configs above. Status: open.
+
 ## Added by ROUT-237 (Passthrough exceptions rework, 15/11/2026)
 - Router PUT read-modify-write — the CLI (`exception add|remove|move`) reads the router, edits the list and PUTs the whole router; two concurrent writers: the last one wins. Needs a version check (etag / `updatedAt`) on `PUT /api/routers/:id`. Where: `packages/cli/src/commands/router.ts`, `service/src/modules/api/api.ts`. Status: open (to verify under concurrency).
 - Usage list — no filter on `routedBy` (the badge shows under the model id; the filter would need a query parameter on `/api/usage` and the four call sites in `UsagePage.tsx`). Status: open.
