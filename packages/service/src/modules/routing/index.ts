@@ -3,14 +3,13 @@ import { defineModule, shortCircuit, type Processor, type RouterlyModule, type S
 import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
 import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
-import { weightOrder } from '../reverse-proxy/candidate-loop.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
-import { addRoutingDecision, isToolLoopContinuation, rememberToolLoopModel } from './routingMemoryStore.js'
+import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -231,11 +230,11 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // keepModelInToolLoop: remember the model the first round is tried on (both lanes). The lanes try
-    // the heaviest candidate first, so the list order is not the one to remember.
-    const firstTried = ctx.candidates ? weightOrder(ctx.candidates)[0] : undefined;
-    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && firstTried && !isToolLoopContinuation(ctx.request)) {
-      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, firstTried.model)
+    // keepModelInToolLoop: remember the model that serves each round of a turn (both lanes). On a
+    // pinned round it is the same model; when the remembered one is no longer valid, the round is
+    // routed again and the new model is what the following rounds keep.
+    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0]) {
+      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
     }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return

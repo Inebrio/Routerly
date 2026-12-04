@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MANCATA",
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
+      "toolLoopKept": {
+        "title": "Stesso modello durante l'uso dei tool",
+        "text": "I risultati dei tool di questo turno vanno al modello scelto al primo giro: {{model}}."
+      },
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "policyScores": "PUNTEGGI POLICY",
       "weight": "Peso {{value}}",
