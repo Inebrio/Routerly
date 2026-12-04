@@ -22,10 +22,10 @@ import { FakeAnthropic, CACHE_TTL_MS, prefixViolations } from './fake-anthropic.
 // before the provider: a fake Anthropic that simulates the prompt cache and records the bytes sent.
 // Auth is replaced by the router that the route receives (auth has its own tests).
 
-function anthropicModel(id: string): ModelConfig {
+function anthropicModel(id: string, cost = { inputPerMillion: 1, outputPerMillion: 5 }): ModelConfig {
   return {
     id, name: id, provider: 'anthropic', endpoint: 'https://api.anthropic.com', apiKey: 'sk-ant-test-not-real',
-    cost: { inputPerMillion: 1, outputPerMillion: 5 }, contextWindow: 200_000,
+    cost, contextWindow: 200_000,
   }
 }
 
@@ -130,16 +130,16 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
     expect(fake.requests[2]!.usage.cache_read_input_tokens).toBeGreaterThan(fake.requests[1]!.usage.cache_read_input_tokens)
   })
 
-  // Two models and no policy: they tie and the selector draws one of them. The draw is fixed so
-  // that routing prefers claude-a for the first request and claude-b from the second one on.
-  async function runTaskWithChangingPreference(keepModelInToolLoop: boolean): Promise<string[]> {
-    const router = routerWith(`r-keep-${keepModelInToolLoop}`, ['claude-a', 'claude-b'], { keepModelInToolLoop })
-    seed([anthropicModel('claude-a'), anthropicModel('claude-b')], router)
+  // A cheaper model joins the router after the first request, so the `cheapest` policy prefers it
+  // from the second one on. No tie: ties are drawn at random and the candidates have no fixed order.
+  async function runTaskWithCheaperModelJoining(keepModelInToolLoop: boolean): Promise<string[]> {
+    const router = routerWith(`r-keep-${keepModelInToolLoop}`, ['claude-a'], {
+      keepModelInToolLoop, policies: [{ type: 'cheapest', enabled: true, config: {} }],
+    })
+    seed([anthropicModel('claude-a'), anthropicModel('claude-b', { inputPerMillion: 0.1, outputPerMillion: 0.5 })], router)
     const app = await appFor(router)
-    const draw = vi.spyOn(Math, 'random')
 
-    await runTask(app, 'claude-a', { beforeStep: (step) => { draw.mockReturnValue(step === 0 ? 0 : 0.99) } })
-    draw.mockRestore()
+    await runTask(app, 'claude-a', { beforeStep: (step) => { if (step === 1) router.models.push({ modelId: 'claude-b' }) } })
     await app.close()
 
     expect(fake.requests).toHaveLength(TASK_STEPS)
@@ -147,12 +147,12 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
   }
 
   it('keepModelInToolLoop on, two models: the task keeps the model of its first request', async () => {
-    expect(await runTaskWithChangingPreference(true)).toEqual(['claude-a', 'claude-a', 'claude-a'])
+    expect(await runTaskWithCheaperModelJoining(true)).toEqual(['claude-a', 'claude-a', 'claude-a'])
     expect(prefixViolations(fake.requests)).toEqual([])
   })
 
   it('negative case: keepModelInToolLoop off, the model switch inside the task is reported and the history is not rewritten', async () => {
-    expect(await runTaskWithChangingPreference(false)).toEqual(['claude-a', 'claude-b', 'claude-b'])
+    expect(await runTaskWithCheaperModelJoining(false)).toEqual(['claude-a', 'claude-b', 'claude-b'])
     expect(prefixViolations(fake.requests)).toEqual([{ kind: 'model-switch', index: 1 }])
     // The new model has no cache of this prefix: it is paid again.
     expect(fake.requests[1]!.usage.cache_read_input_tokens).toBe(0)
