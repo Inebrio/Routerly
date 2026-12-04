@@ -24,6 +24,7 @@ import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
 
@@ -1351,6 +1352,20 @@ describe('quota last resort (ROUT-1059)', () => {
     const result = await routeRequest(request, quotaRouter(['claude', 'deepseek', 'ollama'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
 
     expect(result.models.map(m => m.model)).toEqual(['deepseek', 'ollama', 'claude'])
+  })
+
+  it('weights decrease strictly over the merged list, so the candidate loop tries every kept model before a demoted one', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('copilot', 'github-copilot'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'copilot', 'deepseek'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'copilot', 'deepseek'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models[0]!.model).toBe('deepseek')
+    const tried: string[] = []
+    await runCandidateLoop(result.models, async (c) => { tried.push(c.model); return false }, () => {})
+    expect(tried).toEqual(result.models.map(m => m.model))
+    expect(tried[0]).toBe('deepseek')
   })
 
   it('without the flag the order is unchanged (absent = false, existing routers do not move)', async () => {
