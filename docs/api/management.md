@@ -2634,6 +2634,8 @@ GET /api/traces/:id
 
 Returns the routing trace (`{ trace: [...], open }`) of a request still in the in-memory buffer (5 minutes). `open` is `true` while the request is still being served (entries can still arrive) and `false` once the trace is closed. All trace entries are stored out-of-band; the wire response sent to your API client is never modified. The durable copy is on the request's usage record.
 
+The trace says what the client asked before anything rewrote the request: the `request:received` entry (emitted at ingress, before the optimizers, the compactor and routing) carries `shape` (`chat`, `responses`, `anthropic`), `model` as requested, `messageCount`, `toolCount`, `stream`, `estimatedInputTokens`, and the settings the client sent when it sent them: `effort`, `maxOutputTokens`, `verbosity`, `thinking`. An absent field means the client did not send it. It never holds message text, so it is readable without `trace:read`. `model:success` carries `stopReason` and `toolCalls` when the lane has them (raw on the verbatim lanes, the chat `finish_reason` on the SDK lanes), and every routing call's `model:request` and `model:success` carry `purpose`.
+
 Every entry carries where it came from, so a consumer can group a request by phase or by module without knowing who produced it:
 
 | Field | Description |

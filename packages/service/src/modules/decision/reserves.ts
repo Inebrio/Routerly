@@ -39,6 +39,7 @@ export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecisio
       outcome: outcome.ok ? 'success' : 'error',
       ...(outcome.ok ? {} : { errorMessage: outcome.error }),
       callType: 'routing',
+      purpose: 'decision',
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
       ...(env.token?.id ? { tokenId: env.token.id } : {}),
       ...(env.orchestratorId ? { orchestratorId: env.orchestratorId } : {}),

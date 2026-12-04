@@ -7,6 +7,7 @@ import type {
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
+import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
 import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { calculateCost } from '../../../lib/cost.js';
@@ -310,6 +311,10 @@ export async function* streamOpenAIOAuthChunks(
   let outcome: 'success' | 'error' = 'error';
   let inputTokens = 0;
   let outputTokens = 0;
+  // The provider's own answer status (Responses `status`, or its `incomplete_details.reason`) and the number of
+  // function_call items, read from `response.completed` (ROUT-1102). Absent until that event arrives.
+  let providerStop: string | undefined;
+  let providerToolCalls: number | undefined;
   let errorMessage = 'openai-oauth stream ended without a result';
   let failure: unknown;
 
@@ -347,6 +352,7 @@ export async function* streamOpenAIOAuthChunks(
       body: JSON.stringify(buildCodexPayload(normalizeForModel(body as unknown as ChatCompletionRequest, model) as unknown as Record<string, unknown>, modelId, opts.callSettings?.applied)),
     });
 
+    recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
     log.info(
       { oauth: true, provider: 'openai-oauth', modelId: model.id, status: upstream.status, traceId: opts.traceId },
       'openai-oauth pass-through',
@@ -419,6 +425,11 @@ export async function* streamOpenAIOAuthChunks(
           const usage = data.response?.usage ?? {};
           inputTokens = usage.input_tokens ?? 0;
           outputTokens = usage.output_tokens ?? 0;
+          const reason = data.response?.incomplete_details?.reason;
+          const status = data.response?.status;
+          if (typeof reason === 'string') providerStop = reason;
+          else if (typeof status === 'string') providerStop = status;
+          providerToolCalls = nextSlot;
           return [];
         }
         case 'response.failed':
@@ -475,6 +486,8 @@ export async function* streamOpenAIOAuthChunks(
         details: {
           modelId: model.id, inputTokens, outputTokens, latencyMs, totalCostUsd,
           tokensPerSec: latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0,
+          ...(providerStop !== undefined ? { stopReason: providerStop } : {}),
+          ...(providerToolCalls !== undefined ? { toolCalls: providerToolCalls } : {}),
         },
       });
     } else {
@@ -488,6 +501,8 @@ export async function* streamOpenAIOAuthChunks(
         ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
         ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
+        ...(providerStop !== undefined && outcome === 'success' ? { stopReason: providerStop } : {}),
+        ...(providerToolCalls !== undefined && outcome === 'success' ? { toolCalls: providerToolCalls } : {}),
       }).catch(() => {});
     }
   }

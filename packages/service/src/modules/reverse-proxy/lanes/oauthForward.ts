@@ -4,6 +4,7 @@ import type { AppliedCallConfig, CallSettings, CompactorCallStat, ModelConfig } 
 import { protocolError, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
+import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
@@ -41,6 +42,8 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     details: {
       modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
+      ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
+      ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     },
     ...(u.text ? { content: { responseText: u.text } } : {}),
   });
@@ -246,6 +249,7 @@ export async function forwardAnthropicOAuth(
     return reply.code(502).send(failure.body);
   }
 
+  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
   request.log.info(
     {
       oauth: true,
@@ -279,6 +283,8 @@ export async function forwardAnthropicOAuth(
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
       ...(trace?.compactor ? { compactor: trace.compactor } : {}),
+      ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
+      ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     }).catch(() => {});
   };
 
@@ -376,6 +382,7 @@ export async function forwardAnthropicApiKey(
     return reply.code(502).send(failure.body);
   }
 
+  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
   request.log.info(
     { provider: model.provider, modelId: model.id, path: url, upstreamHost: new URL(targetUrl).host, status: upstream.status, routerId },
     'api-key pass-through',
@@ -401,6 +408,8 @@ export async function forwardAnthropicApiKey(
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
       ...(trace?.compactor ? { compactor: trace.compactor } : {}),
+      ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
+      ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     }).catch(() => {});
   };
 

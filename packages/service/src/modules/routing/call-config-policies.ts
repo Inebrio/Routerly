@@ -192,6 +192,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       routerId: env.router.id,
       router: env.router,
       callType: 'routing',
+      purpose: 'call-config',
       ...(env.token !== undefined ? { token: env.token } : {}),
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
       ...(env.emit !== undefined ? { emit: env.emit } : {}),

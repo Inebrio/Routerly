@@ -5,6 +5,7 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines } from '../lib/call-config.js';
+import { callFactsLines, requestFromTrace, type CallFactsRecord } from '../lib/call-facts.js';
 
 /** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
 const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) => {
@@ -553,6 +554,29 @@ Examples:
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);
         if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report call ── (ROUT-1102)
+  cmd.command('call <id>')
+    .description('Show what one call carried: what the client asked, how the answer ended, routing purpose and subscription quota (no prompt or answer text)')
+    .option('--json', 'Output as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report call 3f2b1c4d-...
+  routerly report call 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<CallFactsRecord>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        if (opts.json) {
+          console.log(JSON.stringify({ request: requestFromTrace(rec) ?? null, stopReason: rec.stopReason ?? null, toolCalls: rec.toolCalls ?? null, purpose: rec.purpose ?? null, billing: rec.billing ?? null, quota: rec.quota ?? null }, null, 2));
+          return;
+        }
+        for (const line of callFactsLines(rec)) console.log(line);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

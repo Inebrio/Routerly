@@ -199,6 +199,11 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
+| `billing` | `"subscription"` | Subscription connection (ROUT-1102); absent on pay-per-use and on older records |
+| `quota` | `array` | Provider quota windows read on this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`); subscription connections only, absent when no header came back |
+| `purpose` | `string` | Routing calls only: `llm`, `semantic-intent`, `decision`, `call-config` or `ranking` |
+| `stopReason` | `string` | The provider's stop value for the answer, when given; absent otherwise |
+| `toolCalls` | `number` | Tool calls in the answer, when given; absent otherwise |
 | `privacyRequirements` | `object` | Optional [privacy requirements](../concepts/privacy.md): `{ zeroRetention?, noTraining?, regions?, verifiedOnly? }`. Merged with a bound routing profile's |
 | `slug` | `string` | Only on `kind: "passthrough"`: the URL path segment at `/passthrough/<slug>/*` |
 
@@ -285,6 +290,11 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `latencyMs` | `number` | Forwarding start to last byte received |
 | `outcome` | `string` | `"success"`, `"error"`, or `"blocked"` |
 | `orchestratorId` | `string` | Set when the call was forwarded through an Orchestrator; `routerId`/`modelId` still identify the Router and model that actually executed it |
+| `billing` | `"subscription"` | Set when the connection is billed by subscription (`anthropic-oauth`, `openai-oauth`). Absent on pay-per-use connections and on records written before 0.6.2 |
+| `quota` | `array` | Subscription connections only: the quota windows the provider reported in the headers of this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`). Absent when the call carried no quota header; records written before 0.6.2 have no field, which means not recorded |
+| `purpose` | `string` | Routing calls only: the kind of policy that made the call: `llm`, `semantic-intent`, `decision`, `call-config`, `ranking` |
+| `stopReason` | `string` | The stop value for the answer: the raw provider value on the verbatim Anthropic and OpenAI OAuth lanes (`end_turn`, `tool_use`), and on the SDK lanes the chat `finish_reason` the adapter produced from it (`stop`, `tool_calls`, `length`). Absent when the lane has none; never invented |
+| `toolCalls` | `number` | Tool calls in the answer. Absent when the lane does not get the count from the provider |
 
 This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first. A fresh install writes `usageRetention: { "maxAgeDays": 366, "maxSizeMb": 500 }` into `settings.json` when it creates that file, so its history stays bounded; 366 days keeps a full year for yearly spend limits (a lower `maxAgeDays`, or a `maxSizeMb` smaller than a year of calls, makes those limits see less than a year). An existing install keeps what its `settings.json` says: when `usageRetention` is absent there is no limit, and the service logs a warning at startup. Routerly does not rotate or archive the file on its own.
 

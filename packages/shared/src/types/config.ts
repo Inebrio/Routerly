@@ -2206,6 +2206,22 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/** What a routing call (`callType: 'routing'`) decided for: the kind of policy that made it (ROUT-1102). */
+export const ROUTING_PURPOSES = ['llm', 'semantic-intent', 'decision', 'call-config', 'ranking'] as const;
+export type RoutingPurpose = (typeof ROUTING_PURPOSES)[number];
+
+/**
+ * Providers billed by a subscription (flat fee with a quota) rather than per token. The only
+ * list the usage record reads; the connection form reads it too.
+ */
+export const SUBSCRIPTION_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
+export type SubscriptionProvider = (typeof SUBSCRIPTION_PROVIDERS)[number];
+export const isSubscriptionProvider = (provider: string): provider is SubscriptionProvider =>
+  (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(provider);
+
+/** One provider quota window as read from the response headers of the call (ROUT-1102). */
+export type UsageQuotaReading = Pick<QuotaReading, 'window' | 'unit' | 'used' | 'limit' | 'resetsAt' | 'readAt'>;
+
 export interface UsageRecord {
   id: string;
   timestamp: string; // ISO 8601
@@ -2303,6 +2319,19 @@ export interface UsageRecord {
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Set when the connection is billed by subscription (SUBSCRIPTION_PROVIDERS). Absent on pay-per-use connections and on records written before 0.6.2. */
+  billing?: 'subscription';
+  /** Quota windows the provider reported in the headers of this call. Absent when the call carried none, or the connection is not a subscription. */
+  quota?: UsageQuotaReading[];
+  /** Set on routing calls only: the kind of policy that made the call (ROUT-1102). */
+  purpose?: RoutingPurpose;
+  /**
+   * The stop value for the answer. The raw provider value on the verbatim Anthropic and OpenAI OAuth lanes (`end_turn`, `tool_use`, `stop`);
+   * on the SDK lanes the chat `finish_reason` the adapter produced from it (Anthropic `tool_use` reads `tool_calls`). Absent when the lane has none.
+   */
+  stopReason?: string;
+  /** Number of tool calls in the answer. Absent when the lane does not get it from the provider. */
+  toolCalls?: number;
 }
 
 /** Per-model aggregate row in the GET /api/usage response (`byModel`). */

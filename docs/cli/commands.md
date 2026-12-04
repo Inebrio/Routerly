@@ -1064,6 +1064,14 @@ routerly router call-config set my-api --high-from-output-tokens 16000
 
 If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`. Profiles take the same fields as JSON (`routerly profiles update <id> --call-config @file`, with `policies[].config.mode` and the output thresholds).
 
+#### `routerly report call <id>`
+
+```
+routerly report call <usage-id> [--json]
+```
+
+Shows what one call carried, from its usage record and its trace: the request as the client sent it (client model, shape, stream, messages, tools, estimated input tokens, and the effort, max output tokens, verbosity and thinking the client asked for, only when it asked), the stop reason and the number of tool calls the provider reported (`not reported` when it did not), the routing purpose on a routing call, and the billing: `subscription` with the quota windows the provider reported on that call, or pay per use. Absent facts are shown as absent, never as defaults. The command never prints prompt or answer text. `--json` prints `{ request, stopReason, toolCalls, purpose, billing, quota }`. Requires `report:read`, like `routerly report calls`.
+
 #### `routerly report call-config <id>`
 
 ```

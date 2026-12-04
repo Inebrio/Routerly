@@ -179,30 +179,72 @@ export type CallShape = 'chat' | 'responses' | 'anthropic';
 
 const obj = (v: unknown): Record<string, unknown> | undefined =>
   v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : undefined;
-const has = (v: unknown): boolean => v !== undefined && v !== null;
 
-export function clientSentSettings(original: unknown, shape: CallShape): ClientSent {
+/** What the client asked for, as values (ROUT-1102). An absent field is absent here: never a default. */
+export interface ClientRequestSettings {
+  effort?: string;
+  maxOutputTokens?: number;
+  verbosity?: string;
+}
+
+const present = <T>(v: T | undefined | null): v is T => v !== undefined && v !== null;
+
+/**
+ * The single reader of the settings the client sent, per body shape. Both the trace fact
+ * (`request:received`) and the detection of client-sent settings below come from here.
+ */
+export function clientRequestSettings(original: unknown, shape: CallShape): ClientRequestSettings {
   const b = obj(original) ?? {};
+  const out: Record<string, unknown> = {};
+  const set = (key: keyof ClientRequestSettings, v: unknown): void => { if (present(v)) out[key] = v; };
   switch (shape) {
     case 'responses':
-      return {
-        effort: has(obj(b.reasoning)?.effort),
-        verbosity: has(obj(b.text)?.verbosity),
-        maxOutputTokens: has(b.max_output_tokens),
-      };
+      set('effort', obj(b.reasoning)?.effort);
+      set('verbosity', obj(b.text)?.verbosity);
+      set('maxOutputTokens', b.max_output_tokens);
+      break;
     case 'anthropic':
-      return {
-        effort: has(obj(b.output_config)?.effort),
-        verbosity: false,
-        maxOutputTokens: has(b.max_tokens),
-      };
+      set('effort', obj(b.output_config)?.effort);
+      set('maxOutputTokens', b.max_tokens);
+      break;
     default:
-      return {
-        effort: has(b.reasoning_effort),
-        verbosity: has(b.verbosity),
-        maxOutputTokens: has(b.max_tokens) || has(b.max_completion_tokens),
-      };
+      set('effort', b.reasoning_effort);
+      set('verbosity', b.verbosity);
+      set('maxOutputTokens', present(b.max_completion_tokens) ? b.max_completion_tokens : b.max_tokens);
   }
+  return out as ClientRequestSettings;
+}
+
+export function clientSentSettings(original: unknown, shape: CallShape): ClientSent {
+  const s = clientRequestSettings(original, shape);
+  return {
+    effort: present(s.effort),
+    verbosity: present(s.verbosity),
+    maxOutputTokens: present(s.maxOutputTokens),
+  };
+}
+
+/**
+ * Trace fact `request:received` (ROUT-1102): what the client sent, read from its body before any
+ * optimizer, compactor or routing step. Counts and settings only, never the text of a message.
+ */
+export function requestReceivedDetails(
+  original: unknown,
+  shape: CallShape,
+  facts: { messageCount: number; stream: boolean; estimatedInputTokens: number },
+): Record<string, unknown> {
+  const b = obj(original) ?? {};
+  const thinking = obj(b.thinking)?.type;
+  return {
+    shape,
+    ...(typeof b.model === 'string' ? { model: b.model } : {}),
+    messageCount: facts.messageCount,
+    toolCount: Array.isArray(b.tools) ? b.tools.length : 0,
+    stream: facts.stream,
+    estimatedInputTokens: facts.estimatedInputTokens,
+    ...clientRequestSettings(original, shape),
+    ...(typeof thinking === 'string' ? { thinking } : {}),
+  };
 }
 
 /** Applies the decision to one candidate model: what is sent, what is skipped and why. */

@@ -3531,6 +3531,32 @@ describe('GET /api/usage/:id', () => {
     expect(JSON.parse(res.body).id).toBe('r1')
   })
 
+  it('returns the call facts of ROUT-1102 additively (billing, quota, purpose, stop reason, request:received)', async () => {
+    setupAdminAuth()
+    const record = {
+      id: 'r-facts', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'claude', cost: null, outcome: 'success', callType: 'completion',
+      inputTokens: 10, outputTokens: 5, latencyMs: 40,
+      billing: 'subscription', quota: [{ window: 'unified-5h', unit: 'percent', used: 25, limit: 100, resetsAt: '2026-12-04T12:00:00.000Z', readAt: '2026-12-04T11:00:00.000Z' }],
+      stopReason: 'tool_use', toolCalls: 1,
+      trace: [{ message: 'request:received', panel: 'request', details: { shape: 'anthropic', model: 'claude', toolCount: 1, effort: 'high', maxOutputTokens: 4000, stream: false, messageCount: 2, estimatedInputTokens: 99 } }],
+    }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'usage') return [record]
+      return []
+    })
+
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage/r-facts', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body).toMatchObject({ billing: 'subscription', stopReason: 'tool_use', toolCalls: 1 })
+    expect(body.quota[0]).toMatchObject({ window: 'unified-5h', used: 25, limit: 100 })
+    expect(body.trace[0]).toMatchObject({ message: 'request:received', details: { effort: 'high', maxOutputTokens: 4000 } })
+  })
+
   it('resolves a record by its trace id (T53)', async () => {
     setupAdminAuth()
     const record = { id: 'r1', traceId: 'trace-9', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'm1', cost: 0.01, outcome: 'success', callType: 'completion', inputTokens: 10, outputTokens: 5, latencyMs: 100 }
