@@ -577,7 +577,7 @@
         "task": "任务指纹",
         "kept": "该步骤继续使用 {{model}}。",
         "releasedNoMemory": "该任务没有记住的模型（未保存，或超过 1 小时未使用）：已重新路由。",
-        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性或限额被排除）：已重新路由。",
+        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性、限额或价格上限被排除）：已重新路由。",
         "releasedNoAnchor": "缺少开启任务的用户消息：不会记住任何内容。",
         "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
         "failedError": "{{model}} 返回了错误。",
@@ -703,6 +703,13 @@
         "no_signal": "没有策略能区分这些候选"
       },
       "providerError": "提供商的回答",
+      "compat": {
+        "title": "已关闭推理",
+        "reason": {
+          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+        }
+      },
       "quota": {
         "sourceMeasured": "由 Routerly 测量",
         "demotesTitle": "移至末尾的模型",
@@ -719,7 +726,15 @@
         "sourceDeclared": "已申报",
         "demoted": "置于末尾",
         "priority": "优先路由",
-        "sourceHeader": "提供商头部"
+        "sourceHeader": "提供商头部",
+        "lastResortTitle": "配额模型置后",
+        "lastResortBy": "消耗配额：{{reason}}",
+        "lastResortLabel": "配额模型置后",
+        "reason": {
+          "subscription": "订阅",
+          "flag": "已标记为配额模型",
+          "declared-window": "已声明的配额窗口"
+        }
       },
       "decisionPolicy": {
         "abstained": "未生效",
@@ -739,6 +754,17 @@
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "promotionGuard": {
+        "title": "不升级",
+        "requested": "请求的模型",
+        "matched": "此路由器的模型",
+        "ceiling": "价格上限（输入与输出的平均值）",
+        "perMillion": "每 100 万 token {{price}}",
+        "unknown": "价格未知",
+        "noCeiling": "请求的模型没有价格：未排除任何模型。",
+        "excluded": "因价格更高而排除",
+        "keptUnknown": "已保留，价格未知（无法比较）"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "创建直通",
         "quotaPriorityHint": "优先路由在低于「$t(common.routingPolicies.labels.quota-reserve)」保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
         "quotaPriority": "配额优先级",
-        "quotaPriorityToggle": "配额优先路由"
+        "quotaPriorityToggle": "配额优先路由",
+        "quotaLastResort": "配额模型置后",
+        "quotaLastResortHint": "消耗配额（订阅或已声明的配额窗口）的模型会排在此路由器其他模型之后。不会删除任何模型：如果只剩配额模型，仍会提供服务。请求明确指定的模型不会被移动。",
+        "quotaLastResortToggle": "将配额模型置后"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "目标模型",
         "hint": "定义策略将过滤和选择的模型池。可选提示指导AI路由器何时选择每个模型。",
+        "orderHint": "顺序不会改变评分。评分相同的模型在首个被选中的模型之后按此顺序尝试；在 passthrough 路由器中，passthrough 条目的位置决定默认行为。",
         "endpointModel": "端点模型",
         "selectModel": "选择模型",
         "promptDefinition": "提示定义",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "保存前请先使用 GitHub 授权。",
         "noAccess": "此账户无权访问 GitHub Copilot。",
         "unreachable": "无法连接 GitHub。请重试。"
+      },
+      "quotaBased": {
+        "label": "配额模型",
+        "hint": "是：模型消耗配额（套餐或订阅）。否：即使是订阅类提供商也按量计费。自动：由提供商和已声明的配额窗口决定。",
+        "auto": "自动",
+        "yes": "是",
+        "no": "否"
       }
     },
     "tree": {

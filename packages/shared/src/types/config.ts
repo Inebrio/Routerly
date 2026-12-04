@@ -107,6 +107,12 @@ export interface ProviderConnection {
   catalogSeen?: string[];
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /**
+   * Explicit quota flag (ROUT-1059): `true` = its models draw on a quota (a plan, a subscription);
+   * `false` = pay-per-use even when the provider or a declared window says otherwise. Absent = decided
+   * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
+   */
+  quotaBased?: boolean;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -1518,6 +1524,12 @@ export interface RouterConfig {
    */
   quotaPriority?: boolean;
   /**
+   * Quota models last (ROUT-1059): a model of a connection that draws on a quota (`isQuotaModel`) goes
+   * after the other candidates, the same way as a demoted model; never removed. A model the request names
+   * explicitly is not demoted. Absent = false (existing routers); creation writes `true` by default. Kind `router` only.
+   */
+  quotaLastResort?: boolean;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
@@ -2180,6 +2192,24 @@ export type EmailConfig =
 // ─── Trace types ─────────────────────────────────────────────────────────────
 
 /** A single entry in a request trace log */
+/**
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * models, what the model named by the client put out of reach. Prices are the average of input and output,
+ * USD per 1M tokens.
+ */
+export interface PromotionGuardTrace {
+  /** Model name the client sent. */
+  requested: string;
+  /** Models of the router that name designates. */
+  matched: string[];
+  /** Highest price a candidate may have. Null = the requested model has no price, so nothing is excluded. */
+  ceiling: number | null;
+  /** Candidates removed before policies, ranking and fallback because they cost more. */
+  excluded: { model: string; price: number }[];
+  /** Candidates kept because their price is unknown and cannot be compared. */
+  priceUnknown: string[];
+}
+
 export interface TraceEntry {
   panel: string;
   message: string;

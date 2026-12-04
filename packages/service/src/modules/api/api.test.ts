@@ -76,7 +76,7 @@ vi.mock('bcrypt', () => ({
   default: { hash: vi.fn(async (p: string) => `hashed:${p}`), compare: vi.fn() },
 }))
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'test-uuid-1234') }))
-vi.mock('../reverse-proxy/lanes/openaiOAuthForward.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../reverse-proxy/lanes/openaiOAuthForward.js')>()), resolveCodexToken: vi.fn(), forwardOpenAIOAuthSSE: vi.fn() }))
+vi.mock('../reverse-proxy/lanes/openaiOAuthForward.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../reverse-proxy/lanes/openaiOAuthForward.js')>()), resolveCodexToken: vi.fn() }))
 vi.mock('../auth/totp.js', () => ({
   verifyTotp: vi.fn(() => true),
   generateTotpSecret: vi.fn(() => 'MOCK_SECRET_BASE32'),
@@ -8300,6 +8300,38 @@ describe('GET /api/usage/:id — permission denied', () => {
     const res = await app.inject({ method: 'GET', url: '/api/usage/r1', headers: { authorization: 'Bearer tok' } })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+})
+
+// ─── GET /api/usage/:id — price ceiling entry (ROUT-1067) ────────────────────
+
+describe('GET /api/usage/:id — router:promotion-guard entry', () => {
+  const entry = { panel: 'router-request', message: 'router:promotion-guard', details: { requested: 'a/cheap', matched: ['a/cheap'], ceiling: 1, excluded: [{ model: 'a/dear', price: 9 }], priceUnknown: [] } }
+  const record = { id: 'g1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'a/cheap', cost: 0, outcome: 'success', callType: 'completion', inputTokens: 1, outputTokens: 1, latencyMs: 1, trace: [entry] }
+
+  async function read(permissions: string[]) {
+    const user = { id: 'pg-id', email: 'pg@example.com', passwordHash: 'h', roleId: 'pg', routerIds: ['p1'] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'pg-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'pg', name: 'PG', permissions }]
+      if (t === 'usage') return [record]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage/g1', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it('is returned to a reader with report:read', async () => {
+    const res = await read(['report:read'])
+    expect(res.statusCode).toBe(200)
+    expect(res.json().trace).toEqual([entry])
+  })
+
+  it('is refused without report:read', async () => {
+    expect((await read(['router:read'])).statusCode).toBe(403)
   })
 })
 
@@ -17193,5 +17225,66 @@ describe('integrations (ROUT-878)', () => {
       setupIntegrations([hook])
       expect((await call('POST', '/api/integrations/w/test')).json()).toEqual({ ok: false, code: 'http_error', status: 502, message: 'Webhook returned HTTP 502' })
     })
+  })
+})
+
+describe('router quotaLastResort (ROUT-1059)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('a new router of kind router is written with quotaLastResort true unless the body says false', async () => {
+    expect((await call('POST', { name: 'New' })).json().quotaLastResort).toBe(true)
+    expect((await call('POST', { name: 'New', quotaLastResort: false })).json().quotaLastResort).toBe(false)
+  })
+
+  it('PUT stores the boolean; an absent flag stays absent (= false) on routers saved before ROUT-1059', async () => {
+    expect((await call('PUT', { quotaLastResort: false }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(false)
+    expect((await call('PUT', { name: 'R2' }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(true)
+    expect((await call('PUT', { name: 'R2' })).json().quotaLastResort).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', quotaLastResort: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('rejects quotaLastResort true on passthrough and orchestrator routers', async () => {
+    const fields = [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }]
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const post = await call('POST', { name: 'X', kind, quotaLastResort: true })
+      expect(post.statusCode).toBe(400)
+      expect(post.json().fields).toEqual(fields)
+      const put = await call('PUT', { quotaLastResort: true }, adminUser, { kind })
+      expect(put.statusCode).toBe(400)
+      expect(put.json().fields).toEqual(fields)
+    }
+  })
+
+  it('drops a stored quotaLastResort when the router leaves kind router', async () => {
+    const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaLastResort: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().quotaLastResort).toBeUndefined()
+  })
+
+  it('returns 403 without router:write (read-only role), and writes nothing', async () => {
+    const res = await call('PUT', { quotaLastResort: false }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })

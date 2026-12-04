@@ -1,5 +1,7 @@
-import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
-import { listEffectiveModels } from '../provider/list-effective.js';
+import { DEFAULT_RANKING_ALGORITHM, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
+import { readConfig } from '../config/loader.js';
+import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable } from '../resilience/filter.js';
@@ -98,7 +100,7 @@ export interface ScoringResult {
   demoteReasons: Map<string, string[]>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
-  /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
+  /** Prefix trace: promotion guard?, privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
 }
@@ -190,6 +192,26 @@ export async function scoreCandidates(
     const wanted = candidates.filter(c => c.model.id === request.model);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
+  }
+
+  // ── No promotion beyond the requested model (ROUT-1067) ──────────────────
+  // Before every other filter, so no later step (policies, ranking, reserves, a resilience fallback)
+  // can bring a costlier model back.
+  let guardTraceEntry: TraceEntry | undefined;
+  // Suffix of the refusals below when the rule had removed candidates, so the caller can say so.
+  let guardSuffix = '';
+  if (promotionGuardApplies(router, request.model)) {
+    // A requested model that is switched off still sets the ceiling, or switching it off would open the promotion.
+    const pool = missingModelIds.length > 0 ? await listEffectiveModelsIncludingDisabled() : allModels;
+    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates);
+    candidates = guard.candidates;
+    if (guard.trace) {
+      guardTraceEntry = te('router-request', 'router:promotion-guard', { ...guard.trace });
+      emit?.(guardTraceEntry);
+      if (guard.trace.excluded.length > 0) guardSuffix = `: ${COSTLIER_EXCLUDED}`;
+    }
+    // Message prefix `no_models_available` is pattern-matched by routing/index.ts.
+    if (candidates.length === 0) throw new Error(`no_models_available: ${COSTLIER_EXCLUDED}`);
   }
 
   // ── Pre-filtro privacy ───────────────────────────────────────────────────
@@ -299,7 +321,7 @@ export async function scoreCandidates(
   if (validCandidates.length === 0) {
     // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_limits_exceeded');
+    throw new Error(`all_models_limits_exceeded${guardSuffix}`);
   }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
@@ -338,7 +360,7 @@ export async function scoreCandidates(
     emit?.(bypassEntry);
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
-      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
+      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry],
       ...(pinned ? { pinnedModel: pinned.model.id } : {}),
     };
     return {
@@ -495,6 +517,21 @@ export async function scoreCandidates(
     if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
     demoteReasons.get(c.model.id)!.push('resilience');
   }
+  // Quota last resort (ROUT-1059): a model that draws on a quota goes after the others, as a demoted one,
+  // unless the client names it. Never removed: when only quota models remain, they are served.
+  if (router.quotaLastResort === true) {
+    const connections = await readConfig('connections');
+    for (const c of validCandidates) {
+      if (policyExcludes.has(c.model.id) || c.model.id === request.model) continue;
+      const connectionId = (c.model as { connectionId?: string }).connectionId;
+      const connection = connections.find(x => x.id === connectionId);
+      const reason = quotaModelReason(connection);
+      if (reason === null) continue;
+      if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
+      demoteReasons.get(c.model.id)!.push('quota-last-resort');
+      emit?.(te('router-response', 'router:quota-model', { model: c.model.id, connection: connection?.id, reason }));
+    }
+  }
   if (demoteReasons.size > 0) {
     log?.info({ demoted: Object.fromEntries(demoteReasons) }, 'routing: models demoted by policies');
     emit?.(te('router-response', 'router:demotes', { demoted: Object.fromEntries(demoteReasons) }));
@@ -503,13 +540,14 @@ export async function scoreCandidates(
   if (scoringCandidates.length === 0) {
     // Message `all_models_excluded_by_policies` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_excluded_by_policies');
+    throw new Error(`all_models_excluded_by_policies${guardSuffix}`);
   }
 
   const scoringIds = new Set(scoringCandidates.map(c => c.model.id));
   const successfulResults = policyResults.filter(r => !r.failed);
 
   const trace: TraceEntry[] = [
+    ...(guardTraceEntry ? [guardTraceEntry] : []),
     ...(privacyTraceEntry ? [privacyTraceEntry] : []),
     ...(resilienceTraceEntry ? [resilienceTraceEntry] : []),
     intakeEntry,
@@ -632,8 +670,12 @@ export async function routeRequest(
   const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
-  const finalCandidates = (last ? [...first.models, ...last.models] : first.models)
-    .map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
+  // Each group is weighted on its own (n..1) and the candidate loop tries the heaviest first, so after
+  // concatenating them the weights are reassigned by position: a demoted model can never outweigh a kept one.
+  const merged = last
+    ? [...first.models, ...last.models].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
+    : first.models;
+  const finalCandidates = merged.map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
   // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
   // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
   const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;

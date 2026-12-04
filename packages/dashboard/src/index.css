@@ -1509,6 +1509,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 }
 .sortable-row.dragging { opacity: 0.5; }
 .sortable-row.drop-target { border-color: var(--primary); }
+/* A row with no label above its content (lone pass-through badge): handle, arrows and remove centred on the row. */
+.sortable-row.centered { align-items: center; }
+.sortable-row.centered .sortable-handle, .sortable-row.centered .sortable-order, .sortable-row.centered .sortable-actions { padding-top: 0; }
+/* Stack of fields inside a row, and the small label above a row field (routing target models). */
+.sortable-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sortable-field-label { display: block; margin-bottom: 4px; font-size: 0.75rem; color: var(--text-secondary); }
 .sortable-handle { cursor: grab; color: var(--text-muted); display: flex; align-items: center; padding-top: 22px; }
 .sortable-handle[aria-disabled='true'] { cursor: default; opacity: 0.4; }
 .sortable-order { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }

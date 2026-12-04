@@ -577,7 +577,7 @@
         "task": "Cap jari tugas",
         "kept": "Langkah ini kekal pada {{model}}.",
         "releasedNoMemory": "Tiada model diingati untuk tugas ini (tiada yang disimpan, atau tidak digunakan melebihi 1 jam): dihalakan semula.",
-        "releasedNotEligible": "{{model}} tidak dapat melayan (dibuang, atau dikecualikan oleh privasi, daya tahan atau had): dihalakan semula.",
+        "releasedNotEligible": "{{model}} tidak dapat melayan (dibuang, atau dikecualikan oleh privasi, daya tahan, had atau siling harga): dihalakan semula.",
         "releasedNoAnchor": "Mesej pengguna yang membuka tugas tiada: tiada apa-apa diingati.",
         "fallback": "{{pinned}} gagal; {{served}} menjawab dan memegang tugas ini.",
         "failedError": "{{model}} memulangkan ralat.",
@@ -703,6 +703,13 @@
         "no_signal": "tiada dasar yang membezakan calon"
       },
       "providerError": "Jawapan pembekal",
+      "compat": {
+        "title": "Penaakulan dimatikan",
+        "reason": {
+          "missing_reasoning": "Giliran terdahulu dengan panggilan alat tidak mempunyai penaakulan untuk dihantar semula, jadi mod penaakulan dimatikan untuk panggilan ini.",
+          "upstream_400_retry": "Pembekal menolak permintaan kerana penaakulan hilang: panggilan dicuba semula sekali dengan mod penaakulan dimatikan."
+        }
+      },
       "quota": {
         "sourceMeasured": "Diukur oleh Routerly",
         "demotesTitle": "Model yang dipindahkan terakhir",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Dinyatakan",
         "demoted": "diturunkan terakhir",
         "priority": "Router keutamaan",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model berasaskan kuota di hujung",
+        "lastResortBy": "Menggunakan kuota: {{reason}}",
+        "lastResortLabel": "model berasaskan kuota di hujung",
+        "reason": {
+          "subscription": "langganan",
+          "flag": "ditanda sebagai berasaskan kuota",
+          "declared-window": "tetingkap kuota yang diisytiharkan"
+        }
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -739,6 +754,17 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "promotionGuard": {
+        "title": "Tiada naik taraf",
+        "requested": "Model yang diminta",
+        "matched": "Model penghala ini",
+        "ceiling": "Had harga (purata input dan output)",
+        "perMillion": "{{price}} bagi 1M token",
+        "unknown": "Harga tidak diketahui",
+        "noCeiling": "Model yang diminta tiada harga: tiada model diketepikan.",
+        "excluded": "Diketepikan kerana lebih mahal",
+        "keptUnknown": "Dikekalkan, harga tidak diketahui (tidak boleh dibandingkan)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab \"$t(common.routingPolicies.labels.quota-reserve)\"; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
         "quotaPriority": "Keutamaan kuota",
-        "quotaPriorityToggle": "Router keutamaan untuk kuota"
+        "quotaPriorityToggle": "Router keutamaan untuk kuota",
+        "quotaLastResort": "Model berasaskan kuota di hujung",
+        "quotaLastResortHint": "Model yang menggunakan kuota (langganan atau tetingkap kuota yang diisytiharkan) berada selepas model lain dalam router ini. Tiada yang dibuang: jika hanya model berkuota tinggal, ia tetap berkhidmat. Model yang dinamakan secara jelas oleh permintaan tidak dialihkan.",
+        "quotaLastResortToggle": "Hantar model berasaskan kuota ke hujung"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Model target",
         "hint": "Tentukan kumpulan model yang akan disaring dan dipilih oleh kebijakan. Prompt opsional menginstruksikan router AI tentang kapan harus memilih setiap model.",
+        "orderHint": "Susunan tidak mengubah skor. Model dengan skor sama dicuba mengikut susunan ini selepas model pertama yang dipilih; dalam penghala passthrough, kedudukan entri passthrough menentukan gelagat lalai.",
         "endpointModel": "Model endpoint",
         "selectModel": "Pilih model",
         "promptDefinition": "Definisi prompt",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Beri kebenaran dengan GitHub sebelum menyimpan.",
         "noAccess": "Akaun ini tiada akses kepada GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berasaskan kuota",
+        "hint": "Ya: model menggunakan kuota (pelan atau langganan). Tidak: bayar mengikut penggunaan, walaupun pada pembekal langganan. Automatik: ditentukan oleh pembekal dan tetingkap kuota yang diisytiharkan.",
+        "auto": "Automatik",
+        "yes": "Ya",
+        "no": "Tidak"
       }
     },
     "tree": {

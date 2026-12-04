@@ -254,7 +254,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -718,6 +718,8 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--quota-last-resort` | Quota models (subscriptions, connections with `quotaBased`, declared non-rolling windows) go after the other models, unless the request names one. Kind `router` only. New routers get it by default |
+| `--no-quota-last-resort` | Quota models are ranked like the others |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
@@ -1074,7 +1076,7 @@ If the router is bound to a routing profile, a warning goes to stderr: the profi
 routerly report call-config <usage-id> [--json]
 ```
 
-Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`).
+Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`). When the provider compat rules turned thinking off for the call (ROUT-1057), each decision is printed first, one line with the model and the reason: a tool-call turn came back without its reasoning, or the provider refused the request about `reasoning_content` and was retried once. `--json` adds a `compat` array with the same decisions.
 
 #### `routerly report tool-loop <id>`
 
@@ -3443,29 +3445,31 @@ module is bootstrapped on this instance.
 routerly mcp tools
 ```
 ```
-┌──────────────────────┬───────┬───────────────────────┬───────────────┐
-│ Name                 │ Scope │ Module                │ Permission    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_models          │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_model            │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ route_preview        │ read  │ routing.router        │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_usage_summary    │ read  │ usage.tracker         │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_budget_status    │ read  │ cost.budget           │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_metrics_snapshot │ read  │ observability.registry│ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_routers        │ read  │ config.store          │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_router           │ read  │ config.store          │ router:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ create_router_token │ write │ config.store          │ token:write   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ toggle_model         │ write │ config.store          │ router:write │
-└──────────────────────┴───────┴───────────────────────┴───────────────┘
+┌──────────────────────────────┬───────┬────────────────────────┬──────────────┐
+│ Name                         │ Scope │ Module                 │ Permission   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ list_models                  │ read  │ catalog.registry       │ model:read   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_model                    │ read  │ catalog.registry       │ model:read   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ route_preview                │ read  │ routing.router         │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_usage_summary            │ read  │ usage.tracker          │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_budget_status            │ read  │ cost.budget            │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_metrics_snapshot         │ read  │ observability.registry │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ list_routers                 │ read  │ config.store           │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_router                   │ read  │ config.store           │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ create_router_token          │ write │ config.store           │ token:write  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ toggle_model                 │ write │ config.store           │ router:write │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ set_router_quota_last_resort │ write │ config.store           │ router:write │
+└──────────────────────────────┴───────┴────────────────────────┴──────────────┘
 ```
 
 A role holding none of these permissions gets
@@ -3742,6 +3746,14 @@ Show the captured prompt and response text of a request, phase by phase, marking
 
 ```
 routerly report trace-content <id> [--json]
+```
+
+### `routerly report promotion-guard`
+
+Show which models one call left out because they cost more than the model it asked for ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)): the requested model, the price ceiling, each model left out with its price and the ones kept because their price is unknown. Under an orchestrator, one block per candidate router. `--json` prints the `router:promotion-guard` entries (an empty list when the call has none). Needs `report:read`.
+
+```
+routerly report promotion-guard <id> [--json]
 ```
 
 ### `routerly report trace-content-delete`

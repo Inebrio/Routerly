@@ -577,7 +577,7 @@
         "task": "Fingerprint ng gawain",
         "kept": "Nananatili ang hakbang sa {{model}}.",
         "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
-        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience o mga limitasyon): ni-route muli.",
+        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
         "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
         "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
         "failedError": "Nagbalik ng error ang {{model}}.",
@@ -703,6 +703,13 @@
         "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
       },
       "providerError": "Sagot ng provider",
+      "compat": {
+        "title": "Naka-off ang reasoning",
+        "reason": {
+          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
+          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+        }
+      },
       "quota": {
         "sourceMeasured": "Sinukat ng Routerly",
         "demotesTitle": "Mga modelo na inilipat bilang huli",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Itinakda",
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
-        "sourceHeader": "Header ng provider"
+        "sourceHeader": "Header ng provider",
+        "lastResortTitle": "Mga modelong may quota sa huli",
+        "lastResortBy": "Gumagamit ng quota: {{reason}}",
+        "lastResortLabel": "mga modelong may quota sa huli",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "minarkahang may quota",
+          "declared-window": "idineklarang quota window"
+        }
       },
       "decisionPolicy": {
         "abstained": "Hindi kumilos",
@@ -739,6 +754,17 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "promotionGuard": {
+        "title": "Walang pag-angat",
+        "requested": "Hiniling na modelo",
+        "matched": "Modelo ng router na ito",
+        "ceiling": "Pinakamataas na presyo (karaniwan ng input at output)",
+        "perMillion": "{{price}} bawat 1M token",
+        "unknown": "Hindi alam ang presyo",
+        "noCeiling": "Walang presyo ang hiniling na modelo: walang modelong inalis.",
+        "excluded": "Inalis dahil mas mahal",
+        "keptUnknown": "Pinanatili, hindi alam ang presyo (hindi maihahambing)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Lumikha ng passthrough",
         "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityToggle": "Priority router para sa quota"
+        "quotaPriorityToggle": "Priority router para sa quota",
+        "quotaLastResort": "Mga modelong may quota sa huli",
+        "quotaLastResortHint": "Ang modelong gumagamit ng quota (subscription o idineklarang quota window) ay mapupunta pagkatapos ng iba pang modelo ng router na ito. Walang inaalis: kung mga modelong may quota na lang ang natira, patuloy pa rin silang naghahatid. Ang modelong tahasang pinangalanan ng kahilingan ay hindi inililipat.",
+        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Mga target model",
         "hint": "Tukuyin ang pool ng mga model na sasala at pipiliin ng mga patakaran. Ang opsyonal na mga prompt ay nagtuturo sa AI router kung kailan pipiliin ang bawat model.",
+        "orderHint": "Hindi binabago ng ayos ang mga puntos. Ang mga modelong may parehong puntos ay sinusubukan sa ayos na ito pagkatapos ng unang napili; sa passthrough router, ang posisyon ng passthrough entry ang nagtatakda ng default na gawi.",
         "endpointModel": "Endpoint model",
         "selectModel": "Piliin ang model",
         "promptDefinition": "Kahulugan ng prompt",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Mag-authorize gamit ang GitHub bago mag-save.",
         "noAccess": "Walang access sa GitHub Copilot ang account na ito.",
         "unreachable": "Hindi maabot ang GitHub. Subukang muli."
+      },
+      "quotaBased": {
+        "label": "Mga modelong may quota",
+        "hint": "Oo: gumagamit ng quota ang mga modelo (plan o subscription). Hindi: bayad ayon sa gamit, kahit sa provider na subscription. Awtomatiko: ang provider at ang mga idineklarang quota window ang nagpapasya.",
+        "auto": "Awtomatiko",
+        "yes": "Oo",
+        "no": "Hindi"
       }
     },
     "tree": {

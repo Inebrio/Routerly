@@ -577,7 +577,7 @@
         "task": "Odcisk zadania",
         "kept": "Krok pozostaje przy modelu {{model}}.",
         "releasedNoMemory": "Brak zapamiętanego modelu dla zadania (nic nie zapisano lub nieużywany ponad 1 godzinę): skierowano od nowa.",
-        "releasedNotEligible": "{{model}} nie może obsłużyć (usunięty albo wykluczony przez prywatność, odporność lub limity): skierowano od nowa.",
+        "releasedNotEligible": "{{model}} nie może obsłużyć (usunięty albo wykluczony przez prywatność, odporność, limity lub pułap cenowy): skierowano od nowa.",
         "releasedNoAnchor": "Brakuje wiadomości użytkownika otwierającej zadanie: nic nie jest zapamiętywane.",
         "fallback": "{{pinned}} zawiódł; odpowiedział {{served}} i zachowuje zadanie.",
         "failedError": "{{model}} zwrócił błąd.",
@@ -703,6 +703,13 @@
         "no_signal": "żadna polityka nie odróżnia kandydatów"
       },
       "providerError": "Odpowiedź dostawcy",
+      "compat": {
+        "title": "Rozumowanie wyłączone",
+        "reason": {
+          "missing_reasoning": "Wcześniejsza tura z wywołaniami narzędzi nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
+          "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mierzone przez Routerly",
         "demotesTitle": "Modele przeniesione na koniec",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Zadeklarowano",
         "demoted": "Przesunięty na ostatnie miejsce",
         "priority": "Priorytet router",
-        "sourceHeader": "Nagłówek dostawcy"
+        "sourceHeader": "Nagłówek dostawcy",
+        "lastResortTitle": "Modele z limitem na końcu",
+        "lastResortBy": "Zużywa limit: {{reason}}",
+        "lastResortLabel": "modele z limitem na końcu",
+        "reason": {
+          "subscription": "subskrypcja",
+          "flag": "oznaczony jako z limitem",
+          "declared-window": "zadeklarowane okno limitu"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nie zadziałała",
@@ -739,6 +754,17 @@
         "routerResponse": "Odpowiedź routera",
         "modelRequest": "Żądanie do modelu",
         "modelResponse": "Odpowiedź modelu"
+      },
+      "promotionGuard": {
+        "title": "Bez przejścia na droższy model",
+        "requested": "Żądany model",
+        "matched": "Model tego routera",
+        "ceiling": "Pułap cenowy (średnia wejścia i wyjścia)",
+        "perMillion": "{{price}} za 1M tokenów",
+        "unknown": "Cena nieznana",
+        "noCeiling": "Żądany model nie ma ceny: żaden model nie został pominięty.",
+        "excluded": "Pominięte, bo kosztują więcej",
+        "keptUnknown": "Zachowane, cena nieznana (nie można porównać)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Utwórz passthrough",
         "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki „$t(common.routingPolicies.labels.quota-reserve)”; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriority": "Priorytet kwotowy",
-        "quotaPriorityToggle": "Priorytet router dla kwot"
+        "quotaPriorityToggle": "Priorytet router dla kwot",
+        "quotaLastResort": "Modele z limitem na końcu",
+        "quotaLastResortHint": "Model, który zużywa limit (subskrypcja lub zadeklarowane okno limitu), trafia za inne modele tego routera. Nic nie jest usuwane: jeśli zostaną tylko modele z limitem, nadal będą obsługiwać ruch. Model wyraźnie wskazany w żądaniu nie jest przenoszony.",
+        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Modele docelowe",
         "hint": "Zdefiniuj pulę modeli, które polityki będą filtrować i wybierać. Opcjonalne prompty instruują router AI, kiedy wybrać każdy model.",
+        "orderHint": "Kolejność nie zmienia wyników. Modele o równym wyniku są próbowane w tej kolejności po pierwszym wybranym; w routerze passthrough położenie wpisu passthrough określa domyślne zachowanie.",
         "endpointModel": "Model punktu końcowego",
         "selectModel": "Wybierz model",
         "promptDefinition": "Definicja promptu",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Przed zapisaniem autoryzuj przez GitHub.",
         "noAccess": "To konto nie ma dostępu do GitHub Copilot.",
         "unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+      },
+      "quotaBased": {
+        "label": "Modele z limitem",
+        "hint": "Tak: modele zużywają limit (pakiet lub subskrypcja). Nie: płatność za użycie, nawet u dostawcy subskrypcji. Automatycznie: decyduje dostawca i zadeklarowane okna limitu.",
+        "auto": "Automatycznie",
+        "yes": "Tak",
+        "no": "Nie"
       }
     },
     "tree": {

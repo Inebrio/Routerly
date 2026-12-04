@@ -9,7 +9,7 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost } from '../utils/traceUtils';
-import type { GuardrailRule } from '@routerly/shared';
+import { formatBudgetUsd, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
 const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
@@ -139,6 +139,39 @@ function Pill({ text, color }: { text: string; color: string }) {
     <span style={{ fontSize: '0.68rem', fontWeight: 700, color, background: `${color}22`, border: `1px solid ${color}55`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
       {text}
     </span>
+  );
+}
+
+/** What the model named by the client put out of reach (`router:promotion-guard`, ROUT-1067). Always open. */
+function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
+  const { t } = useTranslation();
+  const g = (k: string, v?: Record<string, string>) => t(`common.trace.promotionGuard.${k}`, v ?? {});
+  const price = (usd: number) => g('perMillion', { price: formatBudgetUsd(usd) });
+  const label = { fontSize: '0.78rem', color: 'var(--text-muted)' } as const;
+  const row = { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' } as const;
+  const onRouter = details.matched.join() !== details.requested;
+  return (
+    <Box color="#0d9488" title={g('title')}>
+      <Facts items={[
+        [g('requested'), details.requested],
+        ...(onRouter ? [[g('matched'), details.matched.join(', ')] as [string, string]] : []),
+        [g('ceiling'), details.ceiling === null ? g('unknown') : price(details.ceiling)],
+      ]} />
+      {details.ceiling === null && <div style={label}>{g('noCeiling')}</div>}
+      {details.excluded.length > 0 && <div style={label}>{g('excluded')}</div>}
+      {details.excluded.map((x) => (
+        <div key={x.model} style={{ ...row, rowGap: 1 }} data-testid="promotion-guard-excluded">
+          <Pill text={x.model} color="#ef4444" />
+          <span style={{ color: 'var(--text-muted)' }}>{price(x.price)}</span>
+        </div>
+      ))}
+      {details.priceUnknown.length > 0 && (
+        <div style={{ ...row, alignItems: 'center' }} data-testid="promotion-guard-unknown">
+          <span style={label}>{g('keptUnknown')}</span>
+          {details.priceUnknown.map((m) => <Pill key={m} text={m} color="#94a3b8" />)}
+        </div>
+      )}
+    </Box>
   );
 }
 
@@ -305,8 +338,11 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
+  const isCompat = e.message === 'compat:thinking-disabled';
+  const isQuotaModel = e.message === 'router:quota-model';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
@@ -315,8 +351,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy
-    || toolLoop !== null;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -976,15 +1011,32 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop">{toolLoop}</div>
           {e.details?.task && <Facts items={[[t('common.trace.toolLoop.task'), String(e.details.task)]]} />}
         </Box>
+      ) : isCompat ? (
+        <Box color="#f59e0b" title={t('common.trace.compat.title')}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t(`common.trace.compat.reason.${String(e.details?.reason)}`)}
+          </div>
+        </Box>
 
       ) : isDemotes ? (
         <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
           {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
-              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : policyLabel(t, p))).join(', ')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : p === 'quota-last-resort' ? t('common.trace.quota.lastResortLabel') : policyLabel(t, p))).join(', ')}</span>
             </div>
           ))}
+        </Box>
+
+      ) : isPromotionGuard ? (
+        <PromotionGuardBox details={e.details as unknown as PromotionGuardTrace} />
+
+      ) : isQuotaModel ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.lastResortTitle')}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+            <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
+            <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
+          </div>
         </Box>
 
       ) : isPrivacyRouter ? (

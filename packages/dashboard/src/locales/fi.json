@@ -577,7 +577,7 @@
         "task": "Tehtävän sormenjälki",
         "kept": "Vaihe pysyy mallissa {{model}}.",
         "releasedNoMemory": "Tehtävälle ei ole muistettua mallia (mitään ei tallennettu tai ei käytetty yli 1 tuntiin): reititetty uudelleen.",
-        "releasedNotEligible": "{{model}} ei voi palvella (poistettu tai suljettu pois yksityisyyden, vikasietoisuuden tai rajojen vuoksi): reititetty uudelleen.",
+        "releasedNotEligible": "{{model}} ei voi palvella (poistettu tai suljettu pois yksityisyyden, vikasietoisuuden, rajojen tai hintakaton vuoksi): reititetty uudelleen.",
         "releasedNoAnchor": "Tehtävän avaava käyttäjän viesti puuttuu: mitään ei muisteta.",
         "fallback": "{{pinned}} epäonnistui; {{served}} vastasi ja pitää tehtävän.",
         "failedError": "{{model}} palautti virheen.",
@@ -703,6 +703,13 @@
         "no_signal": "mikään käytäntö ei erota ehdokkaita"
       },
       "providerError": "Palveluntarjoajan vastaus",
+      "compat": {
+        "title": "Päättely pois päältä",
+        "reason": {
+          "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly mittaama",
         "demotesTitle": "Mallit siirretty viimeiseksi",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Ilmoitettu",
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
-        "sourceHeader": "Tarjoajan otsikko"
+        "sourceHeader": "Tarjoajan otsikko",
+        "lastResortTitle": "Kiintiömallit viimeisinä",
+        "lastResortBy": "Käyttää kiintiötä: {{reason}}",
+        "lastResortLabel": "kiintiömallit viimeisinä",
+        "reason": {
+          "subscription": "tilaus",
+          "flag": "merkitty kiintiöpohjaiseksi",
+          "declared-window": "ilmoitettu kiintiöikkuna"
+        }
       },
       "decisionPolicy": {
         "abstained": "Ei toiminut",
@@ -739,6 +754,17 @@
         "routerResponse": "Reitittimen vastaus",
         "modelRequest": "Mallin pyyntö",
         "modelResponse": "Mallin vastaus"
+      },
+      "promotionGuard": {
+        "title": "Ei korotusta",
+        "requested": "Pyydetty malli",
+        "matched": "Tämän reitittimen malli",
+        "ceiling": "Hintakatto (syötteen ja tulosteen keskiarvo)",
+        "perMillion": "{{price}} / 1M tokenia",
+        "unknown": "Hinta tuntematon",
+        "noCeiling": "Pyydetyllä mallilla ei ole hintaa: yhtään mallia ei jätetty pois.",
+        "excluded": "Jätetty pois, koska ne maksavat enemmän",
+        "keptUnknown": "Säilytetty, hinta tuntematon (ei vertailtavissa)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Luo passthrough",
         "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
-        "quotaPriorityToggle": "Kiintiöprioriteettireititin"
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin",
+        "quotaLastResort": "Kiintiömallit viimeisinä",
+        "quotaLastResortHint": "Malli, joka käyttää kiintiötä (tilaus tai ilmoitettu kiintiöikkuna), tulee tämän reitittimen muiden mallien jälkeen. Mitään ei poisteta: jos jäljellä on vain kiintiömalleja, ne palvelevat silti. Pyynnön nimenomaan nimeämää mallia ei siirretä.",
+        "quotaLastResortToggle": "Lähetä kiintiöpohjaiset mallit viimeisinä"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Kohdemallit",
         "hint": "Määritä mallijoukko, jota käytännöt suodattavat ja valitsevat. Valinnaiset kehotteet ohjaavat AI-reitittimen valitsemaan kunkin mallin.",
+        "orderHint": "Järjestys ei muuta pisteitä. Yhtä pisteitä saaneet mallit kokeillaan tässä järjestyksessä ensimmäisen valitun jälkeen; passthrough-reitittimessä passthrough-rivin paikka määrittää oletustoiminnan.",
         "endpointModel": "Päätepisteen malli",
         "selectModel": "Valitse malli",
         "promptDefinition": "Kehotteen määritys",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Valtuuta GitHubilla ennen tallentamista.",
         "noAccess": "Tällä tilillä ei ole GitHub Copilot -käyttöoikeutta.",
         "unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
+      },
+      "quotaBased": {
+        "label": "Kiintiöpohjaiset mallit",
+        "hint": "Kyllä: mallit käyttävät kiintiötä (paketti tai tilaus). Ei: käyttöperusteinen maksu, myös tilauspalveluntarjoajalla. Automaattinen: päättää palveluntarjoaja ja ilmoitetut kiintiöikkunat.",
+        "auto": "Automaattinen",
+        "yes": "Kyllä",
+        "no": "Ei"
       }
     },
     "tree": {

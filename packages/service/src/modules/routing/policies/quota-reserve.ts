@@ -2,6 +2,7 @@ import { QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly
 import type { PolicyFn } from './types.js';
 import { getConnectionQuotaWindows } from '../../budget/budget.js';
 import { readConfig } from '../../config/loader.js';
+import { averagePricePerMillion } from '../../../lib/cost.js';
 
 /**
  * Policy: quota-reserve (ROUT-573)
@@ -16,12 +17,6 @@ import { readConfig } from '../../config/loader.js';
  * its job. No window or a failed read = unknown quota: the candidate is untouched (ARCHITECTURE 5).
  * Every point is 0.5, so the policy abstains from the weighted mean; its only effect is `demotes`.
  */
-const known = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-const avgCost = (m: { cost?: { inputPerMillion?: unknown; outputPerMillion?: unknown } }) => {
-  const { inputPerMillion: i, outputPerMillion: o } = m.cost ?? {};
-  return known(i) && known(o) ? (i + o) / 2 : null;
-};
-
 export const quotaReservePolicy: PolicyFn = async ({ candidates, config, routerId, log }) => {
   const cfg = config as { reservePercent?: unknown } | undefined;
   const reserve = typeof cfg?.reservePercent === 'number' && Number.isFinite(cfg.reservePercent)
@@ -53,14 +48,14 @@ export const quotaReservePolicy: PolicyFn = async ({ candidates, config, routerI
 
   const isDemoted = (r: Row) => !priority && r.share !== null && r.share < reserve;
   // Cheapest pay-per-use candidate: what the call costs when it moves off the quota.
-  const alt = rows.filter(r => r.tight === null).map(r => avgCost(r.model)).filter((v): v is number => v !== null);
+  const alt = rows.filter(r => r.tight === null).map(r => averagePricePerMillion(r.model.cost)).filter((v): v is number => v !== null);
   const bestPay = alt.length ? Math.min(...alt) : null;
 
   const routing = rows.map(r => {
     const base = { model: r.model.id, point: 0.5 };
     if (!r.tight || r.share === null) return base;
     const demoted = isDemoted(r);
-    const own = avgCost(r.model);
+    const own = averagePricePerMillion(r.model.cost);
     return {
       ...base,
       quota_source: r.tight.origin,

@@ -577,7 +577,7 @@
         "task": "A feladat ujjlenyomata",
         "kept": "A lépés ennél a modellnél marad: {{model}}.",
         "releasedNoMemory": "A feladathoz nincs megjegyzett modell (nem történt mentés, vagy több mint 1 órája nem használták): újra útválasztva.",
-        "releasedNotEligible": "{{model}} nem tud kiszolgálni (eltávolítva, vagy adatvédelem, ellenálló képesség vagy korlátok miatt kizárva): újra útválasztva.",
+        "releasedNotEligible": "{{model}} nem tud kiszolgálni (eltávolítva, vagy adatvédelem, ellenálló képesség, korlátok vagy az árplafon miatt kizárva): újra útválasztva.",
         "releasedNoAnchor": "Hiányzik a feladatot megnyitó felhasználói üzenet: semmi sem kerül megjegyzésre.",
         "fallback": "{{pinned}} sikertelen volt; {{served}} válaszolt, és nála marad a feladat.",
         "failedError": "{{model}} hibát adott vissza.",
@@ -703,6 +703,13 @@
         "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket"
       },
       "providerError": "A szolgáltató válasza",
+      "compat": {
+        "title": "Gondolkodás kikapcsolva",
+        "reason": {
+          "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
+          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mérve a Routerly által",
         "demotesTitle": "Modellek utolsó helyre kerültek",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Bejelentett",
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
-        "sourceHeader": "Szolgáltató fejléc"
+        "sourceHeader": "Szolgáltató fejléc",
+        "lastResortTitle": "Kvótás modellek a végére",
+        "lastResortBy": "Kvótát használ: {{reason}}",
+        "lastResortLabel": "kvótás modellek a végére",
+        "reason": {
+          "subscription": "előfizetés",
+          "flag": "kvótásként jelölve",
+          "declared-window": "megadott kvótaablak"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nem lépett működésbe",
@@ -739,6 +754,17 @@
         "routerResponse": "Router-válasz",
         "modelRequest": "Modellkérés",
         "modelResponse": "Modellválasz"
+      },
+      "promotionGuard": {
+        "title": "Nincs felminősítés",
+        "requested": "Kért modell",
+        "matched": "Ennek a routernek a modellje",
+        "ceiling": "Árplafon (a bemenet és kimenet átlaga)",
+        "perMillion": "{{price}} / 1M token",
+        "unknown": "Az ár ismeretlen",
+        "noCeiling": "A kért modellnek nincs ára: egyetlen modell sem maradt ki.",
+        "excluded": "Kihagyva, mert többe kerülnek",
+        "keptUnknown": "Megtartva, az ár ismeretlen (nem hasonlítható össze)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Passthrough létrehozása",
         "quotaPriorityHint": "A prioritásos router a „$t(common.routingPolicies.labels.quota-reserve)” tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriority": "Kvóta prioritás",
-        "quotaPriorityToggle": "Prioritás router a kvótához"
+        "quotaPriorityToggle": "Prioritás router a kvótához",
+        "quotaLastResort": "Kvótás modellek a végére",
+        "quotaLastResortHint": "Az a modell, amely kvótát használ (előfizetés vagy megadott kvótaablak), ennek az útválasztónak a többi modellje után kerül. Semmi nem törlődik: ha csak kvótás modellek maradnak, azok is kiszolgálnak. A kérés által kifejezetten megnevezett modell nem kerül hátrébb.",
+        "quotaLastResortToggle": "Kvótás modellek küldése a végére"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Célmodellek",
         "hint": "Definiálja azon modellek készletét, amelyeket az szabályzatok szűrnek és választanak ki. Opcionális kérések útmutatást adnak az AI router-nek, hogy mikor válassza az egyes modelleket.",
+        "orderHint": "A sorrend nem változtatja a pontszámokat. Az azonos pontszámú modellek az elsőnek kiválasztott után ebben a sorrendben próbálódnak; passthrough routernél a passthrough bejegyzés helye határozza meg az alapértelmezett viselkedést.",
         "endpointModel": "Végpont modell",
         "selectModel": "Modell kiválasztása",
         "promptDefinition": "Kérés meghatározása",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Mentés előtt engedélyezze GitHubbal.",
         "noAccess": "Ennek a fióknak nincs GitHub Copilot-hozzáférése.",
         "unreachable": "A GitHub nem érhető el. Próbálja újra."
+      },
+      "quotaBased": {
+        "label": "Kvótás modellek",
+        "hint": "Igen: a modellek kvótát használnak (csomag vagy előfizetés). Nem: használatarányos díj, még előfizetéses szolgáltatónál is. Automatikus: a szolgáltató és a megadott kvótaablakok döntenek.",
+        "auto": "Automatikus",
+        "yes": "Igen",
+        "no": "Nem"
       }
     },
     "tree": {

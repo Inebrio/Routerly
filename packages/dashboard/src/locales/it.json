@@ -577,7 +577,7 @@
         "task": "Impronta del compito",
         "kept": "Il passaggio resta sul modello {{model}}.",
         "releasedNoMemory": "Nessun modello ricordato per il compito (niente salvato, o inutilizzato da oltre 1 ora): instradato di nuovo.",
-        "releasedNotEligible": "{{model}} non può servire (rimosso, o escluso da privacy, resilienza o limiti): instradato di nuovo.",
+        "releasedNotEligible": "{{model}} non può servire (rimosso, o escluso da privacy, resilienza, limiti o tetto di prezzo): instradato di nuovo.",
         "releasedNoAnchor": "Manca il messaggio utente che apre il compito: nulla viene ricordato.",
         "fallback": "{{pinned}} ha fallito; ha risposto {{served}}, che tiene il compito.",
         "failedError": "{{model}} ha restituito un errore.",
@@ -703,6 +703,13 @@
         "no_signal": "nessuna policy distingue i candidati"
       },
       "providerError": "Risposta del provider",
+      "compat": {
+        "title": "Ragionamento disattivato",
+        "reason": {
+          "missing_reasoning": "Un turno precedente con chiamate a strumenti non ha un ragionamento da rimandare: per questa chiamata il ragionamento è disattivato.",
+          "upstream_400_retry": "Il provider ha rifiutato la richiesta per ragionamento mancante: la chiamata è stata ripetuta una volta con il ragionamento disattivato."
+        }
+      },
       "quota": {
         "sourceMeasured": "Misurato da Routerly",
         "demotesTitle": "Modelli spostati per ultimi",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Dichiarato",
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
-        "sourceHeader": "Intestazione del provider"
+        "sourceHeader": "Intestazione del provider",
+        "lastResortTitle": "Modelli a quota per ultimi",
+        "lastResortBy": "Attinge a una quota: {{reason}}",
+        "lastResortLabel": "modelli a quota per ultimi",
+        "reason": {
+          "subscription": "abbonamento",
+          "flag": "marcato come a quota",
+          "declared-window": "finestra di quota dichiarata"
+        }
       },
       "decisionPolicy": {
         "abstained": "Non intervenuta",
@@ -739,6 +754,17 @@
         "routerResponse": "Risposta router",
         "modelRequest": "Richiesta modello",
         "modelResponse": "Risposta modello"
+      },
+      "promotionGuard": {
+        "title": "Nessuna promozione",
+        "requested": "Modello richiesto",
+        "matched": "Modello di questo router",
+        "ceiling": "Tetto di prezzo (media di input e output)",
+        "perMillion": "{{price}} per 1M di token",
+        "unknown": "Prezzo non noto",
+        "noCeiling": "Il modello richiesto non ha un prezzo: nessun modello è stato escluso.",
+        "excluded": "Esclusi perché costano di più",
+        "keptUnknown": "Mantenuti, prezzo non noto (non confrontabili)"
       }
     },
     "rankingAlgorithm": {
@@ -1990,7 +2016,10 @@
         "createPassthrough": "Crea passthrough",
         "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy «$t(common.routingPolicies.labels.quota-reserve)»; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriority": "Priorità quota",
-        "quotaPriorityToggle": "Router prioritario per la quota"
+        "quotaPriorityToggle": "Router prioritario per la quota",
+        "quotaLastResort": "Modelli a quota per ultimi",
+        "quotaLastResortHint": "Un modello che attinge a una quota (un abbonamento o una finestra di quota dichiarata) viene dopo gli altri modelli di questo router. Non viene escluso: se restano solo modelli a quota, vengono comunque serviti. Un modello richiesto esplicitamente dal client non viene spostato.",
+        "quotaLastResortToggle": "Manda per ultimi i modelli a quota"
       }
     },
     "orchestrator": {
@@ -2037,6 +2066,7 @@
       "targetModels": {
         "heading": "Modelli di destinazione",
         "hint": "Definisci il pool di modelli da cui le policy filtrano e scelgono. I prompt opzionali indicano al router AI quando scegliere quale modello.",
+        "orderHint": "L'ordine non cambia i punteggi: a pari punteggio, dopo il primo modello scelto, i modelli vengono provati in quest'ordine (nel pass-through la posizione della voce pass-through decide il comportamento predefinito).",
         "endpointModel": "Modello endpoint",
         "selectModel": "Seleziona modello",
         "promptDefinition": "Definizione prompt",
@@ -2635,6 +2665,13 @@
         "authorizeFirst": "Autorizza con GitHub prima di salvare.",
         "noAccess": "Questo account non ha accesso a GitHub Copilot.",
         "unreachable": "GitHub non è raggiungibile. Riprova."
+      },
+      "quotaBased": {
+        "label": "Modelli a quota",
+        "hint": "Sì: i modelli attingono a una quota (piano o abbonamento). No: a consumo, anche su un fornitore con abbonamento. Automatico: decidono il fornitore e le finestre di quota dichiarate.",
+        "auto": "Automatico",
+        "yes": "Sì",
+        "no": "No"
       }
     },
     "tree": {

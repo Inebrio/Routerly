@@ -577,7 +577,7 @@
         "task": "작업 지문",
         "kept": "이 단계는 {{model}}에 유지됩니다.",
         "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
-        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력 또는 한도로 제외됨): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
         "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
         "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
         "failedError": "{{model}} 모델이 오류를 반환했습니다.",
@@ -703,6 +703,13 @@
         "no_signal": "후보를 구별하는 정책이 없습니다"
       },
       "providerError": "공급자 응답",
+      "compat": {
+        "title": "추론 끔",
+        "reason": {
+          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly에서 측정됨",
         "demotesTitle": "마지막으로 이동된 모델들",
@@ -719,7 +726,15 @@
         "sourceDeclared": "선언됨",
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
-        "sourceHeader": "프로바이더 헤더"
+        "sourceHeader": "프로바이더 헤더",
+        "lastResortTitle": "쿼터 기반 모델을 맨 뒤로",
+        "lastResortBy": "쿼터를 소모: {{reason}}",
+        "lastResortLabel": "쿼터 기반 모델을 맨 뒤로",
+        "reason": {
+          "subscription": "구독",
+          "flag": "쿼터 기반으로 표시됨",
+          "declared-window": "신고된 쿼터 기간"
+        }
       },
       "decisionPolicy": {
         "abstained": "작동하지 않음",
@@ -739,6 +754,17 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "promotionGuard": {
+        "title": "상위 모델 전환 없음",
+        "requested": "요청한 모델",
+        "matched": "이 라우터의 모델",
+        "ceiling": "가격 상한(입력과 출력의 평균)",
+        "perMillion": "토큰 100만 개당 {{price}}",
+        "unknown": "가격 알 수 없음",
+        "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
+        "excluded": "더 비싸서 제외됨",
+        "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "패스스루 생성",
         "quotaPriorityHint": "우선 라우터는 \"$t(common.routingPolicies.labels.quota-reserve)\"의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
         "quotaPriority": "쿼터 우선순위",
-        "quotaPriorityToggle": "쿼터 우선 라우터"
+        "quotaPriorityToggle": "쿼터 우선 라우터",
+        "quotaLastResort": "쿼터 기반 모델을 맨 뒤로",
+        "quotaLastResortHint": "쿼터(구독 또는 신고된 쿼터 기간)를 소모하는 모델은 이 라우터의 다른 모델 뒤로 밀립니다. 아무것도 제거되지 않으며, 쿼터 기반 모델만 남아도 계속 응답합니다. 요청이 명시적으로 지정한 모델은 옮겨지지 않습니다.",
+        "quotaLastResortToggle": "쿼터 기반 모델을 맨 뒤로 보내기"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "대상 모델",
         "hint": "정책이 필터링하고 선택할 모델 풀을 정의합니다. 선택적 프롬프트는 AI 라우터에 각 모델을 선택할 시기를 지시합니다.",
+        "orderHint": "순서는 점수를 바꾸지 않습니다. 동점인 모델은 처음 선택된 모델 다음에 이 순서대로 시도되며, passthrough 라우터에서는 passthrough 항목의 위치가 기본 동작을 정합니다.",
         "endpointModel": "엔드포인트 모델",
         "selectModel": "모델 선택",
         "promptDefinition": "프롬프트 정의",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "저장하기 전에 GitHub로 인증하세요.",
         "noAccess": "이 계정에는 GitHub Copilot 접근 권한이 없습니다.",
         "unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
+      },
+      "quotaBased": {
+        "label": "쿼터 기반 모델",
+        "hint": "예: 모델이 쿼터를 소모합니다(요금제 또는 구독). 아니요: 구독 제공자라도 사용량 과금입니다. 자동: 제공자와 신고된 쿼터 기간으로 결정합니다.",
+        "auto": "자동",
+        "yes": "예",
+        "no": "아니요"
       }
     },
     "tree": {

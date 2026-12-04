@@ -577,7 +577,7 @@
         "task": "タスクのフィンガープリント",
         "kept": "このステップは {{model}} のままです。",
         "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
-        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限により除外）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
         "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
         "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
         "failedError": "{{model}} がエラーを返しました。",
@@ -703,6 +703,13 @@
         "no_signal": "候補を区別するポリシーがありません"
       },
       "providerError": "プロバイダーの応答",
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly による測定",
         "demotesTitle": "最後に移動したモデル",
@@ -719,7 +726,15 @@
         "sourceDeclared": "宣言済み",
         "demoted": "最後に移動",
         "priority": "優先 router",
-        "sourceHeader": "提供元ヘッダ"
+        "sourceHeader": "提供元ヘッダ",
+        "lastResortTitle": "クォータ対象のモデルを最後に",
+        "lastResortBy": "クォータを消費: {{reason}}",
+        "lastResortLabel": "クォータ対象のモデルを最後に",
+        "reason": {
+          "subscription": "サブスクリプション",
+          "flag": "クォータ対象としてマーク済み",
+          "declared-window": "申告されたクォータ枠"
+        }
       },
       "decisionPolicy": {
         "abstained": "動作しませんでした",
@@ -739,6 +754,17 @@
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "promotionGuard": {
+        "title": "格上げなし",
+        "requested": "要求されたモデル",
+        "matched": "このルーターのモデル",
+        "ceiling": "価格上限（入力と出力の平均）",
+        "perMillion": "100 万トークンあたり {{price}}",
+        "unknown": "価格不明",
+        "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
+        "excluded": "より高価なため除外",
+        "keptUnknown": "価格不明のため残したモデル（比較できません）"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "パススルーを作成",
         "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
-        "quotaPriorityToggle": "クォータの優先 router"
+        "quotaPriorityToggle": "クォータの優先 router",
+        "quotaLastResort": "クォータ対象のモデルを最後に",
+        "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "ターゲットモデル",
         "hint": "ポリシーがフィルターと選択する対象のモデルプールを定義します。オプションのプロンプトはAIルーターに各モデルをいつ選択するかを指示します。",
+        "orderHint": "並び順はスコアを変えません。同点のモデルは、最初に選ばれたモデルの後にこの順で試されます。passthroughルーターでは、passthroughの項目の位置が既定の動作を決めます。",
         "endpointModel": "エンドポイントモデル",
         "selectModel": "モデルを選択",
         "promptDefinition": "プロンプト定義",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "保存する前に GitHub で認可してください。",
         "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
         "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+      },
+      "quotaBased": {
+        "label": "クォータ対象のモデル",
+        "hint": "はい: モデルはクォータを消費します（プランまたはサブスクリプション）。いいえ: サブスクリプション提供元でも従量課金です。自動: 提供元と申告されたクォータ枠で決まります。",
+        "auto": "自動",
+        "yes": "はい",
+        "no": "いいえ"
       }
     },
     "tree": {

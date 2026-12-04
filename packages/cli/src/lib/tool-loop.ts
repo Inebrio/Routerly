@@ -22,7 +22,7 @@ function outcome(e: ToolLoopTraceEntry): string {
   if (e.message === 'router:result') return `kept: the step stays on ${d.final?.[0]?.model ?? 'unknown model'}`;
   if (d.note === 'released') {
     if (d.reason === 'no_memory') return 'released: no model remembered (nothing saved, or unused for over 1 hour), routed again';
-    if (d.reason === 'not_eligible') return `released: ${d.model} cannot serve (removed, or excluded by privacy, resilience or limits), routed again`;
+    if (d.reason === 'not_eligible') return `released: ${d.model} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling), routed again`;
     if (d.reason === 'no_anchor') return 'released: the user message that opens the task is missing, nothing is remembered';
   }
   if (d.note === 'fallback') return `fallback: ${d.pinned} failed, ${d.served} answered and keeps the task`;

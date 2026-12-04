@@ -577,7 +577,7 @@
         "task": "Impressão digital da tarefa",
         "kept": "A etapa continua em {{model}}.",
         "releasedNoMemory": "Nenhum modelo lembrado para a tarefa (nada salvo ou sem uso há mais de 1 hora): roteada de novo.",
-        "releasedNotEligible": "{{model}} não pode atender (removido ou excluído por privacidade, resiliência ou limites): roteada de novo.",
+        "releasedNotEligible": "{{model}} não pode atender (removido ou excluído por privacidade, resiliência, limites ou o teto de preço): roteada de novo.",
         "releasedNoAnchor": "Falta a mensagem do usuário que abre a tarefa: nada é lembrado.",
         "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
         "failedError": "{{model}} retornou um erro.",
@@ -703,6 +703,13 @@
         "no_signal": "nenhuma política diferencia os candidatos"
       },
       "providerError": "Resposta do provedor",
+      "compat": {
+        "title": "Raciocínio desativado",
+        "reason": {
+          "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
+          "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
+        }
+      },
       "quota": {
         "sourceMeasured": "Medido pelo Routerly",
         "demotesTitle": "Modelos movidos para o último",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido para o último",
         "priority": "Roteador prioritário",
-        "sourceHeader": "Cabeçalho do provedor"
+        "sourceHeader": "Cabeçalho do provedor",
+        "lastResortTitle": "Modelos com cota por último",
+        "lastResortBy": "Consome uma cota: {{reason}}",
+        "lastResortLabel": "modelos com cota por último",
+        "reason": {
+          "subscription": "assinatura",
+          "flag": "marcado como com cota",
+          "declared-window": "janela de cota declarada"
+        }
       },
       "decisionPolicy": {
         "abstained": "Não agiu",
@@ -739,6 +754,17 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "promotionGuard": {
+        "title": "Sem promoção",
+        "requested": "Modelo solicitado",
+        "matched": "Modelo deste roteador",
+        "ceiling": "Teto de preço (média de entrada e saída)",
+        "perMillion": "{{price}} por 1M de tokens",
+        "unknown": "Preço desconhecido",
+        "noCeiling": "O modelo solicitado não tem preço: nenhum modelo foi excluído.",
+        "excluded": "Excluídos porque custam mais",
+        "keptUnknown": "Mantidos, preço desconhecido (não comparáveis)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Criar passthrough",
         "quotaPriorityHint": "Um router prioritário continua usando um modelo com cota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade de quota",
-        "quotaPriorityToggle": "Roteador prioritário para a quota"
+        "quotaPriorityToggle": "Roteador prioritário para a quota",
+        "quotaLastResort": "Modelos com cota por último",
+        "quotaLastResortHint": "Um modelo que consome uma cota (uma assinatura ou uma janela de cota declarada) fica depois dos outros modelos deste roteador. Nada é removido: se restarem só modelos com cota, eles continuam atendendo. Um modelo que a requisição nomeia explicitamente não é movido.",
+        "quotaLastResortToggle": "Enviar modelos com cota por último"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Modelos de destino",
         "hint": "Defina o pool de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o roteador de IA sobre quando escolher cada modelo.",
+        "orderHint": "A ordem não altera as pontuações. Modelos com pontuação igual são testados nesta ordem depois do primeiro escolhido; em um roteador passthrough, a posição da entrada passthrough define o comportamento padrão.",
         "endpointModel": "Modelo de endpoint",
         "selectModel": "Selecionar modelo",
         "promptDefinition": "Definição de prompt",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Autorize com o GitHub antes de salvar.",
         "noAccess": "Esta conta não tem acesso ao GitHub Copilot.",
         "unreachable": "Não foi possível acessar o GitHub. Tente novamente."
+      },
+      "quotaBased": {
+        "label": "Modelos com cota",
+        "hint": "Sim: os modelos consomem uma cota (plano ou assinatura). Não: pago por uso, mesmo em um provedor de assinatura. Automático: decidido pelo provedor e pelas janelas de cota declaradas.",
+        "auto": "Automático",
+        "yes": "Sim",
+        "no": "Não"
       }
     },
     "tree": {

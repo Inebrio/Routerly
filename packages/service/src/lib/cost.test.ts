@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { calculateCost, ratesFor } from './cost.js'
+import { averagePricePerMillion, calculateCost, ratesFor } from './cost.js'
 import type { ModelConfig, PricingTier } from '@routerly/shared'
 
 function model(overrides: Partial<ModelConfig['cost']> = {}): ModelConfig {
@@ -130,5 +130,16 @@ describe('ratesFor pricing tiers (ROUT-974)', () => {
     expect(ratesFor({ ...base, pricingTiers: [tier(10, 9, 9, { cachePerMillion: Number.NaN })] }, 1_000)).toMatchObject({ inputPerMillion: 1 })
     expect(ratesFor({ ...base, pricingTiers: [] }, 1_000_000)).toMatchObject({ inputPerMillion: 1, outputPerMillion: 2 })
     expect(ratesFor(base, 1_000_000)).toMatchObject({ inputPerMillion: 1, outputPerMillion: 2 })
+  })
+})
+
+describe('averagePricePerMillion (ROUT-1067)', () => {
+  it('averages input and output; 0 is free', () => {
+    expect(averagePricePerMillion({ inputPerMillion: 3, outputPerMillion: 15 })).toBe(9)
+    expect(averagePricePerMillion({ inputPerMillion: 0, outputPerMillion: 0 })).toBe(0)
+  })
+
+  it.each([undefined, {}, { inputPerMillion: 1 }, { inputPerMillion: Number.NaN, outputPerMillion: 1 }, { inputPerMillion: -1, outputPerMillion: 1 }])('is unknown, never 0, for %o', (cost) => {
+    expect(averagePricePerMillion(cost)).toBeNull()
   })
 })

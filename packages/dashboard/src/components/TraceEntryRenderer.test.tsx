@@ -1465,6 +1465,29 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
+  it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
+    expect(screen.getByText('Reasoning turned off')).toBeTruthy();
+    expect(screen.getByText(/retried once with the reasoning mode off/)).toBeTruthy();
+    expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
+    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
+  it('shows the model, its reason, and the demotion by quota models last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { claude: ['quota-last-resort'] } } }} />);
+    expect(screen.getByText(/quota models last/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
@@ -1872,7 +1895,7 @@ describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () =>
 
   it.each([
     [{ note: 'released', reason: 'no_memory', task }, 'No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.'],
-    [{ note: 'released', reason: 'not_eligible', model: 'openai/b', task }, 'openai/b cannot serve (removed, or excluded by privacy, resilience or limits): routed again.'],
+    [{ note: 'released', reason: 'not_eligible', model: 'openai/b', task }, 'openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.'],
     [{ note: 'released', reason: 'no_anchor' }, 'The user message that opens the task is missing: nothing is remembered.'],
     [{ note: 'fallback', reason: 'error', pinned: 'openai/a', served: 'openai/c', task }, 'openai/a failed; openai/c answered and keeps the task.'],
     [{ note: 'pinned_failed', reason: 'error', pinned: 'openai/a', task }, 'openai/a returned an error.'],
@@ -1891,5 +1914,40 @@ describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () =>
     expect(container.textContent).toContain('router:tool-loop');
     expect(container.textContent).toContain('brand_new');
     cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — router:promotion-guard (ROUT-1067)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'router:promotion-guard', panel: 'router-request', details });
+
+  it('shows the requested model, the ceiling, who was left out and who could not be compared, with nothing folded', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ requested: 'claude-sonnet', matched: ['anthropic/claude-sonnet'], ceiling: 3, excluded: [{ model: 'anthropic/claude-opus', price: 15 }], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('No promotion')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('anthropic/claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('$3.00 per 1M tokens')).toBeTruthy();
+    expect(screen.getByTestId('promotion-guard-excluded').textContent).toBe('anthropic/claude-opus$15.00 per 1M tokens');
+    expect(screen.getByTestId('promotion-guard-unknown').textContent).toContain('local/llama');
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.queryByText('router:promotion-guard')).toBeNull();
+  });
+
+  it('says that an unpriced requested model sets no ceiling', () => {
+    cleanup();
+    render(<TraceEntryRenderer entry={entry({ requested: 'local/llama', matched: ['local/llama'], ceiling: null, excluded: [], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('Price unknown')).toBeTruthy();
+    expect(screen.getByText('The requested model has no price: no model was left out.')).toBeTruthy();
+    expect(screen.queryByTestId('promotion-guard-excluded')).toBeNull();
+    expect(screen.queryByText('Model of this router')).toBeNull();
+  });
+
+  it('is translated', async () => {
+    cleanup();
+    await i18n.changeLanguage('it');
+    render(<TraceEntryRenderer entry={entry({ requested: 'a', matched: ['a'], ceiling: 1, excluded: [{ model: 'b', price: 2 }], priceUnknown: [] })} />);
+    expect(screen.getByText('Nessuna promozione')).toBeTruthy();
+    expect(screen.getByText('Esclusi perché costano di più')).toBeTruthy();
+    await i18n.changeLanguage('en');
   });
 });

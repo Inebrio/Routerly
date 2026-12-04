@@ -253,6 +253,21 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
+  it('saves the quota last resort toggle from the main section, not the advanced fold (ROUT-1059)', async () => {
+    renderTab();
+    const sw = await screen.findByRole('switch', { name: /Send quota-based models last/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: true })));
+  });
+
+  it('does not show the quota last resort toggle on a passthrough router (ROUT-1059)', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/i }).closest('form'));
+    expect(screen.queryByRole('switch', { name: /Send quota-based models last/i })).toBeNull();
+  });
+
   it('saves the quota priority toggle (ROUT-573)', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
@@ -477,6 +492,10 @@ describe('router tool loop switch (ROUT-1075)', () => {
     expect(sw.checked).toBe(true);
     expect(sw.disabled).toBe(true);
     expect(sw.closest('fieldset')!.disabled).toBe(true);
+    // Every switch in view looks locked too, not only the tool loop one.
+    const others = screen.getAllByRole('switch') as HTMLInputElement[];
+    expect(others.length).toBeGreaterThanOrEqual(4);
+    expect(others.filter(s => !s.disabled)).toEqual([]);
     expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
   });
 

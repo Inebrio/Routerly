@@ -577,7 +577,7 @@
         "task": "Opgavens fingeraftryk",
         "kept": "Trinnet bliver på {{model}}.",
         "releasedNoMemory": "Ingen model husket for opgaven (intet gemt, eller ubrugt i over 1 time): dirigeret igen.",
-        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller udelukket af privatliv, robusthed eller grænser): dirigeret igen.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller udelukket af privatliv, robusthed, grænser eller prisloftet): dirigeret igen.",
         "releasedNoAnchor": "Brugerbeskeden, der åbner opgaven, mangler: intet huskes.",
         "fallback": "{{pinned}} fejlede; {{served}} svarede og beholder opgaven.",
         "failedError": "{{model}} returnerede en fejl.",
@@ -703,6 +703,13 @@
         "no_signal": "ingen politik skelner mellem kandidaterne"
       },
       "providerError": "Udbyderens svar",
+      "compat": {
+        "title": "Ræsonnement slået fra",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
+          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
+        }
+      },
       "quota": {
         "sourceMeasured": "Målt af Routerly",
         "demotesTitle": "Modeller flyttet til sidst",
@@ -719,7 +726,15 @@
         "sourceDeclared": "Angivet",
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
-        "sourceHeader": "Udbyder-header"
+        "sourceHeader": "Udbyder-header",
+        "lastResortTitle": "Kvotemodeller sidst",
+        "lastResortBy": "Bruger en kvote: {{reason}}",
+        "lastResortLabel": "kvotemodeller sidst",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "markeret som kvotebaseret",
+          "declared-window": "angivet kvotevindue"
+        }
       },
       "decisionPolicy": {
         "abstained": "Handlede ikke",
@@ -739,6 +754,17 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "promotionGuard": {
+        "title": "Ingen opgradering",
+        "requested": "Ønsket model",
+        "matched": "Model i denne router",
+        "ceiling": "Prisloft (gennemsnit af input og output)",
+        "perMillion": "{{price}} pr. 1M tokens",
+        "unknown": "Ukendt pris",
+        "noCeiling": "Den ønskede model har ingen pris: ingen model blev udeladt.",
+        "excluded": "Udeladt, fordi de koster mere",
+        "keptUnknown": "Beholdt, ukendt pris (kan ikke sammenlignes)"
       }
     },
     "rankingAlgorithm": {
@@ -1951,7 +1977,10 @@
         "createPassthrough": "Opret passthrough",
         "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router til kvoten"
+        "quotaPriorityToggle": "Prioritets-router til kvoten",
+        "quotaLastResort": "Kvotemodeller sidst",
+        "quotaLastResortHint": "En model der bruger en kvote (et abonnement eller et angivet kvotevindue) kommer efter de andre modeller i denne router. Intet fjernes: er der kun kvotemodeller tilbage, betjenes de stadig. En model som anmodningen navngiver udtrykkeligt flyttes ikke.",
+        "quotaLastResortToggle": "Send kvotebaserede modeller sidst"
       }
     },
     "orchestrator": {
@@ -1998,6 +2027,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer puljen af modeller, som politikkerne filtrerer og vælger fra. Valgfrie prompts instruerer AI-routeren om, hvornår hver model skal vælges.",
+        "orderHint": "Rækkefølgen ændrer ikke scorerne. Modeller med lige score prøves i denne rækkefølge efter den først valgte; i en passthrough-router bestemmer passthrough-postens placering standardadfærden.",
         "endpointModel": "Endpoint-model",
         "selectModel": "Vælg model",
         "promptDefinition": "Promptdefinition",
@@ -2596,6 +2626,13 @@
         "authorizeFirst": "Godkend med GitHub, før du gemmer.",
         "noAccess": "Denne konto har ikke adgang til GitHub Copilot.",
         "unreachable": "GitHub kunne ikke nås. Prøv igen."
+      },
+      "quotaBased": {
+        "label": "Kvotebaserede modeller",
+        "hint": "Ja: modellerne bruger en kvote (abonnement eller pakke). Nej: betaling pr. brug, også hos en abonnementsudbyder. Automatisk: afgøres af udbyderen og de angivne kvotevinduer.",
+        "auto": "Automatisk",
+        "yes": "Ja",
+        "no": "Nej"
       }
     },
     "tree": {
