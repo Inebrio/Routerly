@@ -503,10 +503,24 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx)
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1 }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: false, allowCostlierModels: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('reports the two ROUT-1065 switches as booleans, true only when stored true', async () => {
+    const ctx = mcpAuthContext({
+      routers: [
+        { ...router, allowCacheRewrites: true, allowCostlierModels: false },
+        { id: 'proj-2', name: 'Beta', models: [], allowCostlierModels: true },
+      ] as never,
+    })
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
+    expect(parsed).toEqual([
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: true, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 0, allowCacheRewrites: false, allowCostlierModels: true },
+    ])
   })
 
   it('lists all routers the token owner can reach', async () => {
@@ -520,8 +534,8 @@ describe('listRoutersTool', () => {
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1 },
-      { id: 'proj-2', name: 'Beta', modelCount: 2 },
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: false, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 2, allowCacheRewrites: false, allowCostlierModels: false },
     ])
   })
 })

@@ -2189,6 +2189,8 @@ Examples:
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
         console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
+        console.log(chalk.gray(`  Cache rewrites: `) + (router.allowCacheRewrites === true ? 'allowed (optimizers and compactor may rewrite a cached prefix)' : 'off (change with router edit --allow-cache-rewrites)'));
+        console.log(chalk.gray(`  Costlier models: `) + (router.allowCostlierModels === true ? 'allowed' : 'off (change with router edit --allow-costlier-models)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2372,7 +2374,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch or the security switch')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2391,6 +2393,10 @@ Examples:
   routerly router edit my-api --security
   routerly router edit my-api --no-security
   routerly router edit my-api --no-security --yes
+  routerly router edit my-api --allow-cache-rewrites
+  routerly router edit my-api --no-allow-cache-rewrites
+  routerly router edit my-api --allow-costlier-models
+  routerly router edit my-api --no-allow-costlier-models
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2426,25 +2432,34 @@ Units:    second | minute | hour | day | week | month
     .option('--yes', 'Confirm turning security off without asking')
     .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
     .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
+    // ROUT-1065: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
+    .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default; needs the optimizers permission)')
+    .option('--no-allow-cache-rewrites', 'Never rewrite the cached part of a conversation on this router (default)')
+    .option('--allow-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (off by default)')
+    .option('--no-allow-costlier-models', 'Never serve a costlier model than the one asked for on this router (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; allowCacheRewrites?: boolean; allowCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
       rejectBothFlags(command, '--security', '--no-security');
+      rejectBothFlags(command, '--allow-cache-rewrites', '--no-allow-cache-rewrites');
+      rejectBothFlags(command, '--allow-costlier-models', '--no-allow-costlier-models');
       const quotaPriority = opts.quotaPriority;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const optimizersEnabled = opts.optimizers;
       const securityEnabled = opts.security;
+      const allowCacheRewrites = opts.allowCacheRewrites;
+      const allowCostlierModels = opts.allowCostlierModels;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && allowCacheRewrites === undefined && allowCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2500,6 +2515,8 @@ Units:    second | minute | hour | day | week | month
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(allowCacheRewrites !== undefined ? { allowCacheRewrites } : {}),
+          ...(allowCostlierModels !== undefined ? { allowCostlierModels } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
           ...(notifications !== undefined ? { notifications } : {}),

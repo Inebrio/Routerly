@@ -27,6 +27,8 @@ export function RouterGeneralTab() {
   const [err, setErr] = useState('');
   const { can } = useAuth();
   const canWrite = can('router:write');
+  // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision.
+  const canManageOptimizers = can('optimizers:manage');
 
   const [form, setForm] = useState({
     name: '',
@@ -35,6 +37,8 @@ export function RouterGeneralTab() {
     moderationFallback: false,
     quotaPriority: false,
     keepModelInToolLoop: false,
+    allowCacheRewrites: false,
+    allowCostlierModels: false,
     notifyChannels: [] as string[],
   });
 
@@ -56,6 +60,8 @@ export function RouterGeneralTab() {
         moderationFallback: router.moderationFallback === true,
         quotaPriority: router.quotaPriority === true,
         keepModelInToolLoop: router.keepModelInToolLoop === true,
+        allowCacheRewrites: router.allowCacheRewrites === true,
+        allowCostlierModels: router.allowCostlierModels === true,
         notifyChannels: router.notifications?.channels ?? [],
       });
     }
@@ -68,6 +74,8 @@ export function RouterGeneralTab() {
     form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
     form.quotaPriority !== (/* v8 ignore next */ router?.quotaPriority === true) ||
     form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
+    form.allowCacheRewrites !== (/* v8 ignore next */ router?.allowCacheRewrites === true) ||
+    form.allowCostlierModels !== (/* v8 ignore next */ router?.allowCostlierModels === true) ||
     form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
 
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty);
@@ -87,14 +95,17 @@ export function RouterGeneralTab() {
         moderationFallback: form.moderationFallback,
         quotaPriority: form.quotaPriority,
         keepModelInToolLoop: form.keepModelInToolLoop,
+        allowCostlierModels: form.allowCostlierModels,
+        // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
+        ...(canManageOptimizers ? { allowCacheRewrites: form.allowCacheRewrites } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, keepModelInToolLoop: form.keepModelInToolLoop, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, keepModelInToolLoop: form.keepModelInToolLoop, allowCacheRewrites: canManageOptimizers ? form.allowCacheRewrites : router.allowCacheRewrites === true, allowCostlierModels: form.allowCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, keepModelInToolLoop: updated.keepModelInToolLoop }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, keepModelInToolLoop: updated.keepModelInToolLoop, allowCacheRewrites: updated.allowCacheRewrites, allowCostlierModels: updated.allowCostlierModels }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -133,6 +144,36 @@ export function RouterGeneralTab() {
           />
         </div>
         </ReadOnlyFieldset>
+
+        {/* ROUT-1065: switches stay in the primary section (L13); both only for kind router, like keepModelInToolLoop. */}
+        {(router.kind ?? 'router') === 'router' && (
+          <ReadOnlyFieldset readOnly={!canWrite}>
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.allowCacheRewrites')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.allowCacheRewritesHint')}
+            </p>
+            <Toggle
+              checked={form.allowCacheRewrites}
+              disabled={!canManageOptimizers}
+              onChange={allowCacheRewrites => setForm(f => ({ ...f, allowCacheRewrites }))}
+              label={t('routers.general.form.allowCacheRewritesToggle')}
+            />
+            {!canManageOptimizers && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('routers.general.form.allowCacheRewritesNoPermission')}</p>}
+          </div>
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.allowCostlierModels')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.allowCostlierModelsHint')}
+            </p>
+            <Toggle
+              checked={form.allowCostlierModels}
+              onChange={allowCostlierModels => setForm(f => ({ ...f, allowCostlierModels }))}
+              label={t('routers.general.form.allowCostlierModelsToggle')}
+            />
+          </div>
+          </ReadOnlyFieldset>
+        )}
 
         <AdvancedSettings>
             <ReadOnlyFieldset readOnly={!canWrite}>
