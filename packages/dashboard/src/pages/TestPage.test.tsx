@@ -762,11 +762,11 @@ describe('TestPage — blocked turn without trace entry', () => {
   });
 });
 
-// ── costEstimate — shown when response has inputTokens/outputTokens ───────────
+// ── turn cost — read from the trace recap, never estimated (ROUT-986) ───────
 
-describe('TestPage — costEstimate display', () => {
-  it('shows token count and cost estimate when response includes usage', async () => {
-    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+describe('TestPage — turn cost from the trace recap', () => {
+  it('shows the recap cost next to the tokens, and no estimate', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [{ panel: 'router-response', message: 'trace:recap', details: { outcome: 'ok', costUsd: 0.0013 } }] } as never);
     // SSE response includes usage chunk before final chunk
     const usageChunk = JSON.stringify({ usage: { prompt_tokens: 100, completion_tokens: 50 } });
     const finalChunk = JSON.stringify({
@@ -789,11 +789,35 @@ describe('TestPage — costEstimate display', () => {
       expect(screen.queryByText('Token reply')).not.toBeNull(),
     { timeout: 4000 });
 
-    // tokens: 150 | ~$0.0013 should be rendered
+    // tokens: 150 | $0.00130000 (the recap cost, the same figure as the trace card)
     await waitFor(() =>
       expect(screen.queryByText(/tokens:/)).not.toBeNull()
     );
-    expect(screen.queryByText(/~\$/)).not.toBeNull();
+    expect(screen.queryAllByText(/\$0\.00130000/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/~\$/)).toBeNull();
+  });
+
+  it('shows a dash, never $0.000, when the recap has no price for the model', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [{ panel: 'router-response', message: 'trace:recap', details: { outcome: 'ok', costUsd: null } }] } as never);
+    const usageChunk = JSON.stringify({ usage: { prompt_tokens: 100, completion_tokens: 50 } });
+    const finalChunk = JSON.stringify({
+      id: 'c2', object: 'chat.completion.chunk',
+      choices: [{ index: 0, delta: { content: 'Unpriced reply' }, finish_reason: 'stop' }],
+    });
+    const body = `data: ${usageChunk}\n\ndata: ${finalChunk}\n\ndata: [DONE]\n\n`;
+    global.fetch = vi.fn().mockResolvedValue(new Response(
+      new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(body)); c.close(); } }),
+      { status: 200, headers: { 'content-type': 'text/event-stream' } },
+    ));
+
+    await setupWithToken();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'count tokens');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.queryByText('Unpriced reply')).not.toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText(/tokens:/)).not.toBeNull());
+    expect(screen.queryByText(/\$0\.000/)).toBeNull();
+    expect(screen.queryAllByText('—').length).toBeGreaterThan(0);
   });
 });
 
