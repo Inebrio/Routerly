@@ -239,7 +239,7 @@ export function CapturedContent({ content, details }: { content: Record<string, 
   const text = body !== undefined ? bodyText(body) : typeof responseText === 'string' ? responseText : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
-      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--info-text)', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
       {Array.isArray(messages) && messages.map((m, i) => {
         const msg = (m ?? {}) as { role?: unknown; content?: unknown };
         return (
@@ -366,7 +366,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* System prompt sempre espanso (solo chiamate routing) */}
           {systemPrompt != null && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#a5b4fc', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--info-text)', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
               <pre style={{ ...preStyle, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', color: '#c4b5fd' }}>
                 {String(systemPrompt)}
               </pre>
@@ -379,7 +379,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* Response text (extra calls and streamed answers); an answer made of tool calls has none */}
           {responseText != null && responseText !== '' && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
+              <div style={{ fontSize: '0.75rem', color: 'color-mix(in srgb, var(--success) 55%, var(--text-primary))', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
               <pre className="trace-block" tabIndex={0} aria-label={t('common.trace.responseText')} style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: 'var(--text-primary)' }}>
                 {String(responseText)}
               </pre>
