@@ -216,8 +216,15 @@ describe('routeRequest: no promotion beyond the requested model (ROUT-1067)', ()
         { role: 'tool', tool_call_id: 't1', content: 'ok' },
       ] as ChatCompletionRequest['messages'],
     }
-    rememberToolLoopModel('r1', undefined, round, OPUS.id)
-    const result = await routeRequest(round, router([SONNET, HAIKU, OPUS], { keepModelInToolLoop: true }))
+    await rememberToolLoopModel('r1', undefined, round, OPUS.id)
+    const pool = [SONNET, HAIKU, OPUS]
+    // Control: the memory does pin the costlier model where costlier models are allowed.
+    const allowed = await routeRequest(round, router(pool, { keepModelInToolLoop: true, allowCostlierModels: true }))
+    expect(allowed.pinnedModel).toBe(OPUS.id)
+    const emitted: TraceEntry[] = []
+    const result = await routeRequest(round, router(pool, { keepModelInToolLoop: true }), undefined, (e) => emitted.push(e))
     expect(ids(result)).not.toContain(OPUS.id)
+    expect(result.pinnedModel).toBeUndefined()
+    expect(emitted.find((e) => e.message === 'router:tool-loop')?.details).toMatchObject({ reason: 'not_eligible', model: OPUS.id })
   })
 })

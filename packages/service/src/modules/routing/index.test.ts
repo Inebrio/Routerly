@@ -77,7 +77,7 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined, undefined,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined, undefined, undefined,
       )
       expect(ctx.candidates).toEqual([{ model: 'm1', weight: 1 }])
     })
@@ -92,7 +92,7 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore, undefined,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore, undefined, undefined,
       )
     })
   })
@@ -203,21 +203,85 @@ describe('routing module', () => {
   })
 
   describe('routing.memory processor', () => {
-    it('remembers the model of every round of a turn for keepModelInToolLoop, on both lanes (ROUT-764, ROUT-1030)', async () => {
+    it('remembers the model that answered each round of a turn, on both lanes (ROUT-764, ROUT-1030, ROUT-1074)', async () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const served = (model: string, ctx: ProxyContext) => { ctx.attempt = { model: { id: model } as any, candidate: { model, weight: 1 } as any }; ctx.result = { kind: 'json' } as any }
       const first: any = { model: 'x', messages: [{ role: 'user', content: 'q-764' }] }
       const router: any = { id: 'r764', policies: [], keepModelInToolLoop: true }
-      proc.run(baseCtx({ protocol: 'anthropic', router, request: first, candidates: [{ model: 'm1', weight: 1 }] }))
-      expect(recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
-      const cont: any = { model: 'x', messages: [...first.messages, { role: 'tool', content: 'r', tool_call_id: 't' }] }
-      // A continuation that is served by m1 again keeps m1; one served by m2 (m1 no longer valid) makes m2 the pin.
-      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm1', weight: 1 }] }))
-      expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m1')
-      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm2', weight: 1 }] }))
-      expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
+      const round1 = baseCtx({ protocol: 'anthropic', router, request: first, original: first })
+      await ingress.run(round1)
+      served('m1', round1)
+      await post.run(round1)
+      expect(await recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
+
+      // Round 2 on the OpenAI lane; the request is rewritten (PII, optimizers) after ingress: the key holds.
+      const cont: any = { model: 'x', messages: [...first.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont })
+      await ingress.run(round2)
+      round2.request = { ...cont, messages: [{ role: 'user', content: 'q-redacted' }, ...cont.messages.slice(1)] } as any
+      served('m2', round2)
+      await post.run(round2)
+      expect(await recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
+    })
+
+    it('a pinned round that fails on its budget is traced with the cause and keeps the remembered model (ROUT-1074)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-budget' }] }
+      const router: any = { id: 'rbudget', policies: [], keepModelInToolLoop: true }
+      const first = baseCtx({ router, request: body, original: body })
+      await ingress.run(first)
+      first.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      first.result = { kind: 'json' } as any
+      await post.run(first)
+
+      const cont: any = { model: 'x', messages: [...body.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round2)
+      round2.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      round2.result = { kind: 'block', status: 429, body: {} } as any
+      round2.blockedBy = 'budget'
+      await post.run(round2)
+      expect(round2.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'm1', reason: 'budget' } }))
+      expect(await recallToolLoopModel('rbudget', undefined, cont as any)).toBe('m1')
+    })
+
+    it('a failed candidate is not remembered, and a pinned round answered by another model is traced as a fallback', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-fail' }] }
+      const router: any = { id: 'rfail', policies: [], keepModelInToolLoop: true }
+      const first = baseCtx({ router, request: body, original: body })
+      await ingress.run(first)
+      first.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      first.result = { kind: 'json' } as any
+      await post.run(first)
+
+      const cont: any = { model: 'x', messages: [...body.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round2)
+      round2.attempt = { model: { id: 'm9' } as any, candidate: {} as any }
+      round2.result = { kind: 'block', status: 503, body: {} } as any
+      await post.run(round2)
+      expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m1')
+
+      const round3 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round3)
+      round3.attempt = { model: { id: 'm2' } as any, candidate: {} as any }
+      round3.result = { kind: 'json' } as any
+      await post.run(round3)
+      expect(round3.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: expect.objectContaining({ note: 'fallback', pinned: 'm1', served: 'm2' }) }))
+      expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m2')
     })
 
     it('does nothing for the anthropic protocol', async () => {
