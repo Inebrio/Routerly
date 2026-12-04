@@ -67,7 +67,6 @@ vi.mock('./modules/config/migrate.js', () => ({
   migratePassthroughPseudoModel: vi.fn(async () => 0),
   migrateSettings: vi.fn(async () => [] as string[]),
   migrateUserRouterIds: vi.fn(async () => 0),
-  migrateMemberOrigin: vi.fn(async () => 0),
 }));
 vi.mock('./modules/config/permission-guard.js', () => ({ enforceStartupGuard: vi.fn() }));
 
