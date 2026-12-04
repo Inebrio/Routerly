@@ -568,6 +568,7 @@
       "cacheHit": "கேச் HIT",
       "ttlExtended": "TTL நீட்டிக்கப்பட்ட",
       "model": "மாதிரி",
+      "resolvedModel": "தீர்க்கப்பட்டது",
       "similarity": "ஒற்றுமை",
       "embedding": "உள்பொதிப்பு",
       "cacheMiss": "கேச் மிஸ்",

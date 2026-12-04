@@ -568,6 +568,7 @@
       "cacheHit": "إصابة الذاكرة المؤقتة",
       "ttlExtended": "تم تمديد TTL",
       "model": "النموذج",
+      "resolvedModel": "تم الحل إلى",
       "similarity": "التشابه",
       "embedding": "التضمين",
       "cacheMiss": "فوات الذاكرة المؤقتة",

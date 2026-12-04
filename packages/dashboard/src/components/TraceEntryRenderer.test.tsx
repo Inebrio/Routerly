@@ -667,6 +667,24 @@ describe('TraceEntryRenderer — router:intake', () => {
     expect(screen.queryByText('proj-1')).toBeNull();
   });
 
+  it('shows the resolved connection model next to the name the client sent (ROUT-1029)', () => {
+    cleanup();
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'router:intake',
+        details: {
+          model: 'claude-sonnet-5-5',
+          resolvedModels: ['anthropic-oauth/claude-sonnet-5-5'],
+          messageCount: 1,
+          routerId: 'proj-1',
+        },
+      }} />
+    );
+    expect(screen.getByText('Resolved to')).toBeTruthy();
+    expect(screen.getByText('anthropic-oauth/claude-sonnet-5-5')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet-5-5')).toBeTruthy();
+  });
+
   it('renders EXCLUDED BY LIMITS section when excludedByLimits is non-empty (lines 234-250)', () => {
     render(
       <TraceEntryRenderer entry={{

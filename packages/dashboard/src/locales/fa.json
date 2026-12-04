@@ -568,6 +568,7 @@
       "cacheHit": "برخورد با کش",
       "ttlExtended": "TTL تمدید شد",
       "model": "مدل",
+      "resolvedModel": "حل‌شده به",
       "similarity": "شباهت",
       "embedding": "امبدینگ",
       "cacheMiss": "عدم برخورد با کش",

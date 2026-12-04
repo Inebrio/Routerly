@@ -568,6 +568,7 @@
       "cacheHit": "캐시 히트",
       "ttlExtended": "TTL 연장됨",
       "model": "모델",
+      "resolvedModel": "해석된 모델",
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",

@@ -2413,6 +2413,8 @@ Examples:
 
 To always serve the model the client names, require it in the model-preference routing policy:
   routerly router routing policy enable my-api model-preference --config '{"required":true}'
+The client may name the model by its connection id (anthropic-oauth/claude-sonnet-5-5) or by its upstream name (claude-sonnet-5-5, what Claude Code sends).
+If several connections of the router serve that model, they all count as the named model, in the router's order.
 
 Candidate limit spec format (repeatable, requires a matching --candidate):
   <router-id>:<metric>:period:<period>:<value>

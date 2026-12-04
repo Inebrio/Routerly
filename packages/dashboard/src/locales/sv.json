@@ -568,6 +568,7 @@
       "cacheHit": "CACHE TRÄFF",
       "ttlExtended": "TTL utökad",
       "model": "Modell",
+      "resolvedModel": "Löst till",
       "similarity": "Likhet",
       "embedding": "Inbäddning",
       "cacheMiss": "CACHE MISS",

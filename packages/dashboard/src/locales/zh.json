@@ -568,6 +568,7 @@
       "cacheHit": "缓存命中",
       "ttlExtended": "TTL延长",
       "model": "模型",
+      "resolvedModel": "解析为",
       "similarity": "相似性",
       "embedding": "嵌入",
       "cacheMiss": "缓存未命中",

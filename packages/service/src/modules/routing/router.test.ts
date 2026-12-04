@@ -1389,6 +1389,17 @@ describe('quota last resort (ROUT-1059)', () => {
     expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
   })
 
+  it('a quota model named by its upstream name (no connection prefix) is not demoted either (ROUT-1029)', async () => {
+    mockModels([{ ...makeModel('anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth'), upstreamModelId: 'claude-sonnet-5-5' }, makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude-sonnet-5-5' }, quotaRouter(['anthropic-oauth/claude-sonnet-5-5', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('anthropic-oauth/claude-sonnet-5-5')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
   it('a quota model that the request does not name is still demoted under the same policy', async () => {
     mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
     mockIsAllowed.mockResolvedValue(true)

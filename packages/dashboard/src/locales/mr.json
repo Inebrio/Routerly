@@ -568,6 +568,7 @@
       "cacheHit": "कॅश हिट",
       "ttlExtended": "TTL विस्तारित",
       "model": "Model",
+      "resolvedModel": "येथे सोडवले",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "कॅश मिस",

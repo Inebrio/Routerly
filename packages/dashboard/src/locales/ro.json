@@ -568,6 +568,7 @@
       "cacheHit": "LOVITURĂ CACHE",
       "ttlExtended": "TTL extins",
       "model": "Model",
+      "resolvedModel": "Rezolvat la",
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",

@@ -194,6 +194,7 @@ function TextBlock({ title, text, style }: { title: string; text: string; style?
 /** Label of each known detail key; a key not listed here (traces of other versions) is shown under its own name. */
 const FACT_LABEL_KEYS: Record<string, string> = {
   modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
+  resolved: 'common.trace.resolvedModel',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'common.trace.fact.cachedTokens',
@@ -490,7 +491,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isIntake ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <DetailFacts data={{ model: e.details?.model, messageCount: e.details?.messageCount }} />
+          {/* The name the client sent, and the router's model(s) it resolved to (ROUT-1029); absent for no named model. */}
+          <DetailFacts data={{
+            model: e.details?.model,
+            resolved: (e.details?.resolvedModels as string[] | undefined)?.join(', '),
+            messageCount: e.details?.messageCount,
+          }} />
           {(e.details?.excludedByLimits ?? []).length > 0 && (
             <div>
               <div style={{ fontSize: '0.75rem', color: '#f87171', fontWeight: 700, letterSpacing: '0.04em', marginBottom: 4 }}>{t('common.trace.excludedByLimits')}</div>
