@@ -130,30 +130,32 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
     expect(fake.requests[2]!.usage.cache_read_input_tokens).toBeGreaterThan(fake.requests[1]!.usage.cache_read_input_tokens)
   })
 
-  it('keepModelInToolLoop on, two models: the task keeps the model of its first request', async () => {
-    const router = routerWith('r-keep', ['claude-a', 'claude-b'], { keepModelInToolLoop: true })
+  // Two models and no policy: they tie and the selector draws one of them. The draw is fixed so
+  // that routing prefers claude-a for the first request and claude-b from the second one on.
+  async function runTaskWithChangingPreference(keepModelInToolLoop: boolean): Promise<string[]> {
+    const router = routerWith(`r-keep-${keepModelInToolLoop}`, ['claude-a', 'claude-b'], { keepModelInToolLoop })
     seed([anthropicModel('claude-a'), anthropicModel('claude-b')], router)
     const app = await appFor(router)
+    const draw = vi.spyOn(Math, 'random')
 
-    await runTask(app, 'claude-a')
+    await runTask(app, 'claude-a', { beforeStep: (step) => { draw.mockReturnValue(step === 0 ? 0 : 0.99) } })
+    draw.mockRestore()
     await app.close()
 
     expect(fake.requests).toHaveLength(TASK_STEPS)
-    expect(new Set(fake.requests.map((r) => r.model)).size).toBe(1)
+    return fake.requests.map((r) => r.model)
+  }
+
+  it('keepModelInToolLoop on, two models: the task keeps the model of its first request', async () => {
+    expect(await runTaskWithChangingPreference(true)).toEqual(['claude-a', 'claude-a', 'claude-a'])
     expect(prefixViolations(fake.requests)).toEqual([])
   })
 
-  it('keepModelInToolLoop off, two models: the prefix is still never rewritten by Routerly', async () => {
-    const router = routerWith('r-nokeep', ['claude-a', 'claude-b'], { keepModelInToolLoop: false })
-    seed([anthropicModel('claude-a'), anthropicModel('claude-b')], router)
-    const app = await appFor(router)
-
-    await runTask(app, 'claude-a')
-    await app.close()
-
-    expect(fake.requests).toHaveLength(TASK_STEPS)
-    // Switching model is allowed without keepModelInToolLoop, so only the rewrite is checked here.
-    expect(prefixViolations(fake.requests).filter((v) => v.kind === 'prefix-rewritten')).toEqual([])
+  it('negative case: keepModelInToolLoop off, the model switch inside the task is reported and the history is not rewritten', async () => {
+    expect(await runTaskWithChangingPreference(false)).toEqual(['claude-a', 'claude-b', 'claude-b'])
+    expect(prefixViolations(fake.requests)).toEqual([{ kind: 'model-switch', index: 1 }])
+    // The new model has no cache of this prefix: it is paid again.
+    expect(fake.requests[1]!.usage.cache_read_input_tokens).toBe(0)
   })
 
   it('a pause longer than the cache TTL expires the cache without rewriting the prefix', async () => {
@@ -226,12 +228,5 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
 
     expect(fake.requests).toHaveLength(TASK_STEPS + 1)
     expect(prefixViolations(fake.requests)).toEqual([])
-  })
-
-  it('negative control: a model switch inside one task is reported', async () => {
-    await fake.fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(taskRequest('claude-a', 0)) })
-    await fake.fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(taskRequest('claude-b', 1)) })
-
-    expect(prefixViolations(fake.requests).map((v) => v.kind)).toEqual(['model-switch'])
   })
 })
