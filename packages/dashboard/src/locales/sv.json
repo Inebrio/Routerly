@@ -713,7 +713,15 @@
         "sourceDeclared": "Angiven",
         "demoted": "flyttad sist",
         "priority": "Prioriterad router",
-        "sourceHeader": "Leverantörsrubrik"
+        "sourceHeader": "Leverantörsrubrik",
+        "lastResortTitle": "Kvotmodeller sist",
+        "lastResortBy": "Förbrukar en kvot: {{reason}}",
+        "lastResortLabel": "kvotmodeller sist",
+        "reason": {
+          "subscription": "prenumeration",
+          "flag": "markerad som kvotbaserad",
+          "declared-window": "angivet kvotfönster"
+        }
       },
       "decisionPolicy": {
         "abstained": "Agerade inte",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Skapa passthrough",
         "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn „$t(common.routingPolicies.labels.quota-reserve)“; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
         "quotaPriority": "Kvotprioritet",
-        "quotaPriorityToggle": "Prioriterad router för kvoten"
+        "quotaPriorityToggle": "Prioriterad router för kvoten",
+        "quotaLastResort": "Kvotmodeller sist",
+        "quotaLastResortHint": "En modell som förbrukar en kvot (en prenumeration eller ett angivet kvotfönster) hamnar efter de andra modellerna i den här routern. Inget tas bort: finns bara kvotmodeller kvar används de ändå. En modell som förfrågan uttryckligen anger flyttas inte.",
+        "quotaLastResortToggle": "Skicka kvotmodeller sist"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Auktorisera med GitHub innan du sparar.",
         "noAccess": "Det här kontot har inte åtkomst till GitHub Copilot.",
         "unreachable": "Det gick inte att nå GitHub. Försök igen."
+      },
+      "quotaBased": {
+        "label": "Kvotbaserade modeller",
+        "hint": "Ja: modellerna förbrukar en kvot (abonnemang eller paket). Nej: betalning per användning, även hos en prenumerationsleverantör. Automatiskt: avgörs av leverantören och de angivna kvotfönstren.",
+        "auto": "Automatiskt",
+        "yes": "Ja",
+        "no": "Nej"
       }
     },
     "tree": {

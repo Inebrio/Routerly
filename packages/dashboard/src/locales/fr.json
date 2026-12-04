@@ -713,7 +713,15 @@
         "sourceDeclared": "Déclaré",
         "demoted": "déplacé en dernier",
         "priority": "Routeur prioritaire",
-        "sourceHeader": "En-tête du fournisseur"
+        "sourceHeader": "En-tête du fournisseur",
+        "lastResortTitle": "Modèles à quota en dernier",
+        "lastResortBy": "Consomme un quota : {{reason}}",
+        "lastResortLabel": "modèles à quota en dernier",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "marqué comme à quota",
+          "declared-window": "fenêtre de quota déclarée"
+        }
       },
       "decisionPolicy": {
         "abstained": "N'a pas agi",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Créer un passthrough",
         "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique « $t(common.routingPolicies.labels.quota-reserve) » ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
         "quotaPriority": "Priorité du quota",
-        "quotaPriorityToggle": "Routeur prioritaire pour le quota"
+        "quotaPriorityToggle": "Routeur prioritaire pour le quota",
+        "quotaLastResort": "Modèles à quota en dernier",
+        "quotaLastResortHint": "Un modèle qui consomme un quota (un abonnement ou une fenêtre de quota déclarée) passe après les autres modèles de ce routeur. Rien n'est retiré : si seuls des modèles à quota restent, ils sont quand même servis. Un modèle que la requête nomme explicitement n'est pas déplacé.",
+        "quotaLastResortToggle": "Mettre les modèles à quota en dernier"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Autorisez avec GitHub avant d'enregistrer.",
         "noAccess": "Ce compte n'a pas accès à GitHub Copilot.",
         "unreachable": "GitHub est injoignable. Réessayez."
+      },
+      "quotaBased": {
+        "label": "Modèles à quota",
+        "hint": "Oui : les modèles consomment un quota (forfait ou abonnement). Non : à l'usage, même chez un fournisseur par abonnement. Automatique : décidé par le fournisseur et les fenêtres de quota déclarées.",
+        "auto": "Automatique",
+        "yes": "Oui",
+        "no": "Non"
       }
     },
     "tree": {

@@ -713,7 +713,15 @@
         "sourceDeclared": "Zadeklarowano",
         "demoted": "Przesunięty na ostatnie miejsce",
         "priority": "Priorytet router",
-        "sourceHeader": "Nagłówek dostawcy"
+        "sourceHeader": "Nagłówek dostawcy",
+        "lastResortTitle": "Modele z limitem na końcu",
+        "lastResortBy": "Zużywa limit: {{reason}}",
+        "lastResortLabel": "modele z limitem na końcu",
+        "reason": {
+          "subscription": "subskrypcja",
+          "flag": "oznaczony jako z limitem",
+          "declared-window": "zadeklarowane okno limitu"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nie zadziałała",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Utwórz passthrough",
         "quotaPriorityHint": "Router priorytetowy nadal używa modelu z kwotą nawet poniżej rezerwy polityki „$t(common.routingPolicies.labels.quota-reserve)”; poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use. Ma to znaczenie tylko wtedy, gdy router korzysta z tej polityki.",
         "quotaPriority": "Priorytet kwotowy",
-        "quotaPriorityToggle": "Priorytet router dla kwot"
+        "quotaPriorityToggle": "Priorytet router dla kwot",
+        "quotaLastResort": "Modele z limitem na końcu",
+        "quotaLastResortHint": "Model, który zużywa limit (subskrypcja lub zadeklarowane okno limitu), trafia za inne modele tego routera. Nic nie jest usuwane: jeśli zostaną tylko modele z limitem, nadal będą obsługiwać ruch. Model wyraźnie wskazany w żądaniu nie jest przenoszony.",
+        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Przed zapisaniem autoryzuj przez GitHub.",
         "noAccess": "To konto nie ma dostępu do GitHub Copilot.",
         "unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+      },
+      "quotaBased": {
+        "label": "Modele z limitem",
+        "hint": "Tak: modele zużywają limit (pakiet lub subskrypcja). Nie: płatność za użycie, nawet u dostawcy subskrypcji. Automatycznie: decyduje dostawca i zadeklarowane okna limitu.",
+        "auto": "Automatycznie",
+        "yes": "Tak",
+        "no": "Nie"
       }
     },
     "tree": {

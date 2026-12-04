@@ -314,13 +314,13 @@ export const metricsSnapshotTool: McpToolEntry = {
 
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count). Derived straight from authCtx.routers, so a router outside the
+ * model count, quotaLastResort). Derived straight from authCtx.routers, so a router outside the
  * owner's scope can never appear in the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, quotaLastResort: quota models go last, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -332,6 +332,7 @@ export const listRoutersTool: McpToolEntry = {
         id: p.id,
         name: p.name,
         modelCount: p.models.length,
+        quotaLastResort: p.quotaLastResort === true,
         allowCacheRewrites: p.allowCacheRewrites === true,
         allowCostlierModels: p.allowCostlierModels === true,
       })),

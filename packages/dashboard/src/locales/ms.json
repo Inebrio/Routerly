@@ -713,7 +713,15 @@
         "sourceDeclared": "Dinyatakan",
         "demoted": "diturunkan terakhir",
         "priority": "Router keutamaan",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model berasaskan kuota di hujung",
+        "lastResortBy": "Menggunakan kuota: {{reason}}",
+        "lastResortLabel": "model berasaskan kuota di hujung",
+        "reason": {
+          "subscription": "langganan",
+          "flag": "ditanda sebagai berasaskan kuota",
+          "declared-window": "tetingkap kuota yang diisytiharkan"
+        }
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router keutamaan terus menggunakan model berasaskan kuota walaupun di bawah rizab \"$t(common.routingPolicies.labels.quota-reserve)\"; di bawah rizab, router lain mencuba model pay-per-use dahulu. Ia hanya penting apabila router menggunakan polisi itu.",
         "quotaPriority": "Keutamaan kuota",
-        "quotaPriorityToggle": "Router keutamaan untuk kuota"
+        "quotaPriorityToggle": "Router keutamaan untuk kuota",
+        "quotaLastResort": "Model berasaskan kuota di hujung",
+        "quotaLastResortHint": "Model yang menggunakan kuota (langganan atau tetingkap kuota yang diisytiharkan) berada selepas model lain dalam router ini. Tiada yang dibuang: jika hanya model berkuota tinggal, ia tetap berkhidmat. Model yang dinamakan secara jelas oleh permintaan tidak dialihkan.",
+        "quotaLastResortToggle": "Hantar model berasaskan kuota ke hujung"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Beri kebenaran dengan GitHub sebelum menyimpan.",
         "noAccess": "Akaun ini tiada akses kepada GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berasaskan kuota",
+        "hint": "Ya: model menggunakan kuota (pelan atau langganan). Tidak: bayar mengikut penggunaan, walaupun pada pembekal langganan. Automatik: ditentukan oleh pembekal dan tetingkap kuota yang diisytiharkan.",
+        "auto": "Automatik",
+        "yes": "Ya",
+        "no": "Tidak"
       }
     },
     "tree": {

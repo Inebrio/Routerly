@@ -318,6 +318,8 @@ const connectionSchema = z.object({
   catalogSync: z.boolean().optional(),
   // null clears the quota sources (PATCH); on create it means "none".
   quota: connectionQuotaSchema.nullable().optional(),
+  // Explicit quota flag (ROUT-1059): true = the models draw on a quota, false = pay-per-use. null clears it (absent = decided by the provider).
+  quotaBased: z.boolean().nullable().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -435,6 +437,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     } as ProviderConnection;
     if (parsed.data.privacy === null) delete connection.privacy;
     if (parsed.data.quota === null) delete connection.quota;
+    if (parsed.data.quotaBased === null) delete connection.quotaBased;
     connections.push(connection);
     await writeConfig('connections', connections);
     if (input.authorizationId) consumeAuthorization(input.authorizationId);
@@ -486,6 +489,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     }
     if (parsed.data.privacy === null) delete updated.privacy;
     if (parsed.data.quota === null) delete updated.quota;
+    if (parsed.data.quotaBased === null) delete updated.quotaBased;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);

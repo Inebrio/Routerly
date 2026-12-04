@@ -17140,3 +17140,64 @@ describe('integrations (ROUT-878)', () => {
     })
   })
 })
+
+describe('router quotaLastResort (ROUT-1059)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('a new router of kind router is written with quotaLastResort true unless the body says false', async () => {
+    expect((await call('POST', { name: 'New' })).json().quotaLastResort).toBe(true)
+    expect((await call('POST', { name: 'New', quotaLastResort: false })).json().quotaLastResort).toBe(false)
+  })
+
+  it('PUT stores the boolean; an absent flag stays absent (= false) on routers saved before ROUT-1059', async () => {
+    expect((await call('PUT', { quotaLastResort: false }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(false)
+    expect((await call('PUT', { name: 'R2' }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(true)
+    expect((await call('PUT', { name: 'R2' })).json().quotaLastResort).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', quotaLastResort: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('rejects quotaLastResort true on passthrough and orchestrator routers', async () => {
+    const fields = [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }]
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const post = await call('POST', { name: 'X', kind, quotaLastResort: true })
+      expect(post.statusCode).toBe(400)
+      expect(post.json().fields).toEqual(fields)
+      const put = await call('PUT', { quotaLastResort: true }, adminUser, { kind })
+      expect(put.statusCode).toBe(400)
+      expect(put.json().fields).toEqual(fields)
+    }
+  })
+
+  it('drops a stored quotaLastResort when the router leaves kind router', async () => {
+    const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaLastResort: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().quotaLastResort).toBeUndefined()
+  })
+
+  it('returns 403 without router:write (read-only role), and writes nothing', async () => {
+    const res = await call('PUT', { quotaLastResort: false }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})

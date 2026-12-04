@@ -713,7 +713,15 @@
         "sourceDeclared": "ঘোষিত",
         "demoted": "শেষে স্থানান্তরিত",
         "priority": "প্রাধান্য router",
-        "sourceHeader": "প্রদানকারী হেডার"
+        "sourceHeader": "প্রদানকারী হেডার",
+        "lastResortTitle": "কোটাভিত্তিক মডেল শেষে",
+        "lastResortBy": "কোটা খরচ করে: {{reason}}",
+        "lastResortLabel": "কোটাভিত্তিক মডেল শেষে",
+        "reason": {
+          "subscription": "সাবস্ক্রিপশন",
+          "flag": "কোটাভিত্তিক হিসেবে চিহ্নিত",
+          "declared-window": "ঘোষিত কোটা উইন্ডো"
+        }
       },
       "decisionPolicy": {
         "abstained": "পদক্ষেপ নেয়নি",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "পাস-থ্রু তৈরি করুন",
         "quotaPriorityHint": "অগ্রাধিকার router \"$t(common.routingPolicies.labels.quota-reserve)\"-এর রিজার্ভের নিচেও কোটা-ভিত্তিক মডেল ব্যবহার করে যায়; রিজার্ভের নিচে অন্য routers আগে pay-per-use মডেলগুলো চেষ্টা করে। router সেই নীতি ব্যবহার করলেই কেবল এটি প্রযোজ্য।",
         "quotaPriority": "কোয়াটা অগ্রাধিকার",
-        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router"
+        "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router",
+        "quotaLastResort": "কোটাভিত্তিক মডেল শেষে",
+        "quotaLastResortHint": "যে মডেল কোটা খরচ করে (সাবস্ক্রিপশন বা ঘোষিত কোটা উইন্ডো), সে এই রাউটারের অন্য মডেলগুলোর পরে যায়। কিছুই মুছে যায় না: শুধু কোটা মডেল বাকি থাকলেও সেগুলো সেবা দেয়। অনুরোধে সরাসরি নাম দেওয়া মডেল সরানো হয় না।",
+        "quotaLastResortToggle": "কোটাভিত্তিক মডেল শেষে পাঠান"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "সেভ করার আগে GitHub দিয়ে অনুমোদন করুন।",
         "noAccess": "এই অ্যাকাউন্টের GitHub Copilot ব্যবহারের অনুমতি নেই।",
         "unreachable": "GitHub-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
+      },
+      "quotaBased": {
+        "label": "কোটাভিত্তিক মডেল",
+        "hint": "হ্যাঁ: মডেলগুলো কোটা খরচ করে (প্ল্যান বা সাবস্ক্রিপশন)। না: ব্যবহার অনুযায়ী মূল্য, সাবস্ক্রিপশন প্রদানকারীর ক্ষেত্রেও। স্বয়ংক্রিয়: প্রদানকারী ও ঘোষিত কোটা উইন্ডো ঠিক করে।",
+        "auto": "স্বয়ংক্রিয়",
+        "yes": "হ্যাঁ",
+        "no": "না"
       }
     },
     "tree": {

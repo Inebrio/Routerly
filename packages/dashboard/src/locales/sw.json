@@ -713,7 +713,15 @@
         "sourceDeclared": "Imebainishwa",
         "demoted": "alihamishwa mwisho",
         "priority": "Router wa kipaumbele",
-        "sourceHeader": "Kichwa cha mtoa huduma"
+        "sourceHeader": "Kichwa cha mtoa huduma",
+        "lastResortTitle": "Miundo ya quota mwisho",
+        "lastResortBy": "Inatumia quota: {{reason}}",
+        "lastResortLabel": "miundo ya quota mwisho",
+        "reason": {
+          "subscription": "usajili",
+          "flag": "imewekwa alama ya quota",
+          "declared-window": "dirisha la quota lililotangazwa"
+        }
       },
       "decisionPolicy": {
         "abstained": "Haikufanya kazi",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Tengeneza passthrough",
         "quotaPriorityHint": "Router ya kipaumbele huendelea kutumia modeli inayotegemea quota hata chini ya hifadhi ya sera \"$t(common.routingPolicies.labels.quota-reserve)\"; chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use. Hili lina maana tu router inapotumia sera hiyo.",
         "quotaPriority": "Kipaumbele cha quota",
-        "quotaPriorityToggle": "Router wa kipaumbele kwa quota"
+        "quotaPriorityToggle": "Router wa kipaumbele kwa quota",
+        "quotaLastResort": "Miundo ya quota mwisho",
+        "quotaLastResortHint": "Modeli inayotumia quota (usajili au dirisha la quota lililotangazwa) huenda baada ya miundo mingine ya router hii. Hakuna kinachofutwa: ikibaki miundo ya quota pekee, bado inahudumia. Modeli ambayo ombi limeitaja wazi haihamishwi.",
+        "quotaLastResortToggle": "Tuma miundo ya quota mwisho"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Idhinisha kwa GitHub kabla ya kuhifadhi.",
         "noAccess": "Akaunti hii haina ufikiaji wa GitHub Copilot.",
         "unreachable": "Imeshindwa kufikia GitHub. Jaribu tena."
+      },
+      "quotaBased": {
+        "label": "Miundo ya quota",
+        "hint": "Ndiyo: miundo inatumia quota (mpango au usajili). Hapana: malipo kwa matumizi, hata kwa mtoa huduma wa usajili. Otomatiki: mtoa huduma na madirisha ya quota yaliyotangazwa huamua.",
+        "auto": "Otomatiki",
+        "yes": "Ndiyo",
+        "no": "Hapana"
       }
     },
     "tree": {

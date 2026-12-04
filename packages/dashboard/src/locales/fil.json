@@ -713,7 +713,15 @@
         "sourceDeclared": "Itinakda",
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
-        "sourceHeader": "Header ng provider"
+        "sourceHeader": "Header ng provider",
+        "lastResortTitle": "Mga modelong may quota sa huli",
+        "lastResortBy": "Gumagamit ng quota: {{reason}}",
+        "lastResortLabel": "mga modelong may quota sa huli",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "minarkahang may quota",
+          "declared-window": "idineklarang quota window"
+        }
       },
       "decisionPolicy": {
         "abstained": "Hindi kumilos",
@@ -1945,7 +1953,10 @@
         "createPassthrough": "Lumikha ng passthrough",
         "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityToggle": "Priority router para sa quota"
+        "quotaPriorityToggle": "Priority router para sa quota",
+        "quotaLastResort": "Mga modelong may quota sa huli",
+        "quotaLastResortHint": "Ang modelong gumagamit ng quota (subscription o idineklarang quota window) ay mapupunta pagkatapos ng iba pang modelo ng router na ito. Walang inaalis: kung mga modelong may quota na lang ang natira, patuloy pa rin silang naghahatid. Ang modelong tahasang pinangalanan ng kahilingan ay hindi inililipat.",
+        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota"
       }
     },
     "orchestrator": {
@@ -2590,6 +2601,13 @@
         "authorizeFirst": "Mag-authorize gamit ang GitHub bago mag-save.",
         "noAccess": "Walang access sa GitHub Copilot ang account na ito.",
         "unreachable": "Hindi maabot ang GitHub. Subukang muli."
+      },
+      "quotaBased": {
+        "label": "Mga modelong may quota",
+        "hint": "Oo: gumagamit ng quota ang mga modelo (plan o subscription). Hindi: bayad ayon sa gamit, kahit sa provider na subscription. Awtomatiko: ang provider at ang mga idineklarang quota window ang nagpapasya.",
+        "auto": "Awtomatiko",
+        "yes": "Oo",
+        "no": "Hindi"
       }
     },
     "tree": {
