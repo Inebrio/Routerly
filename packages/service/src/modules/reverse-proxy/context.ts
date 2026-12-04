@@ -6,7 +6,6 @@ import type {
   ModelConfig,
   OptimizerCallStat,
   RouterConfig,
-  RouterToken,
   RoutingCandidate,
   UsageInfo,
 } from '@routerly/shared'
@@ -15,6 +14,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { RequestToken } from '../auth/request-token.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -41,7 +41,8 @@ export interface ProxyContext {
   // auth (decorated by the existing auth plugin, unchanged)
   router: RouterConfig
   routerId: string
-  token?: RouterToken
+  /** Token the request authenticated with, with its experiment attribution when it has one (ROUT-1121). */
+  token?: RequestToken
 
   // trace
   traceId: string

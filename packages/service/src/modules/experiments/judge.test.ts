@@ -36,7 +36,7 @@ function experiment(over: { [K in keyof ExperimentConfig]?: ExperimentConfig[K] 
 function ctx(over: Record<string, unknown> = {}): ProxyContext {
   return {
     protocol: 'openai',
-    req: { experiment: { id: 'exp-1', variantId: 'v-a' } },
+    token: { id: 'tok-exp', token: 'secret', name: 't', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-a' } },
     router: { id: 'proj-a', name: 'A', tokens: [], members: [], models: [] },
     routerId: 'proj-a',
     request: { model: 'm1', messages: [{ role: 'user', content: 'What is 2+2?' }] },
@@ -79,7 +79,7 @@ describe('judgeExperimentCall', () => {
     expect(mockLlmChat).toHaveBeenCalledTimes(1);
     const [request, , callCtx] = mockLlmChat.mock.calls[0]!;
     expect(callCtx.callType).toBe('judge');
-    expect(callCtx.experiment).toEqual({ id: 'exp-1', variantId: 'v-a' });
+    expect(callCtx.token?.experiment).toEqual({ id: 'exp-1', variantId: 'v-a' });
     expect(JSON.stringify(request.messages)).toContain('What is 2+2?');
     expect(JSON.stringify(request.messages)).toContain('Is it correct?');
 
@@ -106,7 +106,7 @@ describe('judgeExperimentCall', () => {
   });
 
   it('does nothing when no experiment routed the call', async () => {
-    await judgeExperimentCall(ctx({ req: {} }));
+    await judgeExperimentCall(ctx({ token: undefined }));
     expect(mockLlmChat).not.toHaveBeenCalled();
   });
 

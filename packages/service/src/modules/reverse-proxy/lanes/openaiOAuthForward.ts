@@ -7,6 +7,7 @@ import type {
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
+import type { RequestToken } from '../../auth/request-token.js';
 import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { calculateCost } from '../../../lib/cost.js';
@@ -297,7 +298,7 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
+  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; token: RequestToken | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -485,7 +486,7 @@ export async function* streamOpenAIOAuthChunks(
         routerId: opts.routerId, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
-        ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
+        token: opts.token,
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
         ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
       }).catch(() => {});
@@ -554,26 +555,3 @@ export async function primeStream<T>(chunks: AsyncIterable<T>): Promise<AsyncGen
   })();
 }
 
-/**
- * Writes the Codex stream back to the client as OpenAI SSE (the `/v1/chat/completions`
- * lane). Never throws: a failed upstream still terminates the stream cleanly.
- */
-export async function forwardOpenAIOAuthSSE(
-  raw: ServerResponse,
-  body: Record<string, unknown>,
-  model: ModelConfig,
-  log: FastifyBaseLogger,
-  traceId: string,
-  routerId: string,
-  piiConfig?: PiiConfig,
-  tokenId?: string,
-): Promise<void> {
-  try {
-    for await (const chunk of streamOpenAIOAuthChunks(body, model, log, { traceId, routerId, pii: piiConfig, tokenId })) {
-      raw.write(`data: ${JSON.stringify(chunk)}\n\n`);
-    }
-  } catch (err) {
-    log.error({ err, traceId }, 'openai-oauth stream failed');
-  }
-  raw.write('data: [DONE]\n\n');
-}

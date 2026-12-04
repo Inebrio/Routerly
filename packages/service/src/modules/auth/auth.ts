@@ -7,14 +7,14 @@ import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
 import { conversationPrefix } from '../experiments/rotation.js';
 import { protocolError, protocolForUrl } from '../../lib/protocol-errors.js';
+import type { RequestToken } from './request-token.js';
 
 // Augment FastifyRequest to carry the resolved router and token
 declare module 'fastify' {
   interface FastifyRequest {
     router: RouterConfig;
-    token: RouterToken;
-    /** Set only when the caller used an experiment token: which test picked this router (T71). */
-    experiment?: { id: string; variantId: string };
+    /** Set on every authenticated request: the attribution (experiment, variant) travels with it. */
+    token: RequestToken;
   }
 }
 
@@ -60,7 +60,7 @@ export async function resolveRouterByToken(
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.decorateRequest('router', null as unknown as RouterConfig);
-  fastify.decorateRequest('token', null as unknown as RouterToken);
+  fastify.decorateRequest('token', null as unknown as RequestToken);
 
   fastify.addHook('preHandler', async (request: FastifyRequest, reply) => {
     // Skip auth for non-LLM-proxy routes (health check, dashboard UI, dashboard API)
@@ -129,8 +129,8 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
           `Experiment "${experiment.experiment.name}" has no variant pointing at an existing router.`, 'experiment_misconfigured'));
       }
       request.router = await applyProfiles(experiment.router);
-      request.token = experiment.token;
-      request.experiment = { id: experiment.experiment.id, variantId: experiment.variant.id };
+      // A copy: the experiment's stored token never carries the runtime attribution (T71, ROUT-1121).
+      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id } };
       return;
     }
 

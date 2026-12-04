@@ -161,7 +161,7 @@ describe('buildOAuthForwardHeaders', () => {
 
 // ─── forwardAnthropicOAuth (integration via Fastify inject) ───────────────────
 
-async function buildApp(model: ModelConfig, setRouter = true) {
+async function buildApp(model: ModelConfig, setRouter = true, token?: unknown) {
   const app = Fastify({ logger: false })
   app.decorateRequest('router', null as any)
   app.addContentTypeParser('text/plain', { parseAs: 'string' }, (_req, body, done) =>
@@ -169,6 +169,7 @@ async function buildApp(model: ModelConfig, setRouter = true) {
   )
   app.addHook('preHandler', async (req: any) => {
     if (setRouter) req.router = testRouter
+    if (token) req.token = token
   })
   app.route({
     method: ['GET', 'POST'],
@@ -850,5 +851,28 @@ describe('passthrough: client disconnect mid-stream', () => {
     await app.close()
     vi.unstubAllGlobals()
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
+  })
+})
+
+describe('forwardAnthropicOAuth — experiment attribution (ROUT-1121)', () => {
+  const experimentToken = { id: 'tok-exp', token: 'sk-exp', name: 'exp', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-oauth' } }
+  const body = JSON.stringify({ model: 'claude-sonnet-4-5', messages: [], max_tokens: 1 })
+
+  it('stamps the experiment token on the success record', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"type":"message"}', { status: 200, headers: { 'content-type': 'application/json' } })))
+    const app = await buildApp(oauthModel, true, experimentToken)
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: body })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', token: expect.objectContaining({ id: 'tok-exp', experiment: { id: 'exp-1', variantId: 'v-oauth' } }) }))
+  })
+
+  it('stamps the experiment token on an upstream failure before any byte (error record)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNRESET')))
+    const app = await buildApp(oauthModel, true, experimentToken)
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: body })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', token: expect.objectContaining({ experiment: { id: 'exp-1', variantId: 'v-oauth' } }) }))
   })
 })

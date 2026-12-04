@@ -217,7 +217,7 @@ export async function forwardAnthropicOAuth(
 ): Promise<unknown> {
   const startMs = Date.now();
   const routerId = request.router?.id ?? '';
-  const tokenId = request.token?.id;
+  const callerToken = request.token;
   const { method, url } = request;
   const targetUrl = buildUpstreamUrl(model, url);
   const headers = buildOAuthForwardHeaders(model, request.headers);
@@ -238,7 +238,7 @@ export async function forwardAnthropicOAuth(
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
     const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), token: callerToken, ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
@@ -275,7 +275,7 @@ export async function forwardAnthropicOAuth(
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
-      ...(tokenId ? { tokenId } : {}),
+      token: callerToken,
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
       ...(trace?.compactor ? { compactor: trace.compactor } : {}),
@@ -340,7 +340,7 @@ export async function forwardAnthropicApiKey(
 ): Promise<unknown> {
   const startMs = Date.now();
   const routerId = request.router?.id ?? '';
-  const tokenId = request.token?.id;
+  const callerToken = request.token;
   const { method, url } = request;
   const targetUrl = buildUpstreamUrl(model, url);
 
@@ -368,7 +368,7 @@ export async function forwardAnthropicApiKey(
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
     const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), token: callerToken, ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
@@ -397,7 +397,7 @@ export async function forwardAnthropicApiKey(
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
-      ...(tokenId ? { tokenId } : {}),
+      token: callerToken,
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(routedBy ? { routedBy } : {}),
       ...(trace?.compactor ? { compactor: trace.compactor } : {}),

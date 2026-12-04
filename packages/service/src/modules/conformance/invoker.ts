@@ -9,7 +9,7 @@ export function invokerFor(model: EffectiveModel, log: Parameters<typeof streamO
   const full = (r: Record<string, unknown>) => ({ ...r, model: upstream }) as ChatCompletionRequest;
   if (model.provider === 'openai-oauth') {
     const stream = (r: Record<string, unknown>) =>
-      streamOpenAIOAuthChunks(full(r), model, log, { traceId: `conformance-${Date.now()}`, routerId: '' });
+      streamOpenAIOAuthChunks(full(r), model, log, { traceId: `conformance-${Date.now()}`, routerId: '', token: undefined });
     return { stream, chat: r => chunksToChatResponse(stream(r), model.id) };
   }
   const adapter = getProviderAdapter(model);

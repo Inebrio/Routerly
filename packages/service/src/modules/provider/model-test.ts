@@ -53,7 +53,7 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
       const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
       const chunks = streamOpenAIOAuthChunks(
         { model: upstream, messages: [{ role: 'user', content: 'ping' }], max_tokens: PING_MAX_TOKENS },
-        model, log as never, { traceId: `test-${Date.now()}`, routerId: '' });
+        model, log as never, { traceId: `test-${Date.now()}`, routerId: '', token: undefined });
       await chunksToChatResponse(chunks, model.id);
     } else if (kind === 'embedding') {
       // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.

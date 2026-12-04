@@ -32,7 +32,7 @@ async function buildApp() {
   const handler = async (req: any) => ({
     router: req.router.id,
     token: req.token.token,
-    ...(req.experiment ? { experiment: req.experiment } : {}),
+    experiment: req.token.experiment,
   })
   app.get('/v1/chat/completions', handler)
   app.post('/v1/chat/completions', handler)
