@@ -3955,7 +3955,10 @@ GET /api/me/access-tokens
 
 The hash never leaves the service: `tokenSnippet` is the display identity.
 `lastUsedAt`, `expiresAt` and `permissions` are absent when unset (no scope
-means every permission the owner holds).
+means every permission the owner holds). `lastUsedAt` is refreshed at most
+once a minute per token, so a busy token shows the time of its last use within
+that minute. The same holds for router and experiment tokens and for MCP
+gateway secrets.
 
 #### Create my token
 
