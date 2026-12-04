@@ -11,6 +11,7 @@ vi.mock('./router.js', () => ({
 
 const { routeRequest } = await import('./router.js')
 const { routingModule } = await import('./index.js')
+const { runProxy } = await import('../reverse-proxy/run.js')
 const { rememberUpstreamError, forgetUpstreamError } = await import('../reverse-proxy/last-upstream-error.js')
 
 function harness() {
@@ -216,6 +217,7 @@ describe('routing module', () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [], pinnedModel: 'm1' })
       const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
       const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
       const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-budget' }] }
@@ -232,9 +234,29 @@ describe('routing module', () => {
       round2.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
       round2.result = { kind: 'block', status: 429, body: {} } as any
       round2.blockedBy = 'budget'
-      await post.run(round2)
-      expect(round2.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'm1', reason: 'budget' } }))
+      await runProxy(pipeline, round2)
+      expect(round2.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'm1', reason: 'budget', task: expect.stringMatching(/^[0-9a-f]{12}$/) } }))
       expect(await recallToolLoopModel('rbudget', undefined, cont as any)).toBe('m1')
+    })
+
+    it.each([
+      ['every candidate failed', undefined, 1],
+      ['a guardrail blocked the answer', 'guardrail', 0],
+    ])('through the whole pipeline, a pinned round where %s is traced as a failure only when the model failed (ROUT-1075)', async (_name, blockedBy, count) => {
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [], pinnedModel: 'm1' })
+      // The lanes end a round no model answered with a block, which skips response.postprocess.
+      pipeline.contribute({ id: 'fake.upstream', phase: 'upstream.execute', run(ctx) {
+        ctx.result = { kind: 'block', status: 503, body: {} } as any
+        if (blockedBy) ctx.blockedBy = blockedBy as any
+      } })
+      const cont: any = { model: 'x', messages: [{ role: 'user', content: `q-all-${count}` }, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const ctx = baseCtx({ router: { id: 'rall', policies: [], keepModelInToolLoop: true } as any, request: cont, original: cont })
+      await runProxy(pipeline, ctx)
+      const failed = vi.mocked(ctx.emit!).mock.calls.map((c) => c[0]).filter((e) => e.message === 'router:tool-loop')
+      expect(failed).toHaveLength(count)
+      if (count) expect(failed[0]!.details).toEqual({ note: 'pinned_failed', pinned: 'm1', reason: 'error', task: expect.stringMatching(/^[0-9a-f]{12}$/) })
     })
 
     it('a failed candidate is not remembered, and a pinned round answered by another model is traced as a fallback', async () => {
@@ -264,7 +286,7 @@ describe('routing module', () => {
       round3.attempt = { model: { id: 'm2' } as any, candidate: {} as any }
       round3.result = { kind: 'json' } as any
       await post.run(round3)
-      expect(round3.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: expect.objectContaining({ note: 'fallback', pinned: 'm1', served: 'm2' }) }))
+      expect(round3.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: expect.objectContaining({ note: 'fallback', pinned: 'm1', served: 'm2', task: expect.stringMatching(/^[0-9a-f]{12}$/) }) }))
       expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m2')
     })
 

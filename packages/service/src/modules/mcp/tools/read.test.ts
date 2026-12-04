@@ -36,6 +36,7 @@ import {
   budgetStatusTool,
   metricsSnapshotTool,
   listRoutersTool,
+  getRouterTool,
 } from './read.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -503,7 +504,7 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx)
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: false, allowCostlierModels: false }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -518,8 +519,8 @@ describe('listRoutersTool', () => {
     })
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: true, allowCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', modelCount: 0, allowCacheRewrites: false, allowCostlierModels: true },
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, keepModelInToolLoop: false, allowCacheRewrites: true, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 0, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: true },
     ])
   })
 
@@ -534,8 +535,8 @@ describe('listRoutersTool', () => {
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1, allowCacheRewrites: false, allowCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', modelCount: 2, allowCacheRewrites: false, allowCostlierModels: false },
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 2, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false },
     ])
   })
 })
@@ -549,5 +550,50 @@ describe('tool permissions', () => {
     expect(usageSummaryTool.permission).toBe('report:read')
     expect(budgetStatusTool.permission).toBe('report:read')
     expect(metricsSnapshotTool.permission).toBe('report:read')
+  })
+})
+
+describe('getRouterTool (ROUT-1075)', () => {
+  const secretRouter = {
+    id: 'proj-1',
+    name: 'Alpha',
+    tokens: [{ id: 't1', token: SECRET_KEY, createdAt: '' }],
+    members: [],
+    models: [{ modelId: 'openai/gpt-4o', prompt: SECRET_CF }, { modelId: 'openai/gpt-5-nano', enabled: false }],
+    policies: [{ type: 'llm', enabled: true, config: { apiKey: SECRET_KEY } }],
+  }
+
+  it('is a read-scoped tool that needs router:read and says what keepModelInToolLoop does', () => {
+    expect(getRouterTool.name).toBe('get_router')
+    expect(getRouterTool.scope).toBe('read')
+    expect(getRouterTool.permission).toBe('router:read')
+    expect(getRouterTool.requires.key).toBe('config.store')
+    expect(getRouterTool.description).toContain('Keep the same model for every tool step of a task, on all protocols')
+  })
+
+  it('returns the whitelisted view: switches off when unset, no token, prompt or policy setting', async () => {
+    const res = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter] as never }))
+    expect(res.isError).toBeUndefined()
+    expect(JSON.parse(res.content[0]!.text)).toEqual({
+      id: 'proj-1', name: 'Alpha', kind: 'router', modelCount: 2,
+      models: [{ modelId: 'openai/gpt-4o', enabled: true }, { modelId: 'openai/gpt-5-nano', enabled: false }],
+      keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false,
+    })
+    expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('finds a router by name and reports keepModelInToolLoop true when stored true', async () => {
+    const ctx = mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', kind: 'orchestrator', models: [], keepModelInToolLoop: true }] as never })
+    const res = await getRouterTool.handler({ routerId: 'Beta' }, ctx)
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'proj-2', kind: 'orchestrator', keepModelInToolLoop: true, models: [] })
+  })
+
+  it('refuses a router outside the owner scope, and asks which one when several are reachable', async () => {
+    const outside = await getRouterTool.handler({ routerId: 'proj-9' }, mcpAuthContext({ routers: [secretRouter] as never }))
+    expect(outside.isError).toBe(true)
+    expect(outside.content[0]!.text).toContain('not found or not accessible')
+    const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }))
+    expect(several.isError).toBe(true)
+    expect(several.content[0]!.text).toContain('routerId is required')
   })
 })

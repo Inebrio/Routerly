@@ -91,6 +91,7 @@ describe('ROUT-864 texts translated in every locale', () => {
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
   const inScope = (k: string) =>
     /^routers\.general\.form\.(keepModelInToolLoop|allowCacheRewrites|allowCostlierModels)/.test(k) ||
+    k.startsWith('common.trace.toolLoop.') ||
     /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));

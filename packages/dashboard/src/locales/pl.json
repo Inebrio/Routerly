@@ -573,9 +573,15 @@
       "cacheMiss": "BRAK PAMIĘCI PODRĘCZNEJ",
       "excludedByLimits": "WYŁĄCZONY LIMITAMI",
       "finalRanking": "OSTATECZNA KLASYFIKACJA",
-      "toolLoopKept": {
-        "title": "Ten sam model podczas używania narzędzi",
-        "text": "Wyniki narzędzi w tej turze trafiają do modelu wybranego w pierwszej rundzie: {{model}}."
+      "toolLoop": {
+        "task": "Odcisk zadania",
+        "kept": "Krok pozostaje przy modelu {{model}}.",
+        "releasedNoMemory": "Brak zapamiętanego modelu dla zadania (nic nie zapisano lub nieużywany ponad 1 godzinę): skierowano od nowa.",
+        "releasedNotEligible": "{{model}} nie może obsłużyć (usunięty albo wykluczony przez prywatność, odporność lub limity): skierowano od nowa.",
+        "releasedNoAnchor": "Brakuje wiadomości użytkownika otwierającej zadanie: nic nie jest zapamiętywane.",
+        "fallback": "{{pinned}} zawiódł; odpowiedział {{served}} i zachowuje zadanie.",
+        "failedError": "{{model}} zwrócił błąd.",
+        "failedBudget": "{{model}} przekroczył swój budżet."
       },
       "noRankingData": "Brak danych o klasyfikacji (rekord może być uszkodzony lub ze starszej wersji)",
       "policyScores": "WYNIKI POLITYKI",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Gdy dostawca odrzuca żądanie z powodu zasad dotyczących treści (błędem lub znacznikiem odmowy w odpowiedzi), próbowany jest inny model tego routera u innego dostawcy (najwyżej dwa). Wyłączone: klient otrzymuje pierwotną odmowę. Odrzucony prompt jest wysyłany do modelu zastępczego.",
         "moderationFallbackToggle": "Zmień model przy odmowie moderacji",
         "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
-        "keepModelInToolLoopHint": "Gdy model korzysta z narzędzia (na przykład wyszukiwarki internetowej), klient uruchamia je i odsyła wynik jako nowe żądanie, więc jedna odpowiedź może wymagać kilku rund. Włączone: każda runda trafia do modelu wybranego w pierwszej rundzie, bez ponownego routingu, dzięki czemu odpowiedź nie zmienia modelu w trakcie i jest szybsza. Jeśli ten model nie będzie już dostępny, routing wybierze ponownie. Wyłączone: każda runda jest ponownie kierowana przez routing i odpowiedź może pochodzić od innego modelu.",
-        "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdej rundzie",
+        "keepModelInToolLoopHint": "Kroki z narzędziami w ramach zadania pozostają przy jednym modelu we wszystkich protokołach, co zachowuje jego pamięć podręczną promptu. Wyłączone: każdy krok jest kierowany od nowa.",
+        "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdym kroku z narzędziem w zadaniu",
         "allowCacheRewrites": "Zezwalaj na przepisywanie zbuforowanej części rozmowy",
         "allowCacheRewritesHint": "Optymalizatory i kompaktor mogą przepisywać część rozmowy, która została już wysłana do dostawcy z buforowaniem promptu. Przepisanie unieważnia bufor, więc kolejne żądanie płaci za tę część pełną cenę. Wyłączone: ta część nigdy nie jest przepisywana. Wymaga uprawnienia optymalizatorów.",
         "allowCacheRewritesToggle": "Zezwól na przepisywanie części w buforze",

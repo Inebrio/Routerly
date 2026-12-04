@@ -573,9 +573,15 @@
       "cacheMiss": "HURTIGLAGRINGSBRIST",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
-      "toolLoopKept": {
-        "title": "Samme modell under bruk av verktøy",
-        "text": "Verktøyresultater i denne runden går til modellen som ble valgt i første runde: {{model}}."
+      "toolLoop": {
+        "task": "Oppgavens fingeravtrykk",
+        "kept": "Trinnet blir på {{model}}.",
+        "releasedNoMemory": "Ingen modell husket for oppgaven (ingenting lagret, eller ubrukt i over 1 time): rutet på nytt.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller utelukket av personvern, robusthet eller grenser): rutet på nytt.",
+        "releasedNoAnchor": "Brukermeldingen som åpner oppgaven mangler: ingenting huskes.",
+        "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
+        "failedError": "{{model}} returnerte en feil.",
+        "failedBudget": "{{model}} har overskredet budsjettet sitt."
       },
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
       "policyScores": "POLICYPOENGSUM",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Når en leverandør avviser en forespørsel av hensyn til innholdspolicyen (med en feil eller en avvisningsmarkør i svaret), prøves en annen modell i denne routeren hos en annen leverandør (maks. to). Av: klienten mottar den opprinnelige avvisningen. Den avviste prompten sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Bytt modell ved modereringsavvisning",
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
-        "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
-        "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
+        "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
+        "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
         "allowCacheRewrites": "Tillat omskriving av den bufrede delen av samtalen",
         "allowCacheRewritesHint": "Optimaliseringsverktøy og kompaktoren kan skrive om den delen av samtalen som allerede er sendt til en leverandør med promptbuffer. Omskrivingen bryter bufferen, så neste forespørsel betaler full pris for den delen. Av: den delen skrives aldri om. Krever tillatelsen for optimaliseringsverktøy.",
         "allowCacheRewritesToggle": "Tillat omskriving av den bufrede delen",

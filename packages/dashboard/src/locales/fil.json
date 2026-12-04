@@ -573,9 +573,15 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
-      "toolLoopKept": {
-        "title": "Parehong modelo habang gumagamit ng tool",
-        "text": "Ang mga resulta ng tool sa turn na ito ay napupunta sa modelong pinili sa unang ikot: {{model}}."
+      "toolLoop": {
+        "task": "Fingerprint ng gawain",
+        "kept": "Nananatili ang hakbang sa {{model}}.",
+        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
+        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience o mga limitasyon): ni-route muli.",
+        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
+        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
+        "failedError": "Nagbalik ng error ang {{model}}.",
+        "failedBudget": "Lampas na sa badyet ang {{model}}."
       },
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
-        "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
-        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
+        "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
+        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
         "allowCacheRewrites": "Payagan ang muling pagsusulat ng naka-cache na bahagi ng usapan",
         "allowCacheRewritesHint": "Maaaring muling isulat ng mga optimizer at ng compactor ang bahagi ng usapan na naipadala na sa provider na may prompt cache. Sinisira ng muling pagsusulat ang cache, kaya buong presyo ang babayaran ng susunod na request para sa bahaging iyon. Naka-off: hindi kailanman isinusulat muli ang bahaging iyon. Kailangan ang pahintulot sa optimizers.",
         "allowCacheRewritesToggle": "Payagan ang muling pagsusulat ng naka-cache na bahagi",

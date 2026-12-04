@@ -25,7 +25,7 @@ import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
-import { recallToolLoopRound, toolLoopState, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
+import { recallToolLoopRound, toolLoopState, toolLoopTask, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
@@ -53,8 +53,8 @@ export interface RouteResult {
 /** Tool-loop input of one request: the precomputed state and the round remembered for its turn. */
 interface LoopPin {
   continuation: boolean;
-  /** The request has a turn key (an anchor); without one nothing can be remembered. */
-  anchored: boolean;
+  /** Fingerprint of the task; absent when the request has no turn key (no anchor), so nothing can be remembered. */
+  task?: string;
   remembered?: RememberedRound;
 }
 
@@ -312,8 +312,8 @@ export async function scoreCandidates(
     pinned = remembered ? validCandidates.find(c => c.model.id === remembered.model) : undefined;
     if (!pinned) {
       // Released: the next scoring is the normal one. The trace says why the turn lost its model.
-      const reason = !loop.anchored ? 'no_anchor' : !remembered ? 'no_memory' : 'not_eligible';
-      emit?.(te('router-response', 'router:tool-loop', { note: 'released', reason, ...(remembered ? { model: remembered.model } : {}) }));
+      const reason = !loop.task ? 'no_anchor' : !remembered ? 'no_memory' : 'not_eligible';
+      emit?.(te('router-response', 'router:tool-loop', { note: 'released', reason, ...(loop.task ? { task: loop.task } : {}), ...(remembered ? { model: remembered.model } : {}) }));
     }
   }
 
@@ -333,6 +333,7 @@ export async function scoreCandidates(
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
       note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      ...(pinned && !clientModelRequired && loop?.task ? { task: loop.task } : {}),
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
@@ -569,7 +570,7 @@ export async function routeRequest(
     : undefined;
   const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key) : undefined;
   const loop: LoopPin | undefined = loopState
-    ? { continuation: loopState.continuation, anchored: loopState.key !== undefined, ...(remembered ? { remembered } : {}) }
+    ? { continuation: loopState.continuation, ...(loopState.key ? { task: toolLoopTask(loopState.key) } : {}), ...(remembered ? { remembered } : {}) }
     : undefined;
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.

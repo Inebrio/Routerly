@@ -573,9 +573,15 @@
       "cacheMiss": "BỎ LỠ CACHE",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
-      "toolLoopKept": {
-        "title": "Cùng một mô hình trong khi dùng công cụ",
-        "text": "Kết quả công cụ của lượt này được gửi tới mô hình đã chọn ở vòng đầu: {{model}}."
+      "toolLoop": {
+        "task": "Dấu vân tay tác vụ",
+        "kept": "Bước này vẫn ở {{model}}.",
+        "releasedNoMemory": "Không có mô hình nào được ghi nhớ cho tác vụ (chưa lưu gì, hoặc không dùng quá 1 giờ): đã định tuyến lại.",
+        "releasedNotEligible": "{{model}} không thể phục vụ (đã bị xóa, hoặc bị loại do quyền riêng tư, khả năng phục hồi hoặc giới hạn): đã định tuyến lại.",
+        "releasedNoAnchor": "Thiếu tin nhắn người dùng mở đầu tác vụ: không ghi nhớ gì.",
+        "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
+        "failedError": "{{model}} trả về lỗi.",
+        "failedBudget": "{{model}} đã vượt ngân sách."
       },
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "policyScores": "ĐIỂM CHÍNH SÁCH",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
         "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
-        "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
-        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
+        "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
+        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
         "allowCacheRewrites": "Cho phép viết lại phần hội thoại đã được lưu cache",
         "allowCacheRewritesHint": "Bộ tối ưu hóa và bộ nén có thể viết lại phần hội thoại đã gửi tới nhà cung cấp có prompt cache. Việc viết lại làm hỏng cache, nên yêu cầu sau sẽ trả giá đầy đủ cho phần đó. Tắt: phần đó không bao giờ bị viết lại. Cần quyền của bộ tối ưu hóa.",
         "allowCacheRewritesToggle": "Cho phép viết lại phần đã cache",

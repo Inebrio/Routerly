@@ -573,9 +573,15 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
-      "toolLoopKept": {
-        "title": "Samma modell under användning av verktyg",
-        "text": "Verktygsresultat i denna tur går till modellen som valdes i första omgången: {{model}}."
+      "toolLoop": {
+        "task": "Uppgiftens fingeravtryck",
+        "kept": "Steget stannar på {{model}}.",
+        "releasedNoMemory": "Ingen modell ihågkommen för uppgiften (inget sparat, eller oanvänd i över 1 timme): dirigerad om.",
+        "releasedNotEligible": "{{model}} kan inte svara (borttagen, eller utesluten av integritet, motståndskraft eller gränser): dirigerad om.",
+        "releasedNoAnchor": "Användarmeddelandet som öppnar uppgiften saknas: inget kommer ihåg.",
+        "fallback": "{{pinned}} misslyckades; {{served}} svarade och behåller uppgiften.",
+        "failedError": "{{model}} returnerade ett fel.",
+        "failedBudget": "{{model}} har överskridit sin budget."
       },
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
       "policyScores": "PRINCIPPOÄNG",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
-        "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
-        "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
+        "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
+        "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
         "allowCacheRewrites": "Tillåt omskrivning av den cachade delen av konversationen",
         "allowCacheRewritesHint": "Optimerare och kompaktorn får skriva om den del av konversationen som redan skickats till en leverantör med promptcache. Omskrivningen bryter cachen, så nästa förfrågan betalar fullt pris för den delen. Av: den delen skrivs aldrig om. Kräver behörigheten för optimerare.",
         "allowCacheRewritesToggle": "Tillåt omskrivning av den cachade delen",

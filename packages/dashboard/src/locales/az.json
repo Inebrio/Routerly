@@ -573,9 +573,15 @@
       "cacheMiss": "KEŞ UĞURSUZ",
       "excludedByLimits": "LİMİTLƏRLƏ İSTİSNA EDİLDİ",
       "finalRanking": "YEKUN SIRALAMA",
-      "toolLoopKept": {
-        "title": "Alətlərin istifadəsi zamanı eyni model",
-        "text": "Bu dövrün alət nəticələri birinci dövrədə seçilmiş modelə gedir: {{model}}."
+      "toolLoop": {
+        "task": "Tapşırığın barmaq izi",
+        "kept": "Addım {{model}} modelində qalır.",
+        "releasedNoMemory": "Tapşırıq üçün yadda saxlanılmış model yoxdur (heç nə saxlanılmayıb və ya 1 saatdan çox istifadə olunmayıb): yenidən yönləndirildi.",
+        "releasedNotEligible": "{{model}} xidmət edə bilmir (silinib və ya məxfilik, dayanıqlıq, yaxud limitlərə görə istisna edilib): yenidən yönləndirildi.",
+        "releasedNoAnchor": "Tapşırığı açan istifadəçi mesajı yoxdur: heç nə yadda saxlanılmır.",
+        "fallback": "{{pinned}} uğursuz oldu; {{served}} cavab verdi və tapşırığı saxlayır.",
+        "failedError": "{{model}} xəta qaytardı.",
+        "failedBudget": "{{model}} büdcəsini aşıb."
       },
       "noRankingData": "Sıralama məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
       "policyScores": "SİYASƏT BALLARI",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Provayder sorğunu məzmun siyasəti səbəbindən rədd etdikdə (xəta ilə və ya cavabda imtina işarəsi ilə), bu router-in fərqli provayderdəki başqa modeli sınanır (ən çox iki). Söndürülüb: müştəri ilkin imtinanı alır. Rədd edilmiş prompt əvəzedici modelə göndərilir.",
         "moderationFallbackToggle": "Moderasiya imtinasında modeli dəyiş",
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
-        "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
-        "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
+        "keepModelInToolLoopHint": "Tapşırığın alət addımları bütün protokollarda bir modeldə qalır və onun sorğu keşi saxlanılır. Söndürülüb: hər addım yenidən yönləndirilir.",
+        "keepModelInToolLoopToggle": "Tapşırığın hər alət addımı üçün eyni modeli saxla",
         "allowCacheRewrites": "Söhbətin keş olunmuş hissəsinin yenidən yazılmasına icazə ver",
         "allowCacheRewritesHint": "Optimizatorlar və kompaktor prompt keşi olan provayderə artıq göndərilmiş söhbət hissəsini yenidən yaza bilər. Yenidən yazma keşi pozur, ona görə növbəti sorğu həmin hissə üçün tam qiymət ödəyir. Söndürülüb: həmin hissə heç vaxt yenidən yazılmır. Optimizator icazəsi tələb olunur.",
         "allowCacheRewritesToggle": "Keş olunmuş hissənin yenidən yazılmasına icazə ver",

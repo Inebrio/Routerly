@@ -27,6 +27,8 @@ describe('core modules processor ordering', () => {
     expect(ids('response.postprocess')).toEqual(['trace.content.from-provider', 'pii.output', 'guardrail.response', 'response.rewrite', 'pii.restore', 'routing.tool-loop.memory', 'trace.content.postprocessed'])
     // experiments.judge runs last: it scores the answer after usage and trace
     // recorded the call, and only when an experiment routed it (T72).
-    expect(ids('finalize')).toEqual(['usage.finalize', 'trace.finalize', 'experiments.judge'])
+    expect(ids('finalize').filter((id) => id !== 'routing.tool-loop.failed')).toEqual(['usage.finalize', 'trace.finalize', 'experiments.judge'])
+    // routing.tool-loop.failed adds its entry while the trace is still open (ROUT-1075).
+    expect(ids('finalize').indexOf('routing.tool-loop.failed')).toBeLessThan(ids('finalize').indexOf('trace.finalize'))
   })
 })

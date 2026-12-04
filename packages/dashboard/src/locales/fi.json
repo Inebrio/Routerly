@@ -573,9 +573,15 @@
       "cacheMiss": "VÄLIMUISTIHUTI",
       "excludedByLimits": "SULJETTU POIS RAJOJEN VUOKSI",
       "finalRanking": "LOPULLINEN SIJOITUS",
-      "toolLoopKept": {
-        "title": "Sama malli työkalujen käytön aikana",
-        "text": "Tämän vuoron työkalutulokset menevät ensimmäisellä kierroksella valittuun malliin: {{model}}."
+      "toolLoop": {
+        "task": "Tehtävän sormenjälki",
+        "kept": "Vaihe pysyy mallissa {{model}}.",
+        "releasedNoMemory": "Tehtävälle ei ole muistettua mallia (mitään ei tallennettu tai ei käytetty yli 1 tuntiin): reititetty uudelleen.",
+        "releasedNotEligible": "{{model}} ei voi palvella (poistettu tai suljettu pois yksityisyyden, vikasietoisuuden tai rajojen vuoksi): reititetty uudelleen.",
+        "releasedNoAnchor": "Tehtävän avaava käyttäjän viesti puuttuu: mitään ei muisteta.",
+        "fallback": "{{pinned}} epäonnistui; {{served}} vastasi ja pitää tehtävän.",
+        "failedError": "{{model}} palautti virheen.",
+        "failedBudget": "{{model}} on ylittänyt budjettinsa."
       },
       "noRankingData": "Ei sijoitustietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
       "policyScores": "KÄYTÄNTÖPISTEET",
@@ -1928,8 +1934,8 @@
         "moderationFallbackHint": "Kun palveluntarjoaja hylkää pyynnön sisältökäytännön vuoksi (virheellä tai hylkäysmerkinnällä vastauksessa), kokeillaan tämän reitittimen toista mallia eri palveluntarjoajalla (enintään kaksi). Pois: asiakas saa alkuperäisen hylkäyksen. Hylätty kehote lähetetään korvaavalle mallille.",
         "moderationFallbackToggle": "Vaihda mallia moderointihylkäyksessä",
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
-        "keepModelInToolLoopHint": "Kun malli käyttää työkalua (esimerkiksi verkkohakua), asiakas suorittaa sen ja lähettää tuloksen takaisin uutena pyyntönä, joten yksi vastaus voi vaatia useita kierroksia. Päällä: jokainen kierros menee siihen malliin, joka valittiin ensimmäisellä kierroksella, ilman uudelleenreititystä, joten vastaus ei vaihda mallia kesken ja on nopeampi. Jos kyseinen malli ei ole enää saatavilla, reititys valitsee uudelleen. Pois: jokainen kierros reititetään uudelleen, ja eri malli voi vastata.",
-        "keepModelInToolLoopToggle": "Pidä sama malli jokaisella kierroksella",
+        "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
+        "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
         "allowCacheRewrites": "Salli välimuistissa olevan keskustelun osan uudelleenkirjoitus",
         "allowCacheRewritesHint": "Optimoijat ja kompaktori voivat kirjoittaa uudelleen keskustelun osan, joka on jo lähetetty palveluntarjoajalle promptivälimuistilla. Uudelleenkirjoitus rikkoo välimuistin, joten seuraava pyyntö maksaa tuosta osasta täyden hinnan. Pois: tätä osaa ei koskaan kirjoiteta uudelleen. Vaatii optimoijien oikeuden.",
         "allowCacheRewritesToggle": "Salli välimuistissa olevan osan uudelleenkirjoitus",

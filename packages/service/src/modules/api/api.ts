@@ -596,6 +596,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     optimizersEnabled: router.optimizersEnabled === true,
     // ROUT-924: always explicit; only `true` runs guardrails and PII.
     securityEnabled: router.securityEnabled === true,
+    // ROUT-1075: always explicit; absent reads as false.
+    keepModelInToolLoop: router.keepModelInToolLoop === true,
     // ROUT-1065: always explicit; absent (every router stored before) reads as false.
     allowCacheRewrites: router.allowCacheRewrites === true,
     allowCostlierModels: router.allowCostlierModels === true,

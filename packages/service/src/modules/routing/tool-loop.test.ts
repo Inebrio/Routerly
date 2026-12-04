@@ -11,7 +11,7 @@ vi.mock('../budget/budget.js', () => ({
 }))
 
 import { routeRequest } from './router.js'
-import { rememberToolLoopModel, recallToolLoopModel, isToolLoopContinuation, toolLoopState } from './routingMemoryStore.js'
+import { rememberToolLoopModel, recallToolLoopModel, isToolLoopContinuation, toolLoopState, toolLoopTask } from './routingMemoryStore.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { responsesToChatRequest } from '../provider/responses-compat.js'
@@ -203,6 +203,46 @@ describe('keepModelInToolLoop across three rounds of one turn (ROUT-1030, AC1/AC
   })
 })
 
+// ── Task fingerprint on the trace (ROUT-1075) ──
+const TASK = /^[0-9a-f]{12}$/
+const taskOf = (res: { trace: { details?: unknown }[] }) =>
+  res.trace.map(t => t.details as { note?: string; task?: string } | undefined).find(d => d?.note === 'tool_loop_model_kept')?.task
+
+describe('tool-loop task fingerprint (ROUT-1075)', () => {
+  it.each([
+    ['chat completions', 'fp-chat', chatTurn, chatRound(['t1']), chatRound(['t1', 't2'])],
+    ['messages, with a changing reminder', 'fp-msg', anthropicTurn('one'),
+      { ...anthropicTurn('two'), messages: [...anthropicTurn('two').messages, toolUse('t1'), toolResult('t1', true)] },
+      { ...anthropicTurn('three'), messages: [...anthropicTurn('three').messages, toolUse('t1'), toolResult('t1', false), toolUse('t2'), toolResult('t2', true)] }],
+    ['responses', 'fp-resp', responsesRound([]), responsesRound(['c1']), responsesRound(['c1', 'c2'])],
+  ])('%s: every pinned step of a task carries the same 12 hex digits', async (_name, id, first, second, third) => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    const r = router(id as string)
+    await rememberToolLoopModel(r.id, undefined, first as never, 'openai/c')
+    const res2 = await routeRequest(second as never, r)
+    const res3 = await routeRequest(third as never, r)
+    expect(taskOf(res2)).toMatch(TASK)
+    expect(taskOf(res3)).toBe(taskOf(res2))
+  })
+
+  it('two tasks have two fingerprints, and neither exposes the router or token id', () => {
+    const one = toolLoopState(chatRound(['t1']) as never, 'router-secret', 'token-secret').key!
+    const other = toolLoopState({ messages: [{ role: 'user', content: 'another task' }] } as never, 'router-secret', 'token-secret').key!
+    expect(toolLoopTask(one)).toMatch(TASK)
+    expect(toolLoopTask(one)).not.toBe(toolLoopTask(other))
+    expect(toolLoopTask(one)).not.toContain('secret')
+    expect(one.split(':').pop()!.startsWith(toolLoopTask(one))).toBe(true)
+  })
+
+  it('a released round without an anchor carries no fingerprint', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    const emit = vi.fn()
+    await routeRequest({ model: 'x', messages: [{ role: 'tool', tool_call_id: 't1', content: 'r' }] } as never, router('fp-none'), undefined, emit)
+    const released = emit.mock.calls.map(c => c[0] as { message: string; details: object }).find(e => e.message === 'router:tool-loop')!
+    expect(released.details).not.toHaveProperty('task')
+  })
+})
+
 /** A round-2 Anthropic body (one tool call, result in a user message) for the continuation check. */
 function anthropicRoundBody(ids: string[]) {
   const t = anthropicTurn('r')
@@ -283,7 +323,7 @@ describe('tool-loop release is traced (ROUT-1074)', () => {
     setup([model('openai/a'), model('openai/b'), model('openai/c')])
     const emit = vi.fn()
     await routeRequest(anthropicRoundBody(['t1']) as never, router('rel-none'), undefined, emit)
-    expect(releaseOf(emit)).toEqual({ note: 'released', reason: 'no_memory' })
+    expect(releaseOf(emit)).toEqual({ note: 'released', reason: 'no_memory', task: expect.stringMatching(TASK) })
   })
 
   it('the remembered model is no longer eligible: reason not_eligible, with the model', async () => {
@@ -291,7 +331,7 @@ describe('tool-loop release is traced (ROUT-1074)', () => {
     const emit = vi.fn()
     await rememberToolLoopModel('rel-gone2', undefined, anthropicTurn('r') as never, 'openai/zzz')
     await routeRequest(anthropicRoundBody(['t1']) as never, router('rel-gone2'), undefined, emit)
-    expect(releaseOf(emit)).toEqual({ note: 'released', reason: 'not_eligible', model: 'openai/zzz' })
+    expect(releaseOf(emit)).toEqual({ note: 'released', reason: 'not_eligible', model: 'openai/zzz', task: expect.stringMatching(TASK) })
   })
 
   it('a continuation without a turn anchor: reason no_anchor, and nothing is remembered', async () => {

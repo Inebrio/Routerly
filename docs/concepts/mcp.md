@@ -88,7 +88,7 @@ dashboard permission it needs, and the caller's role decides:
   missing. Filtering and enforcement are independent, so an under-permissioned
   client can never reach a handler.
 
-An admin sees all 9 tools; a viewer sees only the read tools its role covers.
+An admin sees all 10 tools; a viewer sees only the read tools its role covers.
 See [Dashboard: Users & Roles](../dashboard/users-and-roles.md) for the
 permission catalogue.
 
@@ -105,7 +105,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 9 built-in tools, 7 read and 2 write. A tool only appears in
+Routerly ships 10 built-in tools, 8 read and 2 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -120,7 +120,8 @@ on that instance.
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `allowCacheRewrites` and `allowCostlierModels`, both read-only here). |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `keepModelInToolLoop`, `allowCacheRewrites` and `allowCostlierModels`, the three switches read-only here). |
+| `get_router` | `router:read` | Gets one reachable router (`routerId`: id or name, optional with a single router): id, name, kind, model count, models (`modelId`, `enabled`), `keepModelInToolLoop`, `allowCacheRewrites`, `allowCostlierModels`. `keepModelInToolLoop`: [keep the same model for every tool step of a task](./routing.md#same-model-during-tool-use-keepmodelintoolloop), on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Read-only: it is changed with the API, the CLI or the dashboard. No tokens, prompts or policy settings. Admin, operator and viewer hold `router:read`; a role without it does not see the tool and a call is refused. |
 
 ### Write tools
 

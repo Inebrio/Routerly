@@ -9,6 +9,7 @@ import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { DOCS_BASE } from '../connectShared';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -16,6 +17,8 @@ const KIND_ICON: Record<RouterKind, typeof Route> = {
   orchestrator: Shuffle,
   passthrough: Plug,
 };
+
+const TOOL_LOOP_DOCS = `${DOCS_BASE}concepts/routing#same-model-during-tool-use-keepmodelintoolloop`;
 
 // Editing an existing router only — creation lives in RouterFormRouter /
 // RouterFormOrchestrator / RouterFormPassthrough, one dedicated form per kind.
@@ -145,8 +148,27 @@ export function RouterGeneralTab() {
         </div>
         </ReadOnlyFieldset>
 
-        {/* ROUT-1065: switches stay in the primary section (L13); both only for kind router, like keepModelInToolLoop. */}
+        {/* ROUT-1075, ROUT-1065: the cache switches stay in the primary section (L13), only for kind router. */}
         {(router.kind ?? 'router') === 'router' && (
+          <>
+          {/* The docs link stays outside the read-only fieldset: a reader without router:write can still follow it. */}
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.keepModelInToolLoop')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.keepModelInToolLoopHint')}{' '}
+              <a href={TOOL_LOOP_DOCS} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
+                {t('help.docs.openLink')}
+              </a>
+            </p>
+            <ReadOnlyFieldset readOnly={!canWrite}>
+              <Toggle
+                checked={form.keepModelInToolLoop}
+                disabled={!canWrite}
+                onChange={keepModelInToolLoop => setForm(f => ({ ...f, keepModelInToolLoop }))}
+                label={t('routers.general.form.keepModelInToolLoopToggle')}
+              />
+            </ReadOnlyFieldset>
+          </div>
           <ReadOnlyFieldset readOnly={!canWrite}>
           <div className="form-group">
             <label className="form-label">{t('routers.general.form.allowCacheRewrites')}</label>
@@ -155,7 +177,7 @@ export function RouterGeneralTab() {
             </p>
             <Toggle
               checked={form.allowCacheRewrites}
-              disabled={!canManageOptimizers}
+              disabled={!canWrite || !canManageOptimizers}
               onChange={allowCacheRewrites => setForm(f => ({ ...f, allowCacheRewrites }))}
               label={t('routers.general.form.allowCacheRewritesToggle')}
             />
@@ -168,11 +190,13 @@ export function RouterGeneralTab() {
             </p>
             <Toggle
               checked={form.allowCostlierModels}
+              disabled={!canWrite}
               onChange={allowCostlierModels => setForm(f => ({ ...f, allowCostlierModels }))}
               label={t('routers.general.form.allowCostlierModelsToggle')}
             />
           </div>
           </ReadOnlyFieldset>
+          </>
         )}
 
         <AdvancedSettings>
@@ -247,7 +271,6 @@ export function RouterGeneralTab() {
               )}
 
               {(router.kind ?? 'router') === 'router' && (
-                <>
                 <div className="form-group">
                   <label className="form-label">{t('routers.general.form.quotaPriority')}</label>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
@@ -259,18 +282,6 @@ export function RouterGeneralTab() {
                     label={t('routers.general.form.quotaPriorityToggle')}
                   />
                 </div>
-                <div className="form-group">
-                  <label className="form-label">{t('routers.general.form.keepModelInToolLoop')}</label>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-                    {t('routers.general.form.keepModelInToolLoopHint')}
-                  </p>
-                  <Toggle
-                    checked={form.keepModelInToolLoop}
-                    onChange={keepModelInToolLoop => setForm(f => ({ ...f, keepModelInToolLoop }))}
-                    label={t('routers.general.form.keepModelInToolLoopToggle')}
-                  />
-                </div>
-                </>
               )}
 
               {channels.length > 0 && (

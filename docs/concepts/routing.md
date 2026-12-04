@@ -514,7 +514,37 @@ Notes:
 
 ### Same model during tool use (`keepModelInToolLoop`)
 
-When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one answer can take several rounds. By default every round is routed on its own: a `llm` policy calls the routing model again and a different model may answer inside the same turn. Per router, off by default: with `keepModelInToolLoop` on, a request whose last message is a tool result is served by the model chosen at the first round of that turn, with no scoring and no routing-model call; the other models stay as fallback. The request is recognised the same way on every protocol: chat sends the result as a `tool` message, `/v1/messages` as a `tool_result` block, `/v1/responses` as a `function_call_output` (converted to chat before routing). The turn starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a turn, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same turn. Cache markers or reminders that change between rounds do not change the turn either, so no conversation id is needed. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered (first round, memory older than one hour without use), normal routing applies. The memory is kept in `data/tool-loop.json`, so a restart does not lose it; each entry expires one hour after its last use. Router kind only (not passthrough). Dashboard: router **General** tab, **Same model during tool use**. CLI: `routerly router edit <router> --keep-model-in-tool-loop`. The trace shows `tool_loop_model_kept`; the call detail says in a sentence which model the round kept. The model remembered for the turn is the one that answered the round: a candidate that failed is never remembered, so when the pinned model fails and a fallback answers, the trace shows `router:tool-loop` with `note: fallback` and the following rounds keep the fallback. A pinned round reuses the call decision of the turn's first round and asks no policy again. When the remembered model is released, the trace says why (`router:tool-loop`, `reason`: `no_memory`, `not_eligible` or `no_anchor`).
+Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.
+
+When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one task can take several tool steps. Routed one by one, a `llm` policy calls the routing model again and a different model may answer inside the same task, losing the prompt cache of the previous one. With `keepModelInToolLoop` on, a request that carries a tool result is served by the model that answered the previous step, with no scoring and no routing-model call; the other models stay as fallback. Router kind only (not orchestrator or passthrough). Known limitation: a router that is called as a candidate of an orchestrator does not keep the model yet, so each of its tool steps is routed again (`released`, `no_memory`).
+
+**How a step is recognised.** Chat Completions sends the result as a `tool` message, Messages as a `tool_result` block, Responses as a `function_call_output` (converted to chat before routing). A task starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a task, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same task. Cache markers or reminders that change between steps do not change the task either, so no conversation id is needed.
+
+**What is remembered.** The model that actually answered the step: a candidate that failed is never remembered, so when the kept model fails and a fallback answers, the following steps keep the fallback. A kept step reuses the call decision of the task's first step and asks no policy again. The memory is in `data/tool-loop.json`, so a restart does not lose it; each entry expires one hour after its last use. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered, normal routing applies.
+
+**Trace.** The call detail, the live call and the Playground say in a sentence what happened on the step, with the **Task fingerprint**: 12 hexadecimal digits that are the same on every step of one task. It holds no conversation text and no router or token id.
+
+| Event | `details` | Meaning |
+|---|---|---|
+| `router:result` | `note: tool_loop_model_kept`, `task` | The step stayed on the first model of `final` |
+| `router:tool-loop` | `note: released`, `reason: no_memory`, `task` | No model remembered for the task: routed again |
+| `router:tool-loop` | `note: released`, `reason: not_eligible`, `model`, `task` | The remembered model cannot serve: routed again |
+| `router:tool-loop` | `note: released`, `reason: no_anchor` | The user message that opens the task is missing, so nothing is remembered and there is no `task` |
+| `router:tool-loop` | `note: fallback`, `pinned`, `served`, `task` | The kept model failed, `served` answered and keeps the task |
+| `router:tool-loop` | `note: pinned_failed`, `pinned`, `reason: error` or `budget`, `task` | The kept model failed and no other model answered |
+
+Traces recorded before the fingerprint existed have no `task`.
+
+**Where to set and read it.**
+
+| Surface | Set | Read |
+|---|---|---|
+| Dashboard | Router **General** tab, **Same model during tool use** (`router:write`) | Same tab (`router:read`); call detail (`report:read`) |
+| API | `PUT /api/routers/:id`, field `keepModelInToolLoop` (`router:write`) | `GET /api/routers`, always `true` or `false` (`router:read`); `GET /api/usage/:id` for the trace (`report:read`) |
+| CLI | `routerly router edit <router> --keep-model-in-tool-loop` | `routerly router show <router>`; `routerly report tool-loop <usage-id>` |
+| MCP | Not available: the tools below only read | `get_router` and `list_routers` (`router:read`) |
+
+Of the built-in roles, admin and operator hold `router:write`; admin, operator and viewer hold `router:read` and `report:read`.
 
 ### Moderation fallback
 
