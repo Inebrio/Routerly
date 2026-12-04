@@ -426,7 +426,7 @@ export function RouterRoutingTab() {
 
         <ReadOnlyFieldset readOnly={!canWrite}>
         {isOrchestrator && (
-          <div className="form-group">
+          <div className="form-group" style={{ marginBottom: 24 }}>
             <label className="form-label">{t('routers.routing.form.routing')}</label>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 0 }}>
               {t('routers.orchestrator.routingPoliciesHint')}
