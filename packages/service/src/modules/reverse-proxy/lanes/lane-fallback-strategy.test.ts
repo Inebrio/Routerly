@@ -5,7 +5,9 @@ import type { ProxyContext } from '../context.js'
 // The profile fallback strategy drives the retry loop of both plain-Router lanes (ROUT-682).
 const runPhase = vi.fn()
 vi.mock('../run.js', () => ({ getProxyPipeline: () => ({ runPhase }) }))
-vi.mock('../../provider/list-effective.js', () => ({ listEffectiveModels: async () => [{ id: 'm1', provider: 'openai' }, { id: 'm2', provider: 'anthropic-oauth' }] }))
+vi.mock('../../provider/list-effective.js', () => ({ listEffectiveModels: async () => [{ id: 'm1', provider: 'openai', connectionId: 'c1' }, { id: 'm2', provider: 'anthropic-oauth', connectionId: 'c2' }] }))
+const readConnections = vi.fn()
+vi.mock('../../config/loader.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../config/loader.js')>()), readConfig: (key: string) => readConnections(key) }))
 vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn(async () => {}) }))
 
 const { openaiAttempt } = await import('./openai.js')
@@ -43,7 +45,11 @@ async function run(protocol: 'openai' | 'anthropic', ctx: ProxyContext) {
 }
 
 describe.each(['openai', 'anthropic'] as const)('%s lane honours the profile fallback strategy', (protocol) => {
-  beforeEach(() => { vi.useFakeTimers(); runPhase.mockReset() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+    runPhase.mockReset()
+    readConnections.mockReset().mockResolvedValue([{ id: 'c1', providerId: 'openai' }, { id: 'c2', providerId: 'anthropic-oauth' }])
+  })
   afterEach(() => vi.useRealTimers())
 
   it('next-best (and unset) goes to the next model', async () => {
@@ -54,7 +60,7 @@ describe.each(['openai', 'anthropic'] as const)('%s lane honours the profile fal
     }
   })
 
-  it('flags router:fallback with quotaModel when the next candidate is on a quota provider (ROUT-1063)', async () => {
+  it('flags router:fallback with quotaModel when the next candidate is a quota model (ROUT-1063)', async () => {
     const { ctx, emit } = setup(protocol, 'next-best', { m1: [500], m2: [0] })
     await run(protocol, ctx)
     expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:fallback', details: expect.objectContaining({ action: 'next', model: 'm1', quotaModel: true }) }))
@@ -68,6 +74,30 @@ describe.each(['openai', 'anthropic'] as const)('%s lane honours the profile fal
     expect(traced[0]).toMatchObject({ action: 'next', quotaModel: false })
     expect(traced[1]).toMatchObject({ action: 'exhausted' })
     expect(traced[1]).not.toHaveProperty('quotaModel')
+  })
+
+  it('reads the quota fact from the connection, as the router does: flag, opt-out and declared window (ROUT-1063)', async () => {
+    const cases = [
+      [{ id: 'c2', providerId: 'openai', quotaBased: true }, true],
+      [{ id: 'c2', providerId: 'anthropic-oauth', quotaBased: false }, false],
+      [{ id: 'c2', providerId: 'github-copilot' }, true],
+      [{ id: 'c2', providerId: 'openai', quota: { declared: [{ window: 'weekly' }] } }, true],
+    ] as const
+    for (const [connection, expected] of cases) {
+      readConnections.mockResolvedValue([connection])
+      const { ctx, emit } = setup(protocol, 'next-best', { m1: [500], m2: [0] })
+      await run(protocol, ctx)
+      expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:fallback', details: expect.objectContaining({ quotaModel: expected }) }))
+    }
+  })
+
+  it('still serves the fallback when the connections cannot be read (ROUT-1063)', async () => {
+    readConnections.mockRejectedValue(new Error('EIO'))
+    const { ctx, calls, emit } = setup(protocol, 'next-best', { m1: [500], m2: [0] })
+    await run(protocol, ctx)
+    expect(calls).toEqual(['m1', 'm2'])
+    expect(ctx.result).toMatchObject({ status: 200 })
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:fallback', details: expect.objectContaining({ quotaModel: false }) }))
   })
 
   it('abort stops at the first failure', async () => {

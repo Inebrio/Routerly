@@ -1,6 +1,6 @@
 /**
  * Fallback counter (ROUT-1063): how many requests were answered by a fallback model, per router
- * and per fallback model, and whether that model is billed against a subscription quota.
+ * and per fallback model, and whether that model draws on a quota.
  *
  * In-process by design: a usage record cannot tell that a response is a fallback, so the count is
  * taken where the fallback is born (the lane that moves from a failed primary to the next model).
@@ -11,7 +11,7 @@
 export interface FallbackCount {
   routerId: string;
   fallbackModelId: string;
-  /** The fallback model is on a provider billed against a subscription quota (`isQuotaProvider`). */
+  /** The fallback model draws on a quota (`isQuotaModel` on its connection). */
   quota: boolean;
   value: number;
 }

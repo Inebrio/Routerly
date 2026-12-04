@@ -1056,11 +1056,28 @@ describe('report call-config (ROUT-841)', () => {
   it('--json returns the applied settings and the decision', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'router:call-config', details }] });
     const { out } = await run('call-config', 'abc', '--json');
-    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details });
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details, compat: [] });
   });
   it('says so when the call has no decision', async () => {
     mockApi.mockResolvedValue({ trace: [] });
     const { out } = await run('call-config', 'abc');
     expect(stripAnsi(out.join('\n'))).toContain('No call configuration decision');
+  });
+  it('ROUT-1057: names a provider thinking-off decision, by reason, when the call has no router decision', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { message: 'compat:thinking-disabled', details: { modelId: 'ds-e2e', reason: 'missing_reasoning' } },
+      { message: 'compat:thinking-disabled', details: { modelId: 'ds-e2e', reason: 'upstream_400_retry' } },
+    ] });
+    const { out } = await run('call-config', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('Thinking off (ds-e2e): a tool-call turn came back without its reasoning');
+    expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
+    expect(text).not.toContain('No call configuration decision');
+  });
+  it('ROUT-1057: --json carries the compat decisions', async () => {
+    const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };
+    mockApi.mockResolvedValue({ trace: [{ message: 'compat:thinking-disabled', details: compatDetails }] });
+    const { out } = await run('call-config', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: null, compat: [compatDetails] });
   });
 });

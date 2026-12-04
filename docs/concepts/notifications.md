@@ -188,7 +188,7 @@ The event name is the stable identifier: rules, cooldowns and filters all match 
 | `provider.recovered` | provider | Provider recovered | info | A previously degraded model is healthy again (its connection breaker closed) |
 | `provider.rate_limited` | provider | Provider rate limited | warning | 429 received; model entered cooldown |
 | `routing.no_candidates` | routing | No model could serve the request | critical | All models filtered out; request returned 503 |
-| `routing.fallback_used` | routing | Fallback model used | info | Primary model skipped; a fallback answered. `details.quotaFallback` is `true` when the fallback is a subscription quota model (`anthropic-oauth`, `openai-oauth`). Emitted by the OpenAI and the Anthropic lanes; never when the primary answers |
+| `routing.fallback_used` | routing | Fallback model used | info | Primary model skipped; a fallback answered. `details.quotaFallback` is `true` when the fallback is a [quota model](./routing.md#quota-models-last-quotalastresort) (a subscription connection such as `anthropic-oauth`, `openai-oauth` or `github-copilot`, a connection marked `quotaBased`, or a declared non-rolling quota window). Emitted by the OpenAI and the Anthropic lanes; never when the primary answers |
 | `budget.threshold_reached` | budget | Budget threshold reached | warning | Budget reached its warning threshold (80% of a limit) |
 | `budget.exceeded` | budget | Budget exhausted | critical | Budget reached its limit |
 | `budget.reset` | budget | Budget period reset | info | Budget window reset |

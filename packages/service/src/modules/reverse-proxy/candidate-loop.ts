@@ -14,8 +14,9 @@ import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { UPSTREAM_PASSTHROUGH_STATUS } from '../../lib/protocol-errors.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
-import { isQuotaProvider, type FallbackStrategyType } from '@routerly/shared';
+import type { FallbackStrategyType } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
+import { drawsOnQuota } from './fallback-used.js';
 
 export interface CandidateLoopItem {
   // Optional: the Orchestrator's candidate loop (`orchestrate.ts`) always passes
@@ -64,8 +65,8 @@ export interface RunCandidateLoopOptions {
   strategy?: FallbackStrategyType;
   /** Health gate for `retry-after-cooldown`, evaluated after the wait: false = go to the next candidate instead. */
   canRetry?: (candidate: unknown) => boolean;
-  /** Called on every failed attempt with what the strategy decided (traced by the lanes). */
-  onFallback?: (event: FallbackEvent<unknown>) => void;
+  /** Called, and awaited, on every failed attempt with what the strategy decided (traced by the lanes). */
+  onFallback?: (event: FallbackEvent<unknown>) => unknown;
 }
 
 /**
@@ -95,7 +96,7 @@ export async function runCandidateLoop<T>(
       const event = (action: FallbackEvent<T>['action'], extra: Partial<FallbackEvent<T>> = {}) =>
         options?.onFallback?.({ strategy, action, candidate, reason: failure.reason, ...extra });
       if (strategy === 'abort') {
-        event('abort');
+        await event('abort');
         onExhausted();
         return;
       }
@@ -104,13 +105,13 @@ export async function runCandidateLoop<T>(
         await new Promise((resolve) => setTimeout(resolve, COOLDOWN_MS));
         if (options?.canRetry?.(candidate) ?? true) {
           retries++;
-          event('retry', { retry: retries, waitMs: COOLDOWN_MS });
+          await event('retry', { retry: retries, waitMs: COOLDOWN_MS });
           continue;
         }
       }
       const nextCandidate = ordered[index + 1];
-      if (nextCandidate === undefined) event('exhausted');
-      else event('next', { nextCandidate });
+      if (nextCandidate === undefined) await event('exhausted');
+      else await event('next', { nextCandidate });
       break;
     }
   }
@@ -154,7 +155,7 @@ export function describeAttemptFailure(ctx: ProxyContext): string | undefined {
  * Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback`
  * trace. `models` resolves the next candidate in line, to flag a fallback onto a quota model (ROUT-1063).
  */
-export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ id: string; provider: string }>): RunCandidateLoopOptions {
+export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ id: string; connectionId?: string }>): RunCandidateLoopOptions {
   return {
     ...(ctx.fallbackStrategy ? { strategy: ctx.fallbackStrategy } : {}),
     canRetry: () => {
@@ -163,11 +164,11 @@ export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ i
       if (!store || !model) return true;
       return Object.values(resilienceKeys(model)).every((key) => store.isAvailable(key));
     },
-    onFallback: (e) => {
+    onFallback: async (e) => {
       const modelId = ctx.attempt?.model.id;
       const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
       const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
-      const quota = next ? { quotaModel: isQuotaProvider(next.provider) } : {};
+      const quota = next ? { quotaModel: await drawsOnQuota(ctx, next) } : {};
       ctx.log.info({ modelId, ...e, ...quota, candidate: undefined, nextCandidate: undefined }, 'routing: fallback decision');
       ctx.emit?.({
         panel: 'router-response',

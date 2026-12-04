@@ -10,11 +10,6 @@ import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
 export const API_KEY_REQUIRED_PROVIDERS = ['ollama-cloud', 'minimax'] as const;
-/** Providers billed against a subscription quota (OAuth login), not per token. A fallback onto one of them is a quota fallback (ROUT-1063). */
-export const QUOTA_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
-export function isQuotaProvider(provider: string): boolean {
-  return (QUOTA_PROVIDERS as readonly string[]).includes(provider);
-}
 export type Provider = typeof PROVIDERS[number];
 
 export type ProviderId = string;
@@ -112,6 +107,12 @@ export interface ProviderConnection {
   catalogSeen?: string[];
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /**
+   * Explicit quota flag (ROUT-1059): `true` = its models draw on a quota (a plan, a subscription);
+   * `false` = pay-per-use even when the provider or a declared window says otherwise. Absent = decided
+   * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
+   */
+  quotaBased?: boolean;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -1523,10 +1524,27 @@ export interface RouterConfig {
    */
   quotaPriority?: boolean;
   /**
+   * Quota models last (ROUT-1059): a model of a connection that draws on a quota (`isQuotaModel`) goes
+   * after the other candidates, the same way as a demoted model; never removed. A model the request names
+   * explicitly is not demoted. Absent = false (existing routers); creation writes `true` by default. Kind `router` only.
+   */
+  quotaLastResort?: boolean;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Lets optimizers and the compactor rewrite the part of the conversation already sent to a provider
+   * with prompt cache, which drops the cached prefix. Absent or `false` = never rewrite it (ROUT-1065).
+   * Changed with the optimizers permission, on top of `router:write`.
+   */
+  allowCacheRewrites?: boolean;
+  /**
+   * Lets this router serve a model more expensive than the one the client asked for (ROUT-1065).
+   * Absent or `false` = never serve a costlier model.
+   */
+  allowCostlierModels?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */
@@ -1550,6 +1568,18 @@ export interface ModelUsage {
 export function routerUsesModel(router: RouterConfig, modelId: string): boolean {
   return (router.models ?? []).some(m => m.modelId === modelId) ||
     (router.tokens ?? []).some(t => (t.models ?? []).some(m => m.modelId === modelId));
+}
+
+/**
+ * True when the model can keep a prompt cache on the provider side (ROUT-1065): the provider is
+ * Anthropic (direct or OAuth), or the model prices a cache read below its input price. One definition
+ * for every surface that needs it; a model with no price and no Anthropic provider has no known cache.
+ */
+export function modelHasPromptCache(model: { provider: Provider; cost?: TokenCost | undefined }): boolean {
+  if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return true;
+  const cost = model.cost;
+  if (!cost || cost.cachePerMillion === undefined) return false;
+  return cost.cachePerMillion < cost.inputPerMillion;
 }
 
 /**

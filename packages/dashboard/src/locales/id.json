@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimizer",
         "routerOverhead": "Overhead router",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Token",
+        "cached": "Cache",
+        "latency": "Latensi",
+        "ttft": "TTFT",
+        "speed": "Kecepatan",
+        "calls": "panggilan",
+        "cost": "biaya",
+        "outcome": "hasil",
+        "model": "model",
+        "steps": "langkah",
+        "saved": "dihemat",
+        "checks": "pemeriksaan"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -685,6 +697,13 @@
         "no_signal": "tidak ada kebijakan yang membedakan kandidat"
       },
       "providerError": "Jawaban penyedia",
+      "compat": {
+        "title": "Penalaran dimatikan",
+        "reason": {
+          "missing_reasoning": "Giliran sebelumnya dengan pemanggilan alat tidak punya penalaran untuk dikirim balik, jadi mode penalaran mati untuk panggilan ini.",
+          "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati."
+        }
+      },
       "quota": {
         "sourceMeasured": "Diukur oleh Routerly",
         "demotesTitle": "Model yang dipindahkan terakhir",
@@ -701,7 +720,15 @@
         "sourceDeclared": "Dideklarasikan",
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model berbasis kuota di urutan terakhir",
+        "lastResortBy": "Memakai kuota: {{reason}}",
+        "lastResortLabel": "model berbasis kuota di urutan terakhir",
+        "reason": {
+          "subscription": "langganan",
+          "flag": "ditandai sebagai berbasis kuota",
+          "declared-window": "jendela kuota yang dinyatakan"
+        }
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -1918,6 +1945,13 @@
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
         "keepModelInToolLoopHint": "Saat model menggunakan alat (misalnya pencarian web), klien menjalankan alat tersebut dan mengirim hasilnya kembali sebagai permintaan baru, sehingga satu jawaban bisa memerlukan beberapa putaran. Aktif: setiap putaran dikirim ke model yang dipilih pada putaran pertama, tanpa routing lagi, jadi jawabannya tidak berpindah model di tengah dan proses lebih cepat. Jika model tersebut tidak lagi tersedia, routing akan memilih lagi. Nonaktif: setiap putaran dirutekan lagi dan model yang berbeda mungkin menjawab.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap putaran",
+        "allowCacheRewrites": "Izinkan penulisan ulang bagian percakapan yang di-cache",
+        "allowCacheRewritesHint": "Pengoptimal dan compactor boleh menulis ulang bagian percakapan yang sudah dikirim ke penyedia dengan prompt cache. Penulisan ulang merusak cache, sehingga permintaan berikutnya membayar harga penuh untuk bagian itu. Mati: bagian itu tidak pernah ditulis ulang. Memerlukan izin pengoptimal.",
+        "allowCacheRewritesToggle": "Izinkan penulisan ulang bagian yang di-cache",
+        "allowCacheRewritesNoPermission": "Anda memerlukan izin optimizers:manage untuk mengubah ini.",
+        "allowCostlierModels": "Izinkan model yang lebih mahal",
+        "allowCostlierModelsHint": "Router boleh melayani dengan model yang lebih mahal daripada yang diminta klien. Mati: tidak pernah melayani dengan model yang lebih mahal dari yang diminta.",
+        "allowCostlierModelsToggle": "Izinkan pelayanan dengan model yang lebih mahal",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan perubahan",
@@ -1926,7 +1960,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router prioritas tetap menggunakan model berbasis kuota bahkan di bawah cadangan kebijakan „$t(common.routingPolicies.labels.quota-reserve)”; di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu. Ini hanya berlaku saat router menggunakan kebijakan tersebut.",
         "quotaPriority": "Prioritas kuota",
-        "quotaPriorityToggle": "Router prioritas untuk kuota"
+        "quotaPriorityToggle": "Router prioritas untuk kuota",
+        "quotaLastResort": "Model berbasis kuota di urutan terakhir",
+        "quotaLastResortHint": "Model yang memakai kuota (langganan atau jendela kuota yang dinyatakan) berada setelah model lain di router ini. Tidak ada yang dihapus: jika hanya model berkuota yang tersisa, tetap dilayani. Model yang secara eksplisit disebut permintaan tidak dipindahkan.",
+        "quotaLastResortToggle": "Kirim model berbasis kuota ke urutan terakhir"
       }
     },
     "orchestrator": {
@@ -1973,6 +2010,7 @@
       "targetModels": {
         "heading": "Model target",
         "hint": "Tentukan kumpulan model yang akan difilter dan dipilih oleh kebijakan. Prompt opsional menginstruksikan router AI tentang kapan memilih setiap model.",
+        "orderHint": "Urutan tidak mengubah skor. Model dengan skor sama dicoba dalam urutan ini setelah model pertama yang dipilih; pada router passthrough, posisi entri passthrough menentukan perilaku default.",
         "endpointModel": "Model endpoint",
         "selectModel": "Pilih model",
         "promptDefinition": "Definisi prompt",
@@ -2571,6 +2609,13 @@
         "authorizeFirst": "Otorisasi dengan GitHub sebelum menyimpan.",
         "noAccess": "Akun ini tidak memiliki akses ke GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Coba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berbasis kuota",
+        "hint": "Ya: model memakai kuota (paket atau langganan). Tidak: bayar per penggunaan, meski di penyedia langganan. Otomatis: ditentukan penyedia dan jendela kuota yang dinyatakan.",
+        "auto": "Otomatis",
+        "yes": "Ya",
+        "no": "Tidak"
       }
     },
     "tree": {

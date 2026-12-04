@@ -38,15 +38,47 @@ export function getRoutingHistory(routerId: string, conversationId: string, coun
 }
 
 // ── Tool-loop pinning (keepModelInToolLoop) ─────────────────────────────────
-// A tool loop re-sends the same conversation up to the user turn plus assistant tool calls and
-// tool results. The turn is identified by a hash of the messages up to the start of the turn,
-// so clients that send no conversation id (Open WebUI) are covered too.
-// Every lane is read the same way (ROUT-1030): chat sends a `tool` message, /v1/messages sends
-// `tool_result` blocks inside a `user` message, /v1/responses is converted to chat before routing.
-import { createHash } from 'node:crypto';
+// A tool loop re-sends the same conversation: the user turn, then assistant tool calls and tool
+// results. The turn is identified by a hash of the messages up to its anchor (the last user message
+// with new input that carries no tool result), so every round of a turn gets the same key and
+// clients that send no conversation id (Open WebUI) are covered too. Every lane is read the same way:
+// chat sends a `tool` message, /v1/messages sends `tool_result` blocks, /v1/responses is converted to
+// chat before routing (ROUT-1030). The state is read once, on the request as received (ROUT-1074),
+// before any processor rewrites the messages.
+//
+// The memory is written after the round has been served (by the model that answered), so a failed
+// candidate is never remembered. It survives a restart: data/tool-loop.json, written atomically,
+// each entry expires one hour after its last use (sliding TTL).
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { CONFIG_PATHS } from '../../lib/paths.js';
 import { stripSystemReminders } from './request-content.js';
+import type { CallDecision } from './call-config.js';
 
-const loopStore = new Map<string, RoutingMemoryEntry>();
+/** What a turn keeps from its first round: the model that answered, and the call decision it ran with. */
+export interface RememberedCall {
+  tier: CallDecision['tier'];
+  source: CallDecision['source'];
+  desired: CallDecision['desired'];
+  valuesCombined?: true;
+}
+export interface RememberedRound {
+  model: string;
+  /** null when the round ran without a call configuration. */
+  call: RememberedCall | null;
+  ts: number;
+}
+export interface ToolLoopState {
+  /** The last segment carries a tool result: the client is continuing a tool-call loop. */
+  continuation: boolean;
+  /** Turn key; undefined when the request has no anchor (nothing to remember or recall). */
+  key?: string;
+}
+
+const TOOL_LOOP_TTL_MS = 60 * 60 * 1_000; // 1 hour, sliding
+const TOOL_LOOP_MAX_ENTRIES = 10_000;
+const TOOL_LOOP_FILE = CONFIG_PATHS.toolLoop;
 
 type LoopMessage = { role?: string; content?: unknown };
 type LoopRequest = { messages?: LoopMessage[] };
@@ -76,23 +108,34 @@ function carriesNewInput(content: unknown): boolean {
   });
 }
 
-/** True when the last message is a tool result, i.e. the client is continuing a tool-call loop. */
-export function isToolLoopContinuation(request: LoopRequest): boolean {
-  const msgs = request.messages ?? [];
-  const last = msgs[msgs.length - 1];
-  if (!last) return false;
-  if (last.role === 'tool') return true;
-  if (last.role !== 'user' || !Array.isArray(last.content)) return false;
-  const hasToolResult = last.content.some(b => (b as Block | null)?.type === 'tool_result');
-  return hasToolResult && !carriesNewInput(last.content);
+/** A tool result: a `tool` message (chat, Responses) or a `tool_result` block (/v1/messages). */
+function hasToolResult(m: LoopMessage): boolean {
+  if (m.role === 'tool') return true;
+  return Array.isArray(m.content) && m.content.some(b => (b as Block | null)?.type === 'tool_result');
 }
 
-/** Index of the message that starts the current turn: the last user message with new input. */
-function turnStart(msgs: LoopMessage[]): number {
+/**
+ * The loop state of a request. Continuation: the segment after the last assistant message (the
+ * current round's input) holds a tool result, whatever text or image travels with it (reminders,
+ * a view_image output, a user note). The anchor is the last user message with new input that is
+ * not a tool result, searched before the current segment in a continuation: the start of the turn.
+ */
+export function toolLoopState(request: LoopRequest, routerId: string, tokenId: string | undefined): ToolLoopState {
+  const msgs = request.messages ?? [];
+  let lastAssistant = -1;
   for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i]!.role === 'user' && carriesNewInput(msgs[i]!.content)) return i;
+    if (msgs[i]!.role === 'assistant') { lastAssistant = i; break; }
   }
-  return -1;
+  const continuation = msgs.slice(lastAssistant + 1).some(hasToolResult);
+  const limit = continuation ? lastAssistant : msgs.length - 1;
+  let anchor = -1;
+  for (let i = limit; i >= 0; i--) {
+    const m = msgs[i]!;
+    if (m.role === 'user' && !hasToolResult(m) && carriesNewInput(m.content)) { anchor = i; break; }
+  }
+  if (anchor < 0) return { continuation };
+  const h = createHash('sha1').update(JSON.stringify(msgs.slice(0, anchor + 1).map(normalizeForKey))).digest('hex');
+  return { continuation, key: `${routerId}:${tokenId ?? '-'}:${h}` };
 }
 
 /**
@@ -112,24 +155,101 @@ function normalizeForKey(v: unknown): unknown {
   return v;
 }
 
-function loopKey(routerId: string, tokenId: string | undefined, request: LoopRequest): string | undefined {
-  const msgs = request.messages ?? [];
-  const start = turnStart(msgs);
-  if (start < 0) return undefined;
-  const h = createHash('sha1').update(JSON.stringify(msgs.slice(0, start + 1).map(normalizeForKey))).digest('hex');
-  return `${routerId}:${tokenId ?? '-'}:${h}`;
+// ── Persistence ──────────────────────────────────────────────────────────────
+// A single process owns the file: the map is loaded once, every change is written through a
+// queue (one write at a time, each writing the map as it is when its turn comes).
+
+interface ToolLoopFile { version: 1; entries: Record<string, RememberedRound> }
+
+let loopStore: Promise<Map<string, RememberedRound>> | undefined;
+let writes: Promise<void> = Promise.resolve();
+
+async function readLoopFile(): Promise<Map<string, RememberedRound>> {
+  const cutoff = Date.now() - TOOL_LOOP_TTL_MS;
+  const map = new Map<string, RememberedRound>();
+  let raw: string;
+  try {
+    raw = await readFile(TOOL_LOOP_FILE, 'utf-8');
+  } catch {
+    return map; // no file yet: nothing remembered
+  }
+  try {
+    const parsed = JSON.parse(raw) as Partial<ToolLoopFile>;
+    for (const [key, e] of Object.entries(parsed.entries ?? {})) {
+      if (typeof e?.model === 'string' && typeof e.ts === 'number' && e.ts >= cutoff) map.set(key, e);
+    }
+  } catch {
+    // A damaged file is not a reason to stop routing: the turns are routed again.
+  }
+  return map;
 }
 
-export function rememberToolLoopModel(routerId: string, tokenId: string | undefined, request: LoopRequest, model: string): void {
-  const key = loopKey(routerId, tokenId, request);
-  if (!key) return;
-  const cutoff = Date.now() - MAX_AGE_MS;
-  for (const [k, e] of loopStore) if (e.ts < cutoff) loopStore.delete(k);
-  loopStore.set(key, { model, ts: Date.now() });
+function loopMap(): Promise<Map<string, RememberedRound>> {
+  loopStore ??= readLoopFile();
+  return loopStore;
 }
 
-export function recallToolLoopModel(routerId: string, tokenId: string | undefined, request: LoopRequest): string | undefined {
-  const key = loopKey(routerId, tokenId, request);
-  const e = key ? loopStore.get(key) : undefined;
-  return e && e.ts >= Date.now() - MAX_AGE_MS ? e.model : undefined;
+function persist(map: Map<string, RememberedRound>): Promise<void> {
+  const cutoff = Date.now() - TOOL_LOOP_TTL_MS;
+  for (const [k, e] of map) if (e.ts < cutoff) map.delete(k);
+  if (map.size > TOOL_LOOP_MAX_ENTRIES) {
+    const oldest = [...map.entries()].sort((a, b) => a[1].ts - b[1].ts);
+    for (const [k] of oldest.slice(0, map.size - TOOL_LOOP_MAX_ENTRIES)) map.delete(k);
+  }
+  const body: ToolLoopFile = { version: 1, entries: Object.fromEntries(map) };
+  const next = writes.then(async () => {
+    const tmp = `${TOOL_LOOP_FILE}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+    await mkdir(dirname(TOOL_LOOP_FILE), { recursive: true });
+    try {
+      await writeFile(tmp, JSON.stringify(body), { encoding: 'utf-8', mode: 0o600 });
+      await rename(tmp, TOOL_LOOP_FILE);
+    } catch (err) {
+      await unlink(tmp).catch(() => {});
+      throw err;
+    }
+  });
+  writes = next.catch(() => {});
+  return next;
+}
+
+// ── Remember / recall ────────────────────────────────────────────────────────
+
+/** Records the model (and call decision) that served a round of the turn `key` identifies. */
+export async function rememberToolLoopRound(key: string, round: { model: string; call: RememberedCall | null }): Promise<void> {
+  const map = await loopMap();
+  map.set(key, { model: round.model, call: round.call, ts: Date.now() });
+  await persist(map);
+}
+
+/** The round remembered for `key`, if still inside the TTL. A hit slides the TTL forward. */
+export async function recallToolLoopRound(key: string | undefined): Promise<RememberedRound | undefined> {
+  if (!key) return undefined;
+  const map = await loopMap();
+  const e = map.get(key);
+  if (!e || e.ts < Date.now() - TOOL_LOOP_TTL_MS) return undefined;
+  e.ts = Date.now();
+  await persist(map);
+  return e;
+}
+
+/** Remember, by request body (tests and callers without a precomputed state). */
+export async function rememberToolLoopModel(routerId: string, tokenId: string | undefined, request: LoopRequest, model: string): Promise<void> {
+  const { key } = toolLoopState(request, routerId, tokenId);
+  if (key) await rememberToolLoopRound(key, { model, call: null });
+}
+
+/** The model remembered for the turn of this request, if any. */
+export async function recallToolLoopModel(routerId: string, tokenId: string | undefined, request: LoopRequest): Promise<string | undefined> {
+  return (await recallToolLoopRound(toolLoopState(request, routerId, tokenId).key))?.model;
+}
+
+/** Continuation check on a request body (no anchor needed). */
+export function isToolLoopContinuation(request: LoopRequest): boolean {
+  return toolLoopState(request, '', undefined).continuation;
+}
+
+/** Test support: forget the in-memory copy so the next call reads the file again (a restart). */
+export function resetToolLoopStoreForTests(): void {
+  loopStore = undefined;
+  writes = Promise.resolve();
 }
