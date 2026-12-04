@@ -721,6 +721,12 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "auxiliary": {
+        "title": "Bijkomend verzoek",
+        "byHeader": "Door de client aangegeven met de header voor de verzoekklasse.",
+        "bySignature": "Herkend aan het begin van de systeemprompt.",
+        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Elke sessie",
         "endUserPlaceholder": "Elke eindgebruiker",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Bijkomende verzoeken",
+        "workOnly": "Alleen werk",
+        "accessoryOnly": "Alleen bijkomende"
       },
       "caller": {
         "all": "Alles",
@@ -3529,7 +3538,8 @@
         "sessionId": "Sessie-ID",
         "endUser": "Eindgebruiker",
         "tags": "Tags",
-        "routedBy": "Gerouteerd door"
+        "routedBy": "Gerouteerd door",
+        "auxiliary": "Bijkomend verzoek"
       },
       "errorMessage": "Foutbericht",
       "eventCount": "{{count}} gebeurtenis",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Samenvattingskosten",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificator",
+        "title": "Titel",
+        "summary": "Samenvatting",
+        "other": "Overig"
+      },
+      "badge": "Bijkomend: {{kind}}",
+      "badgeHint": "Huishoudelijke taken die een programmeerclient naast je werk verstuurt"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nee",
       "policyStatus": {
         "failed": "mislukt",
-        "timeout": "time-out"
+        "timeout": "time-out",
+        "skipped": "overgeslagen (bijkomend verzoek)"
       },
       "policyWeight": "gewicht {{weight}}",
       "fallback": "Geen beleid heeft geantwoord: het niveau op basis van invoertokens is gebruikt.",

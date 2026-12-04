@@ -721,6 +721,12 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "auxiliary": {
+        "title": "Permintaan pendukung",
+        "byHeader": "Dinyatakan klien melalui header kelas permintaan.",
+        "bySignature": "Dikenali dari awal prompt sistemnya.",
+        "semanticSkipped": "Tidak dijalankan: teks permintaan pendukung tidak dikirim ke model."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Sesi apa pun",
         "endUserPlaceholder": "Pengguna akhir mana pun",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Permintaan pendukung",
+        "workOnly": "Hanya pekerjaan",
+        "accessoryOnly": "Hanya pendukung"
       },
       "caller": {
         "all": "Semua",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID sesi",
         "endUser": "Pengguna akhir",
         "tags": "Tags",
-        "routedBy": "Dirutekan oleh"
+        "routedBy": "Dirutekan oleh",
+        "auxiliary": "Permintaan pendukung"
       },
       "errorMessage": "Pesan kesalahan",
       "eventCount": "{{count}} acara",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Biaya ringkasan",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Pengklasifikasi",
+        "title": "Judul",
+        "summary": "Ringkasan",
+        "other": "Lainnya"
+      },
+      "badge": "Pendukung: {{kind}}",
+      "badgeHint": "Tugas tambahan yang dikirim klien pemrograman di samping pekerjaan Anda"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "tidak",
       "policyStatus": {
         "failed": "gagal",
-        "timeout": "waktu habis"
+        "timeout": "waktu habis",
+        "skipped": "dilewati (permintaan pendukung)"
       },
       "policyWeight": "bobot {{weight}}",
       "fallback": "Tidak ada kebijakan yang menjawab: digunakan tingkat token input.",

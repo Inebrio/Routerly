@@ -1871,3 +1871,22 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
     cleanup();
   });
 });
+
+describe('TraceEntryRenderer — accessory requests (ROUT-1110)', () => {
+  it.each([
+    ['header', 'The client declared it with its request class header.'],
+    ['signature', 'Recognised by the opening of its system prompt.'],
+  ])('says the kind and how it was recognised (%s), without raw details', (via, text) => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ panel: 'router-request', message: 'request:auxiliary', details: { kind: 'classifier', via } }} />);
+    expect(screen.getByTestId('trace-auxiliary').textContent).toBe(text);
+    expect(container.textContent).toContain('Classifier');
+    expect(container.textContent).not.toContain('"via"');
+  });
+
+  it('says why semantic intent stayed out', () => {
+    cleanup();
+    render(<TraceEntryRenderer entry={{ panel: 'router-response', message: 'policy:semantic-intent:abstained', details: { reason: 'accessory_request', kind: 'title' } }} />);
+    expect(screen.getByTestId('trace-auxiliary-abstained').textContent).toContain('is not sent to a model');
+  });
+});

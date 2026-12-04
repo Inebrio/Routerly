@@ -721,6 +721,12 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "auxiliary": {
+        "title": "Hjælpeforespørgsel",
+        "byHeader": "Angivet af klienten med headeren for forespørgselsklasse.",
+        "bySignature": "Genkendt på begyndelsen af systemprompten.",
+        "semanticSkipped": "Blev ikke kørt: teksten i en hjælpeforespørgsel sendes ikke til en model."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Enhver session",
         "endUserPlaceholder": "Enhver slutbruger",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Hjælpeforespørgsler",
+        "workOnly": "Kun arbejde",
+        "accessoryOnly": "Kun hjælpeforespørgsler"
       },
       "caller": {
         "all": "Alle",
@@ -3529,7 +3538,8 @@
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
         "tags": "Tags",
-        "routedBy": "Dirigeret af"
+        "routedBy": "Dirigeret af",
+        "auxiliary": "Hjælpeforespørgsel"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Opsummeringsomkostning",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifikator",
+        "title": "Titel",
+        "summary": "Resumé",
+        "other": "Andet"
+      },
+      "badge": "Hjælpeforespørgsel: {{kind}}",
+      "badgeHint": "Praktiske opgaver, som en kodningsklient sender ved siden af dit arbejde"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nej",
       "policyStatus": {
         "failed": "mislykkedes",
-        "timeout": "tidsoverskridelse"
+        "timeout": "tidsoverskridelse",
+        "skipped": "sprunget over (hjælpeforespørgsel)"
       },
       "policyWeight": "vægt {{weight}}",
       "fallback": "Ingen politik svarede: niveauet baseret på indgående tokener blev brugt.",

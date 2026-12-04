@@ -368,6 +368,20 @@ describe('routerPassthroughRoutes tracing', () => {
     return { app, completed };
   }
 
+  it('recognises an accessory request on this lane, which skips the pipeline (ROUT-1110)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    ));
+    const { app, completed } = await tracedApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json', 'x-claude-code-request-class': 'auxiliary' },
+      payload: '{"model":"gpt-4o","messages":[{"role":"user","content":"hi"}]}',
+    });
+    await app.close();
+    expect(completed[0]!.entries.find(e => e.message === 'request:auxiliary')?.details).toEqual({ kind: 'other', via: 'header' });
+  });
+
   it('emits a trace (request, upstream, recap) and links it to the usage record', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
       new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),

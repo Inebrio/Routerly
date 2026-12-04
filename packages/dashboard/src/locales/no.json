@@ -721,6 +721,12 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "auxiliary": {
+        "title": "Hjelpeforespørsel",
+        "byHeader": "Oppgitt av klienten i headeren for forespørselsklasse.",
+        "bySignature": "Gjenkjent på starten av systemprompten.",
+        "semanticSkipped": "Ble ikke kjørt: teksten i en hjelpeforespørsel sendes ikke til noen modell."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Hvilken som helst økt",
         "endUserPlaceholder": "Hvilken som helst sluttbruker",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Hjelpeforespørsler",
+        "workOnly": "Kun arbeid",
+        "accessoryOnly": "Kun hjelpeforespørsler"
       },
       "caller": {
         "all": "Alle",
@@ -3529,7 +3538,8 @@
         "sessionId": "Økt-ID",
         "endUser": "Sluttbruker",
         "tags": "Tags",
-        "routedBy": "Rutet av"
+        "routedBy": "Rutet av",
+        "auxiliary": "Hjelpeforespørsel"
       },
       "errorMessage": "Feilmelding",
       "eventCount": "{{count}} hendelse",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Oppsummeringskostnad",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifiserer",
+        "title": "Tittel",
+        "summary": "Sammendrag",
+        "other": "Annet"
+      },
+      "badge": "Hjelpeforespørsel: {{kind}}",
+      "badgeHint": "Småoppgaver som en kodeklient sender ved siden av arbeidet ditt"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nei",
       "policyStatus": {
         "failed": "feilet",
-        "timeout": "tidsavbrutt"
+        "timeout": "tidsavbrutt",
+        "skipped": "hoppet over (hjelpeforespørsel)"
       },
       "policyWeight": "vekt {{weight}}",
       "fallback": "Ingen regel svarte: nivået basert på inndata-tokens ble brukt.",

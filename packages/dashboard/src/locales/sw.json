@@ -721,6 +721,12 @@
         "routerResponse": "Jibu la router",
         "modelRequest": "Ombi kwa modeli",
         "modelResponse": "Jibu la modeli"
+      },
+      "auxiliary": {
+        "title": "Ombi la ziada",
+        "byHeader": "Kiteja kimelitangaza kwa kichwa cha darasa la ombi.",
+        "bySignature": "Limetambuliwa kwa mwanzo wa maelekezo ya mfumo.",
+        "semanticSkipped": "Haikuendeshwa: maandishi ya ombi la ziada hayatumwi kwa mfumo wowote wa AI."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Kipindi chochote",
         "endUserPlaceholder": "Mtumiaji yeyote wa mwisho",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Maombi ya ziada",
+        "workOnly": "Kazi pekee",
+        "accessoryOnly": "Ya ziada pekee"
       },
       "caller": {
         "all": "Zote",
@@ -3529,7 +3538,8 @@
         "sessionId": "Kitambulisho cha kipindi",
         "endUser": "Mtumiaji wa mwisho",
         "tags": "Tags",
-        "routedBy": "Imeelekezwa na"
+        "routedBy": "Imeelekezwa na",
+        "auxiliary": "Ombi la ziada"
       },
       "errorMessage": "Ujumbe wa hitilafu",
       "eventCount": "{{count}} tukio",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Gharama ya muhtasari",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Kiainishi",
+        "title": "Kichwa",
+        "summary": "Muhtasari",
+        "other": "Mengine"
+      },
+      "badge": "La ziada: {{kind}}",
+      "badgeHint": "Shughuli ndogo ambazo kiteja cha programu hutuma kando ya kazi yako"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "hapana",
       "policyStatus": {
         "failed": "imeshindwa",
-        "timeout": "muda umekwisha"
+        "timeout": "muda umekwisha",
+        "skipped": "imerukwa (ombi la ziada)"
       },
       "policyWeight": "uzani {{weight}}",
       "fallback": "Hakuna sera iliyojibu: ngazi kulingana na tokeni za ingizo ilitumika.",

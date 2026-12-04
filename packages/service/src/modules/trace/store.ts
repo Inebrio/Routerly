@@ -8,7 +8,7 @@
  * Nothing writes here directly: the trace module subscribes the kernel event bus
  * and records what the phases publish.
  */
-import type { TraceEntry } from '@routerly/shared'
+import type { AuxiliaryKind, TraceEntry } from '@routerly/shared'
 
 /**
  * Which panel of the playground an entry belongs to:
@@ -47,6 +47,8 @@ interface TraceRecord {
   routerId?: string
   /** Caller of the request, for the in-flight view only (the finished record has its own copy). */
   caller?: TraceCaller
+  /** Set on an accessory request (ROUT-1110): every usage record of this trace carries it. */
+  auxiliary?: AuxiliaryKind
   /** Content captured only for a live viewer (Playground): never written to the durable copy. */
   liveOnly?: boolean
   /** Set at finalize: nothing more will be appended, so readers can snapshot. */
@@ -73,6 +75,15 @@ export function openTrace(traceId: string, meta?: { correlationId?: string; rout
     ...(meta?.liveOnly ? { liveOnly: true } : {}),
     ...(meta?.caller && Object.keys(meta.caller).length > 0 ? { caller: meta.caller } : {}),
   })
+}
+
+export function setTraceAuxiliary(traceId: string, kind: AuxiliaryKind): void {
+  const rec = store.get(traceId)
+  if (rec) rec.auxiliary = kind
+}
+
+export function getTraceAuxiliary(traceId: string): AuxiliaryKind | undefined {
+  return store.get(traceId)?.auxiliary
 }
 
 export function recordTrace(event: TraceEvent): void {
@@ -134,14 +145,14 @@ export function getTraceRouterId(traceId: string): string | undefined {
  * flight, and MAX_AGE_MS (cleanup) is the backstop that keeps a lost trace from
  * showing as pending for ever.
  */
-export interface OpenTrace { traceId: string; routerId?: string; startedAt: number; entries: TraceEntry[]; caller?: TraceCaller }
+export interface OpenTrace { traceId: string; routerId?: string; startedAt: number; entries: TraceEntry[]; caller?: TraceCaller; auxiliary?: AuxiliaryKind }
 
 export function listOpenTraces(): OpenTrace[] {
   cleanup()
   const out: OpenTrace[] = []
   for (const [traceId, rec] of store) {
     if (rec.closed) continue
-    out.push({ traceId, ...(rec.routerId ? { routerId: rec.routerId } : {}), ...(rec.caller ? { caller: rec.caller } : {}), startedAt: rec.ts, entries: rec.entries })
+    out.push({ traceId, ...(rec.routerId ? { routerId: rec.routerId } : {}), ...(rec.caller ? { caller: rec.caller } : {}), ...(rec.auxiliary ? { auxiliary: rec.auxiliary } : {}), startedAt: rec.ts, entries: rec.entries })
   }
   return out
 }

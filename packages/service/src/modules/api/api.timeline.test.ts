@@ -330,3 +330,58 @@ describe('GET /api/timeline/:id', () => {
     expect(await ids('tag[customer]=acme')).toEqual(['t1'])
   })
 })
+
+describe('accessory requests filter (ROUT-1110)', () => {
+  const usage = () => [
+    makeRecord({ id: 'w', traceId: 'work', timestamp: T('01') }),
+    makeRecord({ id: 'c1', traceId: 'cls', timestamp: T('02'), callType: 'routing', auxiliary: 'classifier', cost: 0.001 }),
+    makeRecord({ id: 'c2', traceId: 'cls', timestamp: T('03'), auxiliary: 'classifier', cost: 0.002 }),
+    makeRecord({ id: 't', traceId: 'ttl', timestamp: T('04'), auxiliary: 'title', cost: 0.004 }),
+  ]
+  const inflight = [{ traceId: 'live', routerId: 'p1', startedAt: Date.now(), entries: [], auxiliary: 'classifier' }]
+
+  it.each([
+    ['all', 4, ['cls', 'ttl', 'work'], 1],
+    ['only', 3, ['cls', 'ttl'], 0],
+    ['exclude', 1, ['work'], 0],
+    ['classifier', 2, ['cls'], 0],
+    ['summary', 0, [], 0],
+  ])('%s: usage and timeline agree, byAuxiliary counts the window, pending requests leave a filtered view', async (auxiliary, calls, ids, pending) => {
+    setupData(usage(), [{ id: 'ac', timestamp: T('05'), kind: 'mcp', outcome: 'success', durationMs: 3, name: 'x' }])
+    vi.mocked(listOpenTraces).mockReturnValue(inflight as any)
+    const u = (await get(`/api/usage?period=all&auxiliary=${auxiliary}`)).json()
+    expect(u.summary.totalCalls).toBe(calls)
+    expect(u.byAuxiliary).toEqual({ classifier: 2, title: 1 })
+    expect(u.inFlight).toHaveLength(pending)
+    const t = (await get(`/api/timeline?period=all&auxiliary=${auxiliary}`)).json()
+    expect(t.groups.filter((g: any) => g.id !== 'ac').map((g: any) => g.id).sort()).toEqual(ids)
+    expect(t.inFlight).toHaveLength(pending)
+    expect(t.totals.cost ?? 0).toBeCloseTo(u.summary.totalCost ?? 0, 9)
+    if (auxiliary === 'classifier') expect(t.groups[0].auxiliary).toBe('classifier')
+    if (auxiliary === 'all') expect(t.inFlight[0].auxiliary).toBe('classifier')
+  })
+
+  it.each(['/api/usage', '/api/timeline'])('%s rejects an unknown value with the field', async (url) => {
+    setupData(usage())
+    const res = await get(`${url}?auxiliary=nope`)
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'auxiliary' }] })
+  })
+
+  it.each([
+    ['viewer', [], 200],
+    ['noperm', [{ id: 'noperm', name: 'NoPerm', permissions: [] }], 403],
+  ])('role %s filtering answers %s', async (roleId, roles, status) => {
+    mockVerifyToken.mockReturnValue({ sub: 'u1' } as any)
+    mockReadActivity.mockResolvedValue([])
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u1', email: 'u@example.com', passwordHash: 'h', roleId, routerIds: [] }]
+      if (t === 'roles') return roles
+      if (t === 'usage') return usage()
+      return []
+    })
+    for (const url of ['/api/usage?period=all&auxiliary=only', '/api/timeline?period=all&auxiliary=only']) {
+      expect((await get(url)).statusCode, url).toBe(status)
+    }
+  })
+})

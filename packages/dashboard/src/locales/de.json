@@ -721,6 +721,12 @@
         "routerResponse": "Router-Antwort",
         "modelRequest": "Modell-Anfrage",
         "modelResponse": "Modell-Antwort"
+      },
+      "auxiliary": {
+        "title": "Nebenanfrage",
+        "byHeader": "Vom Client über den Header für die Anfrageklasse angegeben.",
+        "bySignature": "Am Anfang des System-Prompts erkannt.",
+        "semanticSkipped": "Nicht ausgeführt: Der Text einer Nebenanfrage wird an kein Modell gesendet."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Beliebige Sitzung",
         "endUserPlaceholder": "Beliebiger Endbenutzer",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Nebenanfragen",
+        "workOnly": "Nur Arbeit",
+        "accessoryOnly": "Nur Nebenanfragen"
       },
       "caller": {
         "all": "Alle",
@@ -3529,7 +3538,8 @@
         "sessionId": "Sitzungs-ID",
         "endUser": "Endbenutzer",
         "tags": "Tags",
-        "routedBy": "Weitergeleitet durch"
+        "routedBy": "Weitergeleitet durch",
+        "auxiliary": "Nebenanfrage"
       },
       "errorMessage": "Fehlermeldung",
       "eventCount": "{{count}} Ereignis",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Zusammenfassungskosten",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifikator",
+        "title": "Titel",
+        "summary": "Zusammenfassung",
+        "other": "Sonstige"
+      },
+      "badge": "Nebenanfrage: {{kind}}",
+      "badgeHint": "Verwaltungsaufgaben, die ein Programmier-Client neben deiner Arbeit sendet"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nein",
       "policyStatus": {
         "failed": "fehlgeschlagen",
-        "timeout": "Zeitüberschreitung"
+        "timeout": "Zeitüberschreitung",
+        "skipped": "übersprungen (Nebenanfrage)"
       },
       "policyWeight": "Gewicht {{weight}}",
       "fallback": "Keine Richtlinie antwortete: die auf Eingabe-Tokens basierende Stufe wurde verwendet.",

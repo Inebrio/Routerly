@@ -63,6 +63,7 @@ change, not every two seconds.
 | **Token** | Filter to the traffic that came in on specific router tokens |
 | **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
+| **Accessory requests** | `All`, `Work only`, `Accessory only`, or one kind: see [Accessory requests](../concepts/routing.md#accessory-requests) |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
 | **End user** | Filter to requests of one end-user ID |
@@ -79,6 +80,12 @@ contains, each with its call count next to it, and disappear entirely when there
 is nothing to choose: an instance serving only chat completions gets neither
 group. The counts are taken before those two filters are applied, so picking a
 value never changes the list you picked it from.
+
+**Accessory requests** appears when the window holds at least one accessory request, or while it is filtering.
+**Accessory only** and each kind carry their call count, taken before this filter is applied. In the list, a request
+of this sort carries a badge (for example **Accessory: Classifier**), its call page has an **Accessory request**
+field, and its trace opens with the kind and how it was recognised (request class header, or opening of the system
+prompt). Requests in progress are not listed while the filter is active.
 
 Filters are applied immediately and affect the summary cards, the savings block, the per-model breakdown table, and the request log simultaneously.
 
@@ -145,7 +152,7 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 - A request being served appears at once at the top, marked **In progress**, with the step it is at: routing, attempt *n* sent, attempt *n* answering, trying the next model, completing. Its cost and outcome are not known yet and show **—**; the elapsed time counts up.
 - Every step updates the row without reloading the page. When the request ends the row becomes a normal one with its outcome and cost.
 - Updates are grouped: a burst of steps produces one refresh per second at most, so a router handling many calls per second stays readable. The scroll position does not jump.
-- Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type or Tag filter.
+- Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type, Accessory requests or Tag filter.
 
 ### Detail of one call
 
@@ -164,7 +171,7 @@ A cost of **—** means the cost is unknown; it is never shown as zero. Events w
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
-The filters (Period, Router, Model, Token, Caller, Type, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
+The filters (Period, Router, Model, Token, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
 

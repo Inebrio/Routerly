@@ -721,6 +721,12 @@
         "routerResponse": "Router-válasz",
         "modelRequest": "Modellkérés",
         "modelResponse": "Modellválasz"
+      },
+      "auxiliary": {
+        "title": "Kiegészítő kérés",
+        "byHeader": "A kliens a kérésosztály fejlécében jelezte.",
+        "bySignature": "A rendszerprompt eleje alapján felismerve.",
+        "semanticSkipped": "Nem futott: a kiegészítő kérés szövege nem kerül modellhez."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Bármely munkamenet",
         "endUserPlaceholder": "Bármely végfelhasználó",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Kiegészítő kérések",
+        "workOnly": "Csak munka",
+        "accessoryOnly": "Csak kiegészítők"
       },
       "caller": {
         "all": "Összes",
@@ -3529,7 +3538,8 @@
         "sessionId": "Munkamenet-azonosító",
         "endUser": "Végfelhasználó",
         "tags": "Tags",
-        "routedBy": "Irányította"
+        "routedBy": "Irányította",
+        "auxiliary": "Kiegészítő kérés"
       },
       "errorMessage": "Hibaüzenet",
       "eventCount": "{{count}} esemény",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Összefoglaló költség",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Osztályozó",
+        "title": "Cím",
+        "summary": "Összefoglaló",
+        "other": "Egyéb"
+      },
+      "badge": "Kiegészítő: {{kind}}",
+      "badgeHint": "Háttérfeladatok, amelyeket egy programozói kliens a munkád mellett küld"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nem",
       "policyStatus": {
         "failed": "sikertelen",
-        "timeout": "időtúllépés"
+        "timeout": "időtúllépés",
+        "skipped": "kihagyva (kiegészítő kérés)"
       },
       "policyWeight": "súly {{weight}}",
       "fallback": "Egy irányelv sem válaszolt: a bemeneti-token szerinti szintet használtuk.",

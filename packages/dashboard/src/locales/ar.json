@@ -721,6 +721,12 @@
         "routerResponse": "استجابة الموجّه",
         "modelRequest": "طلب النموذج",
         "modelResponse": "استجابة النموذج"
+      },
+      "auxiliary": {
+        "title": "طلب ملحق",
+        "byHeader": "صرّح به العميل في ترويسة فئة الطلب.",
+        "bySignature": "تم التعرف عليه من بداية موجّه النظام.",
+        "semanticSkipped": "لم تُشغَّل: نص الطلب الملحق لا يُرسل إلى أي نموذج."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "أي جلسة",
         "endUserPlaceholder": "أي مستخدم نهائي",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "الطلبات الملحقة",
+        "workOnly": "العمل فقط",
+        "accessoryOnly": "الملحقة فقط"
       },
       "caller": {
         "all": "الكل",
@@ -3529,7 +3538,8 @@
         "sessionId": "معرّف الجلسة",
         "endUser": "المستخدم النهائي",
         "tags": "Tags",
-        "routedBy": "تم التوجيه بواسطة"
+        "routedBy": "تم التوجيه بواسطة",
+        "auxiliary": "طلب ملحق"
       },
       "errorMessage": "رسالة الخطأ",
       "eventCount": "{{count}} حدث",
@@ -3548,6 +3558,16 @@
         "summaryCost": "تكلفة الملخص",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "المصنّف",
+        "title": "العنوان",
+        "summary": "الملخص",
+        "other": "أخرى"
+      },
+      "badge": "ملحق: {{kind}}",
+      "badgeHint": "مهام جانبية يرسلها عميل البرمجة إلى جانب عملك"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "لا",
       "policyStatus": {
         "failed": "فشل",
-        "timeout": "انتهت المهلة"
+        "timeout": "انتهت المهلة",
+        "skipped": "تم التخطي (طلب ملحق)"
       },
       "policyWeight": "الوزن {{weight}}",
       "fallback": "لم تُجب أي سياسة: تم استخدام مستوى رموز الإدخال.",

@@ -75,6 +75,8 @@ The tier is decided by an ordered list of **policies**, built like the routing p
 | `llm` (dashboard: **AI assessment**) | A fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
 | `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module. Each call, also a failed one, is a `routing` call in Usage and reports, with the cost of the decision model: it is not part of the client's spend |
 
+For an [accessory request](./routing.md#accessory-requests) the policies that call a model do not run (status `skipped`): its text is not sent to them.
+
 Each policy gives points per tier (1 for the tier it recommends, 0.4 for the next, 0 for the farthest; a decision model gives its probabilities). A policy that does not tell the tiers apart abstains. The tier with the best weighted score wins; a tie goes to the most relevant policy, then to the `tokens` tier.
 
 **It never fails the request.** A model policy has its own deadline (`config.timeoutMs`, default 8000, 500..60000): when it fails, is late or answers nonsense, it is left out and recorded as `failed` or `timeout` in the trace. With no usable answer the `tokens` tier is used (`fallback`). A configuration without `policies` behaves exactly as before (`tokens` alone). The simulator preview (dashboard and `router call-config preview`) shows the mechanical tier only: the model policies read the real request.

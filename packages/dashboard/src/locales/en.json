@@ -721,6 +721,12 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "auxiliary": {
+        "title": "Accessory request",
+        "byHeader": "The client declared it with its request class header.",
+        "bySignature": "Recognised by the opening of its system prompt.",
+        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Any session",
         "endUserPlaceholder": "Any end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Accessory requests",
+        "workOnly": "Work only",
+        "accessoryOnly": "Accessory only"
       },
       "caller": {
         "all": "All",
@@ -3529,7 +3538,8 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "routedBy": "Routed by"
+        "routedBy": "Routed by",
+        "auxiliary": "Accessory request"
       },
       "errorMessage": "Error message",
       "eventCount": "{{count}} event",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Summary cost",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classifier",
+        "title": "Title",
+        "summary": "Summary",
+        "other": "Other"
+      },
+      "badge": "Accessory: {{kind}}",
+      "badgeHint": "Housekeeping a coding client sends next to your work"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "no",
       "policyStatus": {
         "failed": "failed",
-        "timeout": "timed out"
+        "timeout": "timed out",
+        "skipped": "skipped (accessory request)"
       },
       "policyWeight": "weight {{weight}}",
       "fallback": "No policy answered: the input-token tier was used.",

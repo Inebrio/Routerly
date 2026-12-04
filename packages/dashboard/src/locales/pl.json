@@ -721,6 +721,12 @@
         "routerResponse": "Odpowiedź routera",
         "modelRequest": "Żądanie do modelu",
         "modelResponse": "Odpowiedź modelu"
+      },
+      "auxiliary": {
+        "title": "Żądanie pomocnicze",
+        "byHeader": "Zadeklarowane przez klienta w nagłówku klasy żądania.",
+        "bySignature": "Rozpoznane po początku promptu systemowego.",
+        "semanticSkipped": "Nie uruchomiono: tekst żądania pomocniczego nie jest wysyłany do modelu."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Dowolna sesja",
         "endUserPlaceholder": "Dowolny użytkownik końcowy",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Żądania pomocnicze",
+        "workOnly": "Tylko praca",
+        "accessoryOnly": "Tylko pomocnicze"
       },
       "caller": {
         "all": "Wszystkie",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID sesji",
         "endUser": "Użytkownik końcowy",
         "tags": "Tags",
-        "routedBy": "Skierowane przez"
+        "routedBy": "Skierowane przez",
+        "auxiliary": "Żądanie pomocnicze"
       },
       "errorMessage": "Komunikat o błędzie",
       "eventCount": "{{count}} zdarzenie",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Koszt podsumowania",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klasyfikator",
+        "title": "Tytuł",
+        "summary": "Podsumowanie",
+        "other": "Inne"
+      },
+      "badge": "Pomocnicze: {{kind}}",
+      "badgeHint": "Zadania porządkowe, które klient programistyczny wysyła obok twojej pracy"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nie",
       "policyStatus": {
         "failed": "nieudane",
-        "timeout": "przekroczono czas"
+        "timeout": "przekroczono czas",
+        "skipped": "pominięto (żądanie pomocnicze)"
       },
       "policyWeight": "waga {{weight}}",
       "fallback": "Żadna polityka nie odpowiedziała: użyto poziomu wynikającego z tokenów wejściowych.",

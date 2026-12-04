@@ -721,6 +721,12 @@
         "routerResponse": "ரூட்டர் பதில்",
         "modelRequest": "மாடல் கோரிக்கை",
         "modelResponse": "மாடல் பதில்"
+      },
+      "auxiliary": {
+        "title": "துணைக் கோரிக்கை",
+        "byHeader": "கோரிக்கை வகை தலைப்பில் கிளையன்ட் இதை அறிவித்தது.",
+        "bySignature": "அதன் கணினி உள்ளீட்டின் தொடக்கத்தால் அடையாளம் காணப்பட்டது.",
+        "semanticSkipped": "இயங்கவில்லை: துணைக் கோரிக்கையின் உரை எந்த மாதிரிக்கும் அனுப்பப்படாது."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "எந்த அமர்வும்",
         "endUserPlaceholder": "எந்த இறுதிப் பயனரும்",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "துணைக் கோரிக்கைகள்",
+        "workOnly": "வேலை மட்டும்",
+        "accessoryOnly": "துணை மட்டும்"
       },
       "caller": {
         "all": "सभी",
@@ -3529,7 +3538,8 @@
         "sessionId": "அமர்வு ஐடி",
         "endUser": "இறுதிப் பயனர்",
         "tags": "Tags",
-        "routedBy": "வழிநடத்தியது"
+        "routedBy": "வழிநடத்தியது",
+        "auxiliary": "துணைக் கோரிக்கை"
       },
       "errorMessage": "त्रुटि संदेश",
       "eventCount": "{{count}} घटना",
@@ -3548,6 +3558,16 @@
         "summaryCost": "சுருக்க செலவு",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "வகைப்படுத்தி",
+        "title": "தலைப்பு",
+        "summary": "சுருக்கம்",
+        "other": "பிற"
+      },
+      "badge": "துணை: {{kind}}",
+      "badgeHint": "உங்கள் வேலையுடன் நிரலாக்க கிளையன்ட் அனுப்பும் சில்லறைப் பணிகள்"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "இல்லை",
       "policyStatus": {
         "failed": "தோல்வி",
-        "timeout": "நேரம் முடிந்தது"
+        "timeout": "நேரம் முடிந்தது",
+        "skipped": "தவிர்க்கப்பட்டது (துணைக் கோரிக்கை)"
       },
       "policyWeight": "எடை {{weight}}",
       "fallback": "ஏதேனும் நெறி பதிலளிக்கவில்லை: உள்ளீட்டு டோக்கன் தரம் பயன்படுத்தப்பட்டது.",

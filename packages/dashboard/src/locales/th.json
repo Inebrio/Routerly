@@ -721,6 +721,12 @@
         "routerResponse": "การตอบกลับจากราวเตอร์",
         "modelRequest": "คำขอไปยังโมเดล",
         "modelResponse": "การตอบกลับจากโมเดล"
+      },
+      "auxiliary": {
+        "title": "คำขอเสริม",
+        "byHeader": "ไคลเอนต์ระบุไว้ในส่วนหัวประเภทคำขอ",
+        "bySignature": "จำแนกจากข้อความเริ่มต้นของพรอมต์ระบบ",
+        "semanticSkipped": "ไม่ได้ทำงาน: ข้อความของคำขอเสริมจะไม่ถูกส่งไปยังโมเดล"
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "เซสชันใดก็ได้",
         "endUserPlaceholder": "ผู้ใช้ปลายทางคนใดก็ได้",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "คำขอเสริม",
+        "workOnly": "เฉพาะงาน",
+        "accessoryOnly": "เฉพาะคำขอเสริม"
       },
       "caller": {
         "all": "ทั้งหมด",
@@ -3529,7 +3538,8 @@
         "sessionId": "รหัสเซสชัน",
         "endUser": "ผู้ใช้ปลายทาง",
         "tags": "Tags",
-        "routedBy": "กำหนดเส้นทางโดย"
+        "routedBy": "กำหนดเส้นทางโดย",
+        "auxiliary": "คำขอเสริม"
       },
       "errorMessage": "ข้อความข้อผิดพลาด",
       "eventCount": "{{count}} เหตุการณ์",
@@ -3548,6 +3558,16 @@
         "summaryCost": "ต้นทุนสรุป",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "ตัวจำแนก",
+        "title": "ชื่อเรื่อง",
+        "summary": "สรุป",
+        "other": "อื่น ๆ"
+      },
+      "badge": "เสริม: {{kind}}",
+      "badgeHint": "งานเบ็ดเตล็ดที่ไคลเอนต์เขียนโค้ดส่งควบคู่กับงานของคุณ"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "ไม่",
       "policyStatus": {
         "failed": "ล้มเหลว",
-        "timeout": "หมดเวลา"
+        "timeout": "หมดเวลา",
+        "skipped": "ข้าม (คำขอเสริม)"
       },
       "policyWeight": "น้ำหนัก {{weight}}",
       "fallback": "ไม่มีนโยบายตอบ: ใช้ระดับโทเคนนำเข้า",

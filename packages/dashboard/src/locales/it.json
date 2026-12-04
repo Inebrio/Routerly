@@ -721,6 +721,12 @@
         "routerResponse": "Risposta router",
         "modelRequest": "Richiesta modello",
         "modelResponse": "Risposta modello"
+      },
+      "auxiliary": {
+        "title": "Richiesta accessoria",
+        "byHeader": "Dichiarata dal client con l'intestazione della classe di richiesta.",
+        "bySignature": "Riconosciuta dall'inizio del suo prompt di sistema.",
+        "semanticSkipped": "Non eseguita: il testo di una richiesta accessoria non viene inviato a un modello."
       }
     },
     "rankingAlgorithm": {
@@ -3466,7 +3472,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Qualsiasi sessione",
         "endUserPlaceholder": "Qualsiasi utente finale",
-        "tagPlaceholder": "chiave=valore"
+        "tagPlaceholder": "chiave=valore",
+        "accessory": "Richieste accessorie",
+        "workOnly": "Solo lavoro",
+        "accessoryOnly": "Solo accessorie"
       },
       "caller": {
         "all": "Tutti",
@@ -3568,7 +3577,8 @@
         "sessionId": "ID sessione",
         "endUser": "Utente finale",
         "tags": "Tag",
-        "routedBy": "Instradato da"
+        "routedBy": "Instradato da",
+        "auxiliary": "Richiesta accessoria"
       },
       "errorMessage": "Messaggio di errore",
       "eventCount": "{{count}} evento",
@@ -3587,6 +3597,16 @@
         "summaryCost": "Costo riepilogativo",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificatore",
+        "title": "Titolo",
+        "summary": "Riepilogo",
+        "other": "Altro"
+      },
+      "badge": "Accessoria: {{kind}}",
+      "badgeHint": "Attività di servizio che un client di programmazione invia accanto al tuo lavoro"
     }
   },
   "timeline": {
@@ -4189,7 +4209,8 @@
       "no": "no",
       "policyStatus": {
         "failed": "fallita",
-        "timeout": "tempo esaurito"
+        "timeout": "tempo esaurito",
+        "skipped": "saltata (richiesta accessoria)"
       },
       "policyWeight": "peso {{weight}}",
       "fallback": "Nessuna regola ha risposto: è stato usato il livello basato sui token di input.",

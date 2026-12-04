@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -188,26 +188,31 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens.",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' } },
+    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' }, auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] } },
     additionalProperties: false,
   },
   scope: 'read',
   permission: 'report:read',
   requires: USAGE_TRACKER,
   async handler(input, authCtx) {
-    const { routerId, windowHours = 24 } = (input ?? {}) as {
+    const { routerId, windowHours = 24, auxiliary } = (input ?? {}) as {
       routerId?: string
       windowHours?: number
+      auxiliary?: string
     }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    if (auxiliary !== undefined && !isAuxiliaryFilter(auxiliary)) {
+      return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_FILTERS.join(', ')}`)
+    }
 
     const since = Date.now() - windowHours * 3_600_000
     const records = await readUsageRecords({ sinceMs: since })
-    const scoped = records.filter((r) => r.routerId === resolved.router.id)
+    const inWindow = records.filter((r) => r.routerId === resolved.router.id)
+    const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
     return jsonResult({
       routerId: resolved.router.id,
       windowHours,
@@ -215,6 +220,7 @@ export const usageSummaryTool: McpToolEntry = {
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      byAuxiliary: countAuxiliary(inWindow),
     })
   },
 }

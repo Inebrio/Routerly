@@ -721,6 +721,12 @@
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "auxiliary": {
+        "title": "辅助请求",
+        "byHeader": "由客户端通过请求类别标头声明。",
+        "bySignature": "根据其系统提示词的开头识别。",
+        "semanticSkipped": "未运行：辅助请求的文本不会发送给任何模型。"
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "任意会话",
         "endUserPlaceholder": "任意终端用户",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "辅助请求",
+        "workOnly": "仅工作请求",
+        "accessoryOnly": "仅辅助请求"
       },
       "caller": {
         "all": "全部",
@@ -3529,7 +3538,8 @@
         "sessionId": "会话 ID",
         "endUser": "终端用户",
         "tags": "Tags",
-        "routedBy": "路由方式"
+        "routedBy": "路由方式",
+        "auxiliary": "辅助请求"
       },
       "errorMessage": "错误消息",
       "eventCount": "{{count}} 个事件",
@@ -3548,6 +3558,16 @@
         "summaryCost": "摘要成本",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分类器",
+        "title": "标题",
+        "summary": "摘要",
+        "other": "其他"
+      },
+      "badge": "辅助：{{kind}}",
+      "badgeHint": "编程客户端在您的工作之外发送的辅助性任务"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "否",
       "policyStatus": {
         "failed": "失败",
-        "timeout": "超时"
+        "timeout": "超时",
+        "skipped": "已跳过（辅助请求）"
       },
       "policyWeight": "权重 {{weight}}",
       "fallback": "没有策略给出答案：使用了基于输入令牌的层级。",

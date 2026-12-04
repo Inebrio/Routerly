@@ -68,6 +68,7 @@ function buildGroup(
   events: TimelineEvent[],
   meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId', string | undefined>>,
   correlated: boolean,
+  auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
   events.sort(byTime);
   const attempts = events.filter((e) => e.kind === 'attempt');
@@ -93,6 +94,7 @@ function buildGroup(
     durationMs: endedMs - startedMs,
     ...defined,
     outcome,
+    ...(auxiliary ? { auxiliary } : {}),
     attempts: attempts.length,
     fallback: attempts.length > 1,
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
@@ -114,14 +116,14 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
 
   for (const r of usage) {
     if (!r.traceId) {
-      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false));
+      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false, r.auxiliary));
       continue;
     }
     const list = traced.get(r.traceId);
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true));
+    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true, firstDefined(records, (r) => r.auxiliary)));
   }
   for (const a of activity) {
     groups.push(buildGroup(a.id, [activityEvent(a)], {

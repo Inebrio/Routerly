@@ -1,4 +1,5 @@
 import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { getTraceAuxiliary } from '../trace/store.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
@@ -106,6 +107,7 @@ export async function scoreCandidates(
   privacyExtra?: PrivacyRequirements,
 ): Promise<ScoringResult> {
   const enabledPolicies = profile.policies.filter(p => p.enabled);
+  const auxiliary = traceId ? getTraceAuxiliary(traceId) : undefined;
 
   // Peso posizionale per rank: la policy in posizione 1 vale N volte,
   // l'ultima vale 1. Formula: weight = total - idx (rank decrescente).
@@ -383,7 +385,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
@@ -544,10 +546,12 @@ export async function routeRequest(
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
+  // Marked at ingress on the request's trace (ROUT-1110): the models that decide never read an accessory request's text.
+  const auxiliary = traceId ? getTraceAuxiliary(traceId) : undefined;
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.
   const callDecisionPromise = picked
-    ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra })
+    ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra, auxiliary })
     : undefined;
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
@@ -586,7 +590,7 @@ export async function routeRequest(
       ...(conversationId !== undefined ? { conversationId } : {}),
     },
     ...(withDecision && profile.rankingDecision ? { decision: profile.rankingDecision } : {}),
-    env: { request, router, ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
+    env: { request, router, ...(auxiliary ? { auxiliary } : {}), ...(token ? { token } : {}), ...(traceId ? { traceId } : {}), ...(emit ? { emit } : {}), ...(log ? { log } : {}), ...(privacyExtra ? { privacy: privacyExtra } : {}) },
   });
   // Demoted models are ranked apart and placed after the others: the winner is chosen among the
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).

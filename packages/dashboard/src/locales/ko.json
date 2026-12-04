@@ -721,6 +721,12 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "auxiliary": {
+        "title": "보조 요청",
+        "byHeader": "클라이언트가 요청 클래스 헤더로 선언했습니다.",
+        "bySignature": "시스템 프롬프트의 첫 부분으로 인식했습니다.",
+        "semanticSkipped": "실행되지 않음: 보조 요청의 텍스트는 모델에 전송되지 않습니다."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "모든 세션",
         "endUserPlaceholder": "모든 최종 사용자",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "보조 요청",
+        "workOnly": "작업만",
+        "accessoryOnly": "보조 요청만"
       },
       "caller": {
         "all": "모두",
@@ -3529,7 +3538,8 @@
         "sessionId": "세션 ID",
         "endUser": "최종 사용자",
         "tags": "Tags",
-        "routedBy": "라우팅 주체"
+        "routedBy": "라우팅 주체",
+        "auxiliary": "보조 요청"
       },
       "errorMessage": "오류 메시지",
       "eventCount": "{{count}}개 이벤트",
@@ -3548,6 +3558,16 @@
         "summaryCost": "요약 비용",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "분류기",
+        "title": "제목",
+        "summary": "요약",
+        "other": "기타"
+      },
+      "badge": "보조: {{kind}}",
+      "badgeHint": "코딩 클라이언트가 작업과 함께 보내는 부수적인 처리"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "아니요",
       "policyStatus": {
         "failed": "실패",
-        "timeout": "시간 초과"
+        "timeout": "시간 초과",
+        "skipped": "건너뜀(보조 요청)"
       },
       "policyWeight": "가중치 {{weight}}",
       "fallback": "응답한 정책이 없음: 입력 토큰 티어가 사용되었습니다.",

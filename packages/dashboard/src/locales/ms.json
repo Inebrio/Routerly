@@ -721,6 +721,12 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "auxiliary": {
+        "title": "Permintaan sampingan",
+        "byHeader": "Diisytiharkan oleh klien melalui pengepala kelas permintaan.",
+        "bySignature": "Dikenali daripada permulaan gesaan sistemnya.",
+        "semanticSkipped": "Tidak dijalankan: teks permintaan sampingan tidak dihantar kepada model."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Mana-mana sesi",
         "endUserPlaceholder": "Mana-mana pengguna akhir",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Permintaan sampingan",
+        "workOnly": "Kerja sahaja",
+        "accessoryOnly": "Sampingan sahaja"
       },
       "caller": {
         "all": "Semua",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID sesi",
         "endUser": "Pengguna akhir",
         "tags": "Tags",
-        "routedBy": "Dihalakan oleh"
+        "routedBy": "Dihalakan oleh",
+        "auxiliary": "Permintaan sampingan"
       },
       "errorMessage": "Pesan kesalahan",
       "eventCount": "{{count}} acara",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Kos ringkasan",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Pengelas",
+        "title": "Tajuk",
+        "summary": "Ringkasan",
+        "other": "Lain-lain"
+      },
+      "badge": "Sampingan: {{kind}}",
+      "badgeHint": "Tugas urusan yang dihantar klien pengaturcaraan di samping kerja anda"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "tidak",
       "policyStatus": {
         "failed": "gagal",
-        "timeout": "masa tamat"
+        "timeout": "masa tamat",
+        "skipped": "dilangkau (permintaan sampingan)"
       },
       "policyWeight": "berat {{weight}}",
       "fallback": "Tiada polisi menjawab: tahap token input digunakan.",

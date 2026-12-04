@@ -351,6 +351,38 @@ describe('report usage', () => {
   });
 });
 
+// ── accessory requests (ROUT-1110) ──────────────────────────────────────────
+describe('report --auxiliary', () => {
+  const data = {
+    ...usageFixture, byAuxiliary: { title: 1, classifier: 2 },
+    records: [{ ...usageFixture.records[0], auxiliary: 'classifier' }, usageFixture.records[1]],
+  };
+
+  it.each([['usage'], ['calls'], ['savings'], ['timeline']])('report %s sends the filter to the service', async (command) => {
+    mockApi.mockResolvedValue(command === 'timeline' ? { groups: [], totals: { eventsByKind: {} }, pagination: {} } : data);
+    await run(command, '--auxiliary', 'exclude');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('auxiliary=exclude'));
+  });
+
+  it('refuses an unknown value before calling the service', async () => {
+    const { err } = await run('calls', '--auxiliary', 'nope');
+    expect(stripAnsi(err.join('\n'))).toContain("unknown auxiliary value 'nope'");
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('prints the counts in usage and marks the accessory calls', async () => {
+    mockApi.mockResolvedValue(data);
+    expect(stripAnsi((await run('usage')).out.join('\n'))).toContain('Accessory — Classifier: 2  |  Title: 1');
+    const calls = stripAnsi((await run('calls')).out.join('\n'));
+    expect(calls.match(/\[Classifier\]/g)).toHaveLength(1);
+  });
+
+  it('shows the 403 of a role without report:read', async () => {
+    mockApi.mockRejectedValue(new Error('Forbidden: missing permission report:read'));
+    expect((await run('calls', '--auxiliary', 'only')).err.join('\n')).toContain('report:read');
+  });
+});
+
 // ── report calls: pending rows ──────────────────────────────────────────────
 describe('report calls pending', () => {
   const inFlight = [{ traceId: 't1', routerId: 'r-id-1', timestamp: '2026-11-20T10:00:00Z', elapsedMs: 4200, modelId: 'slow-model', attempts: 1, stage: 'model:request' }];

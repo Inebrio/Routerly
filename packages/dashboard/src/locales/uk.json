@@ -721,6 +721,12 @@
         "routerResponse": "Відповідь роутера",
         "modelRequest": "Запит до моделі",
         "modelResponse": "Відповідь моделі"
+      },
+      "auxiliary": {
+        "title": "Допоміжний запит",
+        "byHeader": "Клієнт вказав це в заголовку класу запиту.",
+        "bySignature": "Розпізнано за початком системного промпта.",
+        "semanticSkipped": "Не запускалася: текст допоміжного запиту не надсилається моделі."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Будь-яка сесія",
         "endUserPlaceholder": "Будь-який кінцевий користувач",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Допоміжні запити",
+        "workOnly": "Лише робота",
+        "accessoryOnly": "Лише допоміжні"
       },
       "caller": {
         "all": "Усе",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID сесії",
         "endUser": "Кінцевий користувач",
         "tags": "Tags",
-        "routedBy": "Маршрутизовано"
+        "routedBy": "Маршрутизовано",
+        "auxiliary": "Допоміжний запит"
       },
       "errorMessage": "Повідомлення про помилку",
       "eventCount": "{{count}} подія",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Вартість резюме",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Класифікатор",
+        "title": "Назва",
+        "summary": "Підсумок",
+        "other": "Інше"
+      },
+      "badge": "Допоміжний: {{kind}}",
+      "badgeHint": "Службові завдання, які клієнт для програмування надсилає поряд із вашою роботою"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "ні",
       "policyStatus": {
         "failed": "не вдалося",
-        "timeout": "перевищено час очікування"
+        "timeout": "перевищено час очікування",
+        "skipped": "пропущено (допоміжний запит)"
       },
       "policyWeight": "вага {{weight}}",
       "fallback": "Жодна політика не відповіла: використано рівень за вхідними токенами.",

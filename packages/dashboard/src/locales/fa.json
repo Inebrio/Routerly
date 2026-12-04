@@ -721,6 +721,12 @@
         "routerResponse": "پاسخ روتر",
         "modelRequest": "درخواست مدل",
         "modelResponse": "پاسخ مدل"
+      },
+      "auxiliary": {
+        "title": "درخواست جانبی",
+        "byHeader": "کلاینت آن را با سرآیند رده درخواست اعلام کرده است.",
+        "bySignature": "از آغاز پیام سیستمی آن شناسایی شد.",
+        "semanticSkipped": "اجرا نشد: متن درخواست جانبی به هیچ مدلی فرستاده نمی‌شود."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "هر نشست",
         "endUserPlaceholder": "هر کاربر نهایی",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "درخواست‌های جانبی",
+        "workOnly": "فقط کار",
+        "accessoryOnly": "فقط جانبی"
       },
       "caller": {
         "all": "همه",
@@ -3529,7 +3538,8 @@
         "sessionId": "شناسه نشست",
         "endUser": "کاربر نهایی",
         "tags": "Tags",
-        "routedBy": "مسیریابی‌شده توسط"
+        "routedBy": "مسیریابی‌شده توسط",
+        "auxiliary": "درخواست جانبی"
       },
       "errorMessage": "پیام خطا",
       "eventCount": "{{count}} رویداد",
@@ -3548,6 +3558,16 @@
         "summaryCost": "هزینه خلاصه‌سازی",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "طبقه‌بند",
+        "title": "عنوان",
+        "summary": "خلاصه",
+        "other": "سایر"
+      },
+      "badge": "جانبی: {{kind}}",
+      "badgeHint": "کارهای کمکی که کلاینت برنامه‌نویسی در کنار کار شما می‌فرستد"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "خیر",
       "policyStatus": {
         "failed": "ناموفق",
-        "timeout": "مهلت تمام شد"
+        "timeout": "مهلت تمام شد",
+        "skipped": "رد شد (درخواست جانبی)"
       },
       "policyWeight": "وزن {{weight}}",
       "fallback": "هیچ سیاستی پاسخ نداد: رده براساس توکن‌های ورودی استفاده شد.",

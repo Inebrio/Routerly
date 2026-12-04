@@ -721,6 +721,12 @@
         "routerResponse": "राउटर प्रतिसाद",
         "modelRequest": "मॉडेल विनंती",
         "modelResponse": "मॉडेल प्रतिसाद"
+      },
+      "auxiliary": {
+        "title": "सहाय्यक विनंती",
+        "byHeader": "क्लायंटने विनंती वर्ग हेडरमध्ये ही घोषित केली.",
+        "bySignature": "तिच्या सिस्टम प्रॉम्प्टच्या सुरुवातीवरून ओळखली.",
+        "semanticSkipped": "चालले नाही: सहाय्यक विनंतीचा मजकूर कोणत्याही मॉडेलला पाठवला जात नाही."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "कोणतेही सत्र",
         "endUserPlaceholder": "कोणताही अंतिम वापरकर्ता",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "सहाय्यक विनंत्या",
+        "workOnly": "फक्त काम",
+        "accessoryOnly": "फक्त सहाय्यक"
       },
       "caller": {
         "all": "All",
@@ -3529,7 +3538,8 @@
         "sessionId": "सत्र आयडी",
         "endUser": "अंतिम वापरकर्ता",
         "tags": "Tags",
-        "routedBy": "रूट केले"
+        "routedBy": "रूट केले",
+        "auxiliary": "सहाय्यक विनंती"
       },
       "errorMessage": "त्रुटी संदेश",
       "eventCount": "{{count}} event",
@@ -3548,6 +3558,16 @@
         "summaryCost": "सारांश किंमत",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "वर्गीकारक",
+        "title": "शीर्षक",
+        "summary": "सारांश",
+        "other": "इतर"
+      },
+      "badge": "सहाय्यक: {{kind}}",
+      "badgeHint": "कोडिंग क्लायंट तुमच्या कामासोबत पाठवतो ती किरकोळ कामे"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "नाही",
       "policyStatus": {
         "failed": "अपयशी",
-        "timeout": "काळबाह्य"
+        "timeout": "काळबाह्य",
+        "skipped": "वगळले (सहाय्यक विनंती)"
       },
       "policyWeight": "वजन {{weight}}",
       "fallback": "कोणतेही धोरणाने उत्तर दिले नाही: इनपुट-टोकन स्तर वापरला गेला.",

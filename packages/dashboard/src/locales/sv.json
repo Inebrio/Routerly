@@ -721,6 +721,12 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modellförfrågan",
         "modelResponse": "Modellsvar"
+      },
+      "auxiliary": {
+        "title": "Hjälpförfrågan",
+        "byHeader": "Angiven av klienten med headern för förfrågningsklass.",
+        "bySignature": "Igenkänd på början av systemprompten.",
+        "semanticSkipped": "Kördes inte: texten i en hjälpförfrågan skickas inte till någon modell."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Valfri session",
         "endUserPlaceholder": "Valfri slutanvändare",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Hjälpförfrågningar",
+        "workOnly": "Endast arbete",
+        "accessoryOnly": "Endast hjälpförfrågningar"
       },
       "caller": {
         "all": "Alla",
@@ -3529,7 +3538,8 @@
         "sessionId": "Sessions-ID",
         "endUser": "Slutanvändare",
         "tags": "Tags",
-        "routedBy": "Dirigerad av"
+        "routedBy": "Dirigerad av",
+        "auxiliary": "Hjälpförfrågan"
       },
       "errorMessage": "Felmeddelande",
       "eventCount": "{{count}} händelse",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Sammanfattningskostnad",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassificerare",
+        "title": "Titel",
+        "summary": "Sammanfattning",
+        "other": "Övrigt"
+      },
+      "badge": "Hjälpförfrågan: {{kind}}",
+      "badgeHint": "Sysslor som en kodningsklient skickar vid sidan av ditt arbete"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nej",
       "policyStatus": {
         "failed": "misslyckades",
-        "timeout": "tidsgräns överskriden"
+        "timeout": "tidsgräns överskriden",
+        "skipped": "överhoppad (hjälpförfrågan)"
       },
       "policyWeight": "vikt {{weight}}",
       "fallback": "Ingen regel svarade: ingångstokensnivån användes.",

@@ -721,6 +721,12 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "auxiliary": {
+        "title": "Yardımcı istek",
+        "byHeader": "İstemci bunu istek sınıfı başlığıyla bildirdi.",
+        "bySignature": "Sistem isteminin başlangıcından tanındı.",
+        "semanticSkipped": "Çalıştırılmadı: yardımcı bir isteğin metni hiçbir modele gönderilmez."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Herhangi bir oturum",
         "endUserPlaceholder": "Herhangi bir son kullanıcı",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Yardımcı istekler",
+        "workOnly": "Yalnızca iş",
+        "accessoryOnly": "Yalnızca yardımcı"
       },
       "caller": {
         "all": "Tümü",
@@ -3529,7 +3538,8 @@
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
         "tags": "Tags",
-        "routedBy": "Yönlendiren"
+        "routedBy": "Yönlendiren",
+        "auxiliary": "Yardımcı istek"
       },
       "errorMessage": "Hata mesajı",
       "eventCount": "{{count}} olay",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Özet maliyet",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Sınıflandırıcı",
+        "title": "Başlık",
+        "summary": "Özet",
+        "other": "Diğer"
+      },
+      "badge": "Yardımcı: {{kind}}",
+      "badgeHint": "Bir kodlama istemcisinin işinizin yanında gönderdiği ara işler"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "hayır",
       "policyStatus": {
         "failed": "başarısız",
-        "timeout": "zaman aşımı"
+        "timeout": "zaman aşımı",
+        "skipped": "atlandı (yardımcı istek)"
       },
       "policyWeight": "ağırlık {{weight}}",
       "fallback": "Hiçbir kural yanıt vermedi: giriş-token seviyesi kullanıldı.",

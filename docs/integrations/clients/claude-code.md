@@ -39,10 +39,14 @@ Open `~/.claude/settings.json` and merge in:
 {
   "env": {
     "ANTHROPIC_BASE_URL": "http://localhost:3000",
-    "ANTHROPIC_AUTH_TOKEN": "sk-rt-YOUR_ROUTER_TOKEN"
+    "ANTHROPIC_AUTH_TOKEN": "sk-rt-YOUR_ROUTER_TOKEN",
+    "CLAUDE_CODE_GATEWAY_HINT_HEADERS": "1"
   }
 }
 ```
+
+`CLAUDE_CODE_GATEWAY_HINT_HEADERS` makes Claude Code say which requests are side requests (classifier, titles), so
+Routerly [recognises them](../../concepts/routing.md#accessory-requests) without sending their text to a routing model.
 
 `ANTHROPIC_BASE_URL` has no `/v1` suffix. Claude Code talks to the root of
 the Anthropic-compatible endpoint. Replace `http://localhost:3000` with your

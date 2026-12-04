@@ -721,6 +721,12 @@
         "routerResponse": "Router cavabı",
         "modelRequest": "Model sorğusu",
         "modelResponse": "Model cavabı"
+      },
+      "auxiliary": {
+        "title": "Köməkçi sorğu",
+        "byHeader": "Müştəri bunu sorğu sinfi başlığında bildirib.",
+        "bySignature": "Sistem promptunun başlanğıcına görə tanınıb.",
+        "semanticSkipped": "İşə düşmədi: köməkçi sorğunun mətni heç bir modelə göndərilmir."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "İstənilən sessiya",
         "endUserPlaceholder": "İstənilən son istifadəçi",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Köməkçi sorğular",
+        "workOnly": "Yalnız iş",
+        "accessoryOnly": "Yalnız köməkçi"
       },
       "caller": {
         "all": "Hamısı",
@@ -3529,7 +3538,8 @@
         "sessionId": "Sessiya ID",
         "endUser": "Son istifadəçi",
         "tags": "Tags",
-        "routedBy": "Yönləndirən"
+        "routedBy": "Yönləndirən",
+        "auxiliary": "Köməkçi sorğu"
       },
       "errorMessage": "Xəta mesajı",
       "eventCount": "{{count}} hadisə",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Yekun xərc",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Təsnifatçı",
+        "title": "Başlıq",
+        "summary": "Xülasə",
+        "other": "Digər"
+      },
+      "badge": "Köməkçi: {{kind}}",
+      "badgeHint": "Proqramlaşdırma müştərisinin işinizlə yanaşı göndərdiyi xidməti tapşırıqlar"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "xeyr",
       "policyStatus": {
         "failed": "uğursuz oldu",
-        "timeout": "vaxt bitdi"
+        "timeout": "vaxt bitdi",
+        "skipped": "buraxıldı (köməkçi sorğu)"
       },
       "policyWeight": "çəki {{weight}}",
       "fallback": "Heç bir siyasət cavab vermədi: giriş-token səviyyəsi istifadə olundu.",

@@ -45,6 +45,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   token,
   traceId,
   privacy,
+  auxiliary,
 }) => {
   const cfg = config as SemanticIntentConfig | undefined;
 
@@ -58,6 +59,14 @@ export const semanticIntentPolicy: PolicyFn = async ({
         reason: 'Missing embedding_provider, embedding_model, or intents — passing all candidates through.',
       },
     });
+    return {
+      routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })),
+    };
+  }
+
+  // An accessory request's text is not sent to any model, the embedding one included (ROUT-1110).
+  if (auxiliary) {
+    emit?.({ panel: 'router-response', message: 'policy:semantic-intent:abstained', details: { reason: 'accessory_request', kind: auxiliary } });
     return {
       routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })),
     };

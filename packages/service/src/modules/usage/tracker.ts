@@ -1,8 +1,8 @@
-import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
-import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, getTraceAuxiliary, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -33,6 +33,8 @@ export interface TrackUsageParams {
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to; only needed on calls without a `traceId`, where the trace cannot tell. */
+  auxiliary?: AuxiliaryKind;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
   /** Router token the call authenticated with, for per-caller attribution */
@@ -96,6 +98,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.cacheCreationInputTokens,
     );
 
+  // Read before any await: the mark lives on the trace buffer (ROUT-1110).
+  const auxiliary = params.auxiliary ?? (params.traceId ? getTraceAuxiliary(params.traceId) : undefined);
+
   const record: UsageRecord = {
     id: uuidv4(),
     timestamp: new Date().toISOString(),
@@ -131,6 +136,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.experimentId ? { experimentId: params.experimentId } : {}),
     ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(auxiliary ? { auxiliary } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
   };

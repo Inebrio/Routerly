@@ -721,6 +721,12 @@
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "auxiliary": {
+        "title": "付随リクエスト",
+        "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
+        "bySignature": "システムプロンプトの冒頭で認識しました。",
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "すべてのセッション",
         "endUserPlaceholder": "すべてのエンドユーザー",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "付随リクエスト",
+        "workOnly": "作業のみ",
+        "accessoryOnly": "付随のみ"
       },
       "caller": {
         "all": "すべて",
@@ -3529,7 +3538,8 @@
         "sessionId": "セッションID",
         "endUser": "エンドユーザー",
         "tags": "Tags",
-        "routedBy": "ルーティング元"
+        "routedBy": "ルーティング元",
+        "auxiliary": "付随リクエスト"
       },
       "errorMessage": "エラーメッセージ",
       "eventCount": "{{count}}イベント",
@@ -3548,6 +3558,16 @@
         "summaryCost": "要約コスト",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分類器",
+        "title": "タイトル",
+        "summary": "要約",
+        "other": "その他"
+      },
+      "badge": "付随: {{kind}}",
+      "badgeHint": "コーディングクライアントが作業の合間に送る補助的な処理"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "いいえ",
       "policyStatus": {
         "failed": "失敗",
-        "timeout": "タイムアウト"
+        "timeout": "タイムアウト",
+        "skipped": "スキップ（付随リクエスト）"
       },
       "policyWeight": "重み {{weight}}",
       "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",

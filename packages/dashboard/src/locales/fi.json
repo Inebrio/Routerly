@@ -721,6 +721,12 @@
         "routerResponse": "Reitittimen vastaus",
         "modelRequest": "Mallin pyyntö",
         "modelResponse": "Mallin vastaus"
+      },
+      "auxiliary": {
+        "title": "Apupyyntö",
+        "byHeader": "Asiakas ilmoitti sen pyyntöluokan otsakkeella.",
+        "bySignature": "Tunnistettu järjestelmäkehotteen alusta.",
+        "semanticSkipped": "Ei suoritettu: apupyynnön tekstiä ei lähetetä millekään mallille."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Mikä tahansa istunto",
         "endUserPlaceholder": "Mikä tahansa loppukäyttäjä",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Apupyynnöt",
+        "workOnly": "Vain työ",
+        "accessoryOnly": "Vain apupyynnöt"
       },
       "caller": {
         "all": "Kaikki",
@@ -3529,7 +3538,8 @@
         "sessionId": "Istunnon tunnus",
         "endUser": "Loppukäyttäjä",
         "tags": "Tags",
-        "routedBy": "Reitittänyt"
+        "routedBy": "Reitittänyt",
+        "auxiliary": "Apupyyntö"
       },
       "errorMessage": "Virheviesti",
       "eventCount": "{{count}} tapahtuma",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Yhteenvetokustannus",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Luokittelija",
+        "title": "Otsikko",
+        "summary": "Yhteenveto",
+        "other": "Muu"
+      },
+      "badge": "Apupyyntö: {{kind}}",
+      "badgeHint": "Ylläpitotehtäviä, joita koodausasiakas lähettää työsi ohella"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "ei",
       "policyStatus": {
         "failed": "epäonnistui",
-        "timeout": "aikaraja ylittyi"
+        "timeout": "aikaraja ylittyi",
+        "skipped": "ohitettu (apupyyntö)"
       },
       "policyWeight": "paino {{weight}}",
       "fallback": "Yksikään käytäntö ei vastannut: käytettiin syöttötoken-tasoa.",

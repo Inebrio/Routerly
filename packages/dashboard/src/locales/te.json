@@ -721,6 +721,12 @@
         "routerResponse": "రౌటర్ ప్రతిస్పందన",
         "modelRequest": "మోడల్ అభ్యర్థన",
         "modelResponse": "మోడల్ ప్రతిస్పందన"
+      },
+      "auxiliary": {
+        "title": "అనుబంధ అభ్యర్థన",
+        "byHeader": "క్లయింట్ దీన్ని అభ్యర్థన తరగతి హెడర్‌లో ప్రకటించింది.",
+        "bySignature": "దీని సిస్టమ్ ప్రాంప్ట్ ప్రారంభం ద్వారా గుర్తించబడింది.",
+        "semanticSkipped": "అమలు కాలేదు: అనుబంధ అభ్యర్థన పాఠ్యం ఏ మోడల్‌కూ పంపబడదు."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "ఏ సెషన్ అయినా",
         "endUserPlaceholder": "ఏ తుది వినియోగదారు అయినా",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "అనుబంధ అభ్యర్థనలు",
+        "workOnly": "పని మాత్రమే",
+        "accessoryOnly": "అనుబంధం మాత్రమే"
       },
       "caller": {
         "all": "అంతటా",
@@ -3529,7 +3538,8 @@
         "sessionId": "సెషన్ ID",
         "endUser": "తుది వినియోగదారు",
         "tags": "Tags",
-        "routedBy": "రూట్ చేసింది"
+        "routedBy": "రూట్ చేసింది",
+        "auxiliary": "అనుబంధ అభ్యర్థన"
       },
       "errorMessage": "ఉద్దాటన సందేశం",
       "eventCount": "{{count}} ఈవెంట్",
@@ -3548,6 +3558,16 @@
         "summaryCost": "సారాంశ ఖర్చు",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "వర్గీకరణి",
+        "title": "శీర్షిక",
+        "summary": "సారాంశం",
+        "other": "ఇతరం"
+      },
+      "badge": "అనుబంధం: {{kind}}",
+      "badgeHint": "మీ పనితో పాటు కోడింగ్ క్లయింట్ పంపే చిన్నపాటి పనులు"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "కాదు",
       "policyStatus": {
         "failed": "విఫలమైంది",
-        "timeout": "సమయం ముగిశింది"
+        "timeout": "సమయం ముగిశింది",
+        "skipped": "దాటవేయబడింది (అనుబంధ అభ్యర్థన)"
       },
       "policyWeight": "భారం {{weight}}",
       "fallback": "ఏ నীতি సమాధానం ఇవ్వలేదు: ఇన్‌పుట్-టోకెన్ స్థాయి ఉపయోగించబడింది.",

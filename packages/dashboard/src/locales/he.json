@@ -721,6 +721,12 @@
         "routerResponse": "תגובת ה-router",
         "modelRequest": "בקשה למודל",
         "modelResponse": "תגובת המודל"
+      },
+      "auxiliary": {
+        "title": "בקשה נלווית",
+        "byHeader": "הלקוח הצהיר על כך בכותרת סוג הבקשה.",
+        "bySignature": "זוהתה לפי פתיחת הנחיית המערכת.",
+        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "כל סשן",
         "endUserPlaceholder": "כל משתמש קצה",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "בקשות נלוות",
+        "workOnly": "עבודה בלבד",
+        "accessoryOnly": "נלוות בלבד"
       },
       "caller": {
         "all": "הכל",
@@ -3529,7 +3538,8 @@
         "sessionId": "מזהה סשן",
         "endUser": "משתמש קצה",
         "tags": "Tags",
-        "routedBy": "נותב על ידי"
+        "routedBy": "נותב על ידי",
+        "auxiliary": "בקשה נלווית"
       },
       "errorMessage": "הודעת שגיאה",
       "eventCount": "{{count}} אירוע",
@@ -3548,6 +3558,16 @@
         "summaryCost": "עלות סיכום",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "מסווג",
+        "title": "כותרת",
+        "summary": "סיכום",
+        "other": "אחר"
+      },
+      "badge": "נלווית: {{kind}}",
+      "badgeHint": "משימות עזר שלקוח תכנות שולח לצד העבודה שלך"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "לא",
       "policyStatus": {
         "failed": "נכשל",
-        "timeout": "נגמר הזמן"
+        "timeout": "נגמר הזמן",
+        "skipped": "דולגה (בקשה נלווית)"
       },
       "policyWeight": "משקל {{weight}}",
       "fallback": "אף מדיניות לא השיבה: נעשה שימוש ברמה לפי טוקני הקלט.",

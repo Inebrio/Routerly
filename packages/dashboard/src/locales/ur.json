@@ -721,6 +721,12 @@
         "routerResponse": "راؤٹر کا جواب",
         "modelRequest": "ماڈل کی درخواست",
         "modelResponse": "ماڈل کا جواب"
+      },
+      "auxiliary": {
+        "title": "ضمنی درخواست",
+        "byHeader": "کلائنٹ نے اسے درخواست کی قسم کے ہیڈر میں ظاہر کیا۔",
+        "bySignature": "اس کے سسٹم پرامپٹ کے آغاز سے پہچانی گئی۔",
+        "semanticSkipped": "نہیں چلی: ضمنی درخواست کا متن کسی ماڈل کو نہیں بھیجا جاتا۔"
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "کوئی بھی سیشن",
         "endUserPlaceholder": "کوئی بھی اختتامی صارف",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "ضمنی درخواستیں",
+        "workOnly": "صرف کام",
+        "accessoryOnly": "صرف ضمنی"
       },
       "caller": {
         "all": "تمام",
@@ -3529,7 +3538,8 @@
         "sessionId": "سیشن آئی ڈی",
         "endUser": "اختتامی صارف",
         "tags": "Tags",
-        "routedBy": "روٹ کرنے والا"
+        "routedBy": "روٹ کرنے والا",
+        "auxiliary": "ضمنی درخواست"
       },
       "errorMessage": "خرابی کا پیغام",
       "eventCount": "{{count}} واقعہ",
@@ -3548,6 +3558,16 @@
         "summaryCost": "خلاصہ لاگت",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "درجہ بند",
+        "title": "عنوان",
+        "summary": "خلاصہ",
+        "other": "دیگر"
+      },
+      "badge": "ضمنی: {{kind}}",
+      "badgeHint": "معمولی کام جو کوڈنگ کلائنٹ آپ کے کام کے ساتھ بھیجتا ہے"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "نہیں",
       "policyStatus": {
         "failed": "ناکام",
-        "timeout": "وقت ختم ہو گیا"
+        "timeout": "وقت ختم ہو گیا",
+        "skipped": "چھوڑ دی گئی (ضمنی درخواست)"
       },
       "policyWeight": "وزن {{weight}}",
       "fallback": "کوئی پالیسی جواب نہیں دی: ان پٹ ٹوکن کا درجہ استعمال کیا گیا۔",

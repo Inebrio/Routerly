@@ -721,6 +721,12 @@
         "routerResponse": "Odpoveď routera",
         "modelRequest": "Požiadavka na model",
         "modelResponse": "Odpoveď modelu"
+      },
+      "auxiliary": {
+        "title": "Pomocná požiadavka",
+        "byHeader": "Klient ju označil hlavičkou triedy požiadavky.",
+        "bySignature": "Rozpoznaná podľa začiatku systémového promptu.",
+        "semanticSkipped": "Nespustené: text pomocnej požiadavky sa neposiela žiadnemu modelu."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Akákoľvek relácia",
         "endUserPlaceholder": "Akýkoľvek koncový používateľ",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Pomocné požiadavky",
+        "workOnly": "Len práca",
+        "accessoryOnly": "Len pomocné"
       },
       "caller": {
         "all": "Všetky",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID relácie",
         "endUser": "Koncový používateľ",
         "tags": "Tags",
-        "routedBy": "Smerované cez"
+        "routedBy": "Smerované cez",
+        "auxiliary": "Pomocná požiadavka"
       },
       "errorMessage": "Chybová správa",
       "eventCount": "{{count}} udalosť",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Súhrnné náklady",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klasifikátor",
+        "title": "Názov",
+        "summary": "Zhrnutie",
+        "other": "Ostatné"
+      },
+      "badge": "Pomocná: {{kind}}",
+      "badgeHint": "Prevádzkové úlohy, ktoré programovací klient posiela popri vašej práci"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nie",
       "policyStatus": {
         "failed": "zlyhalo",
-        "timeout": "vypršal čas"
+        "timeout": "vypršal čas",
+        "skipped": "preskočené (pomocná požiadavka)"
       },
       "policyWeight": "váha {{weight}}",
       "fallback": "Žiadna politika neodpovedala: použila sa úroveň vstupných tokenov.",

@@ -49,6 +49,16 @@ beforeEach(() => {
 });
 
 describe('CallsList', () => {
+  it('marks an accessory request, finished or in progress, and asks the service for the filter (ROUT-1110)', async () => {
+    const data = makeData();
+    (data.groups[0] as Record<string, unknown>).auxiliary = 'classifier';
+    data.inFlight = [{ traceId: 'live', timestamp: '2024-06-02T10:00:00Z', elapsedMs: 1, attempts: 0, stage: 'router:intake', auxiliary: 'title' }];
+    vi.mocked(getTimeline).mockResolvedValue(data as never);
+    renderPage({ auxiliary: 'only' });
+    await waitFor(() => expect(screen.getAllByTestId('auxiliary-badge').map(b => b.textContent)).toEqual(['Accessory: Title', 'Accessory: Classifier']));
+    expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ auxiliary: 'only' });
+  });
+
   it('renders groups with router name, fallback and not-correlated markers, null cost as an em dash', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();

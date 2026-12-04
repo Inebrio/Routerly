@@ -10,6 +10,7 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
+import { auxiliaryIngress } from './auxiliary-request.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -267,6 +268,7 @@ export const routingModule: RouterlyModule = defineModule({
     container.register(ROUTER, { routeRequest })
     const resilienceStore = container.tryResolve(RESILIENCE_STORE)
     const pipeline = container.resolve(PROXY_PIPELINE)
+    pipeline.contribute(auxiliaryIngress)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
     pipeline.contribute(privacyUpstream)

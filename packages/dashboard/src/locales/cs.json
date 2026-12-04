@@ -721,6 +721,12 @@
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "auxiliary": {
+        "title": "Pomocný požadavek",
+        "byHeader": "Klient jej označil hlavičkou třídy požadavku.",
+        "bySignature": "Rozpoznáno podle začátku systémového promptu.",
+        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Jakákoli relace",
         "endUserPlaceholder": "Jakýkoli koncový uživatel",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Pomocné požadavky",
+        "workOnly": "Jen práce",
+        "accessoryOnly": "Jen pomocné"
       },
       "caller": {
         "all": "Vše",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID relace",
         "endUser": "Koncový uživatel",
         "tags": "Tags",
-        "routedBy": "Směrováno přes"
+        "routedBy": "Směrováno přes",
+        "auxiliary": "Pomocný požadavek"
       },
       "errorMessage": "Chybová zpráva",
       "eventCount": "{{count}} událost",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Souhrnná cena",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klasifikátor",
+        "title": "Název",
+        "summary": "Shrnutí",
+        "other": "Ostatní"
+      },
+      "badge": "Pomocný: {{kind}}",
+      "badgeHint": "Provozní úlohy, které programovací klient posílá vedle vaší práce"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "ne",
       "policyStatus": {
         "failed": "selhalo",
-        "timeout": "vypršel čas"
+        "timeout": "vypršel čas",
+        "skipped": "přeskočeno (pomocný požadavek)"
       },
       "policyWeight": "váha {{weight}}",
       "fallback": "Žádná politika neodpověděla: byla použita úroveň podle vstupních tokenů.",

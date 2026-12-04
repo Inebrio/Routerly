@@ -721,6 +721,12 @@
         "routerResponse": "রাউটার প্রতিক্রিয়া",
         "modelRequest": "মডেল অনুরোধ",
         "modelResponse": "মডেল প্রতিক্রিয়া"
+      },
+      "auxiliary": {
+        "title": "সহায়ক অনুরোধ",
+        "byHeader": "ক্লায়েন্ট অনুরোধ শ্রেণির হেডারে এটি ঘোষণা করেছে।",
+        "bySignature": "এর সিস্টেম প্রম্পটের শুরু থেকে শনাক্ত।",
+        "semanticSkipped": "চলেনি: সহায়ক অনুরোধের লেখা কোনো মডেলে পাঠানো হয় না।"
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "যেকোনো সেশন",
         "endUserPlaceholder": "যেকোনো শেষ ব্যবহারকারী",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "সহায়ক অনুরোধ",
+        "workOnly": "শুধু কাজ",
+        "accessoryOnly": "শুধু সহায়ক"
       },
       "caller": {
         "all": "সব",
@@ -3529,7 +3538,8 @@
         "sessionId": "সেশন আইডি",
         "endUser": "শেষ ব্যবহারকারী",
         "tags": "Tags",
-        "routedBy": "রুট করেছে"
+        "routedBy": "রুট করেছে",
+        "auxiliary": "সহায়ক অনুরোধ"
       },
       "errorMessage": "ত্রুটি বার্তা",
       "eventCount": "{{count}} ইভেন্ট",
@@ -3548,6 +3558,16 @@
         "summaryCost": "সারাংশ খরচ",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "শ্রেণিবিন্যাসক",
+        "title": "শিরোনাম",
+        "summary": "সারাংশ",
+        "other": "অন্যান্য"
+      },
+      "badge": "সহায়ক: {{kind}}",
+      "badgeHint": "কোডিং ক্লায়েন্ট আপনার কাজের পাশাপাশি যে আনুষঙ্গিক কাজ পাঠায়"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "না",
       "policyStatus": {
         "failed": "ব্যর্থ",
-        "timeout": "সময়সীমা উত্তীর্ণ"
+        "timeout": "সময়সীমা উত্তীর্ণ",
+        "skipped": "বাদ দেওয়া হয়েছে (সহায়ক অনুরোধ)"
       },
       "policyWeight": "ওজন {{weight}}",
       "fallback": "কোন নীতি উত্তর দেয়নি: ইনপুট-টোকেন স্তর ব্যবহার করা হয়েছিল।",

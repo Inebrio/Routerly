@@ -721,6 +721,12 @@
         "routerResponse": "રાઉટર પ્રતિસાદ",
         "modelRequest": "મોડલ વિનંતી",
         "modelResponse": "મોડલ પ્રતિસાદ"
+      },
+      "auxiliary": {
+        "title": "સહાયક વિનંતી",
+        "byHeader": "ક્લાયન્ટે તેને વિનંતી વર્ગ હેડરમાં જાહેર કરી.",
+        "bySignature": "તેના સિસ્ટમ પ્રોમ્પ્ટની શરૂઆત પરથી ઓળખાઈ.",
+        "semanticSkipped": "ચાલી નથી: સહાયક વિનંતીનું લખાણ કોઈ મોડેલને મોકલાતું નથી."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "કોઈપણ સેશન",
         "endUserPlaceholder": "કોઈપણ અંતિમ વપરાશકર્તા",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "સહાયક વિનંતીઓ",
+        "workOnly": "માત્ર કામ",
+        "accessoryOnly": "માત્ર સહાયક"
       },
       "caller": {
         "all": "બધા",
@@ -3529,7 +3538,8 @@
         "sessionId": "સેશન ID",
         "endUser": "અંતિમ વપરાશકર્તા",
         "tags": "Tags",
-        "routedBy": "રૂટ કર્યું"
+        "routedBy": "રૂટ કર્યું",
+        "auxiliary": "સહાયક વિનંતી"
       },
       "errorMessage": "ભૂલ સંદેશ",
       "eventCount": "{{count}} ઇવેન્ટ",
@@ -3548,6 +3558,16 @@
         "summaryCost": "સારાંશ ખર્ચ",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "વર્ગીકારક",
+        "title": "શીર્ષક",
+        "summary": "સારાંશ",
+        "other": "અન્ય"
+      },
+      "badge": "સહાયક: {{kind}}",
+      "badgeHint": "કોડિંગ ક્લાયન્ટ તમારા કામની સાથે મોકલે તે પરચૂરણ કાર્યો"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "નહીં",
       "policyStatus": {
         "failed": "નિષ્ફળ",
-        "timeout": "સમય સમાપ્ત"
+        "timeout": "સમય સમાપ્ત",
+        "skipped": "છોડી દીધી (સહાયક વિનંતી)"
       },
       "policyWeight": "વજન {{weight}}",
       "fallback": "કોઈ નીતીએ જવાબ આપ્યો નહોતો: ઇનપુટ-ટોકન સ્તર વપરાયો.",

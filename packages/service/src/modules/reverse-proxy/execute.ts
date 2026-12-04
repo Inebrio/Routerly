@@ -15,6 +15,7 @@
 
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
+AuxiliaryKind,
   ChatCompletionRequest,
   ChatCompletionResponse,
   ModelConfig,
@@ -72,6 +73,8 @@ export interface LLMCallContext {
   token?: RouterToken;
   callType: CallType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to (ROUT-1110); only for calls made without a `traceId`. */
+  auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
   /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
@@ -422,6 +425,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     budgetExceededKeys.add(budgetKey);
@@ -606,6 +610,7 @@ export async function llmChat(
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
@@ -648,6 +653,7 @@ export async function llmChat(
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
@@ -760,6 +766,7 @@ export async function llmStream(
       ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;
@@ -914,6 +921,7 @@ export async function llmStream(
         ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
         ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
         ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+        ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
       if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
@@ -1020,6 +1028,7 @@ export async function llmMessages(
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
@@ -1057,6 +1066,7 @@ export async function llmMessages(
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;

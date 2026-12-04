@@ -721,6 +721,12 @@
         "routerResponse": "Отговор от рутера",
         "modelRequest": "Заявка към модела",
         "modelResponse": "Отговор от модела"
+      },
+      "auxiliary": {
+        "title": "Помощна заявка",
+        "byHeader": "Обявена от клиента чрез заглавката за клас на заявката.",
+        "bySignature": "Разпозната по началото на системния промпт.",
+        "semanticSkipped": "Не е изпълнена: текстът на помощна заявка не се изпраща към модел."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Всяка сесия",
         "endUserPlaceholder": "Всеки краен потребител",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Помощни заявки",
+        "workOnly": "Само работа",
+        "accessoryOnly": "Само помощни"
       },
       "caller": {
         "all": "Всички",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID на сесията",
         "endUser": "Краен потребител",
         "tags": "Tags",
-        "routedBy": "Маршрутизирано от"
+        "routedBy": "Маршрутизирано от",
+        "auxiliary": "Помощна заявка"
       },
       "errorMessage": "Съобщение за грешка",
       "eventCount": "{{count}} събитие",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Цена на обобщението",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Класификатор",
+        "title": "Заглавие",
+        "summary": "Обобщение",
+        "other": "Други"
+      },
+      "badge": "Помощна: {{kind}}",
+      "badgeHint": "Служебни задачи, които клиент за програмиране изпраща покрай вашата работа"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "не",
       "policyStatus": {
         "failed": "неуспешно",
-        "timeout": "времето изтече"
+        "timeout": "времето изтече",
+        "skipped": "пропусната (помощна заявка)"
       },
       "policyWeight": "тегло {{weight}}",
       "fallback": "Нито една политика не отговори: използва се нивото по входни токени.",

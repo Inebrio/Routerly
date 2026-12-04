@@ -721,6 +721,12 @@
         "routerResponse": "Respuesta del router",
         "modelRequest": "Solicitud al modelo",
         "modelResponse": "Respuesta del modelo"
+      },
+      "auxiliary": {
+        "title": "Solicitud accesoria",
+        "byHeader": "Declarada por el cliente con su cabecera de clase de solicitud.",
+        "bySignature": "Reconocida por el inicio de su prompt de sistema.",
+        "semanticSkipped": "No se ejecutó: el texto de una solicitud accesoria no se envía a ningún modelo."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Cualquier sesión",
         "endUserPlaceholder": "Cualquier usuario final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Solicitudes accesorias",
+        "workOnly": "Solo trabajo",
+        "accessoryOnly": "Solo accesorias"
       },
       "caller": {
         "all": "Todos",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID de sesión",
         "endUser": "Usuario final",
         "tags": "Tags",
-        "routedBy": "Enrutado por"
+        "routedBy": "Enrutado por",
+        "auxiliary": "Solicitud accesoria"
       },
       "errorMessage": "Mensaje de error",
       "eventCount": "{{count}} evento",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Costo del resumen",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Clasificador",
+        "title": "Título",
+        "summary": "Resumen",
+        "other": "Otra"
+      },
+      "badge": "Accesoria: {{kind}}",
+      "badgeHint": "Tareas auxiliares que un cliente de programación envía junto a tu trabajo"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "no",
       "policyStatus": {
         "failed": "falló",
-        "timeout": "agotó el tiempo"
+        "timeout": "agotó el tiempo",
+        "skipped": "omitida (solicitud accesoria)"
       },
       "policyWeight": "peso {{weight}}",
       "fallback": "Ninguna política respondió: se usó el nivel por tokens de entrada.",

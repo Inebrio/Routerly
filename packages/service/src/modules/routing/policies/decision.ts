@@ -59,14 +59,14 @@ function abstain(input: PolicyInput, why: Abstention): PolicyOutput {
 }
 
 /** The request as a deciding model reads it: the same state for both modes. */
-function requestState(request: PolicyInput['request']): string {
-  return `${requestDigest(request)}\n\nImages: ${imageCount(request)}, attachments: ${attachmentCount(request)}`;
+function requestState(request: PolicyInput['request'], auxiliary: PolicyInput['auxiliary']): string {
+  return `${requestDigest(request, auxiliary)}\n\nImages: ${imageCount(request)}, attachments: ${attachmentCount(request)}`;
 }
 
 async function judgeModels(input: PolicyInput, config: DecisionPolicyConfig): Promise<PolicyOutput> {
   const { request, candidates, routerId, token, traceId, privacy, emit, log } = input;
   const descriptions = candidates.map(describe);
-  const state = `${requestState(request)}\n\nCandidates:\n${descriptions.map((d, i) => `c${i} = ${d}`).join('\n')}`;
+  const state = `${requestState(request, input.auxiliary)}\n\nCandidates:\n${descriptions.map((d, i) => `c${i} = ${d}`).join('\n')}`;
   const questions: Record<string, DecisionQuestion> = Object.fromEntries(descriptions.map((d, i) => [`s${i}`, {
     type: 'score' as const,
     instructions: `How well does candidate c${i} (${d}) fit this request? Follow the operator guidance.`,
@@ -119,7 +119,7 @@ async function judgeIntents(input: PolicyInput, config: DecisionPolicyConfig): P
   const router: RouterConfig = (await readConfig('routers')).find(r => r.id === routerId)
     ?? { id: routerId ?? '', models: [], name: '', tokens: [], members: [] };
   const minConfidence = config.minConfidence ?? DECISION_POLICY_MIN_CONFIDENCE;
-  const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], requestState(request), questions, {
+  const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], requestState(request, input.auxiliary), questions, {
     router, token, traceId, privacy, emit, log,
     timeoutMs: config.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS,
     interpret: result => {

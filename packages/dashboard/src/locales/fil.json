@@ -721,6 +721,12 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "auxiliary": {
+        "title": "Pantulong na kahilingan",
+        "byHeader": "Idineklara ng client gamit ang header ng klase ng kahilingan.",
+        "bySignature": "Nakilala sa simula ng system prompt nito.",
+        "semanticSkipped": "Hindi tumakbo: hindi ipinapadala sa modelo ang teksto ng pantulong na kahilingan."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Anumang session",
         "endUserPlaceholder": "Anumang end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Mga pantulong na kahilingan",
+        "workOnly": "Trabaho lang",
+        "accessoryOnly": "Pantulong lang"
       },
       "caller": {
         "all": "Lahat",
@@ -3529,7 +3538,8 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "routedBy": "Na-route ng"
+        "routedBy": "Na-route ng",
+        "auxiliary": "Pantulong na kahilingan"
       },
       "errorMessage": "Mensahe ng error",
       "eventCount": "{{count}} kaganapan",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Gastos sa summary",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Tagauri",
+        "title": "Pamagat",
+        "summary": "Buod",
+        "other": "Iba pa"
+      },
+      "badge": "Pantulong: {{kind}}",
+      "badgeHint": "Mga gawaing pang-ayos na ipinapadala ng coding client kasabay ng iyong trabaho"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "hindi",
       "policyStatus": {
         "failed": "nabigo",
-        "timeout": "napalampas ang oras"
+        "timeout": "napalampas ang oras",
+        "skipped": "nilaktawan (pantulong na kahilingan)"
       },
       "policyWeight": "bigat {{weight}}",
       "fallback": "Walang patakarang sumagot: ginamit ang antas ng input tokens.",

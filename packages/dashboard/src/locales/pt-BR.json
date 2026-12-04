@@ -721,6 +721,12 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "auxiliary": {
+        "title": "Requisição acessória",
+        "byHeader": "Declarada pelo cliente no cabeçalho de classe da requisição.",
+        "bySignature": "Reconhecida pelo início do prompt de sistema.",
+        "semanticSkipped": "Não executada: o texto de uma requisição acessória não é enviado a nenhum modelo."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Qualquer sessão",
         "endUserPlaceholder": "Qualquer usuário final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Requisições acessórias",
+        "workOnly": "Só trabalho",
+        "accessoryOnly": "Só acessórias"
       },
       "caller": {
         "all": "Tudo",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID da sessão",
         "endUser": "Usuário final",
         "tags": "Tags",
-        "routedBy": "Roteado por"
+        "routedBy": "Roteado por",
+        "auxiliary": "Requisição acessória"
       },
       "errorMessage": "Mensagem de erro",
       "eventCount": "{{count}} evento",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Custo do resumo",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificador",
+        "title": "Título",
+        "summary": "Resumo",
+        "other": "Outro"
+      },
+      "badge": "Acessória: {{kind}}",
+      "badgeHint": "Tarefas auxiliares que um cliente de programação envia junto com o seu trabalho"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "não",
       "policyStatus": {
         "failed": "falhou",
-        "timeout": "tempo esgotado"
+        "timeout": "tempo esgotado",
+        "skipped": "ignorada (requisição acessória)"
       },
       "policyWeight": "peso {{weight}}",
       "fallback": "Nenhuma política respondeu: foi usado o nível de tokens de entrada.",

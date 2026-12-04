@@ -334,6 +334,41 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ---
 
+## Accessory requests {#accessory-requests}
+
+Coding clients send side requests next to the work: a safety classifier over the session transcript, the title of a
+session, a label for a group of tool calls. Routerly recognises them on `/v1/messages`, `/v1/chat/completions` and
+`/v1/responses`, passthrough routers included.
+
+A request is accessory only if it carries no tools, and:
+
+1. if it has the `x-claude-code-request-class` header, the header decides: `auxiliary` is accessory; `main`,
+   `subagent`, `workflow`, `compaction` and any other value are work;
+2. without the header, one of its system prompt blocks starts with a known opening. User text is never read for this.
+
+| Kind | Opening of the system prompt |
+|------|------------------------------|
+| `classifier` | `You are a security monitor for autonomous AI coding agents.` |
+| `title` | `You are naming a coding session so the user can pick it out of a long list of sessions.` |
+| `summary` | `Write a short summary label describing what these tool calls accomplished.` |
+| `other` | Declared `auxiliary` by the header, with an opening that is none of the above |
+
+Neither `max_tokens` nor the number of messages is looked at. Claude Code sends the header when
+`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`, which [Connect](../integrations/clients/claude-code.md) sets.
+
+What changes for such a request:
+
+- every usage record it produces carries `auxiliary`, so Usage, the API, the CLI and MCP can show it or leave it out;
+- no deciding model receives its text. The `llm` policy, the `decision` policy and the `decision-model` ranking get a
+  short description instead (kind, estimated input tokens, `max_tokens`), in orchestrators too;
+- `semantic-intent` and the model policies of the [call configuration](./call-configuration.md) abstain, and the trace
+  says why;
+- deterministic policies (cost, context, capability and so on) read the real request, as before.
+
+Nothing else about the choice of the model changes, and there is nothing to enable.
+
+---
+
 ## Orchestrators and passthrough routers
 
 Two other Router kinds sit alongside the policy-driven `router` kind covered

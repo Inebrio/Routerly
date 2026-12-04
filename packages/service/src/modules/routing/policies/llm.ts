@@ -1,4 +1,4 @@
-import type { ModelConfig, RouterConfig } from '@routerly/shared';
+import type { AuxiliaryKind, ModelConfig, RouterConfig } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
@@ -7,7 +7,7 @@ import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
 import { deterministicSampling } from '../../provider/judge-sampling.js';
-import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
+import { stripSystemReminders, systemText, textOfContent, auxiliaryDigest } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 
 function buildSystemPrompt(
@@ -75,13 +75,15 @@ function buildUserMessage(
   request: { messages?: { role: string; content: unknown }[]; system?: unknown },
   previousDecisions?: { model: string }[],
   maxChars?: number,
+  auxiliary?: AuxiliaryKind,
 ): string {
   const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
 
-  const systemContent = systemText(request) || undefined;
+  // An accessory request is described, never quoted: neither its system prompt nor its messages (ROUT-1110).
+  const systemContent = auxiliary ? undefined : systemText(request) || undefined;
 
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
-  let userContent = stripSystemReminders(textOfContent(lastUserMsg?.content));
+  let userContent = auxiliary ? auxiliaryDigest(request, auxiliary) : stripSystemReminders(textOfContent(lastUserMsg?.content));
 
   const history = previousDecisions && previousDecisions.length > 0
     ? `Previous routing decisions (most recent last):\n${previousDecisions
@@ -198,7 +200,7 @@ async function repairRoutingResponse(
   }
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy, auxiliary }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -260,7 +262,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     previousDecisions = history.length > 0 ? history : undefined;
   }
 
-  const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars);
+  const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars, auxiliary);
   const systemPrompt = buildSystemPrompt(
     candidates.map(c => ({
       id: c.model.id as string,

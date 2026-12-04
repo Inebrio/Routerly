@@ -721,6 +721,12 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "auxiliary": {
+        "title": "Cerere accesorie",
+        "byHeader": "Declarată de client prin antetul clasei de cerere.",
+        "bySignature": "Recunoscută după începutul promptului de sistem.",
+        "semanticSkipped": "Nu a rulat: textul unei cereri accesorii nu este trimis niciunui model."
       }
     },
     "rankingAlgorithm": {
@@ -3427,7 +3433,10 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Orice sesiune",
         "endUserPlaceholder": "Orice utilizator final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Cereri accesorii",
+        "workOnly": "Doar lucru",
+        "accessoryOnly": "Doar accesorii"
       },
       "caller": {
         "all": "Toate",
@@ -3529,7 +3538,8 @@
         "sessionId": "ID sesiune",
         "endUser": "Utilizator final",
         "tags": "Tags",
-        "routedBy": "Direcționat de"
+        "routedBy": "Direcționat de",
+        "auxiliary": "Cerere accesorie"
       },
       "errorMessage": "Mesaj eroare",
       "eventCount": "{{count}} eveniment",
@@ -3548,6 +3558,16 @@
         "summaryCost": "Cost rezumat",
         "summaryCached": "cached"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Clasificator",
+        "title": "Titlu",
+        "summary": "Rezumat",
+        "other": "Altele"
+      },
+      "badge": "Accesorie: {{kind}}",
+      "badgeHint": "Sarcini auxiliare pe care un client de programare le trimite pe lângă lucrul tău"
     }
   },
   "timeline": {
@@ -4150,7 +4170,8 @@
       "no": "nu",
       "policyStatus": {
         "failed": "eșuat",
-        "timeout": "timp epuizat"
+        "timeout": "timp epuizat",
+        "skipped": "omisă (cerere accesorie)"
       },
       "policyWeight": "greutate {{weight}}",
       "fallback": "Nicio politică nu a răspuns: s-a folosit nivelul determinat de tokenii de intrare.",

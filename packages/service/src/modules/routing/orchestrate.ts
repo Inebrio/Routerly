@@ -114,6 +114,7 @@ function orchestratorDecision(orchestrator: RouterConfig, algorithm: RankingAlgo
       request: ctx.request as ChatCompletionRequest,
       router: orchestrator,
       orchestratorId: orchestrator.id,
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.traceId ? { traceId: ctx.traceId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
