@@ -5,6 +5,7 @@ import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
+import { COSTLIER_EXCLUDED } from './promotion-guard.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
@@ -175,6 +176,8 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           return shortCircuit(ctx.result)
         }
         if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
+        // The refusals below say so when costlier models had been left out for this requested model (ROUT-1067).
+        const withinPrice = message.includes(COSTLIER_EXCLUDED) ? ' that costs no more than the requested model' : ''
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {
           // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
@@ -188,7 +191,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           // An embedding-only router (see routing/router.ts) gets an actionable message instead of the generic one.
           const text = noModels && message.includes('only embedding models')
             ? 'This router has only embedding models: add a chat model to serve chat requests.'
-            : 'No model of this router is currently available.'
+            : `No model of this router${withinPrice} is currently available.`
           ctx.result = ctx.protocol === 'anthropic'
             ? { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: text } } }
             : { kind: 'block', status: 503, body: { error: { message: text, type: 'server_error' } } }
@@ -196,7 +199,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         }
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
-        const text = 'Usage limit exceeded for every model of this router.'
+        const text = `Usage limit exceeded for every model of this router${withinPrice}.`
         ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
         ctx.result = ctx.protocol === 'anthropic'
           ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }

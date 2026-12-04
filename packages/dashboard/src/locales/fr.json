@@ -733,6 +733,17 @@
         "routerResponse": "Réponse du routeur",
         "modelRequest": "Requête vers le modèle",
         "modelResponse": "Réponse du modèle"
+      },
+      "promotionGuard": {
+        "title": "Pas de surclassement",
+        "requested": "Modèle demandé",
+        "matched": "Modèle de ce routeur",
+        "ceiling": "Plafond de prix (moyenne entrée et sortie)",
+        "perMillion": "{{price}} par 1M de tokens",
+        "unknown": "Prix inconnu",
+        "noCeiling": "Le modèle demandé n’a pas de prix : aucun modèle n’a été écarté.",
+        "excluded": "Écartés parce qu’ils coûtent plus cher",
+        "keptUnknown": "Conservés, prix inconnu (non comparables)"
       }
     },
     "rankingAlgorithm": {

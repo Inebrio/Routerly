@@ -97,6 +97,22 @@ describe('routing module', () => {
     })
   })
 
+  describe('refusals after costlier models were left out (ROUT-1067)', () => {
+    it.each([
+      ['openai', 'all_models_limits_exceeded: costlier_excluded', 429, { error: { message: 'Usage limit exceeded for every model of this router that costs no more than the requested model.', type: 'insufficient_quota' } }],
+      ['anthropic', 'all_models_excluded_by_policies: costlier_excluded', 503, { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router that costs no more than the requested model is currently available.' } }],
+      ['openai', 'no_models_available: costlier_excluded', 503, { error: { message: 'No model of this router that costs no more than the requested model is currently available.', type: 'server_error' } }],
+    ] as const)('%s %s keeps its status and shape and says why', async (protocol, error, status, body) => {
+      routeRequestMock.mockRejectedValue(new Error(error))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol, router: { id: 'p-guard', policies: [] } as any })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status, body })
+    })
+  })
+
   describe('limits exhausted on a non-passthrough router', () => {
     it.each([
       ['openai', { error: { message: 'Usage limit exceeded for every model of this router.', type: 'insufficient_quota' } }],

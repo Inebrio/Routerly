@@ -733,6 +733,17 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "promotionGuard": {
+        "title": "상위 모델 전환 없음",
+        "requested": "요청한 모델",
+        "matched": "이 라우터의 모델",
+        "ceiling": "가격 상한(입력과 출력의 평균)",
+        "perMillion": "토큰 100만 개당 {{price}}",
+        "unknown": "가격 알 수 없음",
+        "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
+        "excluded": "더 비싸서 제외됨",
+        "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
       }
     },
     "rankingAlgorithm": {

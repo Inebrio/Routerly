@@ -733,6 +733,17 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "promotionGuard": {
+        "title": "Fără promovare",
+        "requested": "Model solicitat",
+        "matched": "Model al acestui router",
+        "ceiling": "Plafon de preț (media dintre intrare și ieșire)",
+        "perMillion": "{{price}} per 1M tokeni",
+        "unknown": "Preț necunoscut",
+        "noCeiling": "Modelul solicitat nu are preț: niciun model nu a fost exclus.",
+        "excluded": "Excluse pentru că costă mai mult",
+        "keptUnknown": "Păstrate, preț necunoscut (nu pot fi comparate)"
       }
     },
     "rankingAlgorithm": {

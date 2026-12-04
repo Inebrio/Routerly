@@ -12,6 +12,7 @@ import { calculateCost, ratesFor } from '../../../lib/cost.js';
 import { handleProviderResult } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import type { FastifyBaseLogger } from 'fastify';
+import { bareUpstreamName } from '../../provider/model-name.js';
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
 function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
@@ -71,22 +72,8 @@ const ANTHROPIC_OAUTH_BETA = 'oauth-2025-04-20';
  */
 const SUBSCRIPTION_UNSUPPORTED_BETA = /^context-1m-/;
 
-/**
- * The bare model name the provider knows.
- *
- * Instance ids are namespaced (`anthropic/claude-haiku-4-5`) and `upstreamModelId`
- * is stored namespaced too — both the connections migration and POST /api/models
- * default it to the full instance id — so the prefix has to come off before the
- * name goes upstream, or Anthropic answers 404 `model: anthropic/claude-haiku-4-5`.
- * Only the model's own provider prefix is stripped: a name that legitimately
- * contains a slash (`fauxpaslife/arch-router:1.5b`) is left alone.
- */
-export function upstreamModelName(model: ModelConfig): string {
-  const raw = model.upstreamModelId ?? model.id;
-  const prefix = `${model.id.split('/')[0]}/`;
-  const stripped = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
-  return stripped || model.id;
-}
+/** The name this lane sends upstream (the rule lives in `provider/model-name.ts`). */
+export const upstreamModelName: (model: ModelConfig) => string = bareUpstreamName;
 
 /**
  * Serialize the outbound body, replacing the `model` field with the upstream

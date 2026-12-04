@@ -733,6 +733,17 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "promotionGuard": {
+        "title": "Walang pag-angat",
+        "requested": "Hiniling na modelo",
+        "matched": "Modelo ng router na ito",
+        "ceiling": "Pinakamataas na presyo (karaniwan ng input at output)",
+        "perMillion": "{{price}} bawat 1M token",
+        "unknown": "Hindi alam ang presyo",
+        "noCeiling": "Walang presyo ang hiniling na modelo: walang modelong inalis.",
+        "excluded": "Inalis dahil mas mahal",
+        "keptUnknown": "Pinanatili, hindi alam ang presyo (hindi maihahambing)"
       }
     },
     "rankingAlgorithm": {

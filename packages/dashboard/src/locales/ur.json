@@ -733,6 +733,17 @@
         "routerResponse": "راؤٹر کا جواب",
         "modelRequest": "ماڈل کی درخواست",
         "modelResponse": "ماڈل کا جواب"
+      },
+      "promotionGuard": {
+        "title": "کوئی ترقی نہیں",
+        "requested": "مطلوبہ ماڈل",
+        "matched": "اس راؤٹر کا ماڈل",
+        "ceiling": "قیمت کی حد (ان پٹ اور آؤٹ پٹ کا اوسط)",
+        "perMillion": "{{price}} فی 1M ٹوکن",
+        "unknown": "قیمت نامعلوم",
+        "noCeiling": "مطلوبہ ماڈل کی کوئی قیمت نہیں: کوئی ماڈل خارج نہیں کیا گیا۔",
+        "excluded": "زیادہ مہنگے ہونے کی وجہ سے خارج",
+        "keptUnknown": "برقرار، قیمت نامعلوم (موازنہ ممکن نہیں)"
       }
     },
     "rankingAlgorithm": {

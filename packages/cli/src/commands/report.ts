@@ -5,6 +5,7 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines } from '../lib/call-config.js';
+import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
 
 /** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
 const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) => {
@@ -553,6 +554,31 @@ Examples:
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);
         if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report promotion-guard ── (ROUT-1067)
+  cmd.command('promotion-guard <id>')
+    .description('Show which models one call left out for costing more than the model it asked for')
+    .option('--json', 'Output the trace entry details as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report promotion-guard 3f2b1c4d-...
+  routerly report promotion-guard 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: TraceLine[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const entries = promotionGuardEntries(rec.trace);
+        if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
+        if (entries.length === 0) {
+          console.log(chalk.yellow('No price ceiling entry on this call (nothing was left out, the router allows costlier models, or trace not available).'));
+          return;
+        }
+        for (const line of promotionGuardLines(entries)) console.log(line);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

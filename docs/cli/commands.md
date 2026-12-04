@@ -3727,6 +3727,14 @@ Show the captured prompt and response text of a request, phase by phase, marking
 routerly report trace-content <id> [--json]
 ```
 
+### `routerly report promotion-guard`
+
+Show which models one call left out because they cost more than the model it asked for ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)): the requested model, the price ceiling, each model left out with its price and the ones kept because their price is unknown. Under an orchestrator, one block per candidate router. `--json` prints the `router:promotion-guard` entries (an empty list when the call has none). Needs `report:read`.
+
+```
+routerly report promotion-guard <id> [--json]
+```
+
 ### `routerly report trace-content-delete`
 
 Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).

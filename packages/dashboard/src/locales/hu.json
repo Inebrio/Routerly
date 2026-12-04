@@ -733,6 +733,17 @@
         "routerResponse": "Router-válasz",
         "modelRequest": "Modellkérés",
         "modelResponse": "Modellválasz"
+      },
+      "promotionGuard": {
+        "title": "Nincs felminősítés",
+        "requested": "Kért modell",
+        "matched": "Ennek a routernek a modellje",
+        "ceiling": "Árplafon (a bemenet és kimenet átlaga)",
+        "perMillion": "{{price}} / 1M token",
+        "unknown": "Az ár ismeretlen",
+        "noCeiling": "A kért modellnek nincs ára: egyetlen modell sem maradt ki.",
+        "excluded": "Kihagyva, mert többe kerülnek",
+        "keptUnknown": "Megtartva, az ár ismeretlen (nem hasonlítható össze)"
       }
     },
     "rankingAlgorithm": {

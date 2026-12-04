@@ -733,6 +733,17 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "promotionGuard": {
+        "title": "Ingen opgradering",
+        "requested": "Ønsket model",
+        "matched": "Model i denne router",
+        "ceiling": "Prisloft (gennemsnit af input og output)",
+        "perMillion": "{{price}} pr. 1M tokens",
+        "unknown": "Ukendt pris",
+        "noCeiling": "Den ønskede model har ingen pris: ingen model blev udeladt.",
+        "excluded": "Udeladt, fordi de koster mere",
+        "keptUnknown": "Beholdt, ukendt pris (kan ikke sammenlignes)"
       }
     },
     "rankingAlgorithm": {
