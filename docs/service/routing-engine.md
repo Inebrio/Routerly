@@ -455,7 +455,7 @@ Policies run in parallel. The position of a policy in the router's policy list s
 - A = (0.6 × 2 + 0.8 × 1) / (2 + 1) = **0.6667**
 - B = (1.0 × 2 + 0.4 × 1) / (2 + 1) = **0.8000**
 
-B ranks first. The order of the models in the router plays no part. If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random.
+B ranks first. The order of the models in the router does not change the scores. It only sets the order in which models with equal scores are tried after the winner (the fallback order). If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random: with equal top scores the winner is still chosen at random.
 
 ---
 

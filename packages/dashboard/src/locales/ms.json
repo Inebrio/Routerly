@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Model target",
         "hint": "Tentukan kumpulan model yang akan disaring dan dipilih oleh kebijakan. Prompt opsional menginstruksikan router AI tentang kapan harus memilih setiap model.",
+        "orderHint": "Susunan tidak mengubah skor. Model dengan skor sama dicuba mengikut susunan ini selepas model pertama yang dipilih; dalam penghala passthrough, kedudukan entri passthrough menentukan gelagat lalai.",
         "endpointModel": "Model endpoint",
         "selectModel": "Pilih model",
         "promptDefinition": "Definisi prompt",

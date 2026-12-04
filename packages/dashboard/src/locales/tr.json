@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Hedef modeller",
         "hint": "İlkelerin filtreleceği ve seçeceği model havuzunu tanımlayın. İsteğe bağlı istemler, AI yönlendiricinizi her modeli seçmek için ne zaman talimat verir.",
+        "orderHint": "Sıra puanları değiştirmez. Eşit puanlı modeller, ilk seçilenden sonra bu sırayla denenir; passthrough yönlendiricide passthrough girişinin konumu varsayılan davranışı belirler.",
         "endpointModel": "Uç nokta modeli",
         "selectModel": "Model seç",
         "promptDefinition": "İstem tanımı",

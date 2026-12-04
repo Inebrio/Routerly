@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definiera poolen av modeller som principerna kommer att filtrera och välja från. Valfria instruktioner instruerar AI-routern om när varje modell ska väljas.",
+        "orderHint": "Ordningen ändrar inte poängen. Modeller med lika poäng prövas i denna ordning efter den först valda; i en passthrough-router avgör passthrough-postens placering standardbeteendet.",
         "endpointModel": "Slutpunktsmodell",
         "selectModel": "Välj modell",
         "promptDefinition": "Instruktionsdefinition",

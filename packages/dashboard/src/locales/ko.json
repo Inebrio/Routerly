@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "대상 모델",
         "hint": "정책이 필터링하고 선택할 모델 풀을 정의합니다. 선택적 프롬프트는 AI 라우터에 각 모델을 선택할 시기를 지시합니다.",
+        "orderHint": "순서는 점수를 바꾸지 않습니다. 동점인 모델은 처음 선택된 모델 다음에 이 순서대로 시도되며, passthrough 라우터에서는 passthrough 항목의 위치가 기본 동작을 정합니다.",
         "endpointModel": "엔드포인트 모델",
         "selectModel": "모델 선택",
         "promptDefinition": "프롬프트 정의",

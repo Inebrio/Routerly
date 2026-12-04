@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Cieľové modely",
         "hint": "Definujte pool modelov, ktoré politiky budú filtrovať a vyberať. Voliteľné výzvy pokynujú AI smerováciemu modulu, kedy vybrať každý model.",
+        "orderHint": "Poradie nemení skóre. Modely s rovnakým skóre sa skúšajú v tomto poradí po prvom zvolenom; v routeri passthrough určuje predvolené správanie poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrať model",
         "promptDefinition": "Definícia výzvy",

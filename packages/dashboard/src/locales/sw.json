@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Modeli za lengwa",
         "hint": "Shirikiana anwani ya modeli ambayo sera zitasala na kuchagua kutoka. Onyo za hiari zilizohusiana AI kukaramu wakati kuchagua kila modeli ya lengwa.",
+        "orderHint": "Mpangilio haubadilishi alama. Miundo yenye alama sawa hujaribiwa kwa mpangilio huu baada ya ile ya kwanza iliyochaguliwa; katika kipanga njia cha passthrough, nafasi ya ingizo la passthrough huamua tabia chaguo-msingi.",
         "endpointModel": "Modeli ya ncha",
         "selectModel": "Chagua modeli",
         "promptDefinition": "Shirikiana onyo",

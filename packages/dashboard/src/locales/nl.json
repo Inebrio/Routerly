@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Doelmodellen",
         "hint": "Definieer de pool van modellen die het beleid zal filteren en selecteren. Optionele prompts instrueren de AI-router over wanneer elk model moet worden gekozen.",
+        "orderHint": "De volgorde verandert de scores niet. Modellen met gelijke score worden na het eerst gekozen model in deze volgorde geprobeerd; in een passthrough-router bepaalt de plaats van de passthrough-regel het standaardgedrag.",
         "endpointModel": "Eindpuntmodel",
         "selectModel": "Model selecteren",
         "promptDefinition": "Promptdefinitie",

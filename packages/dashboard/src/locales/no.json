@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer poolen av modeller som policyer vil filtrere og velge fra. Valgfrie meldinger instruerer AI-ruteren om når den skal plukke hver modell.",
+        "orderHint": "Rekkefølgen endrer ikke poengene. Modeller med lik poengsum prøves i denne rekkefølgen etter den først valgte; i en passthrough-ruter bestemmer plasseringen til passthrough-oppføringen standardatferden.",
         "endpointModel": "Sluttpunkt-modell",
         "selectModel": "Velg modell",
         "promptDefinition": "Meldingsdefinisjon",

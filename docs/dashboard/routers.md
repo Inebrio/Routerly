@@ -165,9 +165,9 @@ persists it. A routing profile does not apply to an Orchestrator. Without
 
 ### Adding models
 
-Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order is only a display order: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)).
+Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order does not change the scores: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)). Among models with equal scores, the ones after the chosen one are tried in this order.
 
-Drag and drop to reorder.
+Reorder a row with its handle (drag) or with the **Move up** and **Move down** buttons; the first row has no **Move up** and the last no **Move down**. A row moves whole: the model, its prompt and its intents go together. Models already in the list do not appear in the selector of another row, so a model cannot be added twice.
 
 **Passthrough routers** always show one additional, fixed row labelled
 **Pass-through (raw forward)** — it forwards the client's own credential to

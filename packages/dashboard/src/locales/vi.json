@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Mô hình mục tiêu",
         "hint": "Xác định nhóm mô hình mà các chính sách sẽ lọc và chọn từ đó. Các nhắc tùy chọn hướng dẫn AI router khi chọn mỗi mô hình.",
+        "orderHint": "Thứ tự không thay đổi điểm số. Các mô hình có điểm bằng nhau được thử theo thứ tự này sau mô hình được chọn đầu tiên; ở bộ định tuyến passthrough, vị trí của mục passthrough quyết định hành vi mặc định.",
         "endpointModel": "Mô hình điểm cuối",
         "selectModel": "Chọn mô hình",
         "promptDefinition": "Định nghĩa nhắc",

@@ -1973,6 +1973,7 @@
       "targetModels": {
         "heading": "Modele țintă",
         "hint": "Definește grupul de modele pe care politicile îl vor filtra și selecta. Instrucțiuni opționale instruiesc rutere IA cu privire la când să selecteze fiecare model.",
+        "orderHint": "Ordinea nu schimbă scorurile. Modelele cu scor egal sunt încercate în această ordine după primul ales; într-un router passthrough, poziția intrării passthrough stabilește comportamentul implicit.",
         "endpointModel": "Model punct terminal",
         "selectModel": "Selectează model",
         "promptDefinition": "Definiție instrucțiune",
