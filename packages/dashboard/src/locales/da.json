@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer puljen af modeller, som politikkerne filtrerer og vælger fra. Valgfrie prompts instruerer AI-routeren om, hvornår hver model skal vælges.",
+        "orderHint": "Rækkefølgen ændrer ikke scorerne. Modeller med lige score prøves i denne rækkefølge efter den først valgte; i en passthrough-router bestemmer passthrough-postens placering standardadfærden.",
         "endpointModel": "Endpoint-model",
         "selectModel": "Vælg model",
         "promptDefinition": "Promptdefinition",

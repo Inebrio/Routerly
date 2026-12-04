@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "目标模型",
         "hint": "定义策略将过滤和选择的模型池。可选提示指导AI路由器何时选择每个模型。",
+        "orderHint": "顺序不会改变评分。评分相同的模型在首个被选中的模型之后按此顺序尝试；在 passthrough 路由器中，passthrough 条目的位置决定默认行为。",
         "endpointModel": "端点模型",
         "selectModel": "选择模型",
         "promptDefinition": "提示定义",

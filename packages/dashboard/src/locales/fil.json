@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Mga target model",
         "hint": "Tukuyin ang pool ng mga model na sasala at pipiliin ng mga patakaran. Ang opsyonal na mga prompt ay nagtuturo sa AI router kung kailan pipiliin ang bawat model.",
+        "orderHint": "Hindi binabago ng ayos ang mga puntos. Ang mga modelong may parehong puntos ay sinusubukan sa ayos na ito pagkatapos ng unang napili; sa passthrough router, ang posisyon ng passthrough entry ang nagtatakda ng default na gawi.",
         "endpointModel": "Endpoint model",
         "selectModel": "Piliin ang model",
         "promptDefinition": "Kahulugan ng prompt",

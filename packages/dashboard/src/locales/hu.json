@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Célmodellek",
         "hint": "Definiálja azon modellek készletét, amelyeket az szabályzatok szűrnek és választanak ki. Opcionális kérések útmutatást adnak az AI router-nek, hogy mikor válassza az egyes modelleket.",
+        "orderHint": "A sorrend nem változtatja a pontszámokat. Az azonos pontszámú modellek az elsőnek kiválasztott után ebben a sorrendben próbálódnak; passthrough routernél a passthrough bejegyzés helye határozza meg az alapértelmezett viselkedést.",
         "endpointModel": "Végpont modell",
         "selectModel": "Modell kiválasztása",
         "promptDefinition": "Kérés meghatározása",

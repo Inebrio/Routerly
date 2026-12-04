@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Modelos de destino",
         "hint": "Defina o pool de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o roteador de IA sobre quando escolher cada modelo.",
+        "orderHint": "A ordem não altera as pontuações. Modelos com pontuação igual são testados nesta ordem depois do primeiro escolhido; em um roteador passthrough, a posição da entrada passthrough define o comportamento padrão.",
         "endpointModel": "Modelo de endpoint",
         "selectModel": "Selecionar modelo",
         "promptDefinition": "Definição de prompt",

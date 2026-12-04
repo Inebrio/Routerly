@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Modèles cibles",
         "hint": "Définissez le pool de modèles que les politiques filtreront et sélectionneront. Les prompts optionnels instruisent le routeur IA quand sélectionner chaque modèle.",
+        "orderHint": "L'ordre ne modifie pas les scores. Les modèles à score égal sont essayés dans cet ordre après le premier choisi ; dans un routeur passthrough, la position de l'entrée passthrough définit le comportement par défaut.",
         "endpointModel": "Modèle du point de terminaison",
         "selectModel": "Sélectionner un modèle",
         "promptDefinition": "Définition du prompt",

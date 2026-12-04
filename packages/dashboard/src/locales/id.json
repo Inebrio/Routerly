@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Model target",
         "hint": "Tentukan kumpulan model yang akan difilter dan dipilih oleh kebijakan. Prompt opsional menginstruksikan router AI tentang kapan memilih setiap model.",
+        "orderHint": "Urutan tidak mengubah skor. Model dengan skor sama dicoba dalam urutan ini setelah model pertama yang dipilih; pada router passthrough, posisi entri passthrough menentukan perilaku default.",
         "endpointModel": "Model endpoint",
         "selectModel": "Pilih model",
         "promptDefinition": "Definisi prompt",

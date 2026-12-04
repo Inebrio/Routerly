@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Hədəf modellər",
         "hint": "Siyasətlərin filtrləyəcəyi və seçəcəyi model hovuzunu müəyyən edin. İsteğe bağlı sorğular AI router-ə hər modeli nə vaxt seçəcəyini bildirir.",
+        "orderHint": "Sıra xalları dəyişmir. Bərabər xallı modellər birinci seçilmiş modeldən sonra bu sırayla sınanır; passthrough routerdə passthrough girişinin yeri standart davranışı təyin edir.",
         "endpointModel": "Endpoint modeli",
         "selectModel": "Model seçin",
         "promptDefinition": "Sorğu tərifi",

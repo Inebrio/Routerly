@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Zielmodelle",
         "hint": "Definiere den Pool von Modellen, aus dem die Richtlinien filtern und auswählen. Optionale Prompts weisen den KI-Router an, wann welches Modell zu wählen ist.",
+        "orderHint": "Die Reihenfolge ändert die Bewertungen nicht. Modelle mit gleicher Bewertung werden nach dem zuerst gewählten in dieser Reihenfolge probiert; bei einem Passthrough-Router bestimmt die Position des Passthrough-Eintrags das Standardverhalten.",
         "endpointModel": "Endpunkt-Modell",
         "selectModel": "Modell auswählen",
         "promptDefinition": "Prompt-Definition",

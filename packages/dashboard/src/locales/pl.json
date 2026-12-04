@@ -2003,6 +2003,7 @@
       "targetModels": {
         "heading": "Modele docelowe",
         "hint": "Zdefiniuj pulę modeli, które polityki będą filtrować i wybierać. Opcjonalne prompty instruują router AI, kiedy wybrać każdy model.",
+        "orderHint": "Kolejność nie zmienia wyników. Modele o równym wyniku są próbowane w tej kolejności po pierwszym wybranym; w routerze passthrough położenie wpisu passthrough określa domyślne zachowanie.",
         "endpointModel": "Model punktu końcowego",
         "selectModel": "Wybierz model",
         "promptDefinition": "Definicja promptu",
