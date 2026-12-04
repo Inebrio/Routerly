@@ -561,6 +561,10 @@
       "cacheMiss": "BRAK PAMIĘCI PODRĘCZNEJ",
       "excludedByLimits": "WYŁĄCZONY LIMITAMI",
       "finalRanking": "OSTATECZNA KLASYFIKACJA",
+      "toolLoopKept": {
+        "title": "Ten sam model podczas używania narzędzi",
+        "text": "Wyniki narzędzi w tej turze trafiają do modelu wybranego w pierwszej rundzie: {{model}}."
+      },
       "noRankingData": "Brak danych o klasyfikacji (rekord może być uszkodzony lub ze starszej wersji)",
       "policyScores": "WYNIKI POLITYKI",
       "weight": "waga {{value}}",

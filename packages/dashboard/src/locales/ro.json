@@ -561,6 +561,10 @@
       "cacheMiss": "LIPSĂ CACHE",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
+      "toolLoopKept": {
+        "title": "Același model în timpul utilizării instrumentelor",
+        "text": "Rezultatele instrumentelor din această tură merg la modelul ales în prima rundă: {{model}}."
+      },
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "policyScores": "SCORURI POLITICE",
       "weight": "greutate {{value}}",

@@ -187,7 +187,7 @@ describe('routing module', () => {
   })
 
   describe('routing.memory processor', () => {
-    it('remembers the first-round model for keepModelInToolLoop on both lanes, not on a continuation (ROUT-764)', async () => {
+    it('remembers the model of every round of a turn for keepModelInToolLoop, on both lanes (ROUT-764, ROUT-1030)', async () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
@@ -197,8 +197,11 @@ describe('routing module', () => {
       proc.run(baseCtx({ protocol: 'anthropic', router, request: first, candidates: [{ model: 'm1', weight: 1 }] }))
       expect(recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
       const cont: any = { model: 'x', messages: [...first.messages, { role: 'tool', content: 'r', tool_call_id: 't' }] }
-      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm2', weight: 1 }] }))
+      // A continuation that is served by m1 again keeps m1; one served by m2 (m1 no longer valid) makes m2 the pin.
+      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm1', weight: 1 }] }))
       expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m1')
+      proc.run(baseCtx({ protocol: 'openai', router, request: cont, candidates: [{ model: 'm2', weight: 1 }] }))
+      expect(recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
     })
 
     it('does nothing for the anthropic protocol', async () => {

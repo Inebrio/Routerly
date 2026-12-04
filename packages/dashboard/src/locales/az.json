@@ -561,6 +561,10 @@
       "cacheMiss": "KEŞ UĞURSUZ",
       "excludedByLimits": "LİMİTLƏRLƏ İSTİSNA EDİLDİ",
       "finalRanking": "YEKUN SIRALAMA",
+      "toolLoopKept": {
+        "title": "Alətlərin istifadəsi zamanı eyni model",
+        "text": "Bu dövrün alət nəticələri birinci dövrədə seçilmiş modelə gedir: {{model}}."
+      },
       "noRankingData": "Sıralama məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
       "policyScores": "SİYASƏT BALLARI",
       "weight": "çəki {{value}}",

@@ -561,6 +561,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
+      "toolLoopKept": {
+        "title": "Samma modell under användning av verktyg",
+        "text": "Verktygsresultat i denna tur går till modellen som valdes i första omgången: {{model}}."
+      },
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
       "policyScores": "PRINCIPPOÄNG",
       "weight": "vikt {{value}}",
