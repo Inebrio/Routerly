@@ -748,6 +748,17 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "promotionGuard": {
+        "title": "Tiada naik taraf",
+        "requested": "Model yang diminta",
+        "matched": "Model penghala ini",
+        "ceiling": "Had harga (purata input dan output)",
+        "perMillion": "{{price}} bagi 1M token",
+        "unknown": "Harga tidak diketahui",
+        "noCeiling": "Model yang diminta tiada harga: tiada model diketepikan.",
+        "excluded": "Diketepikan kerana lebih mahal",
+        "keptUnknown": "Dikekalkan, harga tidak diketahui (tidak boleh dibandingkan)"
       }
     },
     "rankingAlgorithm": {

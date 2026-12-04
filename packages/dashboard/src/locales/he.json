@@ -748,6 +748,17 @@
         "routerResponse": "תגובת ה-router",
         "modelRequest": "בקשה למודל",
         "modelResponse": "תגובת המודל"
+      },
+      "promotionGuard": {
+        "title": "ללא שדרוג",
+        "requested": "המודל המבוקש",
+        "matched": "מודל של נתב זה",
+        "ceiling": "תקרת מחיר (ממוצע קלט ופלט)",
+        "perMillion": "{{price}} לכל 1M אסימונים",
+        "unknown": "המחיר לא ידוע",
+        "noCeiling": "למודל המבוקש אין מחיר: לא הוחרג אף מודל.",
+        "excluded": "הוחרגו כי הם יקרים יותר",
+        "keptUnknown": "נשארו, המחיר לא ידוע (לא ניתן להשוות)"
       }
     },
     "rankingAlgorithm": {

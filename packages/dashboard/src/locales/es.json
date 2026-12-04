@@ -748,6 +748,17 @@
         "routerResponse": "Respuesta del router",
         "modelRequest": "Solicitud al modelo",
         "modelResponse": "Respuesta del modelo"
+      },
+      "promotionGuard": {
+        "title": "Sin promoción",
+        "requested": "Modelo solicitado",
+        "matched": "Modelo de este router",
+        "ceiling": "Precio máximo (media de entrada y salida)",
+        "perMillion": "{{price}} por 1M de tokens",
+        "unknown": "Precio desconocido",
+        "noCeiling": "El modelo solicitado no tiene precio: no se excluyó ningún modelo.",
+        "excluded": "Excluidos porque cuestan más",
+        "keptUnknown": "Conservados, precio desconocido (no comparables)"
       }
     },
     "rankingAlgorithm": {

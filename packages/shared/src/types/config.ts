@@ -2192,6 +2192,24 @@ export type EmailConfig =
 // ─── Trace types ─────────────────────────────────────────────────────────────
 
 /** A single entry in a request trace log */
+/**
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * models, what the model named by the client put out of reach. Prices are the average of input and output,
+ * USD per 1M tokens.
+ */
+export interface PromotionGuardTrace {
+  /** Model name the client sent. */
+  requested: string;
+  /** Models of the router that name designates. */
+  matched: string[];
+  /** Highest price a candidate may have. Null = the requested model has no price, so nothing is excluded. */
+  ceiling: number | null;
+  /** Candidates removed before policies, ranking and fallback because they cost more. */
+  excluded: { model: string; price: number }[];
+  /** Candidates kept because their price is unknown and cannot be compared. */
+  priceUnknown: string[];
+}
+
 export interface TraceEntry {
   panel: string;
   message: string;

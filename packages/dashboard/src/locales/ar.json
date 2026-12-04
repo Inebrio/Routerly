@@ -748,6 +748,17 @@
         "routerResponse": "استجابة الموجّه",
         "modelRequest": "طلب النموذج",
         "modelResponse": "استجابة النموذج"
+      },
+      "promotionGuard": {
+        "title": "بلا ترقية",
+        "requested": "النموذج المطلوب",
+        "matched": "نموذج هذا الموجّه",
+        "ceiling": "سقف السعر (متوسط الإدخال والإخراج)",
+        "perMillion": "{{price}} لكل 1M رمز",
+        "unknown": "السعر غير معروف",
+        "noCeiling": "النموذج المطلوب ليس له سعر: لم يُستبعد أي نموذج.",
+        "excluded": "مستبعدة لأن تكلفتها أعلى",
+        "keptUnknown": "محتفظ بها، السعر غير معروف (تتعذر المقارنة)"
       }
     },
     "rankingAlgorithm": {

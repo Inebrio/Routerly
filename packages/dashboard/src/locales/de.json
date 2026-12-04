@@ -748,6 +748,17 @@
         "routerResponse": "Router-Antwort",
         "modelRequest": "Modell-Anfrage",
         "modelResponse": "Modell-Antwort"
+      },
+      "promotionGuard": {
+        "title": "Kein Upgrade",
+        "requested": "Angefordertes Modell",
+        "matched": "Modell dieses Routers",
+        "ceiling": "Preisobergrenze (Mittel aus Eingabe und Ausgabe)",
+        "perMillion": "{{price}} pro 1M Tokens",
+        "unknown": "Preis unbekannt",
+        "noCeiling": "Das angeforderte Modell hat keinen Preis: Kein Modell wurde ausgeschlossen.",
+        "excluded": "Ausgeschlossen, weil sie mehr kosten",
+        "keptUnknown": "Beibehalten, Preis unbekannt (nicht vergleichbar)"
       }
     },
     "rankingAlgorithm": {

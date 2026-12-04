@@ -748,6 +748,17 @@
         "routerResponse": "Router cavabı",
         "modelRequest": "Model sorğusu",
         "modelResponse": "Model cavabı"
+      },
+      "promotionGuard": {
+        "title": "Yüksəltmə yoxdur",
+        "requested": "Tələb olunan model",
+        "matched": "Bu marşrutlaşdırıcının modeli",
+        "ceiling": "Qiymət tavanı (giriş və çıxışın ortası)",
+        "perMillion": "1M token üçün {{price}}",
+        "unknown": "Qiymət naməlumdur",
+        "noCeiling": "Tələb olunan modelin qiyməti yoxdur: heç bir model kənarda qalmadı.",
+        "excluded": "Daha baha olduqları üçün kənarda qalanlar",
+        "keptUnknown": "Saxlanılanlar, qiymət naməlumdur (müqayisə edilmir)"
       }
     },
     "rankingAlgorithm": {

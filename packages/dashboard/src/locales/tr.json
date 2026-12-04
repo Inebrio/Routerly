@@ -748,6 +748,17 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "promotionGuard": {
+        "title": "Yükseltme yok",
+        "requested": "İstenen model",
+        "matched": "Bu yönlendiricinin modeli",
+        "ceiling": "Fiyat tavanı (girdi ve çıktı ortalaması)",
+        "perMillion": "1M token başına {{price}}",
+        "unknown": "Fiyat bilinmiyor",
+        "noCeiling": "İstenen modelin fiyatı yok: hiçbir model dışarıda bırakılmadı.",
+        "excluded": "Daha pahalı oldukları için dışarıda bırakılanlar",
+        "keptUnknown": "Tutulanlar, fiyatı bilinmiyor (karşılaştırılamaz)"
       }
     },
     "rankingAlgorithm": {

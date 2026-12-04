@@ -748,6 +748,17 @@
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "promotionGuard": {
+        "title": "不升级",
+        "requested": "请求的模型",
+        "matched": "此路由器的模型",
+        "ceiling": "价格上限（输入与输出的平均值）",
+        "perMillion": "每 100 万 token {{price}}",
+        "unknown": "价格未知",
+        "noCeiling": "请求的模型没有价格：未排除任何模型。",
+        "excluded": "因价格更高而排除",
+        "keptUnknown": "已保留，价格未知（无法比较）"
       }
     },
     "rankingAlgorithm": {

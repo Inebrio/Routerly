@@ -748,6 +748,17 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "promotionGuard": {
+        "title": "Geen opwaardering",
+        "requested": "Gevraagd model",
+        "matched": "Model van deze router",
+        "ceiling": "Prijsplafond (gemiddelde van invoer en uitvoer)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Prijs onbekend",
+        "noCeiling": "Het gevraagde model heeft geen prijs: er is geen model uitgesloten.",
+        "excluded": "Uitgesloten omdat ze meer kosten",
+        "keptUnknown": "Behouden, prijs onbekend (niet vergelijkbaar)"
       }
     },
     "rankingAlgorithm": {

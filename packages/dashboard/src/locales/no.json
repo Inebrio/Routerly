@@ -748,6 +748,17 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "promotionGuard": {
+        "title": "Ingen oppgradering",
+        "requested": "Forespurt modell",
+        "matched": "Modell i denne ruteren",
+        "ceiling": "Pristak (gjennomsnitt av inndata og utdata)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Ukjent pris",
+        "noCeiling": "Den forespurte modellen har ingen pris: ingen modell ble utelatt.",
+        "excluded": "Utelatt fordi de koster mer",
+        "keptUnknown": "Beholdt, ukjent pris (kan ikke sammenlignes)"
       }
     },
     "rankingAlgorithm": {
