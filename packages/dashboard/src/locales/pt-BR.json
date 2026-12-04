@@ -676,6 +676,7 @@
         "not_found": "modelo não encontrado",
         "not_decision_model": "o modelo não é um modelo de decisão",
         "privacy_ineligible": "excluído pelos requisitos de privacidade",
+        "budget_exhausted": "orçamento ou limite esgotado",
         "timeout": "tempo esgotado",
         "unreachable": "serviço inacessível",
         "upstream_error": "o provedor respondeu com um erro",
@@ -2759,6 +2760,10 @@
         "legendYes": "o modelo consegue fazer",
         "legendNo": "requisições que precisam disso pulam este modelo",
         "items": {
+          "decision": {
+            "label": "Modelo de decisão",
+            "hint": "Responde às decisões de roteamento por chat, sem atender requisições de chat"
+          },
           "tools": {
             "label": "Chamada de ferramentas",
             "hint": "Chamadas de funções e ferramentas"

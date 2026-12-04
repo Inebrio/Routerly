@@ -676,6 +676,7 @@
         "not_found": "modellen ble ikke funnet",
         "not_decision_model": "modellen er ikke en beslutningsmodell",
         "privacy_ineligible": "utelukket av personvernkravene",
+        "budget_exhausted": "budsjett eller grense nådd",
         "timeout": "tidsgrensen er nådd",
         "unreachable": "tjenesten kan ikke nås",
         "upstream_error": "leverandøren svarte med en feil",
@@ -2759,6 +2760,10 @@
         "legendYes": "modellen kan gjøre det",
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
+          "decision": {
+            "label": "Beslutningsmodell",
+            "hint": "Besvarer rutingbeslutninger via chat uten å betjene chatforespørsler"
+          },
           "tools": {
             "label": "Verktøykall",
             "hint": "Funksjons- og verktøykall"

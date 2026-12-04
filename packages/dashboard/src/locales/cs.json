@@ -676,6 +676,7 @@
         "not_found": "model nenalezen",
         "not_decision_model": "model není rozhodovací model",
         "privacy_ineligible": "vyloučen požadavky na soukromí",
+        "budget_exhausted": "vyčerpán rozpočet nebo limit",
         "timeout": "vypršel časový limit",
         "unreachable": "služba je nedostupná",
         "upstream_error": "poskytovatel odpověděl chybou",
@@ -2759,6 +2760,10 @@
         "legendYes": "model to umí",
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
+          "decision": {
+            "label": "Rozhodovací model",
+            "hint": "Odpovídá na rozhodovací otázky přes chat, nepřijímá chatové požadavky"
+          },
           "tools": {
             "label": "Volání nástrojů",
             "hint": "Volání funkcí a nástrojů"

@@ -676,6 +676,7 @@
         "not_found": "modeli haikupatikana",
         "not_decision_model": "modeli hii si modeli ya maamuzi",
         "privacy_ineligible": "imeondolewa na masharti ya faragha",
+        "budget_exhausted": "bajeti au kikomo kimefikiwa",
         "timeout": "muda umeisha",
         "unreachable": "huduma haipatikani",
         "upstream_error": "mtoa huduma amejibu kwa hitilafu",
@@ -2759,6 +2760,10 @@
         "legendYes": "modeli inaweza kufanya hivyo",
         "legendNo": "maombi yanayoihitaji huruka modeli hii",
         "items": {
+          "decision": {
+            "label": "Muundo wa uamuzi",
+            "hint": "Hujibu maamuzi ya uelekezaji kupitia gumzo, bila kuhudumia maombi ya gumzo"
+          },
           "tools": {
             "label": "Kuita zana",
             "hint": "Miito ya kazi na zana"

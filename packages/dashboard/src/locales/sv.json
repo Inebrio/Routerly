@@ -676,6 +676,7 @@
         "not_found": "modellen hittades inte",
         "not_decision_model": "modellen är inte en beslutsmodell",
         "privacy_ineligible": "utesluten av integritetskraven",
+        "budget_exhausted": "budget eller gräns nådd",
         "timeout": "tidsgränsen nåddes",
         "unreachable": "tjänsten kan inte nås",
         "upstream_error": "leverantören svarade med ett fel",
@@ -2759,6 +2760,10 @@
         "legendYes": "modellen kan göra det",
         "legendNo": "förfrågningar som kräver det hoppar över modellen",
         "items": {
+          "decision": {
+            "label": "Beslutsmodell",
+            "hint": "Svarar på routingbeslut via chatt, utan att betjäna chattförfrågningar"
+          },
           "tools": {
             "label": "Verktygsanrop",
             "hint": "Funktions- och verktygsanrop"

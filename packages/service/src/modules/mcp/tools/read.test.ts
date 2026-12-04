@@ -92,6 +92,18 @@ describe('listModelsTool', () => {
     expect(listModelsTool.requires.key).toBe('catalog.registry')
   })
 
+
+  it('marks a decision model with decision: true, and leaves chat models without the flag (ROUT-1105)', async () => {
+    mockModels([
+      model(),
+      model({ id: 'custom/decider', provider: 'custom', capabilities: { decision: true, json: true } }),
+    ])
+    const res = await listModelsTool.handler({}, emptyAuthCtx)
+    const byId = Object.fromEntries((JSON.parse(res.content[0]!.text) as Array<Record<string, unknown>>).map(m => [m['id'], m]))
+    expect(byId['custom/decider']).toMatchObject({ decision: true, enabled: true })
+    expect(byId['openai/gpt-4o']).not.toHaveProperty('decision')
+  })
+
   it('lists id/provider/contextWindow for each configured model', async () => {
     mockModels([
       model(),

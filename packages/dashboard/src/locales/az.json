@@ -676,6 +676,7 @@
         "not_found": "model tapılmadı",
         "not_decision_model": "model qərar modeli deyil",
         "privacy_ineligible": "məxfilik tələbləri ilə istisna edildi",
+        "budget_exhausted": "büdcə və ya limit tükənib",
         "timeout": "vaxt limiti bitdi",
         "unreachable": "xidmət əlçatan deyil",
         "upstream_error": "provayder xəta ilə cavab verdi",
@@ -2759,6 +2760,10 @@
         "legendYes": "model bunu edə bilir",
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
+          "decision": {
+            "label": "Qərar modeli",
+            "hint": "Yönləndirmə qərarlarına söhbət üzrə cavab verir, söhbət sorğularına xidmət etmir"
+          },
           "tools": {
             "label": "Alət çağırışı",
             "hint": "Funksiya və alət çağırışları"

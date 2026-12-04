@@ -676,6 +676,7 @@
         "not_found": "a modell nem található",
         "not_decision_model": "a modell nem döntési modell",
         "privacy_ineligible": "az adatvédelmi követelmények kizárták",
+        "budget_exhausted": "kimerült a keret vagy a korlát",
         "timeout": "lejárt az időkorlát",
         "unreachable": "a szolgáltatás nem érhető el",
         "upstream_error": "a szolgáltató hibával válaszolt",
@@ -2759,6 +2760,10 @@
         "legendYes": "a modell képes rá",
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
+          "decision": {
+            "label": "Döntési modell",
+            "hint": "Chaten keresztül válaszol az útválasztási döntésekre, chat-kéréseket nem szolgál ki"
+          },
           "tools": {
             "label": "Eszközhívás",
             "hint": "Függvény- és eszközhívások"

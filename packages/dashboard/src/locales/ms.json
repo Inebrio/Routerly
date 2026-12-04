@@ -676,6 +676,7 @@
         "not_found": "model tidak ditemui",
         "not_decision_model": "model ini bukan model keputusan",
         "privacy_ineligible": "dikecualikan oleh keperluan privasi",
+        "budget_exhausted": "bajet atau had sudah habis",
         "timeout": "had masa dicapai",
         "unreachable": "perkhidmatan tidak dapat dicapai",
         "upstream_error": "pembekal menjawab dengan ralat",
@@ -2759,6 +2760,10 @@
         "legendYes": "model boleh melakukannya",
         "legendNo": "permintaan yang memerlukannya melangkau model ini",
         "items": {
+          "decision": {
+            "label": "Model keputusan",
+            "hint": "Menjawab keputusan penghalaan melalui sembang, tanpa melayani permintaan sembang"
+          },
           "tools": {
             "label": "Panggilan alat",
             "hint": "Panggilan fungsi dan alat"

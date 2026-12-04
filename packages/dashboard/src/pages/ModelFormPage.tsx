@@ -172,13 +172,13 @@ const EMPTY_TIER: TierRow = {
   cache: '',
 };
 
-/** `decision` is derived from the provider, never edited. */
-const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
+/** `decision` (ROUT-1105) is declared on a chat provider; a decision provider derives it (its own branch in the form). */
+const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS;
 
-/** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
+/** Declared capabilities as the form edits them: canonical `tools`; `decision` kept when declared true. */
 function editableCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities {
-  const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
-  return rest;
+  const { decision, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  return decision === true ? { ...rest, decision: true } : rest;
 }
 
 const EMPTY_FORM = {
@@ -1038,6 +1038,7 @@ export function ModelFormPage() {
                   </ul>
                 );
               })()}
+              {caps.decision === true && <DecisionEgressNotice />}
             </>
             )}
           </div>

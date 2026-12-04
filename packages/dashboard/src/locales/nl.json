@@ -676,6 +676,7 @@
         "not_found": "model niet gevonden",
         "not_decision_model": "het model is geen beslissingsmodel",
         "privacy_ineligible": "uitgesloten door de privacyvereisten",
+        "budget_exhausted": "budget of limiet bereikt",
         "timeout": "tijdslimiet bereikt",
         "unreachable": "dienst niet bereikbaar",
         "upstream_error": "de provider antwoordde met een fout",
@@ -2759,6 +2760,10 @@
         "legendYes": "het model kan het",
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
+          "decision": {
+            "label": "Beslismodel",
+            "hint": "Beantwoordt routeringsbeslissingen via chat, zonder chatverzoeken te bedienen"
+          },
           "tools": {
             "label": "Tool-aanroepen",
             "hint": "Functie- en tool-aanroepen"

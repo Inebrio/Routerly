@@ -676,6 +676,7 @@
         "not_found": "model bulunamadı",
         "not_decision_model": "model bir karar modeli değil",
         "privacy_ineligible": "gizlilik gereksinimleri nedeniyle hariç tutuldu",
+        "budget_exhausted": "bütçe veya sınır doldu",
         "timeout": "zaman sınırı aşıldı",
         "unreachable": "hizmete ulaşılamıyor",
         "upstream_error": "sağlayıcı bir hatayla yanıt verdi",
@@ -2759,6 +2760,10 @@
         "legendYes": "model bunu yapabilir",
         "legendNo": "bunu gerektiren istekler bu modeli atlar",
         "items": {
+          "decision": {
+            "label": "Karar modeli",
+            "hint": "Yönlendirme kararlarını sohbet üzerinden yanıtlar, sohbet isteklerine hizmet etmez"
+          },
           "tools": {
             "label": "Araç çağırma",
             "hint": "Fonksiyon ve araç çağrıları"

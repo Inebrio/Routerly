@@ -676,6 +676,7 @@
         "not_found": "modèle introuvable",
         "not_decision_model": "le modèle n'est pas un modèle de décision",
         "privacy_ineligible": "exclu par les exigences de confidentialité",
+        "budget_exhausted": "budget ou limite atteint",
         "timeout": "délai dépassé",
         "unreachable": "service injoignable",
         "upstream_error": "le fournisseur a répondu par une erreur",
@@ -2759,6 +2760,10 @@
         "legendYes": "le modèle en est capable",
         "legendNo": "les requêtes qui en ont besoin ignorent ce modèle",
         "items": {
+          "decision": {
+            "label": "Modèle de décision",
+            "hint": "Répond aux décisions de routage par chat, sans servir les requêtes de chat"
+          },
           "tools": {
             "label": "Appel d'outils",
             "hint": "Appels de fonctions et d'outils"

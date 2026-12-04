@@ -1,5 +1,6 @@
-import type { ModelConfig, TraceEntry } from '@routerly/shared';
+import { isDecisionModel, type ModelConfig, type TraceEntry } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
+import { chatDecide } from './chat.js';
 import { typesafeDecide } from './typesafe.js';
 import type { DecisionOptions, DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
@@ -7,12 +8,13 @@ export type { DecisionQuestion, DecisionAnswer, DecisionResult, DecisionOptions,
 
 type Decide = (model: ModelConfig, state: string, questions: Record<string, DecisionQuestion>, opts?: DecisionOptions) => Promise<DecisionResult>;
 
+/** Decision providers with their own protocol. Any other model is a decision model only when its operator declared it (ROUT-1105): chat. */
 const VENDORS: Record<string, Decide> = { typesafe: typesafeDecide };
 
 /** Ask a decision model. Throws on any failure; features must use decideSafe. */
 export function decide(model: ModelConfig, state: string, questions: Record<string, DecisionQuestion>, opts?: DecisionOptions): Promise<DecisionResult> {
-  const vendor = VENDORS[model.provider];
-  if (!vendor) return Promise.reject(new Error(`Provider "${model.provider}" is not a decision provider`));
+  const vendor = VENDORS[model.provider] ?? (isDecisionModel(model) ? chatDecide : undefined);
+  if (!vendor) return Promise.reject(new Error(`Model "${model.id}" is not a decision model`));
   return vendor(model, state, questions, opts);
 }
 

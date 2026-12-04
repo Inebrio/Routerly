@@ -26,7 +26,7 @@ import {
 } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
 import { decideSafe, decisionTraceEntry } from '../decision/dispatch.js';
-import { trackDecisionCall } from '../decision/reserves.js';
+import { checkDecisionLimits, trackDecisionCall } from '../decision/reserves.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isReasoningModel, REASONING_HEADROOM_TOKENS } from '../provider/judge-sampling.js';
 import { llmChat, type LLMCallContext } from '../reverse-proxy/execute.js';
@@ -93,6 +93,8 @@ export interface CallPolicyDeps {
   requirements: (router: RouterConfig) => Promise<PrivacyRequirements>;
   /** Records a decision call; the llm policy is recorded by `llmChat`. */
   track: typeof trackUsage;
+  /** The model's limits (budget, privacy) judge a decision call before it is sent (ROUT-1105). */
+  limits: typeof checkDecisionLimits;
 }
 
 /** 1 for the recommended tier, 0.4 for the next one, 0 for the farthest: a near miss still counts. */
@@ -255,11 +257,11 @@ const LEVEL_CRITERIA: Record<'effort' | 'verbosity', Record<string, string>> = {
 };
 const LENGTH_CRITERIA = ['a line or two', 'a short paragraph', 'a few paragraphs', 'a long answer', 'a very long, structured answer'];
 
-/** Score s (1..5, possibly fractional) of the length question to an output cap: linear between the range ends. */
-export function capFromScore(score: number, range: [number, number]): number {
+/** Score s (0..N-1, the TypeSafe spec and the decision policy: index of the criterion) to an output cap: linear between the range ends. */
+export function capFromScore(score: number, range: [number, number], maxScore = LENGTH_CRITERIA.length - 1): number {
   // ponytail: linear scale, a logarithmic one if the model proves imprecise on high caps.
-  const s = Math.min(5, Math.max(1, score));
-  return Math.round(range[0] + ((s - 1) / 4) * (range[1] - range[0]));
+  const s = Math.min(maxScore, Math.max(0, score));
+  return Math.round(range[0] + (s / maxScore) * (range[1] - range[0]));
 }
 
 function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: CallPolicyDeps, modelId: string | undefined, mode: CallPolicyMode, ranges: CallValueRanges): PolicyRun {
@@ -268,6 +270,8 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
     if (!model) throw new Error(`model ${modelId ?? '(none)'} not found`);
     if (!isDecisionModel(model)) throw new Error(`model ${model.id} is not a decision model`);
     await assertPrivacyEligible(model, env, deps);
+    // A refused call is recorded by the budget check itself, so it is not tracked again below.
+    await deps.limits(model, { router: env.router, ...(env.token ? { token: env.token } : {}), traceId: env.traceId, emit: env.emit });
     const questions: Parameters<CallPolicyDeps['decide']>[2] = {
       complexity: { type: 'choice', instructions: 'How much reasoning effort does answering this request need?', criteria: { low: 'simple, factual or mechanical request', medium: 'some reasoning or several steps', high: 'hard problem, deep multi-step reasoning or long structured output' } },
     };
@@ -333,6 +337,7 @@ export async function decideCallConfig(
     decide: decideSafe,
     requirements: resolvePrivacyRequirements,
     track: trackUsage,
+    limits: checkDecisionLimits,
     ...env.deps,
   };
 

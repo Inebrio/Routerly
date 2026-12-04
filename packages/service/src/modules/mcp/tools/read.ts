@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -32,6 +32,8 @@ const publicModel = (m: EffectiveModel) => ({
   contextWindow: m.contextWindow,
   enabled: isModelRoutable(m),
   status: statusText(m),
+  // A decision model (ROUT-1105) answers decision questions and never serves chat; absent for chat models.
+  ...(isDecisionModel(m) ? { decision: true } : {}),
 })
 
 /**
