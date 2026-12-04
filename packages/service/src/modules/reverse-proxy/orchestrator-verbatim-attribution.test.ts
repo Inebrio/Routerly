@@ -211,6 +211,16 @@ describe('limits count the forwarded calls (AC5)', () => {
   }
   const pair = () => ({ ma: model('anthropic'), mb: model('anthropic-oauth') })
 
+  it('the ranking of the orchestrator: with fairness, the candidate that just served goes second', async () => {
+    const { ma, mb } = pair()
+    const a = router([ma]); const b = router([mb]); const o = orchestratorOf([a, b], { policies: [{ type: 'fairness', enabled: true }] })
+    await seed([a, b, o], [ma, mb])
+    expect((await call(o)).statusCode).toBe(200)
+    expect((await records(1, a, b, o))[0]!.routerId).toBe(a.id)
+    expect((await call(o)).statusCode).toBe(200)
+    expect((await records(2, a, b, o))[1]!.routerId).toBe(b.id)
+  })
+
   it('the candidate limit of the orchestrator', async () => {
     const { ma, mb } = pair()
     const a = router([ma]); const b = router([mb])
