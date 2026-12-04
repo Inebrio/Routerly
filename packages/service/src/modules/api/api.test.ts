@@ -5284,6 +5284,38 @@ describe('PUT /api/routers/:id', () => {
     expect(JSON.parse(res.body).name).toBe('New Name')
   })
 
+  it('keeps each row\'s enabled flag and limits when the order changes (ROUT-1116)', async () => {
+    setupAdminAuth()
+    const limits = [{ metric: 'calls', value: 5, window: 'day' }]
+    const router = {
+      id: 'p1', name: 'R', tokens: [], members: [],
+      models: [
+        { modelId: 'm1', enabled: false, limits, limitsMode: 'extend', prompt: 'old' },
+        { modelId: 'm2' },
+      ],
+    }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [router]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/routers/p1',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ models: [{ modelId: 'm2' }, { modelId: 'm1', prompt: 'new' }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json().models).toEqual([
+      { modelId: 'm2' },
+      { modelId: 'm1', enabled: false, limits, limitsMode: 'extend', prompt: 'new' },
+    ])
+  })
+
   it('redacts tokens in response when router has tokens (line 915 map callback)', async () => {
     // Router has a token → t => ({ ...t, token: undefined }) map callback is exercised
     setupAdminAuth()

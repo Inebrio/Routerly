@@ -314,20 +314,26 @@ export const metricsSnapshotTool: McpToolEntry = {
 
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count). Derived straight from authCtx.routers, so a router outside the
+ * model count, models in order). Derived straight from authCtx.routers, so a router outside the
  * owner's scope can never appear in the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, and the target models in routing order). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     return jsonResult(
-      authCtx.routers.map((p) => ({ id: p.id, name: p.name, modelCount: p.models.length })),
+      authCtx.routers.map((p) => ({
+        id: p.id,
+        name: p.name,
+        modelCount: p.models.length,
+        // Routing order of the target models (ROUT-1116): the list order is the weight.
+        models: p.models.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
+      })),
     )
   },
 }

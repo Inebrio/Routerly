@@ -856,6 +856,15 @@ Examples:
         const router = await resolveRouter(nameOrId);
         const order = modelIdsStr.split(',').map(s => s.trim()).filter(Boolean);
         const existing = router.models;
+        // Unknown or repeated ids are refused before any write (ROUT-1116): a typo must not pass silently.
+        const unknown = order.filter(id => !existing.some(m => m.modelId === id));
+        const repeated = [...new Set(order.filter((id, i) => order.indexOf(id) !== i))];
+        if (unknown.length || repeated.length) {
+          const parts: string[] = [];
+          if (unknown.length) parts.push(`not in "${router.name}": ${unknown.join(', ')}`);
+          if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`);
+          throw new Error(`Model order refused, nothing changed (${parts.join('; ')}). Run \`routerly router model list ${router.name}\` to see the models.`);
+        }
         // Place models matching the order first, then append any not mentioned
         const reordered: RouterModelRef[] = [];
         for (const id of order) {
@@ -2213,12 +2222,12 @@ Examples:
           console.log(chalk.gray('    (none)'));
         } else {
           const known = await modelsById();
-          for (const m of router.models) {
+          router.models.forEach((m, i) => {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
             const inst = known.get(m.modelId);
             const flag = inst && !isModelRoutable(inst) ? chalk.yellow(` [${modelStatusText(inst)}]`) : '';
-            console.log(`    • ${m.modelId}${flag}${prompt}`);
-          }
+            console.log(`    ${i + 1}. ${m.modelId}${flag}${prompt}`);
+          });
         }
 
         // Candidates (orchestrator only)

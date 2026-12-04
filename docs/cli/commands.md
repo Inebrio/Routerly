@@ -1143,7 +1143,10 @@ there is no prompt to set.
 Reorder target models: a comma-separated list of model IDs in the desired
 order. Any model not mentioned is appended at the end, in its current
 relative order. `__passthrough__` can appear anywhere in the list, including
-first or last.
+first or last. An ID that is not a model of the router, or that is repeated,
+is refused (exit 1) and the router is not changed; the message names the IDs.
+Each model keeps its prompt, `enabled` flag and limits. `router show` numbers
+the target models 1..n in this order.
 
 ```bash
 routerly router model reorder my-api openai/gpt-5.2,anthropic/claude-opus-4-6
@@ -3444,6 +3447,8 @@ routerly mcp tools
 │ create_router_token │ write │ config.store          │ token:write   │
 ├──────────────────────┼───────┼───────────────────────┼───────────────┤
 │ toggle_model         │ write │ config.store          │ router:write │
+├──────────────────────┼───────┼───────────────────────┼───────────────┤
+│ reorder_router_models │ write │ config.store         │ router:write │
 └──────────────────────┴───────┴───────────────────────┴───────────────┘
 ```
 
