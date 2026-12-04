@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Otimizadores",
         "routerOverhead": "Sobrecarga do router",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Em cache",
+        "latency": "Latência",
+        "ttft": "TTFT",
+        "speed": "Velocidade",
+        "calls": "chamadas",
+        "cost": "custo",
+        "outcome": "resultado",
+        "model": "modelo",
+        "steps": "etapas",
+        "saved": "poupado",
+        "checks": "verificações"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
@@ -561,6 +573,10 @@
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "CLASSIFICAÇÃO FINAL",
+      "toolLoopKept": {
+        "title": "Mesmo modelo durante o uso de ferramentas",
+        "text": "Os resultados das ferramentas deste turno seguem para o modelo escolhido na primeira ronda: {{model}}."
+      },
       "noRankingData": "Sem dados de classificação (registo pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
       "weight": "peso {{value}}",
@@ -681,6 +697,13 @@
         "no_signal": "nenhuma política distingue os candidatos"
       },
       "providerError": "Resposta do fornecedor",
+      "compat": {
+        "title": "Raciocínio desativado",
+        "reason": {
+          "missing_reasoning": "Uma volta anterior com chamadas de ferramentas não tem raciocínio para devolver, por isso o modo de raciocínio está desativado nesta chamada.",
+          "upstream_400_retry": "O fornecedor recusou o pedido por falta de raciocínio: a chamada foi repetida uma vez com o modo de raciocínio desativado."
+        }
+      },
       "quota": {
         "sourceMeasured": "Medido pelo Routerly",
         "demotesTitle": "Modelos movidos para o último lugar",
@@ -697,7 +720,15 @@
         "sourceDeclared": "Declarado",
         "demoted": "despromovido",
         "priority": "Prioridade router",
-        "sourceHeader": "Cabeçalho do fornecedor"
+        "sourceHeader": "Cabeçalho do fornecedor",
+        "lastResortTitle": "Modelos com quota por último",
+        "lastResortBy": "Consome uma quota: {{reason}}",
+        "lastResortLabel": "modelos com quota por último",
+        "reason": {
+          "subscription": "subscrição",
+          "flag": "marcado como com quota",
+          "declared-window": "janela de quota declarada"
+        }
       },
       "decisionPolicy": {
         "abstained": "Não atuou",
@@ -1914,6 +1945,13 @@
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
         "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma pesquisa web), o cliente executa a ferramenta e envia o resultado de volta como um novo pedido, por isso uma resposta pode exigir várias rondas. Ligado: cada ronda vai para o modelo escolhido na primeira ronda, sem novo encaminhamento, pelo que a resposta não muda de modelo a meio e é mais rápida. Se esse modelo já não estiver disponível, o encaminhamento escolhe novamente. Desligado: cada ronda é novamente encaminhada e um modelo diferente pode responder.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em cada ronda",
+        "allowCacheRewrites": "Permitir reescrever a parte da conversa em cache",
+        "allowCacheRewritesHint": "Os otimizadores e o compactador podem reescrever a parte da conversa já enviada a um provedor com cache de prompt. A reescrita quebra o cache, então a próxima requisição paga preço integral por essa parte. Desligado: essa parte nunca é reescrita. Requer a permissão de otimizadores.",
+        "allowCacheRewritesToggle": "Permitir reescrever a parte em cache",
+        "allowCacheRewritesNoPermission": "Você precisa da permissão optimizers:manage para alterar isto.",
+        "allowCostlierModels": "Permitir um modelo mais caro",
+        "allowCostlierModelsHint": "O roteador pode atender com um modelo mais caro que o solicitado pelo cliente. Desligado: nunca atende com um modelo mais caro que o solicitado.",
+        "allowCostlierModelsToggle": "Permitir atender com um modelo mais caro",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também enviar os eventos deste router para estes canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Guardar alterações",
@@ -1922,7 +1960,10 @@
         "createPassthrough": "Criar passthrough",
         "quotaPriorityHint": "Um router prioritário continua a usar um modelo com quota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade quota",
-        "quotaPriorityToggle": "Priority router para a quota"
+        "quotaPriorityToggle": "Priority router para a quota",
+        "quotaLastResort": "Modelos com quota por último",
+        "quotaLastResortHint": "Um modelo que consome uma quota (uma subscrição ou uma janela de quota declarada) fica depois dos outros modelos deste router. Nada é removido: se restarem apenas modelos com quota, continuam a ser servidos. Um modelo que o pedido nomeia explicitamente não é movido.",
+        "quotaLastResortToggle": "Enviar modelos com quota por último"
       }
     },
     "orchestrator": {
@@ -1969,6 +2010,7 @@
       "targetModels": {
         "heading": "Modelos de destino",
         "hint": "Defina o conjunto de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o router de IA sobre quando escolher cada modelo.",
+        "orderHint": "A ordem não altera as pontuações. Modelos com pontuação igual são testados nesta ordem depois do primeiro escolhido; num router passthrough, a posição da entrada passthrough define o comportamento predefinido.",
         "endpointModel": "Modelo de ponto final",
         "selectModel": "Selecionar modelo",
         "promptDefinition": "Definição de prompt",
@@ -2567,6 +2609,13 @@
         "authorizeFirst": "Autorize com o GitHub antes de guardar.",
         "noAccess": "Esta conta não tem acesso ao GitHub Copilot.",
         "unreachable": "Não foi possível contactar o GitHub. Tente novamente."
+      },
+      "quotaBased": {
+        "label": "Modelos com quota",
+        "hint": "Sim: os modelos consomem uma quota (plano ou subscrição). Não: pagamento por utilização, mesmo num fornecedor de subscrição. Automático: decidido pelo fornecedor e pelas janelas de quota declaradas.",
+        "auto": "Automático",
+        "yes": "Sim",
+        "no": "Não"
       }
     },
     "tree": {

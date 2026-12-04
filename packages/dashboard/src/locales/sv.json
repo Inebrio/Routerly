@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimerare",
         "routerOverhead": "Routerbelastning",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Cachad",
+        "latency": "Latens",
+        "ttft": "TTFT",
+        "speed": "Hastighet",
+        "calls": "anrop",
+        "cost": "kostnad",
+        "outcome": "resultat",
+        "model": "modell",
+        "steps": "steg",
+        "saved": "sparat",
+        "checks": "kontroller"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -561,6 +573,10 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
+      "toolLoopKept": {
+        "title": "Samma modell under användning av verktyg",
+        "text": "Verktygsresultat i denna tur går till modellen som valdes i första omgången: {{model}}."
+      },
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
       "policyScores": "PRINCIPPOÄNG",
       "weight": "vikt {{value}}",
@@ -681,6 +697,13 @@
         "no_signal": "ingen policy skiljer kandidaterna åt"
       },
       "providerError": "Leverantörens svar",
+      "compat": {
+        "title": "Resonemang avstängt",
+        "reason": {
+          "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
+          "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mätt av Routerly",
         "demotesTitle": "Modeller flyttats sist",
@@ -697,7 +720,15 @@
         "sourceDeclared": "Angiven",
         "demoted": "flyttad sist",
         "priority": "Prioriterad router",
-        "sourceHeader": "Leverantörsrubrik"
+        "sourceHeader": "Leverantörsrubrik",
+        "lastResortTitle": "Kvotmodeller sist",
+        "lastResortBy": "Förbrukar en kvot: {{reason}}",
+        "lastResortLabel": "kvotmodeller sist",
+        "reason": {
+          "subscription": "prenumeration",
+          "flag": "markerad som kvotbaserad",
+          "declared-window": "angivet kvotfönster"
+        }
       },
       "decisionPolicy": {
         "abstained": "Agerade inte",
@@ -1914,6 +1945,13 @@
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
+        "allowCacheRewrites": "Tillåt omskrivning av den cachade delen av konversationen",
+        "allowCacheRewritesHint": "Optimerare och kompaktorn får skriva om den del av konversationen som redan skickats till en leverantör med promptcache. Omskrivningen bryter cachen, så nästa förfrågan betalar fullt pris för den delen. Av: den delen skrivs aldrig om. Kräver behörigheten för optimerare.",
+        "allowCacheRewritesToggle": "Tillåt omskrivning av den cachade delen",
+        "allowCacheRewritesNoPermission": "Du behöver behörigheten optimizers:manage för att ändra detta.",
+        "allowCostlierModels": "Tillåt en dyrare modell",
+        "allowCostlierModelsHint": "Routern får använda en dyrare modell än den klienten bad om. Av: den använder aldrig en dyrare modell än den som begärts.",
+        "allowCostlierModelsToggle": "Tillåt användning av en dyrare modell",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -1922,7 +1960,10 @@
         "createPassthrough": "Skapa passthrough",
         "quotaPriorityHint": "En prioriterad router fortsätter att använda en kvotbaserad modell även under reserven i policyn „$t(common.routingPolicies.labels.quota-reserve)“; under reserven provar de övriga routrarna pay-per-use-modellerna först. Det spelar bara roll när routern använder den policyn.",
         "quotaPriority": "Kvotprioritet",
-        "quotaPriorityToggle": "Prioriterad router för kvoten"
+        "quotaPriorityToggle": "Prioriterad router för kvoten",
+        "quotaLastResort": "Kvotmodeller sist",
+        "quotaLastResortHint": "En modell som förbrukar en kvot (en prenumeration eller ett angivet kvotfönster) hamnar efter de andra modellerna i den här routern. Inget tas bort: finns bara kvotmodeller kvar används de ändå. En modell som förfrågan uttryckligen anger flyttas inte.",
+        "quotaLastResortToggle": "Skicka kvotmodeller sist"
       }
     },
     "orchestrator": {
@@ -1969,6 +2010,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definiera poolen av modeller som principerna kommer att filtrera och välja från. Valfria instruktioner instruerar AI-routern om när varje modell ska väljas.",
+        "orderHint": "Ordningen ändrar inte poängen. Modeller med lika poäng prövas i denna ordning efter den först valda; i en passthrough-router avgör passthrough-postens placering standardbeteendet.",
         "endpointModel": "Slutpunktsmodell",
         "selectModel": "Välj modell",
         "promptDefinition": "Instruktionsdefinition",
@@ -2567,6 +2609,13 @@
         "authorizeFirst": "Auktorisera med GitHub innan du sparar.",
         "noAccess": "Det här kontot har inte åtkomst till GitHub Copilot.",
         "unreachable": "Det gick inte att nå GitHub. Försök igen."
+      },
+      "quotaBased": {
+        "label": "Kvotbaserade modeller",
+        "hint": "Ja: modellerna förbrukar en kvot (abonnemang eller paket). Nej: betalning per användning, även hos en prenumerationsleverantör. Automatiskt: avgörs av leverantören och de angivna kvotfönstren.",
+        "auto": "Automatiskt",
+        "yes": "Ja",
+        "no": "Nej"
       }
     },
     "tree": {

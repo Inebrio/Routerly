@@ -1465,6 +1465,29 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
+  it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
+    expect(screen.getByText('Reasoning turned off')).toBeTruthy();
+    expect(screen.getByText(/retried once with the reasoning mode off/)).toBeTruthy();
+    expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
+    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
+  it('shows the model, its reason, and the demotion by quota models last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { claude: ['quota-last-resort'] } } }} />);
+    expect(screen.getByText(/quota models last/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
@@ -1861,6 +1884,23 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
       }} />
     );
     expect(container.textContent).not.toContain('—');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)', () => {
+  it('says the turn kept the first round model, in a sentence instead of the raw note and list', () => {
+    const { container } = render(
+      <TraceEntryRenderer entry={{
+        message: 'router:result',
+        panel: 'router-response',
+        details: { note: 'tool_loop_model_kept', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] },
+      }} />
+    );
+    const line = screen.getByTestId('trace-tool-loop-kept');
+    expect(line.textContent).toContain('openai/c');
+    expect(line.textContent).not.toContain('openai/a');
+    expect(container.textContent).not.toContain('tool_loop_model_kept');
     cleanup();
   });
 });

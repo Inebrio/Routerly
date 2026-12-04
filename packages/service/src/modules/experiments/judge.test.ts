@@ -4,12 +4,14 @@ import type { ExperimentConfig } from '@routerly/shared';
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }));
 vi.mock('../provider/list-effective.js', () => ({ listEffectiveModels: vi.fn() }));
 vi.mock('../reverse-proxy/execute.js', () => ({ llmChat: vi.fn() }));
 
 import { judgeExperimentCall, answerOf } from './judge.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { updateConfigVia } from '../../test-support/update-config.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { llmChat } from '../reverse-proxy/execute.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
@@ -51,6 +53,7 @@ function reply(content: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never);
   mockReadConfig.mockImplementation((() => Promise.resolve([experiment()])) as never);
   mockListModels.mockResolvedValue([{ id: 'judge-model', name: 'judge', provider: 'openai', endpoint: 'https://x' }] as never);
   mockLlmChat.mockResolvedValue(reply('{"score": 8, "reason": "correct"}'));

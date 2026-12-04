@@ -120,7 +120,7 @@ on that instance.
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count). |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `quotaLastResort`, `allowCacheRewrites` and `allowCostlierModels`; the last two are read-only here). |
 
 ### Write tools
 
@@ -128,6 +128,7 @@ on that instance.
 |------|------------|------|
 | `create_router_token` | `token:write` | Mints a new API token on a router. Returns only `id`/`tokenSnippet`/`createdAt`/`scopes`; the raw token is never returned to the MCP client. |
 | `toggle_model` | `router:write` | Flips the `enabled` flag on one of a router's model refs. The flag is persisted but not yet honored by the routing engine. |
+| `set_router_quota_last_resort` | `router:write` | Sets `quotaLastResort` on a router of kind `router`: quota models (subscriptions, quota-based connections) go last. Same write as `PUT /api/routers/:id`. |
 
 Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token). A call refused for a missing permission is recorded as `forbidden`.
 

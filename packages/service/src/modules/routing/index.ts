@@ -9,7 +9,7 @@ import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, 
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
-import { addRoutingDecision, isToolLoopContinuation, rememberToolLoopModel } from './routingMemoryStore.js'
+import { addRoutingDecision, rememberToolLoopRound, toolLoopState, type RememberedCall } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -77,6 +77,11 @@ function setCallDecision(ctx: ProxyContext, decision: CallDecision | undefined):
   else delete ctx.callDecision
 }
 
+function setToolLoopPin(ctx: ProxyContext, pinned: string | undefined): void {
+  if (pinned) ctx.toolLoopPinned = pinned
+  else delete ctx.toolLoopPinned
+}
+
 function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<ProxyContext> {
   return {
     id: 'routing.prepare',
@@ -122,7 +127,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         // passthrough router per validate-passthrough.ts) — score real models normally,
         // falling back to raw-forward only when none turn out eligible (AC9).
         try {
-          const { models, callDecision, fallbackStrategy } = await routeRequest(
+          const { models, callDecision, fallbackStrategy, pinnedModel } = await routeRequest(
             ctx.request,
             ctx.router,
             ctx.log,
@@ -132,8 +137,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
             ctx.conversationId,
             resilienceStore,
             privacyExtra,
+            ctx.toolLoop,
           )
           ctx.candidates = models
+          setToolLoopPin(ctx, pinnedModel)
           if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
           setCallDecision(ctx, callDecision)
         } catch (err) {
@@ -150,7 +157,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // The trace routeRequest returns is for callers without an event bus (the MCP
       // read tool): here every entry already went out through ctx.emit.
       try {
-        const { models, callDecision, fallbackStrategy } = await routeRequest(
+        const { models, callDecision, fallbackStrategy, pinnedModel } = await routeRequest(
           ctx.request,
           ctx.router,
           ctx.log,
@@ -160,8 +167,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           ctx.conversationId,
           resilienceStore,
           privacyExtra,
+          ctx.toolLoop,
         )
         ctx.candidates = models
+        setToolLoopPin(ctx, pinnedModel)
         if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
         setCallDecision(ctx, callDecision)
       } catch (err) {
@@ -230,10 +239,6 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // keepModelInToolLoop: remember the model chosen at the first round of a turn (both lanes).
-    if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0] && !isToolLoopContinuation(ctx.request)) {
-      rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
-    }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return
     if (!ctx.conversationId) return
@@ -244,6 +249,46 @@ const memory: Processor<ProxyContext> = {
     )
     if (!memoryEnabled) return
     addRoutingDecision(ctx.router.id, ctx.conversationId, top.model)
+  },
+}
+
+/**
+ * keepModelInToolLoop, the turn's key: computed at ingress, on the request as the client sent it. The
+ * optimizers, PII and guardrails rewrite the messages of the same object later in request.preprocess.
+ */
+const toolLoopIngress: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.ingress',
+  phase: 'ingress',
+  run(ctx) {
+    if (!ctx.router.keepModelInToolLoop || ctx.router.kind === 'passthrough') return
+    ctx.toolLoop = toolLoopState(ctx.request, ctx.router.id, ctx.token?.id)
+  },
+}
+
+/**
+ * keepModelInToolLoop, after the round: the model that answered is remembered for the turn, with the call
+ * decision it ran with. A failed candidate is never remembered (ROUT-1074). A round that was pinned and
+ * answered by another model is traced as a fallback; a pinned round that failed is traced with its cause.
+ */
+const toolLoopMemory: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.memory',
+  phase: 'response.postprocess',
+  // After the response-side guardrail and PII restore: a response they block is not remembered.
+  after: ['pii.restore', 'guardrail.response'],
+  async run(ctx) {
+    const loop = ctx.toolLoop
+    if (!loop || !ctx.router.keepModelInToolLoop) return
+    const served = ctx.result && ctx.result.kind !== 'block' ? ctx.attempt?.model.id : undefined
+    if (served) {
+      const d = ctx.callDecision
+      const call: RememberedCall | null = d ? { tier: d.tier, source: d.source, desired: d.desired, ...(d.valuesCombined ? { valuesCombined: true as const } : {}) } : null
+      if (loop.key) await rememberToolLoopRound(loop.key, { model: served, call })
+      if (ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
+        ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'fallback', pinned: ctx.toolLoopPinned, served, reason: 'error' } })
+      }
+    } else if (ctx.toolLoopPinned) {
+      ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: ctx.toolLoopPinned, reason: ctx.blockedBy === 'budget' ? 'budget' : 'error' } })
+    }
   },
 }
 
@@ -267,6 +312,8 @@ export const routingModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
+    pipeline.contribute(toolLoopIngress)
+    pipeline.contribute(toolLoopMemory)
     pipeline.contribute(privacyUpstream)
   },
 })

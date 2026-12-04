@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimizer",
         "routerOverhead": "Overhead del router",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Token",
+        "cached": "In cache",
+        "latency": "Latenza",
+        "ttft": "TTFT",
+        "speed": "Velocità",
+        "calls": "chiamate",
+        "cost": "costo",
+        "outcome": "esito",
+        "model": "modello",
+        "steps": "passi",
+        "saved": "risparmio",
+        "checks": "verifiche"
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
@@ -561,6 +573,10 @@
       "cacheMiss": "CACHE MANCATA",
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
+      "toolLoopKept": {
+        "title": "Stesso modello durante l'uso dei tool",
+        "text": "I risultati dei tool di questo turno vanno al modello scelto al primo giro: {{model}}."
+      },
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "policyScores": "PUNTEGGI POLICY",
       "weight": "Peso {{value}}",
@@ -681,6 +697,13 @@
         "no_signal": "nessuna policy distingue i candidati"
       },
       "providerError": "Risposta del provider",
+      "compat": {
+        "title": "Ragionamento disattivato",
+        "reason": {
+          "missing_reasoning": "Un turno precedente con chiamate a strumenti non ha un ragionamento da rimandare: per questa chiamata il ragionamento è disattivato.",
+          "upstream_400_retry": "Il provider ha rifiutato la richiesta per ragionamento mancante: la chiamata è stata ripetuta una volta con il ragionamento disattivato."
+        }
+      },
       "quota": {
         "sourceMeasured": "Misurato da Routerly",
         "demotesTitle": "Modelli spostati per ultimi",
@@ -697,7 +720,15 @@
         "sourceDeclared": "Dichiarato",
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
-        "sourceHeader": "Intestazione del provider"
+        "sourceHeader": "Intestazione del provider",
+        "lastResortTitle": "Modelli a quota per ultimi",
+        "lastResortBy": "Attinge a una quota: {{reason}}",
+        "lastResortLabel": "modelli a quota per ultimi",
+        "reason": {
+          "subscription": "abbonamento",
+          "flag": "marcato come a quota",
+          "declared-window": "finestra di quota dichiarata"
+        }
       },
       "decisionPolicy": {
         "abstained": "Non intervenuta",
@@ -1953,6 +1984,13 @@
         "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
         "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
+        "allowCacheRewrites": "Consenti di riscrivere la parte di conversazione in cache",
+        "allowCacheRewritesHint": "Ottimizzatori e compactor possono riscrivere la parte di conversazione già inviata a un provider con cache del prompt. La riscrittura rompe la cache, quindi la richiesta successiva paga di nuovo il prezzo pieno per quella parte. Spento: quella parte non viene mai riscritta. Richiede il permesso degli ottimizzatori.",
+        "allowCacheRewritesToggle": "Consenti la riscrittura della parte in cache",
+        "allowCacheRewritesNoPermission": "Per cambiare questo serve il permesso optimizers:manage.",
+        "allowCostlierModels": "Consenti un modello più costoso",
+        "allowCostlierModelsHint": "Il router può servire un modello più costoso di quello richiesto dal client. Spento: non serve mai un modello più costoso di quello richiesto.",
+        "allowCostlierModelsToggle": "Consenti di servire un modello più costoso",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",
         "saveChanges": "Salva modifiche",
@@ -1961,7 +1999,10 @@
         "createPassthrough": "Crea passthrough",
         "quotaPriorityHint": "Un router prioritario continua a usare un modello a quota anche sotto la riserva della policy «$t(common.routingPolicies.labels.quota-reserve)»; sotto la riserva, gli altri router provano prima i modelli pay-per-use. Conta solo quando il router usa quella policy.",
         "quotaPriority": "Priorità quota",
-        "quotaPriorityToggle": "Router prioritario per la quota"
+        "quotaPriorityToggle": "Router prioritario per la quota",
+        "quotaLastResort": "Modelli a quota per ultimi",
+        "quotaLastResortHint": "Un modello che attinge a una quota (un abbonamento o una finestra di quota dichiarata) viene dopo gli altri modelli di questo router. Non viene escluso: se restano solo modelli a quota, vengono comunque serviti. Un modello richiesto esplicitamente dal client non viene spostato.",
+        "quotaLastResortToggle": "Manda per ultimi i modelli a quota"
       }
     },
     "orchestrator": {
@@ -2008,6 +2049,7 @@
       "targetModels": {
         "heading": "Modelli di destinazione",
         "hint": "Definisci il pool di modelli da cui le policy filtrano e scelgono. I prompt opzionali indicano al router AI quando scegliere quale modello.",
+        "orderHint": "L'ordine non cambia i punteggi: a pari punteggio, dopo il primo modello scelto, i modelli vengono provati in quest'ordine (nel pass-through la posizione della voce pass-through decide il comportamento predefinito).",
         "endpointModel": "Modello endpoint",
         "selectModel": "Seleziona modello",
         "promptDefinition": "Definizione prompt",
@@ -2606,6 +2648,13 @@
         "authorizeFirst": "Autorizza con GitHub prima di salvare.",
         "noAccess": "Questo account non ha accesso a GitHub Copilot.",
         "unreachable": "GitHub non è raggiungibile. Riprova."
+      },
+      "quotaBased": {
+        "label": "Modelli a quota",
+        "hint": "Sì: i modelli attingono a una quota (piano o abbonamento). No: a consumo, anche su un fornitore con abbonamento. Automatico: decidono il fornitore e le finestre di quota dichiarate.",
+        "auto": "Automatico",
+        "yes": "Sì",
+        "no": "No"
       }
     },
     "tree": {
