@@ -3717,7 +3717,7 @@ routerly report savings --json --trend | jq '.series.points[] | {bucket, saved: 
 
 ### `routerly report trace-content`
 
-Show the captured prompt and response text of a request, phase by phase, marking what each step changed. A step published by an orchestrator's candidate is headed with `router: <name>` (ROUT-945). Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
+Show the captured prompt and response text of a request, phase by phase, marking what each step changed. A step published by an orchestrator's candidate is headed with `router: <name>` (ROUT-945). Answers are printed as one object under `body`, streamed ones recomposed from their chunks; a step of a stream that was cut is flagged `(stream interrupted: partial answer)`. The chunks themselves are not stored, so there is no command for them. Needs `trace:read` and capture switched on for the router (`routerly router edit <router> --trace-content`; routing profiles: `routerly profiles update <id> --trace-content`; both need `trace:capture`).
 
 ```
 routerly report trace-content <id> [--json]

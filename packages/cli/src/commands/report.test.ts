@@ -1014,6 +1014,26 @@ describe('report trace-content', () => {
     expect(lines.find(l => l.includes('router: Fallback'))).toContain('(unchanged)');
   });
 
+  it('prints a streamed answer as one recomposed object and flags a cut stream (ROUT-892)', async () => {
+    const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 't', type: 'function', function: { name: 'weather', arguments: '{}' } }] }, finish_reason: 'tool_calls' }], usage: { total_tokens: 9 } };
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'response.postprocess', message: 'content:from-provider', details: { streamed: true }, content: { body } },
+      { phase: 'egress', message: 'content:returned', details: { streamed: true, interrupted: true }, content: { body } },
+    ] });
+    const lines = stripAnsi((await run('trace-content', 'u-1')).out.join('\n')).split('\n');
+    expect(lines.find(l => l.includes('content:from-provider'))).not.toContain('interrupted');
+    expect(lines.find(l => l.includes('content:returned'))).toContain('(stream interrupted: partial answer)');
+    expect(lines.filter(l => l.includes('"finish_reason": "tool_calls"'))).toHaveLength(2);
+    const json = (await run('trace-content', 'u-1', '--json')).out.join('\n');
+    expect(JSON.parse(json)[0].content.body).toEqual(body);
+  });
+
+  it('surfaces a 403 on the record as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: report:read'));
+    const { err } = await run('trace-content', 'u-1');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+  });
+
   it('says so when no text is available (capture off or no permission)', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
     const { out } = await run('trace-content', 'u-1');

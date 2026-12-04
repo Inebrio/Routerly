@@ -1,5 +1,6 @@
 import React from 'react';
 import { Facts } from './Facts';
+import { ResponseObjectView } from './ResponseObjectView';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -226,15 +227,16 @@ function bodyText(body: unknown): string | undefined {
  * the answer body as text with its full JSON below, anything else as JSON.
  * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
  */
-export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+export function CapturedContent({ content, details }: { content: Record<string, unknown>; details?: Record<string, unknown> }) {
   const { t } = useTranslation();
-  const { messages, body, ...rest } = content;
+  // `responseText` is how streamed answers were snapshotted before the recomposed object (ROUT-892).
+  const { messages, body, responseText, ...rest } = content;
   const box: React.CSSProperties = {
     margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
     background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
     color: 'var(--text-primary)',
   };
-  const text = body !== undefined ? bodyText(body) : undefined;
+  const text = body !== undefined ? bodyText(body) : typeof responseText === 'string' ? responseText : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
       <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
@@ -247,9 +249,13 @@ export function CapturedContent({ content }: { content: Record<string, unknown> 
           </div>
         );
       })}
-      {text !== undefined && <div style={box}>{text}</div>}
+      {text && <div style={box}>{text}</div>}
       {body !== undefined && (
-        <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
+        <ResponseObjectView
+          response={body}
+          interrupted={details?.interrupted === true}
+          {...(details?.streamed === true ? { note: t('common.responseView.chunksNotStored') } : {})}
+        />
       )}
       {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
     </div>
@@ -370,18 +376,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* Prompt of an extra call (routing, guardrail, judge) */}
           {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
 
-          {/* Response text (extra calls and streamed answers) */}
-          {responseText != null && (
+          {/* Response text (extra calls and streamed answers); an answer made of tool calls has none */}
+          {responseText != null && responseText !== '' && (
             <>
               <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
-              <pre style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: '#86efac' }}>
+              <pre className="trace-block" tabIndex={0} aria-label={t('common.trace.responseText')} style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: 'var(--text-primary)' }}>
                 {String(responseText)}
               </pre>
             </>
           )}
 
-          {/* Full response JSON (routing calls only) */}
-          {responseJSON != null && <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(responseJSON, null, 2)} style={preStyle} />}
+          {/* The whole answer object (routing calls and verbatim forwards) */}
+          {responseJSON != null && <ResponseObjectView response={responseJSON} />}
         </div>
 
       ) : isCacheEmbedding ? (
@@ -1118,7 +1124,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
 
       ) : isContentSnapshot ? (
-        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+        hasContent ? <CapturedContent content={e.content!} details={e.details} /> : rawDetails
 
       ) : (
         <>

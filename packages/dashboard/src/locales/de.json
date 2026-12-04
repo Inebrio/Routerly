@@ -557,7 +557,6 @@
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
-      "responseJson": "Antwort-JSON",
       "cacheEmbeddingCall": "CACHE-EMBEDDING-AUFRUF",
       "fallbackAttempt": "Fallback #{{attempt}}",
       "embeddingModel": "Embedding-Modell",
@@ -822,6 +821,24 @@
       "output-tokens": "Ausgabe-Tokens pro Minute",
       "input-tokens": "Eingabe-Tokens pro Minute",
       "unified-7d": "Wöchentlich (7 Tage)"
+    },
+    "responseView": {
+      "title": "Zusammengesetzte Antwort",
+      "viewLabel": "Ansicht der Antwort",
+      "response": "Antwort",
+      "chunks": "Fragmente ({{n}})",
+      "chunksLabel": "Fragmente des Streams wie empfangen",
+      "order": "Nr.",
+      "arrival": "Eingang",
+      "chunk": "Fragment",
+      "total": "{{n}} Fragmente",
+      "interrupted": "Der Stream wurde vor dem Ende abgebrochen: Dies ist bis dahin angekommen.",
+      "streamError": "Der Stream hat einen Fehler gemeldet: {{message}}",
+      "noResponse": "Es sind keine Antwortdaten angekommen.",
+      "noText": "Die Antwort enthält keinen Text.",
+      "interruptedBadge": "Unterbrochen",
+      "connectionCut": "Die Verbindung wurde geschlossen, bevor die Antwort vollständig war.",
+      "chunksNotStored": "Aus dem Stream zusammengesetzt. Die ursprünglichen Fragmente werden nicht in der Ablaufverfolgung gespeichert."
     }
   },
   "profile": {

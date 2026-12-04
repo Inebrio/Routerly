@@ -557,7 +557,6 @@
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
-      "responseJson": "ردعمل JSON",
       "cacheEmbeddingCall": "کیچ ایمبیڈنگ کال",
       "fallbackAttempt": "فال بیک #{{attempt}}",
       "embeddingModel": "ایمبیڈنگ ماڈل",
@@ -822,6 +821,24 @@
       "output-tokens": "فی منٹ آؤٹ پٹ ٹوکن",
       "input-tokens": "فی منٹ ان پٹ ٹوکن",
       "unified-7d": "ہفتہ وار (7 دن)"
+    },
+    "responseView": {
+      "title": "دوبارہ مرتب کیا گیا جواب",
+      "viewLabel": "جواب کا منظر",
+      "response": "جواب",
+      "chunks": "ٹکڑے ({{n}})",
+      "chunksLabel": "اسٹریم کے ٹکڑے جیسے موصول ہوئے",
+      "order": "نمبر",
+      "arrival": "آمد",
+      "chunk": "ٹکڑا",
+      "total": "{{n}} ٹکڑے",
+      "interrupted": "اسٹریم ختم ہونے سے پہلے رک گئی: اتنا حصہ پہنچ چکا تھا۔",
+      "streamError": "اسٹریم نے خرابی کی اطلاع دی: {{message}}",
+      "noResponse": "جواب کا کوئی ڈیٹا موصول نہیں ہوا۔",
+      "noText": "جواب میں کوئی متن نہیں۔",
+      "interruptedBadge": "منقطع",
+      "connectionCut": "جواب مکمل ہونے سے پہلے کنکشن بند ہو گیا۔",
+      "chunksNotStored": "اسٹریم سے دوبارہ مرتب کیا گیا۔ اصل ٹکڑے ٹریس میں محفوظ نہیں رکھے جاتے۔"
     }
   },
   "profile": {

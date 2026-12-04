@@ -557,7 +557,6 @@
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
-      "responseJson": "JSON پاسخ",
       "cacheEmbeddingCall": "فراخوانی امبدینگ کش",
       "fallbackAttempt": "تلاش جایگزین #{{attempt}}",
       "embeddingModel": "مدل امبدینگ",
@@ -822,6 +821,24 @@
       "output-tokens": "توکن خروجی در دقیقه",
       "input-tokens": "توکن ورودی در دقیقه",
       "unified-7d": "هفتگی (۷ روز)"
+    },
+    "responseView": {
+      "title": "پاسخ بازسازی‌شده",
+      "viewLabel": "نمای پاسخ",
+      "response": "پاسخ",
+      "chunks": "قطعه‌ها ({{n}})",
+      "chunksLabel": "قطعه‌های جریان همان‌گونه که دریافت شدند",
+      "order": "شماره",
+      "arrival": "زمان رسیدن",
+      "chunk": "قطعه",
+      "total": "{{n}} قطعه",
+      "interrupted": "جریان پیش از پایان متوقف شد: این بخشی است که رسیده بود.",
+      "streamError": "جریان خطایی گزارش کرد: {{message}}",
+      "noResponse": "هیچ داده‌ای از پاسخ دریافت نشد.",
+      "noText": "پاسخ متنی ندارد.",
+      "interruptedBadge": "قطع‌شده",
+      "connectionCut": "اتصال پیش از کامل شدن پاسخ بسته شد.",
+      "chunksNotStored": "از جریان بازسازی شده است. قطعه‌های اصلی در ردگیری نگه داشته نمی‌شوند."
     }
   },
   "profile": {

@@ -557,7 +557,6 @@
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
-      "responseJson": "cavab JSON",
       "cacheEmbeddingCall": "KEŞ EMBEDDING ÇAĞIRIŞI",
       "fallbackAttempt": "ehtiyat cəhd #{{attempt}}",
       "embeddingModel": "Embedding modeli",
@@ -822,6 +821,24 @@
       "output-tokens": "Dəqiqədə çıxış tokenləri",
       "input-tokens": "Dəqiqədə giriş tokenləri",
       "unified-7d": "Həftəlik (7 gün)"
+    },
+    "responseView": {
+      "title": "Yenidən yığılmış cavab",
+      "viewLabel": "Cavabın görünüşü",
+      "response": "Cavab",
+      "chunks": "Hissələr ({{n}})",
+      "chunksLabel": "Axının hissələri alındığı kimi",
+      "order": "№",
+      "arrival": "Gəlmə",
+      "chunk": "Hissə",
+      "total": "{{n}} hissə",
+      "interrupted": "Axın sona çatmadan dayandı: o vaxta qədər gələn budur.",
+      "streamError": "Axın xəta bildirdi: {{message}}",
+      "noResponse": "Cavab məlumatı alınmadı.",
+      "noText": "Cavabda mətn yoxdur.",
+      "interruptedBadge": "Kəsildi",
+      "connectionCut": "Cavab tamamlanmamış bağlantı bağlandı.",
+      "chunksNotStored": "Axından yığılıb. İlkin hissələr izləmədə saxlanmır."
     }
   },
   "profile": {

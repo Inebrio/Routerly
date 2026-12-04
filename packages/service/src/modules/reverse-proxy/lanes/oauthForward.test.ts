@@ -736,7 +736,37 @@ describe('forwardAnthropicOAuth trace reporting', () => {
 
   it('carries the answer text only when content capture is on', async () => {
     const { entries } = await run(new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } }), true)
-    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({ responseText: 'hi' })
+    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({
+      responseText: 'hi',
+      responseJSON: { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'hi' }], stop_reason: null, usage: { input_tokens: 5, output_tokens: 16 } },
+    })
+  })
+
+  it('recomposes tool calls from a stream split inside a multi-byte character, client bytes untouched (ROUT-892)', async () => {
+    const stream = [
+      '{"type":"message_start","message":{"id":"msg_1","type":"message","role":"assistant","model":"claude","content":[],"usage":{"input_tokens":5,"output_tokens":1}}}',
+      '{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Meteo 🌦️"}}',
+      '{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"tu","name":"weather","input":{}}}',
+      '{"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\\"city\\":\\"Roma\\"}"}}',
+      '{"type":"message_delta","delta":{"stop_reason":"tool_use"},"usage":{"output_tokens":9}}',
+      '{"type":"message_stop"}',
+    ].map((d) => `data: ${d}\n\n`).join('')
+    const bytes = Buffer.from(stream)
+    const cut = bytes.indexOf(Buffer.from('🌦')) + 2
+    const body = new ReadableStream({ start(c) { c.enqueue(bytes.subarray(0, cut)); c.enqueue(bytes.subarray(cut)); c.close() } })
+    const { res, entries } = await run(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }), true)
+    expect(res.body).toBe(stream)
+    const content = entries.find((e) => e.message === 'model:success')!.content as any
+    expect(content.responseText).toBe('Meteo 🌦️')
+    expect(content.responseJSON.stop_reason).toBe('tool_use')
+    expect(content.responseJSON.content[1]).toEqual({ type: 'tool_use', id: 'tu', name: 'weather', input: { city: 'Roma' } })
+  })
+
+  it('a non-streaming body is captured as received (ROUT-892)', async () => {
+    const message = { id: 'msg_2', type: 'message', role: 'assistant', content: [{ type: 'text', text: 'ciao' }], stop_reason: 'end_turn', usage: { input_tokens: 2, output_tokens: 1 } }
+    const { entries } = await run(new Response(JSON.stringify(message), { status: 200, headers: { 'content-type': 'application/json' } }), true)
+    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({ responseText: 'ciao', responseJSON: message })
   })
 
   it('reports an upstream error as model:error', async () => {

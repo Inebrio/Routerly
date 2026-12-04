@@ -557,7 +557,6 @@
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
-      "responseJson": "JSON של התגובה",
       "cacheEmbeddingCall": "קריאת הטמעה מהמטמון",
       "fallbackAttempt": "ניסיון גיבוי #{{attempt}}",
       "embeddingModel": "מודל הטמעה",
@@ -822,6 +821,24 @@
       "output-tokens": "טוקני פלט לדקה",
       "input-tokens": "טוקני קלט לדקה",
       "unified-7d": "שבועי (7 ימים)"
+    },
+    "responseView": {
+      "title": "תגובה מורכבת מחדש",
+      "viewLabel": "תצוגת התגובה",
+      "response": "תגובה",
+      "chunks": "מקטעים ({{n}})",
+      "chunksLabel": "מקטעי הזרם כפי שהתקבלו",
+      "order": "מס׳",
+      "arrival": "זמן הגעה",
+      "chunk": "מקטע",
+      "total": "{{n}} מקטעים",
+      "interrupted": "הזרם נעצר לפני הסוף: זה מה שהספיק להגיע.",
+      "streamError": "הזרם דיווח על שגיאה: {{message}}",
+      "noResponse": "לא התקבלו נתוני תגובה.",
+      "noText": "אין טקסט בתגובה.",
+      "interruptedBadge": "נקטעה",
+      "connectionCut": "החיבור נסגר לפני שהתגובה הושלמה.",
+      "chunksNotStored": "הורכבה מחדש מהזרם. המקטעים המקוריים אינם נשמרים במעקב."
     }
   },
   "profile": {

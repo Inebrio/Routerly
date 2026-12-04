@@ -16709,6 +16709,23 @@ describe('trace content capture (ROUT-439)', () => {
     expect(res.body).toContain('secret')
   })
 
+  it('GET /api/usage/:id: the recomposed answer of a stream needs trace:read, and report:read to reach the record (ROUT-892)', async () => {
+    const rec = { id: 'u-2', traceId: 't2', timestamp: new Date().toISOString(), trace: [{ panel: 'response', message: 'content:returned', details: { streamed: true }, content: { body: { object: 'chat.completion', choices: [{ message: { content: 'recomposed answer' } }] } } }] }
+    const read = async (perms: string[]) => {
+      asRole(perms, { usage: [rec] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/usage/u-2', headers: adminAuthHeaders() })
+      await app.close()
+      return res
+    }
+    expect((await read(['router:read'])).statusCode).toBe(403)
+    const hidden = await read(['report:read'])
+    expect(hidden.statusCode).toBe(200)
+    expect(hidden.body).not.toContain('recomposed answer')
+    const shown = await read(['report:read', 'trace:read'])
+    expect(shown.json().trace[0].content.body.choices[0].message.content).toBe('recomposed answer')
+  })
+
   it('PUT router: changing traceContent needs trace:capture (403 without), audited with', async () => {
     const stored = { id: 'r1', name: 'R', tokens: [], members: [], models: [] }
     asRole(['router:write', 'router:read'], { routers: [stored] })

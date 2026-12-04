@@ -557,7 +557,6 @@
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
-      "responseJson": "JSON de la respuesta",
       "cacheEmbeddingCall": "LLAMADA DE INCRUSTACIÓN EN CACHÉ",
       "fallbackAttempt": "respaldo n.º{{attempt}}",
       "embeddingModel": "Modelo de incrustación",
@@ -822,6 +821,24 @@
       "output-tokens": "Tokens de salida por minuto",
       "input-tokens": "Tokens de entrada por minuto",
       "unified-7d": "Semanal (7 días)"
+    },
+    "responseView": {
+      "title": "Respuesta recompuesta",
+      "viewLabel": "Vista de la respuesta",
+      "response": "Respuesta",
+      "chunks": "Fragmentos ({{n}})",
+      "chunksLabel": "Fragmentos del flujo tal como llegaron",
+      "order": "N.º",
+      "arrival": "Llegada",
+      "chunk": "Fragmento",
+      "total": "{{n}} fragmentos",
+      "interrupted": "El flujo se detuvo antes del final: esto es lo que había llegado.",
+      "streamError": "El flujo notificó un error: {{message}}",
+      "noResponse": "No se recibió ningún dato de la respuesta.",
+      "noText": "La respuesta no contiene texto.",
+      "interruptedBadge": "Interrumpida",
+      "connectionCut": "La conexión se cerró antes de que la respuesta estuviera completa.",
+      "chunksNotStored": "Recompuesta a partir del flujo. Los fragmentos originales no se conservan en la traza."
     }
   },
   "profile": {

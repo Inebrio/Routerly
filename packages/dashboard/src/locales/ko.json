@@ -557,7 +557,6 @@
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
-      "responseJson": "response JSON",
       "cacheEmbeddingCall": "캐시 임베딩 호출",
       "fallbackAttempt": "대체 #{{attempt}}",
       "embeddingModel": "임베딩 모델",
@@ -822,6 +821,24 @@
       "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
       "unified-7d": "주간 (7일)"
+    },
+    "responseView": {
+      "title": "재구성된 응답",
+      "viewLabel": "응답 보기",
+      "response": "응답",
+      "chunks": "청크 ({{n}})",
+      "chunksLabel": "수신한 그대로의 스트림 청크",
+      "order": "번호",
+      "arrival": "도착",
+      "chunk": "청크",
+      "total": "청크 {{n}}개",
+      "interrupted": "스트림이 끝나기 전에 멈췄습니다. 여기까지 도착한 내용입니다.",
+      "streamError": "스트림에서 오류를 알렸습니다: {{message}}",
+      "noResponse": "응답 데이터를 받지 못했습니다.",
+      "noText": "응답에 텍스트가 없습니다.",
+      "interruptedBadge": "중단됨",
+      "connectionCut": "응답이 완료되기 전에 연결이 닫혔습니다.",
+      "chunksNotStored": "스트림에서 재구성했습니다. 원본 청크는 추적에 보관되지 않습니다."
     }
   },
   "profile": {

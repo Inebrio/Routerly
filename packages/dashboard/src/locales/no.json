@@ -557,7 +557,6 @@
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
-      "responseJson": "svarJSON",
       "cacheEmbeddingCall": "HURTIGLAGRING INNBYGGINGSANROP",
       "fallbackAttempt": "reserveforsøk #{{attempt}}",
       "embeddingModel": "Innbyggingsmodell",
@@ -822,6 +821,24 @@
       "output-tokens": "Utdata-tokens per minutt",
       "input-tokens": "Inndata-tokens per minutt",
       "unified-7d": "Ukentlig (7 dager)"
+    },
+    "responseView": {
+      "title": "Sammensatt svar",
+      "viewLabel": "Visning av svaret",
+      "response": "Svar",
+      "chunks": "Fragmenter ({{n}})",
+      "chunksLabel": "Strømmens fragmenter slik de ble mottatt",
+      "order": "Nr.",
+      "arrival": "Ankomst",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmenter",
+      "interrupted": "Strømmen stoppet før slutten: dette hadde kommet frem.",
+      "streamError": "Strømmen meldte en feil: {{message}}",
+      "noResponse": "Ingen svardata ble mottatt.",
+      "noText": "Svaret har ingen tekst.",
+      "interruptedBadge": "Avbrutt",
+      "connectionCut": "Tilkoblingen ble lukket før svaret var komplett.",
+      "chunksNotStored": "Satt sammen fra strømmen. De opprinnelige fragmentene lagres ikke i sporingen."
     }
   },
   "profile": {

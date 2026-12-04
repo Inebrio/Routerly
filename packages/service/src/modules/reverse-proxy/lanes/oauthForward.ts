@@ -42,7 +42,8 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
       modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
     },
-    ...(u.text ? { content: { responseText: u.text } } : {}),
+    // Dropped by publishTrace unless the router opted in.
+    ...(u.response ? { content: { ...(u.text ? { responseText: u.text } : {}), responseJSON: u.response } } : {}),
   });
 }
 

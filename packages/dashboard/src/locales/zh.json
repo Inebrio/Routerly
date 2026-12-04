@@ -557,7 +557,6 @@
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
-      "responseJson": "响应JSON",
       "cacheEmbeddingCall": "缓存嵌入调用",
       "fallbackAttempt": "备用#{{attempt}}",
       "embeddingModel": "嵌入模型",
@@ -822,6 +821,24 @@
       "output-tokens": "每分钟输出令牌数",
       "input-tokens": "每分钟输入令牌数",
       "unified-7d": "每周（7 天）"
+    },
+    "responseView": {
+      "title": "重组后的响应",
+      "viewLabel": "响应视图",
+      "response": "响应",
+      "chunks": "数据块（{{n}}）",
+      "chunksLabel": "按接收原样显示的流数据块",
+      "order": "序号",
+      "arrival": "到达时间",
+      "chunk": "数据块",
+      "total": "{{n}} 个数据块",
+      "interrupted": "流在结束前中断：以下是已收到的内容。",
+      "streamError": "流报告了错误：{{message}}",
+      "noResponse": "未收到任何响应数据。",
+      "noText": "响应中没有文本。",
+      "interruptedBadge": "已中断",
+      "connectionCut": "连接在响应完成之前关闭。",
+      "chunksNotStored": "由流重组而成。追踪中不保留原始数据块。"
     }
   },
   "profile": {

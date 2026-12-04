@@ -561,7 +561,7 @@ Examples:
 
   // ── report trace-content ── (ROUT-439)
   cmd.command('trace-content <id>')
-    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .description('Show the captured prompt/response text of a request, phase by phase; a streamed answer is shown recomposed as one object (needs trace:read; capture must be on for the router)')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
@@ -570,7 +570,7 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; details?: Record<string, unknown>; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
@@ -589,7 +589,8 @@ Examples:
           const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
           const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
           const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
+          const cutNote = e.details?.interrupted === true ? chalk.yellow('  (stream interrupted: partial answer)') : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note + cutNote);
           console.log(body);
           if (isSnapshot) {
             previous = body;

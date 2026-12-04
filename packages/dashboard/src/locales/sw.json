@@ -557,7 +557,6 @@
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
-      "responseJson": "JSON ya jibu",
       "cacheEmbeddingCall": "SIMU YA KUINGIZA KACHE",
       "fallbackAttempt": "jaribu la kubadilisha #{{attempt}}",
       "embeddingModel": "Modeli ya kuingiza",
@@ -822,6 +821,24 @@
       "output-tokens": "Tokeni za kutoa kwa dakika",
       "input-tokens": "Tokeni za kuingiza kwa dakika",
       "unified-7d": "Kila wiki (siku 7)"
+    },
+    "responseView": {
+      "title": "Jibu lililounganishwa upya",
+      "viewLabel": "Mwonekano wa jibu",
+      "response": "Jibu",
+      "chunks": "Vipande ({{n}})",
+      "chunksLabel": "Vipande vya mtiririko kama vilivyopokelewa",
+      "order": "Na.",
+      "arrival": "Kuwasili",
+      "chunk": "Kipande",
+      "total": "Vipande {{n}}",
+      "interrupted": "Mtiririko ulisimama kabla ya mwisho: hiki ndicho kilichokuwa kimefika.",
+      "streamError": "Mtiririko uliripoti hitilafu: {{message}}",
+      "noResponse": "Hakuna data ya jibu iliyopokelewa.",
+      "noText": "Jibu halina maandishi.",
+      "interruptedBadge": "Limekatizwa",
+      "connectionCut": "Muunganisho ulifungwa kabla jibu halijakamilika.",
+      "chunksNotStored": "Limeunganishwa upya kutoka kwenye mtiririko. Vipande asili havihifadhiwi kwenye ufuatiliaji."
     }
   },
   "profile": {

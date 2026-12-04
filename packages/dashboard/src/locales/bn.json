@@ -557,7 +557,6 @@
       },
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
-      "responseJson": "প্রতিক্রিয়া JSON",
       "cacheEmbeddingCall": "ক্যাশ এম্বেডিং কল",
       "fallbackAttempt": "ফলব্যাক #{{attempt}}",
       "embeddingModel": "এম্বেডিং মডেল",
@@ -822,6 +821,24 @@
       "output-tokens": "প্রতি মিনিটে আউটপুট টোকেন",
       "input-tokens": "প্রতি মিনিটে ইনপুট টোকেন",
       "unified-7d": "সাপ্তাহিক (৭ দিন)"
+    },
+    "responseView": {
+      "title": "পুনর্গঠিত উত্তর",
+      "viewLabel": "উত্তরের দৃশ্য",
+      "response": "উত্তর",
+      "chunks": "খণ্ড ({{n}})",
+      "chunksLabel": "স্ট্রিমের খণ্ডগুলো যেভাবে পাওয়া গেছে",
+      "order": "ক্রম",
+      "arrival": "আগমন",
+      "chunk": "খণ্ড",
+      "total": "{{n}}টি খণ্ড",
+      "interrupted": "স্ট্রিম শেষ হওয়ার আগেই থেমে গেছে: এটুকুই পৌঁছেছিল।",
+      "streamError": "স্ট্রিম একটি ত্রুটি জানিয়েছে: {{message}}",
+      "noResponse": "উত্তরের কোনো তথ্য পাওয়া যায়নি।",
+      "noText": "উত্তরে কোনো পাঠ্য নেই।",
+      "interruptedBadge": "বিঘ্নিত",
+      "connectionCut": "উত্তর সম্পূর্ণ হওয়ার আগেই সংযোগ বন্ধ হয়ে গেছে।",
+      "chunksNotStored": "স্ট্রিম থেকে পুনর্গঠিত। মূল খণ্ডগুলো ট্রেসে রাখা হয় না।"
     }
   },
   "profile": {

@@ -362,7 +362,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - `btn-ghost` is used as a button class but does not exist in `index.css` (the button renders with the browser default look); fixed on the embedding rows with ROUT-898, other uses to check. Where: `grep -rn btn-ghost packages/dashboard/src`. Status: open.
 
 ## Added by ROUT-879 (standard controls in the nested editors, 26/11/2026)
-- Playground folds — besides the trace, `pages/TestPage.tsx` still folds the reasoning, the compare debug panels and the raw JSON in `<details>` (rule L8). Review with the layout of the Playground trace. Status: open.
+- Playground folds — besides the trace, `pages/TestPage.tsx` still folds the reasoning and the compare debug panels in `<details>` (rule L8; the raw JSON is no longer one of them since ROUT-892: it is a view switch). Review with the layout of the Playground trace. Status: open.
 - Shared constants shown in English — optimizer descriptions and threshold labels (`OPTIMIZER_CATALOG`), experiment rotation and sticky key texts (`ROTATION_CATALOG`, `STICKY_KEY_CATALOG`). Optimizer names are sentence case since ROUT-918; the rule types of `RouterSecurityTab` now come from `common.securityRules.ruleType.*` and the raw `(request)` target from `common.securityRules.side.*` (ROUT-918). Status: open for the descriptions and the catalogs.
 - Nested editors still draw their cards with inline styles (policy, rule and optimizer rows; privacy eligibility table with local `TH`/`TD`) and `AdvancedSettings` has inline styles. Status: open.
 - `var(--surface)` (undefined) removed from the editors of ROUT-879; other uses stay (see ROUT-635).
@@ -531,3 +531,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - `llmMessages` (`reverse-proxy/execute.ts`) records only successes to the resilience store, but it has no production caller: `/v1/messages` goes through `llmChat`/`llmStream`, which record faults too (evidence: `/opt/routerly/evidence/ROUT-985/anthropic-lane-r2.txt`). Good looks like: remove the dead function. Status: open.
 - 503 after all candidates fail — with the upstream servers down the message reads `Last failure: TypeError.` (the error class, not the cause such as connection refused). Where: `reverse-proxy/lanes/openai.ts` and `lanes/anthropic.ts` (`lastFailure`). Found by the test of ROUT-985. Status: open.
 - Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.
+
+## Added by ROUT-892 (readable raw view, 04/12/2026)
+- Reasoning of the executor's streamed `model:success` — `content.responseText` of a stream (`reverse-proxy/execute.ts`) is a second copy of the text already in the recomposed snapshots, and the only captured text of extra calls that stream. Good: one captured form of an answer. Status: open.
+- Native `/v1/responses` upstream (`lanes/openaiOAuthForward.ts` verbatim `forwardOpenAIOAuth`) captures no answer in the trace, unlike the Anthropic verbatim lanes. Status: open, to verify.
+- Playground message bubbles — both panels of `pages/TestPage.tsx` draw bubbles and turn figures with inline styles (two nearly identical copies). Good: one message component used by Single and Compare. Status: open.

@@ -15,6 +15,8 @@ import { TraceSummary } from '../components/TraceSummary.js';
 import { SearchableSelect } from '../components/SearchableSelect.js';
 import { Checkbox } from '../components/Checkbox';
 import { EmptyState } from '../components/EmptyState';
+import { ResponseObjectView } from '../components/ResponseObjectView';
+import { createChatReply, StreamCutError, type RawReply } from '../utils/chatReply';
 import { Toggle } from '../components/Toggle';
 import { isCaptureMode } from '../utils/captureMode.js';
 import { formatCost } from '../utils/traceUtils';
@@ -52,7 +54,8 @@ interface Message {
   guardrailInputTokens?: number;
   guardrailOutputTokens?: number;
   latencyMs?: number;
-  rawJson?: string;
+  /** The reply as received, for the raw view (ROUT-892); set when the turn ends. */
+  raw?: RawReply;
   blocked?: GuardrailBlock;
   /** finish_reason from the final SSE chunk */
   finishReason?: string;
@@ -68,9 +71,14 @@ type Mode = 'single' | 'compare';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** ROUT-553: only standard chat fields go upstream; UI-only metadata (finishReason, tokens, latency, rawJson…) stays local. */
+/** ROUT-553: only standard chat fields go upstream; UI-only metadata (finishReason, tokens, latency, raw…) stays local. */
 function wireMessage(m: Message): { role: Message['role']; content: Message['content'] } {
   return { role: m.role, content: m.content };
+}
+
+/** The conversation as sent upstream: a turn cut before any text has nothing to say. */
+function wireHistory(messages: Message[]) {
+  return messages.filter(m => !(m.raw?.interrupted && !m.content)).map(wireMessage);
 }
 
 /** Cost of one turn, read from the trace recap the trace card shows (ROUT-986): a number, null (price not tracked) or undefined (no recap, or usage not measured). */
@@ -95,6 +103,42 @@ function CostValue({ usd }: { usd: number | null | undefined }) {
   if (usd === undefined) return null;
   if (usd === null) return <span className="text-muted" title={t('models.table.untrackedHint')}>—</span>;
   return <>{formatCost(usd)}</>;
+}
+
+/** A warning next to the figures of a turn. */
+function TurnBadge({ label, testId }: { label: string; testId: string }) {
+  return (
+    <span
+      data-testid={testId}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 3,
+        background: 'color-mix(in srgb, var(--warning) 12%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--warning) 40%, transparent)',
+        borderRadius: 4, padding: '1px 6px',
+        color: 'var(--warning-text)', fontWeight: 600,
+      }}
+    >
+      <AlertTriangle size={10} /> {label}
+    </span>
+  );
+}
+
+/** Switches one answer between the rendered text and the raw view. */
+function RawToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button type="button" onClick={onToggle}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3, padding: 0, fontSize: '0.7rem' }}
+    >
+      <Code size={11} /> {shown ? t('playground.rawToggle.rendered') : t('playground.rawToggle.raw')}
+    </button>
+  );
+}
+
+/** Shown in place of the text of a finished answer that has none. */
+function NoText() {
+  const { t } = useTranslation();
+  return <span className="text-muted">{t('common.responseView.noText')}</span>;
 }
 
 function MdContent({ children }: { children: string }) {
@@ -154,6 +198,8 @@ function ComparePanel({
   const [paramsB, setParamsB] = useState<PanelParams>(DEFAULT_PARAMS);
   const [traceHistoryA, setTraceHistoryA] = useState<unknown[][]>([]);
   const [traceHistoryB, setTraceHistoryB] = useState<unknown[][]>([]);
+  /** Answers switched to the raw view, as `A:2`. */
+  const [showRaw, setShowRaw] = useState<Record<string, boolean>>({});
 
   async function sendToModel(
     modelId: string,
@@ -192,8 +238,16 @@ function ComparePanel({
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
     const payload = {
       model: modelId,
-      messages: [...sysMsgs, ...prevMsgs.filter(m => m.role !== 'system').map(wireMessage), { role: 'user' as const, content }],
-      stream: true, ...(params.temperature !== null && { temperature: params.temperature }), max_tokens: params.maxTokens, top_p: params.topP,
+      messages: [...sysMsgs, ...wireHistory(prevMsgs.filter(m => m.role !== 'system')), { role: 'user' as const, content }],
+      stream: true, stream_options: { include_usage: true },
+      ...(params.temperature !== null && { temperature: params.temperature }), max_tokens: params.maxTokens, top_p: params.topP,
+    };
+    const reply = createChatReply(startMs);
+    /** Writes the assistant turn, replacing the one already on screen. */
+    const putTurn = (turn: Message) => {
+      const replace = assistantAdded;
+      assistantAdded = true;
+      setMsgs(prev => replace ? [...prev.slice(0, -1), turn] : [...prev, turn]);
     };
 
     try {
@@ -210,51 +264,18 @@ function ComparePanel({
         try { const json = JSON.parse(body) as { error?: { message?: string } }; if (json.error?.message) msg = json.error.message; } catch {}
         throw new Error(msg);
       }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      // ponytail: buffer incomplete SSE lines across TCP reads (cross-chunk fix)
-      let buffer = '';
-      function processLine(line: string) {
-        if (!line.startsWith('data: ')) return;
-        const dataStr = line.slice(6).trim();
-        /* v8 ignore next */
-        if (dataStr === '[DONE]' || !dataStr) return;
-        try {
-          const data = JSON.parse(dataStr);
-          /* v8 ignore next */
-          if (data.type === 'result') return;
-          /* v8 ignore next */
-          if (data.type === 'error' || data.error) throw new Error(data.message || 'Service error');
-          if (data.model && !modelName) modelName = data.model as string;
-          if (data.usage) {
-            inputTokens = data.usage.prompt_tokens ?? inputTokens;
-            outputTokens = data.usage.completion_tokens ?? outputTokens;
-          }
-          const delta: string = data.choices?.[0]?.delta?.content || '';
-          if (delta) {
-            if (!assistantAdded) {
-              setMsgs(prev => [...prev, { role: 'assistant', content: '', model: modelName }]);
-              assistantAdded = true;
-            }
-            finalContent += delta;
-            setMsgs(prev => { const u = [...prev]; u[u.length - 1] = { ...u[u.length - 1]!, content: finalContent }; return u; });
-          }
-        } catch (e) {
-          if (!(e instanceof SyntaxError)) throw e;
+      await reply.read(res, data => {
+        if (data.model && !modelName) modelName = data.model as string;
+        if (data.usage) {
+          inputTokens = data.usage.prompt_tokens ?? inputTokens;
+          outputTokens = data.usage.completion_tokens ?? outputTokens;
         }
-      }
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        /* v8 ignore next */
-        buffer = lines.pop() ?? '';
-        for (const line of lines) processLine(line);
-      }
-      // flush any complete trailing line after stream close
-      const tail = buffer.trim();
-      if (tail) processLine(tail);
+        const delta: string = data.choices?.[0]?.delta?.content || data.choices?.[0]?.message?.content || '';
+        if (delta) {
+          finalContent += delta;
+          putTurn({ role: 'assistant', content: finalContent, model: modelName });
+        }
+      });
       const latencyMs = Date.now() - startMs;
       let traceEntries: unknown[] = turnTraces;
       if (traceId) {
@@ -262,13 +283,16 @@ function ComparePanel({
       }
       // The cost comes from the same entries the trace card reads, so it is written once they are known (ROUT-986).
       const costUsd = recapCost(traceEntries);
-      setMsgs(prev => { const u = [...prev]; if (assistantAdded) u[u.length - 1] = { ...u[u.length - 1]!, inputTokens, outputTokens, latencyMs, costUsd }; return u; });
+      const raw = reply.raw();
+      putTurn({ role: 'assistant', content: finalContent, model: modelName, inputTokens, outputTokens, latencyMs, costUsd, ...(raw ? { raw } : {}) });
       setTraceHistory(prev => [...prev, traceEntries]);
     } catch (e) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        setError(e.message);
-        setMsgs(prev => prev.slice(0, -1));
-      }
+      const stopped = e instanceof Error && e.name === 'AbortError';
+      const raw = reply.raw();
+      // A reply cut by a stop or a failure keeps what already arrived.
+      if (raw?.response) putTurn({ role: 'assistant', content: finalContent, model: modelName, latencyMs: Date.now() - startMs, raw: { ...raw, interrupted: true } });
+      else if (!stopped) setMsgs(prev => prev.slice(0, -1));
+      if (e instanceof Error && !stopped) setError(e instanceof StreamCutError ? t('common.responseView.connectionCut') : e.message);
     } finally {
       stopTrace();
       abortRef.current = null;
@@ -336,8 +360,10 @@ function ComparePanel({
                 ) : (
                   display.map((msg, i) => {
                     const isAssistant = msg.role === 'assistant';
+                    const rawKey = `${label}:${i}`;
+                    const raw = isAssistant && showRaw[rawKey] ? msg.raw : undefined;
                     return (
-                      <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '90%', display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
+                      <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '90%', ...(raw ? { width: '90%' } : {}), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
                         <div style={{
                           background: isAssistant ? 'var(--bg-elevated)' : 'var(--primary)',
                           color: isAssistant ? 'var(--text-primary)' : 'var(--on-accent)',
@@ -345,14 +371,16 @@ function ComparePanel({
                           borderRadius: isAssistant ? '14px 14px 14px 4px' : '14px 14px 4px 14px',
                           border: isAssistant ? '1px solid var(--border)' : 'none',
                           fontSize: '0.88rem', lineHeight: 1.5,
+                          ...(raw ? { width: '100%' } : {}), minWidth: 0, maxWidth: '100%',
                         }}>
-                        {isAssistant
-                            ? <MdContent>{msg.content as string}</MdContent>
-                            : <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content as string}</span>
+                        {!isAssistant ? <span style={{ whiteSpace: 'pre-wrap' }}>{msg.content as string}</span>
+                            : raw ? <ResponseObjectView {...raw} />
+                            : msg.raw && !msg.content ? <NoText />
+                            : <MdContent>{msg.content as string}</MdContent>
                           }
                         </div>
                         {isAssistant && (
-                          <div style={{ display: 'flex', gap: 6, marginTop: 3, fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                          <div style={{ display: 'flex', gap: 6, marginTop: 3, fontSize: '0.68rem', color: 'var(--text-muted)', flexWrap: 'wrap', alignItems: 'center' }}>
                             {msg.latencyMs ? <span>{isCaptureMode() ? CAPTURE_MSG_LATENCY_MS : msg.latencyMs}ms</span> : null}
                             {(msg.inputTokens || msg.outputTokens) ? (
                               /* v8 ignore next 3 */
@@ -360,6 +388,8 @@ function ComparePanel({
                                 ↑{msg.inputTokens ?? 0} ↓{msg.outputTokens ?? 0} tok{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} /></>}
                               </span>
                             ) : null}
+                            {msg.raw?.interrupted && <TurnBadge testId="interrupted-badge" label={t('common.responseView.interruptedBadge')} />}
+                            {msg.raw && <RawToggle shown={!!raw} onToggle={() => setShowRaw(prev => ({ ...prev, [rawKey]: !prev[rawKey] }))} />}
                             {/* v8 ignore start */
                             (msg.guardrailInputTokens || msg.guardrailOutputTokens) ? (
                               <span title={t('playground.compare.guardrailTokensTitle')} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 4px', fontFamily: 'monospace' }}>
@@ -610,11 +640,14 @@ export function TestPage() {
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
     const modelToUse = selectedModelId || (models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
 
+    // ponytail: streamingDisabled forces stream=false; otherwise respect user toggle
+    const stream = streamingDisabled ? false : streamEnabled;
     const payload = {
       model: modelToUse,
-      messages: [...sysMsgs, ...newMessages.map(wireMessage)],
-      // ponytail: streamingDisabled forces stream=false; otherwise respect user toggle
-      stream: streamingDisabled ? false : streamEnabled,
+      messages: [...sysMsgs, ...wireHistory(newMessages)],
+      stream,
+      // The token usage of a stream is only reported when asked for.
+      ...(stream ? { stream_options: { include_usage: true } } : {}),
       ...(temperature !== null && { temperature }), max_tokens: maxTokens, top_p: topP,
     };
 
@@ -626,8 +659,15 @@ export function TestPage() {
     let outputTokens = 0;
     let finishReason = '';
     let stopReason = '';
-    const rawChunks: string[] = [];
     const startMs = Date.now();
+    const reply = createChatReply(startMs);
+    /** Writes the assistant turn, replacing the one already on screen. */
+    const putTurn = (turn: Message) => {
+      const replace = assistantAdded;
+      assistantAdded = true;
+      setMessages(prev => replace ? [...prev.slice(0, -1), turn] : [...prev, turn]);
+    };
+    const putPartial = () => putTurn({ role: 'assistant', content: finalContent, model: modelName, ...(thinkingAccum ? { thinking: thinkingAccum } : {}) });
 
     try {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
@@ -644,66 +684,26 @@ export function TestPage() {
         try { const json = JSON.parse(body) as { error?: { message?: string } }; if (json.error?.message) msg = json.error.message; } catch {}
         throw new Error(msg);
       }
-      // Non-streaming reply (stream:false, e.g. a response-blocking rule): one JSON body, not SSE.
-      const isJsonReply = (res.headers.get('content-type') ?? '').includes('application/json');
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      // ponytail: buffer incomplete SSE lines across TCP reads (cross-chunk fix)
-      let buffer = '';
-      function processLine(line: string) {
-        if (!isJsonReply && !line.startsWith('data: ')) return;
-        const dataStr = (isJsonReply ? line : line.slice(6)).trim();
-        /* v8 ignore next */
-        if (dataStr === '[DONE]' || !dataStr) return;
-        try {
-          const data = JSON.parse(dataStr);
-          /* v8 ignore next */
-          if (data.type === 'result') return;
-          /* v8 ignore next */
-          if (data.type === 'error' || data.error) throw new Error(data.message || data.error?.message || 'Service error');
-          if (data.model && !modelName) modelName = data.model as string;
-          if (data.usage) {
-            inputTokens = data.usage.prompt_tokens ?? inputTokens;
-            outputTokens = data.usage.completion_tokens ?? outputTokens;
-          }
-          rawChunks.push(dataStr);
-
-          // Track finish/stop reason for block detection
-          const fr: string | undefined = data.choices?.[0]?.finish_reason;
-          if (fr) finishReason = fr;
-          const sr: string | undefined = data.stop_reason;
-          if (sr) stopReason = sr;
-
-          const thinking: string | undefined = data.choices?.[0]?.delta?.thinking;
-          if (thinking) {
-            if (!assistantAdded) { setMessages(prev => [...prev, { role: 'assistant', content: '', thinking: '', model: modelName }]); assistantAdded = true; }
-            thinkingAccum += thinking;
-            setMessages(prev => { const u = [...prev]; u[u.length - 1] = { ...u[u.length - 1]!, thinking: thinkingAccum }; return u; });
-            return;
-          }
-          const delta: string = data.choices?.[0]?.delta?.content || data.choices?.[0]?.message?.content || '';
-          if (delta) {
-            if (!assistantAdded) { setMessages(prev => [...prev, { role: 'assistant', content: '', model: modelName }]); assistantAdded = true; }
-            finalContent += delta;
-            setMessages(prev => { const u = [...prev]; u[u.length - 1] = { ...u[u.length - 1]!, content: finalContent }; return u; });
-          }
-        } catch (e) {
-          /* v8 ignore next */
-          if (!(e instanceof SyntaxError)) throw e;
+      await reply.read(res, data => {
+        if (data.model && !modelName) modelName = data.model as string;
+        if (data.usage) {
+          inputTokens = data.usage.prompt_tokens ?? inputTokens;
+          outputTokens = data.usage.completion_tokens ?? outputTokens;
         }
-      }
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        /* v8 ignore next */
-        buffer = lines.pop() ?? '';
-        for (const line of lines) processLine(line);
-      }
-      // flush any complete trailing line after stream close
-      const tail = buffer.trim();
-      if (tail) processLine(tail);
+
+        // Track finish/stop reason for block detection
+        const fr: string | undefined = data.choices?.[0]?.finish_reason;
+        if (fr) finishReason = fr;
+        const sr: string | undefined = data.stop_reason;
+        if (sr) stopReason = sr;
+
+        const part = data.choices?.[0]?.delta ?? data.choices?.[0]?.message;
+        const thinking: string = part?.thinking || '';
+        const delta: string = part?.content || '';
+        thinkingAccum += thinking;
+        finalContent += delta;
+        if (thinking || delta) putPartial();
+      });
 
       const latencyMs = Date.now() - startMs;
       const isBlocked = finishReason === 'content_filter' || stopReason === 'refusal';
@@ -760,21 +760,28 @@ export function TestPage() {
         for (const r of rules) { guardrailIn += r.usage?.inputTokens ?? 0; guardrailOut += r.usage?.outputTokens ?? 0; }
       }
 
-      const fullMsg: Message = {
+      const raw = reply.raw();
+      putTurn({
         role: 'assistant', content: finalContent, model: modelName,
         inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries),
-        rawJson: rawChunks.join('\n'),
+        ...(raw ? { raw } : {}),
         ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
         ...(blocked ? { blocked } : {}),
         ...(finishReason ? { finishReason } : {}),
         ...(guardrailIn || guardrailOut ? { guardrailInputTokens: guardrailIn, guardrailOutputTokens: guardrailOut } : {}),
-      };
-      setMessages(prev => { const u = [...prev]; if (assistantAdded) u[u.length - 1] = fullMsg; else u.push(fullMsg); return u; });
+      });
     } catch (e) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        setError(e.message);
-        setMessages(prev => prev.slice(0, -1));
-      }
+      const stopped = e instanceof Error && e.name === 'AbortError';
+      const raw = reply.raw();
+      // A reply cut by a stop or a failure keeps what already arrived.
+      if (raw?.response) {
+        putTurn({
+          role: 'assistant', content: finalContent, model: modelName, latencyMs: Date.now() - startMs,
+          ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
+          raw: { ...raw, interrupted: true },
+        });
+      } else if (!stopped) setMessages(prev => prev.slice(0, -1));
+      if (e instanceof Error && !stopped) setError(e instanceof StreamCutError ? t('common.responseView.connectionCut') : e.message);
     } finally {
       stopTrace();
       abortRef.current = null;
@@ -799,6 +806,7 @@ export function TestPage() {
   // ── Presets ────────────────────────────────────────────────────────────────
 
   function loadPreset(preset: PlaygroundPreset) {
+    setShowRaw({});
     setSystemPrompt(preset.systemPrompt);
     setSystemPromptOpen(true);
     if (preset.messages) {
@@ -1088,9 +1096,9 @@ export function TestPage() {
                 ) : (
                   displayMessages.map((msg, i) => {
                     const isAssistant = msg.role === 'assistant';
-                    const showRawThis = showRaw[i] ?? false;
+                    const raw = isAssistant && showRaw[i] ? msg.raw : undefined;
                     return (
-                      <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '85%', display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
+                      <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '85%', ...(raw ? { width: '85%' } : {}), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
                         {isAssistant && msg.thinking && (
                           <details style={{ marginBottom: 5, width: '100%' }}>
                             <summary style={{ cursor: 'pointer', fontSize: '0.72rem', color: 'var(--text-muted)', padding: '3px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4, userSelect: 'none' }}>
@@ -1108,16 +1116,17 @@ export function TestPage() {
                           borderRadius: isAssistant ? '16px 16px 16px 4px' : '16px 16px 4px 16px',
                           border: isAssistant ? '1px solid var(--border)' : 'none',
                           fontSize: '0.9rem', lineHeight: 1.5,
+                          ...(raw ? { width: '100%' } : {}), minWidth: 0, maxWidth: '100%',
                         }}>
-                          {isAssistant ? (
+                          {raw ? <ResponseObjectView {...raw} /> : isAssistant ? (
                             /* v8 ignore start */
                             // ponytail: blocked with no content → show blockMessage as plain text
                             (msg.blocked && !msg.content)
                               ? <span style={{ whiteSpace: 'pre-wrap' }}>{msg.blocked.blockMessage ?? t('playground.blockedDefault')}</span>
-                              : (typeof msg.content === 'string'
-                                  ? (showRawThis
-                                      ? <pre style={{ margin: 0, fontSize: '0.75rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{msg.rawJson ?? msg.content}</pre>
-                                      : <MdContent>{msg.content}</MdContent>)
+                              : msg.raw && !msg.content
+                                ? <NoText />
+                                : (typeof msg.content === 'string'
+                                  ? <MdContent>{msg.content}</MdContent>
                                   : <MdContent>{(msg.content as ContentPart[]).filter(c => c.type === 'text').map(c => c.text!).join('')}</MdContent>)
                             /* v8 ignore stop */
                           ) : (
@@ -1152,20 +1161,8 @@ export function TestPage() {
                           ) : null}
                           {isAssistant && msg.latencyMs ? <span>{isCaptureMode() ? CAPTURE_MSG_LATENCY_MS : msg.latencyMs}ms</span> : null}
                           {/* Truncation badge — response cut off by max_tokens */}
-                          {isAssistant && msg.finishReason === 'length' && (
-                            <span
-                              data-testid="truncation-badge"
-                              style={{
-                                display: 'inline-flex', alignItems: 'center', gap: 3,
-                                background: 'color-mix(in srgb, var(--warning) 12%, transparent)',
-                                border: '1px solid color-mix(in srgb, var(--warning) 40%, transparent)',
-                                borderRadius: 4, padding: '1px 6px',
-                                color: 'var(--warning-text)', fontWeight: 600,
-                              }}
-                            >
-                              <AlertTriangle size={10} /> {t('playground.truncated')}
-                            </span>
-                          )}
+                          {isAssistant && msg.finishReason === 'length' && <TurnBadge testId="truncation-badge" label={t('playground.truncated')} />}
+                          {isAssistant && msg.raw?.interrupted && <TurnBadge testId="interrupted-badge" label={t('common.responseView.interruptedBadge')} />}
                           {/* Buffered-by-guardrail note */}
                           {isAssistant && streamingDisabled && !msg.blocked && (
                             <span
@@ -1181,14 +1178,7 @@ export function TestPage() {
                               <AlertTriangle size={10} style={{ color: 'var(--warning)' }} /> {t('playground.bufferedNote')}
                             </span>
                           )}
-                          {isAssistant && msg.rawJson && (
-                            <button
-                              onClick={() => setShowRaw(prev => ({ ...prev, [i]: !prev[i] }))}
-                              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3, padding: 0, fontSize: '0.7rem' }}
-                            >
-                              <Code size={11} /> {showRawThis ? t('playground.rawToggle.rendered') : t('playground.rawToggle.raw')}
-                            </button>
-                          )}
+                          {isAssistant && msg.raw && <RawToggle shown={!!raw} onToggle={() => setShowRaw(prev => ({ ...prev, [i]: !prev[i] }))} />}
                         </div>
                       </div>
                     );

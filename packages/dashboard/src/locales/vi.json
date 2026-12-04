@@ -557,7 +557,6 @@
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
-      "responseJson": "phản hồi JSON",
       "cacheEmbeddingCall": "CUỘC GỌI NHÚNG BỘ NHỚ CACHE",
       "fallbackAttempt": "nỗ lực dự phòng #{{attempt}}",
       "embeddingModel": "Mô hình nhúng",
@@ -822,6 +821,24 @@
       "output-tokens": "Token đầu ra mỗi phút",
       "input-tokens": "Token đầu vào mỗi phút",
       "unified-7d": "Hằng tuần (7 ngày)"
+    },
+    "responseView": {
+      "title": "Phản hồi được ghép lại",
+      "viewLabel": "Chế độ xem phản hồi",
+      "response": "Phản hồi",
+      "chunks": "Mảnh ({{n}})",
+      "chunksLabel": "Các mảnh của luồng như đã nhận",
+      "order": "STT",
+      "arrival": "Thời điểm đến",
+      "chunk": "Mảnh dữ liệu",
+      "total": "{{n}} mảnh",
+      "interrupted": "Luồng dừng trước khi kết thúc: đây là phần đã đến.",
+      "streamError": "Luồng báo lỗi: {{message}}",
+      "noResponse": "Không nhận được dữ liệu phản hồi.",
+      "noText": "Phản hồi không có văn bản.",
+      "interruptedBadge": "Bị gián đoạn",
+      "connectionCut": "Kết nối đã đóng trước khi phản hồi hoàn tất.",
+      "chunksNotStored": "Được ghép lại từ luồng. Các mảnh gốc không được lưu trong dấu vết."
     }
   },
   "profile": {

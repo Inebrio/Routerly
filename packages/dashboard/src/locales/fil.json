@@ -557,7 +557,6 @@
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
-      "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Embedding model",
@@ -822,6 +821,24 @@
       "output-tokens": "Mga output token kada minuto",
       "input-tokens": "Mga input token kada minuto",
       "unified-7d": "Lingguhan (7 araw)"
+    },
+    "responseView": {
+      "title": "Muling binuong tugon",
+      "viewLabel": "Tingin ng tugon",
+      "response": "Tugon",
+      "chunks": "Mga piraso ({{n}})",
+      "chunksLabel": "Mga piraso ng stream ayon sa pagkatanggap",
+      "order": "Blg.",
+      "arrival": "Pagdating",
+      "chunk": "Piraso",
+      "total": "{{n}} piraso",
+      "interrupted": "Huminto ang stream bago matapos: ito ang dumating na.",
+      "streamError": "Nag-ulat ng error ang stream: {{message}}",
+      "noResponse": "Walang natanggap na datos ng tugon.",
+      "noText": "Walang teksto ang tugon.",
+      "interruptedBadge": "Naputol",
+      "connectionCut": "Nagsara ang koneksyon bago nakumpleto ang tugon.",
+      "chunksNotStored": "Muling binuo mula sa stream. Hindi itinatago sa trace ang mga orihinal na piraso."
     }
   },
   "profile": {

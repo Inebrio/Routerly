@@ -557,7 +557,6 @@
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
-      "responseJson": "JSON odpovědi",
       "cacheEmbeddingCall": "VOLÁNÍ EMBEDDING MEZIPAMĚTI",
       "fallbackAttempt": "záložní pokus #{{attempt}}",
       "embeddingModel": "Embedding model",
@@ -822,6 +821,24 @@
       "output-tokens": "Výstupní tokeny za minutu",
       "input-tokens": "Vstupní tokeny za minutu",
       "unified-7d": "Týdenní (7 dní)"
+    },
+    "responseView": {
+      "title": "Složená odpověď",
+      "viewLabel": "Zobrazení odpovědi",
+      "response": "Odpověď",
+      "chunks": "Fragmenty ({{n}})",
+      "chunksLabel": "Fragmenty proudu, jak byly přijaty",
+      "order": "Č.",
+      "arrival": "Přijetí",
+      "chunk": "Fragment dat",
+      "total": "Počet fragmentů: {{n}}",
+      "interrupted": "Proud se zastavil před koncem: toto stihlo dorazit.",
+      "streamError": "Proud ohlásil chybu: {{message}}",
+      "noResponse": "Nebyla přijata žádná data odpovědi.",
+      "noText": "Odpověď neobsahuje text.",
+      "interruptedBadge": "Přerušeno",
+      "connectionCut": "Spojení se uzavřelo dříve, než byla odpověď úplná.",
+      "chunksNotStored": "Složeno z proudu. Původní fragmenty se ve stopě neuchovávají."
     }
   },
   "profile": {

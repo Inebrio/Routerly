@@ -557,7 +557,6 @@
       },
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
-      "responseJson": "JSON الاستجابة",
       "cacheEmbeddingCall": "طلب تضمين من الذاكرة المؤقتة",
       "fallbackAttempt": "احتياطي رقم {{attempt}}",
       "embeddingModel": "نموذج التضمين",
@@ -822,6 +821,24 @@
       "output-tokens": "رموز الإخراج في الدقيقة",
       "input-tokens": "رموز الإدخال في الدقيقة",
       "unified-7d": "أسبوعية (7 أيام)"
+    },
+    "responseView": {
+      "title": "الاستجابة المعاد تجميعها",
+      "viewLabel": "عرض الاستجابة",
+      "response": "الاستجابة",
+      "chunks": "الأجزاء ({{n}})",
+      "chunksLabel": "أجزاء البث كما وردت",
+      "order": "الرقم",
+      "arrival": "وقت الوصول",
+      "chunk": "الجزء",
+      "total": "عدد الأجزاء: {{n}}",
+      "interrupted": "توقف البث قبل النهاية: هذا ما وصل منه.",
+      "streamError": "أبلغ البث عن خطأ: {{message}}",
+      "noResponse": "لم تُستلم أي بيانات للاستجابة.",
+      "noText": "لا تحتوي الاستجابة على نص.",
+      "interruptedBadge": "متقطعة",
+      "connectionCut": "أُغلق الاتصال قبل اكتمال الاستجابة.",
+      "chunksNotStored": "أعيد تجميعها من البث. لا يُحتفظ بالأجزاء الأصلية في التتبع."
     }
   },
   "profile": {

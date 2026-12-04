@@ -557,7 +557,6 @@
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
-      "responseJson": "JSON răspuns",
       "cacheEmbeddingCall": "APEL DE ÎNCORPORARE CACHE",
       "fallbackAttempt": "rezervă #{{attempt}}",
       "embeddingModel": "Model de încorporare",
@@ -822,6 +821,24 @@
       "output-tokens": "Tokenuri de ieșire pe minut",
       "input-tokens": "Tokenuri de intrare pe minut",
       "unified-7d": "Săptămânal (7 zile)"
+    },
+    "responseView": {
+      "title": "Răspuns recompus",
+      "viewLabel": "Vizualizarea răspunsului",
+      "response": "Răspuns",
+      "chunks": "Fragmente ({{n}})",
+      "chunksLabel": "Fragmentele fluxului așa cum au sosit",
+      "order": "Nr.",
+      "arrival": "Sosire",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmente",
+      "interrupted": "Fluxul s-a oprit înainte de final: aceasta este partea sosită.",
+      "streamError": "Fluxul a raportat o eroare: {{message}}",
+      "noResponse": "Nu s-au primit date de răspuns.",
+      "noText": "Răspunsul nu conține text.",
+      "interruptedBadge": "Întrerupt",
+      "connectionCut": "Conexiunea s-a închis înainte ca răspunsul să fie complet.",
+      "chunksNotStored": "Recompus din flux. Fragmentele originale nu sunt păstrate în urmărire."
     }
   },
   "profile": {

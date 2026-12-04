@@ -557,7 +557,6 @@
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
-      "responseJson": "JSON odpovede",
       "cacheEmbeddingCall": "VOLANIE VKLADANIA CACHE",
       "fallbackAttempt": "náhradný pokus #{{attempt}}",
       "embeddingModel": "Model vkladania",
@@ -822,6 +821,24 @@
       "output-tokens": "Výstupné tokeny za minútu",
       "input-tokens": "Vstupné tokeny za minútu",
       "unified-7d": "Týždenné (7 dní)"
+    },
+    "responseView": {
+      "title": "Zložená odpoveď",
+      "viewLabel": "Zobrazenie odpovede",
+      "response": "Odpoveď",
+      "chunks": "Fragmenty ({{n}})",
+      "chunksLabel": "Fragmenty prúdu, ako boli prijaté",
+      "order": "Č.",
+      "arrival": "Prijatie",
+      "chunk": "Fragment dát",
+      "total": "Počet fragmentov: {{n}}",
+      "interrupted": "Prúd sa zastavil pred koncom: toto stihlo doraziť.",
+      "streamError": "Prúd ohlásil chybu: {{message}}",
+      "noResponse": "Neboli prijaté žiadne údaje odpovede.",
+      "noText": "Odpoveď neobsahuje text.",
+      "interruptedBadge": "Prerušené",
+      "connectionCut": "Spojenie sa uzavrelo skôr, ako bola odpoveď úplná.",
+      "chunksNotStored": "Zložené z prúdu. Pôvodné fragmenty sa v stope neuchovávajú."
     }
   },
   "profile": {

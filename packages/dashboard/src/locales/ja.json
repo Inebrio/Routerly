@@ -557,7 +557,6 @@
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
-      "responseJson": "レスポンスJSON",
       "cacheEmbeddingCall": "キャッシュ埋め込み呼び出し",
       "fallbackAttempt": "フォールバック#{{attempt}}",
       "embeddingModel": "埋め込みモデル",
@@ -822,6 +821,24 @@
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
       "unified-7d": "週次（7日間）"
+    },
+    "responseView": {
+      "title": "再構成された応答",
+      "viewLabel": "応答の表示",
+      "response": "応答",
+      "chunks": "チャンク（{{n}}）",
+      "chunksLabel": "受信したままのストリームのチャンク",
+      "order": "番号",
+      "arrival": "到着",
+      "chunk": "チャンク",
+      "total": "チャンク {{n}} 件",
+      "interrupted": "ストリームは終了前に停止しました。ここまでに届いた内容です。",
+      "streamError": "ストリームがエラーを報告しました: {{message}}",
+      "noResponse": "応答データを受信していません。",
+      "noText": "応答にテキストがありません。",
+      "interruptedBadge": "中断",
+      "connectionCut": "応答が完了する前に接続が閉じられました。",
+      "chunksNotStored": "ストリームから再構成しました。元のチャンクはトレースに保存されません。"
     }
   },
   "profile": {

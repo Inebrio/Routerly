@@ -557,7 +557,6 @@
       },
       "systemPrompt": "સિસ્ટમ પ્રોમ્પ્ટ",
       "responseText": "પ્રતિક્રિયા ટેક્સ્ટ",
-      "responseJson": "પ્રતિક્રિયા JSON",
       "cacheEmbeddingCall": "કેશ એમ્બેડિંગ કૉલ",
       "fallbackAttempt": "ફોલબૅક #{{attempt}}",
       "embeddingModel": "એમ્બેડિંગ મોડલ",
@@ -822,6 +821,24 @@
       "output-tokens": "પ્રતિ મિનિટ આઉટપુટ ટોકન",
       "input-tokens": "પ્રતિ મિનિટ ઇનપુટ ટોકન",
       "unified-7d": "સાપ્તાહિક (7 દિવસ)"
+    },
+    "responseView": {
+      "title": "ફરી જોડેલો જવાબ",
+      "viewLabel": "જવાબનું દૃશ્ય",
+      "response": "જવાબ",
+      "chunks": "ટુકડા ({{n}})",
+      "chunksLabel": "સ્ટ્રીમના ટુકડા જેમ મળ્યા તેમ",
+      "order": "ક્રમ",
+      "arrival": "આગમન",
+      "chunk": "ટુકડો",
+      "total": "{{n}} ટુકડા",
+      "interrupted": "સ્ટ્રીમ અંત પહેલાં અટકી ગઈ: આટલો ભાગ પહોંચ્યો હતો.",
+      "streamError": "સ્ટ્રીમે ભૂલ જણાવી: {{message}}",
+      "noResponse": "જવાબનો કોઈ ડેટા મળ્યો નથી.",
+      "noText": "જવાબમાં કોઈ લખાણ નથી.",
+      "interruptedBadge": "વિક્ષેપિત",
+      "connectionCut": "જવાબ પૂરો થાય તે પહેલાં કનેક્શન બંધ થયું.",
+      "chunksNotStored": "સ્ટ્રીમમાંથી ફરી જોડેલો. મૂળ ટુકડા ટ્રેસમાં રાખવામાં આવતા નથી."
     }
   },
   "profile": {

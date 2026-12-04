@@ -557,7 +557,6 @@
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
-      "responseJson": "response JSON",
       "cacheEmbeddingCall": "कॅश एम्बेडिंग कॉल",
       "fallbackAttempt": "फॉलबॅक #{{attempt}}",
       "embeddingModel": "एम्बेडिंग मॉडेल",
@@ -822,6 +821,24 @@
       "output-tokens": "प्रति मिनिट आउटपुट टोकन",
       "input-tokens": "प्रति मिनिट इनपुट टोकन",
       "unified-7d": "साप्ताहिक (7 दिवस)"
+    },
+    "responseView": {
+      "title": "पुन्हा जुळवलेले उत्तर",
+      "viewLabel": "उत्तराचे दृश्य",
+      "response": "उत्तर",
+      "chunks": "तुकडे ({{n}})",
+      "chunksLabel": "स्ट्रीमचे तुकडे जसे मिळाले",
+      "order": "क्र.",
+      "arrival": "आगमन",
+      "chunk": "तुकडा",
+      "total": "{{n}} तुकडे",
+      "interrupted": "स्ट्रीम शेवटाआधीच थांबली: एवढा भाग पोहोचला होता.",
+      "streamError": "स्ट्रीमने त्रुटी कळवली: {{message}}",
+      "noResponse": "उत्तराचा कोणताही डेटा मिळाला नाही.",
+      "noText": "उत्तरात मजकूर नाही.",
+      "interruptedBadge": "खंडित",
+      "connectionCut": "उत्तर पूर्ण होण्याआधी जोडणी बंद झाली.",
+      "chunksNotStored": "स्ट्रीममधून पुन्हा जुळवले. मूळ तुकडे ट्रेसमध्ये ठेवले जात नाहीत."
     }
   },
   "profile": {

@@ -557,7 +557,6 @@
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
-      "responseJson": "svar JSON",
       "cacheEmbeddingCall": "CACHE INBÄDDNINGSSAMTAL",
       "fallbackAttempt": "reserv #{{attempt}}",
       "embeddingModel": "Inbäddningsmodell",
@@ -822,6 +821,24 @@
       "output-tokens": "Utdatatokens per minut",
       "input-tokens": "Indatatokens per minut",
       "unified-7d": "Veckovis (7 dagar)"
+    },
+    "responseView": {
+      "title": "Sammansatt svar",
+      "viewLabel": "Visning av svaret",
+      "response": "Svar",
+      "chunks": "Fragment ({{n}})",
+      "chunksLabel": "Strömmens fragment som de togs emot",
+      "order": "Nr",
+      "arrival": "Ankomst",
+      "chunk": "Fragmentinnehåll",
+      "total": "{{n}} fragment totalt",
+      "interrupted": "Strömmen stoppade före slutet: det här hade kommit fram.",
+      "streamError": "Strömmen rapporterade ett fel: {{message}}",
+      "noResponse": "Inga svarsdata togs emot.",
+      "noText": "Svaret innehåller ingen text.",
+      "interruptedBadge": "Avbrutet",
+      "connectionCut": "Anslutningen stängdes innan svaret var komplett.",
+      "chunksNotStored": "Sammansatt från strömmen. De ursprungliga fragmenten sparas inte i spårningen."
     }
   },
   "profile": {

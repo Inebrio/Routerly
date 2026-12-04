@@ -226,3 +226,7 @@ export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 // Single sign-on catalogue (ROUT-626)
 export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
+
+// Recomposition of a streamed answer into one object (ROUT-892)
+export { createResponseAssembler } from './response-assembly.js';
+export type { AssembledResponse, ResponseAssembler } from './response-assembly.js';

@@ -557,7 +557,6 @@
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
-      "responseJson": "JSON respons",
       "cacheEmbeddingCall": "PANGGILAN EMBEDDING CACHE",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Model embedding",
@@ -822,6 +821,24 @@
       "output-tokens": "Token output per menit",
       "input-tokens": "Token input per menit",
       "unified-7d": "Mingguan (7 hari)"
+    },
+    "responseView": {
+      "title": "Respons yang disusun ulang",
+      "viewLabel": "Tampilan respons",
+      "response": "Respons",
+      "chunks": "Potongan ({{n}})",
+      "chunksLabel": "Potongan aliran seperti yang diterima",
+      "order": "No.",
+      "arrival": "Kedatangan",
+      "chunk": "Potongan",
+      "total": "{{n}} potongan",
+      "interrupted": "Aliran berhenti sebelum selesai: inilah yang sudah tiba.",
+      "streamError": "Aliran melaporkan galat: {{message}}",
+      "noResponse": "Tidak ada data respons yang diterima.",
+      "noText": "Respons tidak berisi teks.",
+      "interruptedBadge": "Terputus",
+      "connectionCut": "Koneksi tertutup sebelum respons lengkap.",
+      "chunksNotStored": "Disusun ulang dari aliran. Potongan asli tidak disimpan dalam jejak."
     }
   },
   "profile": {

@@ -557,7 +557,6 @@
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
-      "responseJson": "response JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Embedding model",
@@ -822,6 +821,24 @@
       "output-tokens": "Output tokens per minute",
       "input-tokens": "Input tokens per minute",
       "unified-7d": "Weekly (7 days)"
+    },
+    "responseView": {
+      "title": "Recomposed response",
+      "viewLabel": "Response view",
+      "response": "Response",
+      "chunks": "Chunks ({{n}})",
+      "chunksLabel": "Stream chunks as received",
+      "order": "No.",
+      "arrival": "Arrival",
+      "chunk": "Chunk",
+      "total": "{{n}} chunks",
+      "interrupted": "The stream stopped before the end: this is what had arrived.",
+      "streamError": "The stream reported an error: {{message}}",
+      "noResponse": "No response data was received.",
+      "noText": "The response has no text.",
+      "interruptedBadge": "Interrupted",
+      "connectionCut": "The connection closed before the response was complete.",
+      "chunksNotStored": "Recomposed from the stream. The original chunks are not kept in the trace."
     }
   },
   "profile": {

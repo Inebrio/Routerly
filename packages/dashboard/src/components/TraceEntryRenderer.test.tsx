@@ -807,7 +807,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     expect(screen.getByText('Be helpful.')).toBeTruthy();
     expect(screen.getByText('response text')).toBeTruthy();
     expect(screen.getByText('Hello!')).toBeTruthy();
-    expect(screen.getByText('response JSON')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"chatcmpl-1"');
   });
 
   it('renders prompts and answers from the gated content field', () => {
@@ -820,7 +820,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     );
     expect(screen.getByText('Be helpful.')).toBeTruthy();
     expect(screen.getByText('Hello!')).toBeTruthy();
-    expect(screen.getByText('response JSON')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"chatcmpl-1"');
   });
 
   it('renders model:thinking text from the content field', () => {
@@ -970,7 +970,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     expect(screen.getByText('Input tokens')).toBeTruthy();
     expect(screen.queryByText('system prompt')).toBeNull();
     expect(screen.queryByText('response text')).toBeNull();
-    expect(screen.queryByText('response JSON')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Recomposed response' })).toBeNull();
   });
 
   it('renders a model:success without token count as "Total tokens: n/a", not a raw flag (ROUT-663)', () => {
@@ -1868,6 +1868,46 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
     expect(line.textContent).toContain('openai/c');
     expect(line.textContent).not.toContain('openai/a');
     expect(container.textContent).not.toContain('tool_loop_model_kept');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — recomposed answer of a snapshot (ROUT-892)', () => {
+  const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'line one\nline two' }, finish_reason: 'stop' }] };
+
+  it('a streamed snapshot shows the text, one object and says the chunks are not kept', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { body } }} />);
+    const object = screen.getByRole('region', { name: 'Recomposed response' });
+    expect(object.textContent).toContain('"finish_reason": "stop"');
+    expect(screen.getByText('Recomposed from the stream. The original chunks are not kept in the trace.')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Response view' })).toBeNull();
+    cleanup();
+  });
+
+  it('an interrupted snapshot says so; a non-streamed one carries no note', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true, interrupted: true }, content: { body } }} />);
+    expect(screen.getByRole('status').textContent).toContain('stopped before the end');
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { status: 200 }, content: { body } }} />);
+    expect(screen.queryByText(/not kept in the trace/)).toBeNull();
+    cleanup();
+  });
+
+  it('a snapshot stored before the recomposed object shows its text as text', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { responseText: 'old answer' } }} />);
+    expect(screen.getByText('old answer')).toBeTruthy();
+    expect(screen.queryByText(/"responseText"/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Recomposed response' })).toBeNull();
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — answer made of tool calls only (ROUT-892)', () => {
+  it('shows no empty text box, only the recomposed object', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: '', responseJSON: { type: 'message', content: [{ type: 'tool_use', name: 'weather' }] } } }} />);
+    expect(screen.queryByText('response text')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"tool_use"');
     cleanup();
   });
 });

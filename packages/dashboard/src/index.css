@@ -1683,3 +1683,24 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   .section-tabs { gap: 20px; }
   .section-tab { font-size: 1rem; }
 }
+
+/* ─── Technical view of a model answer (ROUT-892) ────────────────────────── */
+.response-view { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; text-align: start; font-style: normal; }
+.response-view-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.response-view-title { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+.response-view-note { font-size: 0.75rem; color: var(--text-secondary); }
+.response-view .form-error { margin: 0; }
+.response-object {
+  padding: 10px 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.78rem; line-height: 1.55; color: var(--text-secondary); text-align: left; max-height: 420px;
+}
+.json-children { padding-left: 2ch; }
+.json-key { color: var(--text-primary); font-weight: 600; }
+.json-string { color: var(--info-text); }
+.json-literal { color: var(--warning-text); }
+.response-view .table-wrap.trace-block { max-height: 420px; white-space: normal; background: var(--bg-surface); border-radius: var(--radius-sm); }
+table.response-chunks tbody td { padding-block: 6px; font-size: 0.75rem; vertical-align: top; }
+table.response-chunks th:not(:last-child), table.response-chunks td:not(:last-child) { white-space: nowrap; }
+.response-chunk-data { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; color: var(--text-primary); }
+table.response-chunks thead th { position: sticky; top: 0; }
+table.response-chunks th:last-child { width: 100%; }

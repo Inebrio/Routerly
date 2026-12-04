@@ -557,7 +557,6 @@
       },
       "systemPrompt": "prompt système",
       "responseText": "texte de réponse",
-      "responseJson": "JSON de réponse",
       "cacheEmbeddingCall": "APPEL D'INCORPORATION EN CACHE",
       "fallbackAttempt": "secours #{{attempt}}",
       "embeddingModel": "Modèle d'incorporation",
@@ -822,6 +821,24 @@
       "output-tokens": "Tokens de sortie par minute",
       "input-tokens": "Tokens d'entrée par minute",
       "unified-7d": "Hebdomadaire (7 jours)"
+    },
+    "responseView": {
+      "title": "Réponse reconstituée",
+      "viewLabel": "Vue de la réponse",
+      "response": "Réponse",
+      "chunks": "Fragments ({{n}})",
+      "chunksLabel": "Fragments du flux tels que reçus",
+      "order": "N°",
+      "arrival": "Arrivée",
+      "chunk": "Fragment",
+      "total": "{{n}} fragments",
+      "interrupted": "Le flux s’est arrêté avant la fin : voici ce qui était arrivé.",
+      "streamError": "Le flux a signalé une erreur : {{message}}",
+      "noResponse": "Aucune donnée de réponse n’a été reçue.",
+      "noText": "La réponse ne contient pas de texte.",
+      "interruptedBadge": "Interrompue",
+      "connectionCut": "La connexion s’est fermée avant que la réponse soit complète.",
+      "chunksNotStored": "Reconstituée à partir du flux. Les fragments d’origine ne sont pas conservés dans la trace."
     }
   },
   "profile": {

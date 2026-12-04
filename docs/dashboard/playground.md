@@ -53,6 +53,16 @@ Responses stream in real time when the selected router's routing configuration s
 
 Click the **Attach image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
 
+### Raw view
+
+Under each finished answer, **raw** switches from the rendered text to the technical view, and **rendered** switches back. It works the same in Single and Compare mode, for streamed and non-streamed replies.
+
+The raw view shows **one object**, the answer as a non-streaming call would have returned it, indented and coloured: the whole text, tool calls with their arguments, `finish_reason` and token usage (the Playground asks the stream to report usage; a value the provider did not send is absent, never zero). Line breaks inside text and code are drawn as line breaks and long lines wrap. **Copy** puts the object on the clipboard as valid JSON.
+
+For a streamed reply a second view, **Chunks (N)**, lists the `data:` payloads as received, each with its position and the time it arrived after the request was sent, 50 per page; **Copy** there copies one chunk per line. Chunks are never the default view and exist only for the current browser session.
+
+A reply that is stopped, cut by a closed connection or ends with an error keeps what had arrived, marked **Interrupted**; the raw view says so above the object. A turn cut before any text is not sent back as history with the next message.
+
 ---
 
 ## Guardrail block indicator
@@ -138,5 +148,5 @@ Click **Clear** to reset the message history. The system prompt (if any) is pres
 ## Limitations
 
 - The Playground does not save conversations after a page refresh.
-- Function-calling / tool-use responses are shown as raw JSON.
+- Tools cannot be defined from the Playground. A reply made of tool calls shows no text; the [raw view](#raw-view) shows the calls.
 - Audio and document inputs are not supported via the Playground UI.

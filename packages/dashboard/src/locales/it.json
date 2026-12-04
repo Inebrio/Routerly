@@ -557,7 +557,6 @@
       },
       "systemPrompt": "System prompt",
       "responseText": "Testo risposta",
-      "responseJson": "JSON risposta",
       "cacheEmbeddingCall": "CHIAMATA EMBEDDING CACHE",
       "fallbackAttempt": "Fallback #{{attempt}}",
       "embeddingModel": "Modello di embedding",
@@ -822,6 +821,24 @@
       "output-tokens": "Token in uscita al minuto",
       "input-tokens": "Token in ingresso al minuto",
       "unified-7d": "Settimanale (7 giorni)"
+    },
+    "responseView": {
+      "title": "Risposta ricomposta",
+      "viewLabel": "Vista della risposta",
+      "response": "Risposta",
+      "chunks": "Frammenti ({{n}})",
+      "chunksLabel": "Frammenti dello stream come ricevuti",
+      "order": "N.",
+      "arrival": "Arrivo",
+      "chunk": "Frammento",
+      "total": "{{n}} frammenti",
+      "interrupted": "Lo stream si è fermato prima della fine: questo è ciò che era arrivato.",
+      "streamError": "Lo stream ha segnalato un errore: {{message}}",
+      "noResponse": "Non è arrivato alcun dato della risposta.",
+      "noText": "La risposta non contiene testo.",
+      "interruptedBadge": "Interrotta",
+      "connectionCut": "La connessione si è chiusa prima che la risposta fosse completa.",
+      "chunksNotStored": "Ricomposta dallo stream. I frammenti originali non sono conservati nella traccia."
     }
   },
   "profile": {

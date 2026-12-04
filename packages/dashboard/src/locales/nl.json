@@ -557,7 +557,6 @@
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
-      "responseJson": "antwoord JSON",
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Insluitingsmodel",
@@ -822,6 +821,24 @@
       "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
       "unified-7d": "Wekelijks (7 dagen)"
+    },
+    "responseView": {
+      "title": "Samengesteld antwoord",
+      "viewLabel": "Weergave van het antwoord",
+      "response": "Antwoord",
+      "chunks": "Fragmenten ({{n}})",
+      "chunksLabel": "Fragmenten van de stream zoals ontvangen",
+      "order": "Nr.",
+      "arrival": "Aankomst",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmenten",
+      "interrupted": "De stream stopte vóór het einde: dit is wat was aangekomen.",
+      "streamError": "De stream meldde een fout: {{message}}",
+      "noResponse": "Er zijn geen antwoordgegevens ontvangen.",
+      "noText": "Het antwoord bevat geen tekst.",
+      "interruptedBadge": "Onderbroken",
+      "connectionCut": "De verbinding werd gesloten voordat het antwoord compleet was.",
+      "chunksNotStored": "Samengesteld uit de stream. De oorspronkelijke fragmenten worden niet in de trace bewaard."
     }
   },
   "profile": {

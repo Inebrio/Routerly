@@ -653,35 +653,6 @@ describe('TestPage — handleStop', () => {
   });
 });
 
-// ── Show/hide raw JSON toggle ─────────────────────────────────────────────────
-
-describe('TestPage — show raw JSON toggle', () => {
-  it('shows raw/rendered toggle button after response and clicking toggles view', async () => {
-    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
-    // SSE with rawJson (non-empty choices[0].delta.content so rawChunks is populated)
-    global.fetch = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Raw reply here'));
-
-    await setupWithToken();
-
-    const textarea = screen.getByPlaceholderText('Type a message...');
-    await userEvent.type(textarea, 'show me raw');
-    await userEvent.keyboard('{Enter}');
-
-    await waitFor(() =>
-      expect(screen.queryByText('Raw reply here')).not.toBeNull(),
-    { timeout: 4000 });
-
-    // raw/rendered toggle button appears when rawJson is set
-    const rawBtn = screen.queryByRole('button', { name: /raw|rendered/i });
-    if (rawBtn) {
-      await userEvent.click(rawBtn);
-      // After clicking, it switches to "rendered" text
-      expect(screen.queryByRole('button', { name: /rendered/i })).not.toBeNull();
-      await userEvent.click(rawBtn);
-    }
-  });
-});
-
 // ── Fetch HTTP error ──────────────────────────────────────────────────────────
 
 describe('TestPage — fetch HTTP error', () => {
@@ -3461,5 +3432,152 @@ describe('TestPage — accessible names (ROUT-879)', () => {
     await setupWithToken();
     expect(screen.getByLabelText('Token:')).toBe(screen.getByPlaceholderText('sk-rt-...'));
     expect(screen.getByRole('textbox', { name: 'Message' })).toBe(screen.getByPlaceholderText('Type a message...'));
+  });
+});
+
+// ── ROUT-892: the raw view shows the recomposed answer ───────────────────────
+
+describe('TestPage — raw view (ROUT-892)', () => {
+  const head = { id: 'c1', object: 'chat.completion.chunk', created: 7, model: 'openai/gpt-4o' };
+  const piece = (delta: Record<string, unknown>, finish: string | null = null) => ({ ...head, choices: [{ index: 0, delta, finish_reason: finish }] });
+  const data = (o: unknown) => `data: ${JSON.stringify(o)}\n\n`;
+
+  /** An SSE reply fed piece by piece; the last argument decides how it ends. */
+  function sse(parts: Array<string | Uint8Array>, end: 'close' | 'cut' | 'hang' = 'close', signal?: AbortSignal) {
+    let i = 0;
+    return new Response(new ReadableStream({
+      pull(c) {
+        const part = parts[i++];
+        if (part !== undefined) { c.enqueue(typeof part === 'string' ? new TextEncoder().encode(part) : part); return; }
+        if (end === 'close') c.close();
+        else if (end === 'cut') c.error(new TypeError('network error'));
+        else return new Promise<void>((resolve) => signal?.addEventListener('abort', () => { c.error(new DOMException('aborted', 'AbortError')); resolve(); }));
+        return undefined;
+      },
+    }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  }
+
+  const answer = [
+    data(piece({ role: 'assistant', content: 'Hello ' })),
+    data(piece({ content: 'wor' })),
+    data(piece({ content: 'ld 👋' }, 'stop')),
+    data({ ...head, choices: [], usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7 } }),
+    'data: [DONE]\n\n',
+  ];
+
+  async function send(text: string) {
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), text);
+    await userEvent.keyboard('{Enter}');
+  }
+  const object = () => screen.getByRole('region', { name: 'Recomposed response' }).textContent!;
+  const sentBody = () => JSON.parse(String(vi.mocked(global.fetch).mock.calls[0]![1]!.body));
+
+  it('shows one recomposed object for a stream, the chunks only on request, and goes back to the text', async () => {
+    const bytes = new TextEncoder().encode(answer.join(''));
+    const cut = new TextEncoder().encode(answer.join('').split('👋')[0]!).length + 2; // inside the emoji
+    global.fetch = vi.fn().mockResolvedValue(sse([bytes.subarray(0, cut), bytes.subarray(cut)]));
+    await setupWithToken();
+    await send('hi');
+    await waitFor(() => expect(screen.getByText('Hello world 👋')).toBeTruthy());
+    await userEvent.click(await screen.findByRole('button', { name: 'raw' }));
+    expect(sentBody().stream_options).toEqual({ include_usage: true });
+    expect(object()).toContain('"object": "chat.completion"');
+    expect(object()).toContain('"content": "Hello world 👋"');
+    expect(object()).toContain('"finish_reason": "stop"');
+    expect(object()).toContain('"total_tokens": 7');
+    expect(object()).not.toContain('chat.completion.chunk');
+    expect(screen.queryByRole('table')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Chunks (4)' }));
+    expect(screen.getAllByRole('row')).toHaveLength(5);
+    expect(screen.getAllByRole('row')[1]!.textContent).toMatch(/^1\+\d+ ms\{"id":"c1"/);
+    await userEvent.click(screen.getByRole('button', { name: 'rendered' }));
+    expect(screen.getByText('Hello world 👋')).toBeTruthy();
+    expect(screen.queryByTestId('interrupted-badge')).toBeNull();
+  });
+
+  it('reads a non-streaming reply as one body, with no chunks and no stream options', async () => {
+    const body = { id: 'n1', object: 'chat.completion', model: 'openai/gpt-4o', choices: [{ index: 0, message: { role: 'assistant', content: 'whole answer' }, finish_reason: 'stop' }] };
+    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body, null, 2), { status: 200, headers: { 'content-type': 'application/json' } }));
+    await setupWithToken();
+    await userEvent.click(screen.getByTestId('stream-toggle'));
+    await send('hi');
+    await waitFor(() => expect(screen.getByText('whole answer')).toBeTruthy());
+    await userEvent.click(await screen.findByRole('button', { name: 'raw' }));
+    expect(sentBody()).not.toHaveProperty('stream_options');
+    expect(object()).toContain('"id": "n1"');
+    expect(screen.queryByRole('group', { name: 'Response view' })).toBeNull();
+    expect(screen.queryByTestId('interrupted-badge')).toBeNull();
+  });
+
+  it('keeps what arrived when the connection is cut, and says so', async () => {
+    global.fetch = vi.fn().mockResolvedValue(sse([data(piece({ role: 'assistant', content: 'half an ans' }))], 'cut'));
+    await setupWithToken();
+    await send('hi');
+    await waitFor(() => expect(screen.getByText('The connection closed before the response was complete.')).toBeTruthy());
+    expect(screen.getByText('half an ans')).toBeTruthy();
+    expect(screen.getByText('hi')).toBeTruthy();
+    expect(screen.getByTestId('interrupted-badge')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'raw' }));
+    expect(object()).toContain('"content": "half an ans"');
+    expect(screen.getByRole('status').textContent).toContain('stopped before the end');
+  });
+
+  it('keeps what arrived before an error inside the stream, with the provider message', async () => {
+    global.fetch = vi.fn().mockResolvedValue(sse([data(piece({ content: 'partial' })), data({ error: { message: 'Overloaded' } })]));
+    await setupWithToken();
+    await send('hi');
+    await waitFor(() => expect(screen.getAllByText('Overloaded').length).toBe(1));
+    expect(screen.getByText('partial')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'raw' }));
+    expect(screen.getAllByRole('status').map((n) => n.textContent)).toContain('The stream reported an error: Overloaded');
+  });
+
+  it('keeps what arrived when the user stops, without an error, and does not send an empty turn back', async () => {
+    global.fetch = vi.fn()
+      .mockImplementationOnce(async (_u: string, o: RequestInit) => sse([data(piece({ role: 'assistant', thinking: 'pondering' }))], 'hang', o.signal!))
+      .mockResolvedValue(sse(answer));
+    await setupWithToken();
+    await send('hi');
+    await waitFor(() => expect(screen.getByText('pondering')).toBeTruthy());
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    await waitFor(() => expect(screen.getByTestId('interrupted-badge')).toBeTruthy());
+    expect(screen.getByText('The response has no text.')).toBeTruthy();
+    expect(screen.queryByText(/connection closed/)).toBeNull();
+    await send('again');
+    await waitFor(() => expect(screen.getByText('Hello world 👋')).toBeTruthy());
+    const second = JSON.parse(String(vi.mocked(global.fetch).mock.calls[1]![1]!.body));
+    expect(second.messages.map((m: { role: string }) => m.role)).toEqual(['system', 'user', 'user']);
+  });
+
+  it('offers the raw view of a turn blocked without any text, and of an answer made of tool calls only', async () => {
+    global.fetch = vi.fn().mockResolvedValue(sse([
+      data(piece({ role: 'assistant', tool_calls: [{ index: 0, id: 't1', type: 'function', function: { name: 'weather', arguments: '{}' } }] }, 'tool_calls')),
+      'data: [DONE]\n\n',
+    ]));
+    await setupWithToken();
+    await send('weather?');
+    await waitFor(() => expect(screen.getByText('The response has no text.')).toBeTruthy());
+    await userEvent.click(screen.getByRole('button', { name: 'raw' }));
+    expect(object()).toContain('"name": "weather"');
+    expect(object()).toContain('"finish_reason": "tool_calls"');
+  });
+
+  it('compare mode has the same switch and view on each answer, and keeps a cut answer', async () => {
+    global.fetch = vi.fn()
+      .mockResolvedValueOnce(sse(answer))
+      .mockResolvedValueOnce(sse([data(piece({ content: 'cut one' }))], 'cut'));
+    await setupWithToken();
+    await userEvent.click(screen.getByRole('button', { name: /compare/i }));
+    await userEvent.type(screen.getByPlaceholderText('Send the same message to both models...'), 'both');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByText('cut one')).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'raw' })).toHaveLength(2));
+    expect(screen.getByText('Hello world 👋')).toBeTruthy();
+    expect(screen.getByText('The connection closed before the response was complete.')).toBeTruthy();
+    expect(screen.getAllByTestId('interrupted-badge')).toHaveLength(1);
+    await userEvent.click(screen.getAllByRole('button', { name: 'raw' })[0]!);
+    expect(object()).toContain('"content": "Hello world 👋"');
+    expect(screen.getByText('cut one')).toBeTruthy();
+    expect(JSON.parse(String(vi.mocked(global.fetch).mock.calls[0]![1]!.body)).stream_options).toEqual({ include_usage: true });
   });
 });
