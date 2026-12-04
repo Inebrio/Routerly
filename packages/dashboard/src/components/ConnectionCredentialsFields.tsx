@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { writeToClipboard } from '../utils/clipboard';
-import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS, SUBSCRIPTION_PROVIDERS, isSubscriptionProvider, type SubscriptionProvider } from '@routerly/shared';
+import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS, isSubscriptionProvider, type SubscriptionProvider } from '@routerly/shared';
 import { EyeOff, Eye, Copy, Check, FlaskConical } from 'lucide-react';
 
 // ── Provider metadata (shared by the model form and the connection form) ─────────
