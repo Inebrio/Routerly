@@ -959,7 +959,17 @@
           "scope": "Muktadha",
           "description": "Maelezo",
           "sourceModule": "Moduli ya chanzo",
-          "permission": "Ruhusa"
+          "permission": "Ruhusa",
+          "availableTo": "Inapatikana kwa"
+        },
+        "forLabel": "Zana za",
+        "forPlaceholder": "Zana zote za jukumu lako",
+        "emptyToken": "Tokeni hii haitoi zana yoyote.",
+        "tokenExpired": "Tokeni hii imeisha muda: haiwezi tena kutumia zana yoyote.",
+        "loadFailed": "Imeshindwa kupakia zana za tokeni hii",
+        "access": {
+          "every-token": "Kila tokeni ya MCP",
+          "scoped-token": "Tokeni zenye ruhusa katika wigo wake tu"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "ruksa {{count}}",
       "scopeCount_other": "ruksa {{count}}",
       "scopeAll": "Ruhusa zako zote",
+      "scopeAllReadOnly": "Ruhusa zako zote, zana za kusoma tu",
+      "legacyRouterTokens": "Pia inaweza kuunda tokeni za ruta (tokeni iliyoundwa kabla ya mabadiliko)",
       "neverUsed": "Haijatumiwa kamwe",
       "noExpiry": "Haikomi",
       "expired": "Ilikomeshwa",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Ruhusa",
         "limitScope": "Punguza kwa baadhi ya ruhusa zangu",
         "scopeHint": "Chagua angalau moja. Tokeni haiwezi kufanya zaidi kuliko wewe, na hupoteza ruhusa mara unapopoteza wewe.",
-        "scopeAllHint": "Tokeni ina ruhusa zote za cheo chako, na hubadilika inapobadilika.",
+        "scopeMcpReadOnlyHint": "Bila uteuzi, tokeni inasoma tu. Ili iweze kubadilisha kitu, weka mipaka kwa tokeni na ujumuishe ruhusa za kuandika.",
         "noPermissions": "Cheo chako hakina ruhusa za kutoa kwa tokeni. Muulize msimamizi.",
         "creatingButton": "Inaundwa…",
         "createButton": "Unda tokeni",

@@ -188,6 +188,13 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(await listProfiles(kind as ProfileKind | undefined));
   });
 
+  fastify.get<{ Params: { id: string } }>('/api/profiles/:id', async (req, reply) => {
+    if (!requirePerm(req, 'profiles:read', reply)) return;
+    const profile = (await listProfiles()).find(p => p.id === req.params.id);
+    if (!profile) return reply.status(404).send({ error: 'profile_not_found', message: 'Profile not found' });
+    return reply.send(profile);
+  });
+
   fastify.post<{ Body: unknown }>('/api/profiles', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);

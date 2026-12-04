@@ -148,7 +148,9 @@ describe('buildServer', () => {
   })
 })
 
-vi.mock('./modules/mcp/stdio.js', () => ({ startStdioServer: vi.fn() }))
+vi.mock('./modules/mcp/stdio.js', () => ({ startStdioServer: vi.fn(async () => {}) }))
+
+import { startStdioServer } from './modules/mcp/stdio.js'
 
 describe('startServer', () => {
   it('does not bind the port in MCP stdio mode (service already listening on it)', async () => {
@@ -162,6 +164,12 @@ describe('startServer', () => {
     try {
       await startServer()
       expect(exit).not.toHaveBeenCalled()
+      expect(startStdioServer).toHaveBeenCalledOnce()
+
+      // A rejected token ends the process: timers started by modules would otherwise keep it alive.
+      vi.mocked(startStdioServer).mockRejectedValueOnce(new Error('ROUTERLY_MCP_TOKEN rejected: Invalid MCP token.'))
+      await startServer()
+      expect(exit).toHaveBeenCalledWith(1)
     } finally {
       console.log = log
       vi.unstubAllEnvs()

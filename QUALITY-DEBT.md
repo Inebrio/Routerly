@@ -527,3 +527,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - `llmMessages` (`reverse-proxy/execute.ts`) records only successes to the resilience store, but it has no production caller: `/v1/messages` goes through `llmChat`/`llmStream`, which record faults too (evidence: `/opt/routerly/evidence/ROUT-985/anthropic-lane-r2.txt`). Good looks like: remove the dead function. Status: open.
 - 503 after all candidates fail — with the upstream servers down the message reads `Last failure: TypeError.` (the error class, not the cause such as connection refused). Where: `reverse-proxy/lanes/openai.ts` and `lanes/anthropic.ts` (`lastFailure`). Found by the test of ROUT-985. Status: open.
 - Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.
+
+## Added by ROUT-1093 (MCP in-process management client, 04/12/2026)
+- Older MCP tools bypass the API: the seven earlier read tools and `toggle_model` / `create_router_token` still read or write the config files directly (`modules/mcp/tools/read.ts`, `write.ts`), repeating router scope and, for the writes, validation and audit of the routes. Move them onto `management-client`. Status: open.
+- Two ways to read the client base URL: `useGatewayUrl` (dashboard, `GET /api/clients`) is used by the token pages and `McpClientGuide`; `ConnectPage`, `ConnectClientPage` and the router Connect tab fetch it on their own. Status: open.
+

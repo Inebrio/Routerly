@@ -959,7 +959,17 @@
           "scope": "Kapsam",
           "description": "Açıklama",
           "sourceModule": "Kaynak modülü",
-          "permission": "İzin"
+          "permission": "İzin",
+          "availableTo": "Kullanabilenler"
+        },
+        "forLabel": "Araçlar",
+        "forPlaceholder": "Rolünüzün tüm araçları",
+        "emptyToken": "Bu belirteç hiçbir araç sunmuyor.",
+        "tokenExpired": "Bu belirtecin süresi doldu: artık hiçbir aracı kullanamaz.",
+        "loadFailed": "Bu belirtecin araçları yüklenemedi",
+        "access": {
+          "every-token": "Her MCP belirteci",
+          "scoped-token": "Yalnızca kapsamında izin bulunan belirteçler"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} izin",
       "scopeCount_other": "{{count}} izin",
       "scopeAll": "Tüm izinleriniz",
+      "scopeAllReadOnly": "Tüm izinleriniz, yalnızca okuma araçları",
+      "legacyRouterTokens": "Yönlendirici belirteçleri de oluşturabilir (değişiklikten önce oluşturulan belirteç)",
       "neverUsed": "Hiç kullanılmadı",
       "noExpiry": "Süresi yok",
       "expired": "Süresi doldu",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "İzinler",
         "limitScope": "İzinlerimin bir kısmıyla sınırlayın",
         "scopeHint": "En az birini seçin. Token asla sizin yapabileceklerinizden fazlasını yapamaz ve izin kaybettikçe token da o izni kaybeder.",
-        "scopeAllHint": "Token rolünüzün tüm izinlerine sahiptir ve rol değiştikçe onu takip eder.",
+        "scopeMcpReadOnlyHint": "Seçim yapılmazsa belirteç yalnızca okur. Bir şeyi değiştirmesine izin vermek için belirteci sınırlayın ve yazma izinlerini ekleyin.",
         "noPermissions": "Rolünüz bir tokena izin verme yetkisine sahip değil. Bir yöneticiye danışın.",
         "creatingButton": "Oluşturuluyor…",
         "createButton": "Token oluştur",

@@ -959,7 +959,17 @@
           "scope": "Domeniu",
           "description": "Descriere",
           "sourceModule": "Modul sursă",
-          "permission": "Permisiune"
+          "permission": "Permisiune",
+          "availableTo": "Disponibil pentru"
+        },
+        "forLabel": "Instrumente pentru",
+        "forPlaceholder": "Toate instrumentele rolului dvs.",
+        "emptyToken": "Acest token nu oferă niciun instrument.",
+        "tokenExpired": "Acest token a expirat: nu mai poate folosi niciun instrument.",
+        "loadFailed": "Instrumentele acestui token nu au putut fi încărcate",
+        "access": {
+          "every-token": "Orice token MCP",
+          "scoped-token": "Doar tokenurile cu permisiunea în domeniu"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} permisiune",
       "scopeCount_other": "{{count}} permisiuni",
       "scopeAll": "Toate permisiunile tale",
+      "scopeAllReadOnly": "Toate permisiunile dvs., doar instrumente de citire",
+      "legacyRouterTokens": "Poate crea și tokenuri de router (token creat înaintea schimbării)",
       "neverUsed": "Niciodată folosit",
       "noExpiry": "Fără expirare",
       "expired": "Expirat",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Permisiuni",
         "limitScope": "Limitează la unele dintre permisiunile mele",
         "scopeHint": "Alege cel puțin una. Tokenul nu poate face mai mult decât tine și pierde o permisiune imediat ce o pierzi tu.",
-        "scopeAllHint": "Tokenul are toate permisiunile rolului tău și îl urmează când se schimbă.",
+        "scopeMcpReadOnlyHint": "Fără o selecție, tokenul doar citește. Pentru a-i permite să modifice ceva, limitați tokenul și includeți permisiunile de scriere.",
         "noPermissions": "Rolul tău nu are permisiuni de dat unui token. Cere unui administrator.",
         "creatingButton": "Se creează…",
         "createButton": "Creează token",

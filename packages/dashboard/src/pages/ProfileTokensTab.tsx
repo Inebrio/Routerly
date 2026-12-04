@@ -4,16 +4,16 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Key, Wrench, AlertTriangle } from 'lucide-react';
 import {
   getMyAccessTokens, getMyMcpTools, deleteMyAccessToken,
-  type AccessTokenRow, type McpToolRow,
+  type AccessTokenRow, type ApiError, type McpToolRow,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CopyBlock } from '../components/CopyBlock';
 import { McpClientGuide } from '../components/McpClientGuide';
+import { SearchableSelect } from '../components/SearchableSelect';
+import { useGatewayUrl } from '../hooks/useGatewayUrl';
 import { PLACEHOLDER_MCP_TOKEN } from './connectShared';
 import { permissionLabels } from '../utils/permissionLabels';
 import { tokenExpiryState } from '../utils/tokenStatus';
-
-const HTTP_ENDPOINT = `${window.location.origin}/mcp`;
 
 const SECTION_TITLE: React.CSSProperties = {
   fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em',
@@ -35,12 +35,30 @@ export function ProfileTokensTab() {
   const navigate = useNavigate();
   const [tokens, setTokens] = useState<AccessTokenRow[]>([]);
   const [tools, setTools] = useState<McpToolRow[]>([]);
+  /** MCP token whose effective tool list is shown; '' = every tool of the user's role. */
+  const [toolsFor, setToolsFor] = useState('');
+  const [tokenTools, setTokenTools] = useState<{ id: string; rows?: McpToolRow[]; error?: string } | null>(null);
+  const gatewayUrl = useGatewayUrl();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => { void load(); }, []);
+
+  useEffect(() => {
+    if (!toolsFor) return;
+    let live = true;
+    setTokenTools({ id: toolsFor });
+    getMyMcpTools(toolsFor)
+      .then(rows => { if (live) setTokenTools({ id: toolsFor, rows }); })
+      .catch((e: unknown) => {
+        if (!live) return;
+        const expired = (e as ApiError | undefined)?.code === 'token_expired';
+        setTokenTools({ id: toolsFor, error: expired ? t('profile.mcp.tools.tokenExpired') : e instanceof Error ? e.message : t('profile.mcp.tools.loadFailed') });
+      });
+    return () => { live = false; };
+  }, [toolsFor, t]);
 
   async function load() {
     setLoading(true);
@@ -66,6 +84,7 @@ export function ProfileTokensTab() {
         try {
           await deleteMyAccessToken(token.id);
           setTokens(prev => prev.filter(t => t.id !== token.id));
+          setToolsFor(prev => (prev === token.id ? '' : prev));
         } catch (e) {
           setError(e instanceof Error ? e.message : t('profile.tokens.errors.revokeFailed'));
         } finally {
@@ -77,6 +96,11 @@ export function ProfileTokensTab() {
 
   const labels = permissionLabels(t) as Record<string, string>;
   const attention = tokens.filter(x => ['soon', 'expired'].includes(tokenExpiryState(x.expiresAt)));
+
+  const mcpTokens = tokens.filter(x => x.audience === 'mcp');
+  // The answer for a previous selection is never shown under the current one.
+  const selection = toolsFor ? (tokenTools?.id === toolsFor ? tokenTools : { id: toolsFor }) : null;
+  const shownTools = selection ? selection.rows : tools;
 
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
 
@@ -141,7 +165,12 @@ export function ProfileTokensTab() {
                             {t('profile.tokens.scopeCount', { count: token.permissions.length })}
                           </span>
                         ) : (
-                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('profile.tokens.scopeAll')}</span>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                            {t(token.audience === 'mcp' ? 'profile.tokens.scopeAllReadOnly' : 'profile.tokens.scopeAll')}
+                            {token.legacyWriteTools?.includes('create_router_token') && (
+                              <span style={{ display: 'block' }}>{t('profile.tokens.legacyRouterTokens')}</span>
+                            )}
+                          </span>
                         )}
                       </td>
                       <td>{fmtDate(token.createdAt)}</td>
@@ -173,10 +202,27 @@ export function ProfileTokensTab() {
       {/* ── Tools ─────────────────────────────────────────────────────────── */}
       <section>
         <h3 style={SECTION_TITLE}>{t('profile.mcp.tools.heading')}</h3>
-        {tools.length === 0 ? (
+        {mcpTokens.length > 0 && (
+          <div className="form-group" style={{ marginBottom: 14, maxWidth: 320 }}>
+            <label className="form-label" id="mcp-tools-for">{t('profile.mcp.tools.forLabel')}</label>
+            <SearchableSelect
+              aria-labelledby="mcp-tools-for"
+              options={mcpTokens.map(x => ({ value: x.id, label: x.name }))}
+              value={toolsFor}
+              onChange={setToolsFor}
+              placeholder={t('profile.mcp.tools.forPlaceholder')}
+              clearable
+            />
+          </div>
+        )}
+        {selection?.error ? (
+          <div className="form-error" role="alert">{selection.error}</div>
+        ) : shownTools === undefined ? (
+          <div className="loading-center"><div className="spinner" /></div>
+        ) : shownTools.length === 0 ? (
           <div className="empty-state">
             <Wrench size={36} />
-            <p>{t('profile.mcp.tools.empty')}</p>
+            <p>{t(selection ? 'profile.mcp.tools.emptyToken' : 'profile.mcp.tools.empty')}</p>
           </div>
         ) : (
           <div className="table-wrap" style={{ overflowX: 'auto' }}>
@@ -188,16 +234,18 @@ export function ProfileTokensTab() {
                   <th>{t('profile.mcp.tools.table.description')}</th>
                   <th>{t('profile.mcp.tools.table.sourceModule')}</th>
                   <th>{t('profile.mcp.tools.table.permission')}</th>
+                  {!selection && <th>{t('profile.mcp.tools.table.availableTo')}</th>}
                 </tr>
               </thead>
               <tbody>
-                {tools.map(tool => (
+                {shownTools.map(tool => (
                   <tr key={tool.name}>
                     <td><span className="mono" style={{ fontSize: '0.82rem' }}>{tool.name}</span></td>
                     <td><span className={`badge badge-${tool.scope === 'write' ? 'warning' : 'success'}`}>{tool.scope}</span></td>
                     <td><span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{tool.description}</span></td>
                     <td><span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tool.sourceModule}</span></td>
                     <td><span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{tool.permission}</span></td>
+                    {!selection && <td><span style={{ fontSize: '0.8rem' }}>{t(`profile.mcp.tools.access.${tool.access}`)}</span></td>}
                   </tr>
                 ))}
               </tbody>
@@ -222,7 +270,9 @@ export function ProfileTokensTab() {
             <span className="mono">Authorization: Bearer &lt;your MCP token&gt;</span>
             {t('profile.mcp.connect.httpInstructionsPost')}
           </p>
-          <CopyBlock text={HTTP_ENDPOINT} />
+          {gatewayUrl === null
+            ? <div className="spinner" />
+            : <CopyBlock text={`${gatewayUrl}/mcp`} />}
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 12, marginBottom: 10 }}>
             {t('profile.mcp.connect.stdioInstructionsPre')}{' '}
             <span className="mono">ROUTERLY_MCP_STDIO=1</span> {t('profile.mcp.connect.stdioInstructionsAnd')}{' '}

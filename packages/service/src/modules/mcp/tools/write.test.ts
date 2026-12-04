@@ -10,7 +10,7 @@ vi.mock('../../config/loader.js', () => ({
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
 import { createRouterTokenTool, toggleModelTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
-import { mcpAuthContext } from '../../../test-support/mcp-auth.js'
+import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
@@ -56,7 +56,7 @@ describe('createRouterTokenTool', () => {
     const router = makeRouter({ tokens: [] })
     mockReadConfig.mockResolvedValue([router, makeRouter({ id: 'proj-2', name: 'Beta' })] as never)
 
-    const res = await createRouterTokenTool.handler({ scopes: ['chat'] }, authCtx(router))
+    const res = await createRouterTokenTool.handler({ scopes: ['chat'] }, authCtx(router), noApi)
 
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
@@ -84,7 +84,7 @@ describe('createRouterTokenTool', () => {
     const router = makeRouter()
     mockReadConfig.mockResolvedValue([router] as never)
 
-    const res = await createRouterTokenTool.handler({}, authCtx(router))
+    const res = await createRouterTokenTool.handler({}, authCtx(router), noApi)
 
     const parsed = JSON.parse(res.content[0]!.text)
     expect(parsed.scopes).toEqual([])
@@ -100,8 +100,7 @@ describe('createRouterTokenTool', () => {
 
     const res = await createRouterTokenTool.handler(
       { routerId: 'Beta' },
-      mcpAuthContext({ routers: [alpha, beta] }),
-    )
+      mcpAuthContext({ routers: [alpha, beta] }), noApi)
 
     expect(res.isError).toBeUndefined()
     const writtenRouters = mockWriteConfig.mock.calls[0]![1] as RouterConfig[]
@@ -112,7 +111,7 @@ describe('createRouterTokenTool', () => {
   it('refuses a router the token owner cannot reach, and writes nothing', async () => {
     mockReadConfig.mockResolvedValue([makeRouter(), makeRouter({ id: 'proj-2', name: 'Beta' })] as never)
 
-    const res = await createRouterTokenTool.handler({ routerId: 'proj-2' }, authCtx())
+    const res = await createRouterTokenTool.handler({ routerId: 'proj-2' }, authCtx(), noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('not accessible')
@@ -122,7 +121,7 @@ describe('createRouterTokenTool', () => {
   it('returns isError when the resolved router is missing from config', async () => {
     mockReadConfig.mockResolvedValue([makeRouter({ id: 'other' })] as never)
 
-    const res = await createRouterTokenTool.handler({}, authCtx())
+    const res = await createRouterTokenTool.handler({}, authCtx(), noApi)
 
     expect(res.isError).toBe(true)
     expect(mockWriteConfig).not.toHaveBeenCalled()
@@ -141,7 +140,7 @@ describe('toggleModelTool', () => {
     const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
     mockReadConfig.mockResolvedValue([router] as never)
 
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router))
+    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: false })
     const written = mockWriteConfig.mock.calls[0]!
@@ -153,7 +152,7 @@ describe('toggleModelTool', () => {
     const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o', enabled: false }] })
     mockReadConfig.mockResolvedValue([router] as never)
 
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router))
+    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: true })
     expect((mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(true)
@@ -163,7 +162,7 @@ describe('toggleModelTool', () => {
     const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
     mockReadConfig.mockResolvedValue([router] as never)
 
-    const res = await toggleModelTool.handler({ modelId: 'nope' }, authCtx(router))
+    const res = await toggleModelTool.handler({ modelId: 'nope' }, authCtx(router), noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('nope')
@@ -173,8 +172,7 @@ describe('toggleModelTool', () => {
   it('returns isError and performs no write when no router is accessible', async () => {
     const res = await toggleModelTool.handler(
       { modelId: 'openai/gpt-4o' },
-      mcpAuthContext({ routers: [] }),
-    )
+      mcpAuthContext({ routers: [] }), noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('no router')

@@ -959,7 +959,17 @@
           "scope": "Rozsah",
           "description": "Popis",
           "sourceModule": "Zdrojový modul",
-          "permission": "Oprávnění"
+          "permission": "Oprávnění",
+          "availableTo": "Dostupné pro"
+        },
+        "forLabel": "Nástroje pro",
+        "forPlaceholder": "Všechny nástroje vaší role",
+        "emptyToken": "Tento token nezpřístupňuje žádný nástroj.",
+        "tokenExpired": "Platnost tohoto tokenu vypršela: nemůže už používat žádný nástroj.",
+        "loadFailed": "Nástroje tohoto tokenu se nepodařilo načíst",
+        "access": {
+          "every-token": "Každý token MCP",
+          "scoped-token": "Pouze tokeny s oprávněním v rozsahu"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} oprávnění",
       "scopeCount_other": "{{count}} oprávnění",
       "scopeAll": "Všechna vaše oprávnění",
+      "scopeAllReadOnly": "Všechna vaše oprávnění, pouze nástroje pro čtení",
+      "legacyRouterTokens": "Může také vytvářet tokeny routerů (token vytvořený před změnou)",
       "neverUsed": "Nikdy nepoužito",
       "noExpiry": "Bez vypršení platnosti",
       "expired": "Vypršelo",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Oprávnění",
         "limitScope": "Omezit na některá z mých oprávnění",
         "scopeHint": "Vyberte alespoň jedno. Token nemůže mít víc než vy a ztrácí oprávnění, jakmile je ztratíte vy.",
-        "scopeAllHint": "Token má všechna oprávnění vaší role a sleduje je, když se role změní.",
+        "scopeMcpReadOnlyHint": "Bez výběru token pouze čte. Aby mohl něco měnit, omezte token a zahrňte oprávnění k zápisu.",
         "noPermissions": "Vaše role nemá oprávnění, která by mohla být tokenu udělena. Požádejte správce.",
         "creatingButton": "Vytvářím…",
         "createButton": "Vytvořit token",

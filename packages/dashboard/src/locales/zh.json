@@ -959,7 +959,17 @@
           "scope": "范围",
           "description": "描述",
           "sourceModule": "源模块",
-          "permission": "权限"
+          "permission": "权限",
+          "availableTo": "可用范围"
+        },
+        "forLabel": "查看工具",
+        "forPlaceholder": "你的角色的全部工具",
+        "emptyToken": "此令牌不开放任何工具。",
+        "tokenExpired": "此令牌已过期：无法再使用任何工具。",
+        "loadFailed": "无法加载此令牌的工具",
+        "access": {
+          "every-token": "任意 MCP 令牌",
+          "scoped-token": "仅范围中包含该权限的令牌"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} 个权限",
       "scopeCount_other": "{{count}} 个权限",
       "scopeAll": "您的所有权限",
+      "scopeAllReadOnly": "你的全部权限，仅限读取工具",
+      "legacyRouterTokens": "还可以创建路由器令牌（变更前创建的令牌）",
       "neverUsed": "从未使用",
       "noExpiry": "无限期",
       "expired": "已过期",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "权限",
         "limitScope": "限制为部分权限",
         "scopeHint": "至少选择一个。令牌权限永远不会超过您拥有的权限，且一旦您失去某权限，令牌立即失效。",
-        "scopeAllHint": "令牌拥有您角色的所有权限，并随着角色变更自动调整。",
+        "scopeMcpReadOnlyHint": "未做选择时，令牌只能读取。若要允许它进行修改，请限制令牌并包含写入权限。",
         "noPermissions": "您的角色没有权限授予令牌。请联系管理员。",
         "creatingButton": "创建中…",
         "createButton": "创建令牌",

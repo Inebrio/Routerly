@@ -959,7 +959,17 @@
           "scope": "Scope",
           "description": "Description",
           "sourceModule": "Source module",
-          "permission": "Permission"
+          "permission": "Permission",
+          "availableTo": "Available to"
+        },
+        "forLabel": "Tools for",
+        "forPlaceholder": "All tools of your role",
+        "emptyToken": "This token exposes no tool.",
+        "tokenExpired": "This token has expired: it can no longer use any tool.",
+        "loadFailed": "Failed to load the tools of this token",
+        "access": {
+          "every-token": "Every MCP token",
+          "scoped-token": "Only tokens with the permission in their scope"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} permission",
       "scopeCount_other": "{{count}} permissions",
       "scopeAll": "All your permissions",
+      "scopeAllReadOnly": "All your permissions, read tools only",
+      "legacyRouterTokens": "Can also create router tokens (token created before the change)",
       "neverUsed": "Never used",
       "noExpiry": "No expiry",
       "expired": "Expired",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Permissions",
         "limitScope": "Limit to some of my permissions",
         "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "scopeMcpReadOnlyHint": "Without a selection the token only reads. To let it change something, limit the token and include the write permissions.",
         "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
         "creatingButton": "Creating…",
         "createButton": "Create token",

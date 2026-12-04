@@ -959,7 +959,17 @@
           "scope": "Omfattning",
           "description": "Beskrivning",
           "sourceModule": "Källmodul",
-          "permission": "Behörighet"
+          "permission": "Behörighet",
+          "availableTo": "Tillgängligt för"
+        },
+        "forLabel": "Verktyg för",
+        "forPlaceholder": "Alla verktyg för din roll",
+        "emptyToken": "Denna token ger inga verktyg.",
+        "tokenExpired": "Denna token har gått ut: den kan inte längre använda något verktyg.",
+        "loadFailed": "Det gick inte att läsa in verktygen för denna token",
+        "access": {
+          "every-token": "Alla MCP-token",
+          "scoped-token": "Endast token med behörigheten i sitt omfång"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} behörighet",
       "scopeCount_other": "{{count}} behörigheter",
       "scopeAll": "Alla dina behörigheter",
+      "scopeAllReadOnly": "Alla dina behörigheter, endast läsverktyg",
+      "legacyRouterTokens": "Kan även skapa routertoken (token skapad före ändringen)",
       "neverUsed": "Används aldrig",
       "noExpiry": "Ingen utgång",
       "expired": "Utgånget",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Behörigheter",
         "limitScope": "Begränsa till vissa av mina behörigheter",
         "scopeHint": "Välj minst en. Token kan aldrig göra mer än du kan och förlorar en behörighet så fort du gör det.",
-        "scopeAllHint": "Token har alla behörigheter för din roll och följer den när den ändras.",
+        "scopeMcpReadOnlyHint": "Utan ett val kan token bara läsa. För att låta den ändra något, begränsa token och ta med skrivbehörigheterna.",
         "noPermissions": "Din roll har inga behörigheter att ge till en token. Kontakta en administratör.",
         "creatingButton": "Skapar…",
         "createButton": "Skapa token",

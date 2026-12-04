@@ -959,7 +959,17 @@
           "scope": "Bereik",
           "description": "Beschrijving",
           "sourceModule": "Bronmodule",
-          "permission": "Machtiging"
+          "permission": "Machtiging",
+          "availableTo": "Beschikbaar voor"
+        },
+        "forLabel": "Tools voor",
+        "forPlaceholder": "Alle tools van je rol",
+        "emptyToken": "Dit token biedt geen enkele tool.",
+        "tokenExpired": "Dit token is verlopen: het kan geen enkele tool meer gebruiken.",
+        "loadFailed": "De tools van dit token konden niet worden geladen",
+        "access": {
+          "every-token": "Elk MCP-token",
+          "scoped-token": "Alleen tokens met het recht in hun bereik"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} toestemming",
       "scopeCount_other": "{{count}} toestemmingen",
       "scopeAll": "Al jouw toestemmingen",
+      "scopeAllReadOnly": "Al je rechten, alleen leestools",
+      "legacyRouterTokens": "Kan ook routertokens maken (token van vóór de wijziging)",
       "neverUsed": "Nooit gebruikt",
       "noExpiry": "Geen vervaldatum",
       "expired": "Verlopen",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Toestemmingen",
         "limitScope": "Beperk tot enkele van mijn toestemmingen",
         "scopeHint": "Kies minstens één. De token kan nooit meer dan jij, en verliest een toestemming zodra jij die ook verliest.",
-        "scopeAllHint": "De token heeft alle toestemmingen van jouw rol, en volgt die wanneer deze verandert.",
+        "scopeMcpReadOnlyHint": "Zonder selectie kan het token alleen lezen. Wil je dat het iets kan wijzigen, beperk dan het token en neem de schrijfrechten op.",
         "noPermissions": "Je rol heeft geen toestemming om een token toe te kennen. Vraag een beheerder.",
         "creatingButton": "Bezig met aanmaken…",
         "createButton": "Token aanmaken",

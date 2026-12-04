@@ -959,7 +959,17 @@
           "scope": "범위",
           "description": "설명",
           "sourceModule": "소스 모듈",
-          "permission": "권한"
+          "permission": "권한",
+          "availableTo": "사용 가능 대상"
+        },
+        "forLabel": "도구 대상",
+        "forPlaceholder": "내 역할의 모든 도구",
+        "emptyToken": "이 토큰으로 사용할 수 있는 도구가 없습니다.",
+        "tokenExpired": "이 토큰은 만료되어 더 이상 어떤 도구도 사용할 수 없습니다.",
+        "loadFailed": "이 토큰의 도구를 불러오지 못했습니다",
+        "access": {
+          "every-token": "모든 MCP 토큰",
+          "scoped-token": "범위에 권한이 있는 토큰만"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} 권한",
       "scopeCount_other": "{{count}} 권한",
       "scopeAll": "모든 권한",
+      "scopeAllReadOnly": "내 모든 권한, 읽기 도구만",
+      "legacyRouterTokens": "라우터 토큰도 만들 수 있음(변경 전에 만든 토큰)",
       "neverUsed": "한 번도 사용 안 함",
       "noExpiry": "만료 없음",
       "expired": "만료됨",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "권한",
         "limitScope": "내 권한 중 일부로 제한",
         "scopeHint": "하나 이상 선택하세요. 토큰은 본인 권한을 초과할 수 없고, 본인이 권한을 잃으면 토큰도 즉시 잃습니다.",
-        "scopeAllHint": "토큰은 내 역할의 모든 권한을 가지고 역할 변경 시 함께 변경됩니다.",
+        "scopeMcpReadOnlyHint": "선택하지 않으면 토큰은 읽기만 합니다. 변경을 허용하려면 토큰을 제한하고 쓰기 권한을 포함하세요.",
         "noPermissions": "역할에 토큰에 부여할 권한이 없습니다. 관리자에게 문의하세요.",
         "creatingButton": "생성 중…",
         "createButton": "토큰 생성",

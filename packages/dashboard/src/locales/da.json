@@ -959,7 +959,17 @@
           "scope": "Omfang",
           "description": "Beskrivelse",
           "sourceModule": "Kildemodul",
-          "permission": "Tilladelse"
+          "permission": "Tilladelse",
+          "availableTo": "Tilgængelig for"
+        },
+        "forLabel": "Værktøjer til",
+        "forPlaceholder": "Alle din rolles værktøjer",
+        "emptyToken": "Dette token giver ingen værktøjer.",
+        "tokenExpired": "Dette token er udløbet: det kan ikke længere bruge noget værktøj.",
+        "loadFailed": "Værktøjerne for dette token kunne ikke indlæses",
+        "access": {
+          "every-token": "Alle MCP-tokens",
+          "scoped-token": "Kun tokens med tilladelsen i deres omfang"
         }
       },
       "connect": {
@@ -1037,6 +1047,8 @@
       "scopeCount_one": "{{count}} tilladelse",
       "scopeCount_other": "{{count}} tilladelser",
       "scopeAll": "Alle dine tilladelser",
+      "scopeAllReadOnly": "Alle dine tilladelser, kun læseværktøjer",
+      "legacyRouterTokens": "Kan også oprette router-tokens (token oprettet før ændringen)",
       "neverUsed": "Aldrig brugt",
       "noExpiry": "Ingen udløbsdato",
       "expired": "Udløbet",
@@ -1080,7 +1092,7 @@
         "scopeLabel": "Tilladelser",
         "limitScope": "Begræns til nogle af mine tilladelser",
         "scopeHint": "Vælg mindst én. Token kan aldrig gøre mere, end du kan, og mister en tilladelse, så snart du mister den.",
-        "scopeAllHint": "Token har alle tilladelser fra din rolle og følger med, når den ændres.",
+        "scopeMcpReadOnlyHint": "Uden et valg kan tokenet kun læse. For at lade det ændre noget skal du begrænse tokenet og medtage skrivetilladelserne.",
         "noPermissions": "Din rolle har ingen tilladelser, der kan gives til en token. Spørg en administrator.",
         "creatingButton": "Opretter…",
         "createButton": "Opret token",
