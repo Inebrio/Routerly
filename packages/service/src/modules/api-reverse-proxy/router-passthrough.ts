@@ -108,7 +108,7 @@ export async function forwardPassthroughRaw(
   log: FastifyBaseLogger,
   trace?: PassthroughTrace,
 ): Promise<void> {
-    let taskId: string | undefined;
+  let taskId: string | undefined;
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
     // Every outcome ends in `track`: the usage record carries the trace id, and the
