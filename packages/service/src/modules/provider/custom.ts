@@ -10,7 +10,7 @@ import type {
 import type { ProviderAdapter } from './types.js';
 import { forwardableResponseHeaders, developerAsSystem, upstreamError, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
-import { normalizeForModel } from './compat/normalize.js';
+import { normalizeForModelDetailed, disableThinking, isReasoningRejected } from './compat/normalize.js';
 import { getCompatProfile } from './descriptor.js';
 import { captureResponse } from './compat/reasoning-replay.js';
 
@@ -176,7 +176,7 @@ export class CustomAdapter implements ProviderAdapter {
     }
   }
 
-  async messages(request: MessagesRequest, model: ModelConfig): Promise<MessagesResponse> {
+  async messages(request: MessagesRequest, model: ModelConfig, opts?: CallOptions): Promise<MessagesResponse> {
     // ponytail: messages() uses the SDK — it converts Anthropic→OpenAI format anyway,
     // so SDK normalization is harmless here; reasoning_content issue is OpenAI-format only.
     if (!model.endpoint) {
@@ -190,14 +190,24 @@ export class CustomAdapter implements ProviderAdapter {
       : messages;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const { stream: _stream, ...rest } = request as any;
-    // Same compat seam as chatCompletion (reasoning restore / fallback), which this path bypasses.
-    const body = normalizeForModel({ ...rest, messages: openAIMessages, model: upstreamModel, stream: false }, model);
+    // Same compat seam as chatCompletion (reasoning restore / fallback / one retry, ROUT-1057), which this path bypasses.
+    const { request: body, thinkingDisabled } = normalizeForModelDetailed({ ...rest, messages: openAIMessages, model: upstreamModel, stream: false }, model);
+    const pb = getCompatProfile(model.provider, model.endpoint)?.reasoningPassback;
+    if (thinkingDisabled) opts?.onCompat?.({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: model.id });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const response: any = await client.chat.completions.create(body as any);
+    let response: any;
+    try {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+      response = await client.chat.completions.create(body as any);
+    } catch (err) {
+      if (!pb?.disableWith || thinkingDisabled || !isReasoningRejected(err)) throw err;
+      opts?.onCompat?.({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: model.id });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+      response = await client.chat.completions.create(disableThinking(body as unknown as Record<string, unknown>, pb) as any);
+    }
     const baseError = minimaxBaseRespError(response, model.provider);
     if (baseError) throw baseError;
-    const field = getCompatProfile(model.provider, model.endpoint)?.reasoningPassback?.field;
-    if (field) captureResponse(response, field);
+    if (pb?.field) captureResponse(response, pb.field);
     return openAIToAnthropicResponse(response, upstreamModel);
   }
 }

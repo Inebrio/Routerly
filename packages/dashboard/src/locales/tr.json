@@ -541,7 +541,19 @@
         "pii": "KKB",
         "optimizers": "İyileştiriciler",
         "routerOverhead": "Yönlendirici ek yükü",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokenlar",
+        "cached": "Önbellekte",
+        "latency": "Gecikme",
+        "ttft": "TTFT",
+        "speed": "Hız",
+        "calls": "çağrılar",
+        "cost": "maliyet",
+        "outcome": "sonuç",
+        "model": "model",
+        "steps": "adımlar",
+        "saved": "tasarruf",
+        "checks": "denetimler"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -556,6 +568,7 @@
       "cacheHit": "ÖNBELLEK VURDU",
       "ttlExtended": "TTL uzatıldı",
       "model": "Model",
+      "resolvedModel": "Çözümlendi",
       "similarity": "Benzerlik",
       "embedding": "Gömme",
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
@@ -685,6 +698,13 @@
         "no_signal": "hiçbir politika adayları ayırt etmiyor"
       },
       "providerError": "Sağlayıcı yanıtı",
+      "compat": {
+        "title": "Akıl yürütme kapatıldı",
+        "reason": {
+          "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
+          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly tarafından ölçülen",
         "demotesTitle": "En son taşınan modeller",
@@ -701,7 +721,15 @@
         "sourceDeclared": "Bildirilmiş",
         "demoted": "son sıraya taşındı",
         "priority": "Öncelikli router",
-        "sourceHeader": "Sağlayıcı başlığı"
+        "sourceHeader": "Sağlayıcı başlığı",
+        "lastResortTitle": "Kota modelleri sona",
+        "lastResortBy": "Kota kullanır: {{reason}}",
+        "lastResortLabel": "kota modelleri sona",
+        "reason": {
+          "subscription": "abonelik",
+          "flag": "kota tabanlı olarak işaretli",
+          "declared-window": "beyan edilmiş kota penceresi"
+        }
       },
       "decisionPolicy": {
         "abstained": "Devreye girmedi",
@@ -721,6 +749,17 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "promotionGuard": {
+        "title": "Yükseltme yok",
+        "requested": "İstenen model",
+        "matched": "Bu yönlendiricinin modeli",
+        "ceiling": "Fiyat tavanı (girdi ve çıktı ortalaması)",
+        "perMillion": "1M token başına {{price}}",
+        "unknown": "Fiyat bilinmiyor",
+        "noCeiling": "İstenen modelin fiyatı yok: hiçbir model dışarıda bırakılmadı.",
+        "excluded": "Daha pahalı oldukları için dışarıda bırakılanlar",
+        "keptUnknown": "Tutulanlar, fiyatı bilinmiyor (karşılaştırılamaz)"
       }
     },
     "rankingAlgorithm": {
@@ -1918,6 +1957,13 @@
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
         "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
+        "allowCacheRewrites": "Konuşmanın önbelleğe alınmış bölümünün yeniden yazılmasına izin ver",
+        "allowCacheRewritesHint": "Optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcıya zaten gönderilmiş konuşma bölümünü yeniden yazabilir. Yeniden yazma önbelleği bozar, bu yüzden sonraki istek o bölüm için tam fiyat öder. Kapalı: bu bölüm hiçbir zaman yeniden yazılmaz. Optimize edici izni gerekir.",
+        "allowCacheRewritesToggle": "Önbelleğe alınmış bölümün yeniden yazılmasına izin ver",
+        "allowCacheRewritesNoPermission": "Bunu değiştirmek için optimizers:manage izni gerekir.",
+        "allowCostlierModels": "Daha pahalı bir modele izin ver",
+        "allowCostlierModelsHint": "Yönlendirici, istemcinin istediğinden daha pahalı bir modele yanıt verebilir. Kapalı: istenenden daha pahalı bir modelle hiçbir zaman yanıt vermez.",
+        "allowCostlierModelsToggle": "Daha pahalı bir modelle yanıt vermeye izin ver",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri kaydet",
@@ -1926,7 +1972,10 @@
         "createPassthrough": "Passthrough oluştur",
         "quotaPriorityHint": "Öncelikli bir yönlendirici, „$t(common.routingPolicies.labels.quota-reserve)“ rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
         "quotaPriority": "Kota önceliği",
-        "quotaPriorityToggle": "Kota için öncelikli router"
+        "quotaPriorityToggle": "Kota için öncelikli router",
+        "quotaLastResort": "Kota modelleri sona",
+        "quotaLastResortHint": "Kota kullanan bir model (abonelik ya da beyan edilmiş bir kota penceresi), bu router'daki diğer modellerden sonra gelir. Hiçbir şey kaldırılmaz: yalnızca kota modelleri kalırsa yine hizmet verirler. İsteğin açıkça adını verdiği bir model taşınmaz.",
+        "quotaLastResortToggle": "Kota tabanlı modelleri sona gönder"
       }
     },
     "orchestrator": {
@@ -1973,6 +2022,7 @@
       "targetModels": {
         "heading": "Hedef modeller",
         "hint": "İlkelerin filtreleceği ve seçeceği model havuzunu tanımlayın. İsteğe bağlı istemler, AI yönlendiricinizi her modeli seçmek için ne zaman talimat verir.",
+        "orderHint": "Sıra puanları değiştirmez. Eşit puanlı modeller, ilk seçilenden sonra bu sırayla denenir; passthrough yönlendiricide passthrough girişinin konumu varsayılan davranışı belirler.",
         "endpointModel": "Uç nokta modeli",
         "selectModel": "Model seç",
         "promptDefinition": "İstem tanımı",
@@ -2571,6 +2621,13 @@
         "authorizeFirst": "Kaydetmeden önce GitHub ile yetkilendirin.",
         "noAccess": "Bu hesabın GitHub Copilot erişimi yok.",
         "unreachable": "GitHub'a ulaşılamadı. Yeniden deneyin."
+      },
+      "quotaBased": {
+        "label": "Kota tabanlı modeller",
+        "hint": "Evet: modeller kota kullanır (paket ya da abonelik). Hayır: abonelik sağlayıcıda bile kullanım başına ödeme. Otomatik: sağlayıcı ve beyan edilen kota pencereleri belirler.",
+        "auto": "Otomatik",
+        "yes": "Evet",
+        "no": "Hayır"
       }
     },
     "tree": {

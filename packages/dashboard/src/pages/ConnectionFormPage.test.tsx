@@ -508,6 +508,30 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
   });
 });
 
+describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
+  it('leaves the flag automatic by default and saves an explicit Yes as true', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    expect(within(group).getByRole('radio', { name: 'Automatic' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(within(group).getByRole('radio', { name: 'Yes' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: true })));
+  });
+
+  it('sends null when the stored flag is cleared back to Automatic', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    await user.click(within(group).getByRole('radio', { name: 'No' }));
+    await user.click(within(group).getByRole('radio', { name: 'Automatic' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: null })));
+  });
+});
+
 describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)', () => {
   afterEach(() => { denied.length = 0; });
 

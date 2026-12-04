@@ -667,6 +667,24 @@ describe('TraceEntryRenderer — router:intake', () => {
     expect(screen.queryByText('proj-1')).toBeNull();
   });
 
+  it('shows the resolved connection model next to the name the client sent (ROUT-1029)', () => {
+    cleanup();
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'router:intake',
+        details: {
+          model: 'claude-sonnet-5-5',
+          resolvedModels: ['anthropic-oauth/claude-sonnet-5-5'],
+          messageCount: 1,
+          routerId: 'proj-1',
+        },
+      }} />
+    );
+    expect(screen.getByText('Resolved to')).toBeTruthy();
+    expect(screen.getByText('anthropic-oauth/claude-sonnet-5-5')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet-5-5')).toBeTruthy();
+  });
+
   it('renders EXCLUDED BY LIMITS section when excludedByLimits is non-empty (lines 234-250)', () => {
     render(
       <TraceEntryRenderer entry={{
@@ -1465,6 +1483,29 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
+  it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
+    expect(screen.getByText('Reasoning turned off')).toBeTruthy();
+    expect(screen.getByText(/retried once with the reasoning mode off/)).toBeTruthy();
+    expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
+    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
+  it('shows the model, its reason, and the demotion by quota models last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { claude: ['quota-last-resort'] } } }} />);
+    expect(screen.getByText(/quota models last/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,
@@ -1869,5 +1910,40 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
     expect(line.textContent).not.toContain('openai/a');
     expect(container.textContent).not.toContain('tool_loop_model_kept');
     cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — router:promotion-guard (ROUT-1067)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'router:promotion-guard', panel: 'router-request', details });
+
+  it('shows the requested model, the ceiling, who was left out and who could not be compared, with nothing folded', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ requested: 'claude-sonnet', matched: ['anthropic/claude-sonnet'], ceiling: 3, excluded: [{ model: 'anthropic/claude-opus', price: 15 }], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('No promotion')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('anthropic/claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('$3.00 per 1M tokens')).toBeTruthy();
+    expect(screen.getByTestId('promotion-guard-excluded').textContent).toBe('anthropic/claude-opus$15.00 per 1M tokens');
+    expect(screen.getByTestId('promotion-guard-unknown').textContent).toContain('local/llama');
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.queryByText('router:promotion-guard')).toBeNull();
+  });
+
+  it('says that an unpriced requested model sets no ceiling', () => {
+    cleanup();
+    render(<TraceEntryRenderer entry={entry({ requested: 'local/llama', matched: ['local/llama'], ceiling: null, excluded: [], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('Price unknown')).toBeTruthy();
+    expect(screen.getByText('The requested model has no price: no model was left out.')).toBeTruthy();
+    expect(screen.queryByTestId('promotion-guard-excluded')).toBeNull();
+    expect(screen.queryByText('Model of this router')).toBeNull();
+  });
+
+  it('is translated', async () => {
+    cleanup();
+    await i18n.changeLanguage('it');
+    render(<TraceEntryRenderer entry={entry({ requested: 'a', matched: ['a'], ceiling: 1, excluded: [{ model: 'b', price: 2 }], priceUnknown: [] })} />);
+    expect(screen.getByText('Nessuna promozione')).toBeTruthy();
+    expect(screen.getByText('Esclusi perché costano di più')).toBeTruthy();
+    await i18n.changeLanguage('en');
   });
 });

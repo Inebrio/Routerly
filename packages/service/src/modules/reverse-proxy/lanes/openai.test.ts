@@ -11,7 +11,6 @@ vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolv
 // fallback behaviour depends on it actually pulling the first chunk.
 vi.mock('./openaiOAuthForward.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./openaiOAuthForward.js')>()),
-  forwardOpenAIOAuthSSE: vi.fn().mockResolvedValue(undefined),
   streamOpenAIOAuthChunks: vi.fn(() => (async function* () {})()),
   chunksToChatResponse: vi.fn().mockResolvedValue({ id: 'chatcmpl-1', choices: [{ index: 0, message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }] }),
 }))
@@ -22,7 +21,7 @@ import {
 } from './openai.js'
 import { llmChat, llmStream, BudgetExceededError } from '../execute.js'
 import { emitEvent } from '../../notifications/emitter.js'
-import { forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
+import { streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
 import { setProxyPipeline } from '../run.js'
 import { writeConfig } from '../../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -620,7 +619,6 @@ describe('/v1/responses on the openai lane', () => {
     } as unknown as ProxyContext
     await openaiUpstream.run(ctx)
     expect(ctx.result?.kind).toBe('stream')
-    expect(forwardOpenAIOAuthSSE).not.toHaveBeenCalled()
   })
 })
 
