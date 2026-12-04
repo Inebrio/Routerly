@@ -838,9 +838,10 @@ curl -s -X POST http://localhost:3000/api/profiles \
 ```
 
 ```json
-{ "error": { "formErrors": [], "fieldErrors": { "selector": [
-  "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy"
-] } } }
+{ "error": "validation_failed",
+  "message": "Invalid profile: selector: selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy",
+  "fields": [{ "path": "selector",
+    "message": "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy" }] }
 ```
 
 `lowest-latency` names the `performance` policy and `round-robin` the
@@ -849,7 +850,7 @@ curl -s -X POST http://localhost:3000/api/profiles \
 
 **Response `201`:** the created profile (`builtin: false`, `version: 1`).
 
-**Errors**: `400` invalid body · `403` insufficient permissions
+**Errors**: `400` invalid body (`validation_failed` with `fields[{ path, message }]`, on `POST`, `PATCH` and clone; an invalid `callConfig` alone is `invalid_call_config`) · `403` insufficient permissions
 
 ### Clone profile
 
@@ -1606,7 +1607,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `name` | string | Router name |
 | `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
-| `policies[].config.timeoutMs` (`llm`) | integer | Time budget of the `llm` routing policy, 500 to 120000 ms; absent = each model keeps its provider timeout. Any other value (not an integer, out of range, not a number) is a `400` `validation_failed` with `fields: [{ path: "policies[i].config.timeoutMs", ... }]`, on `POST` and `PUT /api/routers`. The routing profile routes reject it too, with the zod body until their error contract is moved (see `QUALITY-DEBT.md`). `routingModelId` and `fallbackModelIds` of the policy are read by the precedence in [routing concepts](../concepts/routing.md#llm): the policy's own, else the router's `routingModelId` / `fallbackRoutingModelIds`. Requires `router:write` (or `profiles:manage` on profiles), the same permissions as the rest of the policy config. |
+| `policies[].config.timeoutMs` (`llm`) | integer | Time budget of the `llm` routing policy, 500 to 120000 ms; absent = each model keeps its provider timeout. Any other value (not an integer, out of range, not a number) is a `400` `validation_failed` with `fields: [{ path: "policies[i].config.timeoutMs", ... }]`, on `POST` and `PUT /api/routers`. The routing profile routes (`POST` and `PATCH /api/profiles`) reject it with the same contract and paths. `routingModelId` and `fallbackModelIds` of the policy are read by the precedence in [routing concepts](../concepts/routing.md#llm): the policy's own, else the router's `routingModelId` / `fallbackRoutingModelIds`. Requires `router:write` (or `profiles:manage` on profiles), the same permissions as the rest of the policy config. |
 | `quotaPriority` | boolean | Default `false`. Priority router for the `quota-reserve` routing policy: it keeps using a quota-based model below the policy's `reservePercent`, while the other routers try the pay-per-use models first. Accepted by `POST` and `PUT /api/routers`; a non-boolean value is a `400` `validation_failed` with `fields: [{ path: "quotaPriority", ... }]`. Only routers of kind `router` run routing policies: `true` on a `passthrough` or `orchestrator` router is a `400` `validation_failed` (`false` is accepted), and a `PUT` that moves a router away from kind `router` drops the stored value. A `quota-reserve` policy `config.reservePercent` outside 0-100 or not an integer is a `400`. Requires `router:write`. |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |

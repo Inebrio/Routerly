@@ -14,7 +14,7 @@ import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -165,13 +165,17 @@ const assignSchema = z.object({
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
-/** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
+/**
+ * 400 body of the error contract for a body the schema refuses: an invalid callConfig gets the same code as on
+ * routers (`invalid_call_config`), anything else `validation_failed`. The sentence names the fields, as on routers.
+ */
 function profileBodyError(error: z.ZodError) {
   const cc = error.issues.filter((i) => i.path[0] === 'callConfig');
   if (cc.length > 0 && cc.length === error.issues.length) {
     return invalidCallConfigBody(new z.ZodError(cc.map((i) => ({ ...i, path: i.path.slice(1) }))));
   }
-  return { error: error.flatten() };
+  const body = validationFailedBody('Invalid profile', error);
+  return { ...body, message: `${body.message}: ${body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ')}` };
 }
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
