@@ -1477,6 +1477,17 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
   });
 });
 
+describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
+  it('shows the model, its reason, and the demotion by quota models last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { claude: ['quota-last-resort'] } } }} />);
+    expect(screen.getByText(/quota models last/)).toBeTruthy();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,

@@ -541,7 +541,19 @@
         "pii": "Osobní údaje",
         "optimizers": "Optimalizátory",
         "routerOverhead": "Režie routeru",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokeny",
+        "cached": "Z cache",
+        "latency": "Latence",
+        "ttft": "TTFT",
+        "speed": "Rychlost",
+        "calls": "volání",
+        "cost": "cena",
+        "outcome": "výsledek",
+        "model": "model",
+        "steps": "kroky",
+        "saved": "ušetřeno",
+        "checks": "kontroly"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
@@ -708,7 +720,15 @@
         "sourceDeclared": "Deklarováno",
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
-        "sourceHeader": "Hlavička poskytovatele"
+        "sourceHeader": "Hlavička poskytovatele",
+        "lastResortTitle": "Modely s kvótou až nakonec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakonec",
+        "reason": {
+          "subscription": "předplatné",
+          "flag": "označen jako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasáhla",
@@ -1925,6 +1945,13 @@
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
         "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
+        "allowCacheRewrites": "Povolit přepisování cachované části konverzace",
+        "allowCacheRewritesHint": "Optimalizátory a kompaktor mohou přepisovat část konverzace, která už byla odeslána poskytovateli s cachováním promptu. Přepsání cache zruší, takže další požadavek za tuto část zaplatí plnou cenu. Vypnuto: tato část se nikdy nepřepisuje. Vyžaduje oprávnění optimalizátorů.",
+        "allowCacheRewritesToggle": "Povolit přepisování cachované části",
+        "allowCacheRewritesNoPermission": "Pro změnu potřebujete oprávnění optimizers:manage.",
+        "allowCostlierModels": "Povolit dražší model",
+        "allowCostlierModelsHint": "Router může obsloužit požadavek dražším modelem, než jaký klient požádal. Vypnuto: nikdy neobslouží dražším modelem, než jaký byl požadován.",
+        "allowCostlierModelsToggle": "Povolit obsluhu dražším modelem",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -1933,7 +1960,10 @@
         "createPassthrough": "Vytvořit passthrough",
         "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityToggle": "Prioritní router pro kvótu"
+        "quotaPriorityToggle": "Prioritní router pro kvótu",
+        "quotaLastResort": "Modely s kvótou až nakonec",
+        "quotaLastResortHint": "Model, který čerpá kvótu (předplatné nebo deklarované okno kvóty), jde v tomto routeru za ostatní modely. Nic se neodstraňuje: zbydou-li jen modely s kvótou, stále obsluhují požadavky. Model, který požadavek výslovně pojmenuje, se nepřesouvá.",
+        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec"
       }
     },
     "orchestrator": {
@@ -1980,6 +2010,7 @@
       "targetModels": {
         "heading": "Cílové modely",
         "hint": "Definuje pool modelů, ze kterých budou politiky filtrovat a vybírat. Volitelné prompty instruují AI router, kdy má vybrat každý model.",
+        "orderHint": "Pořadí nemění skóre. Modely se stejným skóre se po prvním zvoleném zkoušejí v tomto pořadí; u routeru passthrough určuje výchozí chování poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrat model",
         "promptDefinition": "Definice promptu",
@@ -2578,6 +2609,13 @@
         "authorizeFirst": "Před uložením se autorizujte přes GitHub.",
         "noAccess": "Tento účet nemá přístup ke GitHub Copilot.",
         "unreachable": "GitHub není dostupný. Zkuste to znovu."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Ano: modely čerpají kvótu (tarif nebo předplatné). Ne: platba podle použití, i u poskytovatele předplatného. Automaticky: rozhodne poskytovatel a deklarovaná okna kvóty.",
+        "auto": "Automaticky",
+        "yes": "Ano",
+        "no": "Ne"
       }
     },
     "tree": {

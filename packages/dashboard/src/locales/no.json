@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimisatorer",
         "routerOverhead": "Ruter-overhead",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Hurtigbuffer",
+        "latency": "Latens",
+        "ttft": "TTFT",
+        "speed": "Hastighet",
+        "calls": "kall",
+        "cost": "kostnad",
+        "outcome": "resultat",
+        "model": "modell",
+        "steps": "steg",
+        "saved": "spart",
+        "checks": "kontroller"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -708,7 +720,15 @@
         "sourceDeclared": "Oppgitt",
         "demoted": "flyttet sist",
         "priority": "Prioritets-router",
-        "sourceHeader": "Leverandøroverskrift"
+        "sourceHeader": "Leverandøroverskrift",
+        "lastResortTitle": "Kvotemodeller sist",
+        "lastResortBy": "Bruker en kvote: {{reason}}",
+        "lastResortLabel": "kvotemodeller sist",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "merket som kvotebasert",
+          "declared-window": "oppgitt kvotevindu"
+        }
       },
       "decisionPolicy": {
         "abstained": "Handlet ikke",
@@ -1925,6 +1945,13 @@
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
         "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
+        "allowCacheRewrites": "Tillat omskriving av den bufrede delen av samtalen",
+        "allowCacheRewritesHint": "Optimaliseringsverktøy og kompaktoren kan skrive om den delen av samtalen som allerede er sendt til en leverandør med promptbuffer. Omskrivingen bryter bufferen, så neste forespørsel betaler full pris for den delen. Av: den delen skrives aldri om. Krever tillatelsen for optimaliseringsverktøy.",
+        "allowCacheRewritesToggle": "Tillat omskriving av den bufrede delen",
+        "allowCacheRewritesNoPermission": "Du trenger tillatelsen optimizers:manage for å endre dette.",
+        "allowCostlierModels": "Tillat en dyrere modell",
+        "allowCostlierModelsHint": "Ruteren kan betjene med en dyrere modell enn den klienten ba om. Av: den betjener aldri med en dyrere modell enn den som ble bedt om.",
+        "allowCostlierModelsToggle": "Tillat betjening med en dyrere modell",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -1933,7 +1960,10 @@
         "createPassthrough": "Opprett passthrough",
         "quotaPriorityHint": "En prioritets-router fortsetter å bruke en kvotebasert modell også under reserven i policyen „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de andre routerne pay-per-use-modellene først. Det har bare betydning når routeren bruker den policyen.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router for kvoten"
+        "quotaPriorityToggle": "Prioritets-router for kvoten",
+        "quotaLastResort": "Kvotemodeller sist",
+        "quotaLastResortHint": "En modell som bruker en kvote (et abonnement eller et oppgitt kvotevindu) kommer etter de andre modellene i denne routeren. Ingenting fjernes: er det bare kvotemodeller igjen, betjenes de likevel. En modell forespørselen navngir uttrykkelig flyttes ikke.",
+        "quotaLastResortToggle": "Send kvotebaserte modeller sist"
       }
     },
     "orchestrator": {
@@ -1980,6 +2010,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer poolen av modeller som policyer vil filtrere og velge fra. Valgfrie meldinger instruerer AI-ruteren om når den skal plukke hver modell.",
+        "orderHint": "Rekkefølgen endrer ikke poengene. Modeller med lik poengsum prøves i denne rekkefølgen etter den først valgte; i en passthrough-ruter bestemmer plasseringen til passthrough-oppføringen standardatferden.",
         "endpointModel": "Sluttpunkt-modell",
         "selectModel": "Velg modell",
         "promptDefinition": "Meldingsdefinisjon",
@@ -2578,6 +2609,13 @@
         "authorizeFirst": "Autoriser med GitHub før du lagrer.",
         "noAccess": "Denne kontoen har ikke tilgang til GitHub Copilot.",
         "unreachable": "Fikk ikke kontakt med GitHub. Prøv igjen."
+      },
+      "quotaBased": {
+        "label": "Kvotebaserte modeller",
+        "hint": "Ja: modellene bruker en kvote (abonnement eller pakke). Nei: betaling etter bruk, også hos en abonnementsleverandør. Automatisk: avgjøres av leverandøren og de oppgitte kvotevinduene.",
+        "auto": "Automatisk",
+        "yes": "Ja",
+        "no": "Nei"
       }
     },
     "tree": {

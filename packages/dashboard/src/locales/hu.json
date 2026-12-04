@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimalizálók",
         "routerOverhead": "Útválasztó terhelés",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokenek",
+        "cached": "Gyorsítótárazott",
+        "latency": "Késleltetés",
+        "ttft": "TTFT",
+        "speed": "Sebesség",
+        "calls": "hívások",
+        "cost": "költség",
+        "outcome": "eredmény",
+        "model": "modell",
+        "steps": "lépések",
+        "saved": "megtakarítás",
+        "checks": "ellenőrzések"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -708,7 +720,15 @@
         "sourceDeclared": "Bejelentett",
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
-        "sourceHeader": "Szolgáltató fejléc"
+        "sourceHeader": "Szolgáltató fejléc",
+        "lastResortTitle": "Kvótás modellek a végére",
+        "lastResortBy": "Kvótát használ: {{reason}}",
+        "lastResortLabel": "kvótás modellek a végére",
+        "reason": {
+          "subscription": "előfizetés",
+          "flag": "kvótásként jelölve",
+          "declared-window": "megadott kvótaablak"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nem lépett működésbe",
@@ -1925,6 +1945,13 @@
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Amikor a modell eszközt használ (például webkeresést), az ügyfél futtatja azt és visszaküldi az eredményt új kérésként, így egy válasz több fordulót is igénybe vehet. Be: minden forduló abba a modellbe megy, amelyet az első fordulóban választottak, az útválasztás nem fut újra, így a válasz nem vált modellt menet közben és gyorsabb. Ha az a modell már nem érhető el, az útválasztás újra dönt. Ki: minden fordulót újra útválasztanak, és esetleg más modell válaszol.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell minden fordulóban",
+        "allowCacheRewrites": "A beszélgetés gyorsítótárazott részének átírásának engedélyezése",
+        "allowCacheRewritesHint": "Az optimalizálók és a tömörítő átírhatják a beszélgetésnek azt a részét, amely már promptgyorsítótárral rendelkező szolgáltatónak lett elküldve. Az átírás megtöri a gyorsítótárat, így a következő kérés teljes áron fizet ezért a részért. Ki: ez a rész soha nem íródik át. Az optimalizálók jogosultságát igényli.",
+        "allowCacheRewritesToggle": "A gyorsítótárazott rész átírásának engedélyezése",
+        "allowCacheRewritesNoPermission": "A módosításhoz az optimizers:manage jogosultság kell.",
+        "allowCostlierModels": "Drágább modell engedélyezése",
+        "allowCostlierModelsHint": "Az útválasztó a kért modellnél drágább modellt is kiszolgálhat. Ki: soha nem szolgál ki a kértnél drágább modellt.",
+        "allowCostlierModelsToggle": "Drágább modell kiszolgálásának engedélyezése",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",
         "saveChanges": "Módosítások mentése",
@@ -1933,7 +1960,10 @@
         "createPassthrough": "Passthrough létrehozása",
         "quotaPriorityHint": "A prioritásos router a „$t(common.routingPolicies.labels.quota-reserve)” tartaléka alatt is tovább használja a kvótás modellt; a tartalék alatt a többi router először a pay-per-use modelleket próbálja. Csak akkor számít, ha a router ezt a politikát használja.",
         "quotaPriority": "Kvóta prioritás",
-        "quotaPriorityToggle": "Prioritás router a kvótához"
+        "quotaPriorityToggle": "Prioritás router a kvótához",
+        "quotaLastResort": "Kvótás modellek a végére",
+        "quotaLastResortHint": "Az a modell, amely kvótát használ (előfizetés vagy megadott kvótaablak), ennek az útválasztónak a többi modellje után kerül. Semmi nem törlődik: ha csak kvótás modellek maradnak, azok is kiszolgálnak. A kérés által kifejezetten megnevezett modell nem kerül hátrébb.",
+        "quotaLastResortToggle": "Kvótás modellek küldése a végére"
       }
     },
     "orchestrator": {
@@ -1980,6 +2010,7 @@
       "targetModels": {
         "heading": "Célmodellek",
         "hint": "Definiálja azon modellek készletét, amelyeket az szabályzatok szűrnek és választanak ki. Opcionális kérések útmutatást adnak az AI router-nek, hogy mikor válassza az egyes modelleket.",
+        "orderHint": "A sorrend nem változtatja a pontszámokat. Az azonos pontszámú modellek az elsőnek kiválasztott után ebben a sorrendben próbálódnak; passthrough routernél a passthrough bejegyzés helye határozza meg az alapértelmezett viselkedést.",
         "endpointModel": "Végpont modell",
         "selectModel": "Modell kiválasztása",
         "promptDefinition": "Kérés meghatározása",
@@ -2578,6 +2609,13 @@
         "authorizeFirst": "Mentés előtt engedélyezze GitHubbal.",
         "noAccess": "Ennek a fióknak nincs GitHub Copilot-hozzáférése.",
         "unreachable": "A GitHub nem érhető el. Próbálja újra."
+      },
+      "quotaBased": {
+        "label": "Kvótás modellek",
+        "hint": "Igen: a modellek kvótát használnak (csomag vagy előfizetés). Nem: használatarányos díj, még előfizetéses szolgáltatónál is. Automatikus: a szolgáltató és a megadott kvótaablakok döntenek.",
+        "auto": "Automatikus",
+        "yes": "Igen",
+        "no": "Nem"
       }
     },
     "tree": {

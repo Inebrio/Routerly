@@ -16481,6 +16481,83 @@ describe('router optimizersEnabled switch (ROUT-923)', () => {
   })
 })
 
+describe('router allowCacheRewrites and allowCostlierModels (ROUT-1065)', () => {
+  const operatorRole = { id: 'operator', name: 'Operator', permissions: ['router:read', 'router:write', 'optimizers:read', 'optimizers:manage'] }
+  const writeOnlyRole = { id: 'wo', name: 'WO', permissions: ['router:write'] }
+  const viewerRole = { id: 'viewer', name: 'Viewer', permissions: ['router:read'] }
+  const userWith = (roleId: string) => ({ id: `${roleId}-id`, email: `${roleId}@x.com`, passwordHash: '$2b$12$h', roleId, routerIds: [] })
+  const roles = [operatorRole, writeOnlyRole, viewerRole]
+
+  /** Runs one request as `user` (admin by default). `stored` is the router already saved, for PUT and GET. */
+  const call = async (method: 'GET' | 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, user: any = adminUser) => {
+    setupAdminAuth()
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user, adminUser, userWith('wo'), userWith('viewer'), userWith('operator')]
+      if (t === 'roles') return [{ id: 'admin', name: 'Admin', permissions: ['router:read', 'router:write', 'optimizers:read', 'optimizers:manage'] }, ...roles]
+      if (t === 'routers') return method === 'GET' || method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const url = method === 'POST' ? '/api/routers' : method === 'GET' ? '/api/routers' : '/api/routers/r1'
+    const res = await app.inject({ method, url, headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, ...(payload === undefined ? {} : { payload: JSON.stringify(payload) }) })
+    await app.close()
+    return res
+  }
+
+  it('admin PUT persists both booleans and GET returns them', async () => {
+    const put = await call('PUT', { name: 'R', allowCacheRewrites: true, allowCostlierModels: true })
+    expect(put.statusCode).toBe(200)
+    expect(put.json().allowCacheRewrites).toBe(true)
+    expect(put.json().allowCostlierModels).toBe(true)
+    const got = await call('GET', undefined, { allowCacheRewrites: true, allowCostlierModels: true })
+    expect(got.json()[0]).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: true })
+  })
+
+  it('reads false for a router saved before the fields existed, and POST stores them as given', async () => {
+    const got = await call('GET', undefined, {})
+    expect(got.json()[0]).toMatchObject({ allowCacheRewrites: false, allowCostlierModels: false })
+    const created = await call('POST', { name: 'New', models: [], allowCacheRewrites: true, allowCostlierModels: false })
+    expect(created.statusCode).toBe(201)
+    expect(created.json()).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: false })
+    expect((await call('POST', { name: 'Plain', models: [] })).json()).toMatchObject({ allowCacheRewrites: false, allowCostlierModels: false })
+  })
+
+  it('PUT without the fields keeps the stored values', async () => {
+    const stored = { allowCacheRewrites: true, allowCostlierModels: true }
+    const res = await call('PUT', { name: 'R2' }, stored)
+    expect(res.json()).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: true })
+  })
+
+  it('allowCacheRewrites needs optimizers:manage: admin and operator 200, router:write alone 403, read-only 403', async () => {
+    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, adminUser)).statusCode).toBe(200)
+    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('operator'))).statusCode).toBe(200)
+    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('wo'))).statusCode).toBe(403)
+    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+    expect((await call('POST', { name: 'X', allowCacheRewrites: true }, {}, userWith('wo'))).statusCode).toBe(403)
+    expect((await call('POST', { name: 'X', allowCacheRewrites: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+  })
+
+  it('allowCostlierModels needs router:write only: router:write alone 200, read-only 403', async () => {
+    expect((await call('PUT', { name: 'R', allowCostlierModels: true }, {}, userWith('wo'))).statusCode).toBe(200)
+    expect((await call('PUT', { name: 'R', allowCostlierModels: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+    expect((await call('POST', { name: 'X', allowCostlierModels: true }, {}, userWith('wo'))).statusCode).toBe(201)
+    expect((await call('POST', { name: 'X', allowCostlierModels: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+  })
+
+  it('rejects a non-boolean with 400 validation_failed and the field path, on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const cache = await call(m, { name: 'X', allowCacheRewrites: 'yes' })
+      expect(cache.statusCode).toBe(400)
+      expect(cache.json()).toEqual({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] })
+      const costlier = await call(m, { name: 'X', allowCostlierModels: 1 })
+      expect(costlier.statusCode).toBe(400)
+      expect(costlier.json()).toEqual({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] })
+    }
+  })
+})
+
 describe('router securityEnabled switch (ROUT-924)', () => {
   const guardrails = { rules: [{ type: 'regex', target: 'request', block: true, config: { pattern: 'secret' } }] }
   const pii = { policies: [{ target: 'request', entities: ['EMAIL'] }] }
@@ -17061,5 +17138,66 @@ describe('integrations (ROUT-878)', () => {
       setupIntegrations([hook])
       expect((await call('POST', '/api/integrations/w/test')).json()).toEqual({ ok: false, code: 'http_error', status: 502, message: 'Webhook returned HTTP 502' })
     })
+  })
+})
+
+describe('router quotaLastResort (ROUT-1059)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
+    setupAdminAuth()
+    if (user !== adminUser) vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('a new router of kind router is written with quotaLastResort true unless the body says false', async () => {
+    expect((await call('POST', { name: 'New' })).json().quotaLastResort).toBe(true)
+    expect((await call('POST', { name: 'New', quotaLastResort: false })).json().quotaLastResort).toBe(false)
+  })
+
+  it('PUT stores the boolean; an absent flag stays absent (= false) on routers saved before ROUT-1059', async () => {
+    expect((await call('PUT', { quotaLastResort: false }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(false)
+    expect((await call('PUT', { name: 'R2' }, adminUser, { quotaLastResort: true })).json().quotaLastResort).toBe(true)
+    expect((await call('PUT', { name: 'R2' })).json().quotaLastResort).toBeUndefined()
+  })
+
+  it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      const res = await call(m, { name: 'X', quotaLastResort: 'yes' })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] })
+    }
+  })
+
+  it('rejects quotaLastResort true on passthrough and orchestrator routers', async () => {
+    const fields = [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }]
+    for (const kind of ['passthrough', 'orchestrator']) {
+      const post = await call('POST', { name: 'X', kind, quotaLastResort: true })
+      expect(post.statusCode).toBe(400)
+      expect(post.json().fields).toEqual(fields)
+      const put = await call('PUT', { quotaLastResort: true }, adminUser, { kind })
+      expect(put.statusCode).toBe(400)
+      expect(put.json().fields).toEqual(fields)
+    }
+  })
+
+  it('drops a stored quotaLastResort when the router leaves kind router', async () => {
+    const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaLastResort: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().quotaLastResort).toBeUndefined()
+  })
+
+  it('returns 403 without router:write (read-only role), and writes nothing', async () => {
+    const res = await call('PUT', { quotaLastResort: false }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })

@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Optimizers",
         "routerOverhead": "Router overhead",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Cached",
+        "latency": "Latency",
+        "ttft": "TTFT",
+        "speed": "Speed",
+        "calls": "calls",
+        "cost": "cost",
+        "outcome": "outcome",
+        "model": "model",
+        "steps": "steps",
+        "saved": "saved",
+        "checks": "checks"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -708,7 +720,15 @@
         "sourceDeclared": "Declared",
         "demoted": "moved last",
         "priority": "Priority router",
-        "sourceHeader": "Provider header"
+        "sourceHeader": "Provider header",
+        "lastResortTitle": "Quota models last",
+        "lastResortBy": "Draws on a quota: {{reason}}",
+        "lastResortLabel": "quota models last",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "marked as quota-based",
+          "declared-window": "declared quota window"
+        }
       },
       "decisionPolicy": {
         "abstained": "Did not act",
@@ -1925,6 +1945,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
         "keepModelInToolLoopToggle": "Keep the same model for every round",
+        "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
+        "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
+        "allowCacheRewritesToggle": "Allow rewriting the cached part",
+        "allowCacheRewritesNoPermission": "You need the optimizers:manage permission to change this.",
+        "allowCostlierModels": "Allow a costlier model",
+        "allowCostlierModelsHint": "The router may serve a more expensive model than the one the client asked for. Off: it never serves a costlier model than the one asked for.",
+        "allowCostlierModelsToggle": "Allow serving a costlier model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save changes",
@@ -1933,7 +1960,10 @@
         "createPassthrough": "Create passthrough",
         "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
-        "quotaPriorityToggle": "Priority router for the quota"
+        "quotaPriorityToggle": "Priority router for the quota",
+        "quotaLastResort": "Quota models last",
+        "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
+        "quotaLastResortToggle": "Send quota-based models last"
       }
     },
     "orchestrator": {
@@ -1980,6 +2010,7 @@
       "targetModels": {
         "heading": "Target models",
         "hint": "Define the pool of models that the policies will filter and select from. Optional prompts instruct the AI router on when to pick each model.",
+        "orderHint": "The order does not change the scores. Models with equal scores are tried in this order after the one chosen first; in a passthrough router, the position of the passthrough entry sets the default behaviour.",
         "endpointModel": "Endpoint model",
         "selectModel": "Select model",
         "promptDefinition": "Prompt definition",
@@ -2578,6 +2609,13 @@
         "authorizeFirst": "Authorize with GitHub before saving.",
         "noAccess": "This account has no access to GitHub Copilot.",
         "unreachable": "GitHub could not be reached. Try again."
+      },
+      "quotaBased": {
+        "label": "Quota-based models",
+        "hint": "Yes: the models draw on a quota (a plan or subscription). No: pay-per-use, even on a subscription provider. Automatic: decided by the provider and the declared quota windows.",
+        "auto": "Automatic",
+        "yes": "Yes",
+        "no": "No"
       }
     },
     "tree": {

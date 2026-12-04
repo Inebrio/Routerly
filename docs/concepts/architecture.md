@@ -166,7 +166,7 @@ Before it publishes, the trace module appends one derived entry, `trace:recap`:
 the request in a single object (outcome, model, attempts, tokens, cost,
 guardrails, PII, optimizers, router overhead, errors). Every number in it comes
 from an entry already in the buffer, so it cannot disagree with the detail, and
-each reader gets the same aggregate instead of computing its own.
+each reader gets the same aggregate instead of computing its own. A cost that is not known (a served model without a price) is `null` in the recap, never a sum of the priced calls (ROUT-986).
 
 Adding a module to the pipeline therefore adds it to the trace, to the live
 stream, to the console and to every export, without touching any of them.

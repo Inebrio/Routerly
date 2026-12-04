@@ -61,6 +61,9 @@ function printQuota(q: ProviderConnection['quota']): void {
 
 const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green('on') : chalk.gray('off'));
 
+/** Quota-based flag (ROUT-1059): `auto` = decided by the provider and the declared windows. */
+const quotaBasedLabel = (c: ProviderConnection) => (c.quotaBased === true ? 'yes' : c.quotaBased === false ? 'no (pay-per-use)' : 'auto (by provider and declared windows)');
+
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
   return c
@@ -144,6 +147,8 @@ Examples:
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
   )
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
     .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom, omniroute and azure-openai)')
@@ -167,7 +172,7 @@ Examples:
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
     .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; json?: boolean;
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; quotaBased?: boolean; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -215,6 +220,7 @@ Examples:
         ...(quota !== undefined ? { quota } : {}),
         // Omitted when not given: the server picks the default for the provider.
         ...(opts.catalogSync !== undefined ? { catalogSync: opts.catalogSync } : {}),
+        ...(opts.quotaBased !== undefined ? { quotaBased: opts.quotaBased } : {}),
       };
 
       try {
@@ -245,6 +251,9 @@ Examples:
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
       .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
+    .option('--clear-quota-based', 'Forget the explicit quota flag: decided by the provider and the declared windows again')
     .option('--enabled', 'Enable the connection: its enabled models return to routing')
     .option('--no-enabled', 'Disable the connection: ALL its models leave routing and execution (gateway, passthrough, compactor); nothing is deleted, --enabled brings everything back')
     .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
@@ -262,9 +271,16 @@ Examples:
   routerly connections edit c1 --clear-quota
 `)
     .action(async (idOrLabel: string, opts: CredentialOpts & {
-      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean;
+      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean; quotaBased?: boolean; clearQuotaBased?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      if (opts.quotaBased !== undefined && opts.clearQuotaBased) {
+        console.error(chalk.red('--quota-based and --clear-quota-based are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuotaBased) body['quotaBased'] = null;
+      else if (opts.quotaBased !== undefined) body['quotaBased'] = opts.quotaBased;
       if (opts.quota !== undefined && opts.clearQuota) {
         console.error(chalk.red('--quota and --clear-quota are mutually exclusive.'));
         process.exit(1);
@@ -374,6 +390,7 @@ Examples:
         printPrivacy(safe.privacy);
         console.log(chalk.bold('\nQuota sources:'));
         printQuota((safe as ProviderConnection).quota);
+        console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
