@@ -10,6 +10,7 @@ vi.mock('../budget/budget.js', () => ({
 import { routeRequest } from './router.js'
 import { matchClientModel } from './client-model.js'
 import { rememberToolLoopModel } from './routingMemoryStore.js'
+import { InMemoryResilienceStore } from '../resilience/store.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
@@ -179,6 +180,96 @@ describe('client model name vs connection id (ROUT-1029)', () => {
       const res = await routeRequest(req('claude-sonnet-5-5'), r)
       expect(res.models.map(m => m.model)).toEqual(['conn-a/claude-sonnet-5-5', 'conn-b/claude-sonnet-5-5'])
     }
+  })
+
+  describe('a connection whose breaker is open goes last (ROUT-985 with required, AC2)', () => {
+    const a = 'conn-a/claude-sonnet-5-5'
+    const b = 'conn-b/claude-sonnet-5-5'
+    const twoRequired = (extra: Partial<RouterConfig> = {}) => router({
+      models: [{ modelId: a }, { modelId: b }],
+      policies: [{ type: 'model-preference', enabled: true, config: { required: true } }],
+      ...extra,
+    })
+    // The test helper names each model's connection `conn-<model id>`.
+    const openBreaker = (store: InMemoryResilienceStore, modelId: string) => {
+      for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: `conn-${modelId}` }, { category: 'server' })
+    }
+
+    it('serves the healthy connection first, keeps the broken one as last fallback, and traces router:demotes', async () => {
+      setup([upstream(a, 'claude-sonnet-5-5'), upstream(b, 'claude-sonnet-5-5')])
+      const store = new InMemoryResilienceStore()
+      openBreaker(store, a)
+      const emitted: any[] = []
+      for (let i = 0; i < 3; i++) {
+        emitted.length = 0
+        const res = await routeRequest(req('claude-sonnet-5-5'), twoRequired(), undefined, e => { emitted.push(e) }, undefined, undefined, undefined, store)
+        expect(res.models.map(m => m.model)).toEqual([b, a])
+        expect(res.trace.find(e => e.message === 'router:demotes')?.details).toEqual({ demoted: { [a]: ['resilience'] } })
+        const messages = emitted.map(e => e.message)
+        expect(messages.indexOf('router:demotes')).toBeLessThan(messages.indexOf('router:result'))
+        expect(res.trace.find(e => e.message === 'router:result')?.details).toMatchObject({
+          note: 'client_model_required',
+          final: [{ model: b }, { model: a }],
+        })
+      }
+    })
+
+    it('keeps the declared order when every connection has its breaker open (all are still tried)', async () => {
+      setup([upstream(a, 'claude-sonnet-5-5'), upstream(b, 'claude-sonnet-5-5')])
+      const store = new InMemoryResilienceStore()
+      openBreaker(store, a)
+      openBreaker(store, b)
+      const res = await routeRequest(req('claude-sonnet-5-5'), twoRequired(), undefined, undefined, undefined, undefined, undefined, store)
+      expect(res.models.map(m => m.model)).toEqual([a, b])
+      expect(res.trace.find(e => e.message === 'router:demotes')?.details).toEqual({ demoted: { [a]: ['resilience'], [b]: ['resilience'] } })
+    })
+
+    it('emits no router:demotes when both connections are healthy', async () => {
+      setup([upstream(a, 'claude-sonnet-5-5'), upstream(b, 'claude-sonnet-5-5')])
+      const res = await routeRequest(req('claude-sonnet-5-5'), twoRequired(), undefined, undefined, undefined, undefined, undefined, new InMemoryResilienceStore())
+      expect(res.models.map(m => m.model)).toEqual([a, b])
+      expect(res.trace.find(e => e.message === 'router:demotes')).toBeUndefined()
+    })
+
+    it('a tool loop does not keep a remembered connection whose breaker is open: released as not_eligible, the healthy one answers', async () => {
+      setup([upstream(a, 'claude-sonnet-5-5'), upstream(b, 'claude-sonnet-5-5')])
+      const store = new InMemoryResilienceStore()
+      const first = { model: 'claude-sonnet-5-5', messages: [{ role: 'user', content: 'search the web' }] } as any
+      const round = {
+        model: 'claude-sonnet-5-5',
+        messages: [
+          ...first.messages,
+          { role: 'assistant', content: null, tool_calls: [{ id: 't1', type: 'function', function: { name: 'search', arguments: '{}' } }] },
+          { role: 'tool', tool_call_id: 't1', content: 'result' },
+        ],
+      } as any
+      await rememberToolLoopModel('r-loop-breaker', undefined, first, a)
+      // Healthy: the remembered connection is kept.
+      const kept = await routeRequest(round, twoRequired({ id: 'r-loop-breaker', keepModelInToolLoop: true }), undefined, undefined, undefined, undefined, undefined, store)
+      expect(kept.models.map(m => m.model)).toEqual([a, b])
+      expect(kept.pinnedModel).toBe(a)
+      // Breaker open: released, the required order puts it last.
+      openBreaker(store, a)
+      const emitted: any[] = []
+      const res = await routeRequest(round, twoRequired({ id: 'r-loop-breaker', keepModelInToolLoop: true }), undefined, e => { emitted.push(e) }, undefined, undefined, undefined, store)
+      expect(res.models.map(m => m.model)).toEqual([b, a])
+      expect(res.pinnedModel).toBeUndefined()
+      expect(emitted.find(e => e.message === 'router:tool-loop')?.details).toMatchObject({ note: 'released', reason: 'not_eligible', model: a })
+    })
+
+    it('a tool loop without required also releases a remembered model whose breaker is open (scoring sends it last)', async () => {
+      setup([model('openai/a'), model('openai/b'), model('openai/c')])
+      const store = new InMemoryResilienceStore()
+      const first = { model: 'x', messages: [{ role: 'user', content: 'look it up' }] } as any
+      const round = { model: 'x', messages: [...first.messages, { role: 'assistant', content: null, tool_calls: [{ id: 't1', type: 'function', function: { name: 's', arguments: '{}' } }] }, { role: 'tool', tool_call_id: 't1', content: 'r' }] } as any
+      await rememberToolLoopModel('r-loop-breaker-2', undefined, first, 'openai/a')
+      openBreaker(store, 'openai/a')
+      const emitted: any[] = []
+      const res = await routeRequest(round, router({ id: 'r-loop-breaker-2', keepModelInToolLoop: true }), undefined, e => { emitted.push(e) }, undefined, undefined, undefined, store)
+      expect(res.pinnedModel).toBeUndefined()
+      expect(res.models.at(-1)?.model).toBe('openai/a')
+      expect(emitted.find(e => e.message === 'router:demotes')?.details).toEqual({ demoted: { 'openai/a': ['resilience'] } })
+    })
   })
 
   it('traces the requested name and the resolved model (AC3)', async () => {
