@@ -60,14 +60,14 @@ describe('CallsList', () => {
     const badge = await screen.findByTestId('event-cache-switch');
     expect(badge.textContent).toBe('Model change');
     expect(badge.getAttribute('title')).toContain('openai/gpt-4o');
-    expect(vi.mocked(getTimeline).mock.calls.at(-1)![0]).toMatchObject({ cacheSwitch: 'true' });
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ cacheSwitch: 'true' });
   });
 
   it('does not add the cache switch filter unless asked', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
     await waitFor(() => expect(screen.getAllByTestId('timeline-group')).toHaveLength(2));
-    expect(vi.mocked(getTimeline).mock.calls.at(-1)![0]).not.toHaveProperty('cacheSwitch');
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).not.toHaveProperty('cacheSwitch');
   });
 
   it('renders groups with router name, fallback and not-correlated markers, null cost as an em dash', async () => {
