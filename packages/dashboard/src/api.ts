@@ -619,6 +619,9 @@ export const updateRouter = (id: string, data: {
   moderationFallback?: boolean;
   quotaPriority?: boolean;
   keepModelInToolLoop?: boolean;
+  /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
+  allowCacheRewrites?: boolean;
+  allowCostlierModels?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];

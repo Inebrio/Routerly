@@ -120,7 +120,7 @@ on that instance.
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, input and output tokens, and the prompt cache (`cachedInputTokens`, `cacheCreationInputTokens`, `uncachedInputTokens`, `null` when no call reported them, plus `unknownCacheCalls`), as in `GET /api/usage`. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count). |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `allowCacheRewrites` and `allowCostlierModels`, both read-only here). |
 
 ### Write tools
 

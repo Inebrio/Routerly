@@ -322,14 +322,21 @@ export const metricsSnapshotTool: McpToolEntry = {
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     return jsonResult(
-      authCtx.routers.map((p) => ({ id: p.id, name: p.name, modelCount: p.models.length })),
+      // ROUT-1065: the two switches are read-only here; they are changed with the API, the CLI or the dashboard.
+      authCtx.routers.map((p) => ({
+        id: p.id,
+        name: p.name,
+        modelCount: p.models.length,
+        allowCacheRewrites: p.allowCacheRewrites === true,
+        allowCostlierModels: p.allowCostlierModels === true,
+      })),
     )
   },
 }
