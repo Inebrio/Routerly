@@ -713,7 +713,15 @@
         "sourceDeclared": "Ilmoitettu",
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
-        "sourceHeader": "Tarjoajan otsikko"
+        "sourceHeader": "Tarjoajan otsikko",
+        "lastResortTitle": "Kiintiömallit viimeisinä",
+        "lastResortBy": "Käyttää kiintiötä: {{reason}}",
+        "lastResortLabel": "kiintiömallit viimeisinä",
+        "reason": {
+          "subscription": "tilaus",
+          "flag": "merkitty kiintiöpohjaiseksi",
+          "declared-window": "ilmoitettu kiintiöikkuna"
+        }
       },
       "decisionPolicy": {
         "abstained": "Ei toiminut",
@@ -1956,7 +1964,10 @@
         "createPassthrough": "Luo passthrough",
         "quotaPriorityHint": "Prioriteettireititin käyttää kiintiöpohjaista mallia myös „$t(common.routingPolicies.labels.quota-reserve)“-käytännön varauksen alapuolella; varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja. Tällä on merkitystä vain, kun reititin käyttää kyseistä käytäntöä.",
         "quotaPriority": "Kiintiöprioriteetti",
-        "quotaPriorityToggle": "Kiintiöprioriteettireititin"
+        "quotaPriorityToggle": "Kiintiöprioriteettireititin",
+        "quotaLastResort": "Kiintiömallit viimeisinä",
+        "quotaLastResortHint": "Malli, joka käyttää kiintiötä (tilaus tai ilmoitettu kiintiöikkuna), tulee tämän reitittimen muiden mallien jälkeen. Mitään ei poisteta: jos jäljellä on vain kiintiömalleja, ne palvelevat silti. Pyynnön nimenomaan nimeämää mallia ei siirretä.",
+        "quotaLastResortToggle": "Lähetä kiintiöpohjaiset mallit viimeisinä"
       }
     },
     "orchestrator": {
@@ -2003,6 +2014,7 @@
       "targetModels": {
         "heading": "Kohdemallit",
         "hint": "Määritä mallijoukko, jota käytännöt suodattavat ja valitsevat. Valinnaiset kehotteet ohjaavat AI-reitittimen valitsemaan kunkin mallin.",
+        "orderHint": "Järjestys ei muuta pisteitä. Yhtä pisteitä saaneet mallit kokeillaan tässä järjestyksessä ensimmäisen valitun jälkeen; passthrough-reitittimessä passthrough-rivin paikka määrittää oletustoiminnan.",
         "endpointModel": "Päätepisteen malli",
         "selectModel": "Valitse malli",
         "promptDefinition": "Kehotteen määritys",
@@ -2601,6 +2613,13 @@
         "authorizeFirst": "Valtuuta GitHubilla ennen tallentamista.",
         "noAccess": "Tällä tilillä ei ole GitHub Copilot -käyttöoikeutta.",
         "unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
+      },
+      "quotaBased": {
+        "label": "Kiintiöpohjaiset mallit",
+        "hint": "Kyllä: mallit käyttävät kiintiötä (paketti tai tilaus). Ei: käyttöperusteinen maksu, myös tilauspalveluntarjoajalla. Automaattinen: päättää palveluntarjoaja ja ilmoitetut kiintiöikkunat.",
+        "auto": "Automaattinen",
+        "yes": "Kyllä",
+        "no": "Ei"
       }
     },
     "tree": {

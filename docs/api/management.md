@@ -561,6 +561,8 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 `POST` and `PATCH /api/connections` accept `catalogSync` (boolean; default on for new connections except `ollama`, `custom`, `azure-openai`). Creating or enabling it runs a first sync and returns its summary as `sync`.
 
+They also accept `quotaBased` (boolean): `true` makes the models of the connection quota models, `false` makes them pay-per-use even on a subscription provider; `null` on `PATCH` clears it back to automatic (decided by the provider and the declared windows). A non-boolean is `400`. Used by [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort).
+
 They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
 
 ### Catalog of a connection
@@ -1607,6 +1609,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
 | `quotaPriority` | boolean | Default `false`. Priority router for the `quota-reserve` routing policy: it keeps using a quota-based model below the policy's `reservePercent`, while the other routers try the pay-per-use models first. Accepted by `POST` and `PUT /api/routers`; a non-boolean value is a `400` `validation_failed` with `fields: [{ path: "quotaPriority", ... }]`. Only routers of kind `router` run routing policies: `true` on a `passthrough` or `orchestrator` router is a `400` `validation_failed` (`false` is accepted), and a `PUT` that moves a router away from kind `router` drops the stored value. A `quota-reserve` policy `config.reservePercent` outside 0-100 or not an integer is a `400`. Requires `router:write`. |
+| `quotaLastResort` | boolean | Kind `router` only. Quota models (subscriptions, connections with `quotaBased: true`, declared non-rolling windows) go after the other candidates, as demoted models: never removed, and a model the request names explicitly is not moved. Absent on routers saved before ROUT-1059 = `false`; `POST /api/routers` writes `true` when the field is omitted. Accepted by `POST` and `PUT /api/routers` (`router:write`); a non-boolean is `400 validation_failed` (`fields: [{ path: "quotaLastResort" }]`), `true` on a passthrough or orchestrator router is `400` too. Trace: `router:quota-model` per model. See [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). |
 | `keepModelInToolLoop` | boolean | Default `false`. When `true`, a request whose last message is a tool result (a tool-call loop) is served by the model chosen at the first round of the turn, without scoring again; the other models stay as fallback. Non-boolean: `400 validation_failed`. |
 | `allowCacheRewrites` | boolean | Default `false`. When `true`, the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite drops that cache, so the next request pays full price for that part. Changing it needs `optimizers:manage` **in addition to** `router:write` (`403` otherwise). Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
 | `allowCostlierModels` | boolean | Default `false`. When `true`, the router may serve a model more expensive than the one the client asked for; otherwise that model is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model). Changing it needs `router:write`. Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
@@ -3952,7 +3955,10 @@ GET /api/me/access-tokens
 
 The hash never leaves the service: `tokenSnippet` is the display identity.
 `lastUsedAt`, `expiresAt` and `permissions` are absent when unset (no scope
-means every permission the owner holds).
+means every permission the owner holds). `lastUsedAt` is refreshed at most
+once a minute per token, so a busy token shows the time of its last use within
+that minute. The same holds for router and experiment tokens and for MCP
+gateway secrets.
 
 #### Create my token
 

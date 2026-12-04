@@ -713,7 +713,15 @@
         "sourceDeclared": "已申报",
         "demoted": "置于末尾",
         "priority": "优先路由",
-        "sourceHeader": "提供商头部"
+        "sourceHeader": "提供商头部",
+        "lastResortTitle": "配额模型置后",
+        "lastResortBy": "消耗配额：{{reason}}",
+        "lastResortLabel": "配额模型置后",
+        "reason": {
+          "subscription": "订阅",
+          "flag": "已标记为配额模型",
+          "declared-window": "已声明的配额窗口"
+        }
       },
       "decisionPolicy": {
         "abstained": "未生效",
@@ -1956,7 +1964,10 @@
         "createPassthrough": "创建直通",
         "quotaPriorityHint": "优先路由在低于「$t(common.routingPolicies.labels.quota-reserve)」保留额度时仍继续使用基于配额的模型；低于保留额度时，其他路由先尝试按使用付费的模型。仅当路由使用该策略时才有意义。",
         "quotaPriority": "配额优先级",
-        "quotaPriorityToggle": "配额优先路由"
+        "quotaPriorityToggle": "配额优先路由",
+        "quotaLastResort": "配额模型置后",
+        "quotaLastResortHint": "消耗配额（订阅或已声明的配额窗口）的模型会排在此路由器其他模型之后。不会删除任何模型：如果只剩配额模型，仍会提供服务。请求明确指定的模型不会被移动。",
+        "quotaLastResortToggle": "将配额模型置后"
       }
     },
     "orchestrator": {
@@ -2003,6 +2014,7 @@
       "targetModels": {
         "heading": "目标模型",
         "hint": "定义策略将过滤和选择的模型池。可选提示指导AI路由器何时选择每个模型。",
+        "orderHint": "顺序不会改变评分。评分相同的模型在首个被选中的模型之后按此顺序尝试；在 passthrough 路由器中，passthrough 条目的位置决定默认行为。",
         "endpointModel": "端点模型",
         "selectModel": "选择模型",
         "promptDefinition": "提示定义",
@@ -2601,6 +2613,13 @@
         "authorizeFirst": "保存前请先使用 GitHub 授权。",
         "noAccess": "此账户无权访问 GitHub Copilot。",
         "unreachable": "无法连接 GitHub。请重试。"
+      },
+      "quotaBased": {
+        "label": "配额模型",
+        "hint": "是：模型消耗配额（套餐或订阅）。否：即使是订阅类提供商也按量计费。自动：由提供商和已声明的配额窗口决定。",
+        "auto": "自动",
+        "yes": "是",
+        "no": "否"
       }
     },
     "tree": {

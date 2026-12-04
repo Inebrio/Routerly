@@ -713,7 +713,15 @@
         "sourceDeclared": "Deklarováno",
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
-        "sourceHeader": "Hlavička poskytovatele"
+        "sourceHeader": "Hlavička poskytovatele",
+        "lastResortTitle": "Modely s kvótou až nakonec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakonec",
+        "reason": {
+          "subscription": "předplatné",
+          "flag": "označen jako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasáhla",
@@ -1956,7 +1964,10 @@
         "createPassthrough": "Vytvořit passthrough",
         "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityToggle": "Prioritní router pro kvótu"
+        "quotaPriorityToggle": "Prioritní router pro kvótu",
+        "quotaLastResort": "Modely s kvótou až nakonec",
+        "quotaLastResortHint": "Model, který čerpá kvótu (předplatné nebo deklarované okno kvóty), jde v tomto routeru za ostatní modely. Nic se neodstraňuje: zbydou-li jen modely s kvótou, stále obsluhují požadavky. Model, který požadavek výslovně pojmenuje, se nepřesouvá.",
+        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec"
       }
     },
     "orchestrator": {
@@ -2003,6 +2014,7 @@
       "targetModels": {
         "heading": "Cílové modely",
         "hint": "Definuje pool modelů, ze kterých budou politiky filtrovat a vybírat. Volitelné prompty instruují AI router, kdy má vybrat každý model.",
+        "orderHint": "Pořadí nemění skóre. Modely se stejným skóre se po prvním zvoleném zkoušejí v tomto pořadí; u routeru passthrough určuje výchozí chování poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrat model",
         "promptDefinition": "Definice promptu",
@@ -2601,6 +2613,13 @@
         "authorizeFirst": "Před uložením se autorizujte přes GitHub.",
         "noAccess": "Tento účet nemá přístup ke GitHub Copilot.",
         "unreachable": "GitHub není dostupný. Zkuste to znovu."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Ano: modely čerpají kvótu (tarif nebo předplatné). Ne: platba podle použití, i u poskytovatele předplatného. Automaticky: rozhodne poskytovatel a deklarovaná okna kvóty.",
+        "auto": "Automaticky",
+        "yes": "Ano",
+        "no": "Ne"
       }
     },
     "tree": {

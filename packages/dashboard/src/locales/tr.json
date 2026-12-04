@@ -713,7 +713,15 @@
         "sourceDeclared": "Bildirilmiş",
         "demoted": "son sıraya taşındı",
         "priority": "Öncelikli router",
-        "sourceHeader": "Sağlayıcı başlığı"
+        "sourceHeader": "Sağlayıcı başlığı",
+        "lastResortTitle": "Kota modelleri sona",
+        "lastResortBy": "Kota kullanır: {{reason}}",
+        "lastResortLabel": "kota modelleri sona",
+        "reason": {
+          "subscription": "abonelik",
+          "flag": "kota tabanlı olarak işaretli",
+          "declared-window": "beyan edilmiş kota penceresi"
+        }
       },
       "decisionPolicy": {
         "abstained": "Devreye girmedi",
@@ -1956,7 +1964,10 @@
         "createPassthrough": "Passthrough oluştur",
         "quotaPriorityHint": "Öncelikli bir yönlendirici, „$t(common.routingPolicies.labels.quota-reserve)“ rezervinin altında da kota tabanlı modeli kullanmaya devam eder; rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener. Bu yalnızca yönlendirici bu politikayı kullandığında önemlidir.",
         "quotaPriority": "Kota önceliği",
-        "quotaPriorityToggle": "Kota için öncelikli router"
+        "quotaPriorityToggle": "Kota için öncelikli router",
+        "quotaLastResort": "Kota modelleri sona",
+        "quotaLastResortHint": "Kota kullanan bir model (abonelik ya da beyan edilmiş bir kota penceresi), bu router'daki diğer modellerden sonra gelir. Hiçbir şey kaldırılmaz: yalnızca kota modelleri kalırsa yine hizmet verirler. İsteğin açıkça adını verdiği bir model taşınmaz.",
+        "quotaLastResortToggle": "Kota tabanlı modelleri sona gönder"
       }
     },
     "orchestrator": {
@@ -2003,6 +2014,7 @@
       "targetModels": {
         "heading": "Hedef modeller",
         "hint": "İlkelerin filtreleceği ve seçeceği model havuzunu tanımlayın. İsteğe bağlı istemler, AI yönlendiricinizi her modeli seçmek için ne zaman talimat verir.",
+        "orderHint": "Sıra puanları değiştirmez. Eşit puanlı modeller, ilk seçilenden sonra bu sırayla denenir; passthrough yönlendiricide passthrough girişinin konumu varsayılan davranışı belirler.",
         "endpointModel": "Uç nokta modeli",
         "selectModel": "Model seç",
         "promptDefinition": "İstem tanımı",
@@ -2601,6 +2613,13 @@
         "authorizeFirst": "Kaydetmeden önce GitHub ile yetkilendirin.",
         "noAccess": "Bu hesabın GitHub Copilot erişimi yok.",
         "unreachable": "GitHub'a ulaşılamadı. Yeniden deneyin."
+      },
+      "quotaBased": {
+        "label": "Kota tabanlı modeller",
+        "hint": "Evet: modeller kota kullanır (paket ya da abonelik). Hayır: abonelik sağlayıcıda bile kullanım başına ödeme. Otomatik: sağlayıcı ve beyan edilen kota pencereleri belirler.",
+        "auto": "Otomatik",
+        "yes": "Evet",
+        "no": "Hayır"
       }
     },
     "tree": {

@@ -107,6 +107,12 @@ export interface ProviderConnection {
   catalogSeen?: string[];
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /**
+   * Explicit quota flag (ROUT-1059): `true` = its models draw on a quota (a plan, a subscription);
+   * `false` = pay-per-use even when the provider or a declared window says otherwise. Absent = decided
+   * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
+   */
+  quotaBased?: boolean;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -1517,6 +1523,12 @@ export interface RouterConfig {
    * below the reserve threshold, while the other routers try pay-per-use models first. Absent = false.
    */
   quotaPriority?: boolean;
+  /**
+   * Quota models last (ROUT-1059): a model of a connection that draws on a quota (`isQuotaModel`) goes
+   * after the other candidates, the same way as a demoted model; never removed. A model the request names
+   * explicitly is not demoted. Absent = false (existing routers); creation writes `true` by default. Kind `router` only.
+   */
+  quotaLastResort?: boolean;
   /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.

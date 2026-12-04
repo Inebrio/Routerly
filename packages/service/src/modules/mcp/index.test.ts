@@ -96,6 +96,7 @@ describe('mcp module', () => {
         'list_routers',
         'create_router_token',
         'toggle_model',
+        'set_router_quota_last_resort',
       ].sort(),
     )
   })
