@@ -81,7 +81,7 @@ export function makeMcpCommand(): Command {
     .option('--token-id <id|name>', 'List exactly what this MCP token of yours can use')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
-The Tokens column says which of your MCP tokens can use a tool: "any", or "scoped only" for
+The last column says which of your MCP tokens can use a tool: "any", or "scoped only" for
 tools that change configuration and need a token whose scope names the permission.
 
 Examples:
