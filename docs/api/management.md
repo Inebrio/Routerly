@@ -1563,8 +1563,9 @@ that no longer exists (the default policies then apply). It needs only `router:r
 `profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
 have no `effectiveRouting`.
 
-`keepModelInToolLoop`, `quotaPriority`, `optimizersEnabled` and `securityEnabled`
-are always present as booleans (`false` when not set). Routers are addressed by
+`optimizersEnabled` and `securityEnabled` are always present as booleans (`false`
+when not set), and so are `keepModelInToolLoop` and `quotaPriority` on routers of
+kind `router`. Routers are addressed by
 `id`, never by name or slug.
 
 ### Get router

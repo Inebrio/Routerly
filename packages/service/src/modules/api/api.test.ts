@@ -16609,7 +16609,7 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
     expect(created.json().quotaPriority).toBe(true)
     const on = await call('PUT', { quotaPriority: true })
     expect(on.json().quotaPriority).toBe(true)
-    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBeUndefined()
+    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBe(false)
   })
 
   it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
@@ -16797,7 +16797,7 @@ describe('PUT /api/routers/:id — keepModelInToolLoop (ROUT-764)', () => {
     const on = await put({ keepModelInToolLoop: true })
     expect(on.statusCode).toBe(200)
     expect(on.json().keepModelInToolLoop).toBe(true)
-    expect((await put({ name: 'R2' })).json().keepModelInToolLoop).toBeUndefined()
+    expect((await put({ name: 'R2' })).json().keepModelInToolLoop).toBe(false)
   })
 
   it('rejects a non-boolean with 400', async () => {

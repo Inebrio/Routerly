@@ -963,7 +963,7 @@
           "availableTo": "Dostępne dla"
         },
         "forLabel": "Narzędzia dla",
-        "forPlaceholder": "Wszystkie narzędzia Twojej roli",
+        "forPlaceholder": "Wszystkie narzędzia twojej roli",
         "emptyToken": "Ten token nie udostępnia żadnego narzędzia.",
         "tokenExpired": "Ten token wygasł: nie może już używać żadnego narzędzia.",
         "loadFailed": "Nie udało się wczytać narzędzi tego tokena",
@@ -1047,7 +1047,7 @@
       "scopeCount_one": "{{count}} uprawnienie",
       "scopeCount_other": "{{count}} uprawnienia",
       "scopeAll": "Wszystkie twoje uprawnienia",
-      "scopeAllReadOnly": "Wszystkie Twoje uprawnienia, tylko narzędzia do odczytu",
+      "scopeAllReadOnly": "Wszystkie twoje uprawnienia, tylko narzędzia do odczytu",
       "legacyRouterTokens": "Może też tworzyć tokeny routerów (token sprzed zmiany)",
       "neverUsed": "Nigdy nie używany",
       "noExpiry": "Bez wygaśnięcia",

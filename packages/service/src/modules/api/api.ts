@@ -597,10 +597,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     optimizersEnabled: router.optimizersEnabled === true,
     // ROUT-924: always explicit; only `true` runs guardrails and PII.
     securityEnabled: router.securityEnabled === true,
-    // ROUT-1093: same rule for the other opt-in switches of a router.
-    keepModelInToolLoop: router.keepModelInToolLoop === true,
-    quotaPriority: router.quotaPriority === true,
-    ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
+    // ROUT-1093: kind `router` also states its other opt-in switches.
+    ...(kind === 'router' ? { keepModelInToolLoop: router.keepModelInToolLoop === true, quotaPriority: router.quotaPriority === true, effectiveRouting: await describeEffectiveRouting(router) } : {}),
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
