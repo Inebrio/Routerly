@@ -18,6 +18,7 @@ import { readConfig } from '../../config/loader.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
+import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
 import type { McpToolEntry } from '../registry.js'
@@ -253,6 +254,40 @@ export const budgetStatusTool: McpToolEntry = {
       }),
     )
     return jsonResult(perModel.filter((x): x is NonNullable<typeof x> => x !== null))
+  },
+}
+
+/**
+ * get_model_health: the operational status of each model (GET /api/health/providers, ROUT-1128), the same
+ * computation as the route. Models are gateway-wide; usage is only what the token owner can reach, and
+ * `routerId` narrows it to one router. `toolRequests` is the requests-with-tools class (null = no data).
+ */
+export const modelHealthTool: McpToolEntry = {
+  name: 'get_model_health',
+  description:
+    "Operational status of each model over the last five minutes: status, error rate, p95 latency, requests last hour, circuit state, and the error rate of requests with tools (toolRequests, null when there were none). Usage is limited to the routers the token reaches; routerId narrows it to one router.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    let reachable: Set<string>
+    if (routerId) {
+      const resolved = resolveRouter(authCtx, routerId)
+      if ('error' in resolved) return resolved.error
+      reachable = new Set([resolved.router.id])
+    } else {
+      reachable = new Set(authCtx.routers.map((p) => p.id))
+    }
+    // health/observability: still account for disabled-connection models
+    const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), readUsageRecords()])
+    const scoped = records.filter((r) => reachable.has(r.routerId))
+    return jsonResult(computeModelHealth(models, scoped))
   },
 }
 

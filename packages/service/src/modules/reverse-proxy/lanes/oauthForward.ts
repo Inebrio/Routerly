@@ -11,7 +11,19 @@ import type { TraceEntry } from '@routerly/shared';
 import { calculateCost, ratesFor } from '../../../lib/cost.js';
 import { handleProviderResult } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
+import { hasTools } from '../../routing/request-content.js';
 import type { FastifyBaseLogger } from 'fastify';
+
+/**
+ * Tool flags of a pass-through usage record (ROUT-1128): the request body is the client's own, so
+ * `tools` is read from it; `requestRejected` is the upstream's 400 on a request with tools.
+ */
+function toolRecordFlags(requestBody: unknown, ok: boolean, status?: number, responseBody?: unknown): { withTools?: true; requestRejected?: true } {
+  if (!requestBody || typeof requestBody !== 'object' || !hasTools(requestBody)) return {};
+  const rejected = !ok && status !== undefined
+    && classifyUpstreamError(new Error(`Upstream returned ${status}`), { status, body: responseBody }).category === 'invalid-request';
+  return rejected ? { withTools: true, requestRejected: true } : { withTools: true };
+}
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
 function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
@@ -238,7 +250,7 @@ export async function forwardAnthropicOAuth(
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
     const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...toolRecordFlags(request.body, false), ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
@@ -269,6 +281,7 @@ export async function forwardAnthropicOAuth(
     if (!routerId) return;
     void trackUsage({
       routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolRecordFlags(request.body, upstream.ok, upstream.status, failureBody),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
@@ -368,7 +381,7 @@ export async function forwardAnthropicApiKey(
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
     const failure = networkFailure(err);
     if (routerId) {
-      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
+      void trackUsage({ routerId, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, outcome: 'error', callType: 'completion', errorMessage: failure.message, ...toolRecordFlags(request.body, false), ...(trace ? { traceId: trace.traceId } : {}), ...(tokenId ? { tokenId } : {}), ...(callSettings ? { callConfig: callSettings } : {}), ...(routedBy ? { routedBy } : {}) }).catch(() => {});
     }
     reportHealth(model, routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
@@ -391,6 +404,7 @@ export async function forwardAnthropicApiKey(
     if (!routerId) return;
     void trackUsage({
       routerId, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolRecordFlags(request.body, upstream.ok, upstream.status, failureBody),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',

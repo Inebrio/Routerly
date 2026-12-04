@@ -656,6 +656,9 @@
         "skipped": "không hỏi mô hình quyết định ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Yêu cầu có công cụ",
+        "toolCalls": "Lượt gọi có công cụ",
+        "toolErrorRate": "Tỷ lệ lỗi với công cụ",
         "window": "Cửa sổ",
         "expected": "Dự kiến sử dụng",
         "used": "Đã sử dụng",
@@ -2933,6 +2936,7 @@
           "status": "Trạng thái",
           "circuit": "Mạch",
           "errorRate": "Tỷ lệ lỗi (5m)",
+          "toolErrorRate": "Tỷ lệ lỗi với công cụ (5 phút)",
           "p95Latency": "Độ trễ P95 (1h)",
           "requests": "Yêu cầu (1h)",
           "lastSuccess": "Thành công lần cuối",

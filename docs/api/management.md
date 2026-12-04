@@ -3780,6 +3780,25 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 
 ## System
 
+### Get provider health
+
+```
+GET /api/health/providers
+```
+
+Requires `report:read` (admin, operator and read-only roles; a role without it gets `403`). One entry per model, computed from the usage the caller can see over the last five minutes (errors) and the last hour (requests, p95 latency). Each entry carries `status` (`healthy`, `degraded`, `unavailable`, `nodata`), `errorRate`, `p95LatencyMs`, `requestsLastHour`, `lastSuccessAt`, the live breaker fields (`circuitState`, `cooldownUntil`, `lockoutUntil`) and `toolRequests`:
+
+```json
+{
+  "modelId": "gpt-4o",
+  "status": "healthy",
+  "errorRate": 0.02,
+  "toolRequests": { "total": 8, "errors": 1, "errorRate": 0.125, "status": "degraded" }
+}
+```
+
+`toolRequests` covers requests that carried tools in the same window. `null` means there was no such request (no data, not a 0% error rate). The MCP tool `get_model_health` returns the same numbers.
+
 ### Get system info
 
 ```

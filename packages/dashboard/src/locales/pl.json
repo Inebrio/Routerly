@@ -656,6 +656,9 @@
         "skipped": "nie zapytano modelu decyzyjnego ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Żądanie z narzędziami",
+        "toolCalls": "Wywołania z narzędziami",
+        "toolErrorRate": "Odsetek błędów z narzędziami",
         "window": "Okno",
         "expected": "Oczekiwane użycie",
         "used": "Użyte",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Obwód",
           "errorRate": "Wskaźnik błędów (5m)",
+          "toolErrorRate": "Odsetek błędów z narzędziami (5 min)",
           "p95Latency": "Opóźnienie P95 (1h)",
           "requests": "Żądania (1h)",
           "lastSuccess": "Ostatni sukces",

@@ -656,6 +656,9 @@
         "skipped": "لم يُستشر نموذج القرار ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "طلب بأدوات",
+        "toolCalls": "استدعاءات بأدوات",
+        "toolErrorRate": "معدل خطأ الأدوات",
         "window": "نافذة",
         "expected": "الاستخدام المتوقع",
         "used": "المستخدم",
@@ -2933,6 +2936,7 @@
           "status": "الحالة",
           "circuit": "القاطع",
           "errorRate": "معدّل الخطأ (5 دقائق)",
+          "toolErrorRate": "معدل خطأ الأدوات (5 د)",
           "p95Latency": "زمن استجابة P95 (ساعة)",
           "requests": "الطلبات (ساعة)",
           "lastSuccess": "آخر نجاح",

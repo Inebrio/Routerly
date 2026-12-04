@@ -656,6 +656,9 @@
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "도구 포함 요청",
+        "toolCalls": "도구 포함 호출",
+        "toolErrorRate": "도구 포함 요청 오류율",
         "window": "윈도우",
         "expected": "예상 사용량",
         "used": "사용됨",
@@ -2933,6 +2936,7 @@
           "status": "상태",
           "circuit": "서킷",
           "errorRate": "오류율(5m)",
+          "toolErrorRate": "도구 요청 오류율 (5분)",
           "p95Latency": "P95 레이턴시(1h)",
           "requests": "요청(1h)",
           "lastSuccess": "마지막 성공",

@@ -656,6 +656,9 @@
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Requisição com ferramentas",
+        "toolCalls": "Chamadas com ferramentas",
+        "toolErrorRate": "Taxa de erro com ferramentas",
         "window": "Janela",
         "expected": "Uso previsto",
         "used": "Usado",
@@ -2933,6 +2936,7 @@
           "status": "Estado",
           "circuit": "Disjuntor",
           "errorRate": "Taxa de erro (5m)",
+          "toolErrorRate": "Taxa de erro com ferramentas (5 min)",
           "p95Latency": "Latência P95 (1h)",
           "requests": "Pedidos (1h)",
           "lastSuccess": "Último sucesso",

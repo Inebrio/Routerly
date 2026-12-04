@@ -656,6 +656,9 @@
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Forespørgsel med værktøjer",
+        "toolCalls": "Kald med værktøjer",
+        "toolErrorRate": "Fejlrate med værktøjer",
         "window": "Vindue",
         "expected": "Forventet brug",
         "used": "Brugt",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Afbryder",
           "errorRate": "Fejlrate (5 min)",
+          "toolErrorRate": "Fejlrate med værktøjer (5 min)",
           "p95Latency": "P95-svartid (1 time)",
           "requests": "Forespørgsler (1 time)",
           "lastSuccess": "Sidste succes",

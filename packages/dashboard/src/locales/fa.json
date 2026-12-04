@@ -656,6 +656,9 @@
         "skipped": "از مدل تصمیم‌گیری پرسیده نشد ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "درخواست با ابزار",
+        "toolCalls": "فراخوانی با ابزار",
+        "toolErrorRate": "نرخ خطا با ابزار",
         "window": "بازه",
         "expected": "مصرف مورد انتظار",
         "used": "مصرف‌شده",
@@ -2933,6 +2936,7 @@
           "status": "وضعیت",
           "circuit": "مدار",
           "errorRate": "نرخ خطا (۵ دقیقه)",
+          "toolErrorRate": "نرخ خطا با ابزار (۵ دقیقه)",
           "p95Latency": "تأخیر P95 (۱ ساعت)",
           "requests": "درخواست‌ها (۱ ساعت)",
           "lastSuccess": "آخرین موفقیت",

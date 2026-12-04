@@ -656,6 +656,9 @@
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Forespørsel med verktøy",
+        "toolCalls": "Kall med verktøy",
+        "toolErrorRate": "Feilrate med verktøy",
         "window": "Vindu",
         "expected": "Forventet bruk",
         "used": "Brukt",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Krets",
           "errorRate": "Feilfrekvens (5m)",
+          "toolErrorRate": "Feilrate med verktøy (5 min)",
           "p95Latency": "P95 latens (1t)",
           "requests": "Forespørsler (1t)",
           "lastSuccess": "Sist vellykket",

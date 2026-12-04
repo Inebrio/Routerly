@@ -656,6 +656,9 @@
         "skipped": "hindi tinanong ang decision model ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Kahilingan na may tool",
+        "toolCalls": "Mga tawag na may tool",
+        "toolErrorRate": "Error rate ng may tool",
         "window": "Window",
         "expected": "Inaasahang paggamit",
         "used": "Ginamit",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Sirkito",
           "errorRate": "Rate ng error (5m)",
+          "toolErrorRate": "Error rate ng may tool (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Mga request (1h)",
           "lastSuccess": "Huling tagumpay",

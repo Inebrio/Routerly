@@ -656,6 +656,9 @@
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Cerere cu unelte",
+        "toolCalls": "Apeluri cu unelte",
+        "toolErrorRate": "Rata erorilor cu unelte",
         "window": "Fereastră",
         "expected": "Utilizare estimată",
         "used": "Utilizat",
@@ -2933,6 +2936,7 @@
           "status": "Stare",
           "circuit": "Întrerupător",
           "errorRate": "Rată erori (5m)",
+          "toolErrorRate": "Rata erorilor cu unelte (5 min)",
           "p95Latency": "Latență P95 (1h)",
           "requests": "Cereri (1h)",
           "lastSuccess": "Ultimul succes",

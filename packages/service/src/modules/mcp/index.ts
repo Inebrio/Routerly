@@ -11,6 +11,7 @@ import {
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
 } from './tools/read.js'
 import { createRouterTokenTool, toggleModelTool } from './tools/write.js'
@@ -23,6 +24,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
   createRouterTokenTool,
   toggleModelTool,

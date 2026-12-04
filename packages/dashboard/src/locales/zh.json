@@ -656,6 +656,9 @@
         "skipped": "未询问决策模型（{{message}}）"
       },
       "policyDetail": {
+        "toolRequest": "带工具的请求",
+        "toolCalls": "带工具的调用",
+        "toolErrorRate": "带工具的调用错误率",
         "window": "窗口",
         "expected": "预期使用",
         "used": "已使用",
@@ -2933,6 +2936,7 @@
           "status": "状态",
           "circuit": "电路",
           "errorRate": "错误率(5分钟)",
+          "toolErrorRate": "工具调用错误率（5 分钟）",
           "p95Latency": "P95延迟(1小时)",
           "requests": "请求(1小时)",
           "lastSuccess": "最后成功",

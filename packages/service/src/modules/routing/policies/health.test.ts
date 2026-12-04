@@ -218,3 +218,76 @@ describe('healthPolicy dopo resilience reset', () => {
     spy.mockRestore()
   })
 })
+
+describe('healthPolicy — request class with tools (ROUT-1128)', () => {
+  const TOOL_REQUEST = { model: 'auto', messages: [], tools: [{ type: 'function', function: { name: 'f' } }] }
+  const withTools = (r: UsageRecord): UsageRecord => ({ ...r, withTools: true as const })
+  const rejected = (r: UsageRecord): UsageRecord => ({ ...withTools(r), outcome: 'error', requestRejected: true as const })
+  const input = (request: object, candidates: PolicyInput['candidates'], config?: any): PolicyInput =>
+    ({ request, candidates, config }) as unknown as PolicyInput
+
+  // Three tool requests rejected with 400, interleaved with successes without tools (the dilution case).
+  const interleaved = (): UsageRecord[] => [
+    rejected(makeRecord('a', 1, 'error')),
+    makeRecord('a', 1.2, 'success'),
+    rejected(makeRecord('a', 1.5, 'error')),
+    makeRecord('a', 1.7, 'success'),
+    rejected(makeRecord('a', 2, 'error')),
+    makeRecord('a', 2.2, 'success'),
+    makeRecord('a', 2.4, 'success'),
+  ]
+
+  it('a request with tools is demoted to 0 after consecutive tool failures, not diluted by plain successes', async () => {
+    mockReadConfig.mockResolvedValue(interleaved())
+    const result = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
+    expect(result.routing[0]!.point).toBe(0)
+    expect(result.demotes).toEqual(['a'])
+    expect(result.routing[0]!.detail).toEqual({ requestClass: 'tools', classCalls: 3, classErrorRate: expect.any(Number) })
+  })
+
+  it('a request without tools is neither demoted nor penalised by requestRejected records', async () => {
+    mockReadConfig.mockResolvedValue(interleaved())
+    const result = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
+    expect(result.routing[0]!.point).toBe(1.0)
+    expect(result.demotes).toBeUndefined()
+    expect(result.routing[0]!.detail).toEqual({ requestClass: 'default', classCalls: 4, classErrorRate: 0 })
+  })
+
+  it('a plain error (500/timeout) penalises both classes, as before', async () => {
+    mockReadConfig.mockResolvedValue([
+      withTools(makeRecord('a', 1, 'timeout')),
+      makeRecord('a', 1.5, 'error'),
+      makeRecord('a', 2, 'success'),
+    ])
+    const tools = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
+    const plain = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
+    expect(tools.routing[0]!.point).toBeLessThan(1.0)
+    expect(plain.routing[0]!.point).toBeLessThan(1.0)
+  })
+
+  it('without records carrying tools the tool request scores exactly like before', async () => {
+    const records = [makeRecord('a', 1, 'error'), makeRecord('a', 2, 'success')]
+    mockReadConfig.mockResolvedValue(records)
+    const tools = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
+    mockReadConfig.mockResolvedValue(records)
+    const plain = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
+    expect(tools.routing[0]!.point).toBe(plain.routing[0]!.point)
+    expect(tools.routing[0]!.detail).toEqual({ requestClass: 'tools', classCalls: 0, classErrorRate: 0 })
+  })
+
+  it('successes without tools do not break a tool-class cooldown', async () => {
+    // Three tool failures, with plain successes between them and after them: the tool series still
+    // sees three consecutive errors, so the cooldown applies.
+    mockReadConfig.mockResolvedValue([
+      rejected(makeRecord('a', 1, 'error')),
+      makeRecord('a', 1.2, 'success'),
+      makeRecord('a', 1.4, 'success'),
+      rejected(makeRecord('a', 2, 'error')),
+      makeRecord('a', 2.2, 'success'),
+      rejected(makeRecord('a', 2.6, 'error')),
+    ])
+    const result = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
+    expect(result.routing[0]!.point).toBe(0)
+    expect(result.demotes).toEqual(['a'])
+  })
+})

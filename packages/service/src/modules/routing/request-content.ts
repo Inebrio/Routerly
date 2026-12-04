@@ -87,3 +87,9 @@ export function requestDigest(request: { messages?: { role?: string; content?: u
   const tools = Array.isArray(request.tools) ? request.tools.length : 0;
   return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}`;
 }
+
+/** True when the request carries tool definitions (OpenAI `tools` or the Anthropic body's `tools`). ROUT-1128. */
+export function hasTools(request: object): boolean {
+  const tools = (request as { tools?: unknown }).tools;
+  return Array.isArray(tools) && tools.length > 0;
+}

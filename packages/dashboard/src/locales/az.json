@@ -656,6 +656,9 @@
         "skipped": "qərar modelinə müraciət edilmədi ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Alətli sorğu",
+        "toolCalls": "Alətli çağırışlar",
+        "toolErrorRate": "Alət xətası dərəcəsi",
         "window": "Pəncərə",
         "expected": "Gözlənilən istifadə",
         "used": "İstifadə olunub",
@@ -2933,6 +2936,7 @@
           "status": "Vəziyyət",
           "circuit": "Dövrə",
           "errorRate": "Xəta nisbəti (5dq)",
+          "toolErrorRate": "Alət xətası dərəcəsi (5 dəq)",
           "p95Latency": "P95 gecikmə (1saat)",
           "requests": "Sorğular (1saat)",
           "lastSuccess": "Sonuncu uğur",

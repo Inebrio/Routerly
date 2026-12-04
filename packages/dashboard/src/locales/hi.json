@@ -656,6 +656,9 @@
         "skipped": "निर्णय मॉडल से नहीं पूछा गया ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "टूल वाला अनुरोध",
+        "toolCalls": "टूल वाली कॉल",
+        "toolErrorRate": "टूल त्रुटि दर",
         "window": "विंडो",
         "expected": "अपेक्षित उपयोग",
         "used": "उपयोग",
@@ -2933,6 +2936,7 @@
           "status": "स्थिति",
           "circuit": "सर्किट",
           "errorRate": "त्रुटि दर (5m)",
+          "toolErrorRate": "टूल त्रुटि दर (5 मि)",
           "p95Latency": "P95 विलंबता (1h)",
           "requests": "अनुरोध (1h)",
           "lastSuccess": "अंतिम सफलता",

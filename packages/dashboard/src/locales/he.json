@@ -656,6 +656,9 @@
         "skipped": "מודל ההחלטה לא נשאל ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "בקשה עם כלים",
+        "toolCalls": "קריאות עם כלים",
+        "toolErrorRate": "שיעור שגיאות עם כלים",
         "window": "חלון",
         "expected": "שימוש צפוי",
         "used": "נוצל",
@@ -2933,6 +2936,7 @@
           "status": "סטטוס",
           "circuit": "מעגל",
           "errorRate": "שיעור שגיאות (5 דק׳)",
+          "toolErrorRate": "שיעור שגיאות עם כלים (5 דק׳)",
           "p95Latency": "זמן תגובה P95 (שעה)",
           "requests": "בקשות (שעה)",
           "lastSuccess": "הצלחה אחרונה",

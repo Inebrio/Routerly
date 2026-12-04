@@ -656,6 +656,9 @@
         "skipped": "a döntési modellt nem kérdezte meg ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Kérés eszközökkel",
+        "toolCalls": "Hívások eszközökkel",
+        "toolErrorRate": "Hibaarány eszközökkel",
         "window": "Ablak",
         "expected": "Várható használat",
         "used": "Használt",
@@ -2933,6 +2936,7 @@
           "status": "Állapot",
           "circuit": "Áramkör",
           "errorRate": "Hibaarány (5m)",
+          "toolErrorRate": "Hibaarány eszközökkel (5 perc)",
           "p95Latency": "P95 latentu (1h)",
           "requests": "Kérések (1h)",
           "lastSuccess": "Utolsó siker",

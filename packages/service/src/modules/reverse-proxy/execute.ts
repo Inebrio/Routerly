@@ -52,6 +52,7 @@ import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
+import { hasTools } from '../routing/request-content.js';
 
 // ─── Tipi ────────────────────────────────────────────────────────────────────
 
@@ -469,6 +470,15 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
  * @throws BudgetExceededError  se il budget è esaurito
  * @throws Error                se la chiamata al provider fallisce
  */
+/**
+ * Tool flags of a usage record (ROUT-1128): a request with tools is scored as its own class by health.
+ * `requestRejected` marks the provider's own 400 on such a request (`invalid-request`), not a model outage.
+ */
+function toolFlags(request: object, fault?: { category: string }): { withTools?: true; requestRejected?: true } {
+  if (!hasTools(request)) return {};
+  return fault?.category === 'invalid-request' ? { withTools: true, requestRejected: true } : { withTools: true };
+}
+
 export async function llmChat(
   request: ChatCompletionRequest,
   model: ModelConfig,
@@ -583,6 +593,7 @@ export async function llmChat(
     const cachedInputTokens = cachedTokens;
     const cacheCreationInputTokens = cacheCreationTokens;
     await trackUsage({
+      ...toolFlags(request),
       routerId,
       model,
       inputTokens,
@@ -627,6 +638,7 @@ export async function llmChat(
     if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      ...toolFlags(request, fault),
       routerId,
       model,
       inputTokens: 0,
@@ -751,6 +763,7 @@ export async function llmStream(
     const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      ...toolFlags(request, fault),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
@@ -897,6 +910,7 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
+        ...toolFlags(request),
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
         ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
@@ -999,6 +1013,7 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      ...toolFlags(request),
       routerId,
       model,
       inputTokens,
@@ -1038,6 +1053,7 @@ export async function llmMessages(
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
+      ...toolFlags(request, classifyUpstreamError(err, upstreamResponseFromError(err))),
       routerId,
       model,
       inputTokens: 0,

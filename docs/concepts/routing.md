@@ -128,6 +128,8 @@ Selects the model with the lowest estimated cost for the current request. Estima
 
 Demotes models that have had a high error rate in the recent window, or a run of consecutive errors. A demoted model goes last and is used only when the others fail: it is never removed, so a request never runs out of candidates because of health. Keeps Routerly routing away from degraded providers automatically.
 
+**Requests with tools are a class of their own (ROUT-1128).** Each usage record of a request that carries `tools` is marked `withTools`, and a provider's own 400 on such a request is marked `requestRejected`. For a request with tools, the policy scores the model on the complete history and on the records of requests with tools alone, and keeps the lower of the two points: a run of consecutive tool failures demotes the model for tool requests even when plain requests succeed in between. A request without tools does not count `requestRejected` records. The `policy:result` trace shows `requestClass`, `classCalls` and `classErrorRate` for each candidate. The same thresholds and windows apply: no configuration option was added. A model with no requests with tools has no class signal and is scored as before.
+
 The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
 
 **Use when:** you want automatic failover.

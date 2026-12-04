@@ -656,6 +656,9 @@
         "skipped": "model keputusan tidak ditanya ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Permintaan dengan alat",
+        "toolCalls": "Panggilan dengan alat",
+        "toolErrorRate": "Kadar ralat dengan alat",
         "window": "Tetingkap",
         "expected": "Penggunaan dijangka",
         "used": "Digunakan",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Sirkuit",
           "errorRate": "Tingkat kesalahan (5m)",
+          "toolErrorRate": "Kadar ralat dengan alat (5 min)",
           "p95Latency": "Latensi P95 (1j)",
           "requests": "Permintaan (1j)",
           "lastSuccess": "Keberhasilan terakhir",

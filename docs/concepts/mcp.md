@@ -105,7 +105,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 9 built-in tools, 7 read and 2 write. A tool only appears in
+Routerly ships 10 built-in tools, 8 read and 2 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -120,6 +120,7 @@ on that instance.
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
+| `get_model_health` | `report:read` | Operational status of each model over the last five minutes (the same numbers as `GET /api/health/providers`), with the error rate of requests with tools. Usage is limited to the routers the token reaches. |
 | `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count). |
 
 ### Write tools

@@ -656,6 +656,9 @@
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Anfrage mit Tools",
+        "toolCalls": "Aufrufe mit Tools",
+        "toolErrorRate": "Fehlerrate mit Tools",
         "window": "Fenster",
         "expected": "Erwartete Nutzung",
         "used": "Genutzt",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Schutzschalter",
           "errorRate": "Fehlerrate (5min)",
+          "toolErrorRate": "Fehlerrate mit Tools (5 Min)",
           "p95Latency": "P95-Latenz (1h)",
           "requests": "Anfragen (1h)",
           "lastSuccess": "Letzter Erfolg",

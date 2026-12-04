@@ -656,6 +656,9 @@
         "skipped": "నిర్ణయ మోడల్‌ను అడగలేదు ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "టూల్‌తో అభ్యర్థన",
+        "toolCalls": "టూల్‌తో కాల్స్",
+        "toolErrorRate": "టూల్ లోపం రేటు",
         "window": "విండో",
         "expected": "అంచనా వినియోగం",
         "used": "వినియోగం",
@@ -2933,6 +2936,7 @@
           "status": "స్థితి",
           "circuit": "సర్క్యూట్",
           "errorRate": "ఉద్దాటన రేటు (5m)",
+          "toolErrorRate": "టూల్ లోపం రేటు (5 ని)",
           "p95Latency": "P95 లేటెన్సీ (1h)",
           "requests": "అభ్యర్థనలు (1h)",
           "lastSuccess": "చివరిసారి విజయం",

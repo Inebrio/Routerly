@@ -944,6 +944,8 @@ export interface ProviderHealth {
   circuitState: ResilienceState;
   cooldownUntil: number | null;
   lockoutUntil: number | null;
+  /** Requests with tools over five minutes; null = none (no data, not 0%) (ROUT-1128). */
+  toolRequests: ToolRequestHealth | null;
 }
 
 export const getProviderHealth = () =>
@@ -1396,7 +1398,7 @@ export const updateInstance = (id: string, data: Partial<{
 export const deleteInstance = (id: string) => request<void>(`/instances/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Resilience ───────────────────────────────────────────────────────────
-import type { ResilienceLevel, ResilienceState } from '@routerly/shared';
+import type { ResilienceLevel, ResilienceState, ToolRequestHealth } from '@routerly/shared';
 export type { ResilienceLevel, ResilienceState } from '@routerly/shared';
 
 export const resetResilience = (body?: { level: ResilienceLevel; id: string }) =>

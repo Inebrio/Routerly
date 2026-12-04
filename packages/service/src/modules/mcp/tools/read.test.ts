@@ -35,6 +35,7 @@ import {
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
 } from './read.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
@@ -535,5 +536,60 @@ describe('tool permissions', () => {
     expect(usageSummaryTool.permission).toBe('report:read')
     expect(budgetStatusTool.permission).toBe('report:read')
     expect(metricsSnapshotTool.permission).toBe('report:read')
+    expect(modelHealthTool.permission).toBe('report:read')
+  })
+})
+
+describe('modelHealthTool (ROUT-1128)', () => {
+  beforeEach(() => mockReadUsageRecords.mockReset())
+
+  const usage = (routerId: string, outcome: string, withTools: boolean, ageMs = 60_000) => ({
+    id: `u-${Math.random()}`, timestamp: new Date(Date.now() - ageMs).toISOString(), routerId,
+    modelId: 'openai/gpt-4o', inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 100, outcome,
+    callType: 'completion', ...(withTools ? { withTools: true } : {}),
+  })
+
+  it('is a read tool gated on report:read and the usage module', () => {
+    expect(modelHealthTool.name).toBe('get_model_health')
+    expect(modelHealthTool.scope).toBe('read')
+    expect(modelHealthTool.requires.key).toBe('usage.tracker')
+  })
+
+  it('returns the same health numbers as the route, with the tool-class rate', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([
+      usage(TEST_MCP_ROUTER.id, 'success', false),
+      usage(TEST_MCP_ROUTER.id, 'error', true),
+    ] as never)
+    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    const [entry] = JSON.parse(res.content[0]!.text)
+    expect(entry.modelId).toBe('openai/gpt-4o')
+    expect(entry.errorRate).toBeCloseTo(0.5)
+    expect(entry.toolRequests).toEqual({ total: 1, errors: 1, errorRate: 1, status: 'unavailable' })
+    expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('reports toolRequests null when the window had no request with tools', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([usage(TEST_MCP_ROUTER.id, 'success', false)] as never)
+    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    expect(JSON.parse(res.content[0]!.text)[0].toolRequests).toBeNull()
+  })
+
+  it('counts only usage from the routers the token reaches', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([
+      usage('other-router', 'error', true),
+      usage('other-router', 'error', false),
+    ] as never)
+    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    const [entry] = JSON.parse(res.content[0]!.text)
+    expect(entry.requestsLastHour).toBe(0)
+    expect(entry.toolRequests).toBeNull()
+  })
+
+  it('refuses a routerId the token cannot reach, like the other router-scoped tools', async () => {
+    const res = await modelHealthTool.handler({ routerId: 'not-mine' }, mcpAuthContext())
+    expect(res.isError).toBe(true)
   })
 })

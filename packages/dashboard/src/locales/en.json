@@ -656,6 +656,9 @@
         "skipped": "the decision model was not asked ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Request with tools",
+        "toolCalls": "Calls with tools",
+        "toolErrorRate": "Error rate with tools",
         "window": "Window",
         "expected": "Expected use",
         "used": "Used",
@@ -2933,6 +2936,7 @@
           "status": "Status",
           "circuit": "Circuit",
           "errorRate": "Error rate (5m)",
+          "toolErrorRate": "Tool error rate (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Requests (1h)",
           "lastSuccess": "Last success",
