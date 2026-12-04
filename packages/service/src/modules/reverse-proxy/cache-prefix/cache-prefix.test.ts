@@ -7,14 +7,14 @@ import { ServiceContainer, EventBus, ProcessorRegistry } from '../../../core/ind
 import { PROXY_PIPELINE } from '../../../core/tokens.js'
 import { routingModule } from '../../routing/index.js'
 import { optimizerCoreModule } from '../../optimizers/core.js'
-import { sessionDedupModule } from '../../optimizers/session-dedup/index.js'
+import { ccrModule } from '../../optimizers/ccr/index.js'
 import { compactorModule } from '../../compactor/index.js'
 import { anthropicTransportProcessors } from '../lanes/anthropic.js'
 import { setProxyPipeline } from '../run.js'
 import type { ProxyContext } from '../context.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { anthropicRoutes } from '../../api-reverse-proxy/anthropic.js'
-import { taskRequest, TASK_STEPS } from './fixture.js'
+import { taskRequest, followUpRequest, TASK_STEPS, FILE_TEXT } from './fixture.js'
 import { FakeAnthropic, CACHE_TTL_MS, prefixViolations } from './fake-anthropic.js'
 
 // Regression of the cache prefix. The real pipeline runs (routing, optimizers, compactor and the
@@ -55,7 +55,7 @@ async function buildPipeline(): Promise<void> {
   for (const p of anthropicTransportProcessors) pipeline.contribute(p)
   await routingModule.register({ container, events })
   await optimizerCoreModule.register({ container, events })
-  await sessionDedupModule.register({ container, events })
+  await ccrModule.register({ container, events })
   await compactorModule.register({ container, events })
   setProxyPipeline(pipeline)
 }
@@ -78,6 +78,13 @@ interface RunOptions {
   beforeStep?: (step: number) => void
 }
 
+async function send(app: Awaited<ReturnType<typeof appFor>>, body: Record<string, unknown>): Promise<void> {
+  const res = await app.inject({
+    method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify(body),
+  })
+  expect(res.statusCode, res.body).toBe(200)
+}
+
 /** Sends the whole task through /v1/messages and returns the bodies the client sent. */
 async function runTask(app: Awaited<ReturnType<typeof appFor>>, model: string, opts: RunOptions = {}): Promise<Record<string, unknown>[]> {
   const sent: Record<string, unknown>[] = []
@@ -85,10 +92,7 @@ async function runTask(app: Awaited<ReturnType<typeof appFor>>, model: string, o
     opts.beforeStep?.(step)
     const body = taskRequest(model, step)
     sent.push(body)
-    const res = await app.inject({
-      method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify(body),
-    })
-    expect(res.statusCode, res.body).toBe(200)
+    await send(app, body)
   }
   return sent
 }
@@ -169,19 +173,59 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
     expect(fake.requests[2]!.usage.cache_creation_input_tokens).toBeGreaterThan(0)
     expect(prefixViolations(fake.requests)).toEqual([])
   })
-  // Negative controls of the check itself, without the pipeline: the check must report what a
-  // rewrite of the history or a switch of model does inside one task, or it guards nothing.
-  it('negative control: a history rewritten between two requests of a task is reported as a broken prefix', async () => {
-    await fake.fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(taskRequest('claude-a', 1)) })
-    const rewritten = taskRequest('claude-a', 2)
-    // What a history-rewriting policy does to the old tool result (clear-tool-results): the content is replaced.
-    const oldToolResult = (rewritten.messages as Array<{ content: Array<{ type: string; content?: string }> }>)[2]!.content[0]!
-    oldToolResult.content = '[tool result cleared]'
-    await fake.fetch('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(rewritten) })
 
+  // Negative cases: the real pipeline with a policy that rewrites the history. The check must
+  // report the broken prefix, so the cases above would fail if such a rewrite happened to them.
+  it('negative case: a compactor that clears old tool results is reported as a broken prefix', async () => {
+    const router = routerWith('r-compact', ['claude-a'], {
+      compactor: { enabled: true, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true, keep: 1 }] },
+    })
+    seed([anthropicModel('claude-a')], router)
+    const app = await appFor(router)
+
+    await runTask(app, 'claude-a')
+    await app.close()
+
+    expect(fake.requests).toHaveLength(TASK_STEPS)
+    // The second tool result arrives with the third request: only then is the first one old.
+    expect(JSON.stringify(fake.requests[1]!.body)).toContain(JSON.stringify(FILE_TEXT))
+    expect(JSON.stringify(fake.requests[2]!.body)).not.toContain(JSON.stringify(FILE_TEXT))
     const violations = prefixViolations(fake.requests)
-    expect(violations.map((v) => v.kind)).toEqual(['prefix-rewritten'])
-    expect(violations[0]!.at).toBeDefined()
+    expect(violations).toEqual([{ kind: 'prefix-rewritten', index: 2, at: expect.any(Number) }])
+    // The first unit that changed is the old tool result, and the provider cache is lost from there.
+    expect(fake.requests[2]!.units[violations[0]!.at!]).toContain('"tool_result"')
+  })
+
+  it('negative case: an optimizer that condenses earlier turns is reported as a broken prefix', async () => {
+    const router = routerWith('r-optimize', ['claude-a'], {
+      optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 1 }] },
+    })
+    seed([anthropicModel('claude-a')], router)
+    const app = await appFor(router)
+
+    // One turn is inside the window, so the tool loop goes through untouched.
+    await runTask(app, 'claude-a')
+    expect(prefixViolations(fake.requests)).toEqual([])
+    // The next turn pushes the first one out of the window.
+    await send(app, followUpRequest('claude-a'))
+    await app.close()
+
+    expect(fake.requests).toHaveLength(TASK_STEPS + 1)
+    expect(JSON.stringify(fake.requests[TASK_STEPS]!.body)).toContain('[Condensed earlier context]')
+    expect(prefixViolations(fake.requests)).toEqual([{ kind: 'prefix-rewritten', index: TASK_STEPS, at: expect.any(Number) }])
+  })
+
+  it('control of the follow-up turn: with every switch off the next turn keeps the prefix', async () => {
+    const router = routerWith('r-followup', ['claude-a'])
+    seed([anthropicModel('claude-a')], router)
+    const app = await appFor(router)
+
+    await runTask(app, 'claude-a')
+    await send(app, followUpRequest('claude-a'))
+    await app.close()
+
+    expect(fake.requests).toHaveLength(TASK_STEPS + 1)
+    expect(prefixViolations(fake.requests)).toEqual([])
   })
 
   it('negative control: a model switch inside one task is reported', async () => {

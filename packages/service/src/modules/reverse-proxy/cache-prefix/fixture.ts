@@ -54,6 +54,8 @@ const TRANSCRIPT = [
 /** Number of requests a complete task sends: one after the prompt and one after each tool result. */
 export const TASK_STEPS = 3
 
+export const FOLLOW_UP_PROMPT = 'Now add a regression test for it.'
+
 function withBreakpoint(messages: unknown[]): unknown[] {
   const copy = structuredClone(messages) as Array<{ role: string; content: unknown }>
   const last = copy[copy.length - 1]!
@@ -77,4 +79,10 @@ export function taskRequest(model: string, step: number, extra: Record<string, u
     messages: withBreakpoint(messages),
     ...extra,
   }
+}
+
+/** The next turn of the same conversation: the whole transcript plus a new user prompt. */
+export function followUpRequest(model: string): Record<string, unknown> {
+  const messages = [...TRANSCRIPT, { role: 'user', content: [{ type: 'text', text: FOLLOW_UP_PROMPT }] }]
+  return { ...taskRequest(model, TASK_STEPS - 1), messages: withBreakpoint(messages) }
 }

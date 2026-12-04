@@ -27,15 +27,6 @@ interface Entry { model: string; keys: string[]; lastUsed: number }
 
 interface Message { role: string; content: unknown }
 
-/** Task identity: the first user prompt of the conversation. */
-export function taskKeyOf(body: Body): string {
-  const first = (body.messages as Message[] | undefined)?.[0]
-  if (!first) return ''
-  if (typeof first.content === 'string') return first.content
-  const text = (first.content as Array<{ type: string; text?: string }>).find((b) => b.type === 'text')
-  return text?.text ?? ''
-}
-
 /** A unit without its cache_control marker. The marker moves with the client's breakpoint, so it is not content. */
 function keyOf(unit: string): string {
   const parsed = JSON.parse(unit) as Record<string, unknown>
@@ -67,7 +58,6 @@ function tokensOf(units: string[]): number {
 
 export interface PrefixViolation {
   kind: 'prefix-rewritten' | 'model-switch'
-  taskKey: string
   /** Position, in the sequence of requests, of the request that broke the task. */
   index: number
   /** First unit (0-based) where the earlier request's cached prefix differs. */
@@ -115,28 +105,27 @@ export class FakeAnthropic {
 }
 
 /**
- * Compares each request of a task with the one before it. A request must start with every
+ * Compares each request of one task with the one before it. A request must start with every
  * unit the earlier one cached (up to its breakpoint), byte for byte, cache_control included,
  * except the marker of that breakpoint, which the client moves to its new last block; the model
- * of a task must not change between its requests.
+ * must not change between the requests.
+ *
+ * The whole list is one task. The task is not recognised from the upstream bytes: a policy that
+ * drops or condenses the first message would then look like a new task and go unreported.
  */
 export function prefixViolations(seen: Seen[]): PrefixViolation[] {
   const out: PrefixViolation[] = []
-  const lastByTask = new Map<string, { index: number; seen: Seen }>()
-  seen.forEach((cur, index) => {
-    const taskKey = taskKeyOf(cur.body)
-    const prev = lastByTask.get(taskKey)
-    if (prev) {
-      if (prev.seen.model !== cur.model) out.push({ kind: 'model-switch', taskKey, index })
-      const bp = prev.seen.breakpoint
-      for (let i = 0; i <= bp; i++) {
-        const moved = i === bp
-        const before = moved ? prev.seen.keys[i] : prev.seen.units[i]
-        const after = moved ? cur.keys[i] : cur.units[i]
-        if (after !== before) { out.push({ kind: 'prefix-rewritten', taskKey, index, at: i }); break }
-      }
+  for (let index = 1; index < seen.length; index++) {
+    const prev = seen[index - 1]!
+    const cur = seen[index]!
+    if (prev.model !== cur.model) out.push({ kind: 'model-switch', index })
+    const bp = prev.breakpoint
+    for (let i = 0; i <= bp; i++) {
+      const moved = i === bp
+      const before = moved ? prev.keys[i] : prev.units[i]
+      const after = moved ? cur.keys[i] : cur.units[i]
+      if (after !== before) { out.push({ kind: 'prefix-rewritten', index, at: i }); break }
     }
-    lastByTask.set(taskKey, { index, seen: cur })
-  })
+  }
   return out
 }
