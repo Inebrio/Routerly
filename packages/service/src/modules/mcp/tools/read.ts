@@ -1,3 +1,4 @@
+import { cacheTotals } from '@routerly/shared'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import {
   CATALOG,
@@ -188,7 +189,7 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens.",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) and the number of calls without cache data.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' } },
@@ -215,6 +216,7 @@ export const usageSummaryTool: McpToolEntry = {
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      ...cacheTotals(scoped),
     })
   },
 }

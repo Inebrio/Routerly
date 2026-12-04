@@ -103,7 +103,8 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
         : {
             tokens: {
               input: sum(served, 'inputTokens'),
-              cachedInput: sum(served, 'cachedInputTokens'),
+              // Only when a served attempt reported cache reads (ROUT-1135).
+              ...(served.some((e) => e.details.cachedInputTokens !== undefined) ? { cachedInput: sum(served, 'cachedInputTokens') } : {}),
               output: sum(served, 'outputTokens'),
             },
             costUsd: sum(served, 'totalCostUsd'),

@@ -4,7 +4,8 @@
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
  *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
- *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649), the Anthropic Messages API (`/v1/messages`)
+ *   and the Codex Responses backend (`/backend-api/codex/responses`) with their cache fields (ROUT-1135).
  * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
  * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
  *
@@ -110,6 +111,10 @@ function eventFrame(eventType, payload) {
  * exactly that usage, so tests can place a call above or below a tier; any other name gets 7 in / 5 out.
  */
 function chatUsage(name) {
+  // `cache-deepseek` (ROUT-1135): DeepSeek's cache fields, no `prompt_tokens_details`.
+  if (String(name ?? '').includes('cache-deepseek')) {
+    return { prompt_tokens: 1000, completion_tokens: 5, total_tokens: 1005, prompt_cache_hit_tokens: 600, prompt_cache_miss_tokens: 400 };
+  }
   const u = /usage-(\d+)(?:-(\d+))?/.exec(String(name ?? ''));
   if (!u) return { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 };
   const prompt = Number(u[1]);
@@ -263,6 +268,51 @@ function vertex(req, res, url, body) {
   openAIChat(res, body, m, body?.model ?? 'google/gemini-mock');
 }
 
+/** A Bedrock model id with `cache` reads 600 and writes 300 tokens, reported apart from `inputTokens`. */
+const bedrockUsage = (id) => (decodeURIComponent(id).includes('cache')
+  ? { inputTokens: 100, outputTokens: 5, totalTokens: 1005, cacheReadInputTokens: 600, cacheWriteInputTokens: 300 }
+  : { inputTokens: 7, outputTokens: 5, totalTokens: 12 });
+
+/**
+ * Anthropic Messages API (ROUT-1135), API key or OAuth bearer. Input outside the cache 100; a model with
+ * `cache-zero` reports 0 reads and 0 writes, `cache-none` no cache field, any other 600 reads and 300 writes.
+ */
+function anthropicMessages(req, res, url, body) {
+  const m = mode(String(req.headers['x-api-key'] ?? bearer(req)));
+  const err = (status, type, message) => json(res, status, { type: 'error', error: { type, message } });
+  if (m === 'unauthorized' || m === '401') return err(401, 'authentication_error', 'invalid x-api-key (provider-mock)');
+  if (m === '429') return err(429, 'rate_limit_error', 'Rate limit exceeded (provider-mock)');
+  if (m === '500') return err(500, 'api_error', 'Internal error (provider-mock)');
+  const model = String(body?.model ?? 'claude-mock');
+  const cache = model.includes('cache-none') ? {}
+    : model.includes('cache-zero') ? { cache_read_input_tokens: 0, cache_creation_input_tokens: 0 }
+      : { cache_read_input_tokens: 600, cache_creation_input_tokens: 300 };
+  const head = { id: `msg_${randomUUID()}`, type: 'message', role: 'assistant', model };
+  if (!body?.stream) {
+    return json(res, 200, { ...head, content: [{ type: 'text', text: TEXT }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 100, output_tokens: 5, ...cache } });
+  }
+  sseStart(res);
+  const ev = (type, d) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`);
+  ev('message_start', { message: { ...head, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 1, ...cache } } });
+  ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
+  for (const t of REPLY) ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: t } });
+  ev('content_block_stop', { index: 0 });
+  ev('message_delta', { delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } });
+  ev('message_stop', {});
+  res.end();
+}
+
+/** Codex Responses backend (openai-oauth, ROUT-1135): 1000 input tokens, 600 of them cached. */
+function codex(req, res) {
+  const m = mode(bearer(req));
+  if (!OPENAI_BODY_MODES.has(m)) return openAIError(res, m);
+  sseStart(res);
+  const ev = (type, d) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`);
+  ev('response.output_text.delta', { delta: TEXT });
+  ev('response.completed', { response: { usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 600 }, output_tokens: 5 } } });
+  res.end();
+}
+
 function bedrock(req, res, url, body) {
   const route = /^\/model\/([^/]+)\/(converse|converse-stream)$/.exec(url.pathname);
   if (req.method !== 'POST' || !route) return json(res, 404, { message: 'Not found (provider-mock)' });
@@ -277,7 +327,7 @@ function bedrock(req, res, url, body) {
   if (route[2] === 'converse') {
     return json(res, 200, {
       output: { message: { role: 'assistant', content: [{ text: TEXT }] } },
-      stopReason: 'end_turn', usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 },
+      stopReason: 'end_turn', usage: bedrockUsage(route[1]), metrics: { latencyMs: 12 },
     });
   }
   res.writeHead(200, { 'content-type': 'application/vnd.amazon.eventstream', 'x-amzn-requestid': randomUUID() });
@@ -291,7 +341,7 @@ function bedrock(req, res, url, body) {
   for (const t of REPLY.slice(1)) res.write(eventFrame('contentBlockDelta', { contentBlockIndex: 0, delta: { text: t } }));
   res.write(eventFrame('contentBlockStop', { contentBlockIndex: 0 }));
   res.write(eventFrame('messageStop', { stopReason: 'end_turn' }));
-  res.end(eventFrame('metadata', { usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 } }));
+  res.end(eventFrame('metadata', { usage: bedrockUsage(route[1]), metrics: { latencyMs: 12 } }));
 }
 
 // ── GitHub Copilot ────────────────────────────────────────────────────────
@@ -376,6 +426,8 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/login/') || p === '/copilot_internal/v2/token') return githubAuth(res, url, github);
       if (p === '/models') return copilotModels(res, bearer(req));
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
+      if (p === '/v1/messages') return anthropicMessages(req, res, url, body);
+      if (p === '/backend-api/codex/responses') return codex(req, res);
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);

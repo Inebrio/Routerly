@@ -1064,3 +1064,38 @@ describe('report call-config (ROUT-841)', () => {
     expect(stripAnsi(out.join('\n'))).toContain('No call configuration decision');
   });
 });
+
+// ── prompt cache (ROUT-1135) ─────────────────────────────────────────────────
+
+describe('report: prompt cache', () => {
+  const fixture = {
+    ...usageFixture,
+    summary: { ...usageFixture.summary, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 2 },
+    byModel: {
+      'claude': { calls: 2, inputTokens: 1000, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 0 },
+      'old': { calls: 2, inputTokens: 50, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: null, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 2 },
+    },
+    records: [
+      { timestamp: '2026-01-01T00:00:00Z', routerId: 'proj-abc', modelId: 'claude', inputTokens: 1000, cachedInputTokens: 600, cacheCreationInputTokens: 0, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+      { timestamp: '2026-01-01T00:01:00Z', routerId: 'proj-abc', modelId: 'old', inputTokens: 50, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+    ],
+  };
+  const text = (out: string[]) => out.join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+  const row = (out: string[], model: string) => text(out).split('\n').find(l => l.includes(model))!.split('│').map(c => c.trim()).filter(Boolean);
+
+  it('report usage shows reads, writes and the input not cached, n/a when not measured', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('usage');
+    expect(text(out)).toContain('Cache read');
+    expect(row(out, 'claude').slice(3, 6)).toEqual(['1,000', '600', '300']);
+    expect(row(out, 'old').slice(3, 6)).toEqual(['50', 'n/a', 'n/a']);
+    expect(text(out)).toContain('read: 600  |  written: 300  |  input not cached: 100 (2 calls without cache data not included)');
+  });
+
+  it('report calls keeps a reported 0 apart from n/a', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('calls');
+    expect(row(out, 'claude')).toEqual(expect.arrayContaining(['1000', '600', '0']));
+    expect(row(out, 'old').filter(c => c === 'n/a')).toHaveLength(2);
+  });
+});

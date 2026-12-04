@@ -1,3 +1,4 @@
+import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { randomUUID } from 'node:crypto'
 import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
@@ -29,8 +30,10 @@ const toChat = (body: MessagesRequest): ChatCompletionRequest => anthropicToChat
 export function buildAnthropicContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
   const body = req.body as MessagesRequest
   const conversationId = (req.headers['x-routerly-conversation-id'] as string | undefined) || undefined
+  const taskId = turnTaskId(req.router.id, req.token?.id, body)
   return {
     protocol: 'anthropic',
+    ...(taskId ? { taskId } : {}),
     req,
     reply,
     log: req.log,
@@ -75,7 +78,7 @@ function outputScrub(ctx: ProxyContext): PassthroughScrub | undefined {
 }
 
 function passthroughTrace(ctx: ProxyContext): PassthroughTrace {
-  return { traceId: ctx.traceId, ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}), ...(ctx.compactor ? { compactor: ctx.compactor } : {}) }
+  return { traceId: ctx.traceId, ...(ctx.taskId ? { taskId: ctx.taskId } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}), ...(ctx.compactor ? { compactor: ctx.compactor } : {}) }
 }
 
 /**
@@ -171,6 +174,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
           ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+          ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
         })
         if (!body.stream) {
           const chatResp = await chunksToChatResponse(chunks, model.id)
@@ -198,6 +202,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ...(ctx.token ? { token: ctx.token } : {}),
       callType: 'completion',
       traceId: ctx.traceId,
+      ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
       log,
       ...(endUserId ? { endUserId } : {}),

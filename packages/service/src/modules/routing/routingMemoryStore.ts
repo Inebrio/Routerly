@@ -120,6 +120,19 @@ function loopKey(routerId: string, tokenId: string | undefined, request: LoopReq
   return `${routerId}:${tokenId ?? '-'}:${h}`;
 }
 
+/**
+ * Id of the turn a client call belongs to (`UsageRecord.taskId`, ROUT-1135): the same
+ * key as the tool-loop pin, hashed and truncated, so no text can be read back from it.
+ * Undefined when the request carries no user turn (no message history).
+ */
+export function turnTaskId(routerId: string, tokenId: string | undefined, request: unknown): string | undefined {
+  const messages = (request as { messages?: unknown } | null | undefined)?.messages;
+  // Runs before validation: anything that is not a list of objects has no turn.
+  if (!Array.isArray(messages) || !messages.every(m => m !== null && typeof m === 'object')) return undefined;
+  const key = loopKey(routerId, tokenId, { messages: messages as LoopMessage[] });
+  return key ? createHash('sha256').update(key).digest('hex').slice(0, 16) : undefined;
+}
+
 export function rememberToolLoopModel(routerId: string, tokenId: string | undefined, request: LoopRequest, model: string): void {
   const key = loopKey(routerId, tokenId, request);
   if (!key) return;

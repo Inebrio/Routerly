@@ -17,10 +17,12 @@ export interface TrackUsageParams {
   /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
   tokensUnknown?: boolean;
   outputTokens: number;
-  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
+  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate). Pass it only when the provider reported it, 0 included. */
   cachedInputTokens?: number;
-  /** Input tokens written to prompt cache — Anthropic only (billed at cacheWritePerMillion rate) */
+  /** Input tokens written to prompt cache (billed at cacheWritePerMillion rate). Same presence rule. */
   cacheCreationInputTokens?: number;
+  /** Turn of a client call (`turnTaskId`); absent on internal calls. */
+  taskId?: string;
   latencyMs: number;
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
@@ -104,8 +106,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
     ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
-    ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
-    ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.cachedInputTokens !== undefined && !params.tokensUnknown ? { cachedInputTokens: params.cachedInputTokens } : {}),
+    ...(params.cacheCreationInputTokens !== undefined && !params.tokensUnknown ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.taskId ? { taskId: params.taskId } : {}),
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),

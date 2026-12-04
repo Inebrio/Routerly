@@ -3549,6 +3549,12 @@ routerly report usage [options]
 
 With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
 
+The **Cache read** and **Cache write** columns show the input tokens read from and written to the provider's prompt cache: `n/a` when no call of the model reported the value, `600 (+2 n/a)` when two calls carry no cache data. A reported zero reads `0`. A line under the table gives the totals for the window, input not cached included:
+
+```
+Prompt cache — read: 90,000  |  written: 12,000  |  input not cached: 40,000 (24 calls without cache data not included)
+```
+
 The footer line below the model table shows a summary and a **callType breakdown**:
 
 ```
@@ -3589,6 +3595,8 @@ routerly report calls [options]
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 | `--json` | Print the records as JSON, including `callConfig` |
+
+**Cache read** and **Cache write** show the cache tokens of the call, `n/a` when the provider did not report them. `--json` also carries `uncachedInputTokens` and `taskId` (the same on every round of a tool loop).
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 

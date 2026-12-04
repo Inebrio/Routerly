@@ -1,3 +1,4 @@
+import { turnTaskId } from '../routing/routingMemoryStore.js';
 import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastify';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
@@ -20,6 +21,8 @@ import { applyProfiles } from '../routing/profiles/store.js';
 /** Where the raw forward reports what it did. `finish` is set only when the caller owns the trace (slug lane). */
 export interface PassthroughTrace {
   traceId: string;
+  /** Turn already computed by the pipeline that fell back to this lane. */
+  taskId?: string;
   emit: (entry: TraceEntry) => void;
   finish?: () => void;
 }
@@ -105,6 +108,7 @@ export async function forwardPassthroughRaw(
   log: FastifyBaseLogger,
   trace?: PassthroughTrace,
 ): Promise<void> {
+    let taskId: string | undefined;
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
     // Every outcome ends in `track`: the usage record carries the trace id, and the
@@ -119,7 +123,8 @@ export async function forwardPassthroughRaw(
         outcome: params.outcome, modelId: params.modelId,
         ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
       });
-      void trackUsage(trace ? { ...params, traceId: trace.traceId } : params)
+      // The usage block of the answer is not read here: no tokens and no cache fields, only the turn.
+      void trackUsage({ ...params, ...(taskId ? { taskId } : {}), ...(trace ? { traceId: trace.traceId } : {}) })
         .catch(() => {})
         .finally(() => trace?.finish?.());
     };
@@ -174,6 +179,8 @@ export async function forwardPassthroughRaw(
       try { parsed = JSON.parse(body.toString('utf8')); } catch { parsed = undefined; }
     }
     const modelId: string = typeof parsed?.model === 'string' ? parsed.model : 'unknown';
+    // From the body as received, before any redaction.
+    taskId = trace?.taskId ?? turnTaskId(router.id, undefined, parsed);
     const isStream = parsed?.stream === true;
 
     const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router };

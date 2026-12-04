@@ -14,6 +14,7 @@ import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
+import { readCacheUsage, promptTokensDetails, type CacheUsage } from '../../../lib/cache-usage.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -297,7 +298,7 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
+  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined; taskId?: string | undefined },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -310,6 +311,7 @@ export async function* streamOpenAIOAuthChunks(
   let outcome: 'success' | 'error' = 'error';
   let inputTokens = 0;
   let outputTokens = 0;
+  let cache: CacheUsage = {};
   let errorMessage = 'openai-oauth stream ended without a result';
   let failure: unknown;
 
@@ -328,7 +330,7 @@ export async function* streamOpenAIOAuthChunks(
   const chunk = (
     delta: ChoiceDelta,
     finish: StreamChoice['finish_reason'] = null,
-    usage?: { prompt_tokens: number; completion_tokens: number },
+    usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number; cache_creation_tokens?: number } },
   ): StreamChunk => ({
     id: chatId,
     object: 'chat.completion.chunk',
@@ -419,6 +421,7 @@ export async function* streamOpenAIOAuthChunks(
           const usage = data.response?.usage ?? {};
           inputTokens = usage.input_tokens ?? 0;
           outputTokens = usage.output_tokens ?? 0;
+          cache = readCacheUsage(usage);
           return [];
         }
         case 'response.failed':
@@ -454,7 +457,7 @@ export async function* streamOpenAIOAuthChunks(
       const flushed = scrubber.flush();
       if (flushed.length > 0) yield chunk({ content: flushed });
     }
-    yield chunk({}, sawTool ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens });
+    yield chunk({}, sawTool ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens, ...promptTokensDetails(cache) });
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
@@ -468,12 +471,12 @@ export async function* streamOpenAIOAuthChunks(
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
     handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
     if (outcome === 'success') {
-      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
+      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
       opts.emit?.({
         panel: 'response',
         message: 'model:success',
         details: {
-          modelId: model.id, inputTokens, outputTokens, latencyMs, totalCostUsd,
+          modelId: model.id, inputTokens, ...cache, outputTokens, latencyMs, totalCostUsd,
           tokensPerSec: latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0,
         },
       });
@@ -482,7 +485,8 @@ export async function* streamOpenAIOAuthChunks(
     }
     if (opts.routerId) {
       void trackUsage({
-        routerId: opts.routerId, model, inputTokens, outputTokens,
+        routerId: opts.routerId, model, inputTokens, outputTokens, ...cache,
+        ...(opts.taskId ? { taskId: opts.taskId } : {}),
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
         ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
@@ -502,7 +506,7 @@ export async function chunksToChatResponse(
   let upstreamModel = '';
   let content = '';
   let finish: string | null = null;
-  let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
+  let usage: NonNullable<ChatCompletionResponse['usage']> = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
   const calls: Array<{ id: string; type: 'function'; function: { name: string; arguments: string } }> = [];
 
   for await (const c of chunks) {
@@ -510,7 +514,7 @@ export async function chunksToChatResponse(
     upstreamModel ||= c.model;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const u = (c as any).usage;
-    if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0) };
+    if (u) usage = { prompt_tokens: u.prompt_tokens ?? 0, completion_tokens: u.completion_tokens ?? 0, total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0), ...promptTokensDetails(readCacheUsage(u)) };
     const choice = c.choices?.[0];
     if (choice?.delta?.content) content += choice.delta.content;
     for (const call of choice?.delta?.tool_calls ?? []) {

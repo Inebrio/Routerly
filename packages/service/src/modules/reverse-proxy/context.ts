@@ -43,6 +43,9 @@ export interface ProxyContext {
   routerId: string
   token?: RouterToken
 
+  /** Turn of this client request (`turnTaskId`), computed once from the request as received; every usage record of a client call carries it. */
+  taskId?: string
+
   // trace
   traceId: string
   /**

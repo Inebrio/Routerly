@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
-import { requestTypeLabel } from '@routerly/shared';
+import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
 import { tokenLabel } from '../utils/tokenLabel';
 import { TraceLog } from './TraceLog';
@@ -28,6 +28,8 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
   const totalTokens = record.inputTokens + record.outputTokens;
   // A provider that reported no counts is unknown, not 0 (ROUT-663).
   const tokenValue = (n: number) => record.tokensUnknown ? t('usage.record.sections.tokensUnknown') : n.toLocaleString();
+  // A cache value nobody reported is "n/a"; a reported 0 is 0 (ROUT-1135).
+  const cacheValue = (n: number | undefined) => n === undefined ? t('usage.record.sections.tokensUnknown') : n.toLocaleString();
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900, overflowWrap: 'anywhere' }}>
 
@@ -78,6 +80,9 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.inputTokens')} value={tokenValue(record.inputTokens)} />
+          <Field label={t('usage.record.fields.cacheRead')} value={cacheValue(record.cachedInputTokens)} />
+          <Field label={t('usage.record.fields.cacheWrite')} value={cacheValue(record.cacheCreationInputTokens)} />
+          <Field label={t('usage.record.fields.uncachedInput')} value={cacheValue(uncachedInputTokens(record))} />
           <Field label={t('usage.record.fields.outputTokens')} value={tokenValue(record.outputTokens)} />
           <Field label={t('usage.record.fields.totalTokens')} value={tokenValue(totalTokens)} />
           <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost != null ? `$${record.cost.toFixed(8)}`

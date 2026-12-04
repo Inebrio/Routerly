@@ -18,6 +18,7 @@ import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-err
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
+import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
 import type { ResponsesRequest } from '../../provider/responses-compat.js'
 
@@ -25,8 +26,10 @@ import type { ResponsesRequest } from '../../provider/responses-compat.js'
 export function buildOpenAIContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
   const body = req.body as ChatCompletionRequest
   const conversationId = (req.headers['x-routerly-conversation-id'] as string | undefined) || undefined
+  const taskId = turnTaskId(req.router.id, req.token?.id, body)
   return {
     protocol: 'openai',
+    ...(taskId ? { taskId } : {}),
     req,
     reply,
     log: req.log,
@@ -55,6 +58,8 @@ export function buildResponsesContext(req: FastifyRequest, reply: FastifyReply):
   ctx.request = chat
   ctx.stream = chat.stream === true
   ctx.responsesApi = true
+  const taskId = turnTaskId(ctx.routerId, ctx.token?.id, chat)
+  if (taskId) ctx.taskId = taskId
   return ctx
 }
 
@@ -113,6 +118,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.token ? { token: ctx.token } : {}),
       callType: 'completion',
       traceId: ctx.traceId,
+      ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
       log,
       ...(endUserId ? { endUserId } : {}),
@@ -144,6 +150,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
           ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+          ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
           })
           ctx.result = { kind: 'json', body: await chunksToChatResponse(chunks, model.id) }
         } catch (err) {
@@ -167,6 +174,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
           ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+          ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
         })
         ctx.result = { kind: 'stream', body: await primeStream(chunks) }
       } catch (err) {

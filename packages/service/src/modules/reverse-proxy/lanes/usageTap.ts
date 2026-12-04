@@ -1,11 +1,13 @@
 import { Transform } from 'node:stream';
+import { readCacheUsage } from '../../../lib/cache-usage.js';
 
 export interface TappedUsage {
   /** Total input tokens, cache reads and writes included (same convention as the SDK adapters). */
   inputTokens: number;
   outputTokens: number;
-  cachedInputTokens: number;
-  cacheCreationInputTokens: number;
+  /** Cache reads and writes, present only when the provider reported them (0 included). */
+  cachedInputTokens?: number;
+  cacheCreationInputTokens?: number;
   /** Assistant text seen in the response; only collected when the tap is asked to (trace content capture). */
   text?: string;
 }
@@ -33,13 +35,11 @@ function collect(acc: Record<string, number>, json: unknown): void {
 }
 
 function toUsage(acc: Record<string, number>): TappedUsage {
-  const cached = acc['cache_read_input_tokens'] ?? 0;
-  const created = acc['cache_creation_input_tokens'] ?? 0;
+  const cache = readCacheUsage(acc);
   return {
-    inputTokens: (acc['input_tokens'] ?? 0) + cached + created,
+    inputTokens: (acc['input_tokens'] ?? 0) + (cache.cachedInputTokens ?? 0) + (cache.cacheCreationInputTokens ?? 0),
     outputTokens: acc['output_tokens'] ?? 0,
-    cachedInputTokens: cached,
-    cacheCreationInputTokens: created,
+    ...cache,
   };
 }
 

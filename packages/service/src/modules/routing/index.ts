@@ -56,7 +56,7 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     Buffer.from(JSON.stringify(ctx.original)),
     ctx.reply,
     ctx.log,
-    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
+    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit, ...(ctx.taskId ? { taskId: ctx.taskId } : {}) } : undefined,
   )
   ctx.result = { kind: 'block' }
 }

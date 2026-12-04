@@ -388,7 +388,24 @@ describe('usageSummaryTool', () => {
       cost: 0.75,
       inputTokens: 150,
       outputTokens: 50,
+      // No record reported cache data: unknown, never 0.
+      cachedInputTokens: null,
+      cacheCreationInputTokens: null,
+      uncachedInputTokens: null,
+      unknownCacheCalls: 2,
     })
+  })
+
+  it('gives the same cache reads, writes and input outside the cache as the usage API (ROUT-1135)', async () => {
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 1000, outputTokens: 5, cachedInputTokens: 600, cacheCreationInputTokens: 300 },
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 40, outputTokens: 5 },
+    ] as never)
+
+    const res = await usageSummaryTool.handler({}, authCtx)
+
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 1 })
+    expect(usageSummaryTool.permission).toBe('report:read')
   })
 
   it('defaults to a 24h window and leaks no secrets', async () => {
