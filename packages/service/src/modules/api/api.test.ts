@@ -76,7 +76,7 @@ vi.mock('bcrypt', () => ({
   default: { hash: vi.fn(async (p: string) => `hashed:${p}`), compare: vi.fn() },
 }))
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'test-uuid-1234') }))
-vi.mock('../reverse-proxy/lanes/openaiOAuthForward.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../reverse-proxy/lanes/openaiOAuthForward.js')>()), resolveCodexToken: vi.fn(), forwardOpenAIOAuthSSE: vi.fn() }))
+vi.mock('../reverse-proxy/lanes/openaiOAuthForward.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../reverse-proxy/lanes/openaiOAuthForward.js')>()), resolveCodexToken: vi.fn() }))
 vi.mock('../auth/totp.js', () => ({
   verifyTotp: vi.fn(() => true),
   generateTotpSecret: vi.fn(() => 'MOCK_SECRET_BASE32'),

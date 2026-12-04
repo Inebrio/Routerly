@@ -213,3 +213,40 @@ describe('provider mock: GitHub Copilot account models (ROUT-655)', () => {
     expect((await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
   });
 });
+
+// ROUT-948: the two protocols the verbatim and OAuth lanes forward to. Their end to end run (Routerly in front of
+// these routes) is packages/service/src/modules/reverse-proxy/orchestrator-verbatim-attribution.test.ts.
+describe.each([
+  { name: 'anthropic messages', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ 'x-api-key': c }), text: 'event: message_stop' },
+  { name: 'anthropic messages (OAuth)', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}` }), text: 'event: message_stop' },
+  { name: 'codex responses (openai-oauth)', path: '/backend-api/codex/responses', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}.mock.jwt` }), text: 'event: response.completed' },
+])('provider mock: $name', ({ path, headers, text }) => {
+  const call = (cred: string) => fetch(`${mocks.url}${path}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers(cred) },
+    body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: 'hi' }] }),
+  });
+
+  it('streams the canned reply to the end', async () => {
+    const res = await call('mock-ok');
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('Hello');
+    expect(body).toContain(text);
+  });
+
+  it.each([['mock-429', 429], ['mock-500', 500], ['mock-401', 401], ['sk-real-looking', 401]] as const)('%s answers %i', async (cred, status) => {
+    expect((await call(cred)).status).toBe(status);
+  });
+
+  it('interrupted stream (mock-cut) never reaches the end event', async () => {
+    const got = await call('mock-cut').then((r) => r.text()).catch(() => '<error>');
+    expect(got).not.toContain(text);
+  });
+});
+
+describe('provider mock: anthropic messages without streaming', () => {
+  it('answers a message with its usage', async () => {
+    const res = await fetch(`${mocks.url}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': 'mock-ok' }, body: '{"model":"m","messages":[]}' });
+    expect(await res.json()).toMatchObject({ type: 'message', content: [{ type: 'text', text: TEXT }], usage: { input_tokens: 7, output_tokens: 5 } });
+  });
+});

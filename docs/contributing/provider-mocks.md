@@ -1,6 +1,6 @@
 # Provider mocks
 
-Official mocks of the providers that cannot be tested with a real credential on the dev-box or the UAT box: claude.ai (`anthropic-web`), chatgpt.com (`openai-web`), Azure OpenAI, AWS Bedrock and Google Vertex AI. They live in `tools/provider-mocks/` (Node, no dependencies) and are used by the automated tests (`test/provider-mocks.test.ts`) and by UAT.
+Official mocks of the providers that cannot be tested with a real credential on the dev-box or the UAT box: claude.ai (`anthropic-web`), chatgpt.com (`openai-web`), Azure OpenAI, AWS Bedrock, Google Vertex AI, the Anthropic Messages API (`anthropic`, `anthropic-oauth`) and the Codex backend (`openai-oauth`). They live in `tools/provider-mocks/` (Node, no dependencies) and are used by the automated tests (`test/provider-mocks.test.ts`) and by UAT.
 
 ## Start
 
@@ -14,6 +14,9 @@ One server answers every provider (the paths do not collide). Create a connectio
 ```bash
 routerly connections add --provider-id anthropic-web --label claude-mock --api-key mock-ok --endpoint http://127.0.0.1:4010
 routerly connections add --provider-id ollama-cloud --label ollama-cloud-mock --api-key mock-ok --endpoint http://127.0.0.1:4010/v1
+routerly connections add --provider-id anthropic --label anthropic-mock --api-key mock-ok --endpoint http://127.0.0.1:4010
+routerly connections add --provider-id anthropic-oauth --label claude-sub-mock --api-key mock-ok --endpoint http://127.0.0.1:4010
+routerly connections add --provider-id openai-oauth --label codex-mock --credentials-json '{"oauthPlain":"mock-ok.mock.jwt"}' --endpoint http://127.0.0.1:4010
 routerly connections add --provider-id bedrock --label bedrock-mock --aws-access-key-id mock-ok --aws-secret-access-key s --aws-region eu-west-1 --endpoint http://127.0.0.1:4010
 ```
 
@@ -36,10 +39,12 @@ routerly connections add --provider-id bedrock --label bedrock-mock --aws-access
 
 Ollama Cloud (`ollama-cloud`, `--endpoint http://127.0.0.1:4010/v1`, key `mock-ok`) uses the same credential rules: the key goes as `Authorization: Bearer`, chat answers at `/v1/chat/completions` (stream and non-stream) and embeddings at `/api/embed`. A missing key is a 401.
 
-The credential is the `sessionKey` (claude.ai), access token (chatgpt.com), `api-key` (Azure), AWS access key id (Bedrock) or bearer token (Vertex). `GET /__mock/requests` lists the requests received (secrets masked, with the response `status`), `DELETE` clears them.
+`openai-oauth` accepts a static token only when it is shaped like a JWT (three parts separated by dots), so the mode goes in the first part: `mock-429.mock.jwt`. A value with another shape is read as the path of a Codex auth file.
+
+The credential is the `x-api-key` or bearer token (Anthropic), the bearer token (Codex), the `sessionKey` (claude.ai), access token (chatgpt.com), `api-key` (Azure), AWS access key id (Bedrock) or bearer token (Vertex). `GET /__mock/requests` lists the requests received (secrets masked, with the response `status`), `DELETE` clears them.
 
 ## What a mock proves — and what it does not
 
-It proves the adapter → proxy → client path: request shape, stream and non-stream, error mapping, interrupted streams. It does not prove that a real credential or session is valid, nor Cloudflare or other anti-bot defences, nor the Google service-account token exchange (use an access token as the Vertex API key). Shapes come from the current AWS and Azure documentation; claude.ai and chatgpt.com have no public specification, so their mocks replicate what the adapters send and parse.
+It proves the adapter → proxy → client path: request shape, stream and non-stream, error mapping, interrupted streams. The Anthropic and Codex routes answer only the calls of the lanes (`POST /v1/messages`, `POST /backend-api/codex/responses`). It does not prove that a real credential or session is valid, nor Cloudflare or other anti-bot defences, nor the Google service-account token exchange (use an access token as the Vertex API key). Shapes come from the current AWS and Azure documentation; claude.ai and chatgpt.com have no public specification, so their mocks replicate what the adapters send and parse.
 
 In UAT a case run only on the mock is recorded as **PASS (mock)** (UAT-04-47, UAT-04-48). It never turns the real-provider cases (UAT-04-23, 04-24, 04-26) into PASS.

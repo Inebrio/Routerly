@@ -4,9 +4,11 @@
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
  *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
- *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649), Anthropic Messages (`/v1/messages`, API key and
+ *   OAuth token) and the Codex backend of openai-oauth (`/backend-api/codex/responses`) (ROUT-948).
  * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
  * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
+ * openai-oauth takes a static token shaped like a JWT: `--credentials-json '{"oauthPlain":"mock-ok.mock.jwt"}'`.
  *
  * The behaviour is picked by the credential, so each connection selects its own mode:
  *   mock-*        success          mock-429  rate limit (Retry-After: 30)
@@ -294,6 +296,46 @@ function bedrock(req, res, url, body) {
   res.end(eventFrame('metadata', { usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 } }));
 }
 
+// ── Anthropic Messages and Codex (openai-oauth) ───────────────────────────
+
+function anthropicMessages(req, res, body) {
+  const m = mode(String(req.headers['x-api-key'] ?? '') || bearer(req));
+  const err = (status, type, message, h = {}) => json(res, status, { type: 'error', error: { type, message } }, h);
+  if (m === 'unauthorized' || m === '401') return err(401, 'authentication_error', 'invalid x-api-key (provider-mock)');
+  if (m === '403') return err(403, 'permission_error', 'Forbidden (provider-mock)');
+  if (m === '429') return err(429, 'rate_limit_error', 'Rate limit exceeded (provider-mock)', { 'retry-after': '30' });
+  if (m === '500') return err(500, 'api_error', 'Internal error (provider-mock)');
+  const message = { id: `msg_${randomUUID()}`, type: 'message', role: 'assistant', model: body?.model ?? 'claude-mock', stop_sequence: null };
+  if (!body?.stream) {
+    return json(res, 200, { ...message, content: [{ type: 'text', text: TEXT }], stop_reason: 'end_turn', usage: { input_tokens: 7, output_tokens: 5 } });
+  }
+  sseStart(res);
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const delta = (text) => ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text } });
+  res.write(ev('message_start', { message: { ...message, content: [], stop_reason: null, usage: { input_tokens: 7, output_tokens: 1 } } }));
+  res.write(ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }));
+  res.write(delta(REPLY[0]));
+  if (m === 'cut') return cut(res);
+  for (const t of REPLY.slice(1)) res.write(delta(t));
+  res.write(ev('content_block_stop', { index: 0 }));
+  res.write(ev('message_delta', { delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } }));
+  res.end(ev('message_stop', {}));
+}
+
+/** The Responses stream of the Codex backend: it only streams, whatever the client asked of Routerly. */
+function codexResponses(req, res) {
+  const m = mode(bearer(req));
+  if (m !== 'ok' && m !== 'cut') return openAIError(res, m === 'refusal' || m === 'refusal-late' ? 'refuse' : m);
+  sseStart(res);
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const delta = (text) => ev('response.output_text.delta', { delta: text, output_index: 0, content_index: 0 });
+  res.write(ev('response.created', {}));
+  res.write(delta(REPLY[0]));
+  if (m === 'cut') return cut(res);
+  for (const t of REPLY.slice(1)) res.write(delta(t));
+  res.end(ev('response.completed', { response: { usage: { input_tokens: 7, output_tokens: 5 } } }));
+}
+
 // ── GitHub Copilot ────────────────────────────────────────────────────────
 
 function githubAuth(res, url, state) {
@@ -377,6 +419,8 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p === '/models') return copilotModels(res, bearer(req));
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
+      if (req.method === 'POST' && p === '/v1/messages') return anthropicMessages(req, res, body);
+      if (req.method === 'POST' && p === '/backend-api/codex/responses') return codexResponses(req, res);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
@@ -408,6 +452,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
     '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
+    '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }
