@@ -697,6 +697,13 @@
         "no_signal": "geen policy onderscheidt de kandidaten"
       },
       "providerError": "Antwoord van de provider",
+      "compat": {
+        "title": "Redenering uitgeschakeld",
+        "reason": {
+          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+        }
+      },
       "quota": {
         "sourceMeasured": "Gemeten door Routerly",
         "demotesTitle": "Modellen verplaatst als laatste",

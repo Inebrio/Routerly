@@ -286,6 +286,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
+  const isCompat = e.message === 'compat:thinking-disabled';
   const isQuotaModel = e.message === 'router:quota-model';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
@@ -296,7 +297,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy
     || isToolLoopKept;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
@@ -956,6 +957,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         <Box color="#8b5cf6" title={t('common.trace.toolLoopKept.title')}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop-kept">
             {t('common.trace.toolLoopKept.text', { model: String(e.details?.final?.[0]?.model ?? '') })}
+          </div>
+        </Box>
+      ) : isCompat ? (
+        <Box color="#f59e0b" title={t('common.trace.compat.title')}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t(`common.trace.compat.reason.${String(e.details?.reason)}`)}
           </div>
         </Box>
 
