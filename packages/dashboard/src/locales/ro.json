@@ -682,7 +682,8 @@
         "unusable_answer": "răspunsul nu a putut fi folosit",
         "few_candidates": "mai puțin de doi candidați, nimic de arbitrat",
         "too_many_candidates": "peste {{max}} candidați",
-        "no_signal": "nicio politică nu deosebește candidații"
+        "no_signal": "nicio politică nu deosebește candidații",
+        "cooldown": "modelul este în pauză"
       },
       "providerError": "Răspunsul furnizorului",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Salvați sau tastați din nou parola de bind pentru a testa conexiunea.",
       "groupsAttribute": "Atribut pentru grupuri",
       "groupsAttributeHint": "Atributul utilizatorului care listează grupurile. Lăsați gol pentru memberOf. Ignorat când este setat un DN de bază pentru grupuri."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model în pauză",
+      "excludedTitle": "Excluse în timpul pauzei",
+      "until": "Până la",
+      "level": "Nivel",
+      "levels": {
+        "connection": "Conexiune",
+        "model": "Model"
+      }
     }
   }
 }

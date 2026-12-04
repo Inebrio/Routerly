@@ -682,7 +682,8 @@
         "unusable_answer": "la réponse est inutilisable",
         "few_candidates": "moins de deux candidats, rien à arbitrer",
         "too_many_candidates": "plus de {{max}} candidats",
-        "no_signal": "aucune policy ne distingue les candidats"
+        "no_signal": "aucune policy ne distingue les candidats",
+        "cooldown": "le modèle est en pause"
       },
       "providerError": "Réponse du fournisseur",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Enregistrez, ou saisissez à nouveau le mot de passe de liaison, pour tester la connexion.",
       "groupsAttribute": "Attribut des groupes",
       "groupsAttributeHint": "Attribut utilisateur qui liste les groupes. Laissez vide pour memberOf. Ignoré si un DN de base des groupes est défini."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modèle en pause",
+      "excludedTitle": "Exclus pendant la pause",
+      "until": "Jusqu'à",
+      "level": "Portée",
+      "levels": {
+        "connection": "Connexion",
+        "model": "Modèle"
+      }
     }
   }
 }

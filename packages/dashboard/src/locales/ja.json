@@ -682,7 +682,8 @@
         "unusable_answer": "回答を利用できませんでした",
         "few_candidates": "候補が2つ未満のため判定不要",
         "too_many_candidates": "候補が{{max}}件を超えています",
-        "no_signal": "候補を区別するポリシーがありません"
+        "no_signal": "候補を区別するポリシーがありません",
+        "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
       "groupsAttribute": "グループ属性",
       "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "モデルは待機中",
+      "excludedTitle": "待機中のため除外",
+      "until": "終了時刻",
+      "level": "範囲",
+      "levels": {
+        "connection": "接続",
+        "model": "モデル"
+      }
     }
   }
 }

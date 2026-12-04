@@ -682,7 +682,8 @@
         "unusable_answer": "vastausta ei voitu käyttää",
         "few_candidates": "alle kaksi ehdokasta, ei ratkaistavaa",
         "too_many_candidates": "yli {{max}} ehdokasta",
-        "no_signal": "mikään käytäntö ei erota ehdokkaita"
+        "no_signal": "mikään käytäntö ei erota ehdokkaita",
+        "cooldown": "malli on tauolla"
       },
       "providerError": "Palveluntarjoajan vastaus",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Testaa yhteys tallentamalla tai kirjoittamalla bind-salasana uudelleen.",
       "groupsAttribute": "Ryhmäattribuutti",
       "groupsAttributeHint": "Käyttäjän attribuutti, jossa ryhmät luetellaan. Jätä tyhjäksi, jos käytössä on memberOf. Ohitetaan, kun ryhmien perus-DN on asetettu."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Malli tauolla",
+      "excludedTitle": "Suljettu pois tauon ajaksi",
+      "until": "Asti",
+      "level": "Taso",
+      "levels": {
+        "connection": "Yhteys",
+        "model": "Malli"
+      }
     }
   }
 }

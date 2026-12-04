@@ -527,3 +527,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - `llmMessages` (`reverse-proxy/execute.ts`) records only successes to the resilience store, but it has no production caller: `/v1/messages` goes through `llmChat`/`llmStream`, which record faults too (evidence: `/opt/routerly/evidence/ROUT-985/anthropic-lane-r2.txt`). Good looks like: remove the dead function. Status: open.
 - 503 after all candidates fail — with the upstream servers down the message reads `Last failure: TypeError.` (the error class, not the cause such as connection refused). Where: `reverse-proxy/lanes/openai.ts` and `lanes/anthropic.ts` (`lastFailure`). Found by the test of ROUT-985. Status: open.
 - Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.
+
+## Added by ROUT-1086 (routing calls and resilience, 04/12/2026)
+- Completion candidate loop — `reverse-proxy/candidate-loop.ts` reads the resilience store only before a retry (`canRetry`), never before it moves to the next candidate, and `routing/router.ts` filters the candidates once, before the policies. A cooldown that starts while a request is being served (for example on the routing model) does not stop the completion candidates of the same request (ROUT-999, evidence: trace 6c0efba5, 8th attempt on the cooled-down haiku). Out of ROUT-1086's scope; to verify and fix in its own item — status: open.
+

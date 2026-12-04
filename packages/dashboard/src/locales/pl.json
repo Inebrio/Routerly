@@ -682,7 +682,8 @@
         "unusable_answer": "odpowiedzi nie dało się użyć",
         "few_candidates": "mniej niż dwóch kandydatów, nie ma czego rozstrzygać",
         "too_many_candidates": "więcej niż {{max}} kandydatów",
-        "no_signal": "żadna polityka nie odróżnia kandydatów"
+        "no_signal": "żadna polityka nie odróżnia kandydatów",
+        "cooldown": "model jest wstrzymany"
       },
       "providerError": "Odpowiedź dostawcy",
       "quota": {
@@ -4953,6 +4954,18 @@
       "testNeedsPassword": "Zapisz lub wpisz ponownie hasło bind, aby przetestować połączenie.",
       "groupsAttribute": "Atrybut grup",
       "groupsAttributeHint": "Atrybut użytkownika z listą grup. Pozostaw puste, aby użyć memberOf. Ignorowany, gdy ustawiono bazowy DN grup."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model wstrzymany",
+      "excludedTitle": "Wykluczone podczas wstrzymania",
+      "until": "Do",
+      "level": "Zakres",
+      "levels": {
+        "connection": "Połączenie",
+        "model": "Model"
+      }
     }
   }
 }

@@ -682,7 +682,8 @@
         "unusable_answer": "无法使用该回答",
         "few_candidates": "候选少于两个，无需裁决",
         "too_many_candidates": "候选超过 {{max}} 个",
-        "no_signal": "没有策略能区分这些候选"
+        "no_signal": "没有策略能区分这些候选",
+        "cooldown": "模型冷却中"
       },
       "providerError": "提供商的回答",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "要测试连接，请先保存，或重新输入绑定密码。",
       "groupsAttribute": "组属性",
       "groupsAttributeHint": "列出所属组的用户属性。留空则使用 memberOf。设置了组基准 DN 时忽略此项。"
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "模型冷却中",
+      "excludedTitle": "冷却期间已排除",
+      "until": "直至",
+      "level": "范围",
+      "levels": {
+        "connection": "连接",
+        "model": "模型"
+      }
     }
   }
 }

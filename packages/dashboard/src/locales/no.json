@@ -682,7 +682,8 @@
         "unusable_answer": "svaret kunne ikke brukes",
         "few_candidates": "færre enn to kandidater, ingenting å avgjøre",
         "too_many_candidates": "flere enn {{max}} kandidater",
-        "no_signal": "ingen policy skiller kandidatene fra hverandre"
+        "no_signal": "ingen policy skiller kandidatene fra hverandre",
+        "cooldown": "modellen er i pause"
       },
       "providerError": "Leverandørens svar",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Lagre, eller skriv inn bind-passordet på nytt, for å teste tilkoblingen.",
       "groupsAttribute": "Gruppeattributt",
       "groupsAttributeHint": "Brukerattributt som lister gruppene. La stå tomt for memberOf. Ignoreres når det er angitt et basis-DN for grupper."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell i pause",
+      "excludedTitle": "Utelukket under pausen",
+      "until": "Til",
+      "level": "Omfang",
+      "levels": {
+        "connection": "Tilkobling",
+        "model": "Modell"
+      }
     }
   }
 }

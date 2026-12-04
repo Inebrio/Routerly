@@ -1871,3 +1871,34 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
     cleanup();
   });
 });
+
+describe('TraceEntryRenderer — resilience (ROUT-1086)', () => {
+  it('resilience:blocked draws the blocked box with the model, the scope and the end of the cooldown', () => {
+    const until = Date.parse('2026-12-04T10:01:00Z');
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.blockedTitle'))).toBeTruthy();
+    expect(screen.getByText('anthropic/haiku')).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.levels.connection'))).toBeTruthy();
+    expect(screen.getByText(new Date(until).toLocaleTimeString())).toBeTruthy();
+  });
+
+  it('resilience:excluded lists each excluded model with its scope', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:excluded',
+        panel: 'router-request',
+        details: { excluded: [{ modelId: 'anthropic/opus', level: 'connection', until: Date.parse('2026-12-04T10:01:00Z') }, { modelId: 'openai/mini', level: 'model' }] },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.excludedTitle'))).toBeTruthy();
+    expect(screen.getByText('anthropic/opus')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.levels.model'))).toBeTruthy();
+  });
+});

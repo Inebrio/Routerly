@@ -682,7 +682,8 @@
         "unusable_answer": "yanıt kullanılamadı",
         "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
         "too_many_candidates": "{{max}} adaydan fazla",
-        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+        "no_signal": "hiçbir politika adayları ayırt etmiyor",
+        "cooldown": "model bekleme süresinde"
       },
       "providerError": "Sağlayıcı yanıtı",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Bağlantıyı test etmek için kaydedin veya bind parolasını yeniden yazın.",
       "groupsAttribute": "Grup özniteliği",
       "groupsAttributeHint": "Grupları listeleyen kullanıcı özniteliği. memberOf için boş bırakın. Grup temel DN'si ayarlıysa yok sayılır."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model bekleme süresinde",
+      "excludedTitle": "Bekleme süresince dışlandı",
+      "until": "Şuna kadar",
+      "level": "Kapsam",
+      "levels": {
+        "connection": "Bağlantı",
+        "model": "Model"
+      }
     }
   }
 }

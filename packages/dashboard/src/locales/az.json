@@ -682,7 +682,8 @@
         "unusable_answer": "cavabdan istifadə etmək mümkün olmadı",
         "few_candidates": "ikidən az namizəd, qərar veriləcək bir şey yoxdur",
         "too_many_candidates": "{{max}} namizəddən çox",
-        "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
+        "no_signal": "heç bir siyasət namizədləri fərqləndirmir",
+        "cooldown": "model soyuma mərhələsindədir"
       },
       "providerError": "Provayderin cavabı",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Bağlantını yoxlamaq üçün yadda saxlayın və ya bind şifrəsini yenidən yazın.",
       "groupsAttribute": "Qrup atributu",
       "groupsAttributeHint": "Qrupları sadalayan istifadəçi atributu. memberOf üçün boş saxlayın. Qrupların əsas DN-i təyin edildikdə nəzərə alınmır."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model soyuma mərhələsində",
+      "excludedTitle": "Soyuma müddətində xaric edilib",
+      "until": "Qədər",
+      "level": "Səviyyə",
+      "levels": {
+        "connection": "Bağlantı",
+        "model": "Model"
+      }
     }
   }
 }

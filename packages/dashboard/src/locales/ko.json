@@ -682,7 +682,8 @@
         "unusable_answer": "응답을 사용할 수 없습니다",
         "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
         "too_many_candidates": "후보가 {{max}}개를 넘습니다",
-        "no_signal": "후보를 구별하는 정책이 없습니다"
+        "no_signal": "후보를 구별하는 정책이 없습니다",
+        "cooldown": "모델 대기 중"
       },
       "providerError": "공급자 응답",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "연결을 테스트하려면 저장하거나 바인드 비밀번호를 다시 입력하세요.",
       "groupsAttribute": "그룹 속성",
       "groupsAttributeHint": "그룹을 나열하는 사용자 속성입니다. memberOf를 사용하려면 비워 두세요. 그룹 기본 DN이 설정되면 무시됩니다."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "모델 대기 중",
+      "excludedTitle": "대기 중 제외됨",
+      "until": "까지",
+      "level": "범위",
+      "levels": {
+        "connection": "연결",
+        "model": "모델"
+      }
     }
   }
 }

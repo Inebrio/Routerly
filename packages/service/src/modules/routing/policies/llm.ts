@@ -9,6 +9,9 @@ import type { LimitSnapshot } from '../../budget/budget.js';
 import { deterministicSampling } from '../../provider/judge-sampling.js';
 import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
+import { getResilienceStore } from '../../resilience/index.js';
+import { routingChain, timedBlock } from '../../resilience/routing.js';
+import { emitResilienceBlocked } from '../../resilience/trace.js';
 
 function buildSystemPrompt(
   candidates: { id: string; prompt?: string; limits?: LimitSnapshot[] }[],
@@ -279,8 +282,22 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
   );
 
   const skipped: { modelId: string; reason: string }[] = [];
-  for (const modelId of candidateModelIds) {
+  // Resilience (ROUT-1086): a routing model in cooldown or lockout is not called (the reserve is used at once); one whose
+  // connection breaker is open goes last. Re-checked before each attempt: a 429 of an earlier attempt counts.
+  const store = getResilienceStore();
+  const chain = routingChain(store, candidateModelIds.map(modelId => ({ modelId })), x => allModels.find(m => m.id === x.modelId));
+  for (const { item, block } of chain.blocked) {
+    emitResilienceBlocked(emit, item.modelId, 'routing', block);
+    skipped.push({ modelId: item.modelId, reason: 'resilience_blocked' });
+  }
+  for (const { modelId } of chain.callable) {
     const model = allModels.find(m => m.id === modelId);
+    const blockedNow = model ? timedBlock(store, model) : undefined;
+    if (model && blockedNow) {
+      emitResilienceBlocked(emit, modelId, 'routing', blockedNow);
+      skipped.push({ modelId, reason: 'resilience_blocked' });
+      continue;
+    }
     if (!model) {
       log?.info({ modelId, reason: 'model not found' }, 'llm policy: skipping model');
       emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'model not found in config' } });

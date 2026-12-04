@@ -282,6 +282,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isBudgetChecked = e.message === 'budget:checked';
   const isEgressSent   = e.message === 'egress:sent';
   const isPrivacyRouter  = e.message === 'router:privacy';
+  // Resilience (ROUT-1086): a routing call not made because the model is cooling down, and the candidates a cooldown excluded.
+  const isResilienceBlocked = e.message === 'resilience:blocked';
+  const isResilienceExcluded = e.message === 'resilience:excluded';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
@@ -295,6 +298,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
+    || isResilienceBlocked || isResilienceExcluded
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy
     || isToolLoopKept;
 
@@ -964,6 +968,31 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
               <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : policyLabel(t, p))).join(', ')}</span>
+            </div>
+          ))}
+        </Box>
+
+      ) : isResilienceBlocked ? (
+        <Box color="#f59e0b" title={t('resilience.trace.blockedTitle')} badge={<Pill text={String(e.details?.modelId ?? '—')} color="#f59e0b" />}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8, fontSize: '0.78rem' }}>
+            <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.level')}</span>
+            <Pill text={t(`resilience.trace.levels.${String(e.details?.level)}`)} color="#94a3b8" />
+            {typeof e.details?.until === 'number' && (
+              <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{new Date(e.details.until).toLocaleTimeString()}</span></span>
+            )}
+          </div>
+        </Box>
+
+      ) : isResilienceExcluded ? (
+        <Box color="#f59e0b" title={t('resilience.trace.excludedTitle')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {Array.isArray(e.details?.excluded) && (e.details.excluded as any[]).map((x: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={String(x.modelId)} color="#f59e0b" />
+              <Pill text={t(`resilience.trace.levels.${String(x.level)}`)} color="#94a3b8" />
+              {typeof x.until === 'number' && (
+                <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} {new Date(x.until).toLocaleTimeString()}</span>
+              )}
             </div>
           ))}
         </Box>

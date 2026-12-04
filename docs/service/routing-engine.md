@@ -64,6 +64,19 @@ resolved is a documented follow-up, not yet scheduled.
 
 When the effective [privacy requirements](../concepts/privacy.md) are active, candidates that do not satisfy them are removed before resilience, limits and policies, and the trace records `router:privacy`. If none is left the request fails with `503` and the message `No destination of this router satisfies its privacy requirements.`; the passthrough raw-forward fallback is not used. Each attempt is checked again (`privacy:checked`), and internal calls (routing model, guardrail judge, embeddings) are checked before they are made (`privacy:blocked`).
 
+## Resilience of the routing calls
+
+Routerly's own calls that choose a model (the `llm` routing policy, the call configuration `llm` and `decision` policies, the `decision` routing policy and the ranking, and the embedding of `semantic-intent`) use the same resilience state as the completions (ROUT-1086):
+
+- **Cooldown or lockout running** on the connection or the model: the model is not called. The next reserve is asked at once, and the trace records `resilience:blocked` with the model, the scope (`connection` or `model`) and the time it ends. In the call configuration and the decision attempts, the attempt carries the code `cooldown`. If every model of the chain is blocked, the policy fails without any call, and the request is served by the other policies or by the defaults.
+- **Breaker open** on the connection: the model goes last in its chain, and is called only when the models before it fail. One half-open probe may be granted, to the first model of the chain that is not blocked by time.
+- Every model is checked again just before its attempt, so a 429 received by an earlier attempt of the same request counts.
+- The budget of a call configuration policy is shared among the models that can be called.
+- Outcomes are recorded like a completion's: a 429 or 529 cools the connection down (the `retry-after` of the provider is kept, and a longer running cooldown is never shortened), a 5xx or auth fault counts toward the breaker, a 400 is only a request problem. A timeout from our own deadline is not recorded: the provider did not fail.
+- Routing calls are not the model's health: the `health` policy ignores them.
+
+Nothing here is a new setting: the thresholds and durations are the resilience module's own (the same ones as for completions). The cooldowns in force are listed by `routerly resilience status`.
+
 ## Available policies
 
 ### `context`

@@ -682,7 +682,8 @@
         "unusable_answer": "jawaban tidak dapat digunakan",
         "few_candidates": "kurang dari dua kandidat, tidak ada yang perlu diputuskan",
         "too_many_candidates": "lebih dari {{max}} kandidat",
-        "no_signal": "tidak ada kebijakan yang membedakan kandidat"
+        "no_signal": "tidak ada kebijakan yang membedakan kandidat",
+        "cooldown": "model sedang jeda"
       },
       "providerError": "Jawaban penyedia",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Simpan, atau ketik ulang kata sandi bind, untuk menguji koneksi.",
       "groupsAttribute": "Atribut grup",
       "groupsAttributeHint": "Atribut pengguna yang mencantumkan grup. Kosongkan untuk memberOf. Diabaikan jika DN dasar grup diatur."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model sedang jeda",
+      "excludedTitle": "Dikecualikan selama jeda",
+      "until": "Sampai",
+      "level": "Cakupan",
+      "levels": {
+        "connection": "Koneksi",
+        "model": "Model"
+      }
     }
   }
 }

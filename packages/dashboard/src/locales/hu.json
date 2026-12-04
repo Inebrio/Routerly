@@ -682,7 +682,8 @@
         "unusable_answer": "a válasz nem használható",
         "few_candidates": "kettőnél kevesebb jelölt, nincs mit eldönteni",
         "too_many_candidates": "több mint {{max}} jelölt",
-        "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket"
+        "no_signal": "egyik szabályzat sem különbözteti meg a jelölteket",
+        "cooldown": "a modell szünetel"
       },
       "providerError": "A szolgáltató válasza",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "A kapcsolat teszteléséhez ments, vagy írd be újra a bind jelszót.",
       "groupsAttribute": "Csoportattribútum",
       "groupsAttributeHint": "A csoportokat felsoroló felhasználói attribútum. A memberOf használatához hagyd üresen. Figyelmen kívül marad, ha meg van adva a csoportok alap DN-je."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell szünetel",
+      "excludedTitle": "A szünet alatt kizárva",
+      "until": "Eddig",
+      "level": "Szint",
+      "levels": {
+        "connection": "Kapcsolat",
+        "model": "Modell"
+      }
     }
   }
 }

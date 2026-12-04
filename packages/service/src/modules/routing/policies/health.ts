@@ -23,6 +23,8 @@ import { healthResetAtFor } from '../../resilience/health-reset.js';
  *    Un modello in coda (demoted, ROUT-573) non viene mai escluso: resta candidato e si usa solo se gli altri falliscono.
  *    Scaduto il cooldown passa una richiesta di sonda: se fallisce, nuovo cooldown.
  *
+ * I record di chiamate di routing (callType 'routing') non entrano nella salute: sono chiamate di Routerly, non del client.
+ *
  * Modelli senza record recenti ottengono punto 1.0 (nessun segnale di degrado, esplorazione attiva).
  */
 export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
@@ -45,7 +47,8 @@ export const healthPolicy: PolicyFn = async ({ candidates, config }) => {
     // dilute the error-rate denominator (consistent with the health endpoint, #77).
     // `resilience reset` azzera anche la health (finestra e cooldown): i record precedenti al reset sono ignorati.
     const resetAt = healthResetAtFor(c.model);
-    const all = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked' && new Date(r.timestamp).getTime() > resetAt);
+    // Routing calls (scoring, call configuration, decision, embeddings) are not the model's completion health (ROUT-711 AC2).
+    const all = recent.filter(r => r.modelId === c.model.id && r.outcome !== 'blocked' && r.callType !== 'routing' && new Date(r.timestamp).getTime() > resetAt);
     const modelRecords = all.filter(r => now - new Date(r.timestamp).getTime() <= windowMs);
 
     // Serie di errori consecutivi ancora dentro il cooldown → esclusione.

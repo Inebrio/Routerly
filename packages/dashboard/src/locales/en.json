@@ -682,7 +682,8 @@
         "unusable_answer": "the answer could not be used",
         "few_candidates": "fewer than two candidates, nothing to arbitrate",
         "too_many_candidates": "more than {{max}} candidates",
-        "no_signal": "no policy tells the candidates apart"
+        "no_signal": "no policy tells the candidates apart",
+        "cooldown": "the model is cooling down"
       },
       "providerError": "Provider answer",
       "quota": {
@@ -4953,6 +4954,18 @@
       "testNeedsPassword": "Save, or type the bind password again, to test the connection.",
       "groupsAttribute": "Groups attribute",
       "groupsAttributeHint": "User attribute that lists the groups. Leave empty for memberOf. Ignored when a group base DN is set."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model cooling down",
+      "excludedTitle": "Excluded while cooling down",
+      "until": "Until",
+      "level": "Scope",
+      "levels": {
+        "connection": "Connection",
+        "model": "Model"
+      }
     }
   }
 }

@@ -130,6 +130,8 @@ Demotes models that have had a high error rate in the recent window, or a run of
 
 The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
 
+The calls Routerly makes to choose a model (the routing model, the call configuration, the decision models and the embeddings) follow the same rules (ROUT-1086): a model in cooldown is skipped at once for the next reserve, and it is traced as `resilience:blocked`. See [routing engine](../service/routing-engine.md#resilience-of-the-routing-calls).
+
 **Use when:** you want automatic failover.
 
 ### `performance`

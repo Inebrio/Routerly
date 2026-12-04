@@ -682,7 +682,8 @@
         "unusable_answer": "svaret kunne ikke bruges",
         "few_candidates": "færre end to kandidater, intet at afgøre",
         "too_many_candidates": "flere end {{max}} kandidater",
-        "no_signal": "ingen politik skelner mellem kandidaterne"
+        "no_signal": "ingen politik skelner mellem kandidaterne",
+        "cooldown": "modellen er i pause"
       },
       "providerError": "Udbyderens svar",
       "quota": {
@@ -4952,6 +4953,18 @@
       "testNeedsPassword": "Gem, eller indtast bind-adgangskoden igen, for at teste forbindelsen.",
       "groupsAttribute": "Gruppeattribut",
       "groupsAttributeHint": "Brugerattribut, der viser grupperne. Lad feltet være tomt for memberOf. Ignoreres, når der er angivet et basis-DN for grupper."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model i pause",
+      "excludedTitle": "Udelukket under pausen",
+      "until": "Indtil",
+      "level": "Niveau",
+      "levels": {
+        "connection": "Forbindelse",
+        "model": "Model"
+      }
     }
   }
 }
