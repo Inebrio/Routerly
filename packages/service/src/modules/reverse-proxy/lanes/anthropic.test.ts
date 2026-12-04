@@ -852,6 +852,69 @@ describe('anthropic:attempt', () => {
       expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-q', quota: true, value: 1 }])
     })
 
+    // Verbatim last candidate (anthropic-oauth / anthropic): with nothing left to try, the forwarder
+    // writes the upstream error to the client itself and the lane still ends on a passthrough result.
+    // Only a 2xx relay is a fallback that answered (ROUT-1063, return 2).
+    describe('verbatim last candidate', () => {
+      async function runVerbatimFallback(provider: 'anthropic-oauth' | 'anthropic', status: number, stream = false) {
+        await seedModels([
+          { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+          { id: 'model-v', name: 'model-v', provider, endpoint: 'e', apiKey: 'k', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        ])
+        // status 502 is what the forwarder writes on a network error (DNS, refused, TLS).
+        const forward = (_req: unknown, reply: { statusCode: number }, _m: unknown, opts: { deferFailure?: boolean }) => {
+          expect(opts.deferFailure).toBe(false)
+          reply.statusCode = status
+          return Promise.resolve(reply)
+        }
+        mockForwardOAuth.mockImplementation(forward as never)
+        mockForwardApiKey.mockImplementation(forward as never)
+        const reg = new ProcessorRegistry<ProxyContext>()
+        reg.contribute({
+          id: 'anthropic:upstream', phase: 'upstream.execute',
+          run(ctx: ProxyContext) {
+            if (ctx.attempt!.model.id === 'model-a') return // primary fails: no result
+            return anthropicUpstream.run(ctx)
+          },
+        })
+        setProxyPipeline(reg)
+        const ctx = {
+          protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+          req: {}, reply: { statusCode: 200, header: vi.fn() },
+          original: { model: 'auto', messages: [], stream },
+          candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-v', weight: 1 }],
+        } as unknown as ProxyContext
+        await anthropicAttempt.run(ctx)
+        mockForwardOAuth.mockReset()
+        mockForwardApiKey.mockReset()
+        return ctx
+      }
+
+      it.each([
+        ['anthropic-oauth', 429, false], ['anthropic-oauth', 429, true],
+        ['anthropic-oauth', 401, false], ['anthropic-oauth', 401, true],
+        ['anthropic-oauth', 502, false], ['anthropic-oauth', 500, true],
+        ['anthropic', 500, false], ['anthropic', 429, true],
+        ['anthropic', 401, false], ['anthropic', 502, true],
+      ] as const)('%s answering %i (stream %s): no event, counter unchanged', async (provider, status, stream) => {
+        const ctx = await runVerbatimFallback(provider, status, stream)
+        expect(ctx.result).toEqual({ kind: 'passthrough', status })
+        expect(mockEmitEvent).not.toHaveBeenCalledWith('routing.fallback_used', expect.anything(), expect.anything(), expect.anything())
+        expect(getFallbackCounts()).toEqual([])
+      })
+
+      it.each([['anthropic-oauth', true], ['anthropic', false]] as const)('%s answering 200: counted with quotaFallback %s', async (provider, quota) => {
+        const ctx = await runVerbatimFallback(provider, 200)
+        expect(ctx.result).toEqual({ kind: 'passthrough', status: 200 })
+        expect(mockEmitEvent).toHaveBeenCalledWith(
+          'routing.fallback_used', 'info',
+          expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-v', quotaFallback: quota }),
+          expect.anything(),
+        )
+        expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-v', quota, value: 1 }])
+      })
+    })
+
     it('emits no event and counts nothing when the primary answers', async () => {
       await seedModels([
         { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },

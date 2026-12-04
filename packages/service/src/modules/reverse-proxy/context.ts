@@ -26,7 +26,8 @@ export interface ProxyResult {
   // block:  wire-faithful error/block payload + status. If body is present, egress
   //         writes it; if body is omitted the block already wrote its own bytes
   //         (streaming hijack) and egress is a no-op.
-  // passthrough: verbatim upstream Response already piped by upstream.execute.
+  // passthrough: verbatim upstream Response already piped by upstream.execute; status is the
+  //         HTTP status written to the client (an error when no candidate was left to try).
   status?: number
   body?: unknown            // stream: AsyncIterable; json/block: response object
   headers?: Record<string, string> // provider response headers to forward (OpenAI lane, non-Responses)

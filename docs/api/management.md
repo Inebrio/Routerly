@@ -3678,7 +3678,7 @@ All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) 
 
 Each integration type sends these metrics in its native format (OTLP, Datadog Series API, Prometheus remote_write, InfluxDB line protocol, JSON webhook).
 
-The Prometheus endpoint `/metrics` also serves `routerly_fallbacks_total` (Counter, `router`, `model`, `quota`): the requests answered by a fallback model after the primary failed, since the service started. `quota` is `true` when the fallback model is a [quota model](../concepts/routing.md#quota-models-last-quotalastresort). The count restarts at zero with the service; the push integrations do not send it yet. `get_metrics_snapshot` returns the same counts as `fallbacks` (`model`, `quota`, `value`).
+The Prometheus endpoint `/metrics` also serves `routerly_fallbacks_total` (Counter, `router`, `model`, `quota`): the requests answered by a fallback model after the primary failed, since the service started; a fallback that fails too is not counted. `quota` is `true` when the fallback model is a [quota model](../concepts/routing.md#quota-models-last-quotalastresort). The count restarts at zero with the service; the push integrations do not send it yet. `get_metrics_snapshot` returns the same counts as `fallbacks` (`model`, `quota`, `value`).
 
 ### Trace export
 

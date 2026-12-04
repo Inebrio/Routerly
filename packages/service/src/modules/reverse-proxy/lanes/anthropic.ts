@@ -3,7 +3,7 @@ import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
 import type { MessagesRequest, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
-import type { ProxyContext } from '../context.js'
+import type { ProxyContext, ProxyResult } from '../context.js'
 import { getProxyPipeline } from '../run.js'
 import { runCandidateLoop, hasLaterCandidate, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
@@ -91,6 +91,15 @@ function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig |
 }
 
 /**
+ * The last candidate's verbatim forward writes its upstream error straight to the client (nothing
+ * left to fall back to) and still ends as a passthrough result: only a 2xx relay is an answer, so
+ * only that may count as a fallback that answered (ROUT-1063).
+ */
+function answered(result: ProxyResult): boolean {
+  return result.kind !== 'passthrough' || (result.status ?? 200) < 400
+}
+
+/**
  * Verbatim forward result: a non-2xx answer with candidates still to try was not sent to the
  * client. Record it as the attempt's failure so the candidate loop advances.
  */
@@ -155,7 +164,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
       const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
-      ctx.result = { kind: 'passthrough' }
+      ctx.result = { kind: 'passthrough', status: reply.statusCode }
       return
     }
 
@@ -167,7 +176,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
       const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
-      ctx.result = { kind: 'passthrough' }
+      ctx.result = { kind: 'passthrough', status: reply.statusCode }
       return
     }
 
@@ -305,7 +314,7 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       if (ctx.result) {
         forgetUpstreamError(ctx.router.id)
         moderation.onSuccess(model)
-        if (primaryFailed && primaryModelId && model.id !== primaryModelId) await reportFallbackUsed(ctx, primaryModelId, model)
+        if (primaryFailed && primaryModelId && model.id !== primaryModelId && answered(ctx.result)) await reportFallbackUsed(ctx, primaryModelId, model)
         return true
       }
       const ar = ctx.attemptResponse
