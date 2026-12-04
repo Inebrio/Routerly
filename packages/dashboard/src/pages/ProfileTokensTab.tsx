@@ -105,7 +105,7 @@ export function ProfileTokensTab() {
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32, maxWidth: 900 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32, maxWidth: 1100 }}>
       {error && <div className="form-error">{error}</div>}
 
       {/* ── Tokens ────────────────────────────────────────────────────────── */}
