@@ -16,6 +16,7 @@ import { verifyToken } from '../auth/jwt.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockWriteConfig = vi.mocked(writeConfig as (key: string, value: any) => Promise<void>)
+const mockUpdateConfig = vi.mocked(updateConfig as any)
 vi.mocked(updateConfig).mockImplementation(updateConfigVia(mockReadConfig, mockWriteConfig) as any)
 const mockVerifyToken = vi.mocked(verifyToken)
 
@@ -534,6 +535,15 @@ describe('PUT /api/routers/:id/profiles', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).routingProfileId).toBe('u1')
+  })
+
+  it('forbids without router:write (403) and writes nothing', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:read', { routers: [router], profiles: [userProfile] }), payload: { routing: 'u1' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+    expect(mockUpdateConfig).not.toHaveBeenCalled()
   })
 
   it('assigns all three kinds in one call', async () => {
