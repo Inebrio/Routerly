@@ -10,6 +10,7 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
+import { beginConversationTurn } from './conversationCache.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -235,6 +236,11 @@ const memory: Processor<ProxyContext> = {
     // routed again and the new model is what the following rounds keep.
     if (ctx.router.keepModelInToolLoop && ctx.router.kind !== 'passthrough' && ctx.candidates?.[0]) {
       rememberToolLoopModel(ctx.router.id, ctx.token?.id, ctx.request, ctx.candidates[0].model)
+    }
+    // Conversation cache (ROUT-1108): what the conversation had cached, read before the call so the record can flag a model change.
+    if (ctx.router.kind !== 'passthrough') {
+      const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
+      if (turn) ctx.conversationTurn = turn
     }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return

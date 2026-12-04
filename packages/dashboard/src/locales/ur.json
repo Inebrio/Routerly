@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "کوئی بھی سیشن",
         "endUserPlaceholder": "کوئی بھی اختتامی صارف",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "ماڈل کی تبدیلی",
+        "cacheSwitchOn": "صرف ماڈل کی تبدیلیاں"
       },
       "caller": {
         "all": "تمام",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly کی طرف سے روٹنگ طے کرنے کے لیے کیے گئے ماڈل کال، نہ کہ روٹ کی گئی درخواستیں",
         "guardrailCalls": "حفاظت کالیں",
         "blockedCalls": "حجب شدہ کالیں",
-        "errors": "خرابیاں"
+        "errors": "خرابیاں",
+        "cacheSwitch": "ماڈل کی تبدیلیاں",
+        "cacheSwitchRewritten": "کیش میں دوبارہ لکھے گئے {{tokens}} ٹوکن"
       },
       "table": {
         "rank": "درجہ",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "ٹوکنز اور لاگت",
         "performanceAndOutcome": "کارکردگی اور نتیجہ",
         "traceLog": "نشان لاگ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "ماڈل کی تبدیلی"
       },
       "fields": {
         "recordId": "ریکارڈ ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "خلاصہ ماڈل",
         "summaryCost": "خلاصہ لاگت",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "پچھلا ماڈل",
+        "context": "پہلے کیش شدہ سیاق",
+        "rewritten": "دوبارہ لکھے گئے ٹوکن",
+        "cost": "تبدیلی کی لاگت",
+        "reason": "وجہ",
+        "reasonModelChange": "کیش کی مدت کے اندر گفتگو دوسرے ماڈل پر گئی۔",
+        "unknown": "دستیاب نہیں"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "گیٹ وے",
       "anonymous": "گمنام",
-      "byUser": "ذاتی ٹوکن"
+      "byUser": "ذاتی ٹوکن",
+      "cacheSwitch": "ماڈل کی تبدیلی",
+      "cacheSwitchHint": "اس کال نے گفتگو کو دوسرے ماڈل پر منتقل کیا: {{model}} پر کیش شدہ سیاق دوبارہ لکھا گیا۔"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

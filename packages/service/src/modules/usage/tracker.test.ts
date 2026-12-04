@@ -370,3 +370,37 @@ describe('trackUsage: model without a tracked price (ROUT-547)', () => {
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
   })
 })
+
+describe('trackUsage conversation cache (ROUT-1108)', () => {
+  const T0 = 1_700_000_000_000
+  const reqA = { messages: [{ role: 'user', content: 'cache me please' }] }
+  const reqB = { messages: [{ role: 'user', content: 'cache me please' }, { role: 'assistant', content: 'ok' }, { role: 'user', content: 'and again' }] }
+
+  it('flags the call that moves a conversation to another model and rewrites its cache (AC1, AC2)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    resetConversationCache()
+    const first = beginConversationTurn('rtr-cache', 'tok', undefined, reqA, T0)
+    await trackUsage({ routerId: 'rtr-cache', model: makeModel('a') as any, inputTokens: 5000, outputTokens: 10, cachedInputTokens: 0, cacheCreationInputTokens: 4000, latencyMs: 5, outcome: 'success', conversationTurn: first })
+
+    const second = beginConversationTurn('rtr-cache', 'tok', undefined, reqB, T0 + 60_000)
+    await trackUsage({ routerId: 'rtr-cache', model: makeModel('b') as any, inputTokens: 5200, outputTokens: 10, latencyMs: 5, outcome: 'success', conversationTurn: second })
+    const rec = mockAppendUsageRecord.mock.calls[1]![0]
+    expect(rec.cacheSwitch).toEqual({ fromModel: 'a', contextTokens: 4000, rewrittenTokens: 4000, cost: expect.any(Number), reason: 'model_change' })
+    expect(rec.cacheSwitch.cost).toBeGreaterThan(0)
+    expect(mockAppendUsageRecord.mock.calls[0]![0].cacheSwitch).toBeUndefined()
+    resetConversationCache()
+  })
+
+  it('a compacted call is not flagged and is not remembered (AC1)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    resetConversationCache()
+    const first = beginConversationTurn('rtr-compact', 'tok', undefined, reqA, T0)
+    await trackUsage({ routerId: 'rtr-compact', model: makeModel('a') as any, inputTokens: 5000, outputTokens: 10, cacheCreationInputTokens: 4000, latencyMs: 5, outcome: 'success', conversationTurn: first })
+    const second = beginConversationTurn('rtr-compact', 'tok', undefined, reqB, T0 + 60_000)
+    await trackUsage({ routerId: 'rtr-compact', model: makeModel('b') as any, inputTokens: 900, outputTokens: 10, latencyMs: 5, outcome: 'success', conversationTurn: second, compactor: { outcome: 'compacted' } as any })
+    expect(mockAppendUsageRecord.mock.calls[1]![0].cacheSwitch).toBeUndefined()
+    resetConversationCache()
+  })
+})

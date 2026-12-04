@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "कोणतेही सत्र",
         "endUserPlaceholder": "कोणताही अंतिम वापरकर्ता",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "मॉडेल बदल",
+        "cacheSwitchOn": "फक्त मॉडेल बदल"
       },
       "caller": {
         "all": "All",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly रूटिंग ठरवण्यासाठी करत असलेले मॉडेल कॉल, रूट झालेल्या विनंत्या नव्हे",
         "guardrailCalls": "गार्डरेल कॉल्स",
         "blockedCalls": "अवरोधित कॉल्स",
-        "errors": "Errors"
+        "errors": "Errors",
+        "cacheSwitch": "मॉडेल बदल",
+        "cacheSwitchRewritten": "कॅशमध्ये पुन्हा लिहिलेले {{tokens}} टोकन"
       },
       "table": {
         "rank": "Rank",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "टोकन्स आणि खर्च",
         "performanceAndOutcome": "कार्यक्षमता आणि परिणाम",
         "traceLog": "ट्रेस लॉग",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "मॉडेल बदल"
       },
       "fields": {
         "recordId": "रेकॉर्ड ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "सारांश मॉडेल",
         "summaryCost": "सारांश किंमत",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "मागील मॉडेल",
+        "context": "आधी कॅश केलेला संदर्भ",
+        "rewritten": "पुन्हा लिहिलेले टोकन",
+        "cost": "बदलाचा खर्च",
+        "reason": "कारण",
+        "reasonModelChange": "कॅशच्या आयुष्यात संभाषण दुसऱ्या मॉडेलवर गेले.",
+        "unknown": "उपलब्ध नाही"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "गेटवे",
       "anonymous": "अनामिक",
-      "byUser": "वैयक्तिक टोकन"
+      "byUser": "वैयक्तिक टोकन",
+      "cacheSwitch": "मॉडेल बदल",
+      "cacheSwitchHint": "या कॉलने संभाषण दुसऱ्या मॉडेलवर हलवले: {{model}} वर कॅश केलेला संदर्भ पुन्हा लिहिला गेला."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

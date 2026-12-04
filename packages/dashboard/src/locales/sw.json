@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Kipindi chochote",
         "endUserPlaceholder": "Mtumiaji yeyote wa mwisho",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Mabadiliko ya modeli",
+        "cacheSwitchOn": "Mabadiliko ya modeli pekee"
       },
       "caller": {
         "all": "Zote",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Simu za modeli ambazo Routerly hufanya kuamua uelekezaji, si maombi yaliyoelekezwa",
         "guardrailCalls": "Simu za ngiti",
         "blockedCalls": "Simu za imedhibitiwa",
-        "errors": "Hitilafu"
+        "errors": "Hitilafu",
+        "cacheSwitch": "Mabadiliko ya modeli",
+        "cacheSwitchRewritten": "Tokeni {{tokens}} zilizoandikwa upya kwenye hifadhi"
       },
       "table": {
         "rank": "Cheo",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens & gharama",
         "performanceAndOutcome": "Utendaji & matokeo",
         "traceLog": "Goria la kuchukuza",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Mabadiliko ya modeli"
       },
       "fields": {
         "recordId": "Kukamatia kitambulisho",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Mfano wa muhtasari",
         "summaryCost": "Gharama ya muhtasari",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Modeli ya awali",
+        "context": "Muktadha uliohifadhiwa kabla",
+        "rewritten": "Tokeni zilizoandikwa upya",
+        "cost": "Gharama ya mabadiliko",
+        "reason": "Sababu",
+        "reasonModelChange": "Mazungumzo yalihamia modeli nyingine ndani ya muda wa hifadhi.",
+        "unknown": "haipatikani"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Mlango",
       "anonymous": "Bila jina",
-      "byUser": "Token ya kibinafsi"
+      "byUser": "Token ya kibinafsi",
+      "cacheSwitch": "Mabadiliko ya modeli",
+      "cacheSwitchHint": "Wito huu ulihamisha mazungumzo kwenye modeli nyingine: muktadha uliohifadhiwa kwenye {{model}} uliandikwa upya."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

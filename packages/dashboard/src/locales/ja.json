@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "すべてのセッション",
         "endUserPlaceholder": "すべてのエンドユーザー",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchOn": "モデル変更のみ"
       },
       "caller": {
         "all": "すべて",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
-        "errors": "エラー"
+        "errors": "エラー",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchRewritten": "キャッシュで書き直された {{tokens}} トークン"
       },
       "table": {
         "rank": "ランク",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
         "traceLog": "トレースログ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "モデル変更"
       },
       "fields": {
         "recordId": "レコードID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "要約モデル",
         "summaryCost": "要約コスト",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "前のモデル",
+        "context": "変更前にキャッシュされていたコンテキスト",
+        "rewritten": "書き直されたトークン",
+        "cost": "変更のコスト",
+        "reason": "理由",
+        "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
+        "unknown": "該当なし"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン"
+      "byUser": "個人トークン",
+      "cacheSwitch": "モデル変更",
+      "cacheSwitchHint": "この呼び出しで会話が別のモデルに移りました。{{model}} でキャッシュされていたコンテキストが書き直されました。"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

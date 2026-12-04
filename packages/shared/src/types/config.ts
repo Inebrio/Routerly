@@ -2206,6 +2206,24 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/**
+ * A prompt-cache miss caused by a model change (ROUT-1108): the conversation's context was
+ * cached on another model within its TTL, so this call had to write it again. Set only on the
+ * call that switched; absent when the cache was still on the same model, expired, or the
+ * history was compacted.
+ */
+export interface CacheSwitchStat {
+  /** Model that held the context in cache before this call. */
+  fromModel: string;
+  /** Context tokens the previous model had cached (its last call's cache read plus write). */
+  contextTokens: number;
+  /** Tokens of the context this call did not read from cache, capped at `contextTokens`. Null when the provider reported no token counts. */
+  rewrittenTokens: number | null;
+  /** USD of the rewritten tokens at this model's input price (cache write price when the provider reports writes). Null when the model has no price or the tokens are unknown. */
+  cost: number | null;
+  reason: 'model_change';
+}
+
 export interface UsageRecord {
   id: string;
   timestamp: string; // ISO 8601
@@ -2303,6 +2321,8 @@ export interface UsageRecord {
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). Absent when the call did not switch model within the cache TTL. */
+  cacheSwitch?: CacheSwitchStat;
 }
 
 /** Per-model aggregate row in the GET /api/usage response (`byModel`). */

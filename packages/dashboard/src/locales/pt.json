@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Qualquer sessão",
         "endUserPlaceholder": "Qualquer utilizador final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Mudança de modelo",
+        "cacheSwitchOn": "Apenas mudanças de modelo"
       },
       "caller": {
         "all": "Todos",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Chamadas a modelos feitas pelo Routerly para decidir o encaminhamento, não os pedidos encaminhados",
         "guardrailCalls": "Chamadas de proteção",
         "blockedCalls": "Chamadas bloqueadas",
-        "errors": "Erros"
+        "errors": "Erros",
+        "cacheSwitch": "Mudanças de modelo",
+        "cacheSwitchRewritten": "{{tokens}} tokens reescritos na cache"
       },
       "table": {
         "rank": "Classificação",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens & custo",
         "performanceAndOutcome": "Desempenho & resultado",
         "traceLog": "Registo de rastreamento",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Mudança de modelo"
       },
       "fields": {
         "recordId": "ID do registo",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Modelo resumo",
         "summaryCost": "Custo resumo",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Modelo anterior",
+        "context": "Contexto em cache antes",
+        "rewritten": "Tokens reescritos",
+        "cost": "Custo da mudança",
+        "reason": "Motivo",
+        "reasonModelChange": "A conversa passou para outro modelo durante a validade da cache.",
+        "unknown": "n/d"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anónimo",
-      "byUser": "Token pessoal"
+      "byUser": "Token pessoal",
+      "cacheSwitch": "Mudança de modelo",
+      "cacheSwitchHint": "Esta chamada levou a conversa para outro modelo: o contexto em cache de {{model}} foi escrito novamente."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

@@ -1,3 +1,4 @@
+import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import {
   CATALOG,
@@ -215,6 +216,8 @@ export const usageSummaryTool: McpToolEntry = {
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
+      cacheSwitch: cacheSwitchSummary(scoped),
     })
   },
 }

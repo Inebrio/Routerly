@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Bất kỳ phiên nào",
         "endUserPlaceholder": "Bất kỳ người dùng cuối nào",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Đổi mô hình",
+        "cacheSwitchOn": "Chỉ các lần đổi mô hình"
       },
       "caller": {
         "all": "Tất cả",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Lượt gọi mô hình Routerly thực hiện để quyết định định tuyến, không phải các yêu cầu được định tuyến",
         "guardrailCalls": "Cuộc gọi tường lửa",
         "blockedCalls": "Cuộc gọi bị chặn",
-        "errors": "Lỗi"
+        "errors": "Lỗi",
+        "cacheSwitch": "Các lần đổi mô hình",
+        "cacheSwitchRewritten": "{{tokens}} token được ghi lại trong bộ đệm"
       },
       "table": {
         "rank": "Xếp hạng",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Token & chi phí",
         "performanceAndOutcome": "Hiệu suất & kết quả",
         "traceLog": "Nhật ký vết",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Đổi mô hình"
       },
       "fields": {
         "recordId": "ID bản ghi",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Mô hình tóm tắt",
         "summaryCost": "Chi phí tóm tắt",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Mô hình trước",
+        "context": "Ngữ cảnh đã lưu đệm trước đó",
+        "rewritten": "Token được ghi lại",
+        "cost": "Chi phí đổi",
+        "reason": "Lý do",
+        "reasonModelChange": "Cuộc trò chuyện đã chuyển sang mô hình khác trong thời gian lưu đệm.",
+        "unknown": "không có"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Cổng",
       "anonymous": "Ẩn danh",
-      "byUser": "Token cá nhân"
+      "byUser": "Token cá nhân",
+      "cacheSwitch": "Đổi mô hình",
+      "cacheSwitchHint": "Lần gọi này đã chuyển cuộc trò chuyện sang mô hình khác: ngữ cảnh được lưu đệm trên {{model}} đã được ghi lại."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

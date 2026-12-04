@@ -77,6 +77,8 @@ export function UsagePage() {
   const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
+  // Calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
+  const [cacheSwitchFilter, setCacheSwitchFilter] = useFilterState<'all' | 'switch'>({ key: 'usage-filters-cacheSwitch', defaultValue: 'all' });
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
   const [endUserId, setEndUserId]     = useFilterState<string>({ key: 'usage-filters-endUserId', defaultValue: '' });
   const [tagFilter, setTagFilter]     = useFilterState<string>({ key: 'usage-filters-tag', defaultValue: '' });
@@ -162,6 +164,7 @@ export function UsagePage() {
       callType: apiCallType,
       requestType: requestTypeFilter,
       outcome: outcomeFilter,
+      cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
@@ -176,7 +179,7 @@ export function UsagePage() {
         setFetchError(msg);
         console.error('Failed to load usage stats:', msg);
       });
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const handleRefreshNow = useCallback(() => {
     setListRefresh(n => n + 1);
@@ -216,6 +219,7 @@ export function UsagePage() {
       callType: apiCallType,
       requestType: requestTypeFilter,
       outcome: outcomeFilter,
+      cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
@@ -224,7 +228,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -271,7 +275,7 @@ export function UsagePage() {
   }, [routers, routerIds]);
 
 
-  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || outcomeFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
+  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || outcomeFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
@@ -534,6 +538,18 @@ export function UsagePage() {
               </div>
             </div>
 
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <FilterLabel>{t('usage.page.filters.cacheSwitch')}</FilterLabel>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {(['all', 'switch'] as const).map(f => (
+                  <button key={f} className={`btn btn-sm ${cacheSwitchFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setCacheSwitchFilter(f)}>
+                    {f === 'all' ? t('usage.page.filters.all') : t('usage.page.filters.cacheSwitchOn')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 160 }}>
               <FilterLabel>{t('usage.page.filters.sessionId')}</FilterLabel>
               <input className="form-input" value={sessionId} onChange={e => setSessionId(e.target.value)}
@@ -560,7 +576,7 @@ export function UsagePage() {
                 <button className="btn btn-sm btn-secondary"
                   onClick={() => {
                     setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
-                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setOutcomeFilter('all'); setTagFilter('');
+                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setOutcomeFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
                   }}>
                   {t('usage.page.filters.resetFilters')}
                 </button>
@@ -627,6 +643,16 @@ export function UsagePage() {
                     {t('usage.page.stats.blockedCalls')}
                   </div>
                   <div className="stat-value">{stats.summary.blockedCalls}</div>
+                </div>
+              )}
+              {(stats.summary.cacheSwitch?.switches ?? 0) > 0 && (
+                <div className="stat-card" style={{ cursor: 'pointer', outline: cacheSwitchFilter === 'switch' ? '2px solid var(--warning)' : 'none', outlineOffset: 2 }}
+                  onClick={() => setCacheSwitchFilter(f => f === 'switch' ? 'all' : 'switch')} data-testid="cache-switch-card">
+                  <div className="stat-label">{t('usage.page.stats.cacheSwitch')}</div>
+                  <div className="stat-value">{stats.summary.cacheSwitch?.switches}</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    {t('usage.page.stats.cacheSwitchRewritten', { tokens: (stats.summary.cacheSwitch?.rewrittenTokens ?? 0).toLocaleString() })}
+                  </div>
                 </div>
               )}
               <div className="stat-card">
@@ -731,7 +757,7 @@ export function UsagePage() {
             </h3>
             <CallsList
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
-              requestType={requestTypeFilter} tag={tagFilter}
+              requestType={requestTypeFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>

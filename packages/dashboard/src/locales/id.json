@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Sesi apa pun",
         "endUserPlaceholder": "Pengguna akhir mana pun",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Perubahan model",
+        "cacheSwitchOn": "Hanya perubahan model"
       },
       "caller": {
         "all": "Semua",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Panggilan ke model yang dibuat Routerly untuk memutuskan perutean, bukan permintaan yang dirutekan",
         "guardrailCalls": "Panggilan penjaga",
         "blockedCalls": "Panggilan diblokir",
-        "errors": "Kesalahan"
+        "errors": "Kesalahan",
+        "cacheSwitch": "Perubahan model",
+        "cacheSwitchRewritten": "{{tokens}} token ditulis ulang di cache"
       },
       "table": {
         "rank": "Peringkat",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Token & biaya",
         "performanceAndOutcome": "Performa & hasil",
         "traceLog": "Jejak log",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Perubahan model"
       },
       "fields": {
         "recordId": "ID catatan",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Model ringkasan",
         "summaryCost": "Biaya ringkasan",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Model sebelumnya",
+        "context": "Konteks di-cache sebelumnya",
+        "rewritten": "Token yang ditulis ulang",
+        "cost": "Biaya perubahan",
+        "reason": "Alasan",
+        "reasonModelChange": "Percakapan berpindah ke model lain dalam masa berlaku cache.",
+        "unknown": "tidak tersedia"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Anonim",
-      "byUser": "Token pribadi"
+      "byUser": "Token pribadi",
+      "cacheSwitch": "Perubahan model",
+      "cacheSwitchHint": "Panggilan ini memindahkan percakapan ke model lain: konteks yang di-cache pada {{model}} ditulis ulang."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

@@ -36,6 +36,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       <span className={`badge ${KIND_BADGE[ev.kind] ?? 'badge-neutral'}`}>{label}</span>
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
       {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
+      {ev.cacheSwitch && <span className="badge badge-warning" title={t('timeline.list.cacheSwitchHint', { model: ev.cacheSwitch.fromModel })} data-testid="event-cache-switch">{t('timeline.list.cacheSwitch')}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
       {ev.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{ev.gatewayId}</span>}
       {ev.kind === 'mcp' && ev.gatewayId && (
@@ -138,6 +139,8 @@ export interface CallsListProps {
   sessionId: string;
   endUserId: string;
   requestType: string;
+  /** Only the calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: boolean;
   tag: string;
   kind: string;
   outcome: string;
@@ -148,7 +151,7 @@ export interface CallsListProps {
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, cacheSwitch = false, tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
   // The page is in the URL: "Back" from a call's page returns to the page of the list it left.
@@ -168,11 +171,12 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
       routerIds, modelIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, tag: tag.trim(), kind, outcome,
+      ...(cacheSwitch ? { cacheSwitch: 'true' } : {}),
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome, page]);
+  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, cacheSwitch, tag, kind, outcome, page]);
 
   useEffect(() => {
     setLoading(true);
@@ -181,7 +185,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
 
   // A changed filter starts from page 1; the first run keeps the page the URL came with.
   // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
-  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, tag, kind, outcome]);
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, cacheSwitch, tag, kind, outcome]);
   const lastFilterKey = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKey.current === filterKey) return;

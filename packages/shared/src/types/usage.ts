@@ -151,6 +151,26 @@ export interface UsageSeries {
 }
 
 /**
+ * Prompt-cache cost of model changes over a filtered set of usage records (ROUT-1108).
+ * Shared by the Usage summary, its hourly series, the CLI report and the MCP usage summary.
+ * Unknown values stay unknown: a switch without a token count or a price is counted apart, never as zero.
+ */
+export interface CacheSwitchSummary {
+  /** Input tokens the answered calls did not read from cache, over calls whose token counts the provider reported. */
+  uncachedInputTokens: number;
+  /** Calls that moved their conversation to another model while its context was cached. */
+  switches: number;
+  /** Tokens those switches rewrote into cache, summed over the switches whose token counts are known. */
+  rewrittenTokens: number;
+  /** Switches whose rewritten tokens are unknown (the provider reported no token counts). */
+  unknownTokenSwitches: number;
+  /** USD of the switches whose cost is known. Null when no switch has a known cost. */
+  cost: number | null;
+  /** Switches with tokens known but no price tracked for the model, so no cost. */
+  unpricedSwitches: number;
+}
+
+/**
  * Savings layer over a filtered set of usage records (T61). Shared by the
  * router dashboard, the CLI report and the overview: it is computed once,
  * server side, from whatever record set the usage filters produced.

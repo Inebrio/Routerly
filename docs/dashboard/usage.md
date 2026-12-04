@@ -67,6 +67,7 @@ change, not every two seconds.
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
 | **End user** | Filter to requests of one end-user ID |
 | **Tag** | Filter by one tag as `key=value` (e.g., `environment=production`); same syntax as `routerly report usage --tag` |
+| **Model change** | `All`, or `Model changes only`: the calls that moved their conversation to another model while its context was cached (see [Model changes and the prompt cache](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)). The card **Model changes** counts them and their rewritten tokens, and a click on it applies the filter |
 
 **Token** lists every token of the selected routers, or of all routers when no
 router is picked, and appears only when there is more than one to choose from.
@@ -161,6 +162,8 @@ A cost of **—** means the cost is unknown; it is never shown as zero. Events w
 | `blocked` | Amber |
 | `error` / other | Red |
 | In progress | Amber, with the current step |
+
+A call that moved its conversation to another model shows a **Model change** mark on its row and, in its own page, a **Model change** section with the previous model, the cached context before, the tokens rewritten, the cost of the change and the reason. An unknown value reads `n/a`.
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 

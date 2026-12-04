@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "أي جلسة",
         "endUserPlaceholder": "أي مستخدم نهائي",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "تغيير النموذج",
+        "cacheSwitchOn": "تغييرات النموذج فقط"
       },
       "caller": {
         "all": "الكل",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "مكالمات إلى النماذج التي تجريها Routerly لتحديد التوجيه، وليس الطلبات الموجّهة",
         "guardrailCalls": "طلبات الحاجز الأمني",
         "blockedCalls": "الطلبات المحظورة",
-        "errors": "الأخطاء"
+        "errors": "الأخطاء",
+        "cacheSwitch": "تغييرات النموذج",
+        "cacheSwitchRewritten": "{{tokens}} رمز أُعيدت كتابته في الذاكرة المؤقتة"
       },
       "table": {
         "rank": "الترتيب",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "الرموز والتكلفة",
         "performanceAndOutcome": "الأداء والنتيجة",
         "traceLog": "سجل التتبّع",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "تغيير النموذج"
       },
       "fields": {
         "recordId": "معرّف السجل",
@@ -3547,6 +3552,15 @@
         "summaryModel": "نموذج الملخص",
         "summaryCost": "تكلفة الملخص",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "النموذج السابق",
+        "context": "السياق المخزن مؤقتاً قبله",
+        "rewritten": "الرموز المعاد كتابتها",
+        "cost": "تكلفة التغيير",
+        "reason": "السبب",
+        "reasonModelChange": "انتقلت المحادثة إلى نموذج آخر خلال مدة صلاحية الذاكرة المؤقتة.",
+        "unknown": "غير متاح"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "بوابة",
       "anonymous": "مجهول",
-      "byUser": "رمز شخصي"
+      "byUser": "رمز شخصي",
+      "cacheSwitch": "تغيير النموذج",
+      "cacheSwitchHint": "أعادت هذه المكالمة توجيه المحادثة إلى نموذج آخر: كُتب السياق المخزن مؤقتاً على {{model}} من جديد."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

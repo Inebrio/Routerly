@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "எந்த அமர்வும்",
         "endUserPlaceholder": "எந்த இறுதிப் பயனரும்",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "மாடல் மாற்றம்",
+        "cacheSwitchOn": "மாடல் மாற்றங்கள் மட்டும்"
       },
       "caller": {
         "all": "सभी",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly வழித்தடத்தை முடிவு செய்ய செய்யும் மாடல் அழைப்புகள், வழித்தடப்பட்ட கோரிக்கைகள் அல்ல",
         "guardrailCalls": "गार्डरेल कॉल",
         "blockedCalls": "ब्लॉक किए गए कॉल",
-        "errors": "त्रुटियाँ"
+        "errors": "त्रुटियाँ",
+        "cacheSwitch": "மாடல் மாற்றங்கள்",
+        "cacheSwitchRewritten": "கேஷில் மீண்டும் எழுதப்பட்ட {{tokens}} டோக்கன்கள்"
       },
       "table": {
         "rank": "रैंक",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "टोकन और लागत",
         "performanceAndOutcome": "प्रदर्शन और परिणाम",
         "traceLog": "ट्रेस लॉग",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "மாடல் மாற்றம்"
       },
       "fields": {
         "recordId": "रिकॉर्ड आईडी",
@@ -3547,6 +3552,15 @@
         "summaryModel": "சுருக்க மாடல்",
         "summaryCost": "சுருக்க செலவு",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "முந்தைய மாடல்",
+        "context": "இதற்கு முன் கேஷ் செய்யப்பட்ட சூழல்",
+        "rewritten": "மீண்டும் எழுதப்பட்ட டோக்கன்கள்",
+        "cost": "மாற்றத்தின் செலவு",
+        "reason": "காரணம்",
+        "reasonModelChange": "கேஷின் ஆயுட்காலத்திற்குள் உரையாடல் வேறொரு மாடலுக்கு மாறியது.",
+        "unknown": "கிடைக்கவில்லை"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "கேட்வே",
       "anonymous": "அனானிமஸ்",
-      "byUser": "தனிப்பட்ட டோக்கன்"
+      "byUser": "தனிப்பட்ட டோக்கன்",
+      "cacheSwitch": "மாடல் மாற்றம்",
+      "cacheSwitchHint": "இந்த அழைப்பு உரையாடலை வேறொரு மாடலுக்கு நகர்த்தியது: {{model}} இல் கேஷ் செய்யப்பட்ட சூழல் மீண்டும் எழுதப்பட்டது."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

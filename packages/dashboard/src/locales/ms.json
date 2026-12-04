@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Mana-mana sesi",
         "endUserPlaceholder": "Mana-mana pengguna akhir",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Perubahan model",
+        "cacheSwitchOn": "Perubahan model sahaja"
       },
       "caller": {
         "all": "Semua",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Panggilan model yang dibuat Routerly untuk memutuskan penghalaan, bukan permintaan yang dihalakan",
         "guardrailCalls": "Panggilan penjaga",
         "blockedCalls": "Panggilan diblokir",
-        "errors": "Kesalahan"
+        "errors": "Kesalahan",
+        "cacheSwitch": "Perubahan model",
+        "cacheSwitchRewritten": "{{tokens}} token ditulis semula dalam cache"
       },
       "table": {
         "rank": "Peringkat",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Token & biaya",
         "performanceAndOutcome": "Performa & hasil",
         "traceLog": "Log jejak",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Perubahan model"
       },
       "fields": {
         "recordId": "ID catatan",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Model ringkasan",
         "summaryCost": "Kos ringkasan",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Model sebelumnya",
+        "context": "Konteks yang di-cache sebelum ini",
+        "rewritten": "Token yang ditulis semula",
+        "cost": "Kos perubahan",
+        "reason": "Sebab",
+        "reasonModelChange": "Perbualan beralih ke model lain dalam tempoh hayat cache.",
+        "unknown": "tiada"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
-      "byUser": "Token peribadi"
+      "byUser": "Token peribadi",
+      "cacheSwitch": "Perubahan model",
+      "cacheSwitchHint": "Panggilan ini memindahkan perbualan ke model lain: konteks yang di-cache pada {{model}} ditulis semula."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

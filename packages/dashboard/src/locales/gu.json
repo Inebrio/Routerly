@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "કોઈપણ સેશન",
         "endUserPlaceholder": "કોઈપણ અંતિમ વપરાશકર્તા",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "મોડેલ બદલાયું",
+        "cacheSwitchOn": "ફક્ત મોડેલ બદલાવ"
       },
       "caller": {
         "all": "બધા",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly રૂટિંગ નક્કી કરવા માટે કરે છે તે મોડેલ કૉલ, રૂટ થયેલી વિનંતીઓ નહીં",
         "guardrailCalls": "ગાર્ડરેલ કૉલ્સ",
         "blockedCalls": "બ્લોક કરાયું કૉલ્સ",
-        "errors": "ભૂલો"
+        "errors": "ભૂલો",
+        "cacheSwitch": "મોડેલ બદલાવ",
+        "cacheSwitchRewritten": "કૅશમાં ફરી લખાયેલા {{tokens}} ટોકન"
       },
       "table": {
         "rank": "રેંક",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "ટોકન્સ અને ખર્ચ",
         "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
         "traceLog": "ટ્રેસ લોગ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "મોડેલ બદલાયું"
       },
       "fields": {
         "recordId": "રેકોર્ડ ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "સારાંશ મોડલ",
         "summaryCost": "સારાંશ ખર્ચ",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "અગાઉનું મોડેલ",
+        "context": "પહેલાંનો કૅશ થયેલો સંદર્ભ",
+        "rewritten": "ફરી લખાયેલા ટોકન",
+        "cost": "બદલાવનો ખર્ચ",
+        "reason": "કારણ",
+        "reasonModelChange": "કૅશના જીવનકાળ દરમિયાન વાતચીત બીજા મોડેલ પર ગઈ.",
+        "unknown": "ઉપલબ્ધ નથી"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "ગેટવે",
       "anonymous": "અનામી",
-      "byUser": "વ્યક્તિગત ટોકન"
+      "byUser": "વ્યક્તિગત ટોકન",
+      "cacheSwitch": "મોડેલ બદલાયું",
+      "cacheSwitchHint": "આ કૉલે વાતચીતને બીજા મોડેલ પર ખસેડી: {{model}} પર કૅશ થયેલો સંદર્ભ ફરીથી લખાયો."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

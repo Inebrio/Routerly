@@ -48,8 +48,8 @@ import { stripSystemReminders } from './request-content.js';
 
 const loopStore = new Map<string, RoutingMemoryEntry>();
 
-type LoopMessage = { role?: string; content?: unknown };
-type LoopRequest = { messages?: LoopMessage[] };
+export type LoopMessage = { role?: string; content?: unknown };
+export type LoopRequest = { messages?: LoopMessage[] };
 
 const REMINDER_TAG = '<system-reminder>';
 /** Blocks that carry new user input on their own (an image or a file, no text needed). */
@@ -65,7 +65,7 @@ function isReminderOnlyText(b: unknown): boolean {
 }
 
 /** A user message carries new input when it has non-reminder text or an image/file block. */
-function carriesNewInput(content: unknown): boolean {
+export function carriesNewInput(content: unknown): boolean {
   if (typeof content === 'string') return content.includes(REMINDER_TAG) ? stripSystemReminders(content) !== '' : content !== '';
   if (!Array.isArray(content)) return false;
   return content.some(b => {
@@ -99,7 +99,7 @@ function turnStart(msgs: LoopMessage[]): number {
  * Normalises what changes between rounds without changing the turn: reminders added by the
  * client, `cache_control` markers that move to the last blocks. Other content is kept as is.
  */
-function normalizeForKey(v: unknown): unknown {
+export function normalizeForKey(v: unknown): unknown {
   if (typeof v === 'string') return v.includes(REMINDER_TAG) ? stripSystemReminders(v) : v;
   if (Array.isArray(v)) return v.filter(b => !isReminderOnlyText(b)).map(normalizeForKey);
   if (v && typeof v === 'object') {

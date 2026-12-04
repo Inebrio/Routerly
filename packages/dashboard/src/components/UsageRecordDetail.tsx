@@ -153,6 +153,22 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         )}
       </div>
 
+      {/* Model change: the conversation's cached context was on another model and was written again here (ROUT-1108) */}
+      {record.cacheSwitch && (
+        <div className="card" style={{ padding: 24 }} data-testid="cache-switch-block">
+          <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            {t('usage.record.sections.cacheSwitch')}
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
+            <Field label={t('usage.record.cacheSwitch.from')} value={record.cacheSwitch.fromModel} mono />
+            <Field label={t('usage.record.cacheSwitch.context')} value={record.cacheSwitch.contextTokens.toLocaleString()} />
+            <Field label={t('usage.record.cacheSwitch.rewritten')} value={record.cacheSwitch.rewrittenTokens == null ? t('usage.record.cacheSwitch.unknown') : record.cacheSwitch.rewrittenTokens.toLocaleString()} />
+            <Field label={t('usage.record.cacheSwitch.cost')} value={record.cacheSwitch.cost == null ? t('usage.record.cacheSwitch.unknown') : `$${record.cacheSwitch.cost.toFixed(6)}`} />
+            <Field label={t('usage.record.cacheSwitch.reason')} value={t('usage.record.cacheSwitch.reasonModelChange')} />
+          </div>
+        </div>
+      )}
+
       {/* Compactor: what the router did to fit the request into the model window */}
       {record.compactor && (
         <div className="card" style={{ padding: 24 }} data-testid="compactor-block">

@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Any session",
         "endUserPlaceholder": "Any end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Model change",
+        "cacheSwitchOn": "Model changes only"
       },
       "caller": {
         "all": "All",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Calls to models that Routerly makes to decide routing, not the routed requests",
         "guardrailCalls": "Guardrail calls",
         "blockedCalls": "Blocked calls",
-        "errors": "Errors"
+        "errors": "Errors",
+        "cacheSwitch": "Model changes",
+        "cacheSwitchRewritten": "{{tokens}} tokens rewritten in cache"
       },
       "table": {
         "rank": "Rank",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens & cost",
         "performanceAndOutcome": "Performance & outcome",
         "traceLog": "Trace log",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Model change"
       },
       "fields": {
         "recordId": "Record ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Summary model",
         "summaryCost": "Summary cost",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Previous model",
+        "context": "Cached context before",
+        "rewritten": "Tokens rewritten",
+        "cost": "Cost of the change",
+        "reason": "Reason",
+        "reasonModelChange": "The conversation moved to another model within the cache lifetime.",
+        "unknown": "n/a"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token"
+      "byUser": "Personal token",
+      "cacheSwitch": "Model change",
+      "cacheSwitchHint": "This call moved the conversation to another model: the context cached on {{model}} was written again."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

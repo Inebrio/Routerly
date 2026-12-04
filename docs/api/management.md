@@ -2373,6 +2373,7 @@ Query parameters:
 | `offset` | number | Pagination offset |
 | `savings` | string | `1` adds the [savings block](#savings-block) to the response. Off by default: the computation is only paid for by the callers that show it |
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
+| `cacheSwitch` | string | `true` keeps only the calls that moved their conversation to another model while its prompt cache was warm (see [Model changes](#model-changes)). `summary.cacheSwitch` always counts the window, or the filtered set when the filter is on |
 
 `callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
@@ -2555,6 +2556,32 @@ The cost figure is exact arithmetic on the observed token counts, but a differen
 :::
 
 The same block is rendered by [`routerly report savings`](../cli/commands.md#routerly-report-savings) and by the router's [Dashboard tab](../dashboard/routers.md#dashboard-tab).
+
+### Model changes
+
+Every response carries `summary.cacheSwitch` (ROUT-1108): the prompt-cache cost of model changes over the records it counts. Records that switched carry `cacheSwitch` too, and `GET /api/timeline` takes the same `cacheSwitch=true` filter and marks each event.
+
+```json
+{
+  "summary": {
+    "cacheSwitch": {
+      "uncachedInputTokens": 1500,
+      "switches": 2,
+      "rewrittenTokens": 300,
+      "unknownTokenSwitches": 1,
+      "cost": 0.0004,
+      "unpricedSwitches": 0
+    }
+  }
+}
+```
+
+- `uncachedInputTokens`: input tokens the answered calls did not read from cache, over calls whose token counts are known.
+- `switches`: calls that moved their conversation to another model.
+- `rewrittenTokens`: tokens those calls wrote again into cache, over the switches whose counts are known; `unknownTokenSwitches` counts the others.
+- `cost`: USD of the switches whose cost is known, `null` when none is. `unpricedSwitches` counts those with tokens known but no price.
+
+A record's `cacheSwitch` has `fromModel`, `contextTokens` (the context the previous model had cached), `rewrittenTokens` and `cost` (both `null` when unknown), and `reason: "model_change"`. `GET /api/usage?series=1` adds `cacheSwitchSeries`: the same summary per bucket. The permission is `report:read`, as for the rest of the usage endpoint.
 
 ### Savings series
 

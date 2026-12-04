@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "هر نشست",
         "endUserPlaceholder": "هر کاربر نهایی",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "تغییر مدل",
+        "cacheSwitchOn": "فقط تغییرهای مدل"
       },
       "caller": {
         "all": "همه",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "فراخوانی مدل‌هایی که Routerly برای تصمیم‌گیری درباره مسیریابی انجام می‌دهد، نه درخواست‌های مسیریابی‌شده",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
-        "errors": "خطاها"
+        "errors": "خطاها",
+        "cacheSwitch": "تغییرهای مدل",
+        "cacheSwitchRewritten": "{{tokens}} توکن در حافظهٔ پنهان دوباره نوشته شد"
       },
       "table": {
         "rank": "رتبه",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "توکن‌ها و هزینه",
         "performanceAndOutcome": "عملکرد و نتیجه",
         "traceLog": "گزارش ردیابی",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "تغییر مدل"
       },
       "fields": {
         "recordId": "شناسه رکورد",
@@ -3547,6 +3552,15 @@
         "summaryModel": "مدل خلاصه‌سازی",
         "summaryCost": "هزینه خلاصه‌سازی",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "مدل قبلی",
+        "context": "زمینهٔ ذخیره‌شدهٔ پیشین",
+        "rewritten": "توکن‌های دوباره‌نوشته‌شده",
+        "cost": "هزینهٔ تغییر",
+        "reason": "دلیل",
+        "reasonModelChange": "گفتگو در طول عمر حافظهٔ پنهان به مدل دیگری رفت.",
+        "unknown": "موجود نیست"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "درگاه",
       "anonymous": "ناشناس",
-      "byUser": "توکن شخصی"
+      "byUser": "توکن شخصی",
+      "cacheSwitch": "تغییر مدل",
+      "cacheSwitchHint": "این فراخوانی گفتگو را به مدل دیگری منتقل کرد: زمینهٔ ذخیره‌شده در حافظهٔ پنهان {{model}} دوباره نوشته شد."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

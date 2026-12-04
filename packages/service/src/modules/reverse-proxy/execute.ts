@@ -50,6 +50,7 @@ import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
+import type { ConversationTurn } from '../routing/conversationCache.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
 
@@ -90,6 +91,8 @@ export interface LLMCallContext {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this attempt's request */
   compactor?: CompactorCallStat;
+  /** Conversation the request belongs to (ROUT-1108): settled by the usage record of the answered call. */
+  conversationTurn?: ConversationTurn;
   /** Experiment that routed this call, and the variant it drew (T71) */
   experiment?: { id: string; variantId: string };
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
@@ -604,6 +607,7 @@ export async function llmChat(
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -646,6 +650,7 @@ export async function llmChat(
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -913,6 +918,7 @@ export async function llmStream(
         ...(ctx.tags ? { tags: ctx.tags } : {}),
         ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
         ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+        ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
         ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
@@ -1007,6 +1013,7 @@ export async function llmMessages(
       ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
       latencyMs,
       ttftMs: latencyMs,
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -1018,6 +1025,7 @@ export async function llmMessages(
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -1055,6 +1063,7 @@ export async function llmMessages(
       ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),

@@ -6,6 +6,7 @@ import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
+import { cacheSwitchOf, settleConversationTurn, type ConversationTurn } from '../routing/conversationCache.js';
 
 export interface TrackUsageParams {
   routerId: string;
@@ -60,6 +61,8 @@ export interface TrackUsageParams {
   routedBy?: 'exception';
   /** Call configuration applied to this call (tier, applied, skipped); absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Conversation the call belongs to, read at routing time (ROUT-1108): remembers the model that cached its context and flags a cache miss caused by a model change. */
+  conversationTurn?: ConversationTurn;
 }
 
 /**
@@ -95,6 +98,26 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.cachedInputTokens,
       params.cacheCreationInputTokens,
     );
+
+  // Conversation cache (ROUT-1108): a compacted history is forgotten, not remembered. Only an answered call counts.
+  const turn = params.conversationTurn;
+  const answered = params.outcome === 'success' && model !== undefined;
+  const cacheSwitch = turn && answered && params.compactor === undefined
+    ? cacheSwitchOf(turn, {
+      model,
+      inputTokens: params.inputTokens,
+      cachedInputTokens: params.cachedInputTokens ?? 0,
+      cacheCreationInputTokens: params.cacheCreationInputTokens ?? 0,
+      tokensUnknown: params.tokensUnknown === true,
+    })
+    : undefined;
+  if (turn && answered) {
+    settleConversationTurn(turn, {
+      model: model.id,
+      cacheTokens: params.tokensUnknown ? 0 : (params.cachedInputTokens ?? 0) + (params.cacheCreationInputTokens ?? 0),
+      compacted: params.compactor !== undefined,
+    });
+  }
 
   const record: UsageRecord = {
     id: uuidv4(),
@@ -133,6 +156,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
+    ...(cacheSwitch ? { cacheSwitch } : {}),
   };
 
   // A trace still open keeps growing (response guardrails, PII on the answer,

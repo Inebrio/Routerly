@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Hvilken som helst økt",
         "endUserPlaceholder": "Hvilken som helst sluttbruker",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modellendring",
+        "cacheSwitchOn": "Bare modellendringer"
       },
       "caller": {
         "all": "Alle",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Modellkall som Routerly gjør for å bestemme rutingen, ikke de rutede forespørslene",
         "guardrailCalls": "Sikrings-anrop",
         "blockedCalls": "Blokkerte anrop",
-        "errors": "Feil"
+        "errors": "Feil",
+        "cacheSwitch": "Modellendringer",
+        "cacheSwitchRewritten": "{{tokens}} tokens skrevet på nytt i hurtigbufferen"
       },
       "table": {
         "rank": "Rangering",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens og kostnad",
         "performanceAndOutcome": "Ytelse og utfall",
         "traceLog": "Spor logg",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modellendring"
       },
       "fields": {
         "recordId": "Posten-ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Oppsummeringsmodell",
         "summaryCost": "Oppsummeringskostnad",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Forrige modell",
+        "context": "Hurtigbufret kontekst før",
+        "rewritten": "Tokens skrevet på nytt",
+        "cost": "Kostnad for endringen",
+        "reason": "Årsak",
+        "reasonModelChange": "Samtalen gikk over til en annen modell innenfor hurtigbufferens levetid.",
+        "unknown": "ikke tilgjengelig"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personlig token"
+      "byUser": "Personlig token",
+      "cacheSwitch": "Modellendring",
+      "cacheSwitchHint": "Dette kallet flyttet samtalen til en annen modell: konteksten som var hurtigbufret for {{model}} ble skrevet på nytt."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

@@ -368,8 +368,8 @@ describe('usageSummaryTool', () => {
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
     const fixture = [
-      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, outputTokens: 40 },
-      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, outputTokens: 40, outcome: 'success' },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10, outcome: 'success' },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
@@ -388,6 +388,21 @@ describe('usageSummaryTool', () => {
       cost: 0.75,
       inputTokens: 150,
       outputTokens: 50,
+      cacheSwitch: { uncachedInputTokens: 150, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
+    })
+  })
+
+  it('reports model changes in the cache with the same figures as GET /api/usage (ROUT-1108)', async () => {
+    const now = Date.now()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 1000, outputTokens: 40, cachedInputTokens: 200, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change' } },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.1, inputTokens: 100, outputTokens: 10, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 50, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+    ] as unknown as Awaited<ReturnType<typeof readUsageRecords>>)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx)
+    expect(JSON.parse(res.content[0]!.text).cacheSwitch).toEqual({
+      uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
     })
   })
 

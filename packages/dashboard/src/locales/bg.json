@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Всяка сесия",
         "endUserPlaceholder": "Всеки краен потребител",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Смяна на модел",
+        "cacheSwitchOn": "Само смени на модел"
       },
       "caller": {
         "all": "Всички",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Извиквания към модели, които Routerly прави, за да реши маршрутирането, а не маршрутираните заявки",
         "guardrailCalls": "Заявки на ограничителя",
         "blockedCalls": "Блокирани заявки",
-        "errors": "Грешки"
+        "errors": "Грешки",
+        "cacheSwitch": "Смени на модел",
+        "cacheSwitchRewritten": "{{tokens}} токена, записани отново в кеша"
       },
       "table": {
         "rank": "Ранг",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Токени и разход",
         "performanceAndOutcome": "Производителност и резултат",
         "traceLog": "Дневник на трасето",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Смяна на модел"
       },
       "fields": {
         "recordId": "ID на записа",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Модел за обобщение",
         "summaryCost": "Цена на обобщението",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Предишен модел",
+        "context": "Кеширан контекст преди това",
+        "rewritten": "Токени, записани отново",
+        "cost": "Цена на смяната",
+        "reason": "Причина",
+        "reasonModelChange": "Разговорът премина към друг модел в рамките на живота на кеша.",
+        "unknown": "н/п"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Шлюз",
       "anonymous": "Анонимен",
-      "byUser": "Личен токен"
+      "byUser": "Личен токен",
+      "cacheSwitch": "Смяна на модел",
+      "cacheSwitchHint": "Това извикване премести разговора към друг модел: контекстът, кеширан при {{model}}, беше записан отново."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

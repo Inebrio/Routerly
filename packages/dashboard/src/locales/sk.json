@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Akákoľvek relácia",
         "endUserPlaceholder": "Akýkoľvek koncový používateľ",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Zmena modelu",
+        "cacheSwitchOn": "Iba zmeny modelu"
       },
       "caller": {
         "all": "Všetky",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Volania modelov, ktoré Routerly robí na rozhodnutie o smerovaní, nie smerované požiadavky",
         "guardrailCalls": "Volania chránidla",
         "blockedCalls": "Zablokované volania",
-        "errors": "Chyby"
+        "errors": "Chyby",
+        "cacheSwitch": "Zmeny modelu",
+        "cacheSwitchRewritten": "{{tokens}} tokenov znovu zapísaných do cache"
       },
       "table": {
         "rank": "Poradie",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledok",
         "traceLog": "Stopa záznam",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Zmena modelu"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Súhrnný model",
         "summaryCost": "Súhrnné náklady",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Predchádzajúci model",
+        "context": "Kontext v cache predtým",
+        "rewritten": "Znovu zapísané tokeny",
+        "cost": "Náklad zmeny",
+        "reason": "Dôvod",
+        "reasonModelChange": "Konverzácia prešla na iný model počas platnosti cache.",
+        "unknown": "n/a"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Brána",
       "anonymous": "Anonymný",
-      "byUser": "Osobný token"
+      "byUser": "Osobný token",
+      "cacheSwitch": "Zmena modelu",
+      "cacheSwitchHint": "Toto volanie presunulo konverzáciu na iný model: kontext uložený v cache pre {{model}} bol zapísaný znova."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

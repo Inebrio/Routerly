@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Elke sessie",
         "endUserPlaceholder": "Elke eindgebruiker",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modelwijziging",
+        "cacheSwitchOn": "Alleen modelwijzigingen"
       },
       "caller": {
         "all": "Alles",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Modelaanroepen die Routerly doet om de routering te bepalen, niet de doorgestuurde verzoeken",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
-        "errors": "Fouten"
+        "errors": "Fouten",
+        "cacheSwitch": "Modelwijzigingen",
+        "cacheSwitchRewritten": "{{tokens}} tokens opnieuw geschreven in de cache"
       },
       "table": {
         "rank": "Rang",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens & kosten",
         "performanceAndOutcome": "Prestatie & uitkomst",
         "traceLog": "Tracelogboek",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modelwijziging"
       },
       "fields": {
         "recordId": "Record-ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Samenvattingsmodel",
         "summaryCost": "Samenvattingskosten",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Vorig model",
+        "context": "Eerder gecachte context",
+        "rewritten": "Opnieuw geschreven tokens",
+        "cost": "Kosten van de wijziging",
+        "reason": "Reden",
+        "reasonModelChange": "Het gesprek ging binnen de levensduur van de cache naar een ander model.",
+        "unknown": "n.v.t."
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anoniem",
-      "byUser": "Persoonlijk token"
+      "byUser": "Persoonlijk token",
+      "cacheSwitch": "Modelwijziging",
+      "cacheSwitchHint": "Deze aanroep verplaatste het gesprek naar een ander model: de context in de cache van {{model}} is opnieuw geschreven."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

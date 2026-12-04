@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Bármely munkamenet",
         "endUserPlaceholder": "Bármely végfelhasználó",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modellváltás",
+        "cacheSwitchOn": "Csak modellváltások"
       },
       "caller": {
         "all": "Összes",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "A Routerly által az útvonal eldöntéséhez végzett modellhívások, nem az útvonalazott kérések",
         "guardrailCalls": "Örtorny hívások",
         "blockedCalls": "Letiltott hívások",
-        "errors": "Hibák"
+        "errors": "Hibák",
+        "cacheSwitch": "Modellváltások",
+        "cacheSwitchRewritten": "{{tokens}} token íródott újra a gyorsítótárba"
       },
       "table": {
         "rank": "Rang",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokenek és költség",
         "performanceAndOutcome": "Teljesítmény és eredmény",
         "traceLog": "Nyom napló",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modellváltás"
       },
       "fields": {
         "recordId": "Rekord azonosítója",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Összefoglaló modell",
         "summaryCost": "Összefoglaló költség",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Előző modell",
+        "context": "Korábban gyorsítótárazott kontextus",
+        "rewritten": "Újraírt tokenek",
+        "cost": "A váltás költsége",
+        "reason": "Ok",
+        "reasonModelChange": "A beszélgetés a gyorsítótár élettartamán belül másik modellre került.",
+        "unknown": "nincs adat"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
-      "byUser": "Személyes token"
+      "byUser": "Személyes token",
+      "cacheSwitch": "Modellváltás",
+      "cacheSwitchHint": "Ez a hívás másik modellre vitte a beszélgetést: a(z) {{model}} gyorsítótárában tárolt kontextus újra íródott."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

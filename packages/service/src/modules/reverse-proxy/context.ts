@@ -15,6 +15,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { ConversationTurn } from '../routing/conversationCache.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -94,6 +95,8 @@ export interface ProxyContext {
   skipAttempt?: string | undefined
   /** Pristine `messages` of the request, cloned by `compactor.apply` before its first rewrite and restored before every later attempt. */
   compactorSnapshot?: { messages: Message[] }
+  /** Conversation the request belongs to, read at routing time (ROUT-1108); the usage record of the answered call settles it. */
+  conversationTurn?: ConversationTurn
   /** What `compactor.apply` did to the current attempt (the last attempt's wins); threaded into the usage record. Unset when it did not compact. */
   compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */

@@ -33,6 +33,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
+    ...(r.cacheSwitch ? { cacheSwitch: r.cacheSwitch } : {}),
   };
 }
 

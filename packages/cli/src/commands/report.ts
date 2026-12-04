@@ -44,6 +44,16 @@ interface UsageByModel {
   errors: number;
 }
 
+/** Same shape as `summary.cacheSwitch` of GET /api/usage (ROUT-1108). */
+interface CacheSwitchFigures {
+  uncachedInputTokens: number;
+  switches: number;
+  rewrittenTokens: number;
+  unknownTokenSwitches: number;
+  cost: number | null;
+  unpricedSwitches: number;
+}
+
 interface UsageResponse {
   /** Requests still being served (no tokens or cost yet). */
   inFlight?: InFlightRequest[];
@@ -62,6 +72,8 @@ interface UsageResponse {
     routingCost?: number | null;
     completionCost?: number | null;
     guardrailCost?: number | null;
+    /** Prompt-cache cost of model changes in the window (ROUT-1108). */
+    cacheSwitch?: CacheSwitchFigures;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -269,8 +281,9 @@ Examples:
     .option('--end-user <id>', 'Filter by end-user ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
     .option('--tag <key=value>', 'Filter by tag (key=value)')
+    .option('--cache-switch', 'Only calls that moved their conversation to another model and rewrote its cached context')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; router?: string; type?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; json?: boolean }) => {
+    .action(async (opts: { period: string; router?: string; type?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: opts.period });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -283,6 +296,7 @@ Examples:
           const [key, value] = opts.tag.split('=');
           if (key && value) params.set(`tag[${key}]`, value);
         }
+        if (opts.cacheSwitch) params.set('cacheSwitch', 'true');
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
 
@@ -325,6 +339,12 @@ Examples:
         if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
+        const cs = s.cacheSwitch;
+        if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
+          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
+          const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${cs.uncachedInputTokens.toLocaleString('en-US')} tokens`));
+        }
 
         // What `--type` has to choose from in this window (T210): the flag takes
         // six values while most instances only ever serve one or two, and a list

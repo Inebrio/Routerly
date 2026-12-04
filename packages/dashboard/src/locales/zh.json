@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "任意会话",
         "endUserPlaceholder": "任意终端用户",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "模型切换",
+        "cacheSwitchOn": "仅模型切换"
       },
       "caller": {
         "all": "全部",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly 为决定路由而调用的模型，不是被路由的请求",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
-        "errors": "错误"
+        "errors": "错误",
+        "cacheSwitch": "模型切换",
+        "cacheSwitchRewritten": "缓存中重新写入的 {{tokens}} 个令牌"
       },
       "table": {
         "rank": "排名",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "令牌和成本",
         "performanceAndOutcome": "性能和结果",
         "traceLog": "跟踪日志",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "模型切换"
       },
       "fields": {
         "recordId": "记录ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "摘要模型",
         "summaryCost": "摘要成本",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "上一个模型",
+        "context": "切换前缓存的上下文",
+        "rewritten": "重新写入的令牌",
+        "cost": "切换成本",
+        "reason": "原因",
+        "reasonModelChange": "会话在缓存有效期内切换到了另一个模型。",
+        "unknown": "不可用"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "网关",
       "anonymous": "匿名",
-      "byUser": "个人令牌"
+      "byUser": "个人令牌",
+      "cacheSwitch": "模型切换",
+      "cacheSwitchHint": "此次调用将会话切换到了另一个模型：{{model}} 上缓存的上下文被重新写入。"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

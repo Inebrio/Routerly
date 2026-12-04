@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "모든 세션",
         "endUserPlaceholder": "모든 최종 사용자",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "모델 변경",
+        "cacheSwitchOn": "모델 변경만"
       },
       "caller": {
         "all": "모두",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Routerly가 라우팅을 결정하려고 호출하는 모델 호출이며, 라우팅된 요청은 아님",
         "guardrailCalls": "가드레일 호출",
         "blockedCalls": "차단된 호출",
-        "errors": "오류"
+        "errors": "오류",
+        "cacheSwitch": "모델 변경",
+        "cacheSwitchRewritten": "캐시에 다시 기록된 토큰 {{tokens}}개"
       },
       "table": {
         "rank": "순위",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "토큰 & 비용",
         "performanceAndOutcome": "성능 & 결과",
         "traceLog": "추적 로그",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "모델 변경"
       },
       "fields": {
         "recordId": "기록 ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "이전 모델",
+        "context": "이전에 캐시된 컨텍스트",
+        "rewritten": "다시 기록된 토큰",
+        "cost": "변경 비용",
+        "reason": "이유",
+        "reasonModelChange": "캐시 수명 안에 대화가 다른 모델로 옮겨졌습니다.",
+        "unknown": "해당 없음"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "게이트웨이",
       "anonymous": "익명",
-      "byUser": "개인 토큰"
+      "byUser": "개인 토큰",
+      "cacheSwitch": "모델 변경",
+      "cacheSwitchHint": "이 호출로 대화가 다른 모델로 옮겨졌습니다. {{model}}에 캐시된 컨텍스트가 다시 기록되었습니다."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

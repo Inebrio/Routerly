@@ -237,7 +237,7 @@ export function computeSavings(
 }
 
 /** Bucket key of a record: `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day. */
-const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
+export const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
   bucket === 'hour' ? timestamp.slice(0, 13) : timestamp.slice(0, 10);
 
 /**

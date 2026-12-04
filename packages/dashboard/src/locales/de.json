@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Beliebige Sitzung",
         "endUserPlaceholder": "Beliebiger Endbenutzer",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modellwechsel",
+        "cacheSwitchOn": "Nur Modellwechsel"
       },
       "caller": {
         "all": "Alle",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Modellaufrufe, die Routerly zur Entscheidung über das Routing macht, nicht die weitergeleiteten Anfragen",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
-        "errors": "Fehler"
+        "errors": "Fehler",
+        "cacheSwitch": "Modellwechsel",
+        "cacheSwitchRewritten": "{{tokens}} Tokens im Cache neu geschrieben"
       },
       "table": {
         "rank": "Rang",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens & Kosten",
         "performanceAndOutcome": "Leistung & Ergebnis",
         "traceLog": "Spurprotokoll",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modellwechsel"
       },
       "fields": {
         "recordId": "Datensatz-ID",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Vorheriges Modell",
+        "context": "Zuvor gecachter Kontext",
+        "rewritten": "Neu geschriebene Tokens",
+        "cost": "Kosten des Wechsels",
+        "reason": "Grund",
+        "reasonModelChange": "Die Unterhaltung wechselte innerhalb der Cache-Laufzeit auf ein anderes Modell.",
+        "unknown": "k. A."
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token"
+      "byUser": "Persönliches Token",
+      "cacheSwitch": "Modellwechsel",
+      "cacheSwitchHint": "Dieser Aufruf hat die Unterhaltung auf ein anderes Modell verschoben: Der im Cache von {{model}} gespeicherte Kontext wurde neu geschrieben."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

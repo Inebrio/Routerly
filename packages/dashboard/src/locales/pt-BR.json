@@ -3427,7 +3427,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Qualquer sessão",
         "endUserPlaceholder": "Qualquer usuário final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Troca de modelo",
+        "cacheSwitchOn": "Apenas trocas de modelo"
       },
       "caller": {
         "all": "Tudo",
@@ -3458,7 +3460,9 @@
         "routerCallsHint": "Chamadas a modelos feitas pelo Routerly para decidir o roteamento, não as requisições roteadas",
         "guardrailCalls": "Chamadas de guardrail",
         "blockedCalls": "Chamadas bloqueadas",
-        "errors": "Erros"
+        "errors": "Erros",
+        "cacheSwitch": "Trocas de modelo",
+        "cacheSwitchRewritten": "{{tokens}} tokens regravados no cache"
       },
       "table": {
         "rank": "Classificação",
@@ -3504,7 +3508,8 @@
         "tokensAndCost": "Tokens e custo",
         "performanceAndOutcome": "Desempenho e resultado",
         "traceLog": "Log de rastreamento",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Troca de modelo"
       },
       "fields": {
         "recordId": "ID do registro",
@@ -3547,6 +3552,15 @@
         "summaryModel": "Modelo de resumo",
         "summaryCost": "Custo do resumo",
         "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Modelo anterior",
+        "context": "Contexto em cache antes",
+        "rewritten": "Tokens regravados",
+        "cost": "Custo da troca",
+        "reason": "Motivo",
+        "reasonModelChange": "A conversa passou para outro modelo durante a validade do cache.",
+        "unknown": "n/d"
       }
     }
   },
@@ -3589,7 +3603,9 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anônimo",
-      "byUser": "Token pessoal"
+      "byUser": "Token pessoal",
+      "cacheSwitch": "Troca de modelo",
+      "cacheSwitchHint": "Esta chamada levou a conversa para outro modelo: o contexto em cache de {{model}} foi gravado novamente."
     },
     "event": {
       "attemptN": "Attempt {{n}}",

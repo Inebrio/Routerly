@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -740,6 +740,8 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
   compactor?: CompactorCallStat;
+  /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). */
+  cacheSwitch?: CacheSwitchStat;
 }
 
 import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
@@ -756,6 +758,8 @@ export interface UsageStats {
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
+    /** Prompt-cache cost of model changes over the filtered window (ROUT-1108). */
+    cacheSwitch?: CacheSwitchSummary;
     latencyMedianMs?: number; latencyP95Ms?: number;
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
@@ -792,6 +796,8 @@ export interface GetUsageOptions {
   outcome?: string;
   sessionId?: string;
   endUserId?: string;
+  /** Only calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: boolean;
   /** `key=value`, same syntax as the CLI `--tag`. Anything without both parts is ignored. */
   tag?: string;
   /** Ask the service for the counterfactual block. Costs a config read, so opt in. */
@@ -815,6 +821,7 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.outcome  && opts.outcome  !== 'all') params.set('outcome',  opts.outcome);
   if (opts?.sessionId) params.set('sessionId', opts.sessionId);
   if (opts?.endUserId) params.set('endUserId', opts.endUserId);
+  if (opts?.cacheSwitch) params.set('cacheSwitch', 'true');
   const eq = opts?.tag?.indexOf('=') ?? -1;
   if (opts?.tag && eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
   if (opts?.savings) params.set('savings', '1');
@@ -833,6 +840,8 @@ export interface TimelineFilters {
   outcome?: string;
   modelIds?: string[];
   requestType?: string;
+  /** `'true'` keeps only the calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: string;
   /** `key=value`, as the Usage tag filter */
   tag?: string;
   page?: number;
