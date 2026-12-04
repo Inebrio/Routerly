@@ -748,6 +748,17 @@
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "promotionGuard": {
+        "title": "Bez povýšení",
+        "requested": "Požadovaný model",
+        "matched": "Model tohoto routeru",
+        "ceiling": "Cenový strop (průměr vstupu a výstupu)",
+        "perMillion": "{{price}} za 1M tokenů",
+        "unknown": "Cena neznámá",
+        "noCeiling": "Požadovaný model nemá cenu: žádný model nebyl vynechán.",
+        "excluded": "Vynechané, protože stojí víc",
+        "keptUnknown": "Ponechané, cena neznámá (nelze porovnat)"
       }
     },
     "rankingAlgorithm": {

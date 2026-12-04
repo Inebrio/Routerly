@@ -748,6 +748,17 @@
         "routerResponse": "Jibu la router",
         "modelRequest": "Ombi kwa modeli",
         "modelResponse": "Jibu la modeli"
+      },
+      "promotionGuard": {
+        "title": "Hakuna kupandishwa",
+        "requested": "Modeli iliyoombwa",
+        "matched": "Modeli ya kipanga njia hiki",
+        "ceiling": "Kikomo cha bei (wastani wa ingizo na towe)",
+        "perMillion": "{{price}} kwa tokeni 1M",
+        "unknown": "Bei haijulikani",
+        "noCeiling": "Modeli iliyoombwa haina bei: hakuna modeli iliyoachwa.",
+        "excluded": "Zimeachwa kwa sababu zinagharimu zaidi",
+        "keptUnknown": "Zimebaki, bei haijulikani (haziwezi kulinganishwa)"
       }
     },
     "rankingAlgorithm": {

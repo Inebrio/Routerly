@@ -748,6 +748,17 @@
         "routerResponse": "Phản hồi của router",
         "modelRequest": "Yêu cầu tới mô hình",
         "modelResponse": "Phản hồi của mô hình"
+      },
+      "promotionGuard": {
+        "title": "Không nâng cấp",
+        "requested": "Mô hình được yêu cầu",
+        "matched": "Mô hình của bộ định tuyến này",
+        "ceiling": "Trần giá (trung bình đầu vào và đầu ra)",
+        "perMillion": "{{price}} cho 1M token",
+        "unknown": "Không rõ giá",
+        "noCeiling": "Mô hình được yêu cầu không có giá: không mô hình nào bị loại.",
+        "excluded": "Bị loại vì đắt hơn",
+        "keptUnknown": "Được giữ lại, không rõ giá (không so sánh được)"
       }
     },
     "rankingAlgorithm": {

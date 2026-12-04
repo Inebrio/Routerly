@@ -8303,6 +8303,38 @@ describe('GET /api/usage/:id — permission denied', () => {
   })
 })
 
+// ─── GET /api/usage/:id — price ceiling entry (ROUT-1067) ────────────────────
+
+describe('GET /api/usage/:id — router:promotion-guard entry', () => {
+  const entry = { panel: 'router-request', message: 'router:promotion-guard', details: { requested: 'a/cheap', matched: ['a/cheap'], ceiling: 1, excluded: [{ model: 'a/dear', price: 9 }], priceUnknown: [] } }
+  const record = { id: 'g1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'a/cheap', cost: 0, outcome: 'success', callType: 'completion', inputTokens: 1, outputTokens: 1, latencyMs: 1, trace: [entry] }
+
+  async function read(permissions: string[]) {
+    const user = { id: 'pg-id', email: 'pg@example.com', passwordHash: 'h', roleId: 'pg', routerIds: ['p1'] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'pg-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'pg', name: 'PG', permissions }]
+      if (t === 'usage') return [record]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage/g1', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it('is returned to a reader with report:read', async () => {
+    const res = await read(['report:read'])
+    expect(res.statusCode).toBe(200)
+    expect(res.json().trace).toEqual([entry])
+  })
+
+  it('is refused without report:read', async () => {
+    expect((await read(['router:read'])).statusCode).toBe(403)
+  })
+})
+
 // ─── PUT /api/routers/:id/tokens/:tokenId — 404 for unknown router ──────────
 
 describe('PUT /api/routers/:id/tokens/:tokenId — 404 for unknown router', () => {

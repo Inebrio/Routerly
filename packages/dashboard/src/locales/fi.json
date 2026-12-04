@@ -748,6 +748,17 @@
         "routerResponse": "Reitittimen vastaus",
         "modelRequest": "Mallin pyyntö",
         "modelResponse": "Mallin vastaus"
+      },
+      "promotionGuard": {
+        "title": "Ei korotusta",
+        "requested": "Pyydetty malli",
+        "matched": "Tämän reitittimen malli",
+        "ceiling": "Hintakatto (syötteen ja tulosteen keskiarvo)",
+        "perMillion": "{{price}} / 1M tokenia",
+        "unknown": "Hinta tuntematon",
+        "noCeiling": "Pyydetyllä mallilla ei ole hintaa: yhtään mallia ei jätetty pois.",
+        "excluded": "Jätetty pois, koska ne maksavat enemmän",
+        "keptUnknown": "Säilytetty, hinta tuntematon (ei vertailtavissa)"
       }
     },
     "rankingAlgorithm": {

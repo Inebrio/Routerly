@@ -748,6 +748,17 @@
         "routerResponse": "پاسخ روتر",
         "modelRequest": "درخواست مدل",
         "modelResponse": "پاسخ مدل"
+      },
+      "promotionGuard": {
+        "title": "بدون ارتقا",
+        "requested": "مدل درخواست‌شده",
+        "matched": "مدل این مسیریاب",
+        "ceiling": "سقف قیمت (میانگین ورودی و خروجی)",
+        "perMillion": "{{price}} برای هر 1M توکن",
+        "unknown": "قیمت نامعلوم",
+        "noCeiling": "مدل درخواست‌شده قیمتی ندارد: هیچ مدلی کنار گذاشته نشد.",
+        "excluded": "کنار گذاشته شدند چون گران‌ترند",
+        "keptUnknown": "نگه داشته شدند، قیمت نامعلوم (قابل مقایسه نیست)"
       }
     },
     "rankingAlgorithm": {

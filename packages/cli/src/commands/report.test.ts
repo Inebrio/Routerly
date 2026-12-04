@@ -1081,3 +1081,36 @@ describe('report call-config (ROUT-841)', () => {
     expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: null, compat: [compatDetails] });
   });
 });
+
+describe('report promotion-guard (ROUT-1067)', () => {
+  const details = { requested: 'claude-sonnet', matched: ['anthropic/claude-sonnet'], ceiling: 3, excluded: [{ model: 'anthropic/claude-opus', price: 15 }], priceUnknown: ['local/llama'] };
+  it('prints the requested model, the ceiling, who was left out and who could not be compared', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', details }] });
+    const { out } = await run('promotion-guard', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(text).toContain('Requested model: claude-sonnet (on this router: anthropic/claude-sonnet)');
+    expect(text).toContain('Price ceiling (average of input and output): $3.00 / 1M tokens');
+    expect(text).toContain('anthropic/claude-opus  $15.00 / 1M tokens');
+    expect(text).toContain('Kept, price unknown (not comparable): local/llama');
+  });
+  it('names the candidate router of an orchestrator call and says when there is no ceiling', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', router: { id: 'r2', name: 'Cheap router' }, details: { requested: 'x/y', matched: ['x/y'], ceiling: null, excluded: [], priceUnknown: ['x/y'] } }] });
+    const text = stripAnsi((await run('promotion-guard', 'abc')).out.join('\n'));
+    expect(text).toContain('Router: Cheap router');
+    expect(text).toContain('Requested model: x/y\n');
+    expect(text).toContain('unknown, the requested model has no price');
+  });
+  it('--json returns the entries', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', details }] });
+    expect(JSON.parse((await run('promotion-guard', 'abc', '--json')).out.join('\n'))).toEqual([details]);
+  });
+  it('says so when the call has no entry', async () => {
+    mockApi.mockResolvedValue({ trace: [] });
+    expect(stripAnsi((await run('promotion-guard', 'abc')).out.join('\n'))).toContain('No price ceiling entry');
+  });
+  it('surfaces a 403 from the service as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: report:read'));
+    expect(stripAnsi((await run('promotion-guard', 'abc')).err.join('\n'))).toContain('report:read');
+  });
+});

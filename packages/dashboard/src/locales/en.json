@@ -748,6 +748,17 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "promotionGuard": {
+        "title": "No promotion",
+        "requested": "Requested model",
+        "matched": "Model of this router",
+        "ceiling": "Price ceiling (average of input and output)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Price unknown",
+        "noCeiling": "The requested model has no price: no model was left out.",
+        "excluded": "Left out because they cost more",
+        "keptUnknown": "Kept, price unknown (cannot be compared)"
       }
     },
     "rankingAlgorithm": {
