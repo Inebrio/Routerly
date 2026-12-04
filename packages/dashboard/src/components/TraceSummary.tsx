@@ -153,7 +153,11 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
+          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986). */}
+          <span
+            title={num(d.costUsd) === null && !unknown ? t('models.table.untrackedHint') : undefined}
+            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
+          >
             {unknown ?? formatCost(num(d.costUsd))}
           </span>
         </span>
@@ -165,13 +169,13 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 12 }}>
           <Metric
-            label="Tokens"
+            label={t('common.trace.summary.tokens')}
             value={unknown ?? (tokens ? `${formatTokens(num(tokens.input))} / ${formatTokens(num(tokens.output))}` : '—')}
           />
-          {cached > 0 && <Metric label="Cached" value={formatTokens(cached)} accent="#38bdf8" />}
-          <Metric label="Latency" value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
-          <Metric label="TTFT" value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
-          <Metric label="Speed" value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
+          {cached > 0 && <Metric label={t('common.trace.summary.cached')} value={formatTokens(cached)} accent="#38bdf8" />}
+          <Metric label={t('common.trace.summary.latency')} value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
+          <Metric label={t('common.trace.summary.ttft')} value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
+          <Metric label={t('common.trace.summary.speed')} value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
         </div>
 
         {(guardrails || pii || optimizers || compactor || overhead) && (
@@ -220,12 +224,12 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.compactor')}
                 color="#2dd4bf"
                 items={[
-                  ['outcome', str(compactor.outcome) ?? '—'],
-                  ['model', str(compactor.modelId) ?? '—'],
-                  ['tokens', `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
-                  ['steps', `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
-                  ['saved', `${formatTokens(num(compactor.savedTokens) ?? 0)} tok`],
-                  ...((num(compactor.checks) ?? 0) > 1 ? [['checks', String(compactor.checks)] as [string, string]] : []),
+                  [t('common.trace.summary.outcome'), str(compactor.outcome) ?? '—'],
+                  [t('common.trace.summary.model'), str(compactor.modelId) ?? '—'],
+                  [t('common.trace.summary.tokens'), `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
+                  [t('common.trace.summary.steps'), `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
+                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(compactor.savedTokens) ?? 0) })],
+                  ...((num(compactor.checks) ?? 0) > 1 ? [[t('common.trace.summary.checks'), String(compactor.checks)] as [string, string]] : []),
                 ]}
               />
             )}
@@ -235,8 +239,8 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.routerOverhead')}
                 color="#8b5cf6"
                 items={[
-                  ['calls', String(num(overhead.calls) ?? 0)],
-                  ['cost', formatCost(num(overhead.costUsd))],
+                  [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
+                  [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
                 ]}
               />
             )}

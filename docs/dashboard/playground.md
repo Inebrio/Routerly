@@ -93,7 +93,7 @@ Built from the `trace:recap` entry the service writes when the request finishes.
 It carries the outcome (`ok`, `blocked`, `error`), the model and provider, the
 duration and cost, the token counts, and one section each for guardrails, PII,
 optimizers and router overhead -- each shown only when that part of the pipeline
-did something. Router overhead counts every call Routerly made on its own
+did something. The cost shows `—` (muted, with the reason on hover) when the model has no price, never `$0.000`; a model priced at `0` shows `$0.000`. Each message footer and the A/B totals use the same figure as this card, and show no cost estimate. Router overhead counts every call Routerly made on its own
 (routing and guardrail models, decision models) and shows `—` as cost when one
 of them has no known price. A blocked turn is never empty: there is no completion, but the
 card still reports which rule blocked it and what the judge calls cost.
