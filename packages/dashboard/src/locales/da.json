@@ -697,6 +697,13 @@
         "no_signal": "ingen politik skelner mellem kandidaterne"
       },
       "providerError": "Udbyderens svar",
+      "compat": {
+        "title": "Ræsonnement slået fra",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
+          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
+        }
+      },
       "quota": {
         "sourceMeasured": "Målt af Routerly",
         "demotesTitle": "Modeller flyttet til sidst",

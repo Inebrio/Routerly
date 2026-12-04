@@ -697,6 +697,13 @@
         "no_signal": "tiada dasar yang membezakan calon"
       },
       "providerError": "Jawapan pembekal",
+      "compat": {
+        "title": "Penaakulan dimatikan",
+        "reason": {
+          "missing_reasoning": "Giliran terdahulu dengan panggilan alat tidak mempunyai penaakulan untuk dihantar semula, jadi mod penaakulan dimatikan untuk panggilan ini.",
+          "upstream_400_retry": "Pembekal menolak permintaan kerana penaakulan hilang: panggilan dicuba semula sekali dengan mod penaakulan dimatikan."
+        }
+      },
       "quota": {
         "sourceMeasured": "Diukur oleh Routerly",
         "demotesTitle": "Model yang dipindahkan terakhir",

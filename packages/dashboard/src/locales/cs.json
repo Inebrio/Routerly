@@ -697,6 +697,13 @@
         "no_signal": "žádná politika kandidáty nerozlišuje"
       },
       "providerError": "Odpověď poskytovatele",
+      "compat": {
+        "title": "Uvažování vypnuto",
+        "reason": {
+          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
+          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
+        }
+      },
       "quota": {
         "sourceMeasured": "Měřeno Routerly",
         "demotesTitle": "Modely posunuté na konec",

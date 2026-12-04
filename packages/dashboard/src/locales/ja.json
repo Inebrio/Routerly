@@ -697,6 +697,13 @@
         "no_signal": "候補を区別するポリシーがありません"
       },
       "providerError": "プロバイダーの応答",
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly による測定",
         "demotesTitle": "最後に移動したモデル",

@@ -697,6 +697,13 @@
         "no_signal": "ingen policy skiljer kandidaterna åt"
       },
       "providerError": "Leverantörens svar",
+      "compat": {
+        "title": "Resonemang avstängt",
+        "reason": {
+          "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
+          "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mätt av Routerly",
         "demotesTitle": "Modeller flyttats sist",

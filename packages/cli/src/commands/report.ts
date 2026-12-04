@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
-import { appliedCallConfigText, callConfigTraceLines } from '../lib/call-config.js';
+import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
 
 /** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
@@ -546,10 +546,14 @@ Examples:
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
         const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
-        const entry = (rec.trace ?? []).find(e => e.message === 'router:call-config');
-        if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null }, null, 2)); return; }
+        const trace = rec.trace ?? [];
+        const entry = trace.find(e => e.message === 'router:call-config');
+        // Provider compat decisions of this call (ROUT-1057): thinking turned off, and why.
+        const compat = trace.filter(e => e.message === 'compat:thinking-disabled');
+        if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null, compat: compat.map(e => e.details ?? null) }, null, 2)); return; }
+        for (const e of compat) console.log(compatTraceLine(e.details));
         if (!entry) {
-          console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
+          if (compat.length === 0) console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
           return;
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);

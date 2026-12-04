@@ -697,6 +697,13 @@
         "no_signal": "hakuna sera inayowatofautisha wagombea"
       },
       "providerError": "Jibu la mtoa huduma",
+      "compat": {
+        "title": "Ufikiri umezimwa",
+        "reason": {
+          "missing_reasoning": "Zamu ya awali yenye miito ya zana haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
+          "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa."
+        }
+      },
       "quota": {
         "sourceMeasured": "Imepimwa na Routerly",
         "demotesTitle": "Modeli zilizohamishwa mwishoni",
