@@ -1,4 +1,5 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
+import type { ToolLoopState } from '../routing/routingMemoryStore.js'
 import type {
   ChatCompletionRequest,
   CompactorCallStat,
@@ -99,6 +100,10 @@ export interface ProxyContext {
   compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
+  /** Tool-loop state (keepModelInToolLoop), computed at ingress on the request as received, before any processor rewrites it (ROUT-1074). */
+  toolLoop?: ToolLoopState
+  /** The model this round was pinned to (a continuation of a remembered turn), set by routing.prepare. */
+  toolLoopPinned?: string
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error
   // here (never for BudgetExceededError — that's a local skip, not an upstream fault) so the
   // routing.execute attempt loop can classify + record it at the connection-level resilience key

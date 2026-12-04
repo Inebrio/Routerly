@@ -568,6 +568,7 @@
       "cacheHit": "ACIERTO DE CACHÉ",
       "ttlExtended": "TTL extendido",
       "model": "Modelo",
+      "resolvedModel": "Resuelto a",
       "similarity": "Similitud",
       "embedding": "Incrustación",
       "cacheMiss": "FALLO DE CACHÉ",
@@ -697,6 +698,13 @@
         "no_signal": "ninguna política distingue a los candidatos"
       },
       "providerError": "Respuesta del proveedor",
+      "compat": {
+        "title": "Razonamiento desactivado",
+        "reason": {
+          "missing_reasoning": "Un turno anterior con llamadas a herramientas no tiene razonamiento que devolver, así que el modo de razonamiento está desactivado en esta llamada.",
+          "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado."
+        }
+      },
       "quota": {
         "sourceMeasured": "Medido por Routerly",
         "demotesTitle": "Modelos movidos al último",
@@ -713,7 +721,15 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido al último",
         "priority": "router de prioridad",
-        "sourceHeader": "Encabezado del proveedor"
+        "sourceHeader": "Encabezado del proveedor",
+        "lastResortTitle": "Modelos con cuota al final",
+        "lastResortBy": "Consume una cuota: {{reason}}",
+        "lastResortLabel": "modelos con cuota al final",
+        "reason": {
+          "subscription": "suscripción",
+          "flag": "marcado como con cuota",
+          "declared-window": "ventana de cuota declarada"
+        }
       },
       "decisionPolicy": {
         "abstained": "No actuó",
@@ -733,6 +749,17 @@
         "routerResponse": "Respuesta del router",
         "modelRequest": "Solicitud al modelo",
         "modelResponse": "Respuesta del modelo"
+      },
+      "promotionGuard": {
+        "title": "Sin promoción",
+        "requested": "Modelo solicitado",
+        "matched": "Modelo de este router",
+        "ceiling": "Precio máximo (media de entrada y salida)",
+        "perMillion": "{{price}} por 1M de tokens",
+        "unknown": "Precio desconocido",
+        "noCeiling": "El modelo solicitado no tiene precio: no se excluyó ningún modelo.",
+        "excluded": "Excluidos porque cuestan más",
+        "keptUnknown": "Conservados, precio desconocido (no comparables)"
       }
     },
     "rankingAlgorithm": {
@@ -1930,6 +1957,13 @@
         "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
         "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
         "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
+        "allowCacheRewrites": "Permitir reescribir la parte en caché de la conversación",
+        "allowCacheRewritesHint": "Los optimizadores y el compactador pueden reescribir la parte de la conversación que ya se envió a un proveedor con caché de prompts. Reescribirla rompe la caché, así que la siguiente petición paga precio completo por esa parte. Desactivado: esa parte nunca se reescribe. Requiere el permiso de optimizadores.",
+        "allowCacheRewritesToggle": "Permitir reescribir la parte en caché",
+        "allowCacheRewritesNoPermission": "Necesitas el permiso optimizers:manage para cambiar esto.",
+        "allowCostlierModels": "Permitir un modelo más caro",
+        "allowCostlierModelsHint": "El router puede servir un modelo más caro que el que pidió el cliente. Desactivado: nunca sirve un modelo más caro que el pedido.",
+        "allowCostlierModelsToggle": "Permitir servir un modelo más caro",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
@@ -1938,7 +1972,10 @@
         "createPassthrough": "Crear passthrough",
         "quotaPriorityHint": "Un router prioritario sigue usando un modelo con cuota incluso por debajo de la reserva de la política «$t(common.routingPolicies.labels.quota-reserve)»; por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use. Solo cuenta cuando el router usa esa política.",
         "quotaPriority": "Prioridad de cuota",
-        "quotaPriorityToggle": "router de prioridad para la cuota"
+        "quotaPriorityToggle": "router de prioridad para la cuota",
+        "quotaLastResort": "Modelos con cuota al final",
+        "quotaLastResortHint": "Un modelo que consume una cuota (una suscripción o una ventana de cuota declarada) pasa detrás de los demás modelos de este router. No se elimina: si solo quedan modelos con cuota, se siguen sirviendo. Un modelo que la petición nombra explícitamente no se mueve.",
+        "quotaLastResortToggle": "Enviar los modelos con cuota al final"
       }
     },
     "orchestrator": {
@@ -1985,6 +2022,7 @@
       "targetModels": {
         "heading": "Modelos objetivo",
         "hint": "Define el conjunto de modelos del que las políticas filtrarán y seleccionarán. Los prompts opcionales indican al router de IA cuándo elegir cada modelo.",
+        "orderHint": "El orden no cambia las puntuaciones. Los modelos con la misma puntuación se prueban en este orden después del primero elegido; en un router passthrough, la posición de la entrada passthrough define el comportamiento predeterminado.",
         "endpointModel": "Modelo del endpoint",
         "selectModel": "Seleccionar modelo",
         "promptDefinition": "Definición del prompt",
@@ -2583,6 +2621,13 @@
         "authorizeFirst": "Autoriza con GitHub antes de guardar.",
         "noAccess": "Esta cuenta no tiene acceso a GitHub Copilot.",
         "unreachable": "No se pudo conectar con GitHub. Vuelve a intentarlo."
+      },
+      "quotaBased": {
+        "label": "Modelos con cuota",
+        "hint": "Sí: los modelos consumen una cuota (plan o suscripción). No: de pago por uso, incluso con un proveedor de suscripción. Automático: lo deciden el proveedor y las ventanas de cuota declaradas.",
+        "auto": "Automático",
+        "yes": "Sí",
+        "no": "No"
       }
     },
     "tree": {

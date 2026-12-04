@@ -1,5 +1,6 @@
 import type { ChatCompletionRequest, EffectiveModel } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
+import { UNTRACKED } from '../reverse-proxy/attribution.js';
 import { chunksToChatResponse, streamOpenAIOAuthChunks } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import type { Invoker } from './corpus.js';
 
@@ -9,7 +10,7 @@ export function invokerFor(model: EffectiveModel, log: Parameters<typeof streamO
   const full = (r: Record<string, unknown>) => ({ ...r, model: upstream }) as ChatCompletionRequest;
   if (model.provider === 'openai-oauth') {
     const stream = (r: Record<string, unknown>) =>
-      streamOpenAIOAuthChunks(full(r), model, log, { traceId: `conformance-${Date.now()}`, routerId: '', token: undefined });
+      streamOpenAIOAuthChunks(full(r), model, log, { traceId: `conformance-${Date.now()}`, attribution: UNTRACKED });
     return { stream, chat: r => chunksToChatResponse(stream(r), model.id) };
   }
   const adapter = getProviderAdapter(model);

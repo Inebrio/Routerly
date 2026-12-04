@@ -23,6 +23,7 @@ import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
+import { routersNowPriceCapped } from './modules/routing/profiles/promotion-guard-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
 import { EXPERIMENT_ATTRIBUTION_MIGRATION_ID, migrateExperimentAttribution } from './modules/experiments/attribution-migration.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
@@ -272,6 +273,12 @@ export async function startServer() {
   await runOnce('candidate-processing-rout-927', async () => {
     const names = await candidatesNowProcessed();
     if (names.length > 0) console.log(`[startup] orchestrator candidates: guardrails, PII, optimizers and rewrite now also apply when reached through an orchestrator: ${names.join(', ')}`);
+  });
+
+  // ROUT-1067: a request that names a model is no longer served by a costlier one. Listed once, at the upgrade; nothing is written.
+  await runOnce('promotion-guard-notice-rout-1067', async () => {
+    const names = await routersNowPriceCapped();
+    if (names.length > 0) console.log(`[startup] routing: a request that names a model of these routers is no longer served by a costlier one: ${names.join(', ')}. To allow it again: routerly router edit "<router>" --allow-costlier-models`);
   });
 
   // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.

@@ -161,6 +161,12 @@ function callOptions(ctx: LLMCallContext, connectionId: string | undefined, sign
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
     onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
+    // Compat decisions of the provider profile (ROUT-1057) land in this call's trace, on the request panel.
+    onCompat: (e) => ctx.emit?.({
+      panel: getPanels(ctx.callType).req,
+      message: 'compat:thinking-disabled',
+      details: { modelId: e.modelId, reason: e.reason },
+    }),
   };
 }
 
@@ -947,7 +953,7 @@ export async function llmMessages(
   });
 
   try {
-    const response = await adapter.messages(request, model);
+    const response = await adapter.messages(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
     const latencyMs = Date.now() - t0;
 
     const inputTokens = response.usage.input_tokens;

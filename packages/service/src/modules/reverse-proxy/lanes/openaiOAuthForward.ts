@@ -1,13 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
-import type { ServerResponse } from 'node:http';
 import type {
   AppliedCallConfig, CallSettings, ChatCompletionRequest, ChatCompletionResponse, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
-import type { RequestToken } from '../../auth/request-token.js';
 import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { calculateCost } from '../../../lib/cost.js';
@@ -15,6 +13,7 @@ import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
+import type { UsageAttribution } from '../attribution.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -298,7 +297,15 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; token: RequestToken | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
+  opts: {
+    traceId: string;
+    /** Who the usage record belongs to (`usageAttribution(ctx)`); `UNTRACKED` writes none. */
+    attribution: UsageAttribution;
+    pii?: PiiConfig | undefined;
+    emit?: ((entry: TraceEntry) => void) | undefined;
+    callSettings?: AppliedCallConfig | undefined;
+    clientGone?: (() => boolean) | undefined;
+  },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -467,7 +474,7 @@ export async function* streamOpenAIOAuthChunks(
     const clientAborted = outcome === 'error' && failure === undefined && opts.clientGone?.() === true;
     if (clientAborted) outcome = 'success';
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
-    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
+    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.attribution.routerId, log);
     if (outcome === 'success') {
       const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
       opts.emit?.({
@@ -481,14 +488,12 @@ export async function* streamOpenAIOAuthChunks(
     } else {
       opts.emit?.({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage, latencyMs } });
     }
-    if (opts.routerId) {
+    if (opts.attribution.routerId) {
       void trackUsage({
-        routerId: opts.routerId, model, inputTokens, outputTokens,
+        ...opts.attribution, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
-        token: opts.token,
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
-        ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
       }).catch(() => {});
     }
   }
@@ -554,4 +559,3 @@ export async function primeStream<T>(chunks: AsyncIterable<T>): Promise<AsyncGen
     for (let next = await iter.next(); !next.done; next = await iter.next()) yield next.value;
   })();
 }
-

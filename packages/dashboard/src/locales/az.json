@@ -568,6 +568,7 @@
       "cacheHit": "KEŞ UĞURLU",
       "ttlExtended": "TTL uzadıldı",
       "model": "Model",
+      "resolvedModel": "Həll olundu",
       "similarity": "Oxşarlıq",
       "embedding": "Embedding",
       "cacheMiss": "KEŞ UĞURSUZ",
@@ -697,6 +698,13 @@
         "no_signal": "heç bir siyasət namizədləri fərqləndirmir"
       },
       "providerError": "Provayderin cavabı",
+      "compat": {
+        "title": "Əsaslandırma söndürülüb",
+        "reason": {
+          "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
+          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly tərəfindən ölçülmüş",
         "demotesTitle": "Sonuncu köçürülən modellər",
@@ -713,7 +721,15 @@
         "sourceDeclared": "Deklarasiya olunmuş",
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
-        "sourceHeader": "Provayder başlığı"
+        "sourceHeader": "Provayder başlığı",
+        "lastResortTitle": "Kvota modelləri sonda",
+        "lastResortBy": "Kvota istifadə edir: {{reason}}",
+        "lastResortLabel": "kvota modelləri sonda",
+        "reason": {
+          "subscription": "abunə",
+          "flag": "kvota kimi işarələnib",
+          "declared-window": "elan edilmiş kvota pəncərəsi"
+        }
       },
       "decisionPolicy": {
         "abstained": "Tətbiq olunmadı",
@@ -733,6 +749,17 @@
         "routerResponse": "Router cavabı",
         "modelRequest": "Model sorğusu",
         "modelResponse": "Model cavabı"
+      },
+      "promotionGuard": {
+        "title": "Yüksəltmə yoxdur",
+        "requested": "Tələb olunan model",
+        "matched": "Bu marşrutlaşdırıcının modeli",
+        "ceiling": "Qiymət tavanı (giriş və çıxışın ortası)",
+        "perMillion": "1M token üçün {{price}}",
+        "unknown": "Qiymət naməlumdur",
+        "noCeiling": "Tələb olunan modelin qiyməti yoxdur: heç bir model kənarda qalmadı.",
+        "excluded": "Daha baha olduqları üçün kənarda qalanlar",
+        "keptUnknown": "Saxlanılanlar, qiymət naməlumdur (müqayisə edilmir)"
       }
     },
     "rankingAlgorithm": {
@@ -1930,6 +1957,13 @@
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
         "keepModelInToolLoopHint": "Model alətdən istifadə etdikdə (məsələn, veb axtarışı), müştəri onu işə salır və nəticəni yeni sorğu kimi geri göndərir, buna görə cavab bir neçə tur ala bilər. Açıq: hər tur ilk turda seçilmiş modelə göndərilir, yönləndirmə yenidən aparılmır; beləliklə cavab yarı yolda model dəyişdirmir və daha sürətlidir. Əgər həmin model artıq mövcud deyilsə, yönləndirmə yenidən seçir. Bağlı: hər tur yenidən yönləndirilir və fərqli model cavab verə bilər.",
         "keepModelInToolLoopToggle": "Hər tur üçün eyni modeli saxla",
+        "allowCacheRewrites": "Söhbətin keş olunmuş hissəsinin yenidən yazılmasına icazə ver",
+        "allowCacheRewritesHint": "Optimizatorlar və kompaktor prompt keşi olan provayderə artıq göndərilmiş söhbət hissəsini yenidən yaza bilər. Yenidən yazma keşi pozur, ona görə növbəti sorğu həmin hissə üçün tam qiymət ödəyir. Söndürülüb: həmin hissə heç vaxt yenidən yazılmır. Optimizator icazəsi tələb olunur.",
+        "allowCacheRewritesToggle": "Keş olunmuş hissənin yenidən yazılmasına icazə ver",
+        "allowCacheRewritesNoPermission": "Bunu dəyişmək üçün optimizers:manage icazəsi lazımdır.",
+        "allowCostlierModels": "Daha bahalı modelə icazə ver",
+        "allowCostlierModelsHint": "Router müştərinin istədiyindən daha bahalı modelə xidmət edə bilər. Söndürülüb: heç vaxt istənilən modeldən daha bahalı modelə xidmət etmir.",
+        "allowCostlierModelsToggle": "Daha bahalı modelə xidmətə icazə ver",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri saxla",
@@ -1938,7 +1972,10 @@
         "createPassthrough": "Passthrough yarat",
         "quotaPriorityHint": "Prioritet router \"$t(common.routingPolicies.labels.quota-reserve)\" rezervindən aşağıda da kvotalı modeldən istifadəyə davam edir; rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini sınayır. Bu, yalnız router həmin siyasətdən istifadə etdikdə önəmlidir.",
         "quotaPriority": "Kvota prioriteti",
-        "quotaPriorityToggle": "Kvota üçün prioritet router"
+        "quotaPriorityToggle": "Kvota üçün prioritet router",
+        "quotaLastResort": "Kvota modelləri sonda",
+        "quotaLastResortHint": "Kvota istifadə edən model (abunə və ya elan edilmiş kvota pəncərəsi) bu routerdə digər modellərdən sonra gəlir. Heç nə silinmir: yalnız kvota modelləri qalsa, yenə xidmət göstərirlər. Sorğunun açıq şəkildə adını çəkdiyi model köçürülmür.",
+        "quotaLastResortToggle": "Kvota modellərini sonda göndər"
       }
     },
     "orchestrator": {
@@ -1985,6 +2022,7 @@
       "targetModels": {
         "heading": "Hədəf modellər",
         "hint": "Siyasətlərin filtrləyəcəyi və seçəcəyi model hovuzunu müəyyən edin. İsteğe bağlı sorğular AI router-ə hər modeli nə vaxt seçəcəyini bildirir.",
+        "orderHint": "Sıra xalları dəyişmir. Bərabər xallı modellər birinci seçilmiş modeldən sonra bu sırayla sınanır; passthrough routerdə passthrough girişinin yeri standart davranışı təyin edir.",
         "endpointModel": "Endpoint modeli",
         "selectModel": "Model seçin",
         "promptDefinition": "Sorğu tərifi",
@@ -2583,6 +2621,13 @@
         "authorizeFirst": "Yadda saxlamazdan əvvəl GitHub ilə avtorizasiya edin.",
         "noAccess": "Bu hesabın GitHub Copilot-a girişi yoxdur.",
         "unreachable": "GitHub ilə əlaqə qurmaq mümkün olmadı. Yenidən cəhd edin."
+      },
+      "quotaBased": {
+        "label": "Kvota modelləri",
+        "hint": "Bəli: modellər kvota istifadə edir (plan və ya abunə). Xeyr: abunə təminatçısında belə istifadəyə görə ödəniş. Avtomatik: təminatçı və elan edilmiş kvota pəncərələri müəyyən edir.",
+        "auto": "Avtomatik",
+        "yes": "Bəli",
+        "no": "Xeyr"
       }
     },
     "tree": {

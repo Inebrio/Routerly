@@ -568,6 +568,7 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL verlengd",
       "model": "Model",
+      "resolvedModel": "Opgelost naar",
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",
@@ -697,6 +698,13 @@
         "no_signal": "geen policy onderscheidt de kandidaten"
       },
       "providerError": "Antwoord van de provider",
+      "compat": {
+        "title": "Redenering uitgeschakeld",
+        "reason": {
+          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+        }
+      },
       "quota": {
         "sourceMeasured": "Gemeten door Routerly",
         "demotesTitle": "Modellen verplaatst als laatste",
@@ -713,7 +721,15 @@
         "sourceDeclared": "Opgegeven",
         "demoted": "als laatste verplaatst",
         "priority": "Prioriteitsrouter",
-        "sourceHeader": "Provider-koptekst"
+        "sourceHeader": "Provider-koptekst",
+        "lastResortTitle": "Quotamodellen als laatste",
+        "lastResortBy": "Verbruikt een quota: {{reason}}",
+        "lastResortLabel": "quotamodellen als laatste",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "als quotamodel gemarkeerd",
+          "declared-window": "opgegeven quotavenster"
+        }
       },
       "decisionPolicy": {
         "abstained": "Niet opgetreden",
@@ -733,6 +749,17 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "promotionGuard": {
+        "title": "Geen opwaardering",
+        "requested": "Gevraagd model",
+        "matched": "Model van deze router",
+        "ceiling": "Prijsplafond (gemiddelde van invoer en uitvoer)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Prijs onbekend",
+        "noCeiling": "Het gevraagde model heeft geen prijs: er is geen model uitgesloten.",
+        "excluded": "Uitgesloten omdat ze meer kosten",
+        "keptUnknown": "Behouden, prijs onbekend (niet vergelijkbaar)"
       }
     },
     "rankingAlgorithm": {
@@ -1930,6 +1957,13 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
         "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
+        "allowCacheRewrites": "Toestaan dat het gecachte deel van het gesprek wordt herschreven",
+        "allowCacheRewritesHint": "Optimizers en de compactor mogen het deel van het gesprek herschrijven dat al met prompt-cache naar een provider is gestuurd. Herschrijven breekt de cache, dus het volgende verzoek betaalt voor dat deel de volle prijs. Uit: dat deel wordt nooit herschreven. Vereist de optimizers-rechten.",
+        "allowCacheRewritesToggle": "Herschrijven van het gecachte deel toestaan",
+        "allowCacheRewritesNoPermission": "Je hebt het recht optimizers:manage nodig om dit te wijzigen.",
+        "allowCostlierModels": "Een duurder model toestaan",
+        "allowCostlierModelsHint": "De router mag een duurder model leveren dan het model dat de client vroeg. Uit: er wordt nooit een duurder model geleverd dan gevraagd.",
+        "allowCostlierModelsToggle": "Leveren van een duurder model toestaan",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -1938,7 +1972,10 @@
         "createPassthrough": "Passthrough maken",
         "quotaPriorityHint": "Een prioriteitsrouter blijft een quotagebaseerd model gebruiken, ook onder de reserve van \"$t(common.routingPolicies.labels.quota-reserve)\"; onder de reserve proberen de andere routers eerst de pay-per-use-modellen. Het telt alleen als de router dat beleid gebruikt.",
         "quotaPriority": "Quota-prioriteit",
-        "quotaPriorityToggle": "Prioriteitsrouter voor de quota"
+        "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
+        "quotaLastResort": "Quotamodellen als laatste",
+        "quotaLastResortHint": "Een model dat een quota verbruikt (een abonnement of een opgegeven quotavenster) komt in deze router na de andere modellen. Er wordt niets verwijderd: blijven alleen quotamodellen over, dan worden ze nog steeds gebruikt. Een model dat het verzoek expliciet noemt, wordt niet verplaatst.",
+        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken"
       }
     },
     "orchestrator": {
@@ -1985,6 +2022,7 @@
       "targetModels": {
         "heading": "Doelmodellen",
         "hint": "Definieer de pool van modellen die het beleid zal filteren en selecteren. Optionele prompts instrueren de AI-router over wanneer elk model moet worden gekozen.",
+        "orderHint": "De volgorde verandert de scores niet. Modellen met gelijke score worden na het eerst gekozen model in deze volgorde geprobeerd; in een passthrough-router bepaalt de plaats van de passthrough-regel het standaardgedrag.",
         "endpointModel": "Eindpuntmodel",
         "selectModel": "Model selecteren",
         "promptDefinition": "Promptdefinitie",
@@ -2583,6 +2621,13 @@
         "authorizeFirst": "Autoriseer met GitHub voordat je opslaat.",
         "noAccess": "Dit account heeft geen toegang tot GitHub Copilot.",
         "unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+      },
+      "quotaBased": {
+        "label": "Quotamodellen",
+        "hint": "Ja: de modellen verbruiken een quota (abonnement of pakket). Nee: betalen per gebruik, ook bij een abonnementsaanbieder. Automatisch: bepaald door de aanbieder en de opgegeven quotavensters.",
+        "auto": "Automatisch",
+        "yes": "Ja",
+        "no": "Nee"
       }
     },
     "tree": {

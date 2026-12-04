@@ -32,6 +32,8 @@ const testRouter: RouterConfig = {
   models: [{ modelId: 'claude-max' }],
 }
 
+const attribution = { routerId: 'proj-1', token: undefined }
+
 // ─── subscription-unsupported betas ───────────────────────────────────────────
 
 describe('buildOAuthForwardHeaders / betas', () => {
@@ -161,7 +163,7 @@ describe('buildOAuthForwardHeaders', () => {
 
 // ─── forwardAnthropicOAuth (integration via Fastify inject) ───────────────────
 
-async function buildApp(model: ModelConfig, setRouter = true, token?: unknown) {
+async function buildApp(model: ModelConfig, setRouter = true) {
   const app = Fastify({ logger: false })
   app.decorateRequest('router', null as any)
   app.addContentTypeParser('text/plain', { parseAs: 'string' }, (_req, body, done) =>
@@ -169,12 +171,11 @@ async function buildApp(model: ModelConfig, setRouter = true, token?: unknown) {
   )
   app.addHook('preHandler', async (req: any) => {
     if (setRouter) req.router = testRouter
-    if (token) req.token = token
   })
   app.route({
     method: ['GET', 'POST'],
     url: '/v1/messages',
-    handler: (req, reply) => forwardAnthropicOAuth(req, reply, model),
+    handler: (req, reply) => forwardAnthropicOAuth(req, reply, model, { attribution }),
   })
   await app.ready()
   return app
@@ -319,25 +320,6 @@ describe('forwardAnthropicOAuth', () => {
     expect(res.json().error.message).toBe('upstream request failed')
   })
 
-  it('logs without a routerId when request.router is absent', async () => {
-    const mockFetch = vi.fn().mockResolvedValue(
-      new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
-    )
-    vi.stubGlobal('fetch', mockFetch)
-
-    const app = await buildApp(oauthModel, false)
-    const res = await app.inject({
-      method: 'POST',
-      url: '/v1/messages',
-      headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ model: 'claude-sonnet-4-5', messages: [], max_tokens: 1 }),
-    })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    expect(res.statusCode).toBe(200)
-  })
-
   it('handles an empty (204) upstream response body', async () => {
     const mockFetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', mockFetch)
@@ -461,24 +443,6 @@ describe('forwardAnthropicOAuth', () => {
     expect(res.statusCode).toBe(200)
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
-
-  it('returns 502 and skips trackUsage when fetch throws and router is absent (line 107 false branch)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNREFUSED no-router')))
-
-    const app = await buildApp(oauthModel, false) // setRouter = false → routerId is absent
-    const res = await app.inject({
-      method: 'POST',
-      url: '/v1/messages',
-      headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ model: 'claude-sonnet-4-5', messages: [], max_tokens: 1 }),
-    })
-    await app.close()
-    vi.unstubAllGlobals()
-
-    expect(res.statusCode).toBe(502)
-    expect(res.json().error.message).toContain('ECONNREFUSED no-router')
-    expect(mockTrackUsage).not.toHaveBeenCalled()
-  })
 })
 
 // ─── usage capture on the verbatim forward (ROUT-199) ─────────────────────────
@@ -540,7 +504,7 @@ describe('forwardAnthropicApiKey anthropic-web', () => {
   async function call(upstream: Response) {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(upstream))
     const app = Fastify({ logger: false })
-    app.route({ method: 'POST', url: '/v1/messages', handler: (req, reply) => forwardAnthropicApiKey(req, reply, webModel) })
+    app.route({ method: 'POST', url: '/v1/messages', handler: (req, reply) => forwardAnthropicApiKey(req, reply, webModel, { attribution }) })
     await app.ready()
     const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","messages":[]}' })
     await app.close()
@@ -586,7 +550,7 @@ describe('forwardAnthropicApiKey upstream failure', () => {
     app.addHook('preHandler', async (req: any) => { req.router = testRouter })
     let returned: unknown
     app.post('/v1/messages', async (req, reply) => {
-      returned = await forwardAnthropicApiKey(req, reply, keyModel, undefined, deferFailure)
+      returned = await forwardAnthropicApiKey(req, reply, keyModel, { attribution, deferFailure })
       return deferFailure ? reply.code(299).send('deferred') : returned
     })
     await app.ready()
@@ -627,7 +591,7 @@ describe('forwardAnthropicOAuth call settings (ROUT-306)', () => {
     app.addHook('preHandler', async (req: any) => { req.router = testRouter })
     app.route({
       method: 'POST', url: '/v1/messages',
-      handler: (req, reply) => forwardAnthropicOAuth(req, reply, oauthModel, undefined, false, callSettings),
+      handler: (req, reply) => forwardAnthropicOAuth(req, reply, oauthModel, { attribution, callSettings }),
     })
     await app.ready()
     await app.inject({
@@ -684,7 +648,7 @@ describe('network failure with later candidates (deferFailure)', () => {
         app.addHook('preHandler', async (req: any) => { req.router = testRouter })
         let returned: unknown
         app.post('/v1/messages', async (req, reply) => {
-          returned = await fn(req, reply, model, undefined, defer)
+          returned = await fn(req, reply, model, { attribution, deferFailure: defer })
           return defer ? reply.code(299).send('deferred') : returned
         })
         await app.ready()
@@ -712,8 +676,7 @@ describe('forwardAnthropicOAuth trace reporting', () => {
     app.decorateRequest('router', null as any)
     app.addHook('preHandler', async (req: any) => { req.router = testRouter })
     app.post('/v1/messages', (req, reply) =>
-      forwardAnthropicOAuth(req, reply, oauthModel, undefined, false, undefined, undefined,
-        { traceId: 'tr-1', emit: (e) => entries.push(e), captureContent }))
+      forwardAnthropicOAuth(req, reply, oauthModel, { attribution, trace: { traceId: 'tr-1', emit: (e) => entries.push(e), captureContent } }))
     const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x"}' })
     await app.close()
     vi.unstubAllGlobals()
@@ -747,6 +710,36 @@ describe('forwardAnthropicOAuth trace reporting', () => {
   })
 })
 
+// ROUT-948: under an Orchestrator `request.router` is the Orchestrator; the record belongs to the attribution.
+describe.each([
+  ['forwardAnthropicOAuth', forwardAnthropicOAuth, oauthModel],
+  ['forwardAnthropicApiKey', forwardAnthropicApiKey, { ...oauthModel, provider: 'anthropic' } as ModelConfig],
+] as const)('pass-through attribution: %s', (_name, forward, model) => {
+  const owner = {
+    routerId: 'candidate-a', orchestratorId: 'orch', routedBy: 'exception' as const, endUserId: 'u-1', sessionId: 's-1',
+    tags: { team: 'x' },
+    token: { id: 'tok-o', token: 'sk-o', createdAt: '', experiment: { id: 'exp', variantId: 'var' } }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'], optimizerStats: [],
+  }
+
+  it.each([
+    ['a success', () => Promise.resolve(new Response('{"usage":{"input_tokens":2,"output_tokens":1}}', { status: 200, headers: { 'content-type': 'application/json' } }))],
+    ['an upstream error', () => Promise.resolve(new Response('{"error":{"message":"nope"}}', { status: 500, headers: { 'content-type': 'application/json' } }))],
+    ['a network failure', () => Promise.reject(new Error('ECONNREFUSED'))],
+  ] as const)('%s is recorded and reported to health under the attribution', async (_case, upstream) => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(upstream))
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter; req.token = { id: 'request-token' } })
+    app.post('/v1/messages', (req, reply) => forward(req, reply, model, { attribution: owner }))
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x"}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    expect(mockTrackUsage).toHaveBeenCalledOnce()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining(owner))
+    expect(mockHealth.mock.calls[0]![3]).toBe('candidate-a')
+  })
+})
+
 // ROUT-713 AC5 / ROUT-710 regression: every verbatim pass-through lane reports to the trace, not just the OAuth one.
 describe.each([
   ['forwardAnthropicOAuth (anthropic-oauth)', forwardAnthropicOAuth, oauthModel],
@@ -759,7 +752,7 @@ describe.each([
     app.decorateRequest('router', null as any)
     app.addHook('preHandler', async (req: any) => { req.router = testRouter })
     app.post('/v1/messages', (req, reply) =>
-      forward(req, reply, model, undefined, false, undefined, undefined, { traceId: 'tr-9', emit: (e: TraceEntry) => entries.push(e) }))
+      forward(req, reply, model, { attribution, trace: { traceId: 'tr-9', emit: (e: TraceEntry) => entries.push(e) } }))
     await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x"}' })
     await app.close()
     vi.unstubAllGlobals()
@@ -824,7 +817,7 @@ describe('passthrough: client disconnect mid-stream', () => {
       const app = Fastify({ logger: false })
       app.decorateRequest('router', null as any)
       app.addHook('preHandler', async (req: any) => { req.router = testRouter })
-      app.post('/v1/messages', (req, reply) => forward(req, reply, model))
+      app.post('/v1/messages', (req, reply) => forward(req, reply, model, { attribution }))
       const addr = await app.listen({ port: 0, host: '127.0.0.1' })
       const { request } = await import('node:http')
       await new Promise<void>((resolve, reject) => {
@@ -851,28 +844,5 @@ describe('passthrough: client disconnect mid-stream', () => {
     await app.close()
     vi.unstubAllGlobals()
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
-  })
-})
-
-describe('forwardAnthropicOAuth — experiment attribution (ROUT-1121)', () => {
-  const experimentToken = { id: 'tok-exp', token: 'sk-exp', name: 'exp', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-oauth' } }
-  const body = JSON.stringify({ model: 'claude-sonnet-4-5', messages: [], max_tokens: 1 })
-
-  it('stamps the experiment token on the success record', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"type":"message"}', { status: 200, headers: { 'content-type': 'application/json' } })))
-    const app = await buildApp(oauthModel, true, experimentToken)
-    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: body })
-    await app.close()
-    vi.unstubAllGlobals()
-    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', token: expect.objectContaining({ id: 'tok-exp', experiment: { id: 'exp-1', variantId: 'v-oauth' } }) }))
-  })
-
-  it('stamps the experiment token on an upstream failure before any byte (error record)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNRESET')))
-    const app = await buildApp(oauthModel, true, experimentToken)
-    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: body })
-    await app.close()
-    vi.unstubAllGlobals()
-    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', token: expect.objectContaining({ experiment: { id: 'exp-1', variantId: 'v-oauth' } }) }))
   })
 })

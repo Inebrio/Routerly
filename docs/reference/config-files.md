@@ -35,6 +35,7 @@ Everything lives under the installing user's home directory.
     ├── usage.ndjson     # Usage records (append-only NDJSON)
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
+    ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -67,6 +68,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── usage.ndjson
     ├── notifications.json
     ├── audit.json
+    ├── tool-loop.json
     └── update-announcement.json
 ```
 
@@ -289,6 +291,27 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first. A fresh install writes `usageRetention: { "maxAgeDays": 366, "maxSizeMb": 500 }` into `settings.json` when it creates that file, so its history stays bounded; 366 days keeps a full year for yearly spend limits (a lower `maxAgeDays`, or a `maxSizeMb` smaller than a year of calls, makes those limits see less than a year). An existing install keeps what its `settings.json` says: when `usageRetention` is absent there is no limit, and the service logs a warning at startup. Routerly does not rotate or archive the file on its own.
 
 The service reads the file line by line and never loads it whole, so a large history does not stop it from starting or serving. The captured prompt/response text of a record (`trace` content, kept for `traceContentRetentionHours`) is not held in memory: `GET /api/usage/:id` reads it from this file for a caller with `trace:read`.
+
+---
+
+## data/tool-loop.json
+
+The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with. Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `model` | `string` | The model id that answered the round |
+| `call` | `object \| null` | Tier, source and settings of the call decision of the first round; `null` without a call configuration |
+| `ts` | `number` | Epoch milliseconds of the last use; older than one hour = expired |
 
 ---
 

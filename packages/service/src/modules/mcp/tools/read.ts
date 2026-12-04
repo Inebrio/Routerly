@@ -98,7 +98,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that does not allow costlier models (allowCostlierModels false), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -314,20 +314,28 @@ export const metricsSnapshotTool: McpToolEntry = {
 
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count). Derived straight from authCtx.routers, so a router outside the
+ * model count, quotaLastResort). Derived straight from authCtx.routers, so a router outside the
  * owner's scope can never appear in the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, quotaLastResort: quota models go last, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     return jsonResult(
-      authCtx.routers.map((p) => ({ id: p.id, name: p.name, modelCount: p.models.length })),
+      // ROUT-1065: the two switches are read-only here; they are changed with the API, the CLI or the dashboard.
+      authCtx.routers.map((p) => ({
+        id: p.id,
+        name: p.name,
+        modelCount: p.models.length,
+        quotaLastResort: p.quotaLastResort === true,
+        allowCacheRewrites: p.allowCacheRewrites === true,
+        allowCostlierModels: p.allowCostlierModels === true,
+      })),
     )
   },
 }

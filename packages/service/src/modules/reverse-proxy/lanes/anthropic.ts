@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
-import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@routerly/shared'
+import type { MessagesRequest, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
@@ -11,14 +11,15 @@ import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
+import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
 import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
-import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
+import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughOptions, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
 import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
+import { usageAttribution } from '../attribution.js'
 import {
   anthropicToChatRequest, openAIToAnthropicResponse, openAIChunksToAnthropicSSE,
 } from '../../provider/messages-compat.js'
@@ -75,7 +76,17 @@ function outputScrub(ctx: ProxyContext): PassthroughScrub | undefined {
 }
 
 function passthroughTrace(ctx: ProxyContext): PassthroughTrace {
-  return { traceId: ctx.traceId, ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}), ...(ctx.compactor ? { compactor: ctx.compactor } : {}) }
+  return { traceId: ctx.traceId, ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}) }
+}
+
+function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig | undefined): PassthroughOptions {
+  return {
+    attribution: usageAttribution(ctx),
+    scrub: outputScrub(ctx),
+    deferFailure: hasLaterCandidate(ctx),
+    callSettings,
+    trace: passthroughTrace(ctx),
+  }
 }
 
 /**
@@ -141,7 +152,8 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic-oauth') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicOAuth(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
+      const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -152,7 +164,8 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicApiKey(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy, passthroughTrace(ctx)))) { ctx.passthrough = false; return }
+      const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -165,12 +178,10 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         const chunks = streamOpenAIOAuthChunks(toChat(body), model, log, {
           clientGone: () => ctx.reply.raw.destroyed,
           traceId: ctx.traceId,
-          routerId: router.id,
+          attribution: usageAttribution(ctx),
           ...(router.pii ? { pii: router.pii } : {}),
-          token: ctx.token,
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
-          ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
         })
         if (!body.stream) {
           const chatResp = await chunksToChatResponse(chunks, model.id)

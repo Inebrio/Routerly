@@ -1,7 +1,8 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { fastifyPlugin as fp } from 'fastify-plugin';
 import type { RouterConfig, RouterToken } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig } from '../config/loader.js';
+import { touchLastUsed } from '../config/touch-last-used.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
@@ -90,15 +91,13 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
         return reply.status(401).send(protocolError(proto(), 401, 'Token expired', 'token_expired'));
       }
 
-      // Track lastUsedAt — fire-and-forget, don't block the request
-      token.lastUsedAt = new Date().toISOString();
-      const routers = await readConfig('routers');
-      const pi = routers.findIndex(p => p.id === router.id);
-      if (pi !== -1) {
-        const ti = routers[pi]!.tokens?.findIndex(t => t.token === incomingToken) ?? -1;
-        if (ti !== -1) routers[pi]!.tokens![ti]!.lastUsedAt = token.lastUsedAt;
-        writeConfig('routers', routers).catch(() => { /* non-fatal */ });
-      }
+      // lastUsedAt: fire-and-forget, at most once a minute per token (never blocks the request).
+      touchLastUsed('routers', incomingToken, (routers, at) => {
+        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.token === incomingToken);
+        if (!entry) return false;
+        entry.lastUsedAt = at;
+        return true;
+      });
 
       // Bound optimizer/security profiles are folded into the router once, here,
       // so every downstream consumer keeps reading router.optimizers /
