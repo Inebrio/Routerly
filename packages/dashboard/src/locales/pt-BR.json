@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} não está baixado, então esta etapa é ignorada em cada solicitação. Faça o download ou escolha um que esteja.",
       "progressOf": "{{loaded}} de {{total}} MB",
       "retry": "Tentar novamente",
-      "startFailed": "Falha ao iniciar o download"
+      "startFailed": "Falha ao iniciar o download",
+      "cacheSafety": {
+        "tail-only": "Apenas as mensagens novas",
+        "moves-prefix": "Desloca o prefixo"
+      },
+      "cacheHint": "Em modelos com cache de prompt, as etapas que deslocam o prefixo são ignoradas, a menos que o router permita reescrever o cache."
     },
     "routingPolicies": {
       "title": "Políticas de roteamento",
@@ -733,6 +738,20 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "optimizerCache": {
+        "title": "Cache de prompt",
+        "mode": {
+          "protected": "Prefixo mantido",
+          "rewrite": "Reescrita permitida"
+        },
+        "reused": "Mensagens enviadas como antes",
+        "fresh": "Mensagens novas",
+        "mayBeLost": "Este router permite reescrever o cache: o prefixo em cache pode ser perdido."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ignorado para manter o cache de prompt: esta etapa reescreve o início da conversa.",
+        "no-new-messages": "Nenhuma mensagem nova: tudo já havia sido enviado."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "A mudança que este passo produziu foi revertida, então o prompt chegou ao próximo passo intocado.",
           "skipped": "Este passo não foi executado: {{reason}}",
           "unchanged": "Este passo deixou o prompt inalterado."
-        }
+        },
+        "skipPromptCache": "reescreveria o início da conversa e o cache de prompt seria perdido"
       },
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",

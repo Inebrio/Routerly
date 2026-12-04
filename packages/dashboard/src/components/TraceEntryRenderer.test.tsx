@@ -1871,3 +1871,39 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
     cleanup();
   });
 });
+
+describe('TraceEntryRenderer — prompt cache (ROUT-1068)', () => {
+  const draw = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+
+  it('shows how many messages went out as before', () => {
+    draw('optimizer:cache', { mode: 'protected', reusedMessages: 6, newMessages: 2 });
+    expect(screen.getByText('Prefix kept')).toBeTruthy();
+    expect(screen.getByText('6')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    cleanup();
+  });
+
+  it('warns that the cache may be lost when rewrites are allowed', () => {
+    draw('optimizer:cache', { mode: 'rewrite' });
+    expect(screen.getByText('Rewrites allowed')).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toMatch(/cached prefix may be lost/i);
+    cleanup();
+  });
+
+  it.each([
+    ['prompt-cache', /rewrites the start of the conversation/i],
+    ['no-new-messages', /everything had already been sent/i],
+  ])('explains a step skipped for %s', (reason, text) => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'skipped', reason });
+    expect(screen.getByText(reason)).toBeTruthy();
+    expect(screen.getByText(text)).toBeTruthy();
+    cleanup();
+  });
+
+  it('states the cache risk once, in the cache box, not again on every applied step', () => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'applied', cacheMayBeLost: true });
+    expect(screen.queryByRole('note')).toBeNull();
+    cleanup();
+  });
+});

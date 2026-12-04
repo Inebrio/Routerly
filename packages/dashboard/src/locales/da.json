@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} er ikke downloadet, så dette trin springes over ved hver anmodning. Download det, eller vælg en anden.",
       "progressOf": "{{loaded}} af {{total}} MB",
       "retry": "Prøv igen",
-      "startFailed": "Kunne ikke starte downloaden"
+      "startFailed": "Kunne ikke starte downloaden",
+      "cacheSafety": {
+        "tail-only": "Kun nye beskeder",
+        "moves-prefix": "Flytter præfikset"
+      },
+      "cacheHint": "På modeller med prompt-cache springes trin, der flytter præfikset, over, medmindre routeren tillader omskrivning af cachen."
     },
     "routingPolicies": {
       "title": "Routingpolitikker",
@@ -733,6 +738,20 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "optimizerCache": {
+        "title": "Prompt-cachen",
+        "mode": {
+          "protected": "Præfiks bevaret",
+          "rewrite": "Omskrivning tilladt"
+        },
+        "reused": "Beskeder sendt som før",
+        "fresh": "Nye beskeder",
+        "mayBeLost": "Denne router tillader omskrivning af cachen: det cachede præfiks kan gå tabt."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Sprunget over for at bevare prompt-cachen: dette trin omskriver starten af samtalen.",
+        "no-new-messages": "Ingen nye beskeder: alt var allerede sendt."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Ændringen, dette trin producerede, blev rullet tilbage, så prompten nåede det næste trin uændret.",
           "skipped": "Dette trin kørte ikke: {{reason}}",
           "unchanged": "Dette trin lod prompten uændret."
-        }
+        },
+        "skipPromptCache": "det ville omskrive starten af samtalen, og prompt-cachen ville gå tabt"
       },
       "errors": {
         "assignFailed": "Kunne ikke tildele optimeringsprofil",

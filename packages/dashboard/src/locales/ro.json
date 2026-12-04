@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nu este descărcat, așa că acest pas este sărit pentru fiecare cerere. Descarcă-l sau alege unul descărcat.",
       "progressOf": "{{loaded}} din {{total}} MB",
       "retry": "Reîncearcă",
-      "startFailed": "Eșuat la pornirea descărcării"
+      "startFailed": "Eșuat la pornirea descărcării",
+      "cacheSafety": {
+        "tail-only": "Doar mesajele noi",
+        "moves-prefix": "Mută prefixul"
+      },
+      "cacheHint": "La modelele cu memorie cache de prompt, pașii care mută prefixul sunt omiși dacă routerul nu permite rescrierea memoriei cache."
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -733,6 +738,20 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "optimizerCache": {
+        "title": "Memoria cache de prompt",
+        "mode": {
+          "protected": "Prefix păstrat",
+          "rewrite": "Rescriere permisă"
+        },
+        "reused": "Mesaje trimise ca înainte",
+        "fresh": "Mesaje noi",
+        "mayBeLost": "Acest router permite rescrierea memoriei cache: prefixul memorat se poate pierde."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Omis pentru a păstra memoria cache de prompt: acest pas rescrie începutul conversației.",
+        "no-new-messages": "Niciun mesaj nou: totul fusese deja trimis."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Schimbarea pe care acest pas a produs-o a fost revenită, deci instrucțiunea a ajuns la pasul următor neatinsă.",
           "skipped": "Acest pas nu a rulat: {{reason}}",
           "unchanged": "Acest pas a lăsat instrucțiunea neschimbată."
-        }
+        },
+        "skipPromptCache": "ar rescrie începutul conversației și memoria cache de prompt s-ar pierde"
       },
       "errors": {
         "assignFailed": "Nu s-a putut atribui profilul optimizer",

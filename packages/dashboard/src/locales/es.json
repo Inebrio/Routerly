@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} no está descargado, por lo que este paso se omite en cada solicitud. Descárgalo o elige uno que esté descargado.",
       "progressOf": "{{loaded}} de {{total}} MB",
       "retry": "Reintentar",
-      "startFailed": "Error al iniciar la descarga"
+      "startFailed": "Error al iniciar la descarga",
+      "cacheSafety": {
+        "tail-only": "Solo los mensajes nuevos",
+        "moves-prefix": "Desplaza el prefijo"
+      },
+      "cacheHint": "En los modelos con caché de prompt, los pasos que desplazan el prefijo se omiten salvo que el router permita reescribir la caché."
     },
     "routingPolicies": {
       "title": "Políticas de enrutamiento",
@@ -733,6 +738,20 @@
         "routerResponse": "Respuesta del router",
         "modelRequest": "Solicitud al modelo",
         "modelResponse": "Respuesta del modelo"
+      },
+      "optimizerCache": {
+        "title": "Caché de prompt",
+        "mode": {
+          "protected": "Prefijo conservado",
+          "rewrite": "Reescritura permitida"
+        },
+        "reused": "Mensajes enviados como antes",
+        "fresh": "Mensajes nuevos",
+        "mayBeLost": "Este router permite reescribir la caché: el prefijo en caché puede perderse."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Omitido para conservar la caché de prompt: este paso reescribe el inicio de la conversación.",
+        "no-new-messages": "No hay mensajes nuevos: ya se había enviado todo."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "El cambio que produjo este paso se revirtió, así que el prompt llegó al siguiente paso sin tocar.",
           "skipped": "Este paso no se ejecutó: {{reason}}",
           "unchanged": "Este paso dejó el prompt sin cambios."
-        }
+        },
+        "skipPromptCache": "reescribiría el inicio de la conversación y se perdería la caché de prompt"
       },
       "errors": {
         "assignFailed": "No se pudo asignar el perfil de optimizador",

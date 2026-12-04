@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} non è stato scaricato, quindi questo passaggio viene saltato a ogni richiesta. Scaricalo oppure scegline uno già scaricato.",
       "progressOf": "{{loaded}} di {{total}} MB",
       "retry": "Riprova",
-      "startFailed": "Impossibile avviare il download"
+      "startFailed": "Impossibile avviare il download",
+      "cacheSafety": {
+        "tail-only": "Solo i messaggi nuovi",
+        "moves-prefix": "Sposta il prefisso"
+      },
+      "cacheHint": "Sui modelli con cache del prompt i passi che spostano il prefisso vengono saltati, a meno che il router consenta di riscrivere la cache."
     },
     "routingPolicies": {
       "title": "Policy di routing",
@@ -733,6 +738,20 @@
         "routerResponse": "Risposta router",
         "modelRequest": "Richiesta modello",
         "modelResponse": "Risposta modello"
+      },
+      "optimizerCache": {
+        "title": "Cache del prompt",
+        "mode": {
+          "protected": "Prefisso conservato",
+          "rewrite": "Riscrittura consentita"
+        },
+        "reused": "Messaggi inviati come prima",
+        "fresh": "Messaggi nuovi",
+        "mayBeLost": "Questo router consente di riscrivere la cache: il prefisso in cache può andare perso."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Saltato per conservare la cache del prompt: questo passo riscrive l'inizio della conversazione.",
+        "no-new-messages": "Nessun messaggio nuovo: era già stato inviato tutto."
       }
     },
     "rankingAlgorithm": {
@@ -2128,7 +2147,8 @@
           "rolledBack": "La modifica prodotta da questo passaggio è stata annullata, quindi il prompt ha raggiunto il passaggio successivo invariato.",
           "skipped": "Questo passaggio non è stato eseguito: {{reason}}",
           "unchanged": "Questo passaggio ha lasciato il prompt invariato."
-        }
+        },
+        "skipPromptCache": "riscriverebbe l'inizio della conversazione e si perderebbe la cache del prompt"
       },
       "errors": {
         "assignFailed": "Assegnazione del profilo optimizer non riuscita",

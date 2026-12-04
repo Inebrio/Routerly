@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} 未下载，故每次请求都会跳过此步骤。请下载，或选择已下载的。",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "重试",
-      "startFailed": "下载启动失败"
+      "startFailed": "下载启动失败",
+      "cacheSafety": {
+        "tail-only": "仅处理新消息",
+        "moves-prefix": "会改变前缀"
+      },
+      "cacheHint": "对于支持提示缓存的模型，除非路由器允许重写缓存，否则会跳过改变前缀的步骤。"
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -733,6 +738,20 @@
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "optimizerCache": {
+        "title": "提示缓存",
+        "mode": {
+          "protected": "前缀已保留",
+          "rewrite": "允许重写"
+        },
+        "reused": "按原样重发的消息",
+        "fresh": "新消息",
+        "mayBeLost": "此路由器允许重写缓存：已缓存的前缀可能丢失。"
+      },
+      "optimizerReason": {
+        "prompt-cache": "为保留提示缓存而跳过：此步骤会重写对话开头。",
+        "no-new-messages": "没有新消息：所有内容都已发送过。"
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "此步骤生成的更改被回滚，所以提示未修改地到达下一步。",
           "skipped": "此步骤没有运行: {{reason}}",
           "unchanged": "此步骤使提示保持不变。"
-        }
+        },
+        "skipPromptCache": "它会重写对话开头并导致提示缓存丢失"
       },
       "errors": {
         "assignFailed": "未能分配优化器配置文件",

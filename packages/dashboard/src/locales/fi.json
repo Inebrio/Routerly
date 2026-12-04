@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} ei ole ladattu, joten tämä vaihe ohitetaan jokaisessa pyynnössä. Lataa se tai valitse joku ladatuista.",
       "progressOf": "{{loaded}} / {{total}} Mt",
       "retry": "Yritä uudelleen",
-      "startFailed": "Latauksen aloittaminen epäonnistui"
+      "startFailed": "Latauksen aloittaminen epäonnistui",
+      "cacheSafety": {
+        "tail-only": "Vain uudet viestit",
+        "moves-prefix": "Siirtää etuliitettä"
+      },
+      "cacheHint": "Kehotevälimuistia käyttävillä malleilla etuliitettä siirtävät vaiheet ohitetaan, ellei reititin salli välimuistin uudelleenkirjoitusta."
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -733,6 +738,20 @@
         "routerResponse": "Reitittimen vastaus",
         "modelRequest": "Mallin pyyntö",
         "modelResponse": "Mallin vastaus"
+      },
+      "optimizerCache": {
+        "title": "Kehotevälimuisti",
+        "mode": {
+          "protected": "Etuliite säilytetty",
+          "rewrite": "Uudelleenkirjoitus sallittu"
+        },
+        "reused": "Entisellään lähetetyt viestit",
+        "fresh": "Uudet viestit",
+        "mayBeLost": "Tämä reititin sallii välimuistin uudelleenkirjoituksen: välimuistissa oleva etuliite voi kadota."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ohitettu kehotevälimuistin säilyttämiseksi: tämä vaihe kirjoittaa keskustelun alun uudelleen.",
+        "no-new-messages": "Ei uusia viestejä: kaikki oli jo lähetetty."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Tämän vaiheen tuottama muutos peruttiin, joten kehote saapui seuraavaan vaiheeseen koskemattomana.",
           "skipped": "Tämä vaihe ei suoritettu: {{reason}}",
           "unchanged": "Tämä vaihe jätti kehotteen muuttumattomaksi."
-        }
+        },
+        "skipPromptCache": "se kirjoittaisi keskustelun alun uudelleen ja kehotevälimuisti menetettäisiin"
       },
       "errors": {
         "assignFailed": "Optimointiprofiilin liittäminen epäonnistui",

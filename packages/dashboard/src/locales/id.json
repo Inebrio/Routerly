@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} belum diunduh, jadi langkah ini dilewati pada setiap permintaan. Unduh atau pilih yang sudah ada.",
       "progressOf": "{{loaded}} dari {{total}} MB",
       "retry": "Coba lagi",
-      "startFailed": "Gagal memulai unduhan"
+      "startFailed": "Gagal memulai unduhan",
+      "cacheSafety": {
+        "tail-only": "Hanya pesan baru",
+        "moves-prefix": "Menggeser prefiks"
+      },
+      "cacheHint": "Pada model dengan cache prompt, langkah yang menggeser prefiks dilewati kecuali router mengizinkan penulisan ulang cache."
     },
     "routingPolicies": {
       "title": "Kebijakan routing",
@@ -733,6 +738,20 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "optimizerCache": {
+        "title": "Cache prompt",
+        "mode": {
+          "protected": "Prefiks dipertahankan",
+          "rewrite": "Penulisan ulang diizinkan"
+        },
+        "reused": "Pesan yang dikirim seperti sebelumnya",
+        "fresh": "Pesan baru",
+        "mayBeLost": "Router ini mengizinkan penulisan ulang cache: prefiks dalam cache bisa hilang."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Dilewati untuk menjaga cache prompt: langkah ini menulis ulang awal percakapan.",
+        "no-new-messages": "Tidak ada pesan baru: semuanya sudah dikirim."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Perubahan yang dihasilkan langkah ini diputar kembali, jadi prompt mencapai langkah berikutnya tanpa sentuhan.",
           "skipped": "Langkah ini tidak berjalan: {{reason}}",
           "unchanged": "Langkah ini meninggalkan prompt tidak berubah."
-        }
+        },
+        "skipPromptCache": "akan menulis ulang awal percakapan dan cache prompt akan hilang"
       },
       "errors": {
         "assignFailed": "Gagal menetapkan profil optimizer",

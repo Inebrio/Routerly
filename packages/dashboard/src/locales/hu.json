@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nincs letöltve, ezért ez a lépés minden kérésnél át van ugrva. Töltse le, vagy válasszon egy letöltöttet.",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "Újrapróbálkozás",
-      "startFailed": "A letöltés indítása sikertelen"
+      "startFailed": "A letöltés indítása sikertelen",
+      "cacheSafety": {
+        "tail-only": "Csak az új üzenetek",
+        "moves-prefix": "Elmozdítja az előtagot"
+      },
+      "cacheHint": "Prompt-gyorsítótárral rendelkező modelleknél az előtagot elmozdító lépések kimaradnak, hacsak a router nem engedi a gyorsítótár átírását."
     },
     "routingPolicies": {
       "title": "Útválasztási szabályzatok",
@@ -733,6 +738,20 @@
         "routerResponse": "Router-válasz",
         "modelRequest": "Modellkérés",
         "modelResponse": "Modellválasz"
+      },
+      "optimizerCache": {
+        "title": "Prompt-gyorsítótár",
+        "mode": {
+          "protected": "Az előtag megmaradt",
+          "rewrite": "Átírás engedélyezve"
+        },
+        "reused": "A korábbival azonosan küldött üzenetek",
+        "fresh": "Új üzenetek",
+        "mayBeLost": "Ez a router engedi a gyorsítótár átírását: a gyorsítótárazott előtag elveszhet."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Kimaradt a prompt-gyorsítótár megőrzése érdekében: ez a lépés átírja a beszélgetés elejét.",
+        "no-new-messages": "Nincs új üzenet: már minden el lett küldve."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Az módosítás ez a lépés nem volt visszagörgetett, így az kérés az következő lépéshez érintetlen.",
           "skipped": "Ez a lépés nem futott: {{reason}}",
           "unchanged": "Ez a lépés az kérést változatlannak hagyta."
-        }
+        },
+        "skipPromptCache": "átírná a beszélgetés elejét, és elveszne a prompt-gyorsítótár"
       },
       "errors": {
         "assignFailed": "Nem sikerült az optimalizáló profil hozzárendelése",

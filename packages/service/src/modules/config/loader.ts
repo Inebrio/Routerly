@@ -137,8 +137,10 @@ export async function readConfig<K extends keyof StoredTypeMap>(
   } catch (err: unknown) {
     if (isNodeError(err) && err.code === 'ENOENT') {
       // Genuine first run — file truly missing. Create it with defaults.
+      // Seeding is not a change: no write listener runs. A listener that reads the config it is
+      // refreshing from would otherwise wait on itself and stall every later write (ROUT-1068).
       const defaultValue = DEFAULTS[key] as StoredTypeMap[K];
-      await writeConfig(key, defaultValue);
+      await persistConfig(key, defaultValue);
       return defaultValue;
     }
     throw err;
@@ -162,6 +164,15 @@ let tmpCounter = 0;
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
+  key: K,
+  data: StoredTypeMap[K],
+): Promise<void> {
+  await persistConfig(key, data);
+  await notifyWrite(key);
+}
+
+/** The atomic write itself, without telling the write listeners. */
+async function persistConfig<K extends keyof StoredTypeMap>(
   key: K,
   data: StoredTypeMap[K],
 ): Promise<void> {
@@ -231,7 +242,6 @@ export async function writeConfig<K extends keyof StoredTypeMap>(
   } finally {
     if (release) await release();
   }
-  await notifyWrite(key);
 }
 
 /**

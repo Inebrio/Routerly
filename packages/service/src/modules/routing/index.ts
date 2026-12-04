@@ -10,6 +10,7 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
+import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -58,6 +59,8 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     ctx.log,
     ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
   )
+  // The block result below skips response.postprocess: remember the sent prefix here (ROUT-1068).
+  if ((ctx.reply.statusCode ?? 200) < 300) recordSentPrefix(ctx)
   ctx.result = { kind: 'block' }
 }
 

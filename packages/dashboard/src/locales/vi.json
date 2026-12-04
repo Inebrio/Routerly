@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
       "progressOf": "{{loaded}} trong {{total}} MB",
       "retry": "Thử lại",
-      "startFailed": "Không thể bắt đầu tải xuống"
+      "startFailed": "Không thể bắt đầu tải xuống",
+      "cacheSafety": {
+        "tail-only": "Chỉ tin nhắn mới",
+        "moves-prefix": "Làm dịch tiền tố"
+      },
+      "cacheHint": "Với mô hình có bộ nhớ đệm prompt, các bước làm dịch tiền tố sẽ bị bỏ qua trừ khi router cho phép ghi lại bộ nhớ đệm."
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -733,6 +738,20 @@
         "routerResponse": "Phản hồi của router",
         "modelRequest": "Yêu cầu tới mô hình",
         "modelResponse": "Phản hồi của mô hình"
+      },
+      "optimizerCache": {
+        "title": "Bộ nhớ đệm prompt",
+        "mode": {
+          "protected": "Giữ nguyên tiền tố",
+          "rewrite": "Cho phép ghi lại"
+        },
+        "reused": "Tin nhắn gửi như trước",
+        "fresh": "Tin nhắn mới",
+        "mayBeLost": "Router này cho phép ghi lại bộ nhớ đệm: tiền tố đã lưu đệm có thể bị mất."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Bỏ qua để giữ bộ nhớ đệm prompt: bước này viết lại phần đầu cuộc trò chuyện.",
+        "no-new-messages": "Không có tin nhắn mới: mọi thứ đã được gửi."
       }
     },
     "rankingAlgorithm": {
@@ -2089,7 +2108,8 @@
           "rolledBack": "Thay đổi mà bước này tạo ra đã được khôi phục, vì vậy lời nhắc đã tiếp cận bước tiếp theo không thay đổi.",
           "skipped": "Bước này không chạy: {{reason}}",
           "unchanged": "Bước này để nhắc không thay đổi."
-        }
+        },
+        "skipPromptCache": "bước này sẽ viết lại phần đầu cuộc trò chuyện và làm mất bộ nhớ đệm prompt"
       },
       "errors": {
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",

@@ -222,6 +222,37 @@ describe('routePreviewTool', () => {
     expect(call[1]).toBe(router)
   })
 
+  describe('optimizer prompt cache (ROUT-1068)', () => {
+    const withSteps = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
+      routers: [{
+        ...router, models: [{ modelId: 'anthropic/claude' }], optimizersEnabled: true,
+        optimizers: { steps: [{ id: 'ccr', enabled: true }, { id: 'rtk', enabled: true }, { id: 'relevance', enabled: false }] },
+        ...over,
+      } as RouterConfig],
+    })
+    const preview = async (ctx: ReturnType<typeof mcpAuthContext>) => {
+      mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model({ id: 'ollama/x', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })])
+      mockRouteRequest.mockResolvedValue({ models: [], trace: [] } as never)
+      const res = await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx)
+      return JSON.parse(res.content[0]!.text).optimizerCache
+    }
+
+    it.each([
+      ['a cached candidate', {}, 'protected', true],
+      ['cache rewrites allowed', { allowCacheRewrites: true }, 'rewrite', false],
+      ['no cached candidate', { models: [{ modelId: 'ollama/x' }] }, 'none', false],
+    ])('reports %s', async (_name, over, mode, skipped) => {
+      expect(await preview(withSteps(over as Partial<RouterConfig>))).toEqual({
+        mode,
+        steps: [{ id: 'ccr', cacheSafety: 'moves-prefix', skipped }, { id: 'rtk', cacheSafety: 'tail-only', skipped: false }],
+      })
+    })
+
+    it('says nothing when the optimizers switch is off', async () => {
+      expect(await preview(withSteps({ optimizersEnabled: false }))).toBeUndefined()
+    })
+  })
+
   describe('compactor dry decision', () => {
     const big = 'x'.repeat(40_000) // ~10k estimated tokens
     const messages = [{ role: 'user', content: big }]
