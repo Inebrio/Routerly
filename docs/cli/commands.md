@@ -727,6 +727,10 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
 | `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
+| `--allow-cache-rewrites` | Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default). Needs the `optimizers:manage` permission on the server |
+| `--no-allow-cache-rewrites` | Never rewrite the cached part of a conversation on this router (default). Both flags together are an error |
+| `--allow-costlier-models` | Let this router serve a model more expensive than the one the client asked for (off by default) |
+| `--no-allow-costlier-models` | Never serve a costlier model than the one asked for on this router (default). Both flags together are an error |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |

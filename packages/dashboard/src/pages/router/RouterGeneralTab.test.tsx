@@ -428,3 +428,48 @@ describe('RouterGeneralTab — notification channel override', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ notifications: { channels: ['c1'] } })));
   });
 });
+
+// ROUT-1065: the two router switches (allowCacheRewrites needs optimizers:manage, allowCostlierModels only router:write).
+describe('router cache-rewrite and costlier-model switches (ROUT-1065)', () => {
+  it('shows both switches in the primary section, pre-filled from the router', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, allowCostlierModels: true });
+    const costlier = await screen.findByRole('switch', { name: /Allow serving a costlier model/i });
+    expect((costlier as HTMLInputElement).checked).toBe(true);
+    const cache = screen.getByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('with optimizers:manage the cache switch is enabled and its value is saved', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab();
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(false);
+    await userEvent.click(cache);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCacheRewrites: true })));
+  });
+
+  it('without optimizers:manage the cache switch is disabled, says why, and the save does not send it (no 403 on an untouched field)', async () => {
+    allow('router:write');
+    renderTab({ ...mockRouter, allowCacheRewrites: true });
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(true);
+    expect((cache as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/optimizers:manage permission/i)).toBeTruthy();
+    const costlier = screen.getByRole('switch', { name: /Allow serving a costlier model/i });
+    await userEvent.click(costlier);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCostlierModels: true })));
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(payload).not.toHaveProperty('allowCacheRewrites');
+  });
+
+  it('hides both switches for orchestrators and passthrough routers', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, kind: 'orchestrator' });
+    await screen.findByRole('button', { name: /Save changes/i }).catch(() => null);
+    expect(screen.queryByRole('switch', { name: /Allow serving a costlier model/i })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Allow rewriting the cached part/i })).toBeNull();
+  });
+});
