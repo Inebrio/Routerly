@@ -366,8 +366,11 @@ Orchestrator has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
 `rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
-always the Orchestrator's own value: a routing profile does not apply to an
-Orchestrator. Each request emits an `orchestrator:recap` trace entry with
+always the Orchestrator's own value. A routing profile cannot be assigned to an
+Orchestrator: the API answers `422 routing_profile_unsupported`, and a router
+turned into an Orchestrator loses its binding. Its policies and ranking algorithm
+are edited on its [Routing tab](../dashboard/routers.md#routing-tab) or with
+`routerly router routing`. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
 
 ### Passthrough
@@ -424,6 +427,10 @@ and security profiles; see [Dashboard: Profiles](../dashboard/profiles.md)
 and [API: Profiles](../api/management.md#profiles) for how to manage and
 assign them. A routing profile also carries the Router's
 [ranking algorithm](#ranking-algorithm).
+
+Routing profiles apply to routers and passthrough routers. An
+[Orchestrator](#orchestrator) cannot take one: it orders candidate routers, not
+models, so it only has its own policies and ranking algorithm.
 
 ### Built-in profiles
 

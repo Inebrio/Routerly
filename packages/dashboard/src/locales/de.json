@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Dieser Router ist kein Orchestrator.",
       "candidateRouters": "Kandidaten-Router",
-      "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Die Gewichtung beeinflusst, wie oft jeder Kandidat gewählt wird; hier werden nur Name, ID, Gewichtung und optionale kandidatenspezifische Limits angezeigt.",
-      "routingPolicies": "Routing-Richtlinien",
+      "candidateRoutersHint": "Die Router, an die dieser Orchestrator Anfragen weiterleitet. Bei Gleichstand entscheidet die Reihenfolge in dieser Liste; die Richtlinien, die die Kandidaten reihen, stehen im Tab $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Ein Orchestrator bewertet jeden Kandidaten-Router als Ganzes, daher gelten hier nur diese Richtlinien: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ und „$t(common.routingPolicies.labels.budget-remaining)“. Die anderen Richtlinientypen wählen zwischen den eigenen Modellen eines Routers, die ein Orchestrator nicht hat.",
       "router": "Router",
       "selectRouter": "Router auswählen",

@@ -67,7 +67,7 @@ Only shown on an `orchestrator`-kind Router: the priority-ordered list of candid
 
 ### Routing
 
-Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. Not shown for an Orchestrator. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
+Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. For an Orchestrator this tab holds only what orders its candidate routers (ranking algorithm, the five [policies it supports](./routing.md#orchestrator)) and the privacy requirements, with no profile choice and no model list. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
 
 ### Tokens
 

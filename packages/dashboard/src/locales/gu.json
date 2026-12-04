@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "આ રાઉટર ઓર્કેસ્ટ્રેટર નથી.",
       "candidateRouters": "ઉમેદવાર રાઉટર્સ",
-      "candidateRoutersHint": "રાઉટર્સ આ ઓર્કેસ્ટ્રેટર વિનંતીઓ આગળ કરે છે. વજન આધાર કેવી વધતું દરેક ઉમેદવાર પસંદ કરવામાં આવે છે; માત્ર તેનું નામ, id, વજન અને વૈકલ્પિક પ્રતિ-ઉમેદવાર મર્યાદાઓ બતાવવામાં આવે છે.",
-      "routingPolicies": "રૂટીંગ પોલિસીઝ",
+      "candidateRoutersHint": "આ ઓર્કેસ્ટ્રેટર જે રાઉટર્સને વિનંતીઓ આગળ મોકલે છે. આ સૂચિનો ક્રમ ટાઈ ઉકેલે છે; ઉમેદવારોને ક્રમ આપતી નીતિઓ $t(routers.layout.tabs.routing) ટેબમાં છે.",
       "routingPoliciesHint": "ઑર્કેસ્ટ્રેટર દરેક ઉમેદવાર router ને સમગ્ર રીતે સ્કોર કરે છે, તેથી અહીં ફક્ત આ નીતિઓ લાગુ પડે છે: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" અને \"$t(common.routingPolicies.labels.budget-remaining)\". અન્ય નીતિ પ્રકારો router ના પોતાના મોડેલોમાંથી પસંદ કરે છે, જે ઑર્કેસ્ટ્રેટર પાસે નથી.",
       "router": "રાઉટર",
       "selectRouter": "રાઉટર પસંદ કરો",

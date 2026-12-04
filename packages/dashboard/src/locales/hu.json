@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Ez az útválasztó nem egy orcesztrálás.",
       "candidateRouters": "Jelölt útválasztók",
-      "candidateRoutersHint": "Az útválasztók, amelyeket ez az orcesztrálás a kéréseket. A súly befolyásolja, milyen gyakran választódik ki minden jelölt; csak az neve, azonosítója, súlya és opcionális jelölt-specifikus korlátjai jelennek meg itt.",
-      "routingPolicies": "Útválasztási szabályzatok",
+      "candidateRoutersHint": "Azok az útválasztók, amelyekhez ez az orkesztrátor a kéréseket továbbítja. Döntetlen esetén a lista sorrendje dönt; a jelölteket rangsoroló szabályzatok a(z) $t(routers.layout.tabs.routing) lapon találhatók.",
       "routingPoliciesHint": "Az orchestrator minden jelölt routert egészként pontoz, ezért itt csak ezek a szabályzatok érvényesek: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” és „$t(common.routingPolicies.labels.budget-remaining)”. A többi szabályzattípus a router saját modelljei közül választ, amelyek az orchestratornak nincsenek.",
       "router": "Útválasztó",
       "selectRouter": "Útválasztó kiválasztása",

@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "이 라우터는 오케스트레이터가 아닙니다.",
       "candidateRouters": "후보 라우터",
-      "candidateRoutersHint": "이 오케스트레이터가 요청을 전달하는 라우터. 가중치는 각 후보가 선택되는 빈도에 영향을 미칩니다. 이름, ID, 가중치 및 선택적 후보별 제한만 여기에 표시됩니다.",
-      "routingPolicies": "라우팅 정책",
+      "candidateRoutersHint": "이 오케스트레이터가 요청을 전달하는 라우터입니다. 동점이면 이 목록의 순서가 적용되며, 후보의 순위를 정하는 정책은 $t(routers.layout.tabs.routing) 탭에 있습니다.",
       "routingPoliciesHint": "오케스트레이터는 각 후보 라우터를 전체로 평가하므로 여기서는 다음 정책만 적용됩니다: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\". 다른 정책 유형은 라우터 자체의 모델 중에서 선택하며, 오케스트레이터에는 모델이 없습니다.",
       "router": "라우터",
       "selectRouter": "라우터 선택",

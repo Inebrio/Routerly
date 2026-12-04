@@ -111,9 +111,13 @@ router's own call configuration does not apply, only the profile's does. **Auto*
 has none, so a router on **Auto** runs no call configuration. Its saved settings
 come back with **Custom**.
 
-An **Orchestrator** orders its candidates with its own policies and ranking
-only; the assigned profile does not change that order, so **Auto** does not
-restore the default there.
+An **Orchestrator** has no **Profile** / **Custom** choice and no **Copy into
+custom**: a routing profile cannot be assigned to it. Its Routing tab shows the
+**Ranking algorithm**, the policies that rank its candidate routers (only
+**Health**, **Rate limit**, **Fairness**, **Performance** and **Budget
+remaining**) and the privacy requirements, saved with **Save routing
+configuration**. This is the only place to edit them; the **Orchestrator** tab
+holds the candidate list. Without `router:write` the tab is read-only.
 
 Choosing a profile or switching between **Profile** and **Custom** never
 changes what is stored: a notice shows the pending change and nothing is
@@ -160,10 +164,9 @@ In **Profile** mode the same field is shown disabled, with a `from profile`
 badge (like the call configuration), because the profile's value wins.
 Change it on the [Profiles](./profiles.md) page.
 
-On an Orchestrator, the same select sits above the candidate policies, with a
-description about ordering candidate routers, and **Save candidates**
-persists it. A routing profile does not apply to an Orchestrator. Without
-`router:write` the select is read-only.
+On an Orchestrator, the same select sits above its policies on this tab, with a
+description about ordering candidate routers. Without `router:write` the select
+is read-only.
 
 ### Adding models
 

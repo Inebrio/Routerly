@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Acest router nu este un orchestrator.",
       "candidateRouters": "Rutere candidate",
-      "candidateRoutersHint": "Ruterii pe care acest orchestrator le transmite cererile. Greutatea influențează cât de des este ales fiecare candidat; doar numele, id, greutate și limite opționale per candidat sunt afișate aici.",
-      "routingPolicies": "Politici de rutare",
+      "candidateRoutersHint": "Routerele către care acest orchestrator redirecționează cererile. Ordinea din această listă departajează egalitățile; politicile care ierarhizează candidații se află în fila $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Un orchestrator evaluează fiecare router candidat în ansamblu, deci aici se aplică doar aceste politici: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” și „$t(common.routingPolicies.labels.budget-remaining)”. Celelalte tipuri de politici aleg dintre modelele proprii ale unui router, pe care un orchestrator nu le are.",
       "router": "Router",
       "selectRouter": "Selectează router",

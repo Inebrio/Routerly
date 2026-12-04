@@ -2,22 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check, ChevronDown, ChevronRight, GripVertical } from 'lucide-react';
 import { getRouters, updateRouter, type Router } from '../../api';
-import { DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from '../../components/LimitRowsEditor';
-import { RankingAlgorithmField, rankingDecisionDiffers } from '../../components/RankingAlgorithmField';
-import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
-
-// An Orchestrator scores a candidate Router as a whole (weight/health/rate-limit/
-// fairness/performance/budget-remaining) — it has no models of its own, so the
-// remaining model-attribute policy types (cheapest, capability, context, llm,
-// semantic-intent, model-preference) are not offered here. Kept in sync with
-// ORCHESTRATOR_POLICY_TYPES in packages/service/src/modules/routing/validate-orchestrator-policies.ts.
-export const ORCHESTRATOR_POLICY_TYPES = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'] as const;
 
 type CandidateRow = {
   internalId: string; // for React keys
@@ -30,9 +20,9 @@ function mkId() {
 }
 
 /**
- * Candidate list for an Orchestrator router. Each row shows only name/id/weight
- * of the candidate (AC7 — no policy/budget/model detail of the candidate router
- * is ever fetched or rendered here).
+ * Candidate list for an Orchestrator router. Each row shows only the candidate's name and its optional
+ * limits (AC7 — no policy/budget/model detail of the candidate router is ever fetched or rendered here).
+ * The policies and ranking that order the candidates live in the Routing tab (ROUT-937).
  */
 export function RouterOrchestratorTab() {
   const { t } = useTranslation();
@@ -44,9 +34,6 @@ export function RouterOrchestratorTab() {
   const [err, setErr] = useState('');
   const [candidateRouters, setCandidateRouters] = useState<Router[]>([]);
   const [rows, setRows] = useState<CandidateRow[]>([]);
-  const [policies, setPolicies] = useState<PolicyItem[]>([]);
-  const [rankingAlgorithm, setRankingAlgorithm] = useState<RankingAlgorithmId>(DEFAULT_RANKING_ALGORITHM);
-  const [rankingDecision, setRankingDecision] = useState<RankingDecisionConfig | undefined>(undefined);
 
   useEffect(() => {
     getRouters()
@@ -64,9 +51,6 @@ export function RouterOrchestratorTab() {
     setRows((router.candidates ?? []).map(c => ({
       internalId: mkId(), routerId: c.routerId, limitRows: limitsToRows(c.limits),
     })));
-    setRankingAlgorithm(router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM);
-    setRankingDecision(router.rankingDecision);
-    setPolicies((router.policies ?? []).map(p => ({ ...p, internalId: mkPolicyId() })));
   }, [router]);
 
   const isDirty = (() => {
@@ -74,20 +58,9 @@ export function RouterOrchestratorTab() {
     if (!router) return false;
     const savedCandidates = router.candidates ?? [];
     if (rows.length !== savedCandidates.length) return true;
-    if (rows.some((r, i) =>
+    return rows.some((r, i) =>
       r.routerId !== savedCandidates[i]!.routerId ||
       JSON.stringify(limitRowsToLimits(r.limitRows)) !== JSON.stringify(savedCandidates[i]!.limits ?? [])
-    )) return true;
-
-    if (rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM)) return true;
-    if (rankingAlgorithm === 'decision-model' && rankingDecisionDiffers(rankingDecision, router.rankingDecision)) return true;
-
-    const savedPolicies = router.policies ?? [];
-    if (policies.length !== savedPolicies.length) return true;
-    return policies.some((p, i) =>
-      p.type !== savedPolicies[i]!.type ||
-      p.enabled !== savedPolicies[i]!.enabled ||
-      JSON.stringify(p.config || {}) !== JSON.stringify(savedPolicies[i]!.config || {})
     );
   })();
 
@@ -164,12 +137,6 @@ export function RouterOrchestratorTab() {
           const limits = limitRowsToLimits(r.limitRows);
           return { routerId: r.routerId, ...(limits.length > 0 ? { limits } : {}) };
         }),
-        policies: policies.map(p => {
-          const { internalId: _internalId, ...rest } = p;
-          return rest;
-        }),
-        ...(rankingAlgorithm !== (router.rankingAlgorithm ?? DEFAULT_RANKING_ALGORITHM) && { rankingAlgorithm }),
-        ...(rankingAlgorithm === 'decision-model' && rankingDecision && rankingDecisionDiffers(rankingDecision, router.rankingDecision) && { rankingDecision }),
       };
       const updated = await updateRouter(router.id, payload);
       setRouter(updated);
@@ -204,24 +171,6 @@ export function RouterOrchestratorTab() {
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
         <ReadOnlyFieldset readOnly={!canWrite}>
-
-        <div className="form-group">
-          <label className="form-label">{t('routers.orchestrator.routingPolicies')}</label>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
-            {t('routers.orchestrator.routingPoliciesHint')}
-          </p>
-          <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} context="orchestrator" />
-          <RoutingPoliciesEditor
-            policies={policies}
-            setPolicies={setPolicies}
-            models={[]}
-            modelsState="loaded"
-            allowedTypes={ORCHESTRATOR_POLICY_TYPES}
-            kind="orchestrator"
-          />
-        </div>
-
-        <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
 
         <div className="form-group">
           <label className="form-label">{t('routers.orchestrator.candidateRouters')}</label>

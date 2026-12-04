@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Este roteador não é um orquestrador.",
       "candidateRouters": "Roteadores candidatos",
-      "candidateRoutersHint": "Os roteadores para os quais este orquestrador encaminha solicitações. O peso influencia com que frequência cada candidato é escolhido; apenas seu nome, id, peso e limites opcionais por candidato são mostrados aqui.",
-      "routingPolicies": "Políticas de roteamento",
+      "candidateRoutersHint": "Os roteadores para os quais este orquestrador encaminha solicitações. A ordem desta lista resolve os empates; as políticas que classificam os candidatos estão na aba $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Um orchestrator avalia cada router candidato como um todo, por isso aqui se aplicam apenas estas políticas: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» e «$t(common.routingPolicies.labels.budget-remaining)». Os outros tipos de política escolhem entre os modelos próprios de um router, que um orchestrator não tem.",
       "router": "Roteador",
       "selectRouter": "Selecionar roteador",

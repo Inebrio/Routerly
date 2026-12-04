@@ -374,6 +374,9 @@ Examples:
   routerly profiles set my-api optimizer optimizer-aggressive
   routerly profiles set my-api security --none      # no profile: no guardrail, no PII policy
   routerly profiles set my-api optimizer --custom   # back to the router's own optimizer steps
+
+A routing profile chooses among models: assign it to a router or a passthrough. An orchestrator
+refuses it and orders its candidates with its own policies (routerly router routing ...).
 `)
     .action(async (nameOrId: string, kindArg: string, profileId: string | undefined, opts: { none?: boolean; custom?: boolean; json?: boolean }) => {
       try {

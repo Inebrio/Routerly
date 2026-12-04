@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Ten router nie jest orkiestratorem.",
       "candidateRouters": "Routery kandydatów",
-      "candidateRoutersHint": "Routery, do których ten orkiestrator przekazuje żądania. Waga wpływa na to, jak często każdy kandydat jest wybierany; tutaj pokazywane są tylko nazwa, identyfikator, waga i opcjonalne limity dla kandydata.",
-      "routingPolicies": "Zasady routingu",
+      "candidateRoutersHint": "Routery, do których ten orkiestrator przekazuje żądania. Przy remisie decyduje kolejność na tej liście; zasady ustalające ranking kandydatów są na karcie $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Orkiestrator ocenia każdy kandydujący router jako całość, dlatego obowiązują tu tylko te polityki: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” i „$t(common.routingPolicies.labels.budget-remaining)”. Pozostałe typy polityk wybierają spośród własnych modeli routera, których orkiestrator nie ma.",
       "router": "Router",
       "selectRouter": "Wybierz router",

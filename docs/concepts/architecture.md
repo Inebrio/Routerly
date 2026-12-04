@@ -71,6 +71,8 @@ A **Router** is the entity your client authenticates against — created with
 See [Concepts: Routing](./routing.md) for how policies pick among an
 `router`-kind Router's models, and for what an Orchestrator's candidate
 selection and a Passthrough router's exemptions mean for a live request.
+Routing profiles apply to `router` and `passthrough` Routers; an Orchestrator
+has only its own routing policies and ranking algorithm.
 
 ### Passthrough: which path a request takes
 

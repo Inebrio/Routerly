@@ -9,12 +9,6 @@ vi.mock('../../AuthContext', () => ({
   useAuth: () => ({ can: (p: string) => (p === 'router:write' ? mockCanWrite : true) }),
 }));
 
-// A second algorithm so a change can be exercised (the registry holds one until ROUT-299).
-vi.mock('@routerly/shared', async (importActual) => ({
-  ...(await importActual<typeof import('@routerly/shared')>()),
-  RANKING_ALGORITHMS: ['default', 'alt'],
-}));
-
 vi.mock('../../api', () => ({
   getRouters: vi.fn(),
   updateRouter: vi.fn(),
@@ -203,39 +197,22 @@ describe('RouterOrchestratorTab — per-candidate limits', () => {
   });
 });
 
-describe('RouterOrchestratorTab — routing policies (allow-list, orchestrator-compatible only)', () => {
-  it('offers only health, rate-limit and fairness in the add-policy dropdown', async () => {
-    renderTab();
-    const select = await screen.findByTestId('searchable-Add a policy...');
-    const optionLabels = Array.from(select.querySelectorAll('option')).map(o => o.textContent);
-
-    expect(optionLabels).toContain('Health policy');
-    expect(optionLabels).toContain('Rate limit policy');
-    expect(optionLabels).toContain('Fairness policy');
-    expect(optionLabels).not.toContain('Cheapest policy');
-    expect(optionLabels).not.toContain('Semantic intent policy');
-    expect(optionLabels).not.toContain('AI routing policy');
+describe('RouterOrchestratorTab — candidates only (ROUT-937)', () => {
+  it('has no ranking nor policy editor and points at the Routing tab', async () => {
+    renderTab({ ...orchestrator, policies: [{ type: 'health', enabled: true }], rankingAlgorithm: 'default' });
+    await screen.findByRole('button', { name: /Add candidate/i });
+    expect(screen.queryByTestId('searchable-Add a policy...')).not.toBeInTheDocument();
+    expect(screen.queryByText('Health policy')).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Default')).not.toBeInTheDocument();
+    expect(screen.getByText(/The order of this list breaks ties.*in the Routing tab/)).toBeInTheDocument();
   });
 
-  it('adds a policy and includes it in the save payload', async () => {
-    renderTab();
-    const select = await screen.findByTestId('searchable-Add a policy...');
-    await userEvent.selectOptions(select, 'fairness');
-
-    await userEvent.click(screen.getByRole('button', { name: /Save candidates/i }));
-
-    await waitFor(() =>
-      expect(mockUpdateRouter).toHaveBeenCalledWith(
-        'orch-1',
-        expect.objectContaining({ policies: [{ type: 'fairness', enabled: true }] })
-      )
-    );
-  });
-
-  it('loads existing orchestrator policies into the editor', async () => {
-    const withPolicies = { ...orchestrator, policies: [{ type: 'health', enabled: true }] };
-    renderTab(withPolicies);
-    await waitFor(() => expect(screen.getByText('Health policy')).toBeTruthy());
+  it('saves the candidates without sending policies or ranking, so the stored ones stay', async () => {
+    renderTab({ ...orchestrator, policies: [{ type: 'health', enabled: true }], rankingAlgorithm: 'decision-model' });
+    await userEvent.click(await screen.findByRole('button', { name: /Save candidates/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as Record<string, unknown>;
+    expect(Object.keys(payload).sort()).toEqual(['candidates', 'models', 'name']);
   });
 });
 
@@ -265,29 +242,11 @@ describe('RouterOrchestratorTab — save failure', () => {
   });
 });
 
-describe('RouterOrchestratorTab — ranking algorithm', () => {
-  it('shows the orchestrator description and omits the field when unchanged', async () => {
-    renderTab();
-    await screen.findByDisplayValue('Default');
-    expect(screen.getByText(/orders the candidate routers/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Save candidates/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
-    expect(mockUpdateRouter.mock.calls[0]![1]).not.toHaveProperty('rankingAlgorithm');
-  });
-
-  it('sends rankingAlgorithm when changed', async () => {
-    renderTab();
-    await userEvent.selectOptions(await screen.findByDisplayValue('Default'), 'alt');
-    await userEvent.click(screen.getByRole('button', { name: /Save candidates/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('orch-1', expect.objectContaining({ rankingAlgorithm: 'alt' })));
-  });
-});
-
 describe('RouterOrchestratorTab — without router:write', () => {
   it('disables every control and hides Save', async () => {
     mockCanWrite = false;
     const { container } = renderTab();
-    await screen.findByDisplayValue('Default');
+    await screen.findByRole('button', { name: /Add candidate/i });
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Save candidates/i })).not.toBeInTheDocument();
   });

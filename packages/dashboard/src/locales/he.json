@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "נתב זה אינו מתאם.",
       "candidateRouters": "נתבים מועמדים",
-      "candidateRoutersHint": "הנתבים שהמתאם הזה מעביר להם בקשות. המשקל משפיע על התדירות שבה כל מועמד נבחר; רק שמו, מזההו, המשקל שלו ומגבלות אופציונליות לפי מועמד מוצגים כאן.",
-      "routingPolicies": "מדיניות נתיבות",
+      "candidateRoutersHint": "הנתבים שהמתאם הזה מעביר אליהם בקשות. סדר הרשימה מכריע במקרה של תיקו; המדיניות שמדרגת את המועמדים נמצאת בלשונית $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "מתזמר מעריך כל נתב מועמד כשלם, ולכן חלות כאן רק המדיניות האלה: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" ו\"$t(common.routingPolicies.labels.budget-remaining)\". סוגי המדיניות האחרים בוחרים מבין המודלים של הנתב עצמו, ולמתזמר אין מודלים.",
       "router": "נתב",
       "selectRouter": "בחר נתב",

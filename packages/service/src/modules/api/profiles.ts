@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, supportsRoutingProfile, windowPacingConfigIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
@@ -164,6 +164,9 @@ const assignSchema = z.object({
   optimizer: z.union([z.string(), z.null(), customMode]).optional(),
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
+
+/** Message of the 422 `routing_profile_unsupported` (ROUT-937). */
+const ROUTING_PROFILE_UNSUPPORTED_MSG = 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.';
 
 /** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
 function profileBodyError(error: z.ZodError) {
@@ -345,6 +348,15 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const routers = await readConfig('routers');
     const idx = routers.findIndex(p => p.id === req.params.id);
     if (idx === -1) return reply.status(404).send({ error: 'Not found' });
+    // Assigning a profile where routing never reads one is refused before anything is written, so a body that
+    // also assigns other kinds changes nothing. `{ mode: 'custom' }` stays allowed: it only removes a binding.
+    if (typeof body.routing === 'string' && !supportsRoutingProfile(routers[idx]!.kind)) {
+      return reply.status(422).send({
+        error: 'routing_profile_unsupported',
+        message: ROUTING_PROFILE_UNSUPPORTED_MSG,
+        fields: [{ path: 'routing', message: ROUTING_PROFILE_UNSUPPORTED_MSG }],
+      });
+    }
 
     // exactOptionalPropertyTypes: clear by omitting the key, never by setting it
     // to undefined. profileId is the pre-0.4.0 name, dropped on any assignment so

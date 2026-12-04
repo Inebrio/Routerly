@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Hindi Orchestrator ang router na ito.",
       "candidateRouters": "Mga kandidatong router",
-      "candidateRoutersHint": "Ang mga router na ipinapasa ng orchestrator na ito ng mga request. Ang timbang ay nakakaapekto kung gaano kadalas napipili ang bawat kandidato; ang pangalan lamang, id, timbang, at opsyonal na per-candidate na limitasyon nito ang ipinapakita dito.",
-      "routingPolicies": "Mga patakaran sa pag-route",
+      "candidateRoutersHint": "Ang mga router na pinagpapasahan ng orchestrator na ito ng mga request. Ang pagkakasunod sa listahang ito ang nagpapasya kapag tabla; ang mga patakarang nagraranggo sa mga kandidato ay nasa tab na $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Sinusuri ng orchestrator ang bawat kandidatong router nang buo, kaya ang mga patakarang ito lamang ang gumagana rito: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" at \"$t(common.routingPolicies.labels.budget-remaining)\". Pumipili ang ibang uri ng patakaran mula sa sariling mga modelo ng router, na wala sa orchestrator.",
       "router": "Router",
       "selectRouter": "Piliin ang router",

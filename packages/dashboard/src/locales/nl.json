@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Deze router is geen orchestrator.",
       "candidateRouters": "Kandidaat-routers",
-      "candidateRoutersHint": "De routers waar deze orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
-      "routingPolicies": "Routeringsbeleid",
+      "candidateRoutersHint": "De routers waarnaar deze orchestrator verzoeken doorstuurt. Bij een gelijke stand beslist de volgorde van deze lijst; de beleidsregels die de kandidaten rangschikken staan op het tabblad $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Een orchestrator beoordeelt elke kandidaat-router als geheel, dus hier gelden alleen deze beleidsregels: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" en \"$t(common.routingPolicies.labels.budget-remaining)\". De andere beleidstypen kiezen uit de eigen modellen van een router, die een orchestrator niet heeft.",
       "router": "Router",
       "selectRouter": "Router selecteren",

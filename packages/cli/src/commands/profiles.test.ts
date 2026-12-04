@@ -631,6 +631,24 @@ describe('profiles set', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
   });
 
+  // ROUT-937: the CLI has no rule of its own, the service refuses and its message is printed.
+  it('exits 1 with the service message when a routing profile is assigned to an orchestrator', async () => {
+    const { ApiError } = await import('../api.js');
+    const message = 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.';
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator' }]).mockRejectedValueOnce(new ApiError(422, message));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', 'auto'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: 'auto' });
+  });
+
+  it('--custom on an orchestrator goes through', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator' }]).mockResolvedValueOnce(baseRouter);
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', '--custom']);
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: { mode: 'custom' } });
+  });
+
   it('exits 1 on ApiError from the assign call', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(404, 'profile_not_found'));

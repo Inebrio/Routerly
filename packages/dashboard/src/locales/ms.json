@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Router ini bukan orkestrator.",
       "candidateRouters": "Router kandidat",
-      "candidateRoutersHint": "Router yang orkestrator ini meneruskan permintaan ke. Berat mempengaruhi seberapa sering setiap kandidat dipilih; hanya nama, id, berat dan batas opsional per kandidat ditampilkan di sini.",
-      "routingPolicies": "Dasar penghalaan",
+      "candidateRoutersHint": "Router yang menerima permintaan yang diteruskan oleh orkestrator ini. Susunan senarai ini memutuskan keputusan seri; dasar yang menyusun kedudukan calon berada dalam tab $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Orkestrator menilai setiap router calon secara keseluruhan, jadi hanya dasar berikut yang terpakai di sini: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" dan \"$t(common.routingPolicies.labels.budget-remaining)\". Jenis dasar lain memilih antara model router itu sendiri, yang tiada pada orkestrator.",
       "router": "Router",
       "selectRouter": "Pilih router",

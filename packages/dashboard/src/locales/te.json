@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "ఈ రౌటర్ ఎర్కెస్ట్రేటర్ కాదు.",
       "candidateRouters": "అభ్యర్థీ రౌటర్‌లు",
-      "candidateRoutersHint": "ఈ ఎర్కెస్ట్రేటర్ ఫారవర్డ్ చేసిన రౌటర్‌లు. బరువు ప్రభావితం చేస్తుంది ఎంత తరచుగా ప్రతిదీ అభ్యర్థీ ఎంపిక చేయబడుతుంది; కేవలం దాని నామం, id, బరువు మరియు ఐచ్ఛిక ప్రతిదీ-అభ్యర్థీ సీమలు చూపబడుతాయి.",
-      "routingPolicies": "రూటింగ్ విధానాలు",
+      "candidateRoutersHint": "ఈ ఆర్కెస్ట్రేటర్ అభ్యర్థనలను ఫార్వర్డ్ చేసే రౌటర్‌లు. సమానత ఉన్నప్పుడు ఈ జాబితా క్రమం నిర్ణయిస్తుంది; అభ్యర్థులకు ర్యాంక్ ఇచ్చే విధానాలు $t(routers.layout.tabs.routing) ట్యాబ్‌లో ఉన్నాయి.",
       "routingPoliciesHint": "ఆర్కెస్ట్రేటర్ ప్రతి అభ్యర్థి రౌటర్‌ను మొత్తంగా స్కోర్ చేస్తుంది, కాబట్టి ఇక్కడ ఈ పాలసీలు మాత్రమే వర్తిస్తాయి: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\", \"$t(common.routingPolicies.labels.budget-remaining)\". ఇతర పాలసీ రకాలు రౌటర్ సొంత మోడళ్ల నుండి ఎంచుకుంటాయి, అవి ఆర్కెస్ట్రేటర్‌కు ఉండవు.",
       "router": "రౌటర్",
       "selectRouter": "రౌటర్‌ను ఎంచుకోండి",

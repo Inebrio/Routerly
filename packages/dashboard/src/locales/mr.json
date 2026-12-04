@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "हा राउटर आयोजक नाही.",
       "candidateRouters": "उमेदवार राउटर",
-      "candidateRoutersHint": "राउटर हे आयोजक विनंती पुढे पाठवतो. वजन प्रभावित करतो किती वेळा प्रत्येक उमेदवार निवडला जातो; फक्त त्याचे नाव, id, वजन आणि वैकल्पिक प्रति-उमेदवार मर्यादा दर्शविले जातात.",
-      "routingPolicies": "रूटिंग धोरणा",
+      "candidateRoutersHint": "हा ऑर्केस्ट्रेटर ज्या राउटरकडे विनंत्या पुढे पाठवतो ते राउटर. बरोबरी झाल्यास या यादीचा क्रम निर्णय घेतो; उमेदवारांना क्रम देणारी धोरणे $t(routers.layout.tabs.routing) टॅबमध्ये आहेत.",
       "routingPoliciesHint": "ऑर्केस्ट्रेटर प्रत्येक उमेदवार router ला संपूर्णपणे गुण देतो, म्हणून येथे फक्त ही धोरणे लागू होतात: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" आणि \"$t(common.routingPolicies.labels.budget-remaining)\". इतर धोरण प्रकार router च्या स्वतःच्या मॉडेलमधून निवडतात, जी ऑर्केस्ट्रेटरकडे नसतात.",
       "router": "Router",
       "selectRouter": "राउटर निवडा",

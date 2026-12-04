@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Този рутер не е оркестратор.",
       "candidateRouters": "Кандидатни рутери",
-      "candidateRoutersHint": "Рутерите, към които този оркестратор препраща заявки. Тежестта влияе колко често се избира всеки кандидат; тук се показват само неговите име, идентификатор, тежест и допълнителни лимити за конкретния кандидат.",
-      "routingPolicies": "Политики на маршрутизиране",
+      "candidateRoutersHint": "Рутерите, към които този оркестратор препраща заявки. Редът в този списък решава равенствата; политиките, които подреждат кандидатите, са в раздела $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Оркестраторът оценява всеки кандидат router като цяло, затова тук се прилагат само тези политики: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ и „$t(common.routingPolicies.labels.budget-remaining)“. Другите видове политики избират между собствените модели на router, а оркестраторът няма модели.",
       "router": "Рутер",
       "selectRouter": "Избор на рутер",

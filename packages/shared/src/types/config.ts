@@ -623,6 +623,18 @@ export interface RouterModelRef {
 export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
+/**
+ * Policy types that score a candidate router as a whole. Every other type picks among a pool of models,
+ * which an orchestrator does not have: the service refuses them and the dashboard does not offer them.
+ */
+export const ORCHESTRATOR_POLICY_TYPES = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'] as const satisfies readonly RoutingPolicyType[];
+
+/**
+ * Whether a routing profile can be bound to a router of this kind. A routing profile chooses among models;
+ * an orchestrator orders candidate routers with its own policies and ranking only, so it has none (ROUT-937).
+ */
+export const supportsRoutingProfile = (kind: RouterKind | undefined): boolean => kind !== 'orchestrator';
+
 /** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
 export const QUOTA_RESERVE_DEFAULT_PERCENT = 20;
 

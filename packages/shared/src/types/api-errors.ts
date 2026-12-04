@@ -66,6 +66,7 @@ export const API_ERROR_CODES = [
   'security_disable_unconfirmed',
   'oauth_token_whitespace',
   'api_key_required',
+  'routing_profile_unsupported',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

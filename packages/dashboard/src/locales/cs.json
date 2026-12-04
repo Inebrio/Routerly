@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "Tento router není orchestrátor.",
       "candidateRouters": "Kandidátní routery",
-      "candidateRoutersHint": "Routery, na které tento orchestrátor přeposílá požadavky. Váha ovlivňuje, jak často je jednotlivý kandidát vybrán; zde je zobrazen pouze jeho název, ID, váha a volitelné limity na jednotlivého kandidáta.",
-      "routingPolicies": "Zásady směrování",
+      "candidateRoutersHint": "Routery, na které tento orchestrátor přeposílá požadavky. Pořadí v tomto seznamu rozhoduje při shodě; zásady, které řadí kandidáty, jsou na kartě $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Orchestrator hodnotí každý kandidátní router jako celek, proto zde platí jen tyto politiky: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ a „$t(common.routingPolicies.labels.budget-remaining)“. Ostatní typy politik vybírají mezi vlastními modely routeru, které orchestrator nemá.",
       "router": "Router",
       "selectRouter": "Vybrat router",

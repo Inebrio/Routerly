@@ -2096,7 +2096,9 @@ Requires `profiles:manage` permission.
 routerly profiles set <router> <kind> [profileId | --none | --custom] [--json]
 ```
 
-Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`.
+Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`. Needs `router:write`.
+
+A routing profile applies to routers and passthrough routers. On an orchestrator `routing <profileId>` exits with an error and the message of the service (`422 routing_profile_unsupported`); `routing --custom` is accepted. Set what orders an orchestrator's candidates with `routerly router routing`.
 
 | Option | Description |
 |--------|-------------|

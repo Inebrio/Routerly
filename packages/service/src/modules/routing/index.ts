@@ -9,6 +9,7 @@ import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, 
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
+import { migrateOrchestratorProfile } from './profiles/migrate-orchestrator-profile.js'
 import { addRoutingDecision, rememberToolLoopModel } from './routingMemoryStore.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
@@ -262,6 +263,8 @@ export const routingModule: RouterlyModule = defineModule({
     // After migrateProfiles: it reads routingProfileId.
     const clientModel = await migrateClientModelOption()
     if (clientModel > 0) console.log(`[startup] moved the client-model option of ${clientModel} router(s) to the model-preference policy`)
+    // After migrateProfiles: it renames retired profile ids. Logs one line per orchestrator itself.
+    await migrateOrchestratorProfile()
   },
   register({ container }) {
     container.register(ROUTER, { routeRequest })

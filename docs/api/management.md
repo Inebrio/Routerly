@@ -941,6 +941,20 @@ PUT /api/routers/:id/profiles
   `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
   always applies.
 
+A routing profile applies to routers of kind `router` and `passthrough`. An orchestrator
+orders its candidates with its own `policies` and `rankingAlgorithm` only: a string for
+`routing` on it is refused with `422` `routing_profile_unsupported` (`fields: [{ path:
+"routing", ... }]`) and nothing in the body is written. `{ "mode": "custom" }` is accepted
+on every kind. A `PUT /api/routers/:id` that leaves a router with `kind: "orchestrator"`
+removes its routing profile (the audit entry `router:update` records
+`routingProfileRemoved`). Upgrading removes the profiles already assigned to orchestrators
+at startup: their candidate order never used them. `routers.json` is backed up first, and
+the audit entry `config:migrate` lists what changed. If a removed profile had privacy
+requirements that were acting on the orchestrator's own model calls (ranking decision
+model or security judges), they are merged into the orchestrator's `privacyRequirements`,
+so they now apply to its candidates too; otherwise they are not copied. The profile's
+trace content capture is not carried over.
+
 The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
 an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
 router runs zero steps and reports `pipeline.kind: "none"`.
@@ -951,7 +965,10 @@ Kinds omitted from the body keep their current assignment.
 [List Routers](#list-routers), `tokens` present with `token` values stripped).
 
 **Errors**: `400` invalid body · `404` router not found or
-`profile_not_found` (with the offending `kind`) · `403` insufficient permissions
+`profile_not_found` (with the offending `kind`) · `422` `routing_profile_unsupported`
+(routing profile on an orchestrator) · `403` insufficient permissions (`router:write`:
+`admin` and `operator` have it, `viewer` does not) or `router_not_assigned` (router
+outside the user's assignment); the permission is checked before the router is looked up
 
 ---
 
@@ -1611,7 +1628,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `allowCacheRewrites` | boolean | Default `false`. When `true`, the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite drops that cache, so the next request pays full price for that part. Changing it needs `optimizers:manage` **in addition to** `router:write` (`403` otherwise). Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
 | `allowCostlierModels` | boolean | Default `false`. When `true`, the router may serve a model more expensive than the one the client asked for. Changing it needs `router:write`. Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
 | `moderationFallback` | boolean | Default `false`. When `true`, a content-policy refusal (a provider error or a refusal marker in a normal answer) is retried on a model of a different provider (at most two substitutes); when `false`, the client gets the original refusal. See [Moderation fallback](../concepts/routing.md#moderation-fallback). A non-boolean value is a `400` `validation_failed` with `fields: [{ path: "moderationFallback", ... }]`. Requires `router:write`. |
-| `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
+| `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router. A `kind: "orchestrator"` cannot have one, see [Assign router profiles](#assign-router-profiles). |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 

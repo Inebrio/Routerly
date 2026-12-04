@@ -2354,6 +2354,53 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
   });
 });
 
+describe('RouterRoutingTab — orchestrator (ROUT-937)', () => {
+  // A binding left by older data is ignored: an orchestrator never orders its candidates with it.
+  const orchestrator = { ...mockRouter, kind: 'orchestrator', routingProfileId: 'builtin-balanced', policies: [{ type: 'health' as const, enabled: true }] };
+
+  it('offers no profile choice and reads no profile, even with a stored binding', async () => {
+    renderTab(orchestrator);
+    expect(await screen.findByText('Health policy')).toBeInTheDocument();
+    // The twin's section title, and the editor's own «Routing policies» title once.
+    expect(screen.getByText('Routing', { selector: 'label' })).toBeInTheDocument();
+    expect(screen.getAllByText('Routing policies', { selector: 'label' })).toHaveLength(1);
+    expect(screen.getByText(/scores each candidate router as a whole/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Profile$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Custom$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copy into custom/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('profile-policies')).not.toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
+  });
+
+  it('saves its own policies and ranking and never assigns a profile', async () => {
+    renderTab(orchestrator);
+    await userEvent.selectOptions(await screen.findByTestId('searchable-Add a policy...'), 'fairness');
+    await userEvent.selectOptions(screen.getByDisplayValue('Default'), 'alt');
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({
+      rankingAlgorithm: 'alt',
+      policies: [{ type: 'health', enabled: true }, { type: 'fairness', enabled: true }],
+    })));
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+  });
+
+  it('shows the server error of a refused save', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(new Error('Orchestrators only support these policy types'));
+    renderTab(orchestrator);
+    await userEvent.click(await screen.findByRole('button', { name: /save routing configuration/i }));
+    expect(await screen.findByText('Orchestrators only support these policy types')).toBeInTheDocument();
+  });
+
+  it('is locked without router:write and still reads no profile', async () => {
+    mockCanWrite = false;
+    const { container } = renderTab(orchestrator);
+    await screen.findByText('Health policy');
+    expect(container.querySelector('fieldset')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /save routing configuration/i })).not.toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
+  });
+});
+
 describe('RouterRoutingTab — without router:write', () => {
   it('disables editing controls and hides Save', async () => {
     mockCanWrite = false;

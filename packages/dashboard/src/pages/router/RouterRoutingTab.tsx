@@ -5,7 +5,7 @@ import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, prev
 import { modelsOfKind, toModelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, ORCHESTRATOR_POLICY_TYPES, supportsRoutingProfile, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -20,7 +20,6 @@ import {
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
-import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
 import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
@@ -79,15 +78,20 @@ export function RouterRoutingTab() {
   const [draggedTargetIdx, setDraggedTargetIdx] = useState<number | null>(null);
   const [promptHoverIdx, setPromptHoverIdx] = useState<number | null>(null);
 
+  const isOrchestrator = router?.kind === 'orchestrator';
+  // ROUT-937: an orchestrator orders its candidates with its own policies only, so it has no profile choice.
+  const takesProfile = supportsRoutingProfile(router?.kind);
+
   // Profile/custom choice, local until saved. The custom policies below always
   // show what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.routingProfileId);
+  const draft = useProfileDraft(takesProfile ? router?.routingProfileId : undefined);
 
   useEffect(() => {
+    if (!takesProfile) return;
     getProfiles('routing')
       .then(list => setProfiles(list.filter((p): p is RoutingProfile => p.kind === 'routing')))
       .catch(() => setProfiles([]));
-  }, []);
+  }, [takesProfile]);
 
   useEffect(() => {
     /* v8 ignore next */
@@ -421,6 +425,15 @@ export function RouterRoutingTab() {
         )}
 
         <ReadOnlyFieldset readOnly={!canWrite}>
+        {isOrchestrator && (
+          <div className="form-group">
+            <label className="form-label">{t('routers.routing.form.routing')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 0 }}>
+              {t('routers.orchestrator.routingPoliciesHint')}
+            </p>
+          </div>
+        )}
+        {takesProfile && (
         <div className="form-group">
           <label className="form-label">{t('routers.routing.form.routing')}</label>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
@@ -455,29 +468,34 @@ export function RouterRoutingTab() {
                 {t('routers.routing.form.profileHint')}
               </p>
               <div style={{ marginTop: 16 }}>
-                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} />
               </div>
               <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
+        )}
 
         {!profileAssigned && (
           <>
-            <div style={{ margin: '24px 0', borderTop: '1px solid var(--border)' }} />
-            <StartFromProfile
-              options={profileOptions}
-              hasCustom={policies.length > 0}
-              onCopy={copyProfile}
-            />
+            {takesProfile && (
+              <>
+                <div style={{ margin: '24px 0', borderTop: '1px solid var(--border)' }} />
+                <StartFromProfile
+                  options={profileOptions}
+                  hasCustom={policies.length > 0}
+                  onCopy={copyProfile}
+                />
+              </>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
-              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={isOrchestrator ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
                 models={models}
                 modelsState={modelsState}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
+                {...(isOrchestrator ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
@@ -487,7 +505,7 @@ export function RouterRoutingTab() {
           </>
         )}
 
-        {(router?.kind ?? 'router') !== 'orchestrator' && (
+        {!isOrchestrator && (
         <>
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
 

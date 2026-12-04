@@ -1951,8 +1951,7 @@
     "orchestrator": {
       "notOrchestrator": "این روتر یک ارکستریتور نیست.",
       "candidateRouters": "روترهای گزینه",
-      "candidateRoutersHint": "روترهایی که این ارکستریتور درخواست‌ها را به آن‌ها ارسال می‌کند. وزن بر تعداد دفعات انتخاب هر گزینه اثر می‌گذارد؛ فقط نام، شناسه، وزن و محدودیت‌های اختیاری هر گزینه در اینجا نشان داده می‌شود.",
-      "routingPolicies": "سیاست های مسیریابی",
+      "candidateRoutersHint": "روترهایی که این ارکستریتور درخواست‌ها را به آن‌ها ارسال می‌کند. ترتیب این فهرست حالت‌های مساوی را تعیین می‌کند؛ سیاست‌هایی که گزینه‌ها را رتبه‌بندی می‌کنند در زبانه $t(routers.layout.tabs.routing) هستند.",
       "routingPoliciesHint": "یک ارکستراتور هر router نامزد را به‌صورت کلی امتیاز می‌دهد، بنابراین اینجا فقط این سیاست‌ها اعمال می‌شوند: «$t(common.routingPolicies.labels.health)»، «$t(common.routingPolicies.labels.rate-limit)»، «$t(common.routingPolicies.labels.fairness)»، «$t(common.routingPolicies.labels.performance)» و «$t(common.routingPolicies.labels.budget-remaining)». انواع دیگر سیاست از میان مدل‌های خود router انتخاب می‌کنند و ارکستراتور مدلی ندارد.",
       "router": "روتر",
       "selectRouter": "انتخاب روتر",
