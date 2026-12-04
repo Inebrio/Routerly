@@ -89,7 +89,7 @@ export function requestDigest(request: { messages?: { role?: string; content?: u
 }
 
 /** True when the request carries tool definitions (OpenAI `tools` or the Anthropic body's `tools`). ROUT-1128. */
-export function hasTools(request: object): boolean {
-  const tools = (request as { tools?: unknown }).tools;
+export function hasTools(request: object | undefined): boolean {
+  const tools = (request as { tools?: unknown } | undefined)?.tools;
   return Array.isArray(tools) && tools.length > 0;
 }

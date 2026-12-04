@@ -271,7 +271,8 @@ describe('healthPolicy — request class with tools (ROUT-1128)', () => {
     const tools = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
     mockReadConfig.mockResolvedValue(records)
     const plain = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
-    expect(tools.routing[0]!.point).toBe(plain.routing[0]!.point)
+    // Two runs read Date.now() a few ms apart: the decayed scores agree to float precision, not bit for bit.
+    expect(tools.routing[0]!.point).toBeCloseTo(plain.routing[0]!.point, 9)
     expect(tools.routing[0]!.detail).toEqual({ requestClass: 'tools', classCalls: 0, classErrorRate: 0 })
   })
 
