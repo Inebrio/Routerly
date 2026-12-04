@@ -210,3 +210,65 @@ describe('buildRecap router overhead with decision models (ROUT-893)', () => {
     expect(d).toMatchObject({ outcome: 'blocked', pii: { request: 1, response: 0 } })
   })
 })
+
+describe('buildRecap cost and usage when the price or the usage is not known (ROUT-986)', () => {
+  const served = (modelId: string, details: Record<string, unknown> = {}) =>
+    e('response', 'model:success', { modelId, inputTokens: 10, outputTokens: 5, latencyMs: 100, ...details })
+
+  it('reports cost null, not 0, when the only served call has no price', () => {
+    const d = buildRecap([served('haiku', { totalCostUsd: null })], 200).details
+    expect(d).toMatchObject({ outcome: 'ok', costUsd: null, tokens: { input: 10, cachedInput: 0, output: 5 }, latencyMs: 100 })
+  })
+
+  it('reports cost null when one served call of a fallback chain has no price, never a partial sum', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'a' }),
+      e('response', 'model:error', { modelId: 'a', error: 'upstream 500' }),
+      e('request', 'model:request', { modelId: 'b' }),
+      served('b', { totalCostUsd: 0.002 }),
+      e('request', 'model:request', { modelId: 'c' }),
+      served('c', { totalCostUsd: null }),
+    ], 900).details
+    expect(d.costUsd).toBeNull()
+  })
+
+  it('keeps a real total when every served call is priced, and 0 for a model priced at zero', () => {
+    expect(buildRecap([served('m', { totalCostUsd: 0.003 })], 1).details.costUsd).toBe(0.003)
+    expect(buildRecap([served('free', { totalCostUsd: 0 })], 1).details.costUsd).toBe(0)
+  })
+
+  it('reports no measurement for a passthrough request without a completion: no tokens, no cost, no latency', () => {
+    const d = buildRecap([
+      e('passthrough', 'passthrough:request', { method: 'POST' }),
+      e('passthrough', 'passthrough:outcome', { outcome: 'success', modelId: 'raw' }),
+    ], 40).details
+    expect(d).toMatchObject({ outcome: 'ok', model: 'raw', costUsd: null })
+    expect(d.tokens).toBeUndefined()
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('reports no measurement for an incomplete request', () => {
+    const d = buildRecap([e('request', 'model:request', { modelId: 'm' })], 12).details
+    expect(d).toMatchObject({ outcome: 'incomplete', costUsd: null })
+    expect(d.tokens).toBeUndefined()
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('keeps zero for a failed completion: the call was made and nothing was served', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'm' }),
+      e('response', 'model:error', { modelId: 'm', error: 'upstream 500' }),
+    ], 30).details
+    expect(d).toMatchObject({ outcome: 'error', costUsd: 0, tokens: { input: 0, cachedInput: 0, output: 0 } })
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('leaves the router overhead cost as it was: unknown when a decision call has no price', () => {
+    const d = buildRecap([
+      e('router-response', 'decision:ok', { model: 'dm', totalCostUsd: null }),
+      served('m', { totalCostUsd: 0.001 }),
+    ], 50).details
+    expect(d.overhead).toMatchObject({ calls: 1, costUsd: null })
+    expect(d.costUsd).toBe(0.001)
+  })
+})
