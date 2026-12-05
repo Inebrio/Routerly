@@ -18,6 +18,7 @@ import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
+import { mergeIntoSystemMessage } from '../injection.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { usageAttribution } from '../attribution.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
@@ -74,14 +75,7 @@ export const openaiInject: Processor<ProxyContext> = {
     const body = ctx.request as { messages?: Array<{ role?: string; content?: unknown }> }
     const messages = body.messages
     if (!Array.isArray(messages)) return
-    const sys = messages.find((m) => m?.role === 'system')
-    if (sys) {
-      if (typeof sys.content === 'string' && sys.content.trim()) sys.content = `${sys.content}\n\n${injection}`
-      else if (Array.isArray(sys.content)) sys.content.push({ type: 'text', text: injection })
-      else sys.content = injection
-    } else {
-      messages.unshift({ role: 'system', content: injection })
-    }
+    mergeIntoSystemMessage(messages, injection)
     ctx.requestInjectionApplied = true
   },
 }

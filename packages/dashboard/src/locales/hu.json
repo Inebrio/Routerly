@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "e fölött fut (token)",
+        "cacheRewrite": "gyorsítótár-átírás",
         "thinkingStripped": "gondolkodás eltávolítva",
         "summaryModel": "összefoglaló modell",
         "summaryCost": "összefoglaló költség",
@@ -749,6 +751,15 @@
           "subscription": "előfizetés",
           "flag": "kvótásként jelölve",
           "declared-window": "megadott kvótaablak"
+        },
+        "chosenTitle": "Kvótás modell lett kiválasztva",
+        "chosenBecause": "A választás oka: {{cause}}",
+        "cause": {
+          "requested": "a kliens név szerint kérte",
+          "tool-loop": "a feladat eszközlépéseihez megtartva",
+          "only-candidate": "az egyetlen modell, amely ki tudja szolgálni a kérést",
+          "no-alternative": "nem volt előtte más elérhető modell",
+          "ranked": "a router első helyre sorolta, a „kvótás modellek a végére” ki van kapcsolva"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "A kért modellnek nincs ára: egyetlen modell sem maradt ki.",
         "excluded": "Kihagyva, mert többe kerülnek",
         "keptUnknown": "Megtartva, az ár ismeretlen (nem hasonlítható össze)"
+      },
+      "fallback": {
+        "title": "Tartalékra váltás",
+        "failedModel": "Hibázó modell",
+        "decision": "Következő lépés",
+        "strategy": "Stratégia",
+        "reason": "Ok",
+        "retry": "Ismétlés sorszáma",
+        "wait": "Várakozás",
+        "unspecified": "nincs megadva",
+        "quota": "Váltás kvótás modellre",
+        "action": {
+          "retry": "Ugyanaz a modell újra",
+          "next": "A következő modell kipróbálása",
+          "abort": "Megállás itt",
+          "exhausted": "Nincs több kipróbálható modell"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Rendszer – Nem biztonságos fájlengedélyek",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",
       "removeChannelConfirm": "Csatorna eltávolítása?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Tömörített hívások",
           "tokensSaved": "Megspórolt tokenek",
-          "summaryCost": "Összegző költség"
+          "summaryCost": "Összegző költség",
+          "cacheRewrites": "Gyorsítótár-átírások"
         },
         "hint": "Azok a tokenek, amelyeket a modell ablakába nem férő kérésekből eltávolítottunk. Az összegző költség a tömörítő saját összefoglaló hívásainak díja; egy tárolt összefoglaló semmibe sem kerül."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Prioritás router a kvótához",
         "quotaLastResort": "Kvótás modellek a végére",
         "quotaLastResortHint": "Az a modell, amely kvótát használ (előfizetés vagy megadott kvótaablak), ennek az útválasztónak a többi modellje után kerül. Semmi nem törlődik: ha csak kvótás modellek maradnak, azok is kiszolgálnak. A kérés által kifejezetten megnevezett modell nem kerül hátrébb.",
-        "quotaLastResortToggle": "Kvótás modellek küldése a végére"
+        "quotaLastResortToggle": "Kvótás modellek küldése a végére",
+        "quotaAlert": "Kvótás modellek tokenriasztása",
+        "quotaAlertHint": "UTC-óránként egyszer értesít, ha a kvótás modellek tokenjei túllépik a küszöböt.",
+        "quotaAlertToggle": "Értesítés a küszöb felett",
+        "quotaAlertTokens": "Token óránként",
+        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "A szabályzatok minden kérésnél futnak."
       },
       "modeDefault": "Alapértelmezés: csak ha szükséges.",
+      "cacheHint": "Ez az útválasztó tiltja a gyorsítótár átírását: a promptgyorsítótárral rendelkező modelleknél a tömörítő csak a kontextusablak {{value}}%-a fölött fut.",
       "targetHint": "Alapértelmezés: {{value}}. A tömörítés leáll, amint a kérés az ablaknak e hányada alá kerül.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Egyenértékű költség",
-        "hint": "Csak a legolcsóbb szabályzat használja. Üresen: minden modell nyilvános API-ára.",
+        "hint": "A legolcsóbb és a döntési szabályzat olvassa. Üresen: minden modell nyilvános API-ára.",
         "input": "Bemenet, USD / 1M token",
         "output": "Kimenet, USD / 1M token",
         "placeholder": "listaár",
@@ -3591,7 +3627,7 @@
         "costPer1k": "Költség / 1K",
         "cost": "Költség (USD)",
         "bestCostPerformance": "Legjobb költség-teljesítmény",
-        "deleted": "deleted"
+        "deleted": "törölve"
       },
       "recentCalls": {
         "title": "Közelmúlt hívások",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}} összes rekord)"
       },
       "mcpNote": "Az MCP-hívásoknak nincs tokenjük és költségük: az összesítések és grafikonok csak a modellhívásokat tartalmazzák."
+    },
+    "quota": {
+      "title": "Kvótás modellek fogyasztása",
+      "hint": "Kvótás modellek tokenjei UTC-óránként, routerenként és tokenenként. A modell- és hívásszűrők itt nem érvényesek.",
+      "loadFailed": "A kvótafogyasztás nem olvasható ({{error}}): az értékek ismeretlenek.",
+      "empty": "Nincs hívás kvótás modellekre ebben az időszakban.",
+      "alertThreshold": "Ez az óra, küszöb {{tokens}}",
+      "alertUnknownCalls": "{{count}} hívás tokenszám nélkül",
+      "alertUnknownCalls_other": "{{count}} hívás tokenszám nélkül",
+      "state": {
+        "ok": "Küszöb alatt",
+        "high": "Küszöb felett",
+        "unknown": "Ismeretlen",
+        "off": "Ki"
+      },
+      "table": {
+        "hour": "Óra (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Nincs token",
+        "cacheRead": "Gyorsítótár olvasás",
+        "cacheWrite": "Gyorsítótár írás"
+      },
+      "rowCount": "{{count}} sor",
+      "rowCount_other": "{{count}} sor",
+      "unclassified": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincs az összegekben.",
+      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben.",
+      "cards": {
+        "callsSub": "Kvótás modelleken, ebben az időszakban",
+        "cacheWriteSub": "A bemeneti tokenek része"
+      },
+      "chart": {
+        "titleHour": "Tokenek óránként (UTC)",
+        "titleDay": "Tokenek naponta (UTC)",
+        "unknown": "Tokenszám nélküli hívások: {{count}}. Nem szerepelnek a diagramon; a hézag azt jelenti, hogy semmit sem mértek."
+      },
+      "onlyUnclassified": "A fogyasztás ismeretlen. Törölt modellt vagy kapcsolatot használó hívások: {{count}}."
     },
     "record": {
       "back": "Vissza",
@@ -3659,6 +3732,7 @@
         "window": "Kontekstmennyiség",
         "target": "Target",
         "tokens": "Tokenek előtte → utána",
+        "cacheRewrite": "Gyorsítótár-átírás",
         "step": "Step",
         "noSteps": "Nem történt tömörítés.",
         "summaryModel": "Összefoglaló modell",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
-      "byUser": "Személyes token"
+      "byUser": "Személyes token",
+      "quotaFallback": "Váltás kvótára"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A „$t(common.routingPolicies.labels.health)” politika által hűtési időre helyezett modelleket nem próbálja újra."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Megszakítás",
             "description": "Az első hiba után leáll és visszaadja a szolgáltató hibáját."
           }
         }

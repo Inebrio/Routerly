@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "tumatakbo kapag higit sa (token)",
+        "cacheRewrite": "muling pagsulat ng cache",
         "thinkingStripped": "isipin na tinanggal",
         "summaryModel": "modelo ng buod",
         "summaryCost": "gastos sa buod",
@@ -749,6 +751,15 @@
           "subscription": "subscription",
           "flag": "minarkahang may quota",
           "declared-window": "idineklarang quota window"
+        },
+        "chosenTitle": "Napili ang modelong may quota",
+        "chosenBecause": "Napili dahil: {{cause}}",
+        "cause": {
+          "requested": "hiniling ito ng client ayon sa pangalan",
+          "tool-loop": "pinanatili para sa mga hakbang ng tool sa gawain",
+          "only-candidate": "ang tanging modelong kayang tumugon sa kahilingan",
+          "no-alternative": "walang ibang modelong available na mauuna rito",
+          "ranked": "nanguna sa ranggo ng router, naka-off ang “mga modelong may quota sa huli”"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "Walang presyo ang hiniling na modelo: walang modelong inalis.",
         "excluded": "Inalis dahil mas mahal",
         "keptUnknown": "Pinanatili, hindi alam ang presyo (hindi maihahambing)"
+      },
+      "fallback": {
+        "title": "Paglipat sa reserba",
+        "failedModel": "Modelong pumalya",
+        "decision": "Susunod na hakbang",
+        "strategy": "Estratehiya",
+        "reason": "Dahilan",
+        "retry": "Bilang ng pag-ulit",
+        "wait": "Paghihintay",
+        "unspecified": "hindi tinukoy",
+        "quota": "Paglipat sa modelong may quota",
+        "action": {
+          "retry": "Subukang muli ang parehong modelo",
+          "next": "Subukan ang susunod na modelo",
+          "abort": "Huminto rito",
+          "exhausted": "Wala nang ibang modelong masusubukan"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga pahintulot ng file",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Mga tawag na pinagsama",
           "tokensSaved": "Mga token na natipid",
-          "summaryCost": "Kabuuang gastos"
+          "summaryCost": "Kabuuang gastos",
+          "cacheRewrites": "Mga muling pagsulat ng cache"
         },
         "hint": "Mga token na tinanggal mula sa mga kahilingang hindi kasya sa model window. Ang summary cost ay ang bayarin mula sa sariling summarization calls ng compactor; ang cached summary ay walang gastos."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Priority router para sa quota",
         "quotaLastResort": "Mga modelong may quota sa huli",
         "quotaLastResortHint": "Ang modelong gumagamit ng quota (subscription o idineklarang quota window) ay mapupunta pagkatapos ng iba pang modelo ng router na ito. Walang inaalis: kung mga modelong may quota na lang ang natira, patuloy pa rin silang naghahatid. Ang modelong tahasang pinangalanan ng kahilingan ay hindi inililipat.",
-        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota"
+        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota",
+        "quotaAlert": "Alerto sa token ng mga quota model",
+        "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
+        "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
+        "quotaAlertTokens": "Token bawat oras",
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "Tatakbo ang mga patakaran sa bawat request."
       },
       "modeDefault": "Default: Kung kinakailangan lamang.",
+      "cacheHint": "Pinipigilan ng router na ito ang muling pagsulat ng cache: sa mga modelong may prompt cache, tumatakbo lang ang compactor kapag higit sa {{value}}% ng context window.",
       "targetHint": "Default {{value}}. Hihinto ang compaction kapag mas mababa na ang request sa bahaging ito ng window.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Katumbas na gastos",
-        "hint": "Ginagamit lang ng patakaran sa pinakamura. Walang laman: ang pampublikong presyo ng API ng bawat modelo.",
+        "hint": "Binabasa ng patakaran sa pinakamura at ng patakaran sa desisyon. Walang laman: ang pampublikong presyo ng API ng bawat modelo.",
         "input": "Input, USD bawat 1M token",
         "output": "Output, USD bawat 1M token",
         "placeholder": "presyo sa listahan",
@@ -3591,7 +3627,7 @@
         "costPer1k": "Gastos / 1K",
         "cost": "Gastos (USD)",
         "bestCostPerformance": "Pinakamahusay na cost-performance",
-        "deleted": "deleted"
+        "deleted": "binura"
       },
       "recentCalls": {
         "title": "Mga kamakailang tawag",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}} kabuuang record)"
       },
       "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
+    },
+    "quota": {
+      "title": "Konsumo ng mga quota model",
+      "hint": "Mga token sa quota model bawat oras UTC, router at token. Hindi saklaw ng mga filter ng model at tawag.",
+      "loadFailed": "Hindi mabasa ang konsumo ng quota ({{error}}): hindi alam ang mga halaga.",
+      "empty": "Walang tawag sa mga quota model sa panahong ito.",
+      "alertThreshold": "Ngayong oras, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} tawag na walang bilang ng token",
+      "alertUnknownCalls_other": "{{count}} tawag na walang bilang ng token",
+      "state": {
+        "ok": "Mas mababa sa threshold",
+        "high": "Lampas sa threshold",
+        "unknown": "Hindi alam",
+        "off": "Naka-off"
+      },
+      "table": {
+        "hour": "Oras (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Walang token",
+        "cacheRead": "Nabasang cache",
+        "cacheWrite": "Naisulat na cache"
+      },
+      "rowCount": "{{count}} hilera",
+      "rowCount_other": "{{count}} hilera",
+      "unclassified": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "cards": {
+        "callsSub": "Sa mga modelong may quota, sa saklaw na ito",
+        "cacheWriteSub": "Bahagi ng mga input token"
+      },
+      "chart": {
+        "titleHour": "Mga token bawat oras (UTC)",
+        "titleDay": "Mga token bawat araw (UTC)",
+        "unknown": "Mga tawag na walang bilang ng token: {{count}}. Wala ang mga ito sa tsart; ang puwang ay nangangahulugang walang nasukat."
+      },
+      "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
     },
     "record": {
       "back": "Bumalik",
@@ -3659,6 +3732,7 @@
         "window": "Context window",
         "target": "Target",
         "tokens": "Tokens bago → pagkatapos",
+        "cacheRewrite": "Muling pagsulat ng cache",
         "step": "Step",
         "noSteps": "Walang compaction step na tumakbo.",
         "summaryModel": "Modelo ng summary",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
-      "byUser": "Personal na token"
+      "byUser": "Personal na token",
+      "quotaFallback": "Paglipat sa quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng patakarang \"$t(common.routingPolicies.labels.health)\" sa cooldown ay hindi muling sinusubukan."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Itigil",
             "description": "Itigil sa unang pagkabigo at ibalik ang error ng provider."
           }
         }

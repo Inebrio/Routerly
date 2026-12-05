@@ -131,7 +131,10 @@ describe('get_router_config', () => {
     expect(res.isError).toBe(false)
     const config = JSON.parse(res.text)
     for (const key of ['models', 'policies', 'effectiveRouting', 'optimizers', 'compactor', 'callConfig', 'routingModelId']) expect(config).toHaveProperty(key)
-    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true })
+    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true, inhibitCacheRewrites: false, inhibitCostlierModels: false })
+    // ROUT-1149: the deprecated aliases of the API do not reach MCP clients.
+    expect(config).not.toHaveProperty('allowCacheRewrites')
+    expect(config).not.toHaveProperty('allowCostlierModels')
     expect(res.text).not.toContain('sk-rt-plaintext-router-secret')
   })
 
@@ -345,3 +348,87 @@ describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
   })
 })
 
+
+describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-1062)', () => {
+  const READ = 'get_quota_consumption'
+  const SET = 'set_router_quota_consumption_alert'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  const usage = [
+    { id: 'u1', routerId: 'support', timestamp: new Date().toISOString(), modelId: 'sub/claude', modelResolved: true, inputTokens: 900, outputTokens: 100, outcome: 'success', cost: 0, latencyMs: 1 },
+    { id: 'u2', routerId: 'research', timestamp: new Date().toISOString(), modelId: 'sub/claude', modelResolved: true, inputTokens: 1, outputTokens: 1, outcome: 'success', cost: 0, latencyMs: 1 },
+  ]
+  beforeEach(() => {
+    routers = structuredClone(ROUTERS) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers
+      : key === 'usage' ? usage
+      : key === 'instances' ? [{ id: 'sub/claude', connectionId: 'c-sub' }]
+      : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const alertOf = (id: string) => routers.find((r) => r.id === id)!['quotaConsumptionAlert']
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the consumption through the API route', async (name) => {
+    const res = await call(name, READ, { routerId: 'support' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ totals: { calls: 1, inputTokens: 900, outputTokens: 100 }, rows: [{ routerId: 'support' }] })
+    // The series over time travels with the same body (ROUT-1064).
+    expect(JSON.parse(res.text).series.points.at(-1)).toMatchObject({ calls: 1, inputTokens: 900, outputTokens: 100 })
+    expect(JSON.parse((await call(name, READ)).text).totals.calls).toBe(2)
+  })
+
+  it('a user limited to a router sees only that router', async () => {
+    expect(JSON.parse((await call('assigned', READ)).text).rows).toEqual([expect.objectContaining({ routerId: 'research' })])
+    expect((await call('assigned', READ, { routerId: 'support' })).text).toContain('not accessible')
+  })
+
+  it('is neither listed nor callable without report:read', async () => {
+    for (const name of ['blind', 'admin-read']) {
+      expect(await listed(name)).not.toContain(READ)
+      expect((await call(name, READ)).text).toContain('report:read')
+    }
+    expect(actions('mcp:get_quota_consumption')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it.each(['admin-write', 'operator-write'])('%s sets, switches and clears the alert through PUT /api/routers/:id', async (name) => {
+    const set = await call(name, SET, { routerId: 'support', tokensPerHour: 500 })
+    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: { tokensPerHour: 500, enabled: false } })
+    // The saved threshold is kept when only the switch is given, and the other way round.
+    await call(name, SET, { routerId: 'support', enabled: true })
+    expect(alertOf('support')).toEqual({ tokensPerHour: 500, enabled: true })
+    await call(name, SET, { routerId: 'support', tokensPerHour: 900 })
+    expect(alertOf('support')).toEqual({ tokensPerHour: 900, enabled: true })
+    expect(routers[0]).toMatchObject({ policies: FULL_ROUTER.policies, tokens: FULL_ROUTER.tokens })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+    const shown = JSON.parse((await call('admin', 'get_router', { routerId: 'support' })).text)
+    expect(shown.quotaConsumptionAlert).toEqual({ tokensPerHour: 900, enabled: true })
+    const cleared = await call(name, SET, { routerId: 'support', clear: true })
+    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: null })
+    expect(alertOf('support')).toBeUndefined()
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-write'])('%s cannot set it: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'support', enabled: true, tokensPerHour: 1 })
+    expect(res.isError).toBe(true)
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+
+  it.each([
+    [{ routerId: 'support' }, 'or clear: true'],
+    [{ routerId: 'support', clear: true, enabled: true }, 'or clear: true'],
+    [{ routerId: 'support', enabled: true }, 'tokensPerHour is required'],
+    [{ routerId: 'support', tokensPerHour: 0 }, 'quotaConsumptionAlert.tokensPerHour'],
+    [{ routerId: 'ghost', clear: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+})

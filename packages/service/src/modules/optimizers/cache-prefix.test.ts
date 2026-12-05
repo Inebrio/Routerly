@@ -9,7 +9,8 @@ import { optimizerCoreModule } from './core.js'
 import { sessionDedupOptimizer } from './session-dedup/index.js'
 import { rtkOptimizer } from './rtk/index.js'
 import { requestHasPromptCache } from './prompt-cache.js'
-import { holdSentPrefix, recordSentPrefixOnAnswer } from './cache-prefix.js'
+import { holdSentPrefix, recordSentPrefix, recordSentPrefixOnAnswer, restoreSentPrefix, dropRestoredPrefix } from './cache-prefix.js'
+import { mergeIntoSystemMessage } from '../reverse-proxy/injection.js'
 import { resetSentPrefixStore, sentPrefixStats } from './sentPrefixStore.js'
 
 const zero = { inputPerMillion: 1, outputPerMillion: 1 }
@@ -20,7 +21,7 @@ const MODELS = [
 ] as ModelConfig[]
 
 const router = (over: Partial<RouterConfig> = {}): RouterConfig =>
-  ({ id: 'r', name: 'r', models: [{ modelId: 'anthropic/y' }], tokens: [], ...over }) as RouterConfig
+  ({ id: 'r', name: 'r', models: [{ modelId: 'anthropic/y' }], tokens: [], inhibitCacheRewrites: true, ...over }) as RouterConfig
 
 beforeEach(async () => {
   resetSentPrefixStore()
@@ -103,9 +104,12 @@ describe('optimizer.apply and the prompt cache', () => {
     expect(again.details('optimizer:step')[0]).toMatchObject({ id: 'rtk', outcome: 'skipped', reason: 'no-new-messages' })
   })
 
-  it('with cache rewrites allowed runs everything and says the cache may be lost', async () => {
+  it.each([
+    ['absent (the default)', undefined],
+    ['false', false],
+  ])('with inhibitCacheRewrites %s runs everything and says the cache may be lost', async (_name, inhibitCacheRewrites) => {
     const { apply } = await pipeline()
-    const { ctx, details } = ctxFor({ allowCacheRewrites: true })
+    const { ctx, details } = ctxFor({ inhibitCacheRewrites } as Partial<RouterConfig>)
     await apply.run(ctx)
     expect(details('optimizer:cache')).toEqual([{ mode: 'rewrite' }])
     expect(details('optimizer:step')[0]).toMatchObject({ id: 'rtk', outcome: 'applied', cacheMayBeLost: true })
@@ -167,5 +171,74 @@ describe('recording what was sent', () => {
     expect(next.request.messages).toEqual(original)
     // everything went out as received once the steering text is out: nothing extra is held
     expect(sentPrefixStats().chars).toBe(0)
+  })
+})
+
+describe('replaying the prefix for the compactor (ROUT-1069)', () => {
+  type M = { role: string; content: unknown }
+  const turn1: M[] = [{ role: 'user', content: 'first question' }]
+  const turn2: M[] = [...turn1, { role: 'assistant', content: 'answer' }, { role: 'user', content: 'second' }]
+
+  /** A context as the compactor sees it: the steering text already merged. */
+  function at(protocol: 'openai' | 'anthropic', messages: M[], system?: unknown) {
+    const request: { model: string; messages: M[]; system?: unknown } = { model: 'm', messages: structuredClone(messages), ...(system !== undefined ? { system } : {}) }
+    if (protocol === 'openai') mergeIntoSystemMessage(request.messages, 'STEER')
+    else request.system = system === undefined ? 'STEER' : `${system as string}\n\nSTEER`
+    return { protocol, router: router(), request, requestInjection: 'STEER', requestInjectionApplied: true, log: { warn: vi.fn() } } as unknown as ProxyContext
+  }
+
+  it.each([['openai', undefined], ['openai', 'sys'], ['anthropic', undefined], ['anthropic', 'sys']] as const)(
+    'a compacted first message stays on the next turn, with the steering text once (%s, client system %s)',
+    (protocol, system) => {
+      const own = (messages: M[]): M[] => (protocol === 'openai' && system ? [{ role: 'system', content: system }, ...messages] : messages)
+      const clientSystem = protocol === 'anthropic' ? system : undefined
+      const first = at(protocol, own(turn1), clientSystem)
+      expect(restoreSentPrefix(first)).toBe(0)
+      const messages = first.request.messages as unknown as M[]
+      messages[messages.length - 1] = { role: 'user', content: 'COMPACTED' }
+      recordSentPrefix(first)
+
+      const next = at(protocol, own(turn2), clientSystem)
+      expect(restoreSentPrefix(next)).toBe(own(turn1).length)
+      const replayed = JSON.stringify(next.request)
+      expect(replayed).toContain('COMPACTED')
+      expect(replayed).not.toContain('first question')
+      expect(replayed.match(/STEER/g)).toHaveLength(1)
+      expect(next.compactorSnapshot).toBeDefined()
+    },
+  )
+
+  it('leaves the request alone when nothing was rewritten', () => {
+    const first = at('openai', turn1)
+    restoreSentPrefix(first)
+    recordSentPrefix(first)
+    const next = at('openai', turn2)
+    const messages = next.request.messages
+    expect(restoreSentPrefix(next)).toBe(1)
+    expect(next.request.messages).toBe(messages)
+    expect(next.compactorSnapshot).toBeUndefined()
+  })
+
+  it('does nothing when the optimizers already hold the prefix, and only forgets its own note', () => {
+    const ctx = { protocol: 'openai', router: router(), request: { model: 'm', messages: structuredClone(turn1) }, log: { warn: vi.fn() } } as unknown as ProxyContext
+    holdSentPrefix(ctx)!.release()
+    expect(restoreSentPrefix(ctx)).toBeUndefined()
+    dropRestoredPrefix(ctx)
+    expect(ctx.sentPrefix?.['r']).toBeDefined()
+    delete ctx.sentPrefix
+    restoreSentPrefix(ctx)
+    dropRestoredPrefix(ctx)
+    expect(ctx.sentPrefix?.['r']).toBeUndefined()
+  })
+
+  it('a fallback without prompt cache that compacted does not replace what the cached provider holds', () => {
+    const ctx = { protocol: 'openai', router: router(), request: { model: 'm', messages: structuredClone(turn1) }, log: { warn: vi.fn() } } as unknown as ProxyContext
+    holdSentPrefix(ctx)!.release()
+    ctx.compactor = { steps: [{ id: 'truncate-oldest', outcome: 'applied' }] } as never
+    recordSentPrefix(ctx)
+    expect(sentPrefixStats().entries).toBe(0)
+    ctx.compactor = { promptCache: 'protected', steps: [{ id: 'truncate-oldest', outcome: 'applied' }] } as never
+    recordSentPrefix(ctx)
+    expect(sentPrefixStats().entries).toBe(1)
   })
 })

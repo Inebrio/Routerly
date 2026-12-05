@@ -485,6 +485,7 @@ export interface RoutingPolicy {
 
 import type {
   RouterConfig,
+  LegacyRouterSwitches,
   RouterKind,
   RouterToken as SharedRouterToken,
   RouterMember,
@@ -565,7 +566,8 @@ export interface OrchestratorCandidate {
  *  carry no raw token value (see RouterToken above), models/members/tokens
  *  are optional to match what list/detail responses actually send, and
  *  `candidates` is the name-resolved wire shape, not the stored one. */
-export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & {
+// The cache and promotion switches are still read under their deprecated allow* names (ROUT-1149, moved by ROUT-1071).
+export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & LegacyRouterSwitches & {
   models: RouterModelRef[];
   tokens?: RouterToken[];
   members?: RouterMember[];
@@ -621,6 +623,8 @@ export const updateRouter = (id: string, data: {
   quotaPriority?: boolean;
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** Read only here (ROUT-1069); the setting is edited elsewhere. Absent = cache rewrites allowed. */
+  inhibitCacheRewrites?: boolean;
   /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
   allowCacheRewrites?: boolean;
   allowCostlierModels?: boolean;
@@ -757,7 +761,7 @@ export interface UsageRecord {
   toolCalls?: number;
 }
 
-import type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
@@ -835,6 +839,16 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
+};
+
+/** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */
+export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[] }) => {
+  const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : 'all' });
+  if (opts.from) params.set('from', opts.from);
+  if (opts.to) params.set('to', opts.to);
+  if (opts.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
+  if (opts.tokenIds?.length) params.set('tokenIds', opts.tokenIds.join(','));
+  return request<QuotaConsumptionResponse>(`/usage/quota-consumption?${params.toString()}`);
 };
 
 export interface TimelineFilters {
@@ -1340,7 +1354,7 @@ export interface Connection {
   catalogSync?: boolean;
   /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
   quotaBased?: boolean;
-  /** Equivalent price compared only by the Cheapest policy; absent = the public price of each model. */
+  /** Equivalent price read by the Cheapest and Decision policies; absent = the public price of each model. */
   quotaCost?: QuotaCost;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */

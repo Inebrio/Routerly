@@ -37,7 +37,7 @@ function seed(models: ModelConfig[]): void {
 
 const router = (models: ModelConfig[], extra: Partial<RouterConfig> = {}): RouterConfig => ({
   id: 'r1', name: 'R', tokens: [], members: [], models: models.map((m) => ({ modelId: m.id })),
-  policies: [{ type: 'cheapest', enabled: true }], ...extra,
+  policies: [{ type: 'cheapest', enabled: true }], inhibitCostlierModels: true, ...extra,
 })
 
 const ask = (model: string): ChatCompletionRequest => ({ model, messages: [{ role: 'user', content: 'Hi' }] })
@@ -85,9 +85,12 @@ describe('routeRequest: no promotion beyond the requested model (ROUT-1067)', ()
     expect(ids(result).sort()).toEqual([SONNET.id, twin.id].sort())
   })
 
-  it('AC3: allowCostlierModels true behaves as before', async () => {
+  it.each([
+    ['absent (the default)', undefined],
+    ['false', false],
+  ])('AC3: with inhibitCostlierModels %s nothing is capped', async (_name, inhibitCostlierModels) => {
     seed([SONNET, OPUS, FABLE])
-    const result = await routeRequest(ask(SONNET.id), router([SONNET, OPUS, FABLE], { allowCostlierModels: true }))
+    const result = await routeRequest(ask(SONNET.id), router([SONNET, OPUS, FABLE], { inhibitCostlierModels } as Partial<RouterConfig>))
     expect(ids(result)).toEqual([FABLE.id, OPUS.id, SONNET.id])
     expect(guardOf(result.trace)).toBeUndefined()
   })
@@ -219,7 +222,7 @@ describe('routeRequest: no promotion beyond the requested model (ROUT-1067)', ()
     await rememberToolLoopModel('r1', undefined, round, OPUS.id)
     const pool = [SONNET, HAIKU, OPUS]
     // Control: the memory does pin the costlier model where costlier models are allowed.
-    const allowed = await routeRequest(round, router(pool, { keepModelInToolLoop: true, allowCostlierModels: true }))
+    const allowed = await routeRequest(round, router(pool, { keepModelInToolLoop: true, inhibitCostlierModels: false }))
     expect(allowed.pinnedModel).toBe(OPUS.id)
     const emitted: TraceEntry[] = []
     const result = await routeRequest(round, router(pool, { keepModelInToolLoop: true }), undefined, (e) => emitted.push(e))

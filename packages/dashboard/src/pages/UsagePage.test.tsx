@@ -7,6 +7,7 @@ import { UsagePage } from './UsagePage';
 // ponytail: mock api at module level; only stub what UsagePage calls
 vi.mock('../api', () => ({
   getUsage: vi.fn(),
+  getQuotaConsumption: vi.fn(),
   getRouters: vi.fn(),
   getModels: vi.fn(),
   getTimeline: vi.fn(),
@@ -37,7 +38,7 @@ vi.mock('../components/DateRangePicker', () => ({
 vi.mock('../components/MultiSelect', () => ({
   MultiSelect: () => <div data-testid="multi-select" />,
 }));
-import { getUsage, getRouters, getModels, getTimeline } from '../api';
+import { getUsage, getRouters, getModels, getTimeline, getQuotaConsumption } from '../api';
 
 // useFilterState mock must be after imports so hoisting works
 vi.mock('../hooks/useFilterState', async () => {
@@ -86,6 +87,27 @@ beforeEach(() => {
   vi.mocked(getTimeline).mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } } as never);
   vi.mocked(getRouters).mockResolvedValue([]);
   vi.mocked(getModels).mockResolvedValue([]);
+  vi.mocked(getQuotaConsumption).mockResolvedValue({ rows: [], totals: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 }, series: { bucket: 'hour', points: [] }, unclassifiedCalls: 0, alerts: [] });
+});
+
+describe('UsagePage — quota model consumption (ROUT-1062)', () => {
+  it('shows the section with the router filter of the page, and its empty state', async () => {
+    localStorage.clear();
+    vi.mocked(getQuotaConsumption).mockClear();
+    renderPage('/dashboard/usage?router=r-9');
+    expect(await screen.findByText('Quota model consumption')).toBeInTheDocument();
+    expect(await screen.findByText('No calls on quota models in this window.')).toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(getQuotaConsumption).mock.calls.some(c => c[0].routerIds?.includes('r-9'))).toBe(true));
+    expect(vi.mocked(getQuotaConsumption).mock.lastCall![0]).toMatchObject({ from: '2024-06-01' });
+  });
+
+  it('is not asked for without report:read', async () => {
+    mockCan = false;
+    vi.mocked(getQuotaConsumption).mockClear();
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('Quota model consumption')).toBeNull());
+    expect(getQuotaConsumption).not.toHaveBeenCalled();
+  });
 });
 
 describe('UsagePage — without permissions (ROUT-384)', () => {
@@ -1190,6 +1212,7 @@ describe('UsagePage — dateRange init: RECENT_PRESETS match (isRecentPreset=tru
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     vi.doMock('../hooks/useFilterState', async () => {
@@ -1234,6 +1257,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     // useFilterState returns a stale range: from=non-empty, to=yesterday, label='Last week'
@@ -1279,6 +1303,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     vi.doMock('../hooks/useFilterState', async () => {
@@ -1322,6 +1347,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     vi.doMock('../hooks/useFilterState', async () => {
@@ -1367,6 +1393,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     vi.doMock('../hooks/useFilterState', async () => {
@@ -1412,6 +1439,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       getUsage: mockGetUsage,
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
     vi.doMock('../hooks/useFilterState', async () => {

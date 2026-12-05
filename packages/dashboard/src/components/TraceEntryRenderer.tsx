@@ -175,6 +175,31 @@ function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
   );
 }
 
+/**
+ * What the fallback loop decided after a failed model (`router:fallback`, ROUT-1066). Always open.
+ * The quota badge appears only when the trace says so: `false` and absent claim nothing.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function FallbackBox({ details: d }: { details: any }) {
+  const { t } = useTranslation();
+  const f = (k: string) => t(`common.trace.fallback.${k}`);
+  // A value written by another version has no words: it is shown as it is, never as a translation key.
+  const named = (key: string, id: unknown) => t(key, { defaultValue: String(id) });
+  const items: Array<[string, React.ReactNode]> = [];
+  if (d?.model) items.push([f('failedModel'), String(d.model)]);
+  if (d?.action) items.push([f('decision'), named(`common.trace.fallback.action.${String(d.action)}`, d.action)]);
+  if (d?.strategy) items.push([f('strategy'), named(`profiles.form.fallbackStrategy.options.${String(d.strategy)}.label`, d.strategy)]);
+  // The service writes an HTTP status or an error name, and the bare word `error` when it has neither.
+  if (d?.reason) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
+  if (d?.retry != null) items.push([f('retry'), String(d.retry)]);
+  if (d?.waitMs != null) items.push([f('wait'), `${String(d.waitMs)} ms`]);
+  return (
+    <Box color="#f59e0b" title={f('title')} badge={d?.quotaModel === true ? <Pill text={f('quota')} color="#f59e0b" /> : undefined}>
+      <Facts items={items} />
+    </Box>
+  );
+}
+
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
 const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
@@ -359,7 +384,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
   const isCompat = e.message === 'compat:thinking-disabled';
+  const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
+  const isQuotaSelected = e.message === 'router:quota-selected';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
@@ -369,7 +396,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -888,6 +915,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
               : e.details?.estimatedTokens != null ? [[t('common.trace.compactor.estimated'), String(e.details.estimatedTokens)] as [string, React.ReactNode]] : []),
             ...(e.details?.thinkingStripped ? [[t('common.trace.compactor.thinkingStripped'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.promptCache
+              ? [[t('common.trace.optimizerCache.title'), t(`common.trace.optimizerCache.mode.${e.details.promptCache === 'rewrite' ? 'rewrite' : 'protected'}`)] as [string, React.ReactNode]]
+              : []),
+            ...(e.details?.triggerTokens != null ? [[t('common.trace.compactor.triggerTokens'), String(e.details.triggerTokens)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reusedMessages ? [[t('common.trace.optimizerCache.reused'), String(e.details.reusedMessages)] as [string, React.ReactNode]] : []),
+            ...(e.details?.cacheRewrite ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
             ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
           {e.details?.summary && (
@@ -1055,10 +1088,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
       ) : isCompat ? (
         <Box color="#f59e0b" title={t('common.trace.compat.title')}>
+          {e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t(`common.trace.compat.reason.${String(e.details?.reason)}`)}
+            {t(`common.trace.compat.reason.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
           </div>
         </Box>
+
+      ) : isFallback ? (
+        <FallbackBox details={e.details} />
 
       ) : isDemotes ? (
         <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
@@ -1104,6 +1141,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
             <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
           </div>
+        </Box>
+
+      ) : isQuotaSelected ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.chosenTitle')}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+            <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
+            <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('common.trace.quota.chosenBecause', { cause: t(`common.trace.quota.cause.${String(e.details?.cause ?? '')}`) })}</div>
         </Box>
 
       ) : isPrivacyRouter ? (

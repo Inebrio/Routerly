@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "şunun üzerinde çalışır (token)",
+        "cacheRewrite": "önbelleğin yeniden yazılması",
         "thinkingStripped": "düşünme kırpıldı",
         "summaryModel": "özet modeli",
         "summaryCost": "özet maliyeti",
@@ -749,6 +751,15 @@
           "subscription": "abonelik",
           "flag": "kota tabanlı olarak işaretli",
           "declared-window": "beyan edilmiş kota penceresi"
+        },
+        "chosenTitle": "Kota modeli seçildi",
+        "chosenBecause": "Seçilme nedeni: {{cause}}",
+        "cause": {
+          "requested": "istemci adıyla istedi",
+          "tool-loop": "görevin araç adımları için korundu",
+          "only-candidate": "isteği karşılayabilen tek model",
+          "no-alternative": "önünde kullanılabilir başka model yok",
+          "ranked": "yönlendirici sıralamasında ilk, “kota modelleri sona” kapalı"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "İstenen modelin fiyatı yok: hiçbir model dışarıda bırakılmadı.",
         "excluded": "Daha pahalı oldukları için dışarıda bırakılanlar",
         "keptUnknown": "Tutulanlar, fiyatı bilinmiyor (karşılaştırılamaz)"
+      },
+      "fallback": {
+        "title": "Yedeğe geçiş",
+        "failedModel": "Başarısız olan model",
+        "decision": "Sonraki adım",
+        "strategy": "Strateji",
+        "reason": "Neden",
+        "retry": "Yeniden deneme numarası",
+        "wait": "Bekleme",
+        "unspecified": "belirtilmedi",
+        "quota": "Kota tabanlı modele geçiş",
+        "action": {
+          "retry": "Aynı modeli yeniden dene",
+          "next": "Sonraki modeli dene",
+          "abort": "Burada dur",
+          "exhausted": "Denenecek başka model yok"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Sistem – Güvensiz dosya izinleri",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek"
       },
       "removeChannelTooltip": "Kanalı kaldır",
       "removeChannelConfirm": "Kanalı kaldır?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Küçültülen çağrılar",
           "tokensSaved": "Kaydedilen token'lar",
-          "summaryCost": "Özet maliyet"
+          "summaryCost": "Özet maliyet",
+          "cacheRewrites": "Önbellek yeniden yazımları"
         },
         "hint": "Model penceresine sığmayan isteklerden çıkarılan token'lar. Özet maliyet, compactor'ın kendi özetleme çağrıları için faturalandırılan tutardır; önbelleğe alınmış özet hiçbir maliyet oluşturmaz."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Kota için öncelikli router",
         "quotaLastResort": "Kota modelleri sona",
         "quotaLastResortHint": "Kota kullanan bir model (abonelik ya da beyan edilmiş bir kota penceresi), bu router'daki diğer modellerden sonra gelir. Hiçbir şey kaldırılmaz: yalnızca kota modelleri kalırsa yine hizmet verirler. İsteğin açıkça adını verdiği bir model taşınmaz.",
-        "quotaLastResortToggle": "Kota tabanlı modelleri sona gönder"
+        "quotaLastResortToggle": "Kota tabanlı modelleri sona gönder",
+        "quotaAlert": "Kotalı model token uyarısı",
+        "quotaAlertHint": "Kotalı modellerdeki tokenler eşiği aştığında UTC saati başına bir kez bildirir.",
+        "quotaAlertToggle": "Eşiğin üstünde bildir",
+        "quotaAlertTokens": "Saat başına token",
+        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "Politikalar her istekte çalışır."
       },
       "modeDefault": "Varsayılan: Yalnızca gerekirse.",
+      "cacheHint": "Bu yönlendirici önbelleğin yeniden yazılmasını engeller: istem önbelleği olan modellerde sıkıştırıcı yalnızca bağlam penceresinin %{{value}} üzerinde çalışır.",
       "targetHint": "Varsayılan {{value}}. İstek pencerenin bu payının altına inince sıkıştırma durur.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Eşdeğer maliyet",
-        "hint": "Yalnızca en ucuz ilkesi kullanır. Boş: her modelin herkese açık API fiyatı.",
+        "hint": "En ucuz ve karar ilkeleri okur. Boş: her modelin herkese açık API fiyatı.",
         "input": "Girdi, 1M token başına USD",
         "output": "Çıktı, 1M token başına USD",
         "placeholder": "liste fiyatı",
@@ -3591,7 +3627,7 @@
         "costPer1k": "Maliyet / 1K",
         "cost": "Maliyet (USD)",
         "bestCostPerformance": "En iyi maliyet-performans",
-        "deleted": "deleted"
+        "deleted": "silindi"
       },
       "recentCalls": {
         "title": "Son çağrılar",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}} toplam kayıtlar)"
       },
       "mcpNote": "MCP çağrılarının token'ı ve maliyeti yoktur: toplamlar ve grafikler yalnızca model çağrılarını kapsar."
+    },
+    "quota": {
+      "title": "Kotalı model tüketimi",
+      "hint": "Kotalı modellerdeki tokenler UTC saati, yönlendirici ve token bazında. Model ve çağrı filtreleri uygulanmaz.",
+      "loadFailed": "Kota tüketimi okunamadı ({{error}}): değerler bilinmiyor.",
+      "empty": "Bu aralıkta kotalı modellere çağrı yok.",
+      "alertThreshold": "Bu saat, eşik {{tokens}}",
+      "alertUnknownCalls": "Token sayısı olmayan {{count}} çağrı",
+      "alertUnknownCalls_other": "Token sayısı olmayan {{count}} çağrı",
+      "state": {
+        "ok": "Eşiğin altında",
+        "high": "Eşiğin üstünde",
+        "unknown": "Bilinmiyor",
+        "off": "Kapalı"
+      },
+      "table": {
+        "hour": "Saat (UTC)",
+        "router": "Yönlendirici",
+        "token": "Token",
+        "noToken": "Token yok",
+        "cacheRead": "Önbellek okuma",
+        "cacheWrite": "Önbellek yazma"
+      },
+      "rowCount": "{{count}} satır",
+      "rowCount_other": "{{count}} satır",
+      "unclassified": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
+      "unclassified_other": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
+      "cards": {
+        "callsSub": "Kota modellerinde, bu aralıkta",
+        "cacheWriteSub": "Giriş tokenlerinin bir parçası"
+      },
+      "chart": {
+        "titleHour": "Saatlik tokenler (UTC)",
+        "titleDay": "Günlük tokenler (UTC)",
+        "unknown": "Token sayımı olmayan çağrılar: {{count}}. Grafikte yer almazlar; boşluk hiçbir şeyin ölçülmediği anlamına gelir."
+      },
+      "onlyUnclassified": "Tüketim bilinmiyor. Silinmiş bir model veya bağlantı kullanan çağrılar: {{count}}."
     },
     "record": {
       "back": "Geri",
@@ -3659,6 +3732,7 @@
         "window": "Bağlam penceresi",
         "target": "Target",
         "tokens": "Önce → sonra tokenlar",
+        "cacheRewrite": "Önbelleğin yeniden yazılması",
         "step": "Step",
         "noSteps": "Hiçbir sıkıştırma adımı çalıştırılmadı.",
         "summaryModel": "Özet modeli",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Ağ geçidi",
       "anonymous": "Anonim",
-      "byUser": "Kişisel belirteç"
+      "byUser": "Kişisel belirteç",
+      "quotaFallback": "Kotaya geçiş"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "2 saniye bekleyip aynı modeli en fazla iki kez dener, sonra bir sonraki modele geçer. „$t(common.routingPolicies.labels.health)“ ilkesi tarafından soğuma süresine alınan modeller yeniden denenmez."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Sonlandır",
             "description": "İlk başarısızlıkta durur ve sağlayıcı hatasını döner."
           }
         }

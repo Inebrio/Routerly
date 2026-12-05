@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "draait boven (tokens)",
+        "cacheRewrite": "cache herschreven",
         "thinkingStripped": "denkt gestript",
         "summaryModel": "samenvattingsmodel",
         "summaryCost": "samenvattingskosten",
@@ -749,6 +751,15 @@
           "subscription": "abonnement",
           "flag": "als quotamodel gemarkeerd",
           "declared-window": "opgegeven quotavenster"
+        },
+        "chosenTitle": "Quotamodel gekozen",
+        "chosenBecause": "Gekozen omdat: {{cause}}",
+        "cause": {
+          "requested": "de client vroeg er bij naam om",
+          "tool-loop": "behouden voor de toolstappen van de taak",
+          "only-candidate": "het enige model dat het verzoek kan afhandelen",
+          "no-alternative": "geen ander model beschikbaar ervoor",
+          "ranked": "door de router als eerste gerangschikt, “quotamodellen als laatste” staat uit"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "Het gevraagde model heeft geen prijs: er is geen model uitgesloten.",
         "excluded": "Uitgesloten omdat ze meer kosten",
         "keptUnknown": "Behouden, prijs onbekend (niet vergelijkbaar)"
+      },
+      "fallback": {
+        "title": "Terugval",
+        "failedModel": "Mislukt model",
+        "decision": "Volgende stap",
+        "strategy": "Strategie",
+        "reason": "Reden",
+        "retry": "Nummer van de nieuwe poging",
+        "wait": "Wachttijd",
+        "unspecified": "niet opgegeven",
+        "quota": "Terugval op een quotamodel",
+        "action": {
+          "retry": "Hetzelfde model opnieuw proberen",
+          "next": "Het volgende model proberen",
+          "abort": "Hier stoppen",
+          "exhausted": "Geen ander model om te proberen"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget - hoog quotumverbruik"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Ingekrompen oproepen",
           "tokensSaved": "Tokens bespaard",
-          "summaryCost": "Samenvattingskosten"
+          "summaryCost": "Samenvattingskosten",
+          "cacheRewrites": "Cacheherschrijvingen"
         },
         "hint": "Tokens verwijderd uit verzoeken die niet in het modelvenster pasten. De samenvattingskosten zijn de kosten van de samenvattingsoproepen van de compactor zelf; een gecachte samenvatting kost niets."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "quotaLastResort": "Quotamodellen als laatste",
         "quotaLastResortHint": "Een model dat een quota verbruikt (een abonnement of een opgegeven quotavenster) komt in deze router na de andere modellen. Er wordt niets verwijderd: blijven alleen quotamodellen over, dan worden ze nog steeds gebruikt. Een model dat het verzoek expliciet noemt, wordt niet verplaatst.",
-        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken"
+        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken",
+        "quotaAlert": "Tokenwaarschuwing voor quotamodellen",
+        "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
+        "quotaAlertToggle": "Melden boven de drempel",
+        "quotaAlertTokens": "Tokens per uur",
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "Beleidsregels draaien bij elk verzoek."
       },
       "modeDefault": "Standaard: Alleen indien nodig.",
+      "cacheHint": "Deze router verhindert dat de cache wordt herschreven: bij modellen met promptcache draait de compactor pas boven {{value}}% van het contextvenster.",
       "targetHint": "Standaard {{value}}. Compactie stopt zodra het verzoek onder dit aandeel van het venster zit.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Equivalente kosten",
-        "hint": "Alleen gebruikt door het goedkoopste beleid. Leeg: de openbare API-prijs van elk model.",
+        "hint": "Gelezen door het goedkoopste beleid en het beslissingsbeleid. Leeg: de openbare API-prijs van elk model.",
         "input": "Invoer, USD per 1M tokens",
         "output": "Uitvoer, USD per 1M tokens",
         "placeholder": "lijstprijs",
@@ -3591,7 +3627,7 @@
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
         "bestCostPerformance": "Beste kosteneffectiviteit",
-        "deleted": "deleted"
+        "deleted": "verwijderd"
       },
       "recentCalls": {
         "title": "Recente oproepen",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}} totale records)"
       },
       "mcpNote": "MCP-aanroepen hebben geen tokens of kosten: totalen en grafieken omvatten alleen modelaanroepen."
+    },
+    "quota": {
+      "title": "Verbruik van quotamodellen",
+      "hint": "Tokens op quotamodellen per UTC-uur, router en token. Model- en aanroepfilters gelden hier niet.",
+      "loadFailed": "Quotaverbruik kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
+      "empty": "Geen aanroepen op quotamodellen in deze periode.",
+      "alertThreshold": "Dit uur, drempel {{tokens}}",
+      "alertUnknownCalls": "{{count}} aanroep zonder tokentelling",
+      "alertUnknownCalls_other": "{{count}} aanroepen zonder tokentelling",
+      "state": {
+        "ok": "Onder de drempel",
+        "high": "Boven de drempel",
+        "unknown": "Onbekend",
+        "off": "Uit"
+      },
+      "table": {
+        "hour": "Uur (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Geen token",
+        "cacheRead": "Cache gelezen",
+        "cacheWrite": "Cache geschreven"
+      },
+      "rowCount": "{{count}} rij",
+      "rowCount_other": "{{count}} rijen",
+      "unclassified": "{{count}} aanroep gebruikte een verwijderd model of verbinding: niet in de totalen.",
+      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen.",
+      "cards": {
+        "callsSub": "Op quotummodellen, in deze periode",
+        "cacheWriteSub": "Deel van de invoertokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per uur (UTC)",
+        "titleDay": "Tokens per dag (UTC)",
+        "unknown": "Aanroepen zonder tokentelling: {{count}}. Ze staan niet in de grafiek; een gat betekent dat niets is gemeten."
+      },
+      "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
     },
     "record": {
       "back": "Terug",
@@ -3659,6 +3732,7 @@
         "window": "Contextvenster",
         "target": "Target",
         "tokens": "Tokens voor → na",
+        "cacheRewrite": "Cache herschreven",
         "step": "Step",
         "noSteps": "Er is geen compactiestap uitgevoerd.",
         "summaryModel": "Samenvattingsmodel",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anoniem",
-      "byUser": "Persoonlijk token"
+      "byUser": "Persoonlijk token",
+      "quotaFallback": "Terugval op quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "Wacht 2 seconden en probeer hetzelfde model opnieuw, maximaal twee keer per verzoek, daarna naar het volgende model. Modellen die door het beleid \"$t(common.routingPolicies.labels.health)\" op cooldown zijn gezet, worden niet opnieuw geprobeerd."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Afbreken",
             "description": "Stop bij de eerste fout en retourneer de fout van de provider."
           }
         }

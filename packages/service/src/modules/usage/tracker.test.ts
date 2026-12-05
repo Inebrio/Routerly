@@ -90,6 +90,14 @@ describe('trackUsage', () => {
     expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBe(true)
   })
 
+  it('flags a model whose price is not tracked too: the record names a configured model (ROUT-1062)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'proj-1', model: { id: 'm-untracked' } as never, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record).toMatchObject({ modelResolved: true, cost: null })
+    expect(record).not.toHaveProperty('priceInput')
+  })
+
   it('calculates cached token cost correctly', async () => {
     mockGetTrace.mockReturnValue(null)
     const model = { ...makeModel(), cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5 } }

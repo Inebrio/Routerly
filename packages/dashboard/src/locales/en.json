@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "runs over (tokens)",
+        "cacheRewrite": "cache rewrite",
         "thinkingStripped": "thinking stripped",
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
@@ -749,6 +751,15 @@
           "subscription": "subscription",
           "flag": "marked as quota-based",
           "declared-window": "declared quota window"
+        },
+        "chosenTitle": "Quota model chosen",
+        "chosenBecause": "Chosen because: {{cause}}",
+        "cause": {
+          "requested": "the client named it",
+          "tool-loop": "kept for the tool steps of the task",
+          "only-candidate": "only model able to serve the request",
+          "no-alternative": "no other model available ahead of it",
+          "ranked": "ranked first by the router, “quota models last” is off"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "The requested model has no price: no model was left out.",
         "excluded": "Left out because they cost more",
         "keptUnknown": "Kept, price unknown (cannot be compared)"
+      },
+      "fallback": {
+        "title": "Fallback",
+        "failedModel": "Failed model",
+        "decision": "Next step",
+        "strategy": "Strategy",
+        "reason": "Reason",
+        "retry": "Retry number",
+        "wait": "Wait",
+        "unspecified": "not specified",
+        "quota": "Fallback onto a quota model",
+        "action": {
+          "retry": "Retry the same model",
+          "next": "Try the next model",
+          "abort": "Stop here",
+          "exhausted": "No other model to try"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Quota consumption high"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Calls compacted",
           "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "summaryCost": "Summary cost",
+          "cacheRewrites": "Cache rewrites"
         },
         "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Priority router for the quota",
         "quotaLastResort": "Quota models last",
         "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
-        "quotaLastResortToggle": "Send quota-based models last"
+        "quotaLastResortToggle": "Send quota-based models last",
+        "quotaAlert": "Quota token alert",
+        "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
+        "quotaAlertToggle": "Notify above the threshold",
+        "quotaAlertTokens": "Tokens per hour",
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "Policies run on every request."
       },
       "modeDefault": "Default: Only if needed.",
+      "cacheHint": "This router inhibits cache rewrites: on models with prompt cache the compactor runs only over {{value}}% of the context window.",
       "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Equivalent cost",
-        "hint": "Used only by the cheapest policy. Empty: the public API price of each model.",
+        "hint": "Read by the cheapest and decision policies. Empty: the public API price of each model.",
         "input": "Input, USD per 1M tokens",
         "output": "Output, USD per 1M tokens",
         "placeholder": "list price",
@@ -3607,6 +3643,43 @@
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
     },
+    "quota": {
+      "title": "Quota model consumption",
+      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
+      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls on quota models in this window.",
+      "alertThreshold": "This hour, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} call without a token count",
+      "alertUnknownCalls_other": "{{count}} calls without a token count",
+      "state": {
+        "ok": "Under threshold",
+        "high": "Over threshold",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "table": {
+        "hour": "Hour (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "No token",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "rowCount": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
+      "cards": {
+        "callsSub": "On quota models, this window",
+        "cacheWriteSub": "Part of the input tokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per hour (UTC)",
+        "titleDay": "Tokens per day (UTC)",
+        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
+      },
+      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
+    },
     "record": {
       "back": "Back",
       "title": "Call detail",
@@ -3659,6 +3732,7 @@
         "window": "Context window",
         "target": "Target",
         "tokens": "Tokens before → after",
+        "cacheRewrite": "Cache rewrite",
         "step": "Step",
         "noSteps": "No compaction step ran.",
         "summaryModel": "Summary model",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token"
+      "byUser": "Personal token",
+      "quotaFallback": "Quota fallback"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

@@ -292,7 +292,7 @@ describe('computeSavings — compactor', () => {
 
   it('is zeros when nothing happened, and stays apart from optimizers', () => {
     const s = computeSavings([record()], MODELS, [])
-    expect(s.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0 })
+    expect(s.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 0 })
     expect(s.optimizers).toEqual([])
   })
 
@@ -308,7 +308,21 @@ describe('computeSavings — compactor', () => {
       MODELS,
       [],
     )
-    expect(s.compactor).toEqual({ calls: 3, tokensSaved: 6000, summaryCostUsd: 0 })
+    expect(s.compactor).toEqual({ calls: 3, tokensSaved: 6000, summaryCostUsd: 0, cacheRewrites: 0 })
+  })
+
+  it('counts the compactions that rewrote a provider prompt cache (ROUT-1069)', () => {
+    const s = computeSavings(
+      [
+        record({ compactor: { ...stat('compacted', 9000, 5000), cacheRewrite: true } }),
+        record({ compactor: { ...stat('unchecked', 9000, 8000), cacheRewrite: true } }),
+        record({ compactor: stat('compacted', 9000, 5000) }),
+        record({ outcome: 'error', compactor: { ...stat('compacted', 9000, 5000), cacheRewrite: true } }),
+      ],
+      MODELS,
+      [],
+    )
+    expect(s.compactor!.cacheRewrites).toBe(2)
   })
 
   it('ignores records outside the compared set for calls and saving', () => {

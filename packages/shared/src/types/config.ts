@@ -7,6 +7,7 @@ import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
+import type { QuotaConsumptionAlert } from './quota-consumption.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
@@ -115,7 +116,7 @@ export interface ProviderConnection {
    */
   quotaBased?: boolean;
   /**
-   * Equivalent price of this connection's quota models, compared ONLY by the `cheapest` policy (ROUT-1061).
+   * Equivalent price of this connection's quota models, read ONLY by the `cheapest` and `decision` policies (ROUT-1061, ROUT-1049).
    * Absent = the public pay-per-use price of each model. Never used for costs, budgets or savings.
    */
   quotaCost?: QuotaCost;
@@ -1455,6 +1456,18 @@ export interface PassthroughException {
   targetModelId: string;
 }
 
+/**
+ * Deprecated names of the router inhibit switches, each the opposite of its replacement
+ * (`allowX` = not `inhibitX`). The router API still accepts and returns them for existing clients;
+ * stored routers do not carry them (ROUT-1149).
+ */
+export interface LegacyRouterSwitches {
+  /** @deprecated Use `inhibitCacheRewrites`. */
+  allowCacheRewrites?: boolean;
+  /** @deprecated Use `inhibitCostlierModels`. */
+  allowCostlierModels?: boolean;
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -1553,21 +1566,27 @@ export interface RouterConfig {
    */
   quotaLastResort?: boolean;
   /**
+   * Hourly token alert on the quota models of this router (ROUT-1062): when input + output tokens of one
+   * UTC hour exceed `tokensPerHour`, the `budget.quota_consumption_high` event is emitted once for that hour.
+   * Absent = no alert; nothing sets it by default. Kind `router` only.
+   */
+  quotaConsumptionAlert?: QuotaConsumptionAlert;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
   /**
-   * Lets optimizers and the compactor rewrite the part of the conversation already sent to a provider
-   * with prompt cache, which drops the cached prefix. Absent or `false` = never rewrite it (ROUT-1065).
-   * Changed with the optimizers permission, on top of `router:write`.
+   * Keeps optimizers and the compactor from rewriting the part of the conversation already sent to a
+   * provider with prompt cache, which would drop the cached prefix. Absent or `false` = nothing is
+   * inhibited (ROUT-1149). Changed with the optimizers permission, on top of `router:write`.
    */
-  allowCacheRewrites?: boolean;
+  inhibitCacheRewrites?: boolean;
   /**
-   * Lets this router serve a model more expensive than the one the client asked for (ROUT-1065).
-   * Absent or `false` = never serve a costlier model.
+   * Keeps this router from serving a model more expensive than the one the client asked for: that model
+   * becomes a price ceiling. Absent or `false` = nothing is inhibited (ROUT-1149).
    */
-  allowCostlierModels?: boolean;
+  inhibitCostlierModels?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */
@@ -2154,6 +2173,7 @@ export const NOTIFICATION_EVENTS = [
   'budget.quota_threshold_reached',
   'budget.quota_exhausted',
   'budget.quota_reset',
+  'budget.quota_consumption_high',
   'system.startup',
   'system.shutdown',
   'system.update_available',
@@ -2220,7 +2240,7 @@ export type EmailConfig =
 
 /** A single entry in a request trace log */
 /**
- * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that inhibits costlier
  * models, what the model named by the client put out of reach. Prices are the average of input and output,
  * USD per 1M tokens.
  */
@@ -2449,6 +2469,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
+  /** Input tokens written to the prompt cache, part of `inputTokens` (ROUT-1062). */
+  cacheCreationInputTokens?: number;
   /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */

@@ -139,6 +139,15 @@ describe('TraceSummary', () => {
     expect(screen.queryByText('Optimizers')).toBeNull();
   });
 
+  it('says when the compaction rewrote a provider prompt cache (ROUT-1069)', () => {
+    const compactor = { checks: 1, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 900, tokensAfter: 300, steps: 1, applied: 1, savedTokens: 600 };
+    const { unmount } = render(<TraceSummary trace={recap({ outcome: 'ok', compactor: { ...compactor, cacheRewrite: true } })} />);
+    expect(screen.getByText('cache rewrite')).toBeTruthy();
+    unmount();
+    render(<TraceSummary trace={recap({ outcome: 'ok', compactor })} />);
+    expect(screen.queryByText('cache rewrite')).toBeNull();
+  });
+
   it('hides the Compactor block when the recap has none', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', optimizers: { steps: 1, applied: 1, rolledBack: 0, savedTokens: 10 } })} />);
     expect(screen.queryByText('Compactor')).toBeNull();

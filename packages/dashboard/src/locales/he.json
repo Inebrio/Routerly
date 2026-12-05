@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "פועל מעל (אסימונים)",
+        "cacheRewrite": "שכתוב מטמון",
         "thinkingStripped": "הסרת חשיבה",
         "summaryModel": "דגם סיכום",
         "summaryCost": "עלות סיכום",
@@ -749,6 +751,15 @@
           "subscription": "מנוי",
           "flag": "סומן כמבוסס מכסה",
           "declared-window": "חלון מכסה שהוצהר"
+        },
+        "chosenTitle": "נבחר מודל מבוסס מכסה",
+        "chosenBecause": "נבחר כי: {{cause}}",
+        "cause": {
+          "requested": "הלקוח ביקש אותו בשמו",
+          "tool-loop": "נשמר לשלבי הכלים של המשימה",
+          "only-candidate": "המודל היחיד שיכול לטפל בבקשה",
+          "no-alternative": "אין מודל זמין אחר לפניו",
+          "ranked": "דורג ראשון על ידי הנתב, „מודלים מבוססי מכסה בסוף” כבוי"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "למודל המבוקש אין מחיר: לא הוחרג אף מודל.",
         "excluded": "הוחרגו כי הם יקרים יותר",
         "keptUnknown": "נשארו, המחיר לא ידוע (לא ניתן להשוות)"
+      },
+      "fallback": {
+        "title": "מעבר לגיבוי",
+        "failedModel": "המודל שנכשל",
+        "decision": "הצעד הבא",
+        "strategy": "אסטרטגיה",
+        "reason": "סיבה",
+        "retry": "מספר הניסיון החוזר",
+        "wait": "המתנה",
+        "unspecified": "לא צוין",
+        "quota": "מעבר למודל מבוסס מכסה",
+        "action": {
+          "retry": "ניסיון חוזר באותו מודל",
+          "next": "ניסיון במודל הבא",
+          "abort": "עצירה כאן",
+          "exhausted": "אין מודל נוסף לנסות"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "שיחות מדחסות",
           "tokensSaved": "טוקנים שנחסכו",
-          "summaryCost": "עלות סיכום"
+          "summaryCost": "עלות סיכום",
+          "cacheRewrites": "שכתובי מטמון"
         },
         "hint": "טוקנים הוסרו מבקשות שלא התאימו לחלון המודל. עלות הסיכום היא מה ששיחות הסיכום של המדחס עצמו חויבו; סיכום במטמון אינו עולה כלום."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "עדיפות router עבור המכסה",
         "quotaLastResort": "מודלים מבוססי מכסה בסוף",
         "quotaLastResortHint": "מודל שצורך מכסה (מנוי או חלון מכסה שהוצהר) יופיע אחרי שאר המודלים של הנתב הזה. דבר לא מוסר: אם נשארים רק מודלים מבוססי מכסה, הם עדיין משרתים. מודל שהבקשה מציינת במפורש לא מועבר.",
-        "quotaLastResortToggle": "שלח מודלים מבוססי מכסה לסוף"
+        "quotaLastResortToggle": "שלח מודלים מבוססי מכסה לסוף",
+        "quotaAlert": "התראת טוקנים במודלי מכסה",
+        "quotaAlertHint": "מודיעה פעם אחת בכל שעת UTC כשהטוקנים במודלי מכסה עוברים את הסף.",
+        "quotaAlertToggle": "להודיע מעל הסף",
+        "quotaAlertTokens": "טוקנים לשעה",
+        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "המדיניות רצה בכל בקשה."
       },
       "modeDefault": "ברירת מחדל: רק אם נדרש.",
+      "cacheHint": "הנתב הזה מונע שכתוב של המטמון: במודלים עם מטמון הנחיות הדחסן פועל רק מעל {{value}}% מחלון ההקשר.",
       "targetHint": "ברירת מחדל {{value}}. הדחיסה נעצרת כשהבקשה מתחת לחלק הזה של החלון.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "עלות שקולה",
-        "hint": "משמשת רק את מדיניות הזול ביותר. ריק: מחיר ה-API הפומבי של כל מודל.",
+        "hint": "נקרא על ידי מדיניות הזול ביותר ומדיניות ההחלטה. ריק: מחיר ה-API הפומבי של כל מודל.",
         "input": "קלט, USD לכל 1M אסימונים",
         "output": "פלט, USD לכל 1M אסימונים",
         "placeholder": "מחיר מחירון",
@@ -3591,7 +3627,7 @@
         "costPer1k": "עלות / 1K",
         "cost": "עלות (USD)",
         "bestCostPerformance": "יחס עלות-ביצועים הטוב ביותר",
-        "deleted": "deleted"
+        "deleted": "נמחק"
       },
       "recentCalls": {
         "title": "קריאות אחרונות",
@@ -3606,6 +3642,43 @@
         "totalRecords": "(סה״כ {{count}} רשומות)"
       },
       "mcpNote": "לקריאות MCP אין אסימונים או עלות: הסיכומים והתרשימים כוללים רק קריאות למודלים."
+    },
+    "quota": {
+      "title": "צריכת מודלי מכסה",
+      "hint": "טוקנים במודלי מכסה לפי שעת UTC, נתב וטוקן. מסנני מודל וקריאה לא חלים כאן.",
+      "loadFailed": "לא ניתן לקרוא את צריכת המכסה ({{error}}): הערכים לא ידועים.",
+      "empty": "אין קריאות למודלי מכסה בטווח הזה.",
+      "alertThreshold": "השעה הזו, סף {{tokens}}",
+      "alertUnknownCalls": "קריאה {{count}} ללא ספירת טוקנים",
+      "alertUnknownCalls_other": "{{count}} קריאות ללא ספירת טוקנים",
+      "state": {
+        "ok": "מתחת לסף",
+        "high": "מעל הסף",
+        "unknown": "לא ידוע",
+        "off": "כבוי"
+      },
+      "table": {
+        "hour": "שעה (UTC)",
+        "router": "נתב",
+        "token": "טוקן",
+        "noToken": "ללא טוקן",
+        "cacheRead": "קריאת מטמון",
+        "cacheWrite": "כתיבת מטמון"
+      },
+      "rowCount": "שורה {{count}}",
+      "rowCount_other": "{{count}} שורות",
+      "unclassified": "קריאה {{count}} השתמשה במודל או חיבור שנמחקו: לא בסכומים.",
+      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים.",
+      "cards": {
+        "callsSub": "במודלים עם מכסה, בטווח זה",
+        "cacheWriteSub": "חלק מאסימוני הקלט"
+      },
+      "chart": {
+        "titleHour": "אסימונים לשעה (UTC)",
+        "titleDay": "אסימונים ליום (UTC)",
+        "unknown": "קריאות ללא ספירת אסימונים: {{count}}. הן אינן בתרשים; פער פירושו שדבר לא נמדד."
+      },
+      "onlyUnclassified": "הצריכה אינה ידועה. קריאות שהשתמשו במודל או בחיבור שנמחקו: {{count}}."
     },
     "record": {
       "back": "חזרה",
@@ -3659,6 +3732,7 @@
         "window": "חלון הקשר",
         "target": "Target",
         "tokens": "תוים לפני → אחרי",
+        "cacheRewrite": "שכתוב מטמון",
         "step": "Step",
         "noSteps": "לא רצה שלב דחיסה.",
         "summaryModel": "מודל סיכום",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "שער",
       "anonymous": "אנונימי",
-      "byUser": "אסימון אישי"
+      "byUser": "אסימון אישי",
+      "quotaFallback": "מעבר למכסה"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שמדיניות \"$t(common.routingPolicies.labels.health)\" שמה עליהם cooldown לא ינסו שנית."
           },
           "abort": {
-            "label": "Abort",
+            "label": "ביטול",
             "description": "עצור בשגיאה הראשונה והחזר את שגיאת הספק."
           }
         }

@@ -167,6 +167,12 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
             <Field label={t('usage.record.compactor.window')} value={record.compactor.contextWindow.toLocaleString()} />
             <Field label={t('usage.record.compactor.target')} value={record.compactor.target.toLocaleString()} />
             <Field label={t('usage.record.compactor.tokens')} value={`${record.compactor.tokensBefore.toLocaleString()} → ${record.compactor.tokensAfter.toLocaleString()}`} />
+            {record.compactor.promptCache && (
+              <Field label={t('common.trace.optimizerCache.title')} value={t(`common.trace.optimizerCache.mode.${record.compactor.promptCache}`)} />
+            )}
+            {record.compactor.cacheRewrite && (
+              <Field label={t('usage.record.compactor.cacheRewrite')} value={t('callConfig.trace.yes')} />
+            )}
             {record.compactor.summary && (
               <>
                 <Field label={t('usage.record.compactor.summaryModel')} value={record.compactor.summary.modelId} mono />

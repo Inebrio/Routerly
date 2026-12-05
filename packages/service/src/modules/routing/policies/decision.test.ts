@@ -3,10 +3,12 @@ import { DECISION_POLICY_MIN_CONFIDENCE, type ModelConfig, type TraceEntry } fro
 
 vi.mock('../../config/loader.js', () => ({ readConfig: vi.fn(async () => []) }))
 vi.mock('../../provider/list-effective.js', () => ({ listEffectiveModels: vi.fn() }))
+vi.mock('../../catalog/fetcher.js', () => ({ catalogFetcher: { peek: vi.fn(() => ({ anthropic: { endpoint: '', models: [{ id: 'claude-sonnet-x', input: 3, output: 15 }] } })) } }))
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn(async () => {}) }))
 vi.mock('../../decision/dispatch.js', async (orig) => ({ ...(await orig<object>()), decideSafe: vi.fn() }))
 
 import { decisionPolicy } from './decision.js'
+import { readConfig } from '../../config/loader.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { trackUsage } from '../../usage/tracker.js'
 import { decideSafe, type SafeDecision } from '../../decision/dispatch.js'
@@ -322,6 +324,38 @@ describe('decision policy: what the deciding model reads, and the shape of an ab
     expect(state).toContain('capabilities: tools, context 8000 tokens')
     expect(state).not.toContain('SECRET')
     expect(state).not.toContain('https://x')
+  })
+
+  it.each([
+    ['the public pay-per-use price when the subscription entry says 0', 'anthropic-oauth', {}, 'equivalent price 9 USD per 1M tokens (input/output average)'],
+    ['the quotaCost of the connection', 'anthropic-oauth', { quotaCost: { inputPerMillion: 4, outputPerMillion: 6 } }, 'equivalent price 5 USD per 1M tokens (input/output average)'],
+    ['an unknown price for a subscription with no public one', 'github-copilot', {}, 'price unknown'],
+  ])('tells a quota model apart from a free one: %s (ROUT-1049)', async (_n, providerId, extra, price) => {
+    decide.mockResolvedValue(scores([1, 4]))
+    const quota = { ...chat('claude-sonnet-x', { cost: { inputPerMillion: 0, outputPerMillion: 0 } }), connectionId: 'sub' }
+    const local = { ...chat('local', { cost: { inputPerMillion: 0, outputPerMillion: 0 } }), connectionId: 'local' }
+    vi.mocked(readConfig).mockImplementation(async key => (key === 'connections' ? [
+      { id: 'sub', providerId, label: 's', credentials: {}, enabled: true, ...extra },
+      { id: 'local', providerId: 'ollama', label: 'l', credentials: {}, enabled: true },
+    ] : []) as never)
+    const { inp } = input({ candidates: [{ model: quota }, { model: local }] })
+    await decisionPolicy(inp)
+    const state = decide.mock.calls[0]![1] as string
+    expect(state).toContain(`c0 = Name claude-sonnet-x: no operator guidance; provider openai; price included in a subscription quota that every call consumes, ${price}`)
+    // A pay-per-use model priced 0 really is free.
+    expect(state).toContain('c1 = Name local: no operator guidance; provider openai; price free')
+  })
+
+  it('a subscription connection declared pay-per-use (quotaBased false) states its own price (ROUT-1049)', async () => {
+    decide.mockResolvedValue(scores([1, 4]))
+    vi.mocked(readConfig).mockImplementation(async key => (key === 'connections'
+      ? [{ id: 'sub', providerId: 'anthropic-oauth', label: 's', credentials: {}, enabled: true, quotaBased: false }]
+      : []) as never)
+    const { inp } = input({ candidates: [{ model: { ...chat('a'), connectionId: 'sub' } as ModelConfig }, { model: chat('b') }] })
+    await decisionPolicy(inp)
+    const state = decide.mock.calls[0]![1] as string
+    expect(state).not.toContain('subscription quota')
+    expect(state).toContain('c0 = Name a: no operator guidance; provider openai; price input 1 / output 1 USD per 1M tokens')
   })
 
   it('cuts the operator guidance at 400 characters, and says nothing about capabilities or context the config does not state', async () => {

@@ -14,12 +14,13 @@ import { createSessionToken, verifyToken } from '../auth/jwt.js';
 import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
+import { parseRouterSwitches, routerSwitchView } from './router-switches.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
@@ -74,15 +75,16 @@ import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
-import { computeSavings, computeSeries } from '../usage/savings.js';
+import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from '../usage/timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
+import { quotaConsumption } from '../usage/quota-consumption.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
   isModuleEnabled,
@@ -601,9 +603,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     keepModelInToolLoop: router.keepModelInToolLoop === true,
     // ROUT-1093: always explicit, like the switches around it; absent reads as false.
     quotaPriority: router.quotaPriority === true,
-    // ROUT-1065: always explicit; absent (every router stored before) reads as false.
-    allowCacheRewrites: router.allowCacheRewrites === true,
-    allowCostlierModels: router.allowCostlierModels === true,
+    // ROUT-1149: always explicit, under both names; absent reads as not inhibited.
+    ...routerSwitchView(router),
     ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
@@ -614,6 +615,9 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
 function showsTokens(req: FastifyRequest): boolean {
   return (['token:read', 'token:write', 'router:write'] as Permission[]).some(p => req.dashUser?.permissions.includes(p));
 }
+
+/** 400 of an enabled quota consumption alert on a router that serves no model itself (ROUT-1062). */
+const quotaAlertKindBody = () => ({ error: 'validation_failed', message: 'quotaConsumptionAlert only applies to routers of kind router', fields: [{ path: 'quotaConsumptionAlert.enabled', message: 'only routers of kind router serve models' }] });
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
@@ -1822,7 +1826,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       privacyRequirements?: PrivacyRequirements | null;
       quotaPriority?: boolean;
       quotaLastResort?: boolean;
+      quotaConsumptionAlert?: unknown;
+      inhibitCacheRewrites?: boolean;
+      inhibitCostlierModels?: boolean;
+      /** @deprecated Opposite of `inhibitCacheRewrites`. */
       allowCacheRewrites?: boolean;
+      /** @deprecated Opposite of `inhibitCostlierModels`. */
       allowCostlierModels?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -1831,6 +1840,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    // Hourly token alert on quota models (ROUT-1062): null and absent both mean no alert on creation.
+    const parsedQuotaAlert = quotaConsumptionAlertSchema.nullish().safeParse(req.body.quotaConsumptionAlert);
+    if (!parsedQuotaAlert.success) return reply.status(400).send(validationFailedBody('Invalid quotaConsumptionAlert', parsedQuotaAlert.error, 'quotaConsumptionAlert'));
     if (req.body.quotaPriority !== undefined && typeof req.body.quotaPriority !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaPriority', fields: [{ path: 'quotaPriority', message: 'expected a boolean' }] });
     }
@@ -1849,15 +1861,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // The optimizers switch is changed with the optimizers permission, on top of router:write (ROUT-923).
     if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
-    // ROUT-1065: two booleans, absent = false. Allowing cache rewrites is an optimizer decision (optimizers:manage);
-    // allowing a costlier model needs router:write only.
-    if (req.body.allowCacheRewrites !== undefined && typeof req.body.allowCacheRewrites !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCostlierModels !== undefined && typeof req.body.allowCostlierModels !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // ROUT-1149: two booleans, absent = nothing inhibited. Cache rewrites are an optimizer decision
+    // (optimizers:manage, under either name); the costlier model switch needs router:write only.
+    const parsedSwitches = parseRouterSwitches(req.body);
+    if ('error' in parsedSwitches) return reply.status(400).send(parsedSwitches.error);
+    const { switches } = parsedSwitches;
+    if (switches.inhibitCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     let privacyRequirements: PrivacyRequirements | undefined;
     if (req.body.privacyRequirements != null) {
       const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
@@ -1897,6 +1906,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // quota-reserve is a routing policy: orchestrators and passthrough routers never run it.
     if (req.body.quotaPriority === true && kind !== 'router') return reply.status(400).send({ error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
     if (req.body.quotaLastResort === true && kind !== 'router') return reply.status(400).send({ error: 'validation_failed', message: 'quotaLastResort only applies to routers of kind router', fields: [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }] });
+    if (parsedQuotaAlert.data?.enabled && kind !== 'router') return reply.status(400).send(quotaAlertKindBody());
     const trimmedName = req.body.name.trim();
     if (!trimmedName) return reply.status(400).send({ error: 'Router name cannot be empty' });
     let guardrails: GuardrailConfig | undefined;
@@ -1985,8 +1995,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
-      ...(req.body.allowCacheRewrites !== undefined ? { allowCacheRewrites: req.body.allowCacheRewrites } : {}),
-      ...(req.body.allowCostlierModels !== undefined ? { allowCostlierModels: req.body.allowCostlierModels } : {}),
+      ...switches,
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
@@ -1995,6 +2004,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
       // Quota models last by default on new routers (ROUT-1059): written, not implied; existing routers stay absent = false.
       ...(kind === 'router' ? { quotaLastResort: req.body.quotaLastResort ?? true } : {}),
+      ...(kind === 'router' && parsedQuotaAlert.data ? { quotaConsumptionAlert: parsedQuotaAlert.data } : {}),
       ...(kind !== 'router' ? { kind } : {}),
       ...(kind === 'orchestrator' && candidates !== undefined ? { candidates } : {}),
     };
@@ -2047,8 +2057,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       securityEnabled: createdRouter.securityEnabled === true,
       // ROUT-1075: stated like on GET and PUT; POST does not take it, so a new router reads false.
       keepModelInToolLoop: createdRouter.keepModelInToolLoop === true,
-      allowCacheRewrites: createdRouter.allowCacheRewrites === true,
-      allowCostlierModels: createdRouter.allowCostlierModels === true,
+      ...routerSwitchView(createdRouter),
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -2079,8 +2088,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       moderationFallback?: boolean;
       quotaPriority?: boolean;
       quotaLastResort?: boolean;
+      quotaConsumptionAlert?: unknown;
       keepModelInToolLoop?: boolean;
+      inhibitCacheRewrites?: boolean;
+      inhibitCostlierModels?: boolean;
+      /** @deprecated Opposite of `inhibitCacheRewrites`. */
       allowCacheRewrites?: boolean;
+      /** @deprecated Opposite of `inhibitCostlierModels`. */
       allowCostlierModels?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -2132,8 +2146,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.rewrite !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
-    // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision (optimizers:manage).
-    if (req.body.allowCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // ROUT-1149: same rules as on POST (booleans under either name; cache rewrites need optimizers:manage).
+    const parsedSwitches = parseRouterSwitches(req.body);
+    if ('error' in parsedSwitches) return reply.status(400).send(parsedSwitches.error);
+    const { switches } = parsedSwitches;
+    if (switches.inhibitCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
     let compactorUpdate: CompactorConfig | undefined;
     if (req.body.compactor != null) {
@@ -2158,15 +2175,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.quotaLastResort !== undefined && typeof req.body.quotaLastResort !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] });
     }
+    // ROUT-1062: absent = keep the stored alert, null = remove it, an object replaces it.
+    const parsedQuotaAlert = quotaConsumptionAlertSchema.nullable().optional().safeParse(req.body.quotaConsumptionAlert);
+    if (!parsedQuotaAlert.success) return reply.status(400).send(validationFailedBody('Invalid quotaConsumptionAlert', parsedQuotaAlert.error, 'quotaConsumptionAlert'));
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
-    }
-    // ROUT-1065: same rules as on POST (boolean; cache rewrites need optimizers:manage).
-    if (req.body.allowCacheRewrites !== undefined && typeof req.body.allowCacheRewrites !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCostlierModels !== undefined && typeof req.body.allowCostlierModels !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] });
     }
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -2238,6 +2251,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const kind: RouterKind = parsedKind.data ?? routers[index]!.kind ?? 'router';
       if (req.body.quotaPriority === true && kind !== 'router') throw new ConfigUpdateAbort(400, { error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
       if (req.body.quotaLastResort === true && kind !== 'router') throw new ConfigUpdateAbort(400, { error: 'validation_failed', message: 'quotaLastResort only applies to routers of kind router', fields: [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }] });
+      if (parsedQuotaAlert.data?.enabled && kind !== 'router') throw new ConfigUpdateAbort(400, quotaAlertKindBody());
       // Passthrough names are scoped to Passthroughs only — see the create route.
       const namesake = kind === 'passthrough'
         ? routers.some(p => p.id !== req.params.id && p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
@@ -2356,9 +2370,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }
         traceCaptureChange = req.body.traceContent;
       }
-      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, quotaPriority: storedQuotaPriority, quotaLastResort: storedQuotaLastResort, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
+      const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, quotaPriority: storedQuotaPriority, quotaLastResort: storedQuotaLastResort, quotaConsumptionAlert: storedQuotaAlert, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextQuotaPriority = req.body.quotaPriority ?? storedQuotaPriority;
       const nextQuotaLastResort = req.body.quotaLastResort ?? storedQuotaLastResort;
+      const nextQuotaAlert = parsedQuotaAlert.data === undefined ? storedQuotaAlert : parsedQuotaAlert.data ?? undefined;
       const nextCallConfig = callConfigUpdate === undefined ? existingCallConfig : callConfigUpdate ?? undefined;
       const nextPrivacy = privacyUpdate === undefined ? existingPrivacy : privacyUpdate ?? undefined;
       updated = {
@@ -2380,10 +2395,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(kind === 'router' && nextQuotaPriority !== undefined ? { quotaPriority: nextQuotaPriority } : {}),
         // Absent stays absent (= false, ROUT-1059); a kind switch away from router drops it.
         ...(kind === 'router' && nextQuotaLastResort !== undefined ? { quotaLastResort: nextQuotaLastResort } : {}),
+        ...(kind === 'router' && nextQuotaAlert ? { quotaConsumptionAlert: nextQuotaAlert } : {}),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
-        // ROUT-1065: absent = leave as is.
-        ...(req.body.allowCacheRewrites !== undefined ? { allowCacheRewrites: req.body.allowCacheRewrites } : {}),
-        ...(req.body.allowCostlierModels !== undefined ? { allowCostlierModels: req.body.allowCostlierModels } : {}),
+        // ROUT-1149: absent = leave as is.
+        ...switches,
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,
@@ -3040,10 +3055,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Models the window still holds records for but the config no longer has (ROUT-292):
     // computed before the model filter so the dashboard filter keeps listing them.
     const configuredModelIds = new Set((await readConfig('instances')).map(i => i.id));
-    // Only records resolved against a configured model name a real model id (modelResolved, or
-    // priceInput on records from before that flag); passthrough and unresolved-model records
-    // carry the client's own model string, which is never configured.
-    const deletedModelIds = [...new Set(filtered.filter(r => r.modelResolved || r.priceInput !== undefined).map(r => r.modelId))]
+    // Passthrough and unresolved-model records carry the client's own model string, which is never configured.
+    const deletedModelIds = [...new Set(filtered.filter(namesConfiguredModel).map(r => r.modelId))]
       .filter(id => !configuredModelIds.has(id)).sort();
     const modelIdSet = csvSet(modelIds);
     if (modelIdSet) filtered = filtered.filter(r => modelIdSet.has(r.modelId));
@@ -3087,14 +3100,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
-    const byModelAcc: Record<string, Omit<UsageByModelEntry, 'avgLatencyMs' | 'p95LatencyMs' | 'cost'> & { latencies: number[]; records: typeof filtered }> = {};
+    const byModelAcc: Record<string, { tokens: TokenTotals; errors: number; success: number; latencies: number[]; records: typeof filtered }> = {};
     for (const r of filtered) {
-      const entry = byModelAcc[r.modelId] ?? { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, unknownTokenCalls: 0, errors: 0, success: 0, latencies: [], records: [] };
-      entry.calls++;
-      entry.inputTokens += r.inputTokens ?? 0;
-      entry.outputTokens += r.outputTokens ?? 0;
-      entry.cachedInputTokens += r.cachedInputTokens ?? 0;
-      if (r.tokensUnknown) entry.unknownTokenCalls = (entry.unknownTokenCalls ?? 0) + 1;
+      const entry = byModelAcc[r.modelId] ?? { tokens: emptyTokenTotals(), errors: 0, success: 0, latencies: [], records: [] };
+      addTokens(entry.tokens, r);
       entry.records.push(r);
       if (r.outcome === 'success') entry.success++;
       // A guardrail-blocked request is neither a success nor a model error — exclude it from the error count (#77).
@@ -3103,9 +3112,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       byModelAcc[r.modelId] = entry;
     }
     const byModel: Record<string, UsageByModelEntry> = {};
-    for (const [modelId, { latencies, records, ...rest }] of Object.entries(byModelAcc)) {
+    for (const [modelId, { tokens, latencies, records, errors, success }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...rest, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
+      byModel[modelId] = { ...tokens, errors, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -3178,7 +3187,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const spanMs = filtered.length > 0
           ? Date.parse(filtered[filtered.length - 1]!.timestamp) - Date.parse(filtered[0]!.timestamp)
           : 0;
-        series = computeSeries(filtered, allModels, computed, spanMs <= 2 * 86_400_000 ? 'hour' : 'day');
+        series = computeSeries(filtered, allModels, computed, seriesBucket(spanMs));
       }
     }
 
@@ -3225,6 +3234,32 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),
     });
+  });
+
+  // ─── GET /api/usage/quota-consumption (ROUT-1062) ──────────────────────────
+  fastify.get('/api/usage/quota-consumption', async (req, reply) => {
+    if (!requirePerm(req, 'report:read', reply)) return;
+    const query = quotaConsumptionQuerySchema.safeParse(req.query);
+    if (!query.success) return reply.status(400).send(validationFailedBody('Invalid query', query.error));
+    const { period, from, to, routerId, routerIds, tokenIds } = query.data;
+    const routerIdSet = csvSet(routerIds);
+    try {
+      const [records, instances, connections, routers, experiments] = await Promise.all([
+        scopedUsage(req), readConfig('instances'), readConfig('connections'), readConfig('routers'), readConfig('experiments'),
+      ]);
+      return reply.send(quotaConsumption({
+        records, instances, connections,
+        routers, experiments,
+        visibleRouter: id => inRouterScope(req, id) && (!routerId || id === routerId) && (!routerIdSet || routerIdSet.has(id)),
+        window: periodWindow(period, from, to),
+        tokenIds: csvSet(tokenIds),
+        now: new Date(),
+      }));
+    } catch (err) {
+      // A read failure is an error, never a window of zeros.
+      req.log.error({ err }, 'usage: quota consumption could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Quota consumption could not be read' });
+    }
   });
 
   // ─── GET /api/usage/:id ────────────────────────────────────────────────────

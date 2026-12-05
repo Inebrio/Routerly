@@ -756,6 +756,20 @@ describe('report savings', () => {
     expect(text).toContain('Tokens saved: 4,330 cut by optimizers, measured');
   });
 
+  it('prints the cache rewrites, also when they are all it did (ROUT-1069)', async () => {
+    const compactor = { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 2 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).toContain('Cache rewrites:  2');
+  });
+
+  it('prints no cache rewrite line for a service that does not count them', async () => {
+    const compactor = { calls: 1, tokensSaved: 10, summaryCostUsd: 0 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).not.toContain('Cache rewrites');
+  });
+
   it('stays quiet about the compactor when it did nothing or the service is older', async () => {
     for (const compactor of [{ calls: 0, tokensSaved: 0, summaryCostUsd: 0 }, undefined]) {
       mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
@@ -950,6 +964,64 @@ describe('report timeline', () => {
     mockWithRouters(timelineFixture);
     const { err } = await run('timeline', '--router', 'nope');
     expect(stripAnsi(err.join('\n'))).toContain('Router "nope" not found');
+  });
+
+  it('marks a request answered by a quota model in the list and in the detail (ROUT-1066)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('2 (quota fallback)');
+    // One attempt only: the primary was passed over without a record of its own.
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, attempts: 1, fallback: false, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('1 (quota fallback)');
+    mockApi.mockResolvedValue({ ...timelineGroup, quotaFallback: true });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('(quota fallback, 2 attempts)');
+  });
+
+  it('prints each fallback decision and the reasoning turned off, once, from the trace of the request (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'retry-after-cooldown', action: 'retry', model: 'sub/claude', reason: 'HTTP 500', retry: 1, waitMs: 2000 } },
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sub/claude', reason: 'HTTP 429', quotaModel: true } },
+      { panel: 'request', message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'response', message: 'model:success', details: {} },
+    ];
+    // Every record of the request carries the same trace: no line may repeat.
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off/.test(l));
+    expect(lines).toEqual([
+      'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
+      'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
+      '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+    ]);
+  });
+
+  it('claims nothing about quota when the trace does not, and keeps an unknown action as it is (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'next', model: 'a', reason: 'error', quotaModel: false } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'exhausted', model: 'b', reason: 'TypeError' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'abort', model: 'c', reason: 'HTTP 503', strategy: 'abort' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'teleport', model: 'd', reason: 'HTTP 500' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).not.toContain('quota');
+    expect(text).toContain('a failed (reason not specified), moved to the next model');
+    expect(text).toContain('b failed (TypeError), no other model to try');
+    expect(text).toContain('c failed (HTTP 503), stopped, no other model tried [strategy abort]');
+    expect(text).toContain('d failed (HTTP 500), teleport');
+  });
+
+  it('says when a quota model was chosen and why, and keeps an unknown value as it is (ROUT-1049)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'sub/claude', reason: 'subscription', cause: 'ranked' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'x', reason: 'flag', cause: 'requested' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'y', reason: 'new-kind', cause: 'new-cause' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => l.includes('Quota model chosen'));
+    expect(lines).toEqual([
+      'Quota model chosen: sub/claude (subscription), ranked first by the router, quota models last is off',
+      '[Cheap] Quota model chosen: x (marked as quota-based), the client named it',
+      'Quota model chosen: y (new-kind), new-cause',
+    ]);
   });
 
   it('shows one request in detail: ordered events, attempts, final, error text, unknown cost as -', async () => {
@@ -1195,5 +1267,64 @@ describe('report tool-loop (ROUT-1075)', () => {
     const { err } = await run('tool-loop', 'abc');
     expect(stripAnsi(err.join('\n'))).toContain('report:read');
     expect(process.exit).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('report quota-consumption (ROUT-1062)', () => {
+  const row = { hour: '2026-12-05T10:00:00.000Z', routerId: 'r-id-1', tokenId: 'tk-1', calls: 2, inputTokens: 1200, cachedInputTokens: 800, cacheCreationInputTokens: 100, outputTokens: 50, unknownTokenCalls: 0 };
+  const alert = { routerId: 'r-id-1', enabled: true, tokensPerHour: 1000, hour: row.hour, calls: 2, tokens: 1250, unknownTokenCalls: 0, unclassifiedCalls: 0, state: 'high' };
+  const body = { rows: [row], totals: row, unclassifiedCalls: 0, alerts: [alert] };
+
+  it('prints rows, totals and the alerts with router names, over the current day by default', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi.mock.calls[0]![1]).toBe('/api/usage/quota-consumption?period=daily');
+    expect(text).toContain('2026-12-05 10:00');
+    expect(text).toContain('my-proj');
+    expect(text).toContain('tk-1');
+    expect(text).toContain('my-proj: high, 1,250 this hour, threshold 1,000 tokens per hour');
+  });
+
+  it('sends router, token and range filters and prints the body with --json', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--json');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1');
+    expect(JSON.parse(out.join('\n'))).toEqual(body);
+  });
+
+  it('shows unknown as unknown: n/a tokens, unclassified calls, and ids without router:read', async () => {
+    const unknown = { ...row, calls: 1, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 1, tokenId: null };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/routers') throw new Error('403');
+      return { rows: [unknown], totals: unknown, unclassifiedCalls: 2, alerts: [{ ...alert, state: 'unknown', tokens: null, unknownTokenCalls: 1, unclassifiedCalls: 2 }] };
+    });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('n/a');
+    expect(text).toContain('2 calls of a deleted model or connection cannot be classified');
+    expect(text).toContain('r-id-1: unknown, n/a this hour');
+  });
+
+  it('says when there is nothing and still prints a disabled alert', async () => {
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 0, alerts: [{ ...alert, enabled: false, state: 'off', tokens: 0 }] });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('No calls on quota models for period: daily');
+    expect(text).toContain('my-proj: off (threshold 1,000 tokens per hour)');
+  });
+
+  it('names a removed router or token as deleted, and calls of removed models alone are unknown, not "no calls" (ROUT-1064)', async () => {
+    mockWithRouters({ ...body, alerts: [], rows: [{ ...row, routerId: 'gone-router', tokenId: 'gone-tk', routerDeleted: true, tokenDeleted: true }] });
+    const listed = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(listed).toContain('gone-router (deleted)');
+    expect(listed).toContain('gone-tk (deleted)');
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 3, alerts: [] });
+    const unknown = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(unknown).toContain('Consumption on quota models unknown for period: daily');
+    expect(unknown).not.toContain('No calls on quota models');
+    expect(unknown).toContain('3 calls of a deleted model or connection cannot be classified');
+  });
+
+  it('the report group also answers to `usage`', () => {
+    expect(makeReportCommand().aliases()).toContain('usage');
   });
 });

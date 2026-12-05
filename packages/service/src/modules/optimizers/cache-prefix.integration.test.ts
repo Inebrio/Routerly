@@ -3,11 +3,14 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import type { Message, ModelConfig, OptimizerStep, RouterConfig } from '@routerly/shared'
+import type { CompactorConfig, Message, ModelConfig, OptimizerStep, RouterConfig, UsageRecord } from '@routerly/shared'
 import { buildServer } from '../../server.js'
 import { initConfigDirs, readConfig, writeConfig } from '../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { resetSentPrefixStore, sentPrefixStats, stripCacheControl } from './sentPrefixStore.js'
+import { estimateInputTokens } from '../routing/request-content.js'
+import { readUsageRecords } from '../usage/usageStore.js'
+import { getProxyPipeline } from '../reverse-proxy/run.js'
 
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 
@@ -21,6 +24,8 @@ let upstream: Server
 let app: Awaited<ReturnType<typeof buildServer>>
 let seen: Body[] = []
 let upstreamStatus = 200
+let slowPostprocess = false
+const lagging: Promise<void>[] = []
 
 const anthropicJson = JSON.stringify({
   id: 'msg_1', type: 'message', role: 'assistant', model: 'y', content: [{ type: 'text', text: 'hello' }],
@@ -50,7 +55,7 @@ const STEPS: OptimizerStep[] = [
 const token = (id: string) => ({ id: `tok-${id}`, token: `sk-rt-${id}`, tokenSnippet: 'sk-rt-', createdAt: new Date().toISOString() })
 const router = (id: string, modelId: string, extra: Partial<RouterConfig> = {}): RouterConfig => ({
   id, name: id, models: [{ modelId }], tokens: [token(id)], members: [], policies: [],
-  optimizersEnabled: true, optimizers: { steps: STEPS }, ...extra,
+  optimizersEnabled: true, optimizers: { steps: STEPS }, inhibitCacheRewrites: true, ...extra,
 } as RouterConfig)
 
 beforeAll(async () => {
@@ -75,7 +80,14 @@ beforeAll(async () => {
 
   await initConfigDirs()
   const zero = { inputPerMillion: 0, outputPerMillion: 0 }
+  // Windows sized on the test conversation: ten turns fill 85% of `roomy`; turn six is over 90% of `tight`.
+  const size = (turns: number): number => estimateInputTokens({ messages: conversation(turns) })
+  const roomy = Math.ceil(size(10) / 0.85)
+  const tight = Math.floor(size(6) / 0.93)
+  const sized = (provider: 'anthropic' | 'ollama', name: string, contextWindow: number): ModelConfig =>
+    ({ id: `${provider}/${name}`, name, provider, endpoint: provider === 'anthropic' ? base : `${base}/v1`, apiKey: 'k', cost: zero, contextWindow }) as ModelConfig
   const models: ModelConfig[] = [
+    sized('anthropic', 'roomy', roomy), sized('anthropic', 'tight', tight), sized('ollama', 'roomy', roomy), sized('ollama', 'tight', tight),
     { id: 'anthropic/y', name: 'y', provider: 'anthropic', endpoint: base, apiKey: 'k', cost: zero, contextWindow: 200000 } as ModelConfig,
     { id: 'ollama/x', name: 'x', provider: 'ollama', endpoint: `${base}/v1`, cost: zero, contextWindow: 200000 } as ModelConfig,
   ]
@@ -85,18 +97,38 @@ beforeAll(async () => {
   await writeConfig('routers', [
     router('cached', 'anthropic/y'),
     router('plain', 'ollama/x'),
-    router('rewriting', 'anthropic/y', { allowCacheRewrites: true }),
+    router('rewriting', 'anthropic/y', { inhibitCacheRewrites: undefined } as unknown as Partial<RouterConfig>),
     router('steered', 'ollama/x', {
-      allowCacheRewrites: false, securityEnabled: true,
+      securityEnabled: true,
       models: [{ modelId: 'anthropic/y' }],
       guardrails: { rules: [{ type: 'topic', enabled: true, inject: true, target: 'request', config: { allowedTopics: 'INVENTORY-ONLY' } }] },
     } as Partial<RouterConfig>),
     router('child', 'anthropic/y'),
     router('orch', 'unused', { kind: 'orchestrator', models: [], candidates: [{ routerId: 'child' }] }),
+    compacting('always-cached', 'anthropic/roomy', 10),
+    compacting('always-cached-optimized', 'anthropic/roomy', 10, { optimizersEnabled: true, optimizers: { steps: STEPS } }),
+    compacting('near-limit', 'anthropic/tight', 40, {}, TRIM),
+    compacting('near-limit-optimized', 'anthropic/tight', 40, { optimizersEnabled: true, optimizers: { steps: [{ id: 'rtk', enabled: true }] } }, TRIM),
+    compacting('near-limit-steered', 'anthropic/tight', 40, {
+      securityEnabled: true,
+      guardrails: { rules: [{ type: 'topic', enabled: true, inject: true, target: 'request', config: { allowedTopics: 'INVENTORY-ONLY' } }] },
+    } as Partial<RouterConfig>, TRIM),
+    compacting('compact-plain', 'ollama/roomy', 10),
+    compacting('compact-rewriting', 'anthropic/roomy', 10, { inhibitCacheRewrites: undefined } as unknown as Partial<RouterConfig>),
   ])
   await writeConfig('settings', { ...(await readConfig('settings')), logLevel: 'fatal' })
   app = await buildServer()
   await app.ready()
+  // A response.postprocess slower than the client, ahead of the remember step: on demand only.
+  getProxyPipeline().contribute({
+    id: 'test.slow-postprocess', phase: 'response.postprocess', weight: -150,
+    run: async () => {
+      if (!slowPostprocess) return
+      const done = new Promise<void>((r) => setTimeout(r, 300))
+      lagging.push(done)
+      await done
+    },
+  })
 })
 
 afterAll(async () => {
@@ -109,6 +141,39 @@ beforeEach(() => {
   upstreamStatus = 200
   resetSentPrefixStore()
 })
+
+const ALWAYS: CompactorConfig['policies'] = [
+  { id: 'condense', enabled: true, keep: 1 },
+  { id: 'clear-tool-results', enabled: true, keep: 1 },
+  { id: 'truncate-oldest', enabled: true },
+]
+/** Frees real room when it runs, so one compaction is enough for the next turns. */
+const TRIM: CompactorConfig['policies'] = [{ id: 'truncate-oldest', enabled: true }]
+const compacting = (id: string, modelId: string, targetPercent: number, extra: Partial<RouterConfig> = {}, policies = ALWAYS): RouterConfig =>
+  router(id, modelId, {
+    optimizersEnabled: false, optimizers: { steps: [] },
+    // allowedClasses: the routers are written before the first boot, whose migration (ROUT-866) would switch the lossy policy off
+    compactor: { enabled: true, mode: 'always', targetPercent, policies, allowedClasses: ['lossless', 'recoverable', 'lossy'] } as CompactorConfig,
+    ...extra,
+  })
+
+/**
+ * The completion record of the n-th call of a router, once its trace is closed. Records are picked in
+ * call order (timestamp), not in read order: a call whose record is still held is listed after a
+ * later one already written.
+ */
+async function recordOf(routerId: string, n: number): Promise<UsageRecord> {
+  return vi.waitFor(async () => {
+    const own = (await readUsageRecords())
+      .filter((r) => r.routerId === routerId && (r.callType ?? 'completion') === 'completion')
+      .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
+    expect(own.length).toBeGreaterThanOrEqual(n)
+    expect(own[n - 1]!.trace!.some((e) => e.message === 'trace:recap')).toBe(true)
+    return own[n - 1]!
+  })
+}
+const checkOf = (r: UsageRecord): Record<string, unknown> =>
+  r.trace!.filter((e) => e.message === 'compactor:check').at(-1)!.details as Record<string, unknown>
 
 const FILLER = 'Could you please just have a look at the thing   that is in the report and tell me what it really means for the team? ' +
   'Inventory ledger warehouse shipment invoice supplier contract renewal forecast budget margin revenue quarter region headcount roadmap milestone backlog incident latency throughput capacity.'
@@ -230,7 +295,7 @@ describe('prompt cache: the prefix already sent goes out unchanged (ROUT-1068)',
     expect(text(second)).toBe(text(first))
   })
 
-  it('AC4: with allowCacheRewrites the optimizers work on the whole request, as before', async () => {
+  it('AC4: with nothing inhibited (the default) the optimizers work on the whole request', async () => {
     let body!: Body
     for (let turn = 1; turn <= 5; turn++) body = await call('rewriting', conversation(turn))
     expect(text(body)).toContain('[Condensed earlier context]')
@@ -291,5 +356,114 @@ describe('prompt cache: the prefix already sent goes out unchanged (ROUT-1068)',
     }
     await call('cached', italian(1))
     expect((await call('cached', italian(2))).messages.at(-1)!.content).toBe('ora dimmi a me i costi in chiaro')
+  })
+})
+
+describe('prompt cache: the compactor waits for the context limit (ROUT-1069)', () => {
+  it.each([['always-cached'], ['always-cached-optimized']])('AC1: mode always under 90%% of the window never compacts, every body extends the previous one (%s)', async (id) => {
+    let previous: Body | undefined
+    for (let turn = 1; turn <= 10; turn++) {
+      const body = await call(id, conversation(turn))
+      expect(body.messages).toHaveLength(conversation(turn).length)
+      if (previous) expect(extendsByteForByte(body, previous), `turn ${turn}`).toBe(true)
+      previous = body
+      const record = await recordOf(id, turn)
+      expect(record.compactor).toBeUndefined()
+      expect(record.trace!.some((e) => e.message === 'compactor:step')).toBe(false)
+      expect(checkOf(record)).toMatchObject({ outcome: 'fits', promptCache: 'protected' })
+      expect(checkOf(record)).not.toHaveProperty('cacheRewrite')
+    }
+    // turn ten is over the target and under the cache trigger: only the cache protection holds it back
+    const last = checkOf(await recordOf(id, 10))
+    expect(last.estimatedTokens as number).toBeGreaterThan(last.target as number)
+    expect(last.estimatedTokens as number).toBeLessThanOrEqual(last.triggerTokens as number)
+  })
+
+  it.each([
+    ['near-limit', 'anthropic'], ['near-limit-optimized', 'anthropic'], ['near-limit-steered', 'openai'],
+  ] as const)('AC2: one compaction near the limit, recorded as a cache rewrite, then the compacted prefix goes out unchanged (%s)', async (id, lane) => {
+    const bodies: Body[] = []
+    const records: UsageRecord[] = []
+    let rewriteAt = 0
+    for (let turn = 1; turn <= 10 && !(rewriteAt && turn > rewriteAt + 2); turn++) {
+      bodies.push(await call(id, conversation(turn), { lane }))
+      records.push(await recordOf(id, turn))
+      if (!rewriteAt && records.at(-1)!.compactor) rewriteAt = turn
+      // No wait: this turn's prefix is remembered before its answer reaches the client, so a client
+      // that sends the next turn at once never finds the turn before (ROUT-1069, test return 1).
+      expect(sentPrefixStats()).toMatchObject({ entries: 1, messages: conversation(turn).length })
+    }
+    expect(rewriteAt).toBeGreaterThan(2)
+    expect(records.filter((r) => r.compactor)).toHaveLength(1)
+    const compacted = records[rewriteAt - 1]!
+    expect(compacted.compactor).toMatchObject({ outcome: 'compacted', cacheRewrite: true, promptCache: 'protected' })
+    expect(checkOf(compacted)).toMatchObject({ outcome: 'compacted', cacheRewrite: true, promptCache: 'protected' })
+    expect(compacted.trace!.find((e) => e.message === 'trace:recap')!.details).toMatchObject({ compactor: { cacheRewrite: true } })
+
+    const at = bodies[rewriteAt - 1]!
+    expect(at.messages.length).toBeLessThan(conversation(rewriteAt).length)
+    const wire = (b: Body): string => JSON.stringify(stripCacheControl(b.messages))
+    const extends_ = (next: Body, previous: Body): boolean =>
+      JSON.stringify(stripCacheControl(next.messages.slice(0, previous.messages.length))) === wire(previous)
+    expect(extends_(at, bodies[rewriteAt - 2]!)).toBe(false)
+    for (let i = 1; i < rewriteAt - 1; i++) expect(extends_(bodies[i]!, bodies[i - 1]!), `turn ${i + 1}`).toBe(true)
+    for (let i = rewriteAt; i < bodies.length; i++) {
+      expect(extends_(bodies[i]!, bodies[i - 1]!), `turn ${i + 1}`).toBe(true)
+      expect(bodies[i]!.messages.length).toBeLessThan(conversation(i + 1).length)
+      // with optimizer steps it is their stage that replays the prefix; without, the compactor does
+      if (id !== 'near-limit-optimized') expect(checkOf(records[i]!).reusedMessages).toBeGreaterThan(0)
+    }
+    if (id === 'near-limit-steered') {
+      for (const body of bodies) expect(JSON.stringify(body).match(/INVENTORY-ONLY/g)).toHaveLength(1)
+      expect(bodies.at(-1)!.system).toEqual(bodies[0]!.system)
+    }
+  })
+
+  it.each([['near-limit'], ['near-limit-optimized']])('the turn is remembered before its answer reaches the client, even when response.postprocess lags (%s)', async (id) => {
+    slowPostprocess = true
+    try {
+      let previous: Body | undefined
+      for (let turn = 1; turn <= 4; turn++) {
+        const body = await call(id, conversation(turn))
+        // the client already has the answer while the postprocess of this turn is still waiting
+        expect(sentPrefixStats()).toMatchObject({ entries: 1, messages: conversation(turn).length })
+        if (previous) expect(extendsByteForByte(body, previous), `turn ${turn}`).toBe(true)
+        previous = body
+      }
+    } finally {
+      slowPostprocess = false
+      await Promise.all(lagging.splice(0))
+    }
+  })
+
+  it('AC2: after a restart the history is compacted once more and is stable again', async () => {
+    resetSentPrefixStore()
+    const first = await call('near-limit', conversation(7))
+    await vi.waitFor(() => expect(sentPrefixStats().entries).toBe(1))
+    expect(first.messages.length).toBeLessThan(conversation(7).length)
+    expect(extendsByteForByte(await call('near-limit', conversation(8)), first)).toBe(true)
+  })
+
+  it('AC3: without prompt cache mode always compacts at every turn, with nothing recorded about caching', async () => {
+    let body!: Body
+    for (let turn = 1; turn <= 5; turn++) body = await call('compact-plain', conversation(turn), { lane: 'openai' })
+    expect(body.messages.length).toBeLessThan(conversation(5).length)
+    expect(sentPrefixStats().entries).toBe(0)
+    const record = await recordOf('compact-plain', 5)
+    expect(record.compactor).toBeDefined()
+    expect(record.compactor).not.toHaveProperty('cacheRewrite')
+    expect(record.compactor).not.toHaveProperty('promptCache')
+    expect(checkOf(record)).not.toHaveProperty('promptCache')
+    expect(checkOf(record)).not.toHaveProperty('triggerTokens')
+  })
+
+  it('AC4: with nothing inhibited (the default) mode always compacts at every turn, and each is a cache rewrite', async () => {
+    let body!: Body
+    for (let turn = 1; turn <= 5; turn++) body = await call('compact-rewriting', conversation(turn))
+    expect(body.messages.length).toBeLessThan(conversation(5).length)
+    expect(sentPrefixStats().entries).toBe(0)
+    const record = await recordOf('compact-rewriting', 5)
+    expect(record.compactor).toMatchObject({ cacheRewrite: true, promptCache: 'rewrite' })
+    expect(checkOf(record)).not.toHaveProperty('triggerTokens')
   })
 })

@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "berjalan melebihi (token)",
+        "cacheRewrite": "penulisan semula cache",
         "thinkingStripped": "pemikiran dipotong",
         "summaryModel": "model ringkasan",
         "summaryCost": "kos ringkasan",
@@ -749,6 +751,15 @@
           "subscription": "langganan",
           "flag": "ditanda sebagai berasaskan kuota",
           "declared-window": "tetingkap kuota yang diisytiharkan"
+        },
+        "chosenTitle": "Model berasaskan kuota dipilih",
+        "chosenBecause": "Dipilih kerana: {{cause}}",
+        "cause": {
+          "requested": "klien memintanya dengan nama",
+          "tool-loop": "dikekalkan untuk langkah alat dalam tugas",
+          "only-candidate": "satu-satunya model yang mampu melayani permintaan",
+          "no-alternative": "tiada model lain tersedia di hadapannya",
+          "ranked": "kedudukan pertama oleh router, “model berasaskan kuota di hujung” dimatikan"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "Model yang diminta tiada harga: tiada model diketepikan.",
         "excluded": "Diketepikan kerana lebih mahal",
         "keptUnknown": "Dikekalkan, harga tidak diketahui (tidak boleh dibandingkan)"
+      },
+      "fallback": {
+        "title": "Peralihan sandaran",
+        "failedModel": "Model yang gagal",
+        "decision": "Langkah seterusnya",
+        "strategy": "Strategi",
+        "reason": "Sebab",
+        "retry": "Nombor cubaan semula",
+        "wait": "Tempoh menunggu",
+        "unspecified": "tidak dinyatakan",
+        "quota": "Beralih kepada model berasaskan kuota",
+        "action": {
+          "retry": "Cuba semula model yang sama",
+          "next": "Cuba model seterusnya",
+          "abort": "Berhenti di sini",
+          "exhausted": "Tiada model lain untuk dicuba"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Sistem – Kebenaran fail tidak selamat",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi"
       },
       "removeChannelTooltip": "Hapus saluran",
       "removeChannelConfirm": "Hapus saluran?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "Panggilan dipadatkan",
           "tokensSaved": "Token disimpan",
-          "summaryCost": "Kos ringkasan"
+          "summaryCost": "Kos ringkasan",
+          "cacheRewrites": "Penulisan semula cache"
         },
         "hint": "Token yang dikeluarkan daripada permintaan yang tidak muat dalam tetingkap model. Kos ringkasan ialah apa yang dibayar oleh panggilan ringkasan pemampat itu sendiri; ringkasan yang di-cache tidak dikenakan kos."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "Router keutamaan untuk kuota",
         "quotaLastResort": "Model berasaskan kuota di hujung",
         "quotaLastResortHint": "Model yang menggunakan kuota (langganan atau tetingkap kuota yang diisytiharkan) berada selepas model lain dalam router ini. Tiada yang dibuang: jika hanya model berkuota tinggal, ia tetap berkhidmat. Model yang dinamakan secara jelas oleh permintaan tidak dialihkan.",
-        "quotaLastResortToggle": "Hantar model berasaskan kuota ke hujung"
+        "quotaLastResortToggle": "Hantar model berasaskan kuota ke hujung",
+        "quotaAlert": "Amaran token model kuota",
+        "quotaAlertHint": "Memaklumkan sekali setiap jam UTC apabila token pada model kuota melebihi ambang.",
+        "quotaAlertToggle": "Maklumkan melebihi ambang",
+        "quotaAlertTokens": "Token sejam",
+        "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "Dasar dijalankan pada setiap permintaan."
       },
       "modeDefault": "Lalai: Hanya jika perlu.",
+      "cacheHint": "Penghala ini menghalang penulisan semula cache: pada model dengan cache prom, pemadat hanya berjalan melebihi {{value}}% tetingkap konteks.",
       "targetHint": "Lalai {{value}}. Pemadatan berhenti apabila permintaan berada di bawah bahagian tetingkap ini.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Kos setara",
-        "hint": "Hanya digunakan oleh kebijakan termurah. Kosong: harga API awam setiap model.",
+        "hint": "Dibaca oleh kebijakan termurah dan kebijakan keputusan. Kosong: harga API awam setiap model.",
         "input": "Input, USD bagi 1M token",
         "output": "Output, USD bagi 1M token",
         "placeholder": "harga senarai",
@@ -3591,7 +3627,7 @@
         "costPer1k": "Biaya / 1K",
         "cost": "Biaya (USD)",
         "bestCostPerformance": "Biaya-kinerja terbaik",
-        "deleted": "deleted"
+        "deleted": "dipadam"
       },
       "recentCalls": {
         "title": "Panggilan terbaru",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}} total catatan)"
       },
       "mcpNote": "Panggilan MCP tiada token atau kos: jumlah dan carta hanya meliputi panggilan model."
+    },
+    "quota": {
+      "title": "Penggunaan model kuota",
+      "hint": "Token pada model kuota mengikut jam UTC, penghala dan token. Penapis model dan panggilan tidak terpakai.",
+      "loadFailed": "Penggunaan kuota tidak dapat dibaca ({{error}}): nilainya tidak diketahui.",
+      "empty": "Tiada panggilan ke model kuota dalam tempoh ini.",
+      "alertThreshold": "Jam ini, ambang {{tokens}}",
+      "alertUnknownCalls": "{{count}} panggilan tanpa kiraan token",
+      "alertUnknownCalls_other": "{{count}} panggilan tanpa kiraan token",
+      "state": {
+        "ok": "Bawah ambang",
+        "high": "Melebihi ambang",
+        "unknown": "Tidak diketahui",
+        "off": "Mati"
+      },
+      "table": {
+        "hour": "Jam (UTC)",
+        "router": "Penghala",
+        "token": "Token",
+        "noToken": "Tiada token",
+        "cacheRead": "Cache dibaca",
+        "cacheWrite": "Cache ditulis"
+      },
+      "rowCount": "{{count}} baris",
+      "rowCount_other": "{{count}} baris",
+      "unclassified": "{{count}} panggilan menggunakan model atau sambungan yang dipadam: tiada dalam jumlah.",
+      "unclassified_other": "{{count}} panggilan menggunakan model atau sambungan yang dipadam: tiada dalam jumlah.",
+      "cards": {
+        "callsSub": "Pada model berkuota, julat ini",
+        "cacheWriteSub": "Sebahagian daripada token input"
+      },
+      "chart": {
+        "titleHour": "Token sejam (UTC)",
+        "titleDay": "Token sehari (UTC)",
+        "unknown": "Panggilan tanpa kiraan token: {{count}}. Tiada dalam carta; jurang bermaksud tiada apa-apa diukur."
+      },
+      "onlyUnclassified": "Penggunaan tidak diketahui. Panggilan yang menggunakan model atau sambungan yang dipadam: {{count}}."
     },
     "record": {
       "back": "Kembali",
@@ -3659,6 +3732,7 @@
         "window": "Tingkap konteks",
         "target": "Target",
         "tokens": "Token sebelum → selepas",
+        "cacheRewrite": "Penulisan semula cache",
         "step": "Step",
         "noSteps": "Tiada langkah pemampatan dijalankan.",
         "summaryModel": "Model ringkasan",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
-      "byUser": "Token peribadi"
+      "byUser": "Token peribadi",
+      "quotaFallback": "Beralih kepada kuota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "Tunggu 2 saat dan cuba model yang sama lagi, maksimum dua kali setiap permintaan, kemudian beralih ke model seterusnya. Model yang dasar \"$t(common.routingPolicies.labels.health)\" letakkan dalam penyejukan tidak dicuba lagi."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Batalkan",
             "description": "Berhenti pada kegagalan pertama dan pulangkan ralat penyedia."
           }
         }

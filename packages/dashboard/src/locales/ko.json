@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "실행 기준 초과(토큰)",
+        "cacheRewrite": "캐시 재작성",
         "thinkingStripped": "생각 제거됨",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
@@ -749,6 +751,15 @@
           "subscription": "구독",
           "flag": "쿼터 기반으로 표시됨",
           "declared-window": "신고된 쿼터 기간"
+        },
+        "chosenTitle": "쿼터 기반 모델이 선택됨",
+        "chosenBecause": "선택 이유: {{cause}}",
+        "cause": {
+          "requested": "클라이언트가 이름으로 요청함",
+          "tool-loop": "작업의 도구 단계를 위해 유지됨",
+          "only-candidate": "요청을 처리할 수 있는 유일한 모델",
+          "no-alternative": "앞에 둘 수 있는 다른 모델이 없음",
+          "ranked": "라우터 순위 1위이며 “쿼터 기반 모델을 맨 뒤로”가 꺼져 있음"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
         "excluded": "더 비싸서 제외됨",
         "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
+      },
+      "fallback": {
+        "title": "대체 전환",
+        "failedModel": "실패한 모델",
+        "decision": "다음 단계",
+        "strategy": "전략",
+        "reason": "사유",
+        "retry": "재시도 횟수",
+        "wait": "대기",
+        "unspecified": "지정되지 않음",
+        "quota": "쿼터 모델로 대체 전환",
+        "action": {
+          "retry": "같은 모델 재시도",
+          "next": "다음 모델 시도",
+          "abort": "여기서 중단",
+          "exhausted": "시도할 다른 모델 없음"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "시스템 – 위험한 파일 권한",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "예산 - 할당량 소비 높음"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -1924,7 +1953,8 @@
         "columns": {
           "calls": "압축된 호출 수",
           "tokensSaved": "절약된 토큰",
-          "summaryCost": "요약 비용"
+          "summaryCost": "요약 비용",
+          "cacheRewrites": "캐시 재작성 횟수"
         },
         "hint": "모델 최대 창에 맞지 않아 제거된 요청의 토큰 수입니다. 요약 비용은 압축기의 자체 요약 호출에 청구된 비용이며, 캐시된 요약은 비용이 들지 않습니다."
       },
@@ -2021,7 +2051,12 @@
         "quotaPriorityToggle": "쿼터 우선 라우터",
         "quotaLastResort": "쿼터 기반 모델을 맨 뒤로",
         "quotaLastResortHint": "쿼터(구독 또는 신고된 쿼터 기간)를 소모하는 모델은 이 라우터의 다른 모델 뒤로 밀립니다. 아무것도 제거되지 않으며, 쿼터 기반 모델만 남아도 계속 응답합니다. 요청이 명시적으로 지정한 모델은 옮겨지지 않습니다.",
-        "quotaLastResortToggle": "쿼터 기반 모델을 맨 뒤로 보내기"
+        "quotaLastResortToggle": "쿼터 기반 모델을 맨 뒤로 보내기",
+        "quotaAlert": "할당량 모델 토큰 알림",
+        "quotaAlertHint": "할당량 모델의 토큰이 임계값을 넘으면 UTC 1시간마다 한 번 알립니다.",
+        "quotaAlertToggle": "임계값 초과 시 알림",
+        "quotaAlertTokens": "시간당 토큰",
+        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요."
       }
     },
     "orchestrator": {
@@ -2423,6 +2458,7 @@
         "always": "모든 요청에서 정책을 실행합니다."
       },
       "modeDefault": "기본값: 필요할 때만.",
+      "cacheHint": "이 라우터는 캐시 재작성을 막습니다. 프롬프트 캐시가 있는 모델에서는 컨텍스트 창의 {{value}}%를 넘을 때만 압축기가 실행됩니다.",
       "targetHint": "기본값 {{value}}. 요청이 윈도우의 이 비율 이하가 되면 압축을 멈춥니다.",
       "policy": {
         "clear-tool-results": {
@@ -2678,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "환산 비용",
-        "hint": "가장 저렴한 정책에서만 사용합니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
+        "hint": "가장 저렴한 정책과 판단 정책에서 읽습니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
         "input": "입력, 토큰 100만 개당 USD",
         "output": "출력, 토큰 100만 개당 USD",
         "placeholder": "정가",
@@ -3591,7 +3627,7 @@
         "costPer1k": "비용/1K",
         "cost": "비용(USD)",
         "bestCostPerformance": "최고 비용-성능",
-        "deleted": "deleted"
+        "deleted": "삭제됨"
       },
       "recentCalls": {
         "title": "최근 호출",
@@ -3606,6 +3642,43 @@
         "totalRecords": "({{count}}개 총 기록)"
       },
       "mcpNote": "MCP 호출에는 토큰과 비용이 없습니다. 합계와 차트는 모델 호출만 포함합니다."
+    },
+    "quota": {
+      "title": "할당량 모델 사용량",
+      "hint": "할당량 모델의 토큰(UTC 시간, 라우터, 토큰별). 모델 및 호출 필터는 적용되지 않습니다.",
+      "loadFailed": "할당량 사용량을 읽을 수 없습니다({{error}}). 값을 알 수 없습니다.",
+      "empty": "이 기간에 할당량 모델 호출이 없습니다.",
+      "alertThreshold": "이번 시간, 임계값 {{tokens}}",
+      "alertUnknownCalls": "토큰 수가 없는 호출 {{count}}건",
+      "alertUnknownCalls_other": "토큰 수가 없는 호출 {{count}}건",
+      "state": {
+        "ok": "임계값 미만",
+        "high": "임계값 초과",
+        "unknown": "알 수 없음",
+        "off": "꺼짐"
+      },
+      "table": {
+        "hour": "시간 (UTC)",
+        "router": "라우터",
+        "token": "토큰",
+        "noToken": "토큰 없음",
+        "cacheRead": "캐시 읽기",
+        "cacheWrite": "캐시 쓰기"
+      },
+      "rowCount": "{{count}}행",
+      "rowCount_other": "{{count}}행",
+      "unclassified": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "unclassified_other": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "cards": {
+        "callsSub": "이 기간의 할당량 모델",
+        "cacheWriteSub": "입력 토큰의 일부"
+      },
+      "chart": {
+        "titleHour": "시간별 토큰 (UTC)",
+        "titleDay": "일별 토큰 (UTC)",
+        "unknown": "토큰 수가 없는 호출: {{count}}. 차트에 포함되지 않으며, 빈 구간은 측정된 값이 없음을 뜻합니다."
+      },
+      "onlyUnclassified": "사용량을 알 수 없습니다. 삭제된 모델 또는 연결을 사용한 호출: {{count}}."
     },
     "record": {
       "back": "뒤로",
@@ -3659,6 +3732,7 @@
         "window": "컨텍스트 창",
         "target": "Target",
         "tokens": "토큰 변경 전 → 후",
+        "cacheRewrite": "캐시 재작성",
         "step": "Step",
         "noSteps": "압축 단계가 실행되지 않았습니다.",
         "summaryModel": "요약 모델",
@@ -3706,7 +3780,8 @@
       "cost": "Cost",
       "gateway": "게이트웨이",
       "anonymous": "익명",
-      "byUser": "개인 토큰"
+      "byUser": "개인 토큰",
+      "quotaFallback": "쿼터로 대체"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4189,7 @@
             "description": "2초 대기 후 동일 모델을 최대 두 번 재시도하고, 이후 다음 모델로 넘어갑니다. \"$t(common.routingPolicies.labels.health)\" 정책에 의해 냉각 상태인 모델은 재시도하지 않습니다."
           },
           "abort": {
-            "label": "Abort",
+            "label": "중단",
             "description": "첫 실패 시 중단하고 공급자 오류를 반환합니다."
           }
         }

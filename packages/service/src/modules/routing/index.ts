@@ -61,9 +61,10 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     ctx.log,
     ctx.token,
     ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
+    // The block result below skips response.postprocess, and the answer is already relayed when the
+    // forward returns: remember the sent prefix once the provider accepted, before it reaches the client.
+    () => recordSentPrefix(ctx),
   )
-  // The block result below skips response.postprocess: remember the sent prefix here (ROUT-1068).
-  if ((ctx.reply.statusCode ?? 200) < 300) recordSentPrefix(ctx)
   ctx.result = { kind: 'block' }
 }
 

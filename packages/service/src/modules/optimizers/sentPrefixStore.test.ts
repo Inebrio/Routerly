@@ -28,7 +28,7 @@ describe('sent prefix store', () => {
 
   it('holds only the rewritten messages', () => {
     remember([user('unchanged text'), user('the two')], [user('unchanged text'), user('two')])
-    expect(sentPrefixStats()).toEqual({ entries: 1, chars: JSON.stringify(user('two')).length })
+    expect(sentPrefixStats()).toEqual({ entries: 1, chars: JSON.stringify(user('two')).length, messages: 2 })
   })
 
   it('stops at the first message the client edited', () => {
@@ -61,7 +61,7 @@ describe('sent prefix store', () => {
 
   it('holds nothing for a block message that went out as the equivalent string', () => {
     remember([user([block('same')])], [user('same')])
-    expect(sentPrefixStats()).toEqual({ entries: 1, chars: 0 })
+    expect(sentPrefixStats()).toEqual({ entries: 1, chars: 0, messages: 1 })
   })
 
   it('keeps one marker on the replayed list when its blocks no longer line up', () => {
@@ -92,7 +92,7 @@ describe('sent prefix store', () => {
     remember([user('a')], [user('A')])
     vi.advanceTimersByTime(MAX_AGE_MS + 1)
     expect(recall([user('a')]).consumed).toBe(0)
-    expect(sentPrefixStats()).toEqual({ entries: 0, chars: 0 })
+    expect(sentPrefixStats()).toEqual({ entries: 0, chars: 0, messages: 0 })
   })
 
   it('drops the oldest entries beyond the entry and size ceilings', () => {

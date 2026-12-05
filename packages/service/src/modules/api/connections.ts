@@ -305,7 +305,7 @@ export const connectionQuotaSchema = z.object({
 });
 
 const usdPerMillion = z.number().finite().min(0);
-/** Equivalent price of a quota connection, compared only by `cheapest` (ROUT-1061). Both prices, nothing else. */
+/** Equivalent price of a quota connection, read by `cheapest` and `decision` (ROUT-1061, ROUT-1049). Both prices, nothing else. */
 const quotaCostSchema = z.object({ inputPerMillion: usdPerMillion, outputPerMillion: usdPerMillion }).strict();
 
 const connectionSchema = z.object({

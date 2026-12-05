@@ -290,3 +290,25 @@ describe('RouterCompactorTab summary model (ROUT-899)', () => {
     expect(offered()).toEqual(['off']);
   });
 });
+
+describe('RouterCompactorTab prompt cache hint (ROUT-1069)', () => {
+  const at = (mode: string, over: Record<string, unknown> = {}, targetPercent = 70) =>
+    ({ ...base, inhibitCacheRewrites: true, compactor: { ...withCompactor.compactor, mode, targetPercent }, ...over });
+
+  it.each([['always', 70, '90%'], ['over-threshold', 95, '95%']])('on a router that inhibits cache rewrites, mode %s says it waits for %s of the window', async (mode, target, shown) => {
+    renderTab(at(mode as string, {}, target as number));
+    expect(await screen.findByTestId('compactor-cache-hint')).toHaveTextContent(`only over ${shown as string} of the context window`);
+  });
+
+  it('stays visible to a reader who cannot edit', async () => {
+    setAuth(['optimizers:read']);
+    renderTab(at('always'));
+    expect(await screen.findByTestId('compactor-cache-hint')).toBeInTheDocument();
+  });
+
+  it.each([['if-needed', {}], ['never', {}], ['always', { inhibitCacheRewrites: false }]])('says nothing for mode %s %o', async (mode, over) => {
+    renderTab(at(mode as string, over as Record<string, unknown>));
+    await screen.findByDisplayValue('70');
+    expect(screen.queryByTestId('compactor-cache-hint')).toBeNull();
+  });
+});

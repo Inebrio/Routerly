@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "scatta oltre (token)",
+        "cacheRewrite": "riscrittura cache",
         "thinkingStripped": "pensiero rimosso",
         "summaryModel": "modello di sintesi",
         "summaryCost": "costo della sintesi",
@@ -749,6 +751,15 @@
           "subscription": "abbonamento",
           "flag": "marcato come a quota",
           "declared-window": "finestra di quota dichiarata"
+        },
+        "chosenTitle": "Scelto un modello a quota",
+        "chosenBecause": "Scelto perché: {{cause}}",
+        "cause": {
+          "requested": "lo ha richiesto il client",
+          "tool-loop": "mantenuto per i passaggi con strumenti dell'attività",
+          "only-candidate": "è l'unico modello in grado di servire la richiesta",
+          "no-alternative": "nessun altro modello disponibile prima di lui",
+          "ranked": "primo nella classifica del router, «modelli a quota per ultimi» è spento"
         }
       },
       "decisionPolicy": {
@@ -794,6 +805,23 @@
         "noCeiling": "Il modello richiesto non ha un prezzo: nessun modello è stato escluso.",
         "excluded": "Esclusi perché costano di più",
         "keptUnknown": "Mantenuti, prezzo non noto (non confrontabili)"
+      },
+      "fallback": {
+        "title": "Ripiego",
+        "failedModel": "Modello fallito",
+        "decision": "Passo successivo",
+        "strategy": "Strategia",
+        "reason": "Motivo",
+        "retry": "Tentativo",
+        "wait": "Attesa",
+        "unspecified": "non specificato",
+        "quota": "Ripiego su modello a quota",
+        "action": {
+          "retry": "Riprova lo stesso modello",
+          "next": "Passa al modello successivo",
+          "abort": "Si ferma qui",
+          "exhausted": "Nessun altro modello da provare"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1319,7 +1347,8 @@
         "systemPermissionsUnsafe": "Sistema – Permessi file non sicuri",
         "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
         "quotaExhausted": "Budget – Quota del modello esaurita",
-        "quotaReset": "Budget – Quota del modello azzerata"
+        "quotaReset": "Budget – Quota del modello azzerata",
+        "quotaConsumptionHigh": "Budget – Consumo di quota elevato"
       },
       "removeChannelTooltip": "Rimuovi canale",
       "removeChannelConfirm": "Rimuovere il canale?",
@@ -1963,7 +1992,8 @@
         "columns": {
           "calls": "Chiamate compattate",
           "tokensSaved": "Token risparmiati",
-          "summaryCost": "Costo della sintesi"
+          "summaryCost": "Costo della sintesi",
+          "cacheRewrites": "Riscritture cache"
         },
         "hint": "Token rimossi dalle richieste che non entravano nella finestra del modello. Il costo della sintesi è ciò che è stato fatturato dalle chiamate di sintesi del compattatore; una sintesi in cache non costa nulla."
       },
@@ -2060,7 +2090,12 @@
         "quotaPriorityToggle": "Router prioritario per la quota",
         "quotaLastResort": "Modelli a quota per ultimi",
         "quotaLastResortHint": "Un modello che attinge a una quota (un abbonamento o una finestra di quota dichiarata) viene dopo gli altri modelli di questo router. Non viene escluso: se restano solo modelli a quota, vengono comunque serviti. Un modello richiesto esplicitamente dal client non viene spostato.",
-        "quotaLastResortToggle": "Manda per ultimi i modelli a quota"
+        "quotaLastResortToggle": "Manda per ultimi i modelli a quota",
+        "quotaAlert": "Avviso sui token a quota",
+        "quotaAlertHint": "Notifica una volta per ora UTC quando i token sui modelli a quota superano la soglia.",
+        "quotaAlertToggle": "Notifica sopra la soglia",
+        "quotaAlertTokens": "Token per ora",
+        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1."
       }
     },
     "orchestrator": {
@@ -2462,6 +2497,7 @@
         "always": "Le policy vengono eseguite a ogni richiesta."
       },
       "modeDefault": "Predefinito: Solo se necessario.",
+      "cacheHint": "Questo router impedisce di riscrivere la cache: sui modelli con cache del prompt il compactor scatta solo oltre il {{value}}% della finestra di contesto.",
       "targetHint": "Predefinito {{value}}. La compattazione si ferma quando la richiesta scende sotto questa quota della finestra.",
       "policy": {
         "clear-tool-results": {
@@ -2717,7 +2753,7 @@
       },
       "quotaCost": {
         "title": "Costo equivalente",
-        "hint": "Usato solo dalla policy «Modello più economico». Vuoto: prezzo API pubblico di ogni modello.",
+        "hint": "Letto dalle policy «Modello più economico» e «Decisione». Vuoto: prezzo API pubblico di ogni modello.",
         "input": "Ingresso, USD per 1M token",
         "output": "Uscita, USD per 1M token",
         "placeholder": "listino",
@@ -3646,6 +3682,43 @@
       },
       "mcpNote": "Le chiamate MCP non hanno token né costo: totali e grafici riguardano solo le chiamate ai modelli."
     },
+    "quota": {
+      "title": "Consumo dei modelli a quota",
+      "hint": "Token sui modelli a quota per ora UTC, router e token. I filtri su modello e chiamata non si applicano.",
+      "loadFailed": "Impossibile leggere il consumo a quota ({{error}}): i valori sono sconosciuti.",
+      "empty": "Nessuna chiamata sui modelli a quota in questo intervallo.",
+      "alertThreshold": "Quest'ora, soglia {{tokens}}",
+      "alertUnknownCalls": "{{count}} chiamata senza conteggio dei token",
+      "alertUnknownCalls_other": "{{count}} chiamate senza conteggio dei token",
+      "state": {
+        "ok": "Sotto la soglia",
+        "high": "Sopra la soglia",
+        "unknown": "Sconosciuto",
+        "off": "Spento"
+      },
+      "table": {
+        "hour": "Ora (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Nessun token",
+        "cacheRead": "Cache letta",
+        "cacheWrite": "Cache scritta"
+      },
+      "rowCount": "{{count}} riga",
+      "rowCount_other": "{{count}} righe",
+      "unclassified": "{{count}} chiamata ha usato un modello o una connessione eliminati: non è nelle somme.",
+      "unclassified_other": "{{count}} chiamate hanno usato un modello o una connessione eliminati: non sono nelle somme.",
+      "cards": {
+        "callsSub": "Sui modelli a quota, in questo intervallo",
+        "cacheWriteSub": "Parte dei token in ingresso"
+      },
+      "chart": {
+        "titleHour": "Token per ora (UTC)",
+        "titleDay": "Token per giorno (UTC)",
+        "unknown": "Chiamate senza conteggio dei token: {{count}}. Non sono nel grafico; un buco significa che nulla è stato misurato."
+      },
+      "onlyUnclassified": "Consumo sconosciuto. Chiamate che hanno usato un modello o una connessione eliminati: {{count}}."
+    },
     "record": {
       "back": "Indietro",
       "title": "Dettaglio chiamata",
@@ -3698,6 +3771,7 @@
         "window": "Finestra di contesto",
         "target": "Target",
         "tokens": "Token prima → dopo",
+        "cacheRewrite": "Riscrittura cache",
         "step": "Step",
         "noSteps": "Nessun passaggio di compattazione eseguito.",
         "summaryModel": "Modello riepilogativo",
@@ -3745,7 +3819,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonimo",
-      "byUser": "Token personale"
+      "byUser": "Token personale",
+      "quotaFallback": "Ripiego su quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4153,7 +4228,7 @@
             "description": "Attendi 2 secondi e riprova lo stesso modello, massimo due volte per richiesta, poi passa al modello successivo. I modelli messi in cooldown dalla policy «$t(common.routingPolicies.labels.health)» non vengono riprovati."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interrompi",
             "description": "Interrompi al primo fallimento e restituisci l'errore del provider."
           }
         }

@@ -195,6 +195,7 @@ The event name is the stable identifier: rules, cooldowns and filters all match 
 | `budget.quota_threshold_reached` | budget | Model quota near its limit | warning | A model's own usage limit (session, N days, provider quota), counted across routers or read from the provider, crossed 80%. Details: `modelId`, `metric`, `window`, `current`, `limit`, `pct`, `resetsAt`, `source` (`estimated` or `provider`) |
 | `budget.quota_exhausted` | budget | Model quota exhausted | critical | A model's own usage limit is used up: the model is excluded from routing until `resetsAt` |
 | `budget.quota_reset` | budget | Model quota reset | info | A model whose quota was exhausted is usable again (its window reset) |
+| `budget.quota_consumption_high` | budget | Quota consumption high | warning | A router consumed more tokens on quota models in one UTC hour than the threshold of its [alert](./routing.md#quota-consumption). Raised once per router and hour; the router's own recipients apply. Details: `routerId`, `hour`, `tokens`, `tokensPerHour`, `calls`, `unknownTokenCalls` |
 | `auth.login_failed` | security | Failed sign-in | warning | A dashboard login failed for an existing user (wrong password) |
 | `auth.token_invalid` | security | Invalid API token | warning | A router token that does not exist, or has expired, was used |
 | `config.model_added` / `config.model_deleted` | config | Model added / Model deleted | info | A model was created or deleted |

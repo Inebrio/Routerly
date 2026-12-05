@@ -135,7 +135,7 @@ A [quota model](#quota-models-last-quotalastresort) (a subscription such as `ant
 
 Every model of one connection gets the same `quotaCost`. Pay-per-use models, and connections with `quotaBased: false`, are compared on their own price as described above. The trace row of a quota model carries `detail.costFrom`, `detail.pricePerMillion` (the average compared) and `detail.priceProvider`.
 
-`quotaCost` is read **only** by `cheapest`. Recorded costs, budgets, usage, savings and the other policies still use the price of the model.
+`quotaCost` is read **only** by `cheapest` and by the price the [`decision`](#decision) policy tells its decision model. Recorded costs, budgets, usage, savings and the other policies still use the price of the model.
 
 Set it with the dashboard (connection form, **Advanced settings** under *Quota-based models*), `routerly connections add|edit --quota-cost-input 15 --quota-cost-output 75` (`--clear-quota-cost` removes it), `PATCH /api/connections/:id` or the MCP tool `set_connection_quota_cost`. All writes need `connections:manage`.
 
@@ -283,7 +283,7 @@ Dashboard: routing policies editor (router or routing profile) › model prefere
 
 ### `decision`
 
-Asks a [decision model](decision-providers.md) how well every candidate fits the request. One call, one score question per candidate (`unsuitable`, `poor fit`, `acceptable`, `good fit`, `best fit`). For each candidate the model reads its name, the routing guidance written for it on the Router (the same text the `llm` policy reads) and its declared capabilities (vision, tools, thinking, context window). Points are the score divided by the best score: the best candidate gets 1. The policy then weighs in the ranking like every other, by its position.
+Asks a [decision model](decision-providers.md) how well every candidate fits the request. One call, one score question per candidate (`unsuitable`, `poor fit`, `acceptable`, `good fit`, `best fit`). For each candidate the model reads its name, the routing guidance written for it on the Router (the same text the `llm` policy reads) and its declared capabilities (vision, tools, thinking, context window), its provider and its price. A [quota model](#quota-models-last-quotalastresort) is never described as free: the model reads that it is included in a subscription quota that every call consumes, with the [equivalent price](#quota-cost) `cheapest` compares, or `price unknown`. Points are the score divided by the best score: the best candidate gets 1. The policy then weighs in the ranking like every other, by its position.
 
 ```json
 { "mode": "models", "model": "typesafe/jev-latest", "fallbackModelIds": [], "minConfidence": 0.6, "timeoutMs": 8000 }
@@ -376,7 +376,7 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ## No promotion beyond the requested model
 
-On a Router of kind `router`, the model the client asks for is a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. This is the default. A Router that may promote sets **Allow serving a costlier model** (`allowCostlierModels: true`, `routerly router edit <router> --allow-costlier-models`).
+A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --no-allow-costlier-models`, or **Allow serving a costlier model** turned off in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
 **Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
 
@@ -396,7 +396,7 @@ If the name designates several models (several connections of one model), the ce
 
 **Orchestrators and passthrough routers.** Under an [Orchestrator](#orchestrator) each candidate Router applies its own setting to its own models; a candidate left with nothing within the ceiling fails like any candidate and the next one is tried; a candidate that does not have the requested model sets no ceiling. A [Passthrough](#passthrough) Router is not affected: it forwards the model the client names and chooses nothing.
 
-**Upgrade.** Nothing stored changes. At the first start after the upgrade the log lists, once, the Routers in which the rule can leave a model out.
+**Upgrade.** No router is capped until the switch is set. Routers saved by a 0.6.2 development build with `allowCacheRewrites` / `allowCostlierModels` lose those fields at the next start (`routers.json` is backed up and the log names them) and inhibit nothing.
 
 ## Orchestrators and passthrough routers
 
@@ -572,7 +572,7 @@ Notes:
 
 - A deterministic client error (400, 401, 403, 404, 422) is never retried, whatever the strategy: the request itself is wrong.
 - Streaming requests fail over only before the first chunk is sent; once bytes reached the client nothing is retried.
-- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a [quota model](#quota-models-last-quotalastresort)). It never contains request content or credentials, and no header or payload on the wire changes.
+- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a [quota model](#quota-models-last-quotalastresort)). It never contains request content or credentials, and no header or payload on the wire changes. The decisions are shown on the page of a call in [Usage](../dashboard/usage.md#calls) and by `routerly report timeline <id>`; a request answered by a quota model the fallback moved to is marked **Quota fallback** in the list (`quotaFallback` in the [timeline API](../api/management.md#timeline)).
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
 
@@ -616,9 +616,44 @@ A **quota model** is a model that draws on a plan or subscription rather than on
 
 With it on, the quota models go after the other candidates, the same way as demoted models: they are never removed, so when only quota models are left they are served. A model the request names explicitly (its id as `model`) is not moved. Every demotion is traced as `router:quota-model` (the model, its connection and the reason: `subscription`, `flag` or `declared-window`) and the demotion appears in `router:demotes` with reason `quota-last-resort`.
 
+Whenever the **chosen** model is a quota model, with the setting on or off, the trace also has `router:quota-selected` (`model`, `connection`, `reason` as above, and `cause`):
+
+| `cause` | The quota model is first because |
+|---|---|
+| `requested` | The request names it |
+| `tool-loop` | It is [kept for the tool steps](#same-model-during-tool-use-keepmodelintoolloop) of the task |
+| `only-candidate` | No other model can serve the request (limits, privacy, resilience or the router's list) |
+| `no-alternative` | The setting is on, and no other available model ranks ahead of it |
+| `ranked` | The setting is off, and the router ranked it first |
+
+The call detail and the Playground draw it as **Quota model chosen**, `routerly report timeline <id>` prints it and the MCP tool `route_preview` returns it in its trace. Reading a call trace needs `report:read`; the preview needs `router:read`. A quota model reached later by a fallback is marked on the [fallback](#fallback-strategies) itself.
+
 A connection can state the fact itself with `quotaBased` (`routerly connections edit <name> --quota-based | --no-quota-based | --clear-quota-based`, or the **Quota-based models** choice in the connection form): `true` makes its models quota models, `false` makes them pay-per-use even on a subscription provider. Absent means decided by the provider and the declared windows.
 
 This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers. A third one, the connection's [equivalent price](#quota-cost), tells `cheapest` how expensive its quota models are compared with the others.
+
+### Consumption on quota models {#quota-consumption}
+
+Quota models have no price per call, so what they cost is tokens. Routerly adds up the input, cache and output tokens served by quota models **per router, router token and UTC hour**, from the same usage records and with the same sums as the usage report. Read it in the dashboard (**Usage**, section **Quota model consumption**, which follows the page's window, router and token filters), with [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) or the MCP tool [`get_quota_consumption`](./mcp.md#read-tools). All of them need `report:read`.
+
+Two things decide what is counted:
+
+- A record does not keep its connection: it is classified **when it is read**, from its model to the model's connection. Changing **Quota-based models** on a connection therefore reclassifies its history. Calls whose model or connection has since been deleted cannot be classified: they are reported as `unclassifiedCalls`, never counted as zero.
+- Traffic a passthrough router forwards with the client's own credentials uses no configured connection and is not part of the figures.
+- A call that failed or timed out after reaching the provider, with no token counts in its record, may still have drawn on the quota: it is counted among the calls **without a token count** (`unknownTokenCalls`), never as zero tokens. A call refused before reaching the provider (`blocked`, `budget_exceeded`) is a true zero.
+
+**Hourly alert.** A router of kind `router` can warn when it consumes too much in one hour: `quotaConsumptionAlert` (`tokensPerHour`, `enabled`). It is off until someone enables it, and it never blocks or reorders a request. Set it in the dashboard (router, **General**, **Advanced settings**, **Quota token alert**), with `routerly router edit <router> --quota-alert --quota-alert-tokens 200000`, `PUT /api/routers/:id` or the MCP tool `set_router_quota_consumption_alert`; all writes need `router:write`, and without it the dashboard shows the alert read-only.
+
+The consumption compared with the threshold is **input plus output tokens** (cache reads and writes are part of the input). Every minute Routerly judges the current hour, and during the first five minutes of an hour also the one that just ended, so a notification arrives up to about a minute after the threshold is passed.
+
+| State | Meaning |
+|---|---|
+| `off` | The alert is disabled |
+| `high` | The hour is strictly over the threshold: [`budget.quota_consumption_high`](./notifications.md#notification-events) is raised, **once per router and hour**, a restart of the service included |
+| `unknown` | The hour is not over the threshold on what was measured, but it has calls with no token counts or calls that cannot be classified, or the records cannot be read. Nothing is notified |
+| `ok` | The hour is at or under the threshold and every call was measured |
+
+The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
 
 ### Moderation fallback
 

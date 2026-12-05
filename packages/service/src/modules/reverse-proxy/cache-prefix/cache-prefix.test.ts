@@ -199,6 +199,7 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
 
   it('an optimizer that would condense earlier turns is skipped on a provider with prompt cache', async () => {
     const router = routerWith('r-protected', ['claude-a'], {
+      inhibitCacheRewrites: true,
       optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 1 }] },
     })
     seed([anthropicModel('claude-a')], router)
@@ -213,9 +214,8 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
     expect(prefixViolations(fake.requests)).toEqual([])
   })
 
-  it('negative case: an optimizer allowed to condense earlier turns is reported as a broken prefix', async () => {
+  it('negative case: with nothing inhibited, an optimizer that condenses earlier turns is reported as a broken prefix', async () => {
     const router = routerWith('r-optimize', ['claude-a'], {
-      allowCacheRewrites: true,
       optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 1 }] },
     })
     seed([anthropicModel('claude-a')], router)

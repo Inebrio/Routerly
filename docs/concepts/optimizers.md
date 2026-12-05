@@ -228,8 +228,9 @@ below its input price) bill the start of a conversation at a discount only while
 it is **byte for byte the same** as in the previous request. An optimizer that
 rewrites messages already sent breaks that match: the next request pays the full
 price for the whole prefix, which on a long conversation usually costs far more
-than the tokens the optimizer saved. Routerly therefore protects the prefix
-unless the router allows it to be rewritten.
+than the tokens the optimizer saved. A router can therefore inhibit that
+rewrite (`inhibitCacheRewrites`, off by default): its optimizers then protect
+the prefix.
 
 ### Classification
 
@@ -249,13 +250,17 @@ The mode is decided per request:
 | Mode | When | What happens |
 |------|------|--------------|
 | `none` | No provider with prompt cache can serve the request | Optimizers work on the whole conversation, as configured |
-| `protected` | A provider with prompt cache can serve it and the router does not allow cache rewrites | Messages already sent go out unchanged; `tail-only` steps work on the new ones; `moves-prefix` steps are skipped |
-| `rewrite` | A provider with prompt cache can serve it and the router has **Allow rewriting the cached part** (`allowCacheRewrites`) | Every step runs on the whole conversation. The trace and the preview say the cache may be lost |
+| `protected` | A provider with prompt cache can serve it and the router inhibits cache rewrites (`inhibitCacheRewrites: true`) | Messages already sent go out unchanged; `tail-only` steps work on the new ones; `moves-prefix` steps are skipped |
+| `rewrite` | A provider with prompt cache can serve it and the router does not inhibit cache rewrites (the default) | Every step runs on the whole conversation. The trace and the preview say the cache may be lost |
 
 When the request names a model Routerly knows, that model decides. When it names
 a virtual or unknown model, any candidate could serve it, so one candidate with
 prompt cache is enough. An orchestrator counts the models of its candidate
 routers, and the pass-through entry counts as a provider with prompt cache.
+
+The [compactor](./compactor.md#prompt-cache) follows the same switch, but decides
+per attempt, from the model actually about to be called: on a protected attempt it
+puts the remembered prefix back and waits for the context limit before rewriting it.
 
 Saved step settings are never changed: the mode only decides which messages and
 which steps take part in a given request. The switch is described under
@@ -263,13 +268,16 @@ which steps take part in a given request. The switch is described under
 
 ### What is remembered between turns
 
-After the provider accepts a request, Routerly remembers, for that router, token
-and conversation, a hash of every message the client sent and, only where it
+As soon as the provider accepts a request, before the answer is relayed to the
+client, Routerly remembers, for that router, token and conversation, a hash of every message the client sent and, only where it
 differs, the message actually forwarded (after the optimizers and the
 compactor). On the next turn the messages the client repeats are replaced with
 what was forwarded, so the prefix is identical, and only the messages added since
 are optimized. Cache markers (`cache_control`) are taken from the current
 request, so they never pile up past the provider's limit.
+Because it is remembered before the client sees the answer, a client that sends
+its next turn the moment an answer ends (an agent in a tool loop) always finds
+the previous turn.
 
 This memory is held in the service process only:
 
