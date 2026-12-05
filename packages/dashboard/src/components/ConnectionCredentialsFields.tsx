@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { writeToClipboard } from '../utils/clipboard';
-import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS, isSubscriptionProvider, type SubscriptionProvider } from '@routerly/shared';
+import { oauthTokenHasInnerWhitespace, API_KEY_REQUIRED_PROVIDERS } from '@routerly/shared';
 import { EyeOff, Eye, Copy, Check, FlaskConical } from 'lucide-react';
 
 // ── Provider metadata (shared by the model form and the connection form) ─────────
@@ -33,9 +33,13 @@ export const WEB_PROVIDER_INSTRUCTIONS: Record<WebProvider, React.ReactNode> = {
   ),
 };
 
-// Subscription providers (SUBSCRIPTION_PROVIDERS, from shared) store a long-lived OAuth token (Flow A) instead of an
+// Subscription providers store a long-lived OAuth token (Flow A) instead of an
 // API key. The token is used verbatim as the upstream credential; the calling
 // client must be a first-party-compatible client (e.g. Claude Code).
+export const SUBSCRIPTION_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
+export type SubscriptionProvider = typeof SUBSCRIPTION_PROVIDERS[number];
+export const isSubscriptionProvider = (p: string): p is SubscriptionProvider =>
+  (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(p);
 
 export function subscriptionTokenLabel(t: TFunction, p: SubscriptionProvider): string {
   return p === 'anthropic-oauth'

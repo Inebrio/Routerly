@@ -47,22 +47,33 @@ carries the resolved model's `contextWindow`, is only populated once step 1
 above has selected a candidate, i.e. after the optimizer pipeline has
 already run.
 
-:::caution headroom is a permanent no-op on live requests today
-The `headroom` optimizer needs the target model's `contextWindow` to decide
-how many turns to trim, but reads it from `ctx.attempt`, which does not
-exist yet during `request.preprocess`. As a result `headroom` never sees a
-context window on a real request and never trims anything in production,
-even though its trim logic is correct and fully covered in isolation by its
-own tests. This is a pipeline-phase ordering gap, not a bug in `headroom`
-itself. Re-checking attempt-dependent optimizers once a candidate is
-resolved is a documented follow-up, not yet scheduled.
-:::
+`headroom` therefore sizes its budget on the context window of the model the
+client asked for, not of the candidate that ends up serving the request.
+
+Because the candidate is not chosen yet, [prompt cache
+protection](../concepts/optimizers.md#prompt-cache) also looks at the requested
+model and, for a virtual or unknown name, at every candidate: one with prompt
+cache is enough. What went out is remembered in `response.postprocess`, once the
+provider accepted the request.
 
 ---
 
 ## Privacy filter
 
 When the effective [privacy requirements](../concepts/privacy.md) are active, candidates that do not satisfy them are removed before resilience, limits and policies, and the trace records `router:privacy`. If none is left the request fails with `503` and the message `No destination of this router satisfies its privacy requirements.`; the passthrough raw-forward fallback is not used. Each attempt is checked again (`privacy:checked`), and internal calls (routing model, guardrail judge, embeddings) are checked before they are made (`privacy:blocked`).
+
+## Resilience of the routing calls
+
+Routerly's own calls that choose a model (the `llm` routing policy, the call configuration `llm` and `decision` policies, the `decision` routing policy and the ranking, and the embedding of `semantic-intent`) use the same resilience state as the completions (ROUT-1086):
+
+- **Cooldown or lockout running** on the connection or the model: the model is not called. The next reserve is asked at once, and the trace records `resilience:blocked` with the model, the scope (`connection` or `model`) and the time it ends. In the call configuration and the decision attempts, the attempt carries the code `cooldown`. If every model of the chain is blocked, the policy fails without any call, and the request is served by the other policies or by the defaults.
+- **Breaker open** on the connection: the model goes last in its chain, and is called only when the models before it fail. One half-open probe may be granted, to the first model of the chain that is not blocked by time.
+- Every model is checked again just before its attempt, so a 429 received by an earlier attempt of the same request counts.
+- The budget of a call configuration policy is shared among the models that can be called.
+- Outcomes are recorded like a completion's: a 429 or 529 cools the connection down (the `retry-after` of the provider is kept, and a longer running cooldown is never shortened), a 5xx or auth fault counts toward the breaker, a 400 is only a request problem. A timeout from our own deadline is not recorded: the provider did not fail.
+- Routing calls are not the model's health: the `health` policy ignores them.
+
+Nothing here is a new setting: the thresholds and durations are the resilience module's own (the same ones as for completions). The cooldowns in force are listed by `routerly resilience status`.
 
 ## Available policies
 
@@ -307,7 +318,7 @@ Intent names are normalised to `snake_case` (e.g. `"Customer Support"` → `cust
 - **What is compared:** only the **last user message** of the request (not the whole conversation, not the system prompt). An empty message means no classification and no filtering.
 - **What it returns:** every model in the matched pool gets score `1.0`; every other candidate gets `0.0` and is added to the policy's `excludes` list.
 - **Precedence:** the router applies `excludes` as a hard veto in the first phase, **before** the weighted score is computed. A model excluded by `semantic-intent` can never be chosen, whatever `cheapest`, `performance`, `llm` or `model-preference` would say. Those policies only pick a winner **inside** the allowed pool.
-- **Demotes (ROUT-573):** a policy may also return `demotes`, models that stay candidates but are ranked after all the others (the winner is chosen among the non-demoted ones, the demoted follow as fallbacks, in their own order). `excludes` win over `demotes`, and a policy that only demotes never reduces the pool, so it cannot cause `all_models_excluded_by_policies`; when every candidate is demoted the normal ranking applies. Trace entry `router:demotes`, `demoted: true` in `router:result`. Used by `quota-reserve`.
+- **Demotes (ROUT-573):** a policy may also return `demotes`, and a router with `quotaLastResort` (ROUT-1059) demotes its quota models (reason `quota-last-resort`, see [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort)), models that stay candidates but are ranked after all the others (the winner is chosen among the non-demoted ones, the demoted follow as fallbacks, in their own order). `excludes` win over `demotes`, and a policy that only demotes never reduces the pool, so it cannot cause `all_models_excluded_by_policies`; when every candidate is demoted the normal ranking applies. Trace entry `router:demotes`, `demoted: true` in `router:result`. Used by `quota-reserve`.
 - **No effect on ranking inside the pool:** all allowed models receive the same `1.0`, so the policy adds no preference between them (the router treats it as abstaining from the weighted average). The remaining policies decide.
 - **When it steps aside (all candidates pass, no filtering):** the config is incomplete, the embedding model is not in the model registry or its connection is disabled, the embedding model is excluded by the router's privacy requirements, the embedding call fails, the request has no user text, the status is `unknown`, or none of the intent's `candidate_models` is a candidate of this router.
 - **When the request fails:** if the pool removes every candidate you get `all_models_excluded_by_policies`. This can only happen when other policies exclude the remaining models, because a pool that matches nothing falls back to all candidates.
@@ -455,7 +466,7 @@ Policies run in parallel. The position of a policy in the router's policy list s
 - A = (0.6 × 2 + 0.8 × 1) / (2 + 1) = **0.6667**
 - B = (1.0 × 2 + 0.4 × 1) / (2 + 1) = **0.8000**
 
-B ranks first. The order of the models in the router plays no part. If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random.
+B ranks first. The order of the models in the router does not change the scores. It only sets the order in which models with equal scores are tried after the winner (the fallback order). If `cheapest` and `performance` also abstained, A and B would be equivalent and the pick would be random: with equal top scores the winner is still chosen at random.
 
 ---
 

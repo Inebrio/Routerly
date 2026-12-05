@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, GripVertical, Check } from 'lucide-react';
+import { Plus, Trash2, Check } from 'lucide-react';
 import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
 import { modelsOfKind, toModelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
@@ -11,6 +11,7 @@ import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { RankingAlgorithmField, rankingDecisionDiffers } from '../../components/RankingAlgorithmField';
 import { PassthroughExceptionsCard, exceptionErrors, type ExceptionRow, type ExceptionRowErrors } from '../../components/PassthroughExceptionsCard';
+import { SortableList } from '../../components/SortableList';
 import { EffectivePolicies } from '../../components/EffectivePolicies';
 import { PendingProfileNotice, ReadOnlyFieldset, StartFromProfile } from '../../components/ProfileDraftControls';
 import { useProfileDraft } from '../../hooks/useProfileDraft';
@@ -74,10 +75,6 @@ export function RouterRoutingTab() {
   const [diag, setDiag] = useState<RouterPrivacyDiagnostics | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
   const [diagError, setDiagError] = useState('');
-
-  // Drag state
-  const [draggedTargetIdx, setDraggedTargetIdx] = useState<number | null>(null);
-  const [promptHoverIdx, setPromptHoverIdx] = useState<number | null>(null);
 
   // Profile/custom choice, local until saved. The custom policies below always
   // show what is stored, whichever mode is selected.
@@ -169,9 +166,9 @@ export function RouterRoutingTab() {
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty || draft.isPending);
 
   // --- Helpers for used model IDs ---
-  function getUsedTargetModelIds(excludeIdx: number): Set<string> {
+  function getUsedTargetModelIds(excludeId: string): Set<string> {
     const used = new Set<string>();
-    targetModels.forEach((m, i) => { if (i !== excludeIdx) used.add(m.modelId); });
+    targetModels.forEach(m => { if (m.internalId !== excludeId) used.add(m.modelId); });
     return used;
   }
 
@@ -244,9 +241,9 @@ export function RouterRoutingTab() {
     ]);
   }
 
-  function updateTargetModel(idx: number, field: keyof TargetModel, value: string) {
+  function updateTargetModel(internalId: string, field: keyof TargetModel, value: string) {
     /* v8 ignore next */
-    setTargetModels(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
+    setTargetModels(prev => prev.map(m => m.internalId === internalId ? { ...m, [field]: value } : m));
   }
 
   // Embedding models live in router.models too (one source of truth) but are edited in their own section.
@@ -256,38 +253,18 @@ export function RouterRoutingTab() {
     setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
   }
 
-  function removeTargetModel(idx: number) {
-    setTargetModels(prev => prev.filter((_, i) => i !== idx));
+  function removeTargetModel(internalId: string) {
+    setTargetModels(prev => prev.filter(m => m.internalId !== internalId));
   }
 
-  // Target Drag Drop
-  function onDragStartTarget(e: React.DragEvent, idx: number) {
-    setDraggedTargetIdx(idx);
-    e.dataTransfer.effectAllowed = 'move';
-    /* v8 ignore next 3 */
-    setTimeout(() => {
-      const el = document.getElementById(`target-row-${idx}`);
-      if (el) el.style.opacity = '0.4';
-    }, 0);
-  }
-  function onDragEnterTarget(e: React.DragEvent, targetIdx: number) {
-    e.preventDefault();
-    /* v8 ignore next */
-    if (draggedTargetIdx === null || draggedTargetIdx === targetIdx) return;
+  // The list shows the chat rows only; the moved rows take the chat positions, embedding rows keep theirs.
+  const isChatRow = (m: TargetModel) => !isEmbeddingId(m.modelId);
+  const chatRows = targetModels.filter(isChatRow);
+  function reorderChatRows(next: TargetModel[]) {
     setTargetModels(prev => {
-      const copy = [...prev];
-      const draggedItem = copy[draggedTargetIdx]!;
-      copy.splice(draggedTargetIdx, 1);
-      copy.splice(targetIdx, 0, draggedItem);
-      return copy;
+      let i = 0;
+      return prev.map(m => (isChatRow(m) ? next[i++]! : m));
     });
-    setDraggedTargetIdx(targetIdx);
-  }
-  function onDragEndTarget(e: React.DragEvent, idx: number) {
-    setDraggedTargetIdx(null);
-    const el = document.getElementById(`target-row-${idx}`);
-    /* v8 ignore next */
-    if (el) el.style.opacity = '1';
   }
 
   // --------------------------------
@@ -499,39 +476,22 @@ export function RouterRoutingTab() {
 
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 16 }}>
             {t('routers.routing.targetModels.hint')}
+            <br />
+            {t('routers.routing.targetModels.orderHint')}
           </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {targetModels.map((item, idx) => {
-              if (isEmbeddingId(item.modelId)) return null;
+          {chatRows.length > 0 && (
+          <SortableList
+            items={chatRows}
+            getKey={m => m.internalId}
+            onChange={reorderChatRows}
+            disabled={!canWrite}
+            ariaLabel={t('routers.routing.targetModels.heading')}
+            rowClassName={m => (m.modelId === PASSTHROUGH_MODEL_ID ? 'centered' : undefined)}
+            renderItem={item => {
               const isPassthrough = item.modelId === PASSTHROUGH_MODEL_ID;
               return (
-              <div
-                key={item.internalId}
-                id={`target-row-${idx}`}
-                draggable={canWrite && promptHoverIdx !== idx}
-                onDragStart={(e) => onDragStartTarget(e, idx)}
-                onDragEnter={(e) => onDragEnterTarget(e, idx)}
-                onDragEnd={(e) => onDragEndTarget(e, idx)}
-                /* v8 ignore next */
-                onDragOver={(e) => e.preventDefault()}
-                style={{
-                  display: 'flex',
-                  alignItems: isPassthrough ? 'center' : 'stretch',
-                  gap: 12,
-                  background: 'var(--surface-active)',
-                  padding: '12px 12px 12px 6px',
-                  borderRadius: 8,
-                  border: '1px solid var(--border)',
-                  cursor: promptHoverIdx === idx ? 'default' : 'grab',
-                  transition: 'opacity 0.2s'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: isPassthrough ? 'center' : 'flex-start', paddingTop: isPassthrough ? 0 : 6, color: 'var(--text-muted)' }}>
-                  <GripVertical size={18} />
-                </div>
-
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div className="sortable-fields">
                   {isPassthrough ? (
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <span className="badge badge-neutral">{t('routers.routing.targetModels.passthroughLabel')}</span>
@@ -539,29 +499,24 @@ export function RouterRoutingTab() {
                   ) : (
                     <>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' }}>{t('routers.routing.targetModels.endpointModel')}</label>
+                        <label className="sortable-field-label">{t('routers.routing.targetModels.endpointModel')}</label>
                         <SearchableSelect
                           value={item.modelId}
-                          onChange={v => updateTargetModel(idx, 'modelId', v)}
+                          onChange={v => updateTargetModel(item.internalId, 'modelId', v)}
                           placeholder={t('routers.routing.targetModels.selectModel')}
-                          ariaLabel={`${t('routers.routing.targetModels.endpointModel')} ${idx + 1}`}
-                          options={toModelOptions(models && targetPool.filter(m => m.id === item.modelId || !getUsedTargetModelIds(idx).has(m.id)), [item.modelId], models)
+                          ariaLabel={`${t('routers.routing.targetModels.endpointModel')} ${targetModels.indexOf(item) + 1}`}
+                          options={toModelOptions(models && targetPool.filter(m => m.id === item.modelId || !getUsedTargetModelIds(item.internalId).has(m.id)), [item.modelId], models)
                             .sort((a, b) => a.label.localeCompare(b.label))}
                         />
                       </div>
 
                       {showPromptInput && (
-                        <div
-                          className="form-group"
-                          style={{ margin: 0 }}
-                          onMouseEnter={() => setPromptHoverIdx(idx)}
-                          onMouseLeave={() => setPromptHoverIdx(null)}
-                        >
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' }}>{t('routers.routing.targetModels.promptDefinition')}</label>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="sortable-field-label">{t('routers.routing.targetModels.promptDefinition')}</label>
                           <textarea
                             className="form-input"
                             value={item.prompt}
-                            onChange={e => updateTargetModel(idx, 'prompt', e.target.value)}
+                            onChange={e => updateTargetModel(item.internalId, 'prompt', e.target.value)}
                             placeholder={t('routers.routing.targetModels.promptPlaceholder')}
                             rows={2}
                             style={{ fontSize: '0.9rem', resize: 'vertical', minHeight: '60px' }}
@@ -571,7 +526,7 @@ export function RouterRoutingTab() {
 
                       {isSemanticIntentEnabled && Object.keys(semanticIntents).length > 0 && (
                         <div className="form-group" style={{ margin: 0 }}>
-                          <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 6, display: 'block' }}>{t('routers.routing.targetModels.intents')}</label>
+                          <label className="sortable-field-label" style={{ marginBottom: 6 }}>{t('routers.routing.targetModels.intents')}</label>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                             {Object.keys(semanticIntents).map(intentKey => {
                               const active = getIntentsForModel(item.modelId).has(intentKey);
@@ -602,49 +557,33 @@ export function RouterRoutingTab() {
                     </>
                   )}
                 </div>
-
-                <div style={{ paddingTop: isPassthrough ? 0 : 20 }}>
-                  <button
-                    type="button"
-                    onClick={() => removeTargetModel(idx)}
-                    className="btn-icon danger"
-                    disabled={isPassthrough}
-                    title={isPassthrough ? t('routers.routing.targetModels.passthroughNotRemovable') : t('routers.routing.targetModels.removeTarget')}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </div>
               );
-            })}
-
-            {targetModels.every(m => isEmbeddingId(m.modelId)) && (
-              <div className="empty-state" style={{ padding: 24, fontSize: '0.9rem' }}>
-                {t('routers.routing.targetModels.empty')}
-              </div>
+            }}
+            renderActions={item => (
+              <button
+                type="button"
+                onClick={() => removeTargetModel(item.internalId)}
+                className="btn-icon danger"
+                disabled={!canWrite || item.modelId === PASSTHROUGH_MODEL_ID}
+                title={item.modelId === PASSTHROUGH_MODEL_ID ? t('routers.routing.targetModels.passthroughNotRemovable') : t('routers.routing.targetModels.removeTarget')}
+              >
+                <Trash2 size={16} />
+              </button>
             )}
-          </div>
+          />
+          )}
+
+          {targetModels.every(m => isEmbeddingId(m.modelId)) && (
+            <div className="empty-state" style={{ padding: 24, fontSize: '0.9rem' }}>
+              {t('routers.routing.targetModels.empty')}
+            </div>
+          )}
 
           <button
             type="button"
+            className="add-dashed"
             onClick={addTargetModel}
             disabled={freeTargets.length === 0}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center',
-              width: '100%', padding: '10px', marginTop: 12,
-              background: 'none', border: '1.5px dashed var(--border)', borderRadius: 8,
-              color: 'var(--text-secondary)', fontSize: '0.9rem', cursor: 'pointer',
-              transition: 'all 0.2s',
-              opacity: freeTargets.length === 0 ? 0.4 : 1,
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--primary)';
-              (e.currentTarget as HTMLButtonElement).style.color = 'var(--primary)';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)';
-              (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
-            }}
           >
             <Plus size={16} /> {t('routers.routing.targetModels.addTarget')}
           </button>
@@ -658,7 +597,7 @@ export function RouterRoutingTab() {
             {t('routers.routing.embeddingModels.hint')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {targetModels.map((item, idx) => {
+            {targetModels.map(item => {
               if (!isEmbeddingId(item.modelId)) return null;
               const blocked = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId)?.blocked;
               return (
@@ -669,7 +608,7 @@ export function RouterRoutingTab() {
                 </div>
                 <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
                 {canWrite && (
-                  <button type="button" className="btn-icon danger" onClick={() => removeTargetModel(idx)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
+                  <button type="button" className="btn-icon danger" onClick={() => removeTargetModel(item.internalId)} title={t('routers.routing.embeddingModels.remove')} aria-label={t('routers.routing.embeddingModels.remove')}>
                     <Trash2 size={16} />
                   </button>
                 )}

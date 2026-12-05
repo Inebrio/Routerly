@@ -17,10 +17,15 @@ export interface CompatProfile {
   reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
   /**
    * Models (upstream id matching `modelPattern`) that reject function tools unless `set` is sent.
-   * Merged only when the request has tools and the client set none of `unlessClientFields`;
-   * a router-chosen effort still overrides it in the adapter.
+   * Applied by the OpenAI adapter, only when the request has tools, neither the router nor the client chose an
+   * effort (the client set none of `unlessClientFields`) and the model takes `reasoning_effort`.
    */
   toolsDefaults?: { modelPattern: string; unlessClientFields: string[]; set: Record<string, unknown> };
+  /**
+   * A 400 on chat completions that points a function-tool request to `/v1/responses` is retried there once,
+   * and the model is remembered (ROUT-998). No model list: the provider's own answer decides.
+   */
+  responsesFallback?: boolean;
   /** Top-level request params the provider rejects. */
   dropParams?: string[];
   /**
@@ -59,8 +64,9 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
-    // gpt-5.6+/gpt-6+ answer 400 to function tools on chat completions unless reasoning_effort is 'none' (ROUT-669)
-    compat: { toolsDefaults: { modelPattern: '^(gpt-5\\.[6-9]|gpt-[6-9])', unlessClientFields: ['reasoning_effort', 'reasoning'], set: { reasoning_effort: 'none' } } },
+    // gpt-5.6+/gpt-6+ answer 400 to function tools on chat completions unless reasoning_effort is 'none' (ROUT-669);
+    // with an effort, and for the models that reject 'none' too, the call goes to /v1/responses (ROUT-998)
+    compat: { responsesFallback: true, toolsDefaults: { modelPattern: '^(gpt-5\\.[6-9]|gpt-[6-9])', unlessClientFields: ['reasoning_effort', 'reasoning'], set: { reasoning_effort: 'none' } } },
   },
 });
 

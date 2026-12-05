@@ -28,7 +28,7 @@ function makeModel(id = 'm1') {
 describe('trackUsage', () => {
   it('calls appendUsageRecord with correct fields', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'proj-1',
       model: makeModel() as any,
       inputTokens: 1000,
@@ -49,8 +49,8 @@ describe('trackUsage', () => {
 
   it('marks the record when the provider reported no token counts (ROUT-663)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success', tokensUnknown: true })
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success', tokensUnknown: true })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 5, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].tokensUnknown).toBe(true)
     expect(mockAppendUsageRecord.mock.calls[1]![0].tokensUnknown).toBeUndefined()
     // Unmeasured tokens: no price computed on 0 tokens, no invented speed.
@@ -60,7 +60,7 @@ describe('trackUsage', () => {
 
   it('calculates cost correctly', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'proj-1',
       model: makeModel() as any,
       inputTokens: 1_000_000,
@@ -76,8 +76,8 @@ describe('trackUsage', () => {
   it('records zero cost for a failed call with no resolved model, null for a successful one', async () => {
     mockGetTrace.mockReturnValue(null)
     const base = { routerId: 'proj-1', modelId: 'gone', inputTokens: 0, outputTokens: 0, latencyMs: 5 }
-    await trackUsage({ ...base, outcome: 'error' })
-    await trackUsage({ ...base, outcome: 'success' })
+    await trackUsage({ token: undefined, ...base, outcome: 'error' })
+    await trackUsage({ token: undefined, ...base, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
     expect(mockAppendUsageRecord.mock.calls[1]![0].cost).toBeNull()
     expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBeUndefined()
@@ -86,14 +86,14 @@ describe('trackUsage', () => {
   it('flags records priced against a configured model, even one without prices (ROUT-292)', async () => {
     mockGetTrace.mockReturnValue(null)
     const model = { id: 'm-noprice', cost: {} } as never
-    await trackUsage({ routerId: 'proj-1', model, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'proj-1', model, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].modelResolved).toBe(true)
   })
 
   it('calculates cached token cost correctly', async () => {
     mockGetTrace.mockReturnValue(null)
     const model = { ...makeModel(), cost: { inputPerMillion: 5, outputPerMillion: 15, cachePerMillion: 0.5 } }
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'proj-1',
       model: model as any,
       inputTokens: 1_000,
@@ -109,7 +109,7 @@ describe('trackUsage', () => {
   it('calculates cacheCreationInputTokens cost', async () => {
     mockGetTrace.mockReturnValue(null)
     const model = { ...makeModel(), cost: { inputPerMillion: 5, outputPerMillion: 15, cacheWritePerMillion: 3.75 } }
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'proj-1',
       model: model as any,
       inputTokens: 1_000,
@@ -131,7 +131,7 @@ describe('trackUsage', () => {
         { metric: 'context_tokens', above: 500_000, inputPerMillion: 3, outputPerMillion: 6 },
       ],
     } }
-    await trackUsage({ routerId: 'proj-1', model: model as any, inputTokens: 600_000, outputTokens: 1_000_000, latencyMs: 500, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'proj-1', model: model as any, inputTokens: 600_000, outputTokens: 1_000_000, latencyMs: 500, outcome: 'success' })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.priceInput).toBe(3)
     expect(record.priceOutput).toBe(6)
@@ -142,7 +142,7 @@ describe('trackUsage', () => {
 
   it('includes tokensPerSec when latency > 0', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p',
       model: makeModel() as any,
       inputTokens: 1000,
@@ -156,7 +156,7 @@ describe('trackUsage', () => {
 
   it('does not include tokensPerSec when latency is 0', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 100, outputTokens: 50, latencyMs: 0, outcome: 'error',
     })
@@ -167,7 +167,7 @@ describe('trackUsage', () => {
   it('attaches trace when traceId is provided and trace exists', async () => {
     const trace = [{ panel: 'router-request', message: 'test', details: {} }]
     mockGetTrace.mockReturnValue(trace as any)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 100, outputTokens: 50, latencyMs: 500,
       outcome: 'success', traceId: 'trace-abc',
@@ -180,7 +180,7 @@ describe('trackUsage', () => {
   it('holds the record while its trace is still open', async () => {
     mockGetTrace.mockReturnValue([] as any)
     mockIsTraceOpen.mockReturnValueOnce(true)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 100, outputTokens: 50, latencyMs: 500,
       outcome: 'success', traceId: 'trace-open',
@@ -191,7 +191,7 @@ describe('trackUsage', () => {
 
   it('includes errorMessage when outcome is error', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 0, outputTokens: 0, latencyMs: 100,
       outcome: 'error', errorMessage: 'Connection refused',
@@ -202,7 +202,7 @@ describe('trackUsage', () => {
 
   it('masks the model key echoed in errorMessage', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: { ...makeModel(), apiKey: 'invalid-key' } as any,
       inputTokens: 0, outputTokens: 0, latencyMs: 100,
       outcome: 'error', errorMessage: 'Incorrect API key provided: invalid-key',
@@ -212,7 +212,7 @@ describe('trackUsage', () => {
 
   it('uses completion as default callType', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
     })
@@ -222,7 +222,7 @@ describe('trackUsage', () => {
 
   it('uses chat as default requestType', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
     })
@@ -232,7 +232,7 @@ describe('trackUsage', () => {
 
   it('keeps an explicit requestType', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 0, latencyMs: 100, outcome: 'success',
       requestType: 'embedding',
@@ -243,7 +243,7 @@ describe('trackUsage', () => {
 
   it('omits tokensPerSec when latencyMs is 0 (line 61 false branch)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 0, outcome: 'success',
     })
@@ -253,7 +253,7 @@ describe('trackUsage', () => {
 
   it('includes ttftMs when provided (line 60 true branch)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 200, ttftMs: 50, outcome: 'success',
     })
@@ -263,7 +263,7 @@ describe('trackUsage', () => {
 
   it('uses empty trace array when getTrace returns null (line 65 ?? [] branch)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
       traceId: 'trace-null',
@@ -279,7 +279,7 @@ describe('trackUsage', () => {
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
       endUserId: 'user-1',
       sessionId: 'sess-1',
-      tokenId: 'tok-1',
+      token: { id: 'tok-1', token: 'secret', name: 't', models: [], labels: [], tags: {}, scopes: [], createdAt: '' } as any,
       tags: { env: 'prod' },
       guardrailTriggered: 'regex:bad',
       blockedBy: 'regex:bad',
@@ -297,7 +297,7 @@ describe('trackUsage', () => {
 
   it('writes optimizer stats under `optimizers` (T63)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
       optimizerStats: [{ id: 'ccr', tokensBefore: 100, tokensAfter: 60 }],
@@ -308,7 +308,7 @@ describe('trackUsage', () => {
 
   it('omits `optimizers` when no step changed the prompt', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
       optimizerStats: [],
@@ -320,27 +320,40 @@ describe('trackUsage', () => {
   it('writes the compactor stat under `compactor` and omits it when absent (ROUT-729)', async () => {
     mockGetTrace.mockReturnValue(null)
     const stat = { modelId: 'm', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 6000, outcome: 'compacted', steps: [] }
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', compactor: stat as any })
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', compactor: stat as any })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].compactor).toEqual(stat)
     expect(mockAppendUsageRecord.mock.calls[1]![0]).not.toHaveProperty('compactor')
   })
 
-  it('stamps the experiment and variant that routed the call (T71)', async () => {
+  it('stamps the experiment and variant that routed the call, from the request token (T71, ROUT-1121)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
-      experimentId: 'exp-1', experimentVariantId: 'v-a',
+      token: { id: 'tok-exp', token: 'secret', name: 't', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-a' } } as any,
     })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.tokenId).toBe('tok-exp')
     expect(record.experimentId).toBe('exp-1')
     expect(record.experimentVariantId).toBe('v-a')
   })
 
-  it('leaves the experiment fields off a call that no experiment routed', async () => {
+  it('stamps the token id, and no experiment, for a plain router token (ROUT-1121)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({
+      token: { id: 'tok-router', token: 'secret', name: 'r', models: [], labels: [], tags: {}, scopes: [], createdAt: '' } as any,
+      routerId: 'p', model: makeModel() as any,
+      inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
+    })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.tokenId).toBe('tok-router')
+    expect(record).not.toHaveProperty('experimentId')
+  })
+
+  it('leaves the experiment fields off a call that no experiment routed', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
       inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success',
     })
@@ -354,19 +367,19 @@ describe('trackUsage: model without a tracked price (ROUT-547)', () => {
   const unpriced = () => { const { cost: _c, ...m } = makeModel('omniroute/auto'); return m as any }
   it('a successful call records cost null (counted as "without a price"), not 0', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'r', model: unpriced(), inputTokens: 100, outputTokens: 50, latencyMs: 10, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'r', model: unpriced(), inputTokens: 100, outputTokens: 50, latencyMs: 10, outcome: 'success' })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.cost).toBeNull()
     expect(record.inputTokens).toBe(100)
   })
   it('a failed call costs nothing (0)', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'r', model: unpriced(), inputTokens: 0, outputTokens: 0, latencyMs: 10, outcome: 'error' })
+    await trackUsage({ token: undefined, routerId: 'r', model: unpriced(), inputTokens: 0, outputTokens: 0, latencyMs: 10, outcome: 'error' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
   })
   it('a model priced at 0 is free: cost 0', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'r', model: { ...makeModel('llama'), cost: { inputPerMillion: 0, outputPerMillion: 0 } } as any, inputTokens: 100, outputTokens: 50, latencyMs: 10, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'r', model: { ...makeModel('llama'), cost: { inputPerMillion: 0, outputPerMillion: 0 } } as any, inputTokens: 100, outputTokens: 50, latencyMs: 10, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
   })
 })
@@ -376,7 +389,7 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
 
   it('pay-per-use connection: no billing, no quota fields', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'p', model: { ...makeModel(), connectionId: 'c-metered' } as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: { ...makeModel(), connectionId: 'c-metered' } as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.billing).toBeUndefined()
     expect(record.quota).toBeUndefined()
@@ -384,7 +397,7 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
 
   it('subscription connection with no quota header: billing present, quota absent', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'p', model: sub('c-nohdr'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-nohdr'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.billing).toBe('subscription')
     expect(record.quota).toBeUndefined()
@@ -396,7 +409,7 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     mockGetTrace.mockReturnValue(null)
     // The call started 50 ms ago and the headers arrived during it.
     recordProviderQuota('c-quota', { 'anthropic-ratelimit-unified-5h-utilization': '0.25', 'anthropic-ratelimit-unified-5h-reset': String(Math.floor(Date.now() / 1000) + 3600) })
-    await trackUsage({ routerId: 'p', model: sub('c-quota'), inputTokens: 1, outputTokens: 1, latencyMs: 50, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-quota'), inputTokens: 1, outputTokens: 1, latencyMs: 50, outcome: 'success' })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.billing).toBe('subscription')
     expect(record.quota).toHaveLength(1)
@@ -413,7 +426,7 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     mockGetTrace.mockReturnValue(null)
     recordProviderQuota('c-old', { 'anthropic-ratelimit-unified-7d-utilization': '0.5', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
     await new Promise(r => setTimeout(r, 20))
-    await trackUsage({ routerId: 'p', model: sub('c-old'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-old'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].billing).toBe('subscription')
     expect(mockAppendUsageRecord.mock.calls[0]![0].quota).toBeUndefined()
     clearProviderQuota()
@@ -421,16 +434,16 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
 
   it('routing purpose is stored on routing calls only', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'completion', purpose: 'llm' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'completion', purpose: 'llm' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].purpose).toBe('llm')
     expect(mockAppendUsageRecord.mock.calls[1]![0].purpose).toBeUndefined()
   })
 
   it('stop reason and tool calls are stored when the lane gave them, absent otherwise', async () => {
     mockGetTrace.mockReturnValue(null)
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', stopReason: 'tool_calls', toolCalls: 2 })
-    await trackUsage({ routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', stopReason: 'tool_calls', toolCalls: 2 })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ stopReason: 'tool_calls', toolCalls: 2 })
     expect(mockAppendUsageRecord.mock.calls[1]![0].stopReason).toBeUndefined()
     expect(mockAppendUsageRecord.mock.calls[1]![0].toolCalls).toBeUndefined()

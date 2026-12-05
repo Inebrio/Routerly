@@ -34,7 +34,7 @@ describe('decideWithReserves', () => {
     expect(attemptsOf(out)).toEqual([['a', 'failed'], ['b', 'ok']])
     expect(emitted.map(e => [e.message, e.details.totalCostUsd])).toEqual([['decision:error', 0], ['decision:ok', 0.000012]])
     const [first, second] = track.mock.calls.map(c => c[0] as Record<string, unknown>)
-    expect(first).toMatchObject({ callType: 'routing', routerId: 'r1', outcome: 'error', errorMessage: 'upstream 500', inputTokens: 0, outputTokens: 0, latencyMs: 3, traceId: 't1', tokenId: 'tk', orchestratorId: 'o1' })
+    expect(first).toMatchObject({ callType: 'routing', routerId: 'r1', outcome: 'error', errorMessage: 'upstream 500', inputTokens: 0, outputTokens: 0, latencyMs: 3, traceId: 't1', token: { id: 'tk' }, orchestratorId: 'o1' })
     expect(first).not.toHaveProperty('tokensUnknown')
     expect(second).toMatchObject({ callType: 'routing', outcome: 'success', inputTokens: 10, outputTokens: 2, latencyMs: 5 })
   })
@@ -111,5 +111,57 @@ describe('decideWithReserves', () => {
     const r = setup([])
     r.env.deps!.requirements = async () => { throw new Error('no profile') }
     expect(await r.run(['a'])).toMatchObject({ ok: false, message: 'no profile' })
+  })
+})
+
+describe('decideWithReserves: resilience of the decision models (ROUT-1086)', () => {
+  it('a model in cooldown is not asked: the reserve answers, the attempt carries the code cooldown', async () => {
+    const { InMemoryResilienceStore } = await import('../resilience/store.js')
+    const { setResilienceStore } = await import('../resilience/index.js')
+    const store = new InMemoryResilienceStore()
+    store.record({ level: 'connection', id: 'a' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    setResilienceStore(store)
+    try {
+      const { run, decide } = setup([ok], {}, [dm('a', { connectionId: 'a' }), dm('b', { connectionId: 'b' })])
+      const out = await run(['a', 'b'])
+      expect(out).toMatchObject({ ok: true, model: 'b' })
+      expect(decide).toHaveBeenCalledTimes(1)
+      expect(out.attempts.map(a => [a.model, a.status, a.code])).toEqual([['a', 'skipped', 'cooldown'], ['b', 'ok', undefined]])
+    } finally {
+      setResilienceStore(undefined)
+    }
+  })
+
+  it('the whole chain in cooldown: no call, the outcome says cooldown', async () => {
+    const { InMemoryResilienceStore } = await import('../resilience/store.js')
+    const { setResilienceStore } = await import('../resilience/index.js')
+    const store = new InMemoryResilienceStore()
+    store.record({ level: 'connection', id: 'a' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    store.record({ level: 'connection', id: 'b' }, { category: 'quota', retryAfterMs: 60_000 })
+    setResilienceStore(store)
+    try {
+      const { run, decide } = setup([ok], {}, [dm('a', { connectionId: 'a' }), dm('b', { connectionId: 'b' })])
+      const out = await run(['a', 'b'])
+      expect(decide).not.toHaveBeenCalled()
+      expect(out).toMatchObject({ ok: false, code: 'cooldown' })
+    } finally {
+      setResilienceStore(undefined)
+    }
+  })
+
+  it('a decision fault is recorded on the connection of the decision model, a timeout is not', async () => {
+    const { InMemoryResilienceStore } = await import('../resilience/store.js')
+    const { setResilienceStore } = await import('../resilience/index.js')
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    try {
+      const { run } = setup([{ ok: false, error: 'HTTP 429', latencyMs: 2, timedOut: false, fault: { category: 'rate-limit', retryAfterMs: 30_000 } }, { ok: false, error: 'aborted', latencyMs: 2, timedOut: true }], {}, [dm('a', { connectionId: 'a' }), dm('b', { connectionId: 'b' })])
+      await run(['a'])
+      expect(store.snapshot().entries.find(e => e.key.id === 'a')?.cooldownUntil).toBeGreaterThan(Date.now())
+      await run(['b'])
+      expect(store.snapshot().entries.find(e => e.key.id === 'b')).toBeUndefined()
+    } finally {
+      setResilienceStore(undefined)
+    }
   })
 })

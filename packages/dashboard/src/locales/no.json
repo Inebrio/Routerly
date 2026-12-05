@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} er ikke lastet ned, så dette steget hoppes over for hver forespørsel. Last det ned, eller velg ett som er.",
       "progressOf": "{{loaded}} av {{total}} MB",
       "retry": "Prøv igjen",
-      "startFailed": "Kunne ikke starte nedlastingen"
+      "startFailed": "Kunne ikke starte nedlastingen",
+      "cacheSafety": {
+        "tail-only": "Bare nye meldinger",
+        "moves-prefix": "Flytter prefikset"
+      },
+      "cacheHint": "På modeller med ledetekstbuffer hoppes trinn som flytter prefikset over, med mindre ruteren tillater omskriving av bufferen."
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -568,14 +573,21 @@
       "cacheHit": "HURTIGLAGRINGSTREFF",
       "ttlExtended": "TTL forlenget",
       "model": "Modell",
+      "resolvedModel": "Løst til",
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
-      "toolLoopKept": {
-        "title": "Samme modell under bruk av verktøy",
-        "text": "Verktøyresultater i denne runden går til modellen som ble valgt i første runde: {{model}}."
+      "toolLoop": {
+        "task": "Oppgavens fingeravtrykk",
+        "kept": "Trinnet blir på {{model}}.",
+        "releasedNoMemory": "Ingen modell husket for oppgaven (ingenting lagret, eller ubrukt i over 1 time): rutet på nytt.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller utelukket av personvern, robusthet, grenser eller pristaket): rutet på nytt.",
+        "releasedNoAnchor": "Brukermeldingen som åpner oppgaven mangler: ingenting huskes.",
+        "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
+        "failedError": "{{model}} returnerte en feil.",
+        "failedBudget": "{{model}} har overskredet budsjettet sitt."
       },
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
       "policyScores": "POLICYPOENGSUM",
@@ -668,6 +680,9 @@
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Forespørsel med verktøy",
+        "toolCalls": "Kall med verktøy",
+        "toolErrorRate": "Feilrate med verktøy",
         "window": "Vindu",
         "expected": "Forventet bruk",
         "used": "Brukt",
@@ -694,9 +709,17 @@
         "unusable_answer": "svaret kunne ikke brukes",
         "few_candidates": "færre enn to kandidater, ingenting å avgjøre",
         "too_many_candidates": "flere enn {{max}} kandidater",
-        "no_signal": "ingen policy skiller kandidatene fra hverandre"
+        "no_signal": "ingen policy skiller kandidatene fra hverandre",
+        "cooldown": "modellen er i pause"
       },
       "providerError": "Leverandørens svar",
+      "compat": {
+        "title": "Resonnering av",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
+          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
+        }
+      },
       "quota": {
         "sourceMeasured": "Målt av Routerly",
         "demotesTitle": "Modeller flyttet sist",
@@ -713,7 +736,15 @@
         "sourceDeclared": "Oppgitt",
         "demoted": "flyttet sist",
         "priority": "Prioritets-router",
-        "sourceHeader": "Leverandøroverskrift"
+        "sourceHeader": "Leverandøroverskrift",
+        "lastResortTitle": "Kvotemodeller sist",
+        "lastResortBy": "Bruker en kvote: {{reason}}",
+        "lastResortLabel": "kvotemodeller sist",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "merket som kvotebasert",
+          "declared-window": "oppgitt kvotevindu"
+        }
       },
       "decisionPolicy": {
         "abstained": "Handlet ikke",
@@ -733,6 +764,31 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "optimizerCache": {
+        "title": "Ledetekstbuffer",
+        "mode": {
+          "protected": "Prefikset beholdt",
+          "rewrite": "Omskriving tillatt"
+        },
+        "reused": "Meldinger sendt som før",
+        "fresh": "Nye meldinger",
+        "mayBeLost": "Denne ruteren tillater omskriving av bufferen: det bufrede prefikset kan gå tapt."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Hoppet over for å beholde ledetekstbufferen: dette trinnet skriver om starten av samtalen.",
+        "no-new-messages": "Ingen nye meldinger: alt var allerede sendt."
+      },
+      "promotionGuard": {
+        "title": "Ingen oppgradering",
+        "requested": "Forespurt modell",
+        "matched": "Modell i denne ruteren",
+        "ceiling": "Pristak (gjennomsnitt av inndata og utdata)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Ukjent pris",
+        "noCeiling": "Den forespurte modellen har ingen pris: ingen modell ble utelatt.",
+        "excluded": "Utelatt fordi de koster mer",
+        "keptUnknown": "Beholdt, ukjent pris (kan ikke sammenlignes)"
       }
     },
     "rankingAlgorithm": {
@@ -1928,8 +1984,15 @@
         "moderationFallbackHint": "Når en leverandør avviser en forespørsel av hensyn til innholdspolicyen (med en feil eller en avvisningsmarkør i svaret), prøves en annen modell i denne routeren hos en annen leverandør (maks. to). Av: klienten mottar den opprinnelige avvisningen. Den avviste prompten sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Bytt modell ved modereringsavvisning",
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
-        "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
-        "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
+        "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
+        "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
+        "allowCacheRewrites": "Tillat omskriving av den bufrede delen av samtalen",
+        "allowCacheRewritesHint": "Optimaliseringsverktøy og kompaktoren kan skrive om den delen av samtalen som allerede er sendt til en leverandør med promptbuffer. Omskrivingen bryter bufferen, så neste forespørsel betaler full pris for den delen. Av: den delen skrives aldri om. Krever tillatelsen for optimaliseringsverktøy.",
+        "allowCacheRewritesToggle": "Tillat omskriving av den bufrede delen",
+        "allowCacheRewritesNoPermission": "Du trenger tillatelsen optimizers:manage for å endre dette.",
+        "allowCostlierModels": "Tillat en dyrere modell",
+        "allowCostlierModelsHint": "Ruteren kan betjene med en dyrere modell enn den klienten ba om. Av: den betjener aldri med en dyrere modell enn den som ble bedt om.",
+        "allowCostlierModelsToggle": "Tillat betjening med en dyrere modell",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -1938,7 +2001,10 @@
         "createPassthrough": "Opprett passthrough",
         "quotaPriorityHint": "En prioritets-router fortsetter å bruke en kvotebasert modell også under reserven i policyen „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de andre routerne pay-per-use-modellene først. Det har bare betydning når routeren bruker den policyen.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router for kvoten"
+        "quotaPriorityToggle": "Prioritets-router for kvoten",
+        "quotaLastResort": "Kvotemodeller sist",
+        "quotaLastResortHint": "En modell som bruker en kvote (et abonnement eller et oppgitt kvotevindu) kommer etter de andre modellene i denne routeren. Ingenting fjernes: er det bare kvotemodeller igjen, betjenes de likevel. En modell forespørselen navngir uttrykkelig flyttes ikke.",
+        "quotaLastResortToggle": "Send kvotebaserte modeller sist"
       }
     },
     "orchestrator": {
@@ -1985,6 +2051,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer poolen av modeller som policyer vil filtrere og velge fra. Valgfrie meldinger instruerer AI-ruteren om når den skal plukke hver modell.",
+        "orderHint": "Rekkefølgen endrer ikke poengene. Modeller med lik poengsum prøves i denne rekkefølgen etter den først valgte; i en passthrough-ruter bestemmer plasseringen til passthrough-oppføringen standardatferden.",
         "endpointModel": "Sluttpunkt-modell",
         "selectModel": "Velg modell",
         "promptDefinition": "Meldingsdefinisjon",
@@ -2082,7 +2149,8 @@
           "rolledBack": "Endringen dette trinnet produserte ble rullet tilbake, så meldingen nådde neste trinn uendret.",
           "skipped": "Dette trinnet kjørte ikke: {{reason}}",
           "unchanged": "Dette trinnet gjorde ikke meldingen uendret."
-        }
+        },
+        "skipPromptCache": "det ville skrive om starten av samtalen, og ledetekstbufferen ville gå tapt"
       },
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
@@ -2583,6 +2651,13 @@
         "authorizeFirst": "Autoriser med GitHub før du lagrer.",
         "noAccess": "Denne kontoen har ikke tilgang til GitHub Copilot.",
         "unreachable": "Fikk ikke kontakt med GitHub. Prøv igjen."
+      },
+      "quotaBased": {
+        "label": "Kvotebaserte modeller",
+        "hint": "Ja: modellene bruker en kvote (abonnement eller pakke). Nei: betaling etter bruk, også hos en abonnementsleverandør. Automatisk: avgjøres av leverandøren og de oppgitte kvotevinduene.",
+        "auto": "Automatisk",
+        "yes": "Ja",
+        "no": "Nei"
       }
     },
     "tree": {
@@ -2945,6 +3020,7 @@
           "status": "Status",
           "circuit": "Krets",
           "errorRate": "Feilfrekvens (5m)",
+          "toolErrorRate": "Feilrate med verktøy (5 min)",
           "p95Latency": "P95 latens (1t)",
           "requests": "Forespørsler (1t)",
           "lastSuccess": "Sist vellykket",
@@ -4964,6 +5040,18 @@
       "testNeedsPassword": "Lagre, eller skriv inn bind-passordet på nytt, for å teste tilkoblingen.",
       "groupsAttribute": "Gruppeattributt",
       "groupsAttributeHint": "Brukerattributt som lister gruppene. La stå tomt for memberOf. Ignoreres når det er angitt et basis-DN for grupper."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell i pause",
+      "excludedTitle": "Utelukket under pausen",
+      "until": "Til",
+      "level": "Omfang",
+      "levels": {
+        "connection": "Tilkobling",
+        "model": "Modell"
+      }
     }
   }
 }

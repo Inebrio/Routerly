@@ -135,7 +135,7 @@ describe('llm-summary policy', () => {
 
     expect(trackUsage).toHaveBeenCalledTimes(1)
     const rec = vi.mocked(trackUsage).mock.calls[0]![0]
-    expect(rec).toMatchObject({ callType: 'compaction', routerId: 'r', outcome: 'success', inputTokens: 1000, outputTokens: 200, traceId: 'trace-1', tokenId: 'tok' })
+    expect(rec).toMatchObject({ callType: 'compaction', routerId: 'r', outcome: 'success', inputTokens: 1000, outputTokens: 200, traceId: 'trace-1', token: { id: 'tok' } })
     expect(rec).not.toHaveProperty('compactor') // no recursion: the summary call carries no compactor stat of its own
 
     const cost = calculateCost(1000, 200, SUMMARY_MODEL, 0, 0)

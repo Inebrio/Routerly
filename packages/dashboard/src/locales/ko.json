@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}}가 다운로드되지 않아 매 요청 시 이 단계는 건너뜁니다. 다운로드하거나 하나를 선택하세요.",
       "progressOf": "{{total}} MB 중 {{loaded}} MB",
       "retry": "다시 시도",
-      "startFailed": "다운로드 시작 실패"
+      "startFailed": "다운로드 시작 실패",
+      "cacheSafety": {
+        "tail-only": "새 메시지만",
+        "moves-prefix": "접두부를 바꿈"
+      },
+      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 허용하지 않으면 접두부를 바꾸는 단계를 건너뜁니다."
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -568,14 +573,21 @@
       "cacheHit": "캐시 히트",
       "ttlExtended": "TTL 연장됨",
       "model": "모델",
+      "resolvedModel": "해석된 모델",
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
-      "toolLoopKept": {
-        "title": "도구 사용 중 같은 모델",
-        "text": "이번 턴의 도구 결과는 첫 라운드에서 선택된 모델로 보냅니다: {{model}}"
+      "toolLoop": {
+        "task": "작업 지문",
+        "kept": "이 단계는 {{model}}에 유지됩니다.",
+        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
+        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
+        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
+        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
+        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
       },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
@@ -668,6 +680,9 @@
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "도구 포함 요청",
+        "toolCalls": "도구 포함 호출",
+        "toolErrorRate": "도구 포함 요청 오류율",
         "window": "윈도우",
         "expected": "예상 사용량",
         "used": "사용됨",
@@ -694,9 +709,17 @@
         "unusable_answer": "응답을 사용할 수 없습니다",
         "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
         "too_many_candidates": "후보가 {{max}}개를 넘습니다",
-        "no_signal": "후보를 구별하는 정책이 없습니다"
+        "no_signal": "후보를 구별하는 정책이 없습니다",
+        "cooldown": "모델 대기 중"
       },
       "providerError": "공급자 응답",
+      "compat": {
+        "title": "추론 끔",
+        "reason": {
+          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly에서 측정됨",
         "demotesTitle": "마지막으로 이동된 모델들",
@@ -713,7 +736,15 @@
         "sourceDeclared": "선언됨",
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
-        "sourceHeader": "프로바이더 헤더"
+        "sourceHeader": "프로바이더 헤더",
+        "lastResortTitle": "쿼터 기반 모델을 맨 뒤로",
+        "lastResortBy": "쿼터를 소모: {{reason}}",
+        "lastResortLabel": "쿼터 기반 모델을 맨 뒤로",
+        "reason": {
+          "subscription": "구독",
+          "flag": "쿼터 기반으로 표시됨",
+          "declared-window": "신고된 쿼터 기간"
+        }
       },
       "decisionPolicy": {
         "abstained": "작동하지 않음",
@@ -733,6 +764,31 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "optimizerCache": {
+        "title": "프롬프트 캐시",
+        "mode": {
+          "protected": "접두부 유지",
+          "rewrite": "재작성 허용"
+        },
+        "reused": "이전과 동일하게 보낸 메시지",
+        "fresh": "새 메시지",
+        "mayBeLost": "이 라우터는 캐시 재작성을 허용합니다. 캐시된 접두부를 잃을 수 있습니다."
+      },
+      "optimizerReason": {
+        "prompt-cache": "프롬프트 캐시를 유지하기 위해 건너뜀: 이 단계는 대화의 시작 부분을 다시 씁니다.",
+        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다."
+      },
+      "promotionGuard": {
+        "title": "상위 모델 전환 없음",
+        "requested": "요청한 모델",
+        "matched": "이 라우터의 모델",
+        "ceiling": "가격 상한(입력과 출력의 평균)",
+        "perMillion": "토큰 100만 개당 {{price}}",
+        "unknown": "가격 알 수 없음",
+        "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
+        "excluded": "더 비싸서 제외됨",
+        "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
       }
     },
     "rankingAlgorithm": {
@@ -1928,8 +1984,15 @@
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
-        "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
-        "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
+        "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
+        "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
+        "allowCacheRewrites": "대화의 캐시된 부분을 다시 쓰는 것 허용",
+        "allowCacheRewritesHint": "옵티마이저와 컴팩터는 프롬프트 캐시가 있는 제공자에게 이미 전송된 대화 부분을 다시 쓸 수 있습니다. 다시 쓰면 캐시가 깨져서 다음 요청은 그 부분에 대해 전체 요금을 냅니다. 끔: 그 부분은 절대 다시 쓰지 않습니다. 옵티마이저 권한이 필요합니다.",
+        "allowCacheRewritesToggle": "캐시된 부분 다시 쓰기 허용",
+        "allowCacheRewritesNoPermission": "이것을 바꾸려면 optimizers:manage 권한이 필요합니다.",
+        "allowCostlierModels": "더 비싼 모델 허용",
+        "allowCostlierModelsHint": "라우터는 클라이언트가 요청한 모델보다 비싼 모델로 응답할 수 있습니다. 끔: 요청한 모델보다 비싼 모델로는 절대 응답하지 않습니다.",
+        "allowCostlierModelsToggle": "더 비싼 모델로 응답 허용",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -1938,7 +2001,10 @@
         "createPassthrough": "패스스루 생성",
         "quotaPriorityHint": "우선 라우터는 \"$t(common.routingPolicies.labels.quota-reserve)\"의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
         "quotaPriority": "쿼터 우선순위",
-        "quotaPriorityToggle": "쿼터 우선 라우터"
+        "quotaPriorityToggle": "쿼터 우선 라우터",
+        "quotaLastResort": "쿼터 기반 모델을 맨 뒤로",
+        "quotaLastResortHint": "쿼터(구독 또는 신고된 쿼터 기간)를 소모하는 모델은 이 라우터의 다른 모델 뒤로 밀립니다. 아무것도 제거되지 않으며, 쿼터 기반 모델만 남아도 계속 응답합니다. 요청이 명시적으로 지정한 모델은 옮겨지지 않습니다.",
+        "quotaLastResortToggle": "쿼터 기반 모델을 맨 뒤로 보내기"
       }
     },
     "orchestrator": {
@@ -1985,6 +2051,7 @@
       "targetModels": {
         "heading": "대상 모델",
         "hint": "정책이 필터링하고 선택할 모델 풀을 정의합니다. 선택적 프롬프트는 AI 라우터에 각 모델을 선택할 시기를 지시합니다.",
+        "orderHint": "순서는 점수를 바꾸지 않습니다. 동점인 모델은 처음 선택된 모델 다음에 이 순서대로 시도되며, passthrough 라우터에서는 passthrough 항목의 위치가 기본 동작을 정합니다.",
         "endpointModel": "엔드포인트 모델",
         "selectModel": "모델 선택",
         "promptDefinition": "프롬프트 정의",
@@ -2082,7 +2149,8 @@
           "rolledBack": "이 단계가 생성한 변경 사항이 롤백되었으므로 프롬프트가 다음 단계에 손상되지 않은 상태로 도달했습니다.",
           "skipped": "이 단계는 실행되지 않았습니다: {{reason}}",
           "unchanged": "이 단계는 프롬프트를 변경 없이 남겼습니다."
-        }
+        },
+        "skipPromptCache": "대화의 시작 부분을 다시 써서 프롬프트 캐시를 잃게 됩니다"
       },
       "errors": {
         "assignFailed": "최적화기 프로필 할당 실패",
@@ -2583,6 +2651,13 @@
         "authorizeFirst": "저장하기 전에 GitHub로 인증하세요.",
         "noAccess": "이 계정에는 GitHub Copilot 접근 권한이 없습니다.",
         "unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
+      },
+      "quotaBased": {
+        "label": "쿼터 기반 모델",
+        "hint": "예: 모델이 쿼터를 소모합니다(요금제 또는 구독). 아니요: 구독 제공자라도 사용량 과금입니다. 자동: 제공자와 신고된 쿼터 기간으로 결정합니다.",
+        "auto": "자동",
+        "yes": "예",
+        "no": "아니요"
       }
     },
     "tree": {
@@ -2945,6 +3020,7 @@
           "status": "상태",
           "circuit": "서킷",
           "errorRate": "오류율(5m)",
+          "toolErrorRate": "도구 요청 오류율 (5분)",
           "p95Latency": "P95 레이턴시(1h)",
           "requests": "요청(1h)",
           "lastSuccess": "마지막 성공",
@@ -4964,6 +5040,18 @@
       "testNeedsPassword": "연결을 테스트하려면 저장하거나 바인드 비밀번호를 다시 입력하세요.",
       "groupsAttribute": "그룹 속성",
       "groupsAttributeHint": "그룹을 나열하는 사용자 속성입니다. memberOf를 사용하려면 비워 두세요. 그룹 기본 DN이 설정되면 무시됩니다."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "모델 대기 중",
+      "excludedTitle": "대기 중 제외됨",
+      "until": "까지",
+      "level": "범위",
+      "levels": {
+        "connection": "연결",
+        "model": "모델"
+      }
     }
   }
 }

@@ -10,11 +10,11 @@ import {
   type TokenAudience,
   type UserConfig,
 } from '@routerly/shared'
-import { readConfig, updateConfig } from '../config/loader.js'
+import { readConfig } from '../config/loader.js'
+import { touchLastUsed } from '../config/touch-last-used.js'
 import { getEffectiveRoles } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 
-const TOUCH_INTERVAL_MS = 60_000
 const DAY_MS = 86_400_000
 
 /** SHA-256, as for every random bearer token in the service (never bcrypt: not a password). */
@@ -84,8 +84,6 @@ export async function authenticateToken(raw: string, audience: TokenAudience): P
   return { ok: false, reason: 'invalid' }
 }
 
-const lastTouch = new Map<string, number>()
-
 /**
  * Audit every use (token name included, never the value) and refresh
  * lastUsedAt, at most once a minute per token. Never throws: a failure here
@@ -100,17 +98,12 @@ export async function recordTokenUse(endpoint: string, user: UserConfig, token: 
     result: 'success',
     details: { tokenId: token.id, tokenName: token.name, audience: token.audience },
   })
-  const now = Date.now()
-  if (now - (lastTouch.get(token.id) ?? 0) < TOUCH_INTERVAL_MS) return
-  lastTouch.set(token.id, now)
-  try {
-    await updateConfig('users', (users) => {
-      const t = users.find((u) => u.id === user.id)?.accessTokens?.find((x) => x.id === token.id)
-      if (!t) return users
-      t.lastUsedAt = new Date(now).toISOString()
-      return [...users]
-    })
-  } catch { /* non-fatal */ }
+  touchLastUsed('users', token.id, (users, at) => {
+    const entry = users.find((u) => u.id === user.id)?.accessTokens?.find((x) => x.id === token.id)
+    if (!entry) return false
+    entry.lastUsedAt = at
+    return true
+  })
 }
 
 /** Days left (rounded up) before expiry, or undefined when the token never expires. */

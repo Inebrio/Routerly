@@ -106,6 +106,15 @@ export function appliedCallConfigText(c: AppliedCallConfig | undefined): string 
   return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}`;
 }
 
+/** One line for a `compat:thinking-disabled` trace entry (ROUT-1057): the provider's thinking was turned off, and why. */
+export function compatTraceLine(details: unknown): string {
+  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown };
+  const why = d.reason === 'upstream_400_retry'
+    ? 'the provider refused the request about reasoning_content, retried once with thinking off'
+    : 'a tool-call turn came back without its reasoning, thinking turned off for this call';
+  return `Thinking off${d.modelId ? ` (${String(d.modelId)})` : ''}: ${why}`;
+}
+
 /** Lines describing the `router:call-config` trace entry: each policy with its answer and proposal, the combined values. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- trace details are untyped JSON
 export function callConfigTraceLines(d: any): string[] {

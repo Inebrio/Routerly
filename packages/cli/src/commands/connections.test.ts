@@ -508,6 +508,25 @@ describe('connections --quota', () => {
   });
 });
 
+describe('connections --quota-based (ROUT-1059)', () => {
+  it('edit sends the flag, and --clear-quota-based sends null', async () => {
+    mockApi.mockResolvedValue({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: true });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--no-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: false });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--clear-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: null });
+    mockApi.mockReset();
+  });
+
+  it('add sends the flag only when given', async () => {
+    mockApi.mockResolvedValue({ id: 'c2', label: 'openai-2', sync: { added: [] } });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--no-quota-based']);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quotaBased: false });
+  });
+});
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

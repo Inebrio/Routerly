@@ -1,11 +1,12 @@
 import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
-import { isSubscriptionProvider } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import { quotaReadSince } from '../budget/provider-quota.js';
+import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -31,14 +32,16 @@ export interface TrackUsageParams {
   moderationRefusal?: true;
   /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
   clientAborted?: true;
+  /** The request carried tools (see UsageRecord.withTools, ROUT-1128). */
+  withTools?: true;
+  /** Provider rejected the request itself, a tool request (see UsageRecord.requestRejected, ROUT-1128). */
+  requestRejected?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
-  /** Router token the call authenticated with, for per-caller attribution */
-  tokenId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
@@ -53,9 +56,14 @@ export interface TrackUsageParams {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this call's request (ROUT-729) */
   compactor?: CompactorCallStat;
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experimentId?: string;
-  experimentVariantId?: string;
+  /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
+  routingReserve?: number;
+  /**
+   * The token the call authenticated with (required, `undefined` when there is none). The tracker
+   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * forget the attribution, because it does not compile without this key.
+   */
+  token: RequestToken | undefined;
   /** Set when this call was forwarded through an Orchestrator (RTR-02). */
   orchestratorId?: string;
   /** Set when a passthrough exception rule diverted this call. */
@@ -77,7 +85,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   const model = params.model;
   // Subscription connections say so, and carry the quota the provider reported on this call (ROUT-1102).
   // The window is the call itself: readings stamped after the call started and before it was recorded.
-  const billing = model && isSubscriptionProvider(model.provider) ? 'subscription' as const : undefined;
+  const billing = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) ? 'subscription' as const : undefined;
   const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
   const quota = billing && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
 
@@ -127,13 +135,15 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     ...(params.clientAborted ? { clientAborted: true as const } : {}),
+    ...(params.withTools ? { withTools: true as const } : {}),
+    ...(params.requestRejected ? { requestRejected: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
     ...(priced ? { ...priced, modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
-    ...(params.tokenId ? { tokenId: params.tokenId } : {}),
+    ...(params.token?.id ? { tokenId: params.token.id } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
@@ -141,9 +151,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),
-    ...(params.experimentId ? { experimentId: params.experimentId } : {}),
-    ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
     ...(billing ? { billing } : {}),

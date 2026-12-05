@@ -106,9 +106,11 @@ Common status codes:
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
-| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) |
-| `503` | No model passed the routing filters (all excluded, for example by capability or health) |
+| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). Also when every candidate was tried or removed and a candidate failed with a rate limit or is in cooldown: the client retries after `Retry-After` |
+| `503` | No model passed the routing filters (all excluded, for example by capability or health), or every candidate failed with a transient error (timeout, 5xx, network): the client retries after `Retry-After` |
 | `504` | Provider timeout |
+
+When every candidate of a router has been tried and none answered, the status is decided by the whole request, not by the last attempt (ROUT-1002). A transient failure of any candidate (429, 408, 5xx, network) or a cooldown that removed a candidate gives a retriable status (`429` or `503`) with `Retry-After`. Only when no candidate failed transiently is the last deterministic answer of a provider (`400`, `401`, `403`, `404`, `413`, `422`) returned.
 
 ---
 
