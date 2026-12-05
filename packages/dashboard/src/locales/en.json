@@ -51,6 +51,11 @@
     }
   },
   "common": {
+    "cacheProtection": {
+      "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
+      "unavailable": "Cache protection status unavailable.",
+      "settingsLink": "Router cache settings"
+    },
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} second ago",
@@ -202,7 +207,7 @@
         "tail-only": "New messages only",
         "moves-prefix": "Moves the prefix"
       },
-      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped when the router inhibits cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -790,7 +795,7 @@
         },
         "reused": "Messages sent as before",
         "fresh": "New messages",
-        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+        "mayBeLost": "This router does not inhibit cache rewrites: the cached prefix may be lost."
       },
       "optimizerReason": {
         "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",

@@ -491,6 +491,7 @@ import type {
   RouterModelRef,
   CallConfig,
   AppliedCallConfig,
+  RouterCacheSettings,
 } from '@routerly/shared';
 export type { RouterKind } from '@routerly/shared';
 
@@ -631,6 +632,8 @@ export const updateRouter = (id: string, data: {
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+/** What the cache inhibitions of a router hold back (ROUT-1070). */
+export const getRouterCacheSettings = (id: string) => request<RouterCacheSettings>(`/routers/${encodeURIComponent(id)}/cache-settings`);
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
 export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
