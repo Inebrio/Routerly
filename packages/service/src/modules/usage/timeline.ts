@@ -1,5 +1,5 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TraceEntry, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
 
@@ -108,6 +108,23 @@ const firstDefined = <T>(records: UsageRecord[], pick: (r: UsageRecord) => T | u
   return undefined;
 };
 
+/**
+ * True when the trace of the answering call says the fallback moved to a quota model and that model
+ * answered (ROUT-1066). The last decision of the loop (a `retry` stays on the same model) must be
+ * `next` with `quotaModel: true`, and nothing after it may have passed the next model over: a budget
+ * skip leaves no new decision, and an Orchestrator may have moved on to another candidate Router.
+ * In every doubtful case the answer is false, and the group then says nothing.
+ */
+export function answeredAfterQuotaFallback(trace: ReadonlyArray<TraceEntry> | undefined): boolean {
+  if (!trace) return false;
+  const at = trace.map((e) => e.message === 'router:fallback' && e.details['action'] !== 'retry').lastIndexOf(true);
+  const decision = trace[at];
+  if (!decision || decision.details['action'] !== 'next' || decision.details['quotaModel'] !== true) return false;
+  return !trace.slice(at + 1).some((e) =>
+    e.message === 'model:skipped'
+    || (e.message === 'budget:checked' && (e.details['allowed'] === false || e.router?.id !== decision.router?.id)));
+}
+
 /** Groups usage records by traceId and wraps activity events; most recent group first. */
 export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]): TimelineGroup[] {
   const traced = new Map<string, UsageRecord[]>();
@@ -122,7 +139,10 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true));
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true);
+    const answeredBy = group.events.find((e) => e.final)?.recordId;
+    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    groups.push(group);
   }
   for (const a of activity) {
     groups.push(buildGroup(a.id, [activityEvent(a)], {

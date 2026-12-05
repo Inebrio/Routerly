@@ -952,6 +952,49 @@ describe('report timeline', () => {
     expect(stripAnsi(err.join('\n'))).toContain('Router "nope" not found');
   });
 
+  it('marks a request answered by a quota model in the list and in the detail (ROUT-1066)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('2 (quota fallback)');
+    // One attempt only: the primary was passed over without a record of its own.
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, attempts: 1, fallback: false, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('1 (quota fallback)');
+    mockApi.mockResolvedValue({ ...timelineGroup, quotaFallback: true });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('(quota fallback, 2 attempts)');
+  });
+
+  it('prints each fallback decision and the reasoning turned off, once, from the trace of the request (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'retry-after-cooldown', action: 'retry', model: 'sub/claude', reason: 'HTTP 500', retry: 1, waitMs: 2000 } },
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sub/claude', reason: 'HTTP 429', quotaModel: true } },
+      { panel: 'request', message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'response', message: 'model:success', details: {} },
+    ];
+    // Every record of the request carries the same trace: no line may repeat.
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off/.test(l));
+    expect(lines).toEqual([
+      'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
+      'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
+      '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+    ]);
+  });
+
+  it('claims nothing about quota when the trace does not, and keeps an unknown action as it is (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'next', model: 'a', reason: 'error', quotaModel: false } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'exhausted', model: 'b', reason: 'TypeError' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'abort', model: 'c', reason: 'HTTP 503', strategy: 'abort' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'teleport', model: 'd', reason: 'HTTP 500' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).not.toContain('quota');
+    expect(text).toContain('a failed (reason not specified), moved to the next model');
+    expect(text).toContain('b failed (TypeError), no other model to try');
+    expect(text).toContain('c failed (HTTP 503), stopped, no other model tried [strategy abort]');
+    expect(text).toContain('d failed (HTTP 500), teleport');
+  });
+
   it('shows one request in detail: ordered events, attempts, final, error text, unknown cost as -', async () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out, err } = await run('timeline', 'trace-1');

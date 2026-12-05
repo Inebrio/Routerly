@@ -794,6 +794,23 @@
         "noCeiling": "O modelo solicitado não tem preço: nenhum modelo foi excluído.",
         "excluded": "Excluídos porque custam mais",
         "keptUnknown": "Mantidos, preço desconhecido (não comparáveis)"
+      },
+      "fallback": {
+        "title": "Troca de reserva",
+        "failedModel": "Modelo que falhou",
+        "decision": "Próximo passo",
+        "strategy": "Estratégia",
+        "reason": "Motivo",
+        "retry": "Número da nova tentativa",
+        "wait": "Espera",
+        "unspecified": "não informado",
+        "quota": "Troca para um modelo com cota",
+        "action": {
+          "retry": "Tentar o mesmo modelo de novo",
+          "next": "Tentar o próximo modelo",
+          "abort": "Parar aqui",
+          "exhausted": "Não há outro modelo para tentar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anônimo",
-      "byUser": "Token pessoal"
+      "byUser": "Token pessoal",
+      "quotaFallback": "Reserva com cota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Aguardar 2 segundos e tentar o mesmo modelo, no máximo duas vezes por requisição, depois passar para o próximo modelo. Modelos em cooldown pela política «$t(common.routingPolicies.labels.health)» não são tentados novamente."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interromper",
             "description": "Parar na primeira falha e retornar o erro do provedor."
           }
         }

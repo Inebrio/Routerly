@@ -794,6 +794,23 @@
         "noCeiling": "Het gevraagde model heeft geen prijs: er is geen model uitgesloten.",
         "excluded": "Uitgesloten omdat ze meer kosten",
         "keptUnknown": "Behouden, prijs onbekend (niet vergelijkbaar)"
+      },
+      "fallback": {
+        "title": "Terugval",
+        "failedModel": "Mislukt model",
+        "decision": "Volgende stap",
+        "strategy": "Strategie",
+        "reason": "Reden",
+        "retry": "Nummer van de nieuwe poging",
+        "wait": "Wachttijd",
+        "unspecified": "niet opgegeven",
+        "quota": "Terugval op een quotamodel",
+        "action": {
+          "retry": "Hetzelfde model opnieuw proberen",
+          "next": "Het volgende model proberen",
+          "abort": "Hier stoppen",
+          "exhausted": "Geen ander model om te proberen"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anoniem",
-      "byUser": "Persoonlijk token"
+      "byUser": "Persoonlijk token",
+      "quotaFallback": "Terugval op quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Wacht 2 seconden en probeer hetzelfde model opnieuw, maximaal twee keer per verzoek, daarna naar het volgende model. Modellen die door het beleid \"$t(common.routingPolicies.labels.health)\" op cooldown zijn gezet, worden niet opnieuw geprobeerd."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Afbreken",
             "description": "Stop bij de eerste fout en retourneer de fout van de provider."
           }
         }

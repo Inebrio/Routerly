@@ -794,6 +794,23 @@
         "noCeiling": "Modelul solicitat nu are preț: niciun model nu a fost exclus.",
         "excluded": "Excluse pentru că costă mai mult",
         "keptUnknown": "Păstrate, preț necunoscut (nu pot fi comparate)"
+      },
+      "fallback": {
+        "title": "Comutare de rezervă",
+        "failedModel": "Modelul care a eșuat",
+        "decision": "Pasul următor",
+        "strategy": "Strategie",
+        "reason": "Motiv",
+        "retry": "Numărul reîncercării",
+        "wait": "Așteptare",
+        "unspecified": "nespecificat",
+        "quota": "Comutare la un model bazat pe cotă",
+        "action": {
+          "retry": "Reîncearcă același model",
+          "next": "Încearcă modelul următor",
+          "abort": "Oprire aici",
+          "exhausted": "Nu mai există alt model de încercat"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Poartă",
       "anonymous": "Anonim",
-      "byUser": "Token personal"
+      "byUser": "Token personal",
+      "quotaFallback": "Comutare pe cotă"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Așteptați 2 secunde și încercați din nou același model, cel mult de două ori pe cerere, apoi treceți la următorul model. Modelele puse pe cooldown de politica „$t(common.routingPolicies.labels.health)” nu sunt retestate."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abandonează",
             "description": "Oprește la prima eroare și returnează eroarea furnizorului."
           }
         }

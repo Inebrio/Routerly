@@ -794,6 +794,23 @@
         "noCeiling": "Modeli iliyoombwa haina bei: hakuna modeli iliyoachwa.",
         "excluded": "Zimeachwa kwa sababu zinagharimu zaidi",
         "keptUnknown": "Zimebaki, bei haijulikani (haziwezi kulinganishwa)"
+      },
+      "fallback": {
+        "title": "Kuhamia mbadala",
+        "failedModel": "Modeli iliyoshindwa",
+        "decision": "Hatua inayofuata",
+        "strategy": "Mkakati",
+        "reason": "Sababu",
+        "retry": "Namba ya jaribio la tena",
+        "wait": "Kusubiri",
+        "unspecified": "haijatajwa",
+        "quota": "Kuhamia modeli ya quota",
+        "action": {
+          "retry": "Jaribu tena modeli ileile",
+          "next": "Jaribu modeli inayofuata",
+          "abort": "Simama hapa",
+          "exhausted": "Hakuna modeli nyingine ya kujaribu"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Mlango",
       "anonymous": "Bila jina",
-      "byUser": "Token ya kibinafsi"
+      "byUser": "Token ya kibinafsi",
+      "quotaFallback": "Kuhamia quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Subiri sekunde 2 na jaribu tena mfano huo huo, mara mbili kwa maombi, kisha hamia kwenye mfano unaofuata. Modeli zilizowekwa katika hatua ya kupumzika na sera \"$t(common.routingPolicies.labels.health)\" hazijajaribiwa tena."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Sitisha",
             "description": "Simama kwa hitilafu ya kwanza na rudi hitilafu ya muuzaji."
           }
         }

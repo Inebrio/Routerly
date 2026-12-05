@@ -794,6 +794,23 @@
         "noCeiling": "Model yang diminta tiada harga: tiada model diketepikan.",
         "excluded": "Diketepikan kerana lebih mahal",
         "keptUnknown": "Dikekalkan, harga tidak diketahui (tidak boleh dibandingkan)"
+      },
+      "fallback": {
+        "title": "Peralihan sandaran",
+        "failedModel": "Model yang gagal",
+        "decision": "Langkah seterusnya",
+        "strategy": "Strategi",
+        "reason": "Sebab",
+        "retry": "Nombor cubaan semula",
+        "wait": "Tempoh menunggu",
+        "unspecified": "tidak dinyatakan",
+        "quota": "Beralih kepada model berasaskan kuota",
+        "action": {
+          "retry": "Cuba semula model yang sama",
+          "next": "Cuba model seterusnya",
+          "abort": "Berhenti di sini",
+          "exhausted": "Tiada model lain untuk dicuba"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
-      "byUser": "Token peribadi"
+      "byUser": "Token peribadi",
+      "quotaFallback": "Beralih kepada kuota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Tunggu 2 saat dan cuba model yang sama lagi, maksimum dua kali setiap permintaan, kemudian beralih ke model seterusnya. Model yang dasar \"$t(common.routingPolicies.labels.health)\" letakkan dalam penyejukan tidak dicuba lagi."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Batalkan",
             "description": "Berhenti pada kegagalan pertama dan pulangkan ralat penyedia."
           }
         }

@@ -794,6 +794,23 @@
         "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
         "excluded": "더 비싸서 제외됨",
         "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
+      },
+      "fallback": {
+        "title": "대체 전환",
+        "failedModel": "실패한 모델",
+        "decision": "다음 단계",
+        "strategy": "전략",
+        "reason": "사유",
+        "retry": "재시도 횟수",
+        "wait": "대기",
+        "unspecified": "지정되지 않음",
+        "quota": "쿼터 모델로 대체 전환",
+        "action": {
+          "retry": "같은 모델 재시도",
+          "next": "다음 모델 시도",
+          "abort": "여기서 중단",
+          "exhausted": "시도할 다른 모델 없음"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "게이트웨이",
       "anonymous": "익명",
-      "byUser": "개인 토큰"
+      "byUser": "개인 토큰",
+      "quotaFallback": "쿼터로 대체"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "2초 대기 후 동일 모델을 최대 두 번 재시도하고, 이후 다음 모델로 넘어갑니다. \"$t(common.routingPolicies.labels.health)\" 정책에 의해 냉각 상태인 모델은 재시도하지 않습니다."
           },
           "abort": {
-            "label": "Abort",
+            "label": "중단",
             "description": "첫 실패 시 중단하고 공급자 오류를 반환합니다."
           }
         }

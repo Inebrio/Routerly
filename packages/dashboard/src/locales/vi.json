@@ -794,6 +794,23 @@
         "noCeiling": "Mô hình được yêu cầu không có giá: không mô hình nào bị loại.",
         "excluded": "Bị loại vì đắt hơn",
         "keptUnknown": "Được giữ lại, không rõ giá (không so sánh được)"
+      },
+      "fallback": {
+        "title": "Chuyển sang dự phòng",
+        "failedModel": "Mô hình bị lỗi",
+        "decision": "Bước tiếp theo",
+        "strategy": "Chiến lược",
+        "reason": "Lý do",
+        "retry": "Lần thử lại",
+        "wait": "Thời gian chờ",
+        "unspecified": "không nêu rõ",
+        "quota": "Chuyển sang mô hình theo hạn ngạch",
+        "action": {
+          "retry": "Thử lại cùng mô hình",
+          "next": "Thử mô hình tiếp theo",
+          "abort": "Dừng tại đây",
+          "exhausted": "Không còn mô hình nào khác để thử"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Cổng",
       "anonymous": "Ẩn danh",
-      "byUser": "Token cá nhân"
+      "byUser": "Token cá nhân",
+      "quotaFallback": "Dự phòng theo hạn ngạch"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách «$t(common.routingPolicies.labels.health)» đặt ở trạng thái chờ không được thử lại."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Hủy bỏ",
             "description": "Dừng ngay khi gặp lỗi đầu tiên và trả về lỗi từ nhà cung cấp."
           }
         }

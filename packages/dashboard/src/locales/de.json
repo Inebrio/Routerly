@@ -794,6 +794,23 @@
         "noCeiling": "Das angeforderte Modell hat keinen Preis: Kein Modell wurde ausgeschlossen.",
         "excluded": "Ausgeschlossen, weil sie mehr kosten",
         "keptUnknown": "Beibehalten, Preis unbekannt (nicht vergleichbar)"
+      },
+      "fallback": {
+        "title": "Modellwechsel",
+        "failedModel": "Fehlgeschlagenes Modell",
+        "decision": "Nächster Schritt",
+        "strategy": "Strategie",
+        "reason": "Grund",
+        "retry": "Wiederholungsversuch Nr.",
+        "wait": "Wartezeit",
+        "unspecified": "nicht angegeben",
+        "quota": "Wechsel auf ein Kontingentmodell",
+        "action": {
+          "retry": "Dasselbe Modell erneut versuchen",
+          "next": "Nächstes Modell versuchen",
+          "abort": "Hier anhalten",
+          "exhausted": "Kein weiteres Modell verfügbar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token"
+      "byUser": "Persönliches Token",
+      "quotaFallback": "Kontingent-Ausweichmodell"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abbrechen",
             "description": "Bei einem Fehler sofort abbrechen und den Anbieterfehler zurückgeben."
           }
         }

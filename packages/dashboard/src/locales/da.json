@@ -794,6 +794,23 @@
         "noCeiling": "Den ønskede model har ingen pris: ingen model blev udeladt.",
         "excluded": "Udeladt, fordi de koster mere",
         "keptUnknown": "Beholdt, ukendt pris (kan ikke sammenlignes)"
+      },
+      "fallback": {
+        "title": "Reserveskift",
+        "failedModel": "Model, der fejlede",
+        "decision": "Næste trin",
+        "strategy": "Strategi",
+        "reason": "Årsag",
+        "retry": "Genforsøg nummer",
+        "wait": "Ventetid",
+        "unspecified": "ikke angivet",
+        "quota": "Skift til en kvotemodel",
+        "action": {
+          "retry": "Prøv samme model igen",
+          "next": "Prøv den næste model",
+          "abort": "Stop her",
+          "exhausted": "Ingen anden model at prøve"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3706,7 +3723,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token"
+      "byUser": "Personligt token",
+      "quotaFallback": "Skift til kvote"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4114,7 +4132,7 @@
             "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som politikken „$t(common.routingPolicies.labels.health)“ har sat i cooldown, forsøges ikke igen."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Afbryd",
             "description": "Stop ved første fejl og returner leverandørfejlen."
           }
         }
