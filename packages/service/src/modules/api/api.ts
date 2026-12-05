@@ -14,15 +14,14 @@ import { createSessionToken, verifyToken } from '../auth/jwt.js';
 import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ResilienceState, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
-import { resilienceKeys } from '../resilience/keys.js';
-import { getResilienceStore } from '../resilience/index.js';
+import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
@@ -3870,60 +3869,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // health/observability: must still account for disabled models
     const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), scopedUsage(req)]);
 
-    const now = Date.now();
-    const fiveMinAgo = now - 300_000;
-    const oneHourAgo = now - 3_600_000;
-
-    // Live breaker signal, orthogonal to the statistical `status` below. One snapshot for all models.
-    const snapshotEntries = getResilienceStore()?.snapshot().entries ?? [];
-    const breakerByKey = new Map(snapshotEntries.map(e => [`${e.key.level}:${e.key.id}`, e] as const));
-
-    const providers = models.map(model => {
-      const mine = records.filter(r => r.modelId === model.id);
-      // Guardrail blocks aren't model errors — exclude them from health entirely (#77).
-      const recent = mine.filter(r => new Date(r.timestamp).getTime() >= fiveMinAgo && r.outcome !== 'blocked');
-      const total = recent.length;
-      // A moderation refusal is not a model fault (ROUT-630), same rule as the health policy.
-      const errors = recent.filter(r => r.outcome !== 'success' && !r.moderationRefusal).length;
-      const errorRate = total > 0 ? errors / total : 0;
-
-      const requestsLastHour = mine.filter(r => new Date(r.timestamp).getTime() >= oneHourAgo).length;
-
-      // p95 latency over the last hour (null when no sample — health distinguishes "no data" from 0ms)
-      const lastHourNonBlocked = mine.filter(r => new Date(r.timestamp).getTime() >= oneHourAgo && r.outcome !== 'blocked');
-      const latencies = lastHourNonBlocked.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
-      const p95LatencyMs = latencies.length > 0 ? p95(latencies) : null;
-
-      const lastSuccess = [...mine].reverse().find(r => r.outcome === 'success');
-      const lastSuccessAt = lastSuccess ? lastSuccess.timestamp : null;
-
-      // No call in the error-rate window = no evidence either way: 'nodata', not 'healthy' (ROUT-838).
-      let status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
-      if (total === 0) status = 'nodata';
-      else if (errorRate < 0.05) status = 'healthy';
-      else if (errorRate < 0.5) status = 'degraded';
-      else status = 'unavailable';
-
-      const keys = resilienceKeys(model);
-      // The breaker lives on the connection (ROUT-985): the column shows the connection that serves this model.
-      const circuitState: ResilienceState = breakerByKey.get(`${keys.connection.level}:${keys.connection.id}`)?.state ?? 'closed';
-      const cooldownUntil = breakerByKey.get(`${keys.connection.level}:${keys.connection.id}`)?.cooldownUntil ?? null;
-      const lockoutUntil = breakerByKey.get(`${keys.model.level}:${keys.model.id}`)?.lockoutUntil ?? null;
-
-      return {
-        modelId: model.id,
-        name: model.name,
-        provider: model.provider,
-        status,
-        errorRate,
-        p95LatencyMs,
-        requestsLastHour,
-        lastSuccessAt,
-        circuitState,
-        cooldownUntil,
-        lockoutUntil,
-      };
-    });
+    // Shared with the MCP tool get_model_health (ROUT-1128): one computation, one set of numbers.
+    const providers = computeModelHealth(models, records);
 
     return reply.send({ providers });
   });

@@ -680,6 +680,9 @@
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Richiesta con tool",
+        "toolCalls": "Chiamate con tool",
+        "toolErrorRate": "Tasso di errore con tool",
         "window": "Finestra",
         "expected": "Consumo atteso",
         "used": "Consumato",
@@ -3055,6 +3058,7 @@
           "status": "Stato",
           "circuit": "Circuito",
           "errorRate": "Tasso di errore (5min)",
+          "toolErrorRate": "Errori con tool (5 min)",
           "p95Latency": "Latenza P95 (1h)",
           "requests": "Richieste (1h)",
           "lastSuccess": "Ultimo successo",

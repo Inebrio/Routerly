@@ -680,6 +680,9 @@
         "skipped": "karar modeline sorulmadı ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Araçlı istek",
+        "toolCalls": "Araçlı çağrılar",
+        "toolErrorRate": "Araçlı istek hata oranı",
         "window": "Pencere",
         "expected": "Beklenen kullanım",
         "used": "Kullanılan",
@@ -3016,6 +3019,7 @@
           "status": "Durum",
           "circuit": "Devre",
           "errorRate": "Hata oranı (5d)",
+          "toolErrorRate": "Araçlı istek hata oranı (5 dk)",
           "p95Latency": "P95 gecikme (1s)",
           "requests": "İstekler (1s)",
           "lastSuccess": "Son başarı",

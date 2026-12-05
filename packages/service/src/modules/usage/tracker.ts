@@ -30,6 +30,10 @@ export interface TrackUsageParams {
   moderationRefusal?: true;
   /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
   clientAborted?: true;
+  /** The request carried tools (see UsageRecord.withTools, ROUT-1128). */
+  withTools?: true;
+  /** Provider rejected the request itself, a tool request (see UsageRecord.requestRejected, ROUT-1128). */
+  requestRejected?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
@@ -116,6 +120,8 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     ...(params.clientAborted ? { clientAborted: true as const } : {}),
+    ...(params.withTools ? { withTools: true as const } : {}),
+    ...(params.requestRejected ? { requestRejected: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),

@@ -680,6 +680,9 @@
         "skipped": "het beslismodel is niet geraadpleegd ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Verzoek met tools",
+        "toolCalls": "Aanroepen met tools",
+        "toolErrorRate": "Foutpercentage met tools",
         "window": "Venster",
         "expected": "Verwacht gebruik",
         "used": "Gebruikt",
@@ -3016,6 +3019,7 @@
           "status": "Status",
           "circuit": "Schakeling",
           "errorRate": "Foutpercentage (5m)",
+          "toolErrorRate": "Foutpercentage met tools (5 min)",
           "p95Latency": "P95-latentie (1u)",
           "requests": "Verzoeken (1u)",
           "lastSuccess": "Laatst gelukt",

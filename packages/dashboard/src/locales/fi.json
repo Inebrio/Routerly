@@ -680,6 +680,9 @@
         "skipped": "päätösmallilta ei kysytty ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Pyyntö työkaluilla",
+        "toolCalls": "Kutsut työkaluilla",
+        "toolErrorRate": "Virheprosentti työkaluilla",
         "window": "Ikkuna",
         "expected": "Odotettu käyttö",
         "used": "Käytetty",
@@ -3016,6 +3019,7 @@
           "status": "Tila",
           "circuit": "Katkaisija",
           "errorRate": "Virhesuhde (5 min)",
+          "toolErrorRate": "Virheprosentti työkaluilla (5 min)",
           "p95Latency": "P95-vasteaika (1 h)",
           "requests": "Pyynnöt (1 h)",
           "lastSuccess": "Viimeisin onnistuminen",

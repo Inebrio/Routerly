@@ -490,3 +490,40 @@ describe('routerPassthroughRoutes privacy requirements', () => {
     expect(res.statusCode).toBe(200);
   });
 });
+
+describe('routerPassthroughRoutes — requests with tools (ROUT-1128)', () => {
+  const withTools = '{"model":"gpt-4o","messages":[],"tools":[{"type":"function","function":{"name":"f"}}]}';
+
+  async function send(status: number, payload: string) {
+    const upstreamBody = JSON.stringify({ error: { message: 'tools are not supported', type: 'invalid_request_error' } });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response(upstreamBody, { status, headers: { 'content-type': 'application/json' } }),
+    ));
+    const app = await buildApp([plainRouter]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' }, payload,
+    });
+    await app.close();
+    return { res, upstreamBody, record: mockTrackUsage.mock.calls[0]![0] };
+  }
+
+  it('marks the provider 400 on a request with tools and keeps the error body', async () => {
+    const { res, upstreamBody, record } = await send(400, withTools);
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toBe(upstreamBody);
+    expect(record).toMatchObject({ outcome: 'error', withTools: true, requestRejected: true });
+  });
+
+  it('keeps a 500 on a request with tools as a model fault', async () => {
+    const { record } = await send(500, withTools);
+    expect(record).toMatchObject({ outcome: 'error', withTools: true });
+    expect(record).not.toHaveProperty('requestRejected');
+  });
+
+  it('adds no flag to a request without tools', async () => {
+    const { record } = await send(400, '{"model":"gpt-4o","messages":[]}');
+    expect(record).not.toHaveProperty('withTools');
+    expect(record).not.toHaveProperty('requestRejected');
+  });
+});

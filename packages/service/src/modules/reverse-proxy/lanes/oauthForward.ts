@@ -12,8 +12,14 @@ import { calculateCost, ratesFor } from '../../../lib/cost.js';
 import { handleProviderResult } from '../execute.js';
 import type { UsageAttribution } from '../attribution.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
+import { toolUsageFlags } from '../../routing/request-content.js';
 import type { FastifyBaseLogger } from 'fastify';
 import { bareUpstreamName } from '../../provider/model-name.js';
+
+/** Classification of a pass-through answer that failed with an HTTP status, for the tool flags of its usage record (ROUT-1128). */
+function refusalFault(ok: boolean, status: number, body: unknown) {
+  return ok ? undefined : classifyUpstreamError(new Error(`Upstream returned ${status}`), { status, body });
+}
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
 function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
@@ -230,6 +236,7 @@ export async function forwardAnthropicOAuth(
     void trackUsage({
       ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
+      ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
@@ -261,6 +268,7 @@ export async function forwardAnthropicOAuth(
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
@@ -349,6 +357,7 @@ export async function forwardAnthropicApiKey(
     void trackUsage({
       ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
+      ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
@@ -372,6 +381,7 @@ export async function forwardAnthropicApiKey(
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',

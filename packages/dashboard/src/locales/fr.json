@@ -680,6 +680,9 @@
         "skipped": "le modèle de décision n'a pas été consulté ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Requête avec outils",
+        "toolCalls": "Appels avec outils",
+        "toolErrorRate": "Taux d'erreur avec outils",
         "window": "Fenêtre",
         "expected": "Utilisation prévue",
         "used": "Utilisé",
@@ -3016,6 +3019,7 @@
           "status": "Statut",
           "circuit": "Disjoncteur",
           "errorRate": "Taux d'erreur (5m)",
+          "toolErrorRate": "Taux d'erreur avec outils (5 min)",
           "p95Latency": "Latence P95 (1h)",
           "requests": "Requêtes (1h)",
           "lastSuccess": "Dernier succès",

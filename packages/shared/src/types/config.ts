@@ -5,6 +5,7 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
+import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
@@ -2259,6 +2260,33 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/**
+ * Health of one model for requests with tools, over the last five minutes (ROUT-1128).
+ * `null` on ModelHealth.toolRequests means no such request in the window: no data, not 0.
+ */
+export interface ToolRequestHealth {
+  total: number;
+  errors: number;
+  errorRate: number;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+}
+
+/** Per-model operational status returned by GET /api/health/providers (and the health MCP tool). */
+export interface ModelHealth {
+  modelId: string;
+  name: string;
+  provider: string;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+  errorRate: number;
+  p95LatencyMs: number | null;
+  requestsLastHour: number;
+  lastSuccessAt: string | null;
+  circuitState: ResilienceState;
+  cooldownUntil: number | null;
+  lockoutUntil: number | null;
+  toolRequests: ToolRequestHealth | null;
+}
+
 export interface UsageRecord {
   id: string;
   timestamp: string; // ISO 8601
@@ -2294,6 +2322,16 @@ export interface UsageRecord {
    * never got all of it (ROUT-563).
    */
   clientAborted?: true;
+  /**
+   * The request carried tool definitions (`tools`). Absent = no tools, or a record written before 0.6.2.
+   * Health scores the tool class (requests with tools) on these records separately (ROUT-1128).
+   */
+  withTools?: true;
+  /**
+   * Set on an `error` record for a request with tools when the provider rejected the request itself
+   * (`invalid-request`, HTTP 400). Counted as a model fault only in the tool class (ROUT-1128).
+   */
+  requestRejected?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

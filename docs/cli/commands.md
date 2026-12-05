@@ -3473,6 +3473,8 @@ routerly mcp tools
 ├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
 │ get_metrics_snapshot         │ read  │ observability.registry │ report:read  │
 ├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_model_health             │ read  │ usage.tracker          │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
 │ list_routers                 │ read  │ config.store           │ router:read  │
 ├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
 │ get_router                   │ read  │ config.store           │ router:read  │
@@ -3813,6 +3815,14 @@ routerly service status [--json]
 ```
 
 Same as `routerly status`. The output ends with one `Listening at:` line per address the service is reachable at (every IPv4 interface when bound to `0.0.0.0`, the single bind address otherwise).
+
+### `routerly service health`
+
+```
+routerly service health [--json]
+```
+
+Prints the provider health table: status, error rate, the tool error rate (requests that carried tools, five minutes; `no data` when there were none), p95 latency, requests in the last hour and the last success. `--json` returns the same fields as `GET /api/health/providers`, with `toolRequests` set to `null` when the model had no request with tools. Needs `report:read`.
 
 ### `routerly service configure`
 

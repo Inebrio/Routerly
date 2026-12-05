@@ -1047,3 +1047,28 @@ describe('streamOpenAIOAuthChunks — usage attribution (ROUT-948)', () => {
     expect(mockTrackUsage).not.toHaveBeenCalled()
   })
 })
+
+describe('streamOpenAIOAuthChunks — requests with tools (ROUT-1128)', () => {
+  const tools = [{ type: 'function', function: { name: 'f', parameters: { type: 'object' } } }]
+  const drain = async (body: Record<string, unknown>) => {
+    for await (const _ of streamOpenAIOAuthChunks(body, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined } })) { /* drain */ }
+  }
+
+  beforeEach(() => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockTrackUsage.mockClear()
+  })
+
+  it('marks the upstream 400 on a request with tools', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 400, text: async () => 'tools are not supported', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('400')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', withTools: true, requestRejected: true }))
+  })
+
+  it('keeps a 500 as a model fault', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('500')
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ withTools: true })
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('requestRejected')
+  })
+})

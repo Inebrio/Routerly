@@ -680,6 +680,9 @@
         "skipped": "فیصلہ ماڈل سے نہیں پوچھا گیا ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ٹول والی درخواست",
+        "toolCalls": "ٹول والی کالز",
+        "toolErrorRate": "ٹول کے ساتھ خرابی کی شرح",
         "window": "ونڈو",
         "expected": "متوقع استعمال",
         "used": "استعمال شدہ",
@@ -3016,6 +3019,7 @@
           "status": "حالت",
           "circuit": "سرکٹ",
           "errorRate": "خرابی کی شرح (5m)",
+          "toolErrorRate": "ٹول کے ساتھ خرابی کی شرح (5 منٹ)",
           "p95Latency": "P95 لیٹنسی (1h)",
           "requests": "درخواستیں (1h)",
           "lastSuccess": "آخری کامیابی",

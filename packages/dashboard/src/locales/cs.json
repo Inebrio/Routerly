@@ -680,6 +680,9 @@
         "skipped": "rozhodovací model nebyl dotázán ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Požadavek s nástroji",
+        "toolCalls": "Volání s nástroji",
+        "toolErrorRate": "Míra chyb s nástroji",
         "window": "Okno",
         "expected": "Očekávané použití",
         "used": "Použito",
@@ -3016,6 +3019,7 @@
           "status": "Stav",
           "circuit": "Pojistka",
           "errorRate": "Chybovost (5m)",
+          "toolErrorRate": "Míra chyb s nástroji (5 min)",
           "p95Latency": "P95 latence (1h)",
           "requests": "Požadavky (1h)",
           "lastSuccess": "Poslední úspěch",

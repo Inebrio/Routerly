@@ -177,7 +177,7 @@ function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent']);
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -195,6 +195,12 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
   if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
   if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // Health with tools (ROUT-1128): the class series behind the point, shown only for a request with tools.
+  if (detail.requestClass === 'tools') {
+    items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
+    if (detail.classCalls != null) items.push([d('toolCalls'), String(detail.classCalls)]);
+    if (detail.classErrorRate != null) items.push([d('toolErrorRate'), PCT(detail.classErrorRate)]);
+  }
   // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
   for (const [k, v] of Object.entries(detail)) {
     if (!POLICY_DETAIL_KNOWN.has(k) && v != null && v !== '') items.push([k, typeof v === 'object' ? JSON.stringify(v) : String(v)]);
