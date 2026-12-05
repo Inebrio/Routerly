@@ -82,7 +82,7 @@ describe('Call settings translated in every locale', () => {
   }
 });
 
-// ROUT-864 (and ROUT-1065, the two router switches): same model during tool use, and the profile pages (built-in names, per-kind
+// ROUT-864 (and ROUT-1071, the two router inhibitions): same model during tool use, and the profile pages (built-in names, per-kind
 // sentences, summary) are translated in every locale. A text really identical in a language goes in SAME_AS_ENGLISH.
 describe('ROUT-864 texts translated in every locale', () => {
   const dir = join(__dirname, 'locales');
@@ -90,7 +90,7 @@ describe('ROUT-864 texts translated in every locale', () => {
     typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
   const inScope = (k: string) =>
-    /^routers\.general\.form\.(keepModelInToolLoop|allowCacheRewrites|allowCostlierModels)/.test(k) ||
+    /^routers\.general\.form\.(keepModelInToolLoop|inhibitCacheRewrites|inhibitCostlierModels)/.test(k) ||
     k.startsWith('common.trace.toolLoop.') ||
     /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';

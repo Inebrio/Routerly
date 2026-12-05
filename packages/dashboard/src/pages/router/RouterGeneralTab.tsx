@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { Route, Shuffle, Plug } from 'lucide-react';
 import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';
@@ -11,6 +12,7 @@ import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { DOCS_BASE } from '../connectShared';
+import { CACHE_PRICE_ANCHOR, RouterCacheLimits } from '../../components/RouterCacheLimits';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -39,8 +41,8 @@ export function RouterGeneralTab() {
   const [alertError, setAlertError] = useState({ shown: false, attempt: 0 });
   const { can } = useAuth();
   const canWrite = can('router:write');
-  // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision.
   const canManageOptimizers = can('optimizers:manage');
+  const focusCacheLimits = useLocation().hash === `#${CACHE_PRICE_ANCHOR}`;
 
   const [form, setForm] = useState({
     name: '',
@@ -50,8 +52,8 @@ export function RouterGeneralTab() {
     quotaPriority: false,
     quotaLastResort: false,
     keepModelInToolLoop: false,
-    allowCacheRewrites: false,
-    allowCostlierModels: false,
+    inhibitCacheRewrites: false,
+    inhibitCostlierModels: false,
     notifyChannels: [] as string[],
     quotaAlertEnabled: false,
     quotaAlertTokens: '',
@@ -76,8 +78,8 @@ export function RouterGeneralTab() {
         quotaPriority: router.quotaPriority === true,
         quotaLastResort: router.quotaLastResort === true,
         keepModelInToolLoop: router.keepModelInToolLoop === true,
-        allowCacheRewrites: router.allowCacheRewrites === true,
-        allowCostlierModels: router.allowCostlierModels === true,
+        inhibitCacheRewrites: router.inhibitCacheRewrites === true,
+        inhibitCostlierModels: router.inhibitCostlierModels === true,
         notifyChannels: router.notifications?.channels ?? [],
         quotaAlertEnabled: router.quotaConsumptionAlert?.enabled === true,
         quotaAlertTokens: router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '',
@@ -93,8 +95,8 @@ export function RouterGeneralTab() {
     form.quotaPriority !== (/* v8 ignore next */ router?.quotaPriority === true) ||
     form.quotaLastResort !== (/* v8 ignore next */ router?.quotaLastResort === true) ||
     form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
-    form.allowCacheRewrites !== (/* v8 ignore next */ router?.allowCacheRewrites === true) ||
-    form.allowCostlierModels !== (/* v8 ignore next */ router?.allowCostlierModels === true) ||
+    form.inhibitCacheRewrites !== (/* v8 ignore next */ router?.inhibitCacheRewrites === true) ||
+    form.inhibitCostlierModels !== (/* v8 ignore next */ router?.inhibitCostlierModels === true) ||
     form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join() ||
     form.quotaAlertEnabled !== (/* v8 ignore next */ router?.quotaConsumptionAlert?.enabled === true) ||
     form.quotaAlertTokens !== (router?.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
@@ -128,9 +130,11 @@ export function RouterGeneralTab() {
         quotaPriority: form.quotaPriority,
         quotaLastResort: form.quotaLastResort,
         keepModelInToolLoop: form.keepModelInToolLoop,
-        allowCostlierModels: form.allowCostlierModels,
-        // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
-        ...(canManageOptimizers ? { allowCacheRewrites: form.allowCacheRewrites } : {}),
+        ...((router.kind ?? 'router') === 'router' ? {
+          inhibitCostlierModels: form.inhibitCostlierModels,
+          // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
+          ...(canManageOptimizers ? { inhibitCacheRewrites: form.inhibitCacheRewrites } : {}),
+        } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
         ...((router.kind ?? 'router') === 'router' && alertChanged ? { quotaConsumptionAlert: nextAlert } : {}),
       };
@@ -138,9 +142,9 @@ export function RouterGeneralTab() {
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
       const savedAlert = alertChanged ? nextAlert : storedAlert;
-      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, allowCacheRewrites: canManageOptimizers ? form.allowCacheRewrites : router.allowCacheRewrites === true, allowCostlierModels: form.allowCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, inhibitCacheRewrites: canManageOptimizers ? form.inhibitCacheRewrites : router.inhibitCacheRewrites === true, inhibitCostlierModels: form.inhibitCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, allowCacheRewrites: updated.allowCacheRewrites, allowCostlierModels: updated.allowCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, inhibitCacheRewrites: updated.inhibitCacheRewrites, inhibitCostlierModels: updated.inhibitCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -214,36 +218,15 @@ export function RouterGeneralTab() {
               label={t('routers.general.form.quotaLastResortToggle')}
             />
           </div>
-          <div className="form-group">
-            <label className="form-label">{t('routers.general.form.allowCacheRewrites')}</label>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-              {t('routers.general.form.allowCacheRewritesHint')}
-            </p>
-            <Toggle
-              checked={form.allowCacheRewrites}
-              disabled={!canWrite || !canManageOptimizers}
-              onChange={allowCacheRewrites => setForm(f => ({ ...f, allowCacheRewrites }))}
-              label={t('routers.general.form.allowCacheRewritesToggle')}
-            />
-            {!canManageOptimizers && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('routers.general.form.allowCacheRewritesNoPermission')}</p>}
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t('routers.general.form.allowCostlierModels')}</label>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-              {t('routers.general.form.allowCostlierModelsHint')}
-            </p>
-            <Toggle
-              checked={form.allowCostlierModels}
-              disabled={!canWrite}
-              onChange={allowCostlierModels => setForm(f => ({ ...f, allowCostlierModels }))}
-              label={t('routers.general.form.allowCostlierModelsToggle')}
-            />
-          </div>
           </ReadOnlyFieldset>
           </>
         )}
 
-        <AdvancedSettings key={alertError.attempt} forceOpen={alertError.shown}>
+        {/* An inhibition saved on is not a default: it must be in view (as in the Compactor tab). */}
+        <AdvancedSettings
+          key={alertError.attempt}
+          forceOpen={alertError.shown || ((router.kind ?? 'router') === 'router' && (focusCacheLimits || router.inhibitCacheRewrites === true || router.inhibitCostlierModels === true))}
+        >
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
               <div className="form-group">
@@ -329,7 +312,22 @@ export function RouterGeneralTab() {
                   />
                 </div>
               )}
+              </div>
+              </ReadOnlyFieldset>
 
+              {(router.kind ?? 'router') === 'router' && (
+                <RouterCacheLimits
+                  inhibitCacheRewrites={form.inhibitCacheRewrites}
+                  inhibitCostlierModels={form.inhibitCostlierModels}
+                  onChange={patch => setForm(f => ({ ...f, ...patch }))}
+                  canWrite={canWrite}
+                  canManageOptimizers={canManageOptimizers}
+                  focus={focusCacheLimits}
+                />
+              )}
+
+              <ReadOnlyFieldset readOnly={!canWrite}>
+              <div>
               {(router.kind ?? 'router') === 'router' && (
                 <>
                   <div className="form-group" style={{ marginBottom: 8 }}>
