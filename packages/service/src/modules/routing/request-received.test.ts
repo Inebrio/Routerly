@@ -9,6 +9,12 @@ describe('clientRequestSettings (ROUT-1102)', () => {
   it('chat: max_tokens when max_completion_tokens is absent', () => {
     expect(clientRequestSettings({ max_tokens: 300 }, 'chat')).toEqual({ maxOutputTokens: 300 })
   })
+  it('chat: max_completion_tokens null falls back to max_tokens, as before (return 1)', () => {
+    expect(clientRequestSettings({ max_completion_tokens: null, max_tokens: 300 }, 'chat')).toEqual({ maxOutputTokens: 300 })
+    expect(clientSentSettings({ max_completion_tokens: null, max_tokens: 300 }, 'chat').maxOutputTokens).toBe(true)
+    expect(clientSentSettings({ max_completion_tokens: 200, max_tokens: null }, 'chat').maxOutputTokens).toBe(true)
+    expect(clientSentSettings({ max_completion_tokens: null, max_tokens: null }, 'chat').maxOutputTokens).toBe(false)
+  })
   it('responses: reasoning.effort, text.verbosity, max_output_tokens', () => {
     expect(clientRequestSettings({ reasoning: { effort: 'medium' }, text: { verbosity: 'high' }, max_output_tokens: 2048 }, 'responses'))
       .toEqual({ effort: 'medium', verbosity: 'high', maxOutputTokens: 2048 })
