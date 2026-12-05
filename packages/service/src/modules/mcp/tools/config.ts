@@ -1,4 +1,4 @@
-import type { ProviderConnection } from '@routerly/shared'
+import type { LegacyRouterSwitches, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
 import { connectionView } from './connection-view.js'
@@ -9,7 +9,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY }
 export const getRouterConfigTool: McpToolEntry = {
   name: 'get_router_config',
   description:
-    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Token values are never returned. Requires the 'router:read' permission.",
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Token values are never returned. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -18,7 +18,11 @@ export const getRouterConfigTool: McpToolEntry = {
     const { routerId } = (input ?? {}) as { routerId?: string }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
-    return apiResult(await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`))
+    const res = await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`)
+    if (res.status >= 400) return apiResult(res)
+    // ROUT-1149: MCP states each switch once; the deprecated allow* aliases stay on the API only.
+    const { allowCacheRewrites: _cache, allowCostlierModels: _costlier, ...router } = res.body as RouterConfig & LegacyRouterSwitches
+    return jsonResult(router)
   },
 }
 

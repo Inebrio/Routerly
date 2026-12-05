@@ -28,7 +28,7 @@ const model = (name: string, perMillion: number, extra: Partial<ModelConfig> = {
 })
 const router = (models: ModelConfig[], extra: Partial<RouterConfig> = {}): RouterConfig => {
   const id = `r-${randomUUID()}`
-  return { id, name: id, tokens: [], members: [], models: models.map((m) => ({ modelId: m.id })), policies: [], ...extra }
+  return { id, name: id, tokens: [], members: [], models: models.map((m) => ({ modelId: m.id })), policies: [], inhibitCostlierModels: true, ...extra }
 }
 
 async function run(candidates: RouterConfig[], models: ModelConfig[], requested: string) {
@@ -72,7 +72,7 @@ describe('orchestrator: each candidate router applies its own price ceiling (ROU
     const sonnet = model('sonnet', 3, { limits: [{ metric: 'calls', windowType: 'period', period: 'daily', value: 1 }] })
     const opus = model('opus', 15)
     const first = router([sonnet, opus])
-    const second = router([sonnet, opus], { allowCostlierModels: true })
+    const second = router([sonnet, opus], { inhibitCostlierModels: false })
     // The requested model has already used its one call of the day on the first router.
     await appendUsageRecord({ id: randomUUID(), timestamp: new Date().toISOString(), routerId: first.id, modelId: sonnet.id, inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 1, outcome: 'success' })
     await appendUsageRecord({ id: randomUUID(), timestamp: new Date().toISOString(), routerId: second.id, modelId: sonnet.id, inputTokens: 1, outputTokens: 1, cost: 0, latencyMs: 1, outcome: 'success' })

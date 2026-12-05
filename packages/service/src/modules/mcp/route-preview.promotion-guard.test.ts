@@ -16,7 +16,7 @@ import { buildMcpServer } from './server.js'
 const model = (id: string, perMillion: number): ModelConfig => ({
   id, name: id, provider: 'openai', endpoint: 'https://api.openai.com/v1', cost: { inputPerMillion: perMillion, outputPerMillion: perMillion },
 })
-const router: RouterConfig = { id: 'guard-r', name: 'Guarded', tokens: [], members: [], models: [{ modelId: 'p/cheap' }, { modelId: 'p/dear' }], policies: [] }
+const router: RouterConfig = { id: 'guard-r', name: 'Guarded', tokens: [], members: [], models: [{ modelId: 'p/cheap' }, { modelId: 'p/dear' }], policies: [], inhibitCostlierModels: true }
 
 /** Calls route_preview through the real MCP server and the real routing. */
 async function preview(permissions: Permission[]) {

@@ -49,7 +49,7 @@ export async function requestHasPromptCache(
 }
 
 export const CACHE_SKIP_REASON =
-  'Skipped to keep the prompt cache: this step rewrites the start of the conversation. Allow cache rewrites on the router to run it.'
+  'Skipped to keep the prompt cache: this step rewrites the start of the conversation. The router inhibits cache rewrites.'
 
 export interface OptimizerCachePreview {
   mode: OptimizerCacheMode
@@ -60,7 +60,7 @@ export interface OptimizerCachePreview {
 export async function previewOptimizerCache(router: RouterConfig, requestedModel: string | undefined): Promise<OptimizerCachePreview | undefined> {
   const enabled = (router.optimizers?.steps ?? []).filter((s) => s.enabled)
   if (enabled.length === 0) return undefined
-  const mode = optimizerCacheMode(await requestHasPromptCache(router, undefined, requestedModel), router.allowCacheRewrites)
+  const mode = optimizerCacheMode(await requestHasPromptCache(router, undefined, requestedModel), router.inhibitCacheRewrites)
   return {
     mode,
     steps: enabled.map((s) => ({

@@ -109,7 +109,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that does not allow costlier models (allowCostlierModels false), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router allows cache rewrites) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -383,8 +383,8 @@ const publicRouter = (r: RouterConfig) => ({
   // Null = no alert configured (ROUT-1062).
   quotaConsumptionAlert: r.quotaConsumptionAlert ?? null,
   keepModelInToolLoop: r.keepModelInToolLoop === true,
-  allowCacheRewrites: r.allowCacheRewrites === true,
-  allowCostlierModels: r.allowCostlierModels === true,
+  inhibitCacheRewrites: r.inhibitCacheRewrites === true,
+  inhibitCostlierModels: r.inhibitCostlierModels === true,
 })
 
 /**
@@ -396,7 +396,7 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -417,7 +417,7 @@ export const listRoutersTool: McpToolEntry = {
 export const getRouterTool: McpToolEntry = {
   name: 'get_router',
   description:
-    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, allowCacheRewrites, allowCostlierModels). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

@@ -15637,14 +15637,15 @@ describe('Optimizers API', () => {
   })
 
   it.each([
-    [false, 'protected', 'prompt-cache'],
-    [true, 'rewrite', undefined],
-  ])('POST /api/optimizers/preview on a model with prompt cache, allowCacheRewrites %s (ROUT-1068)', async (allow, cacheMode, skipCode) => {
+    [true, 'protected', 'prompt-cache'],
+    [false, 'rewrite', undefined],
+    [undefined, 'rewrite', undefined],
+  ])('POST /api/optimizers/preview on a model with prompt cache, inhibitCacheRewrites %s (ROUT-1068)', async (inhibit, cacheMode, skipCode) => {
     installFakeRegistry()
     authAs(adminUser)
     const users = mockReadConfig.getMockImplementation()!
     mockReadConfig.mockImplementation(async (t: any) => {
-      if (t === 'routers') return [{ ...router, allowCacheRewrites: allow }] as any
+      if (t === 'routers') return [{ ...router, inhibitCacheRewrites: inhibit }] as any
       if (t === 'connections') return [{ id: 'c1', providerId: 'anthropic', label: 'a', credentials: {}, enabled: true }] as any
       if (t === 'instances') return [{ id: 'anthropic/claude', connectionId: 'c1', upstreamModelId: 'anthropic/claude', cost: { inputPerMillion: 3, outputPerMillion: 15 }, contextWindow: 200000 }] as any
       return users(t)
@@ -15664,7 +15665,7 @@ describe('Optimizers API', () => {
     const body = res.json() as { cacheMode: string; perStep: Array<{ skipCode?: string; skipReason?: string; before: number; after: number }> }
     expect(body.cacheMode).toBe(cacheMode)
     expect(body.perStep[0]!.skipCode).toBe(skipCode)
-    expect(body.perStep[0]!.after < body.perStep[0]!.before).toBe(allow)
+    expect(body.perStep[0]!.after < body.perStep[0]!.before).toBe(inhibit !== true)
   })
 
   it('POST /api/optimizers/preview without steps runs the assigned profile, not the custom steps (ROUT-440)', async () => {
@@ -16576,7 +16577,7 @@ describe('router optimizersEnabled switch (ROUT-923)', () => {
   })
 })
 
-describe('router allowCacheRewrites and allowCostlierModels (ROUT-1065)', () => {
+describe('router inhibitCacheRewrites and inhibitCostlierModels (ROUT-1149)', () => {
   const operatorRole = { id: 'operator', name: 'Operator', permissions: ['router:read', 'router:write', 'optimizers:read', 'optimizers:manage'] }
   const writeOnlyRole = { id: 'wo', name: 'WO', permissions: ['router:write'] }
   const viewerRole = { id: 'viewer', name: 'Viewer', permissions: ['router:read'] }
@@ -16584,71 +16585,127 @@ describe('router allowCacheRewrites and allowCostlierModels (ROUT-1065)', () => 
   const roles = [operatorRole, writeOnlyRole, viewerRole]
 
   /** Runs one request as `user` (admin by default). `stored` is the router already saved, for PUT and GET. */
-  const call = async (method: 'GET' | 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, user: any = adminUser) => {
+  const call = async (method: 'GET' | 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, user: any = adminUser, path?: string) => {
     setupAdminAuth()
     mockVerifyToken.mockReturnValue({ sub: user.id } as any)
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [user, adminUser, userWith('wo'), userWith('viewer'), userWith('operator')]
       if (t === 'roles') return [{ id: 'admin', name: 'Admin', permissions: ['router:read', 'router:write', 'optimizers:read', 'optimizers:manage'] }, ...roles]
-      if (t === 'routers') return method === 'GET' || method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
+      if (t === 'routers') return method !== 'POST' ? [{ id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [], ...stored }] : []
       return []
     })
     mockWriteConfig.mockResolvedValue(undefined)
     const app = await buildApp()
-    const url = method === 'POST' ? '/api/routers' : method === 'GET' ? '/api/routers' : '/api/routers/r1'
+    const url = path ?? (method === 'PUT' ? '/api/routers/r1' : '/api/routers')
+    mockWriteConfig.mockClear()
     const res = await app.inject({ method, url, headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, ...(payload === undefined ? {} : { payload: JSON.stringify(payload) }) })
     await app.close()
     return res
   }
 
-  it('admin PUT persists both booleans and GET returns them', async () => {
-    const put = await call('PUT', { name: 'R', allowCacheRewrites: true, allowCostlierModels: true })
-    expect(put.statusCode).toBe(200)
-    expect(put.json().allowCacheRewrites).toBe(true)
-    expect(put.json().allowCostlierModels).toBe(true)
-    const got = await call('GET', undefined, { allowCacheRewrites: true, allowCostlierModels: true })
-    expect(got.json()[0]).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: true })
+  /** The router as the last write saved it. */
+  const saved = (name: string) => (mockWriteConfig.mock.calls.filter((c) => c[0] === 'routers').at(-1)![1] as any[]).find((r) => r.name === name)
+
+  const NOTHING_INHIBITED = { inhibitCacheRewrites: false, inhibitCostlierModels: false, allowCacheRewrites: true, allowCostlierModels: true }
+  const ALL_INHIBITED = { inhibitCacheRewrites: true, inhibitCostlierModels: true, allowCacheRewrites: false, allowCostlierModels: false }
+
+  it('a router saved without the switches reads as not inhibited, on the list and on one router', async () => {
+    expect((await call('GET', undefined, {})).json()[0]).toMatchObject(NOTHING_INHIBITED)
+    expect((await call('GET', undefined, {}, adminUser, '/api/routers/r1')).json()).toMatchObject(NOTHING_INHIBITED)
   })
 
-  it('reads false for a router saved before the fields existed, and POST stores them as given', async () => {
-    const got = await call('GET', undefined, {})
-    expect(got.json()[0]).toMatchObject({ allowCacheRewrites: false, allowCostlierModels: false })
-    const created = await call('POST', { name: 'New', models: [], allowCacheRewrites: true, allowCostlierModels: false })
+  it('POST without the switches stores neither and answers not inhibited', async () => {
+    const created = await call('POST', { name: 'Plain', models: [] })
     expect(created.statusCode).toBe(201)
-    expect(created.json()).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: false })
-    expect((await call('POST', { name: 'Plain', models: [] })).json()).toMatchObject({ allowCacheRewrites: false, allowCostlierModels: false })
+    expect(created.json()).toMatchObject(NOTHING_INHIBITED)
+    for (const key of Object.keys(NOTHING_INHIBITED)) expect(saved('Plain')).not.toHaveProperty(key)
   })
 
-  it('PUT without the fields keeps the stored values', async () => {
-    const stored = { allowCacheRewrites: true, allowCostlierModels: true }
-    const res = await call('PUT', { name: 'R2' }, stored)
-    expect(res.json()).toMatchObject({ allowCacheRewrites: true, allowCostlierModels: true })
+  it('POST and PUT store inhibit*, and every response states both names', async () => {
+    const created = await call('POST', { name: 'New', models: [], inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(created.statusCode).toBe(201)
+    expect(created.json()).toMatchObject(ALL_INHIBITED)
+    expect(saved('New')).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    const put = await call('PUT', { name: 'R', inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(put.statusCode).toBe(200)
+    expect(put.json()).toMatchObject(ALL_INHIBITED)
+    expect(saved('R')).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect((await call('GET', undefined, { inhibitCacheRewrites: true, inhibitCostlierModels: true })).json()[0]).toMatchObject(ALL_INHIBITED)
   })
 
-  it('allowCacheRewrites needs optimizers:manage: admin and operator 200, router:write alone 403, read-only 403', async () => {
-    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, adminUser)).statusCode).toBe(200)
-    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('operator'))).statusCode).toBe(200)
-    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('wo'))).statusCode).toBe(403)
-    expect((await call('PUT', { name: 'R', allowCacheRewrites: true }, {}, userWith('viewer'))).statusCode).toBe(403)
-    expect((await call('POST', { name: 'X', allowCacheRewrites: true }, {}, userWith('wo'))).statusCode).toBe(403)
-    expect((await call('POST', { name: 'X', allowCacheRewrites: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+  it.each([
+    [false, true],
+    [true, false],
+  ])('the deprecated allow* = %s is stored as inhibit* = %s, on POST and PUT, and never stored itself', async (allow, inhibit) => {
+    for (const [m, name] of [['POST', 'Old'], ['PUT', 'R']] as const) {
+      const res = await call(m, { name, models: [], allowCacheRewrites: allow, allowCostlierModels: allow })
+      expect(res.statusCode).toBe(m === 'POST' ? 201 : 200)
+      expect(res.json()).toMatchObject({ inhibitCacheRewrites: inhibit, inhibitCostlierModels: inhibit, allowCacheRewrites: allow, allowCostlierModels: allow })
+      expect(saved(name)).toMatchObject({ inhibitCacheRewrites: inhibit, inhibitCostlierModels: inhibit })
+      expect(saved(name)).not.toHaveProperty('allowCacheRewrites')
+      expect(saved(name)).not.toHaveProperty('allowCostlierModels')
+    }
   })
 
-  it('allowCostlierModels needs router:write only: router:write alone 200, read-only 403', async () => {
-    expect((await call('PUT', { name: 'R', allowCostlierModels: true }, {}, userWith('wo'))).statusCode).toBe(200)
-    expect((await call('PUT', { name: 'R', allowCostlierModels: true }, {}, userWith('viewer'))).statusCode).toBe(403)
-    expect((await call('POST', { name: 'X', allowCostlierModels: true }, {}, userWith('wo'))).statusCode).toBe(201)
-    expect((await call('POST', { name: 'X', allowCostlierModels: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+  it('saving back what GET returned, as the current dashboard does, inhibits nothing', async () => {
+    const { allowCacheRewrites, allowCostlierModels } = (await call('GET', undefined, {})).json()[0]
+    const res = await call('PUT', { name: 'R', allowCacheRewrites, allowCostlierModels })
+    expect(res.json()).toMatchObject(NOTHING_INHIBITED)
+    // The whole object sent back, both names included, is accepted too.
+    expect((await call('PUT', { name: 'R', ...ALL_INHIBITED })).json()).toMatchObject(ALL_INHIBITED)
   })
 
-  it('rejects a non-boolean with 400 validation_failed and the field path, on POST and PUT', async () => {
+  it('PUT without the switches keeps the stored values', async () => {
+    const res = await call('PUT', { name: 'R2' }, { inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(res.json()).toMatchObject(ALL_INHIBITED)
+    expect(saved('R2')).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true })
+  })
+
+  describe.each(['inhibitCacheRewrites', 'allowCacheRewrites'])('%s needs optimizers:manage', (field) => {
+    it.each([true, false])('value %s: admin and operator pass, router:write alone and read-only get 403', async (value) => {
+      expect((await call('PUT', { name: 'R', [field]: value }, {}, adminUser)).statusCode).toBe(200)
+      expect((await call('PUT', { name: 'R', [field]: value }, {}, userWith('operator'))).statusCode).toBe(200)
+      expect((await call('POST', { name: 'X', [field]: value }, {}, userWith('operator'))).statusCode).toBe(201)
+      for (const role of ['wo', 'viewer']) {
+        for (const m of ['PUT', 'POST'] as const) {
+          expect((await call(m, { name: 'X', [field]: value }, {}, userWith(role))).statusCode).toBe(403)
+          expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+        }
+      }
+    })
+  })
+
+  describe.each(['inhibitCostlierModels', 'allowCostlierModels'])('%s needs router:write only', (field) => {
+    it('router:write alone passes, read-only gets 403', async () => {
+      expect((await call('PUT', { name: 'R', [field]: true }, {}, userWith('wo'))).statusCode).toBe(200)
+      expect((await call('POST', { name: 'X', [field]: true }, {}, userWith('wo'))).statusCode).toBe(201)
+      expect((await call('PUT', { name: 'R', [field]: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+      expect((await call('POST', { name: 'X', [field]: true }, {}, userWith('viewer'))).statusCode).toBe(403)
+    })
+  })
+
+  it.each(['inhibitCacheRewrites', 'inhibitCostlierModels', 'allowCacheRewrites', 'allowCostlierModels'])('rejects a non-boolean %s with 400 validation_failed and the field path, on POST and PUT', async (field) => {
     for (const m of ['POST', 'PUT'] as const) {
-      const cache = await call(m, { name: 'X', allowCacheRewrites: 'yes' })
-      expect(cache.statusCode).toBe(400)
-      expect(cache.json()).toEqual({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] })
-      const costlier = await call(m, { name: 'X', allowCostlierModels: 1 })
-      expect(costlier.statusCode).toBe(400)
-      expect(costlier.json()).toEqual({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] })
+      for (const value of ['yes', 1, null]) {
+        const res = await call(m, { name: 'X', [field]: value })
+        expect(res.statusCode).toBe(400)
+        expect(res.json()).toEqual({ error: 'validation_failed', message: `Invalid ${field}`, fields: [{ path: field, message: 'expected a boolean' }] })
+        expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+      }
+    }
+  })
+
+  it.each([
+    ['allowCacheRewrites', 'inhibitCacheRewrites'],
+    ['allowCostlierModels', 'inhibitCostlierModels'],
+  ])('rejects %s and %s saying different things with 400, and writes nothing', async (legacy, field) => {
+    for (const m of ['POST', 'PUT'] as const) {
+      for (const value of [true, false]) {
+        const res = await call(m, { name: 'X', [legacy]: value, [field]: value })
+        expect(res.statusCode).toBe(400)
+        expect(res.json()).toEqual({ error: 'validation_failed', message: `${legacy} contradicts ${field}`, fields: [{ path: legacy, message: `must be the opposite of ${field}, or left out` }] })
+        expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+      }
     }
   })
 })

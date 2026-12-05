@@ -20,7 +20,7 @@ const MODELS = [
 ] as ModelConfig[]
 
 const router = (over: Partial<RouterConfig> = {}): RouterConfig =>
-  ({ id: 'r', name: 'r', models: [{ modelId: 'anthropic/y' }], tokens: [], ...over }) as RouterConfig
+  ({ id: 'r', name: 'r', models: [{ modelId: 'anthropic/y' }], tokens: [], inhibitCacheRewrites: true, ...over }) as RouterConfig
 
 beforeEach(async () => {
   resetSentPrefixStore()
@@ -103,9 +103,12 @@ describe('optimizer.apply and the prompt cache', () => {
     expect(again.details('optimizer:step')[0]).toMatchObject({ id: 'rtk', outcome: 'skipped', reason: 'no-new-messages' })
   })
 
-  it('with cache rewrites allowed runs everything and says the cache may be lost', async () => {
+  it.each([
+    ['absent (the default)', undefined],
+    ['false', false],
+  ])('with inhibitCacheRewrites %s runs everything and says the cache may be lost', async (_name, inhibitCacheRewrites) => {
     const { apply } = await pipeline()
-    const { ctx, details } = ctxFor({ allowCacheRewrites: true })
+    const { ctx, details } = ctxFor({ inhibitCacheRewrites } as Partial<RouterConfig>)
     await apply.run(ctx)
     expect(details('optimizer:cache')).toEqual([{ mode: 'rewrite' }])
     expect(details('optimizer:step')[0]).toMatchObject({ id: 'rtk', outcome: 'applied', cacheMayBeLost: true })

@@ -376,7 +376,7 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ## No promotion beyond the requested model
 
-On a Router of kind `router`, the model the client asks for is a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. This is the default. A Router that may promote sets **Allow serving a costlier model** (`allowCostlierModels: true`, `routerly router edit <router> --allow-costlier-models`).
+A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --no-allow-costlier-models`, or **Allow serving a costlier model** turned off in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
 **Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
 
@@ -396,7 +396,7 @@ If the name designates several models (several connections of one model), the ce
 
 **Orchestrators and passthrough routers.** Under an [Orchestrator](#orchestrator) each candidate Router applies its own setting to its own models; a candidate left with nothing within the ceiling fails like any candidate and the next one is tried; a candidate that does not have the requested model sets no ceiling. A [Passthrough](#passthrough) Router is not affected: it forwards the model the client names and chooses nothing.
 
-**Upgrade.** Nothing stored changes. At the first start after the upgrade the log lists, once, the Routers in which the rule can leave a model out.
+**Upgrade.** No Router is capped until the switch is set. Routers saved by a 0.6.2 development build with `allowCacheRewrites` / `allowCostlierModels` lose those fields at the next start (`routers.json` is backed up and the log names them) and inhibit nothing.
 
 ## Orchestrators and passthrough routers
 

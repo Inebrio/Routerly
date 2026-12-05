@@ -741,6 +741,16 @@ describe('router show', () => {
     expect(lines.join('\n')).not.toContain('Same model during tool use');
   });
 
+  it('shows the inhibit switches as on when stored, whatever the deprecated aliases say (ROUT-1149)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, inhibitCacheRewrites: true, inhibitCostlierModels: true, allowCacheRewrites: false, allowCostlierModels: false }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('on (optimizers and compactor keep the cached prefix as sent; lift with router edit --allow-cache-rewrites)');
+    expect(out).toContain('on (the requested model is a price ceiling; lift with router edit --allow-costlier-models)');
+  });
+
   it('shows router details with members and tokens', async () => {
     const router = {
       ...baseRouter,
@@ -764,10 +774,11 @@ describe('router show', () => {
     expect(out).toContain('health');
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
-    // ROUT-1065: both switches are shown, off when absent
-    expect(out).toContain('Cache rewrites:');
-    expect(out).toContain('off (change with router edit --allow-cache-rewrites)');
-    expect(out).toContain('off (change with router edit --allow-costlier-models)');
+    // ROUT-1149: both inhibit switches are shown, off when absent
+    expect(out).toContain('Inhibit cache rewrites: ');
+    expect(out).toContain('off (a cached prefix may be rewritten; inhibit with router edit --no-allow-cache-rewrites)');
+    expect(out).toContain('Inhibit costlier models: ');
+    expect(out).toContain('off (a costlier model may be served; inhibit with router edit --no-allow-costlier-models)');
     expect(out).toContain('off (every tool step is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');

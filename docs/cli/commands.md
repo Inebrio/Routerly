@@ -739,10 +739,10 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
-| `--allow-cache-rewrites` | Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default). Needs the `optimizers:manage` permission on the server |
-| `--no-allow-cache-rewrites` | Never rewrite the cached part of a conversation on this router (default). Both flags together are an error |
-| `--allow-costlier-models` | Let this router serve a model more expensive than the one the client asked for (off by default) |
-| `--no-allow-costlier-models` | Never serve a costlier model than the one asked for on this router (default). Both flags together are an error |
+| `--allow-cache-rewrites` | Do not inhibit cache rewrites: the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache (default). Needs the `optimizers:manage` permission on the server |
+| `--no-allow-cache-rewrites` | Inhibit cache rewrites: never rewrite the cached part of a conversation on this router. Needs `optimizers:manage`. Both flags together are an error |
+| `--allow-costlier-models` | Do not inhibit costlier models: the router may serve a model more expensive than the one the client asked for (default). Needs `router:write` |
+| `--no-allow-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for. `router show` prints both states as **Inhibit cache rewrites** and **Inhibit costlier models**. Both flags together are an error |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -2538,8 +2538,8 @@ routerly optimizers preview Test --fixture long-context-en --model ollama/qwen3:
 
 When a provider with prompt cache can serve the sample (the `--model`, or one
 of the router's candidates), a `Prompt cache:` line precedes the table:
-``protected: steps that move the prefix are skipped (allow them with `routerly router edit <router> --allow-cache-rewrites`)``
-or `rewrites allowed: the cached prefix may be lost`. The skipped steps say so in **Note**, and
+``protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --allow-cache-rewrites`)``
+or `rewrites not inhibited: the cached prefix may be lost` (the default). The skipped steps say so in **Note**, and
 `--json` carries `cacheMode` and `perStep[].skipCode`. See
 [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache).
 

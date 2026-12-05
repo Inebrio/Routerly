@@ -50,7 +50,7 @@ const STEPS: OptimizerStep[] = [
 const token = (id: string) => ({ id: `tok-${id}`, token: `sk-rt-${id}`, tokenSnippet: 'sk-rt-', createdAt: new Date().toISOString() })
 const router = (id: string, modelId: string, extra: Partial<RouterConfig> = {}): RouterConfig => ({
   id, name: id, models: [{ modelId }], tokens: [token(id)], members: [], policies: [],
-  optimizersEnabled: true, optimizers: { steps: STEPS }, ...extra,
+  optimizersEnabled: true, optimizers: { steps: STEPS }, inhibitCacheRewrites: true, ...extra,
 } as RouterConfig)
 
 beforeAll(async () => {
@@ -85,9 +85,9 @@ beforeAll(async () => {
   await writeConfig('routers', [
     router('cached', 'anthropic/y'),
     router('plain', 'ollama/x'),
-    router('rewriting', 'anthropic/y', { allowCacheRewrites: true }),
+    router('rewriting', 'anthropic/y', { inhibitCacheRewrites: undefined } as unknown as Partial<RouterConfig>),
     router('steered', 'ollama/x', {
-      allowCacheRewrites: false, securityEnabled: true,
+      securityEnabled: true,
       models: [{ modelId: 'anthropic/y' }],
       guardrails: { rules: [{ type: 'topic', enabled: true, inject: true, target: 'request', config: { allowedTopics: 'INVENTORY-ONLY' } }] },
     } as Partial<RouterConfig>),
@@ -230,7 +230,7 @@ describe('prompt cache: the prefix already sent goes out unchanged (ROUT-1068)',
     expect(text(second)).toBe(text(first))
   })
 
-  it('AC4: with allowCacheRewrites the optimizers work on the whole request, as before', async () => {
+  it('AC4: with nothing inhibited (the default) the optimizers work on the whole request', async () => {
     let body!: Body
     for (let turn = 1; turn <= 5; turn++) body = await call('rewriting', conversation(turn))
     expect(text(body)).toContain('[Condensed earlier context]')
