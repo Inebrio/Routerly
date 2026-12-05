@@ -98,7 +98,8 @@ export class OpenAIAdapter implements ProviderAdapter {
     if (!cs) return body;
     return {
       ...body,
-      ...(cs.effort ? { reasoning_effort: cs.effort } : {}),
+      // Effort is reasoning: a call whose reasoning was turned off by a compat rule (ROUT-1057) gets none back.
+      ...(cs.effort && !opts?.thinkingDisabled ? { reasoning_effort: cs.effort } : {}),
       ...(cs.verbosity ? { verbosity: cs.verbosity } : {}),
     };
   }

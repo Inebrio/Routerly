@@ -1,16 +1,20 @@
-import type {
-  ChatCompletionRequest,
-  Message,
-  OptimizerId,
-  OptimizerResult,
-  OptimizerStep,
-  RouterConfig,
+import {
+  optimizerCacheMode,
+  optimizerSkippedByCache,
+  type ChatCompletionRequest,
+  type Message,
+  type OptimizerCacheMode,
+  type OptimizerId,
+  type OptimizerResult,
+  type OptimizerStep,
+  type RouterConfig,
 } from '@routerly/shared'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import type { OptimizerRegistry } from './registry.js'
 import { restoreInPlace } from './core.js'
 import { passesSafetyGate } from './gate.js'
 import { tokensOf } from './messages.js'
+import { CACHE_SKIP_REASON, requestHasPromptCache } from './prompt-cache.js'
 
 /** Per-step token delta produced by a dry-run preview. */
 export interface PreviewStepResult {
@@ -36,6 +40,8 @@ export interface PreviewStepResult {
    * and changed nothing has no reason to give: `before === after` says it all.
    */
   skipReason?: string
+  /** Set when the step is skipped to keep a provider's prompt cache (ROUT-1068); surfaces translate it. */
+  skipCode?: 'prompt-cache'
 }
 
 /** Result of a dry-run optimizer preview over sample messages. */
@@ -45,6 +51,8 @@ export interface PreviewResult {
   perStep: PreviewStepResult[]
   /** The prompt the whole pipeline would forward. Diff it against the sample to see the net effect. */
   messages: Message[]
+  /** How prompt cache affects this pipeline for the named model, or the router's candidates (ROUT-1068). */
+  cacheMode: OptimizerCacheMode
 }
 
 export interface PreviewInput {
@@ -122,6 +130,8 @@ export async function runPreview(input: PreviewInput): Promise<PreviewResult> {
 
   const estimatedTokensBefore = tokensOf(req.messages ?? [])
   const perStep: PreviewStepResult[] = []
+  // The sample is a conversation never sent before: all of it is new, so only the gate applies.
+  const cacheMode = optimizerCacheMode(await requestHasPromptCache(router, undefined, input.model), router.allowCacheRewrites)
 
   for (const step of steps) {
     const before = tokensOf(req.messages ?? [])
@@ -130,7 +140,10 @@ export async function runPreview(input: PreviewInput): Promise<PreviewResult> {
 
     const optimizer = step.enabled ? registry?.get(step.id) : undefined
     let skipReason: string | undefined
-    if (optimizer && !optimizer.supports(ctx)) {
+    const keepsCache = !!optimizer && optimizerSkippedByCache(step.id, cacheMode)
+    if (keepsCache) {
+      skipReason = CACHE_SKIP_REASON
+    } else if (optimizer && !optimizer.supports(ctx)) {
       skipReason = optimizer.explain?.(ctx)
     } else if (optimizer) {
       const snapshot = structuredClone(req)
@@ -161,6 +174,7 @@ export async function runPreview(input: PreviewInput): Promise<PreviewResult> {
       messages: structuredClone(req.messages ?? []),
       ...(rolledBack ? { rolledBack: true } : {}),
       ...(skipReason ? { skipReason } : {}),
+      ...(keepsCache ? { skipCode: 'prompt-cache' as const } : {}),
     })
   }
 
@@ -169,5 +183,6 @@ export async function runPreview(input: PreviewInput): Promise<PreviewResult> {
     estimatedTokensAfter: tokensOf(req.messages ?? []),
     perStep,
     messages: structuredClone(req.messages ?? []),
+    cacheMode,
   }
 }

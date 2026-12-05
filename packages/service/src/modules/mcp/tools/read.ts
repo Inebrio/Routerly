@@ -10,7 +10,8 @@ import {
 import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
 import type { EffectiveModel } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
-import { resolveRoutingProfile } from '../../routing/profiles/store.js'
+import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
+import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
 import { routeRequest } from '../../routing/router.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
@@ -98,7 +99,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that does not allow costlier models (allowCostlierModels false), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router allows cache rewrites) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -119,6 +120,8 @@ export const routePreviewTool: McpToolEntry = {
     }
     const resolved = resolveRouter(authCtx, inp.routerId)
     if ('error' in resolved) return resolved.error
+    // The steps a request would run: the router's switch and bound profile decide, as in the pipeline.
+    const optimizerCache = await previewOptimizerCache(await applyProfiles(resolved.router), inp.model)
 
     if (resolved.router.kind === 'orchestrator') {
       // Same ranking as forwardToRouter (single source of truth for the order); pure, no upstream call.
@@ -142,6 +145,7 @@ export const routePreviewTool: McpToolEntry = {
         skipped: refs
           .filter((c) => !kept.has(c.routerId))
           .map((c) => ({ routerId: c.routerId, reason: byId.has(c.routerId) ? 'not a router' : 'router not found' })),
+        ...(optimizerCache ? { optimizerCache } : {}),
       })
     }
 
@@ -174,6 +178,7 @@ export const routePreviewTool: McpToolEntry = {
         : inactiveReason
           ? { callConfig: { tier: null, reason: inactiveReason } }
           : {}),
+      ...(optimizerCache ? { optimizerCache } : {}),
     })
   },
 }
@@ -314,25 +319,29 @@ export const metricsSnapshotTool: McpToolEntry = {
 
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count, models in order). Derived straight from authCtx.routers, so a router outside the
+ * model count, models in order, quotaLastResort and the two cache/cost switches). Derived straight from authCtx.routers, so a router outside the
  * owner's scope can never appear in the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, and the target models in routing order). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     return jsonResult(
+      // ROUT-1065: the two switches are read-only here; they are changed with the API, the CLI or the dashboard.
       authCtx.routers.map((p) => ({
         id: p.id,
         name: p.name,
         modelCount: p.models.length,
         // Routing order of the target models (ROUT-1116): the list order is the weight.
         models: p.models.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
+        quotaLastResort: p.quotaLastResort === true,
+        allowCacheRewrites: p.allowCacheRewrites === true,
+        allowCostlierModels: p.allowCostlierModels === true,
       })),
     )
   },

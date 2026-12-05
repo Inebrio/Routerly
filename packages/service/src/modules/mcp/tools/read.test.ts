@@ -222,6 +222,37 @@ describe('routePreviewTool', () => {
     expect(call[1]).toBe(router)
   })
 
+  describe('optimizer prompt cache (ROUT-1068)', () => {
+    const withSteps = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
+      routers: [{
+        ...router, models: [{ modelId: 'anthropic/claude' }], optimizersEnabled: true,
+        optimizers: { steps: [{ id: 'ccr', enabled: true }, { id: 'rtk', enabled: true }, { id: 'relevance', enabled: false }] },
+        ...over,
+      } as RouterConfig],
+    })
+    const preview = async (ctx: ReturnType<typeof mcpAuthContext>) => {
+      mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model({ id: 'ollama/x', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })])
+      mockRouteRequest.mockResolvedValue({ models: [], trace: [] } as never)
+      const res = await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx)
+      return JSON.parse(res.content[0]!.text).optimizerCache
+    }
+
+    it.each([
+      ['a cached candidate', {}, 'protected', true],
+      ['cache rewrites allowed', { allowCacheRewrites: true }, 'rewrite', false],
+      ['no cached candidate', { models: [{ modelId: 'ollama/x' }] }, 'none', false],
+    ])('reports %s', async (_name, over, mode, skipped) => {
+      expect(await preview(withSteps(over as Partial<RouterConfig>))).toEqual({
+        mode,
+        steps: [{ id: 'ccr', cacheSafety: 'moves-prefix', skipped }, { id: 'rtk', cacheSafety: 'tail-only', skipped: false }],
+      })
+    })
+
+    it('says nothing when the optimizers switch is off', async () => {
+      expect(await preview(withSteps({ optimizersEnabled: false }))).toBeUndefined()
+    })
+  })
+
   describe('compactor dry decision', () => {
     const big = 'x'.repeat(40_000) // ~10k estimated tokens
     const messages = [{ role: 'user', content: big }]
@@ -503,25 +534,39 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx)
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }] }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, allowCacheRewrites: false, allowCostlierModels: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('reports the two ROUT-1065 switches as booleans, true only when stored true', async () => {
+    const ctx = mcpAuthContext({
+      routers: [
+        { ...router, allowCacheRewrites: true, allowCostlierModels: false },
+        { id: 'proj-2', name: 'Beta', models: [], allowCostlierModels: true },
+      ] as never,
+    })
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
+    expect(parsed).toEqual([
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, allowCacheRewrites: true, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 0, models: [], quotaLastResort: false, allowCacheRewrites: false, allowCostlierModels: true },
+    ])
   })
 
   it('lists all routers the token owner can reach', async () => {
     const ctx = mcpAuthContext({
       routers: [
         router,
-        { id: 'proj-2', name: 'Beta', models: [{ modelId: 'a' }, { modelId: 'b' }] } as unknown as RouterConfig,
+        { id: 'proj-2', name: 'Beta', models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true } as unknown as RouterConfig,
       ],
     })
 
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }] },
-      { id: 'proj-2', name: 'Beta', modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }] },
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, allowCacheRewrites: false, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, allowCacheRewrites: false, allowCostlierModels: false },
     ])
   })
 })

@@ -609,6 +609,22 @@ describe('RouterOptimizerTab — fixtures and diff', () => {
     expect(screen.getByText(/this step did not run: the conversation is shorter/i)).toBeInTheDocument();
   });
 
+  it.each([
+    ['protected', { skipCode: 'prompt-cache', skipReason: 'Skipped to keep the prompt cache' }, /skipped: it would rewrite the start of the conversation/i],
+    ['rewrite', {}, /this router allows cache rewrites/i],
+  ])('tells what prompt cache does to the preview (%s)', async (cacheMode, step, text) => {
+    const user = userEvent.setup();
+    mockPreview.mockResolvedValue({
+      estimatedTokensBefore: 10, estimatedTokensAfter: 10, cacheMode,
+      perStep: [{ id: 'ccr', before: 10, after: 10, messages: [{ role: 'user', content: 'untouched' }], ...step }],
+      messages: [{ role: 'user', content: 'untouched' }],
+    });
+    renderTab();
+    await user.type(await screen.findByLabelText('Sample prompt'), 'untouched');
+    await user.click(screen.getByRole('button', { name: /run preview/i }));
+    await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument());
+  });
+
   it('survives a failed model fetch', async () => {
     mockGetModel.mockRejectedValue(new Error('nope'));
     renderTab();

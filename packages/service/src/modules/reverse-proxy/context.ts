@@ -1,4 +1,5 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
+import type { ToolLoopState } from '../routing/routingMemoryStore.js'
 import type {
   ChatCompletionRequest,
   CompactorCallStat,
@@ -15,6 +16,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { PendingSentPrefix } from '../optimizers/cache-prefix.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -98,6 +100,10 @@ export interface ProxyContext {
   compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
+  /** Tool-loop state (keepModelInToolLoop), computed at ingress on the request as received, before any processor rewrites it (ROUT-1074). */
+  toolLoop?: ToolLoopState
+  /** The model this round was pinned to (a continuation of a remembered turn), set by routing.prepare. */
+  toolLoopPinned?: string
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error
   // here (never for BudgetExceededError — that's a local skip, not an upstream fault) so the
   // routing.execute attempt loop can classify + record it at the connection-level resilience key
@@ -130,4 +136,8 @@ export interface ProxyContext {
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution
   optimizerStats?: OptimizerCallStat[] // what each optimizer step removed from this prompt; threaded into the usage record (T63)
+  /** Per router level, what to remember of the messages sent once the provider answers (ROUT-1068). */
+  sentPrefix?: Record<string, PendingSentPrefix>
+  /** While optimizers work on the new messages only: the originals of the ones already sent (ROUT-1068). */
+  optimizerHistory?: Message[]
 }

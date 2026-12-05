@@ -194,3 +194,49 @@ export const reorderRouterModelsTool: McpToolEntry = {
     return jsonResult({ routerId: resolved.router.id, models: ordered })
   },
 }
+
+/**
+ * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the same write as
+ * PUT /api/routers/:id. Only kind `router` routes models, so other kinds are refused. Absent stays absent
+ * until somebody writes it; this tool always writes a boolean.
+ */
+export const setRouterQuotaLastResortTool: McpToolEntry = {
+  name: 'set_router_quota_last_resort',
+  description:
+    "Set whether a router sends quota-based models (subscriptions, declared quota windows) last. Only routers of kind router. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' } },
+    required: ['enabled'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx) {
+    const { routerId, enabled } = (input ?? {}) as { routerId?: string; enabled?: unknown }
+    if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    let error: string | undefined
+    await updateConfig('routers', (routers) => {
+      const index = routers.findIndex((p) => p.id === resolved.router.id)
+      if (index === -1) {
+        error = 'Router not found'
+        return routers
+      }
+      const router = routers[index]!
+      if ((router.kind ?? 'router') !== 'router') {
+        error = 'quotaLastResort only applies to routers of kind router'
+        return routers
+      }
+      const next = [...routers]
+      next[index] = { ...router, quotaLastResort: enabled }
+      return next
+    })
+    if (error) return errorResult(error)
+
+    return jsonResult({ routerId: resolved.router.id, quotaLastResort: enabled })
+  },
+}

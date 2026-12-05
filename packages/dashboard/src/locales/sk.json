@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nie je stiahnutý, takže sa tento krok preskočí pri každom požiadavke. Stiahnite ho alebo si vyberte iný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Skús znova",
-      "startFailed": "Nepodarilo sa začať sťahovanie"
+      "startFailed": "Nepodarilo sa začať sťahovanie",
+      "cacheSafety": {
+        "tail-only": "Len nové správy",
+        "moves-prefix": "Posúva prefix"
+      },
+      "cacheHint": "Pri modeloch s vyrovnávacou pamäťou promptu sa kroky, ktoré posúvajú prefix, preskočia, ak router nepovoľuje prepis vyrovnávacej pamäte."
     },
     "routingPolicies": {
       "title": "Politiky smerovaniia",
@@ -541,7 +546,19 @@
         "pii": "PII",
         "optimizers": "Optimalizátory",
         "routerOverhead": "Režie smerovaciho modulu",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokeny",
+        "cached": "V cache",
+        "latency": "Latencia",
+        "ttft": "TTFT",
+        "speed": "Rýchlosť",
+        "calls": "volania",
+        "cost": "cena",
+        "outcome": "výsledok",
+        "model": "model",
+        "steps": "kroky",
+        "saved": "ušetrené",
+        "checks": "kontroly"
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
@@ -556,6 +573,7 @@
       "cacheHit": "ZÁZNAM V KEŠI",
       "ttlExtended": "TTL rozšírené",
       "model": "Model",
+      "resolvedModel": "Vyriešené na",
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",
@@ -685,6 +703,13 @@
         "no_signal": "žiadna politika kandidátov nerozlišuje"
       },
       "providerError": "Odpoveď poskytovateľa",
+      "compat": {
+        "title": "Uvažovanie vypnuté",
+        "reason": {
+          "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
+          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+        }
+      },
       "quota": {
         "sourceMeasured": "Merané Routerly",
         "demotesTitle": "Modely presunuté na koniec",
@@ -701,7 +726,15 @@
         "sourceDeclared": "Uvedené",
         "demoted": "presunuté na koniec",
         "priority": "Prioritný smerovač",
-        "sourceHeader": "Hlavička poskytovateľa"
+        "sourceHeader": "Hlavička poskytovateľa",
+        "lastResortTitle": "Modely s kvótou až nakoniec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakoniec",
+        "reason": {
+          "subscription": "predplatné",
+          "flag": "označený ako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasiahla",
@@ -721,6 +754,31 @@
         "routerResponse": "Odpoveď routera",
         "modelRequest": "Požiadavka na model",
         "modelResponse": "Odpoveď modelu"
+      },
+      "optimizerCache": {
+        "title": "Vyrovnávacia pamäť promptu",
+        "mode": {
+          "protected": "Prefix zachovaný",
+          "rewrite": "Prepis povolený"
+        },
+        "reused": "Správy odoslané ako predtým",
+        "fresh": "Nové správy",
+        "mayBeLost": "Tento router povoľuje prepis vyrovnávacej pamäte: uložený prefix sa môže stratiť."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Preskočené na zachovanie vyrovnávacej pamäte promptu: tento krok prepisuje začiatok konverzácie.",
+        "no-new-messages": "Žiadne nové správy: všetko už bolo odoslané."
+      },
+      "promotionGuard": {
+        "title": "Bez povýšenia",
+        "requested": "Požadovaný model",
+        "matched": "Model tohto routera",
+        "ceiling": "Cenový strop (priemer vstupu a výstupu)",
+        "perMillion": "{{price}} za 1M tokenov",
+        "unknown": "Cena neznáma",
+        "noCeiling": "Požadovaný model nemá cenu: žiadny model nebol vynechaný.",
+        "excluded": "Vynechané, pretože stoja viac",
+        "keptUnknown": "Ponechané, cena neznáma (nemožno porovnať)"
       }
     },
     "rankingAlgorithm": {
@@ -1918,6 +1976,13 @@
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
         "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
+        "allowCacheRewrites": "Povoliť prepisovanie cachovanej časti konverzácie",
+        "allowCacheRewritesHint": "Optimalizátory a kompaktor môžu prepisovať časť konverzácie, ktorá už bola odoslaná poskytovateľovi s cachovaním promptu. Prepísanie cache zruší, takže ďalšia požiadavka zaplatí za túto časť plnú cenu. Vypnuté: táto časť sa nikdy neprepisuje. Vyžaduje oprávnenie optimalizátorov.",
+        "allowCacheRewritesToggle": "Povoliť prepisovanie cachovanej časti",
+        "allowCacheRewritesNoPermission": "Na zmenu potrebujete oprávnenie optimizers:manage.",
+        "allowCostlierModels": "Povoliť drahší model",
+        "allowCostlierModelsHint": "Router môže obslúžiť požiadavku drahším modelom, než aký klient žiadal. Vypnuté: nikdy neobslúži drahším modelom, než aký bol žiadaný.",
+        "allowCostlierModelsToggle": "Povoliť obsluhu drahším modelom",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -1926,7 +1991,10 @@
         "createPassthrough": "Vytvoriť passthrough",
         "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
         "quotaPriority": "Priorita kvóty",
-        "quotaPriorityToggle": "Prioritný smerovač pre kvótu"
+        "quotaPriorityToggle": "Prioritný smerovač pre kvótu",
+        "quotaLastResort": "Modely s kvótou až nakoniec",
+        "quotaLastResortHint": "Model, ktorý čerpá kvótu (predplatné alebo deklarované okno kvóty), ide v tomto routeri za ostatné modely. Nič sa neodstraňuje: ak zostanú len modely s kvótou, stále obsluhujú požiadavky. Model, ktorý požiadavka výslovne pomenuje, sa nepresúva.",
+        "quotaLastResortToggle": "Posielať modely s kvótou až nakoniec"
       }
     },
     "orchestrator": {
@@ -1973,6 +2041,7 @@
       "targetModels": {
         "heading": "Cieľové modely",
         "hint": "Definujte pool modelov, ktoré politiky budú filtrovať a vyberať. Voliteľné výzvy pokynujú AI smerováciemu modulu, kedy vybrať každý model.",
+        "orderHint": "Poradie nemení skóre. Modely s rovnakým skóre sa skúšajú v tomto poradí po prvom zvolenom; v routeri passthrough určuje predvolené správanie poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrať model",
         "promptDefinition": "Definícia výzvy",
@@ -2070,7 +2139,8 @@
           "rolledBack": "Zmena, ktorú tento krok vyrobil, bola vrátená späť, takže výzva dosiahla ďalší krok bez zmeny.",
           "skipped": "Tento krok nebeží: {{reason}}",
           "unchanged": "Tento krok nechal výzvu bez zmeny."
-        }
+        },
+        "skipPromptCache": "prepísal by začiatok konverzácie a vyrovnávacia pamäť promptu by sa stratila"
       },
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
@@ -2571,6 +2641,13 @@
         "authorizeFirst": "Pred uložením sa autorizujte cez GitHub.",
         "noAccess": "Tento účet nemá prístup ku GitHub Copilot.",
         "unreachable": "GitHub nie je dostupný. Skúste to znova."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Áno: modely čerpajú kvótu (tarif alebo predplatné). Nie: platba podľa použitia, aj u poskytovateľa predplatného. Automaticky: rozhodne poskytovateľ a deklarované okná kvóty.",
+        "auto": "Automaticky",
+        "yes": "Áno",
+        "no": "Nie"
       }
     },
     "tree": {

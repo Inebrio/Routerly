@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import type { ModelConfig, RouterConfig } from '@routerly/shared';
 import { requestTypeFromPath } from '@routerly/shared';
 import { upstreamModelName } from '../provider/compat/normalize.js';
+import { matchesModelName } from '../provider/model-name.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { resolveRouterByToken, extractRouterToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
@@ -45,9 +46,7 @@ export function pickUpstreamModel(
       : undefined;
 
   if (wanted) {
-    const match = resolved.find(
-      (m) => m.id === wanted || m.upstreamModelId === wanted || m.id.endsWith(`/${wanted}`),
-    );
+    const match = resolved.find((m) => matchesModelName(m, wanted));
     if (match) return match;
   }
 

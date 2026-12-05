@@ -9,7 +9,7 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost } from '../utils/traceUtils';
-import type { GuardrailRule } from '@routerly/shared';
+import { formatBudgetUsd, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
 const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
@@ -121,6 +121,39 @@ function Pill({ text, color }: { text: string; color: string }) {
   );
 }
 
+/** What the model named by the client put out of reach (`router:promotion-guard`, ROUT-1067). Always open. */
+function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
+  const { t } = useTranslation();
+  const g = (k: string, v?: Record<string, string>) => t(`common.trace.promotionGuard.${k}`, v ?? {});
+  const price = (usd: number) => g('perMillion', { price: formatBudgetUsd(usd) });
+  const label = { fontSize: '0.78rem', color: 'var(--text-muted)' } as const;
+  const row = { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' } as const;
+  const onRouter = details.matched.join() !== details.requested;
+  return (
+    <Box color="#0d9488" title={g('title')}>
+      <Facts items={[
+        [g('requested'), details.requested],
+        ...(onRouter ? [[g('matched'), details.matched.join(', ')] as [string, string]] : []),
+        [g('ceiling'), details.ceiling === null ? g('unknown') : price(details.ceiling)],
+      ]} />
+      {details.ceiling === null && <div style={label}>{g('noCeiling')}</div>}
+      {details.excluded.length > 0 && <div style={label}>{g('excluded')}</div>}
+      {details.excluded.map((x) => (
+        <div key={x.model} style={{ ...row, rowGap: 1 }} data-testid="promotion-guard-excluded">
+          <Pill text={x.model} color="#ef4444" />
+          <span style={{ color: 'var(--text-muted)' }}>{price(x.price)}</span>
+        </div>
+      ))}
+      {details.priceUnknown.length > 0 && (
+        <div style={{ ...row, alignItems: 'center' }} data-testid="promotion-guard-unknown">
+          <span style={label}>{g('keptUnknown')}</span>
+          {details.priceUnknown.map((m) => <Pill key={m} text={m} color="#94a3b8" />)}
+        </div>
+      )}
+    </Box>
+  );
+}
+
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
 const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent']);
@@ -161,6 +194,7 @@ function TextBlock({ title, text, style }: { title: string; text: string; style?
 /** Label of each known detail key; a key not listed here (traces of other versions) is shown under its own name. */
 const FACT_LABEL_KEYS: Record<string, string> = {
   modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
+  resolved: 'common.trace.resolvedModel',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'common.trace.fact.cachedTokens',
@@ -276,6 +310,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPiiEvaluated = e.message === 'pii:evaluated';
   const isGuardrailInjected = e.message === 'guardrail:injected';
   const isOptimizerStep = e.message === 'optimizer:step';
+  const isOptimizerCache = e.message === 'optimizer:cache';
   const isCompactorCheck = e.message === 'compactor:check';
   const isCompactorStep = e.message === 'compactor:step';
   const isRewrite = e.message === 'rewrite:applied' || e.message === 'rewrite:skipped' || e.message === 'rewrite:fallback';
@@ -284,8 +319,11 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyRouter  = e.message === 'router:privacy';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
+  const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
+  const isCompat = e.message === 'compat:thinking-disabled';
+  const isQuotaModel = e.message === 'router:quota-model';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
@@ -294,9 +332,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isPolicyResult || isDecisionCall || isDecisionPolicy
-    || isToolLoopKept;
+    || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy
+    || isToolLoopKept || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -454,7 +492,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
       ) : isIntake ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <DetailFacts data={{ model: e.details?.model, messageCount: e.details?.messageCount }} />
+          {/* The name the client sent, and the router's model(s) it resolved to (ROUT-1029); absent for no named model. */}
+          <DetailFacts data={{
+            model: e.details?.model,
+            resolved: (e.details?.resolvedModels as string[] | undefined)?.join(', '),
+            messageCount: e.details?.messageCount,
+          }} />
           {(e.details?.excludedByLimits ?? []).length > 0 && (
             <div>
               <div style={{ fontSize: '0.75rem', color: '#f87171', fontWeight: 700, letterSpacing: '0.04em', marginBottom: 4 }}>{t('common.trace.excludedByLimits')}</div>
@@ -758,6 +801,22 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
+      ) : isOptimizerCache ? (
+        <Box
+          color={e.details?.mode === 'rewrite' ? '#fb923c' : '#38bdf8'}
+          title={t('common.trace.optimizerCache.title')}
+          badge={<Pill text={t(`common.trace.optimizerCache.mode.${e.details?.mode === 'rewrite' ? 'rewrite' : 'protected'}`)} color={e.details?.mode === 'rewrite' ? '#fb923c' : '#38bdf8'} />}
+        >
+          {e.details?.mode === 'rewrite' ? (
+            <div className="call-config-warning" role="note">{t('common.trace.optimizerCache.mayBeLost')}</div>
+          ) : (
+            <Facts items={[
+              [t('common.trace.optimizerCache.reused'), String(e.details?.reusedMessages ?? 0)],
+              [t('common.trace.optimizerCache.fresh'), String(e.details?.newMessages ?? 0)],
+            ]} />
+          )}
+        </Box>
+
       ) : isOptimizerStep ? (
         <Box
           color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
@@ -775,6 +834,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             ...(e.details?.ms != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })] as [string, React.ReactNode]] : []),
             ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
+          {(e.details?.reason === 'prompt-cache' || e.details?.reason === 'no-new-messages') && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t(`common.trace.optimizerReason.${String(e.details.reason)}`)}</div>
+          )}
         </Box>
 
       ) : isCompactorCheck ? (
@@ -957,15 +1019,32 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             {t('common.trace.toolLoopKept.text', { model: String(e.details?.final?.[0]?.model ?? '') })}
           </div>
         </Box>
+      ) : isCompat ? (
+        <Box color="#f59e0b" title={t('common.trace.compat.title')}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            {t(`common.trace.compat.reason.${String(e.details?.reason)}`)}
+          </div>
+        </Box>
 
       ) : isDemotes ? (
         <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>
           {Object.entries((e.details?.demoted ?? {}) as Record<string, string[]>).map(([model, by]) => (
             <div key={model} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
               <Pill text={model} color="#f59e0b" />
-              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : policyLabel(t, p))).join(', ')}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.demotesBy')} {by.map(p => (p === 'resilience' ? t('models.page.health.columns.circuit') : p === 'quota-last-resort' ? t('common.trace.quota.lastResortLabel') : policyLabel(t, p))).join(', ')}</span>
             </div>
           ))}
+        </Box>
+
+      ) : isPromotionGuard ? (
+        <PromotionGuardBox details={e.details as unknown as PromotionGuardTrace} />
+
+      ) : isQuotaModel ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.lastResortTitle')}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+            <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
+            <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
+          </div>
         </Box>
 
       ) : isPrivacyRouter ? (

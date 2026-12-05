@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} ist nicht heruntergeladen, daher wird dieser Schritt bei jeder Anfrage übersprungen. Laden Sie ihn herunter oder wählen Sie einen, der es ist.",
       "progressOf": "{{loaded}} von {{total}} MB",
       "retry": "Erneut versuchen",
-      "startFailed": "Download konnte nicht gestartet werden"
+      "startFailed": "Download konnte nicht gestartet werden",
+      "cacheSafety": {
+        "tail-only": "Nur neue Nachrichten",
+        "moves-prefix": "Verschiebt das Präfix"
+      },
+      "cacheHint": "Bei Modellen mit Prompt-Cache werden Schritte, die das Präfix verschieben, übersprungen, sofern der Router das Umschreiben des Caches nicht erlaubt."
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -541,7 +546,19 @@
         "pii": "PII",
         "optimizers": "Optimizer",
         "routerOverhead": "Router-Overhead",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Zwischengespeichert",
+        "latency": "Latenz",
+        "ttft": "TTFT",
+        "speed": "Geschwindigkeit",
+        "calls": "Aufrufe",
+        "cost": "Kosten",
+        "outcome": "Ergebnis",
+        "model": "Modell",
+        "steps": "Schritte",
+        "saved": "Eingespart",
+        "checks": "Prüfungen"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -556,6 +573,7 @@
       "cacheHit": "CACHE-TREFFER",
       "ttlExtended": "TTL verlängert",
       "model": "Modell",
+      "resolvedModel": "Aufgelöst zu",
       "similarity": "Ähnlichkeit",
       "embedding": "Embedding",
       "cacheMiss": "CACHE-FEHLTREFFER",
@@ -685,6 +703,13 @@
         "no_signal": "keine Policy unterscheidet die Kandidaten"
       },
       "providerError": "Antwort des Anbieters",
+      "compat": {
+        "title": "Schlussfolgerung deaktiviert",
+        "reason": {
+          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
+          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+        }
+      },
       "quota": {
         "sourceMeasured": "Vom Routerly gemessen",
         "demotesTitle": "Zuletzt verschobene Modelle",
@@ -701,7 +726,15 @@
         "sourceDeclared": "Deklariert",
         "demoted": "Zuletzt verschoben",
         "priority": "Prioritätsrouter",
-        "sourceHeader": "Anbieter-Header"
+        "sourceHeader": "Anbieter-Header",
+        "lastResortTitle": "Kontingentmodelle zuletzt",
+        "lastResortBy": "Verbraucht ein Kontingent: {{reason}}",
+        "lastResortLabel": "Kontingentmodelle zuletzt",
+        "reason": {
+          "subscription": "Abo",
+          "flag": "als Kontingentmodell markiert",
+          "declared-window": "angegebenes Kontingentfenster"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nicht eingegriffen",
@@ -721,6 +754,31 @@
         "routerResponse": "Router-Antwort",
         "modelRequest": "Modell-Anfrage",
         "modelResponse": "Modell-Antwort"
+      },
+      "optimizerCache": {
+        "title": "Prompt-Zwischenspeicher",
+        "mode": {
+          "protected": "Präfix beibehalten",
+          "rewrite": "Umschreiben erlaubt"
+        },
+        "reused": "Wie zuvor gesendete Nachrichten",
+        "fresh": "Neue Nachrichten",
+        "mayBeLost": "Dieser Router erlaubt das Umschreiben des Caches: Das zwischengespeicherte Präfix kann verloren gehen."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Übersprungen, um den Prompt-Cache zu erhalten: Dieser Schritt schreibt den Anfang der Unterhaltung um.",
+        "no-new-messages": "Keine neuen Nachrichten: Alles wurde bereits gesendet."
+      },
+      "promotionGuard": {
+        "title": "Kein Upgrade",
+        "requested": "Angefordertes Modell",
+        "matched": "Modell dieses Routers",
+        "ceiling": "Preisobergrenze (Mittel aus Eingabe und Ausgabe)",
+        "perMillion": "{{price}} pro 1M Tokens",
+        "unknown": "Preis unbekannt",
+        "noCeiling": "Das angeforderte Modell hat keinen Preis: Kein Modell wurde ausgeschlossen.",
+        "excluded": "Ausgeschlossen, weil sie mehr kosten",
+        "keptUnknown": "Beibehalten, Preis unbekannt (nicht vergleichbar)"
       }
     },
     "rankingAlgorithm": {
@@ -1918,6 +1976,13 @@
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
+        "allowCacheRewrites": "Umschreiben des zwischengespeicherten Teils der Unterhaltung erlauben",
+        "allowCacheRewritesHint": "Optimierer und Compactor dürfen den Teil der Unterhaltung umschreiben, der bereits mit Prompt-Cache an einen Anbieter gesendet wurde. Das Umschreiben zerstört den Cache, daher zahlt die nächste Anfrage für diesen Teil wieder den vollen Preis. Aus: dieser Teil wird nie umgeschrieben. Erfordert die Berechtigung für Optimierer.",
+        "allowCacheRewritesToggle": "Umschreiben des Cache-Teils erlauben",
+        "allowCacheRewritesNoPermission": "Dafür brauchst du die Berechtigung optimizers:manage.",
+        "allowCostlierModels": "Teureres Modell erlauben",
+        "allowCostlierModelsHint": "Der Router darf ein teureres Modell bereitstellen als das vom Client angefragte. Aus: Es wird nie ein teureres Modell als das angefragte bereitgestellt.",
+        "allowCostlierModelsToggle": "Bereitstellen eines teureren Modells erlauben",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -1926,7 +1991,10 @@
         "createPassthrough": "Passthrough erstellen",
         "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
-        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
+        "quotaLastResort": "Kontingentmodelle zuletzt",
+        "quotaLastResortHint": "Ein Modell, das ein Kontingent verbraucht (ein Abo oder ein angegebenes Kontingentfenster), kommt in diesem Router nach den anderen Modellen. Nichts wird entfernt: Sind nur noch Kontingentmodelle übrig, werden sie trotzdem bedient. Ein Modell, das die Anfrage ausdrücklich nennt, wird nicht verschoben.",
+        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden"
       }
     },
     "orchestrator": {
@@ -1973,6 +2041,7 @@
       "targetModels": {
         "heading": "Zielmodelle",
         "hint": "Definiere den Pool von Modellen, aus dem die Richtlinien filtern und auswählen. Optionale Prompts weisen den KI-Router an, wann welches Modell zu wählen ist.",
+        "orderHint": "Die Reihenfolge ändert die Bewertungen nicht. Modelle mit gleicher Bewertung werden nach dem zuerst gewählten in dieser Reihenfolge probiert; bei einem Passthrough-Router bestimmt die Position des Passthrough-Eintrags das Standardverhalten.",
         "endpointModel": "Endpunkt-Modell",
         "selectModel": "Modell auswählen",
         "promptDefinition": "Prompt-Definition",
@@ -2070,7 +2139,8 @@
           "rolledBack": "Die von diesem Schritt erzeugte Änderung wurde zurückgenommen, sodass der Prompt den nächsten Schritt unverändert erreichte.",
           "skipped": "Dieser Schritt wurde nicht ausgeführt: {{reason}}",
           "unchanged": "Dieser Schritt hat den Prompt unverändert gelassen."
-        }
+        },
+        "skipPromptCache": "er würde den Anfang der Unterhaltung umschreiben und den Prompt-Cache verlieren"
       },
       "errors": {
         "assignFailed": "Zuweisen des Optimizer-Profils fehlgeschlagen",
@@ -2571,6 +2641,13 @@
         "authorizeFirst": "Autorisieren Sie vor dem Speichern mit GitHub.",
         "noAccess": "Dieses Konto hat keinen Zugriff auf GitHub Copilot.",
         "unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+      },
+      "quotaBased": {
+        "label": "Kontingentmodelle",
+        "hint": "Ja: die Modelle verbrauchen ein Kontingent (Tarif oder Abo). Nein: nutzungsabhängig, auch bei einem Abo-Anbieter. Automatisch: entscheiden Anbieter und angegebene Kontingentfenster.",
+        "auto": "Automatisch",
+        "yes": "Ja",
+        "no": "Nein"
       }
     },
     "tree": {

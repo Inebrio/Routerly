@@ -18,6 +18,7 @@ import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
+import { TriStateToggle, type TriState } from '../components/TriStateToggle';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -79,6 +80,8 @@ export function ConnectionFormPage() {
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
   const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
+  // Explicit quota flag (ROUT-1059): undefined = decided by the provider and the declared windows.
+  const [quotaBased, setQuotaBased] = useState<TriState>(undefined);
   const canManage = can('connections:manage');
   // Creating needs manage: a read-only role has nothing to look at in an empty create form.
   const createDenied = !isEditing && !canManage;
@@ -103,6 +106,7 @@ export function ConnectionFormPage() {
             setEnabled(conn.enabled);
             setPrivacy(conn.privacy);
             setQuota(conn.quota);
+            setQuotaBased(conn.quotaBased);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -193,6 +197,7 @@ export function ConnectionFormPage() {
           enabled,
           privacy: privacyForSave(privacy),
           quota: quotaForSave(quota),
+          quotaBased: quotaBased ?? null,
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
@@ -212,6 +217,7 @@ export function ConnectionFormPage() {
           credentials,
           ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
           ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
+          ...(quotaBased !== undefined ? { quotaBased } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
         navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
@@ -368,6 +374,17 @@ export function ConnectionFormPage() {
                 {t('connections.form.catalogSync.label')}
               </label>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
+            </div>
+
+            <div className="form-group">
+              <span className="form-label">{t('connections.form.quotaBased.label')}</span>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 6 }}>{t('connections.form.quotaBased.hint')}</div>
+              <TriStateToggle
+                label={t('connections.form.quotaBased.label')}
+                labels={{ unset: t('connections.form.quotaBased.auto'), yes: t('connections.form.quotaBased.yes'), no: t('connections.form.quotaBased.no') }}
+                value={quotaBased}
+                onChange={setQuotaBased}
+              />
             </div>
           </div>
 

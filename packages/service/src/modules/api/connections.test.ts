@@ -1678,3 +1678,63 @@ describe('GitHub Copilot connection routes', () => {
     expect(res.statusCode).toBe(404)
   })
 })
+
+describe('connection quotaBased flag (ROUT-1059)', () => {
+  const stored = [{ id: 'c1', providerId: 'custom', label: 'Old', credentials: {}, enabled: true }]
+
+  it('PATCH sets the explicit flag and writes it to the connection', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return stored
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).quotaBased).toBe(true)
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
+    expect((written![1] as Array<{ quotaBased?: boolean }>)[0]!.quotaBased).toBe(true)
+  })
+
+  it('PATCH null clears the flag back to automatic (the key is absent afterwards)', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ ...stored[0]!, quotaBased: false }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: null },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).quotaBased).toBeUndefined()
+    expect('quotaBased' in (mockWriteConfig.mock.calls.find(c => c[0] === 'connections')![1] as object[])[0]!).toBe(false)
+  })
+
+  it('rejects a non-boolean quotaBased with 400', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return stored
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: 'yes' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+})

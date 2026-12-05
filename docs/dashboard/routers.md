@@ -62,6 +62,8 @@ Shows and lets you edit:
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Same model during tool use** — off by default (router kind only). When the model uses a tool (for example a web search) the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster; if that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
+- **Allow rewriting the cached part** — off by default (router kind only). The optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite breaks that cache, so the next request pays full price for that part. While off, the optimizers send that part as before ([Prompt cache](../concepts/optimizers.md#prompt-cache)). Changing it needs the `optimizers:manage` permission: without it the switch is shown disabled. CLI equivalent: `routerly router edit <router> --allow-cache-rewrites`
+- **Allow serving a costlier model** — off by default (router kind only). When on, the router may serve a model more expensive than the one the client asked for; while off, the requested model is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model). CLI equivalent: `routerly router edit <router> --allow-costlier-models`
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Budget** — router-level cost limit (daily / monthly)
@@ -165,9 +167,9 @@ persists it. A routing profile does not apply to an Orchestrator. Without
 
 ### Adding models
 
-Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order is only a display order: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)).
+Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order does not change the scores: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)). Among models with equal scores, the ones after the chosen one are tried in this order.
 
-Drag and drop to reorder.
+Reorder a row with its handle (drag) or with the **Move up** and **Move down** buttons; the first row has no **Move up** and the last no **Move down**. A row moves whole: the model, its prompt and its intents go together. Models already in the list do not appear in the selector of another row, so a model cannot be added twice.
 
 **Passthrough routers** always show one additional, fixed row labelled
 **Pass-through (raw forward)** — it forwards the client's own credential to
@@ -311,6 +313,10 @@ order:
   move it. Left empty it uses the built-in default, shown as the input's
   placeholder. `session-dedup`, `rtk` and `caveman` have no threshold field
   at all
+- **Prompt cache badge**: **New messages only** or **Moves the prefix**. A line
+  above the list explains it: on models with prompt cache, steps that move the
+  prefix are skipped unless the router allows cache rewrites (see
+  [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache))
 - **Drag handle**: drag rows to reorder; the pipeline runs top to bottom
 
 Rows for optimizers not yet configured on the router appear disabled at the
@@ -402,6 +408,10 @@ router's models (or every configured model when the router allows all of
 them) with each one's context window on the label. Steps that trim to fit a
 window need to know which window: on **No model** they are skipped, exactly
 as they would be on a request naming a model Routerly has no window for.
+
+When a model with prompt cache can serve the sample, steps that move the prefix
+read **skipped:** with that reason; on a router that allows cache rewrites they
+run, and a warning above the totals says the cached prefix may be lost.
 
 Click **Run preview** for tokens before, tokens after, tokens saved, and a
 per-step breakdown. Clicking anywhere on a step row expands it to a word-level
