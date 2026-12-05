@@ -749,6 +749,15 @@
           "subscription": "abunə",
           "flag": "kvota kimi işarələnib",
           "declared-window": "elan edilmiş kvota pəncərəsi"
+        },
+        "chosenTitle": "Kvota modeli seçildi",
+        "chosenBecause": "Seçilmə səbəbi: {{cause}}",
+        "cause": {
+          "requested": "müştəri onu adı ilə istədi",
+          "tool-loop": "tapşırığın alət addımları üçün saxlanıldı",
+          "only-candidate": "sorğuya xidmət edə bilən yeganə model",
+          "no-alternative": "ondan əvvəl başqa əlçatan model yoxdur",
+          "ranked": "router sıralamasında birincidir, «kvota modelləri sonda» sönülüdür"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Ekvivalent dəyər",
-        "hint": "Yalnız «Ən ucuz» siyasəti tərəfindən istifadə olunur. Boş: hər modelin açıq API qiyməti.",
+        "hint": "«Ən ucuz» və qərar siyasətləri tərəfindən oxunur. Boş: hər modelin açıq API qiyməti.",
         "input": "Giriş, 1M token üçün USD",
         "output": "Çıxış, 1M token üçün USD",
         "placeholder": "siyahı qiyməti",

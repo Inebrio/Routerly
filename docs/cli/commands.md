@@ -198,7 +198,7 @@ routerly connections add --provider-id <id> [options]
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
-| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` policy compares for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` and `decision` policies read for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
 | `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
@@ -249,7 +249,7 @@ routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
 routerly connections edit c1 --clear-quota-cost
 ```
 
-`connections show` prints «Equivalent price (cheapest)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
+`connections show` prints «Equivalent price (cheapest, decision)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
 
 ### `routerly connections sync`
 
@@ -3868,7 +3868,7 @@ routerly report timeline [id] [options]
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) and one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking); under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Quota model chosen` line when the router [picked a quota model](../concepts/routing.md#quota-models-last-quotalastresort) (the model, the quota and why), one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) and one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking); under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

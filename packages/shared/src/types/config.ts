@@ -116,7 +116,7 @@ export interface ProviderConnection {
    */
   quotaBased?: boolean;
   /**
-   * Equivalent price of this connection's quota models, compared ONLY by the `cheapest` policy (ROUT-1061).
+   * Equivalent price of this connection's quota models, read ONLY by the `cheapest` and `decision` policies (ROUT-1061, ROUT-1049).
    * Absent = the public pay-per-use price of each model. Never used for costs, budgets or savings.
    */
   quotaCost?: QuotaCost;

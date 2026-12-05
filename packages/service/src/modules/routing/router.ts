@@ -20,6 +20,7 @@ import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
 import { quotaReservePolicy } from './policies/quota-reserve.js';
+import { quotaChoiceEntry } from './quota-choice.js';
 import { decisionPolicy } from './policies/decision.js';
 import type { PolicyFn, PolicyRoutingEntry } from './policies/types.js';
 import type { TraceEntry } from '@routerly/shared';
@@ -108,6 +109,8 @@ export interface ScoringResult {
   bypass?: RouteResult;
   /** Candidates the resilience pre-filter removed (see RouteResult.resilienceExcluded). */
   resilienceExcluded: ResilienceExclusion[];
+  /** Candidates valid for this request and the ids the client named: what `router:quota-selected` is told from (ROUT-1049). */
+  choice: { candidates: CandidateModel[]; namedIds: string[] };
 }
 
 export async function scoreCandidates(
@@ -405,6 +408,7 @@ export async function scoreCandidates(
       trace: bypass.trace,
       bypass,
       resilienceExcluded,
+      choice: { candidates: validCandidates, namedIds: clientModelIds ?? [] },
     };
   }
 
@@ -624,6 +628,7 @@ export async function scoreCandidates(
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
     resilienceExcluded,
+    choice: { candidates: validCandidates, namedIds: clientModelIds ?? [] },
   };
 }
 
@@ -687,7 +692,14 @@ export async function routeRequest(
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
   const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra, loop);
-  if (sc.bypass) return withCallConfig({ ...sc.bypass, resilienceExcluded: sc.resilienceExcluded });
+  // Says in the trace that the chosen model draws on a quota, and why (ROUT-1049): bypass and scored alike.
+  const withQuotaChoice = async (result: RouteResult): Promise<RouteResult> => {
+    const entry = await quotaChoiceEntry({ router, chosen: result.models[0]?.model, ...sc.choice, pinnedModel: result.pinnedModel });
+    if (!entry) return result;
+    emit?.(entry);
+    return { ...result, trace: [...result.trace, entry] };
+  };
+  if (sc.bypass) return withCallConfig(await withQuotaChoice({ ...sc.bypass, resilienceExcluded: sc.resilienceExcluded }));
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
   // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
@@ -801,6 +813,6 @@ export async function routeRequest(
 
   const trace: TraceEntry[] = [...preTrace, recapEntry, resultEntry];
 
-  return withCallConfig({ models: finalCandidates, trace, resilienceExcluded: sc.resilienceExcluded });
+  return withCallConfig(await withQuotaChoice({ models: finalCandidates, trace, resilienceExcluded: sc.resilienceExcluded }));
 }
 

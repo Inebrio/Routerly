@@ -749,6 +749,15 @@
           "subscription": "langganan",
           "flag": "ditandai sebagai berbasis kuota",
           "declared-window": "jendela kuota yang dinyatakan"
+        },
+        "chosenTitle": "Model berbasis kuota dipilih",
+        "chosenBecause": "Dipilih karena: {{cause}}",
+        "cause": {
+          "requested": "klien memintanya dengan nama",
+          "tool-loop": "dipertahankan untuk langkah alat pada tugas",
+          "only-candidate": "satu-satunya model yang dapat melayani permintaan",
+          "no-alternative": "tidak ada model lain yang tersedia di depannya",
+          "ranked": "peringkat pertama menurut router, “model berbasis kuota di urutan terakhir” nonaktif"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Biaya setara",
-        "hint": "Hanya dipakai oleh kebijakan termurah. Kosong: harga API publik tiap model.",
+        "hint": "Dibaca oleh kebijakan termurah dan kebijakan keputusan. Kosong: harga API publik tiap model.",
         "input": "Input, USD per 1M token",
         "output": "Output, USD per 1M token",
         "placeholder": "harga daftar",

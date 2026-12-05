@@ -386,6 +386,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isCompat = e.message === 'compat:thinking-disabled';
   const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
+  const isQuotaSelected = e.message === 'router:quota-selected';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
@@ -395,7 +396,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1134,6 +1135,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
             <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
           </div>
+        </Box>
+
+      ) : isQuotaSelected ? (
+        <Box color="#f59e0b" title={t('common.trace.quota.chosenTitle')}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+            <Pill text={String(e.details?.model ?? '')} color="#f59e0b" />
+            <span style={{ color: 'var(--text-muted)' }}>{t('common.trace.quota.lastResortBy', { reason: t(`common.trace.quota.reason.${String(e.details?.reason ?? '')}`) })}</span>
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('common.trace.quota.chosenBecause', { cause: t(`common.trace.quota.cause.${String(e.details?.cause ?? '')}`) })}</div>
         </Box>
 
       ) : isPrivacyRouter ? (
