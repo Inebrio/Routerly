@@ -949,6 +949,8 @@ export interface ProviderHealth {
   circuitState: ResilienceState;
   cooldownUntil: number | null;
   lockoutUntil: number | null;
+  /** Requests with tools over five minutes; null = none (no data, not 0%) (ROUT-1128). */
+  toolRequests: ToolRequestHealth | null;
 }
 
 export const getProviderHealth = () =>
@@ -1359,21 +1361,26 @@ export const deleteConnection = (id: string) => request<void>(`/connections/${en
 
 // ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { AccessToken } from '@routerly/shared';
+import type { AccessToken, McpToolAccessKind } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
   scope: 'read' | 'write';
   description: string;
   sourceModule: string;
-  /** Permission the caller must hold for this tool; always one the caller has. */
+  /** Permission the tool is gated on. */
   permission: Permission;
+  alsoAllowed?: Permission[];
+  /** Which MCP tokens can use the tool. */
+  access: McpToolAccessKind;
 }
 
 /** A stored token as the API returns it: everything but the hash. */
 export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
-export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
+/** Without a token: the tools the user's permissions open. With one of their MCP tokens: exactly what it can use. */
+export const getMyMcpTools = (tokenId?: string) =>
+  request<McpToolRow[]>(`/me/mcp-tools${tokenId ? `?tokenId=${encodeURIComponent(tokenId)}` : ''}`);
 export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
 export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>
@@ -1403,7 +1410,7 @@ export const updateInstance = (id: string, data: Partial<{
 export const deleteInstance = (id: string) => request<void>(`/instances/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Resilience ───────────────────────────────────────────────────────────
-import type { ResilienceLevel, ResilienceState } from '@routerly/shared';
+import type { ResilienceLevel, ResilienceState, ToolRequestHealth } from '@routerly/shared';
 export type { ResilienceLevel, ResilienceState } from '@routerly/shared';
 
 export const resetResilience = (body?: { level: ResilienceLevel; id: string }) =>
@@ -1518,7 +1525,7 @@ export const deleteExperiment = (id: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Optimizers ────────────────────────────────────────────────────────────
-import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
+import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerCacheMode, OptimizerId, OptimizerStep } from '@routerly/shared';
 export type { OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
 
 export interface InstalledOptimizer {
@@ -1539,6 +1546,8 @@ export interface OptimizerPreviewStep {
   rolledBack?: boolean;
   /** Why a step that saved nothing never ran, in the operator's words. */
   skipReason?: string;
+  /** Set when the step is skipped to keep a provider's prompt cache. */
+  skipCode?: 'prompt-cache';
 }
 
 export interface OptimizerPreviewResult {
@@ -1549,6 +1558,8 @@ export interface OptimizerPreviewResult {
   pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
+  /** How prompt cache affects the pipeline for this model or router. */
+  cacheMode?: OptimizerCacheMode;
 }
 
 export const previewOptimizers = (body: {

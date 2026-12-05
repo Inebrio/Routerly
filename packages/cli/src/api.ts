@@ -132,7 +132,7 @@ async function rawRequest<T>(
     // "Label ... is already used"); the sentence is the one worth printing.
     // Validation answers add the failing field messages in `details`.
     // A zod `flatten()` payload ({ formErrors, fieldErrors }) is read the same way,
-    // whether it sits in `details` or is the `error` itself (profiles answer that way).
+    // whether it sits in `details` or is the `error` itself (connections answer that way).
     type Flat = { formErrors?: string[]; fieldErrors?: Record<string, string[] | undefined> };
     const flat = (v: unknown): string => {
       const f = v as Flat | null;
@@ -141,8 +141,8 @@ async function rawRequest<T>(
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
-    // The error contract lists the failing fields in `fields`. A field whose message is the whole message (conflicts) adds nothing.
-    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
+    // The error contract lists the failing fields in `fields`. A field the message already carries (conflicts, policy configs) adds nothing.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message && !body.message?.includes(f.path ? `${f.path}: ${f.message}` : f.message)).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
     const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.

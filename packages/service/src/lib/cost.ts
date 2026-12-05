@@ -20,6 +20,17 @@ export function isUsableTier(t: PricingTier): boolean {
 }
 
 /**
+ * The one comparable price of a model: the average of the base input and output price, USD per 1M tokens.
+ * 0 is a free model. Null = unknown (one of the two is absent or not a finite non-negative number): an
+ * unknown price is never read as 0 and cannot be compared. Pricing tiers are not applied.
+ */
+export function averagePricePerMillion(cost: { inputPerMillion?: unknown; outputPerMillion?: unknown } | undefined): number | null {
+  const known = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  const { inputPerMillion: input, outputPerMillion: output } = cost ?? {};
+  return known(input) && known(output) ? (input + output) / 2 : null;
+}
+
+/**
  * The prices that apply to a call with `inputTokens` input tokens (cache included).
  *
  * The usable tier with the highest `above` that the input exceeds (strictly) wins, whatever

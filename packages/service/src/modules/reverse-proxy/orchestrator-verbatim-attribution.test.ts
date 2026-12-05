@@ -104,7 +104,8 @@ describe.each(['anthropic', 'anthropic-oauth'] as const)('%s verbatim through an
 })
 
 describe('failures keep the attribution (AC3)', () => {
-  it.each([['mock-500', 500], ['mock-429', 429]] as const)('upstream %s is recorded on the candidate', async (mode, status) => {
+  // A transient upstream status exhausts the candidates: the client gets a retriable answer (ROUT-1002).
+  it.each([['mock-500', 503], ['mock-429', 429]] as const)('upstream %s is recorded on the candidate', async (mode, status) => {
     const m = model('anthropic', { mode })
     const a = router([m]); const o = orchestratorOf([a])
     await seed([a, o], [m])
@@ -124,10 +125,24 @@ describe('failures keep the attribution (AC3)', () => {
     const a = router([m]); const o = orchestratorOf([a])
     await seed([a, o], [m])
 
-    expect((await call(o)).statusCode).toBe(502)
+    expect((await call(o)).statusCode).toBe(503)
 
     const [rec] = await records(1, a, o)
     expect(rec).toMatchObject({ routerId: a.id, orchestratorId: o.id, outcome: 'error' })
+  })
+
+  it('the last model of a candidate failing: the next candidate router answers (ROUT-1002)', async () => {
+    const bad = model('anthropic', { mode: 'mock-500' }); const good = model('anthropic')
+    const a = router([bad]); const b = router([good]); const o = orchestratorOf([a, b])
+    await seed([a, b, o], [bad, good])
+
+    expect((await call(o)).statusCode).toBe(200)
+
+    const found = await records(2, a, b, o)
+    expect(found.map((r) => [r.modelId, r.outcome, r.routerId])).toEqual([
+      [bad.id, 'error', a.id],
+      [good.id, 'success', b.id],
+    ])
   })
 
   it('two models of the candidate, the first failing: both records are on the candidate', async () => {

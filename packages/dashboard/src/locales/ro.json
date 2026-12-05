@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nu este descărcat, așa că acest pas este sărit pentru fiecare cerere. Descarcă-l sau alege unul descărcat.",
       "progressOf": "{{loaded}} din {{total}} MB",
       "retry": "Reîncearcă",
-      "startFailed": "Eșuat la pornirea descărcării"
+      "startFailed": "Eșuat la pornirea descărcării",
+      "cacheSafety": {
+        "tail-only": "Doar mesajele noi",
+        "moves-prefix": "Mută prefixul"
+      },
+      "cacheHint": "La modelele cu memorie cache de prompt, pașii care mută prefixul sunt omiși dacă routerul nu permite rescrierea memoriei cache."
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -568,14 +573,21 @@
       "cacheHit": "LOVITURĂ CACHE",
       "ttlExtended": "TTL extins",
       "model": "Model",
+      "resolvedModel": "Rezolvat la",
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
-      "toolLoopKept": {
-        "title": "Același model în timpul utilizării instrumentelor",
-        "text": "Rezultatele instrumentelor din această tură merg la modelul ales în prima rundă: {{model}}."
+      "toolLoop": {
+        "task": "Amprenta sarcinii",
+        "kept": "Pasul rămâne pe {{model}}.",
+        "releasedNoMemory": "Niciun model memorat pentru sarcină (nimic salvat sau nefolosit de peste 1 oră): rutat din nou.",
+        "releasedNotEligible": "{{model}} nu poate răspunde (eliminat sau exclus de confidențialitate, reziliență, limite ori plafonul de preț): rutat din nou.",
+        "releasedNoAnchor": "Lipsește mesajul utilizatorului care deschide sarcina: nu se memorează nimic.",
+        "fallback": "{{pinned}} a eșuat; {{served}} a răspuns și păstrează sarcina.",
+        "failedError": "{{model}} a returnat o eroare.",
+        "failedBudget": "{{model}} și-a depășit bugetul."
       },
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "policyScores": "SCORURI POLITICE",
@@ -668,6 +680,9 @@
         "skipped": "modelul de decizie nu a fost consultat ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Cerere cu unelte",
+        "toolCalls": "Apeluri cu unelte",
+        "toolErrorRate": "Rata erorilor cu unelte",
         "window": "Fereastră",
         "expected": "Utilizare estimată",
         "used": "Utilizat",
@@ -694,7 +709,8 @@
         "unusable_answer": "răspunsul nu a putut fi folosit",
         "few_candidates": "mai puțin de doi candidați, nimic de arbitrat",
         "too_many_candidates": "peste {{max}} candidați",
-        "no_signal": "nicio politică nu deosebește candidații"
+        "no_signal": "nicio politică nu deosebește candidații",
+        "cooldown": "modelul este în pauză"
       },
       "providerError": "Răspunsul furnizorului",
       "compat": {
@@ -748,6 +764,31 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "optimizerCache": {
+        "title": "Memoria cache de prompt",
+        "mode": {
+          "protected": "Prefix păstrat",
+          "rewrite": "Rescriere permisă"
+        },
+        "reused": "Mesaje trimise ca înainte",
+        "fresh": "Mesaje noi",
+        "mayBeLost": "Acest router permite rescrierea memoriei cache: prefixul memorat se poate pierde."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Omis pentru a păstra memoria cache de prompt: acest pas rescrie începutul conversației.",
+        "no-new-messages": "Niciun mesaj nou: totul fusese deja trimis."
+      },
+      "promotionGuard": {
+        "title": "Fără promovare",
+        "requested": "Model solicitat",
+        "matched": "Model al acestui router",
+        "ceiling": "Plafon de preț (media dintre intrare și ieșire)",
+        "perMillion": "{{price}} per 1M tokeni",
+        "unknown": "Preț necunoscut",
+        "noCeiling": "Modelul solicitat nu are preț: niciun model nu a fost exclus.",
+        "excluded": "Excluse pentru că costă mai mult",
+        "keptUnknown": "Păstrate, preț necunoscut (nu pot fi comparate)"
       }
     },
     "rankingAlgorithm": {
@@ -986,7 +1027,17 @@
           "scope": "Domeniu",
           "description": "Descriere",
           "sourceModule": "Modul sursă",
-          "permission": "Permisiune"
+          "permission": "Permisiune",
+          "availableTo": "Disponibil pentru"
+        },
+        "forLabel": "Instrumente pentru",
+        "forPlaceholder": "Toate instrumentele rolului dvs.",
+        "emptyToken": "Acest token nu oferă niciun instrument.",
+        "tokenExpired": "Acest token a expirat: nu mai poate folosi niciun instrument.",
+        "loadFailed": "Instrumentele acestui token nu au putut fi încărcate",
+        "access": {
+          "every-token": "Orice token MCP",
+          "scoped-token": "Doar tokenurile cu permisiunea în domeniu"
         }
       },
       "connect": {
@@ -1064,6 +1115,8 @@
       "scopeCount_one": "{{count}} permisiune",
       "scopeCount_other": "{{count}} permisiuni",
       "scopeAll": "Toate permisiunile tale",
+      "scopeAllReadOnly": "Toate permisiunile dvs., doar instrumente de citire",
+      "legacyRouterTokens": "Poate crea și tokenuri de router (token creat înaintea schimbării)",
       "neverUsed": "Niciodată folosit",
       "noExpiry": "Fără expirare",
       "expired": "Expirat",
@@ -1107,7 +1160,7 @@
         "scopeLabel": "Permisiuni",
         "limitScope": "Limitează la unele dintre permisiunile mele",
         "scopeHint": "Alege cel puțin una. Tokenul nu poate face mai mult decât tine și pierde o permisiune imediat ce o pierzi tu.",
-        "scopeAllHint": "Tokenul are toate permisiunile rolului tău și îl urmează când se schimbă.",
+        "scopeMcpReadOnlyHint": "Fără o selecție, tokenul doar citește. Pentru a-i permite să modifice ceva, limitați tokenul și includeți permisiunile de scriere.",
         "noPermissions": "Rolul tău nu are permisiuni de dat unui token. Cere unui administrator.",
         "creatingButton": "Se creează…",
         "createButton": "Creează token",
@@ -1943,8 +1996,8 @@
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
-        "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
-        "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
+        "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
+        "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
         "allowCacheRewrites": "Permite rescrierea părții din conversație din cache",
         "allowCacheRewritesHint": "Optimizatoarele și compactorul pot rescrie partea din conversație deja trimisă unui furnizor cu cache de prompt. Rescrierea strică cache-ul, deci următoarea cerere plătește prețul integral pentru acea parte. Oprit: partea respectivă nu se rescrie niciodată. Necesită permisiunea pentru optimizatoare.",
         "allowCacheRewritesToggle": "Permite rescrierea părții din cache",
@@ -2108,7 +2161,8 @@
           "rolledBack": "Schimbarea pe care acest pas a produs-o a fost revenită, deci instrucțiunea a ajuns la pasul următor neatinsă.",
           "skipped": "Acest pas nu a rulat: {{reason}}",
           "unchanged": "Acest pas a lăsat instrucțiunea neschimbată."
-        }
+        },
+        "skipPromptCache": "ar rescrie începutul conversației și memoria cache de prompt s-ar pierde"
       },
       "errors": {
         "assignFailed": "Nu s-a putut atribui profilul optimizer",
@@ -2978,6 +3032,7 @@
           "status": "Stare",
           "circuit": "Întrerupător",
           "errorRate": "Rată erori (5m)",
+          "toolErrorRate": "Rata erorilor cu unelte (5 min)",
           "p95Latency": "Latență P95 (1h)",
           "requests": "Cereri (1h)",
           "lastSuccess": "Ultimul succes",
@@ -4997,6 +5052,18 @@
       "testNeedsPassword": "Salvați sau tastați din nou parola de bind pentru a testa conexiunea.",
       "groupsAttribute": "Atribut pentru grupuri",
       "groupsAttributeHint": "Atributul utilizatorului care listează grupurile. Lăsați gol pentru memberOf. Ignorat când este setat un DN de bază pentru grupuri."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model în pauză",
+      "excludedTitle": "Excluse în timpul pauzei",
+      "until": "Până la",
+      "level": "Nivel",
+      "levels": {
+        "connection": "Conexiune",
+        "model": "Model"
+      }
     }
   }
 }

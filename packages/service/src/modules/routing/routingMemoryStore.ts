@@ -52,6 +52,7 @@ export function getRoutingHistory(routerId: string, conversationId: string, coun
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { foldTextContent } from '../../lib/message-identity.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { stripSystemReminders } from './request-content.js';
 import type { CallDecision } from './call-config.js';
@@ -134,13 +135,24 @@ export function toolLoopState(request: LoopRequest, routerId: string, tokenId: s
     if (m.role === 'user' && !hasToolResult(m) && carriesNewInput(m.content)) { anchor = i; break; }
   }
   if (anchor < 0) return { continuation };
-  const h = createHash('sha1').update(JSON.stringify(msgs.slice(0, anchor + 1).map(normalizeForKey))).digest('hex');
+  const turn = foldTextContent(msgs.slice(0, anchor + 1).map(normalizeForKey));
+  const h = createHash('sha1').update(JSON.stringify(turn)).digest('hex');
   return { continuation, key: `${routerId}:${tokenId ?? '-'}:${h}` };
 }
 
 /**
+ * The short, shareable fingerprint of a task: the first 12 hex digits of the hash in its turn key.
+ * Trace events carry it so the steps of one task can be matched; it holds no router or token id
+ * and no conversation text.
+ */
+export function toolLoopTask(key: string): string {
+  return key.slice(key.lastIndexOf(':') + 1).slice(0, 12);
+}
+
+/**
  * Normalises what changes between rounds without changing the turn: reminders added by the
- * client, `cache_control` markers that move to the last blocks. Other content is kept as is.
+ * client, `cache_control` markers that move to the last blocks. The change between string and text
+ * block content is folded afterwards (`foldTextContent`). Other content is kept as is.
  */
 function normalizeForKey(v: unknown): unknown {
   if (typeof v === 'string') return v.includes(REMINDER_TAG) ? stripSystemReminders(v) : v;

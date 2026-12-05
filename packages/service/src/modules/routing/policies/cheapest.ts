@@ -1,4 +1,5 @@
 import type { PolicyFn } from './types.js';
+import { averagePricePerMillion } from '../../../lib/cost.js';
 
 /**
  * Policy: cheapest
@@ -11,7 +12,7 @@ import type { PolicyFn } from './types.js';
  * Con il rapporto proporzionale un modello 2x più caro ottiene 0.5, uno 10x
  * più caro ottiene 0.1 — il segnale è graduale, non binario.
  *
- * Costo medio = (inputPerMillion + outputPerMillion) / 2.
+ * Costo medio = (inputPerMillion + outputPerMillion) / 2 (`averagePricePerMillion`, lib/cost.ts).
  *
  * Stato onesto (ARCHITECTURE principio 5, ROUT-510): un prezzo dichiarato 0 è un
  * modello gratuito (1.0, mai escluso); un prezzo ASSENTE o non numerico (input o
@@ -22,14 +23,10 @@ import type { PolicyFn } from './types.js';
  * pubblicato (alias virtuali, decision) resta indistinguibile da uno gratuito
  * finché lo schema non ammette un costo opzionale (QUALITY-DEBT).
  */
-const known = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const NEUTRAL = 0.5;
 
 export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
-  const costs = candidates.map(c => {
-    const { inputPerMillion: i, outputPerMillion: o } = c.model.cost ?? {};
-    return { id: c.model.id, avgCost: known(i) && known(o) ? (i + o) / 2 : null };
-  });
+  const costs = candidates.map(c => ({ id: c.model.id, avgCost: averagePricePerMillion(c.model.cost) }));
 
   // Reference minimo solo tra modelli a pagamento (costo > 0): con il minimo
   // globale un modello gratuito (es. Ollama) darebbe min === 0 → 0 a tutti.

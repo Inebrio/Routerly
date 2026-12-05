@@ -5,6 +5,7 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
+import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
@@ -1142,6 +1143,15 @@ export interface RouterProfileRef {
  * when the router's own (or the default) do. `unresolvedProfileId` is set when the router points
  * at a routing profile that no longer exists: routing then uses the default policies.
  */
+/** The models and time budget the `llm` routing policy really uses (ROUT-1118), read-only. */
+export interface RouterEffectiveLlmRouting {
+  model: string;
+  fallbackModelIds: string[];
+  timeoutMs?: number;
+  /** `policy` when the enabled llm policy names its own model, `router` when it inherits the router field. */
+  source: 'policy' | 'router';
+}
+
 export interface RouterEffectiveRouting {
   routingProfile: RouterProfileRef | null;
   optimizerProfile: RouterProfileRef | null;
@@ -1151,6 +1161,8 @@ export interface RouterEffectiveRouting {
   rankingDecision?: RankingDecisionConfig;
   unresolvedProfileId?: string;
   unresolvedOptimizerProfileId?: string;
+  /** Present when an enabled `llm` policy runs: the model, reserves and time budget it really uses. */
+  llmRouting?: RouterEffectiveLlmRouting;
 }
 
 /** Maps a ProfileKind to its concrete profile type. */
@@ -1603,8 +1615,12 @@ export interface AccessToken {
   lastUsedAt?: string;
   /** ISO 8601 expiry; mandatory for `api`, absent on an `mcp` token means never expires. */
   expiresAt?: string;
-  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds. */
+  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds,
+   *  except that an MCP token without a scope cannot use tools that change configuration. */
   permissions?: Permission[];
+  /** MCP write tools an unscoped token keeps because it predates the explicit-scope rule (ROUT-1093).
+   *  Written once by the upgrade migration, never through the API. */
+  legacyWriteTools?: string[];
 }
 
 export interface UserConfig {
@@ -2192,6 +2208,24 @@ export type EmailConfig =
 // ─── Trace types ─────────────────────────────────────────────────────────────
 
 /** A single entry in a request trace log */
+/**
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * models, what the model named by the client put out of reach. Prices are the average of input and output,
+ * USD per 1M tokens.
+ */
+export interface PromotionGuardTrace {
+  /** Model name the client sent. */
+  requested: string;
+  /** Models of the router that name designates. */
+  matched: string[];
+  /** Highest price a candidate may have. Null = the requested model has no price, so nothing is excluded. */
+  ceiling: number | null;
+  /** Candidates removed before policies, ranking and fallback because they cost more. */
+  excluded: { model: string; price: number }[];
+  /** Candidates kept because their price is unknown and cannot be compared. */
+  priceUnknown: string[];
+}
+
 export interface TraceEntry {
   panel: string;
   message: string;
@@ -2241,6 +2275,33 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/**
+ * Health of one model for requests with tools, over the last five minutes (ROUT-1128).
+ * `null` on ModelHealth.toolRequests means no such request in the window: no data, not 0.
+ */
+export interface ToolRequestHealth {
+  total: number;
+  errors: number;
+  errorRate: number;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+}
+
+/** Per-model operational status returned by GET /api/health/providers (and the health MCP tool). */
+export interface ModelHealth {
+  modelId: string;
+  name: string;
+  provider: string;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+  errorRate: number;
+  p95LatencyMs: number | null;
+  requestsLastHour: number;
+  lastSuccessAt: string | null;
+  circuitState: ResilienceState;
+  cooldownUntil: number | null;
+  lockoutUntil: number | null;
+  toolRequests: ToolRequestHealth | null;
+}
+
 export interface UsageRecord {
   id: string;
   timestamp: string; // ISO 8601
@@ -2276,6 +2337,16 @@ export interface UsageRecord {
    * never got all of it (ROUT-563).
    */
   clientAborted?: true;
+  /**
+   * The request carried tool definitions (`tools`). Absent = no tools, or a record written before 0.6.2.
+   * Health scores the tool class (requests with tools) on these records separately (ROUT-1128).
+   */
+  withTools?: true;
+  /**
+   * Set on an `error` record for a request with tools when the provider rejected the request itself
+   * (`invalid-request`, HTTP 400). Counted as a model fault only in the tool class (ROUT-1128).
+   */
+  requestRejected?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */
@@ -2334,6 +2405,8 @@ export interface UsageRecord {
    * (and model) that actually executed the call — never the Orchestrator.
    */
   orchestratorId?: string;
+  /** Routing calls only: the reserve model that made the call (1 = first reserve); absent for the main model (ROUT-1118). */
+  routingReserve?: number;
   /** Set when the call was diverted by a passthrough exception rule. Absent otherwise. */
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */

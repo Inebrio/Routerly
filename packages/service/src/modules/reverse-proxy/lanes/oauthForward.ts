@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
-import { protocolError, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
+import { protocolError, retryAfterHeaders, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
@@ -12,7 +12,14 @@ import { calculateCost, ratesFor } from '../../../lib/cost.js';
 import { handleProviderResult } from '../execute.js';
 import type { UsageAttribution } from '../attribution.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
+import { toolUsageFlags } from '../../routing/request-content.js';
 import type { FastifyBaseLogger } from 'fastify';
+import { bareUpstreamName } from '../../provider/model-name.js';
+
+/** Classification of a pass-through answer that failed with an HTTP status, for the tool flags of its usage record (ROUT-1128). */
+function refusalFault(ok: boolean, status: number, body: unknown) {
+  return ok ? undefined : classifyUpstreamError(new Error(`Upstream returned ${status}`), { status, body });
+}
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
 function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
@@ -31,8 +38,6 @@ export interface PassthroughOptions {
   /** Who the usage record and the model health report belong to (`usageAttribution(ctx)`): never read from the request. */
   attribution: UsageAttribution;
   scrub?: PassthroughScrub | undefined;
-  /** More candidates remain: a non-2xx answer is returned (nothing sent to the client) so the caller can fall back. */
-  deferFailure?: boolean;
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig | undefined;
   /** The request's trace: the forward is reported to it and the call returns once the response is complete. */
@@ -84,22 +89,8 @@ const ANTHROPIC_OAUTH_BETA = 'oauth-2025-04-20';
  */
 const SUBSCRIPTION_UNSUPPORTED_BETA = /^context-1m-/;
 
-/**
- * The bare model name the provider knows.
- *
- * Instance ids are namespaced (`anthropic/claude-haiku-4-5`) and `upstreamModelId`
- * is stored namespaced too — both the connections migration and POST /api/models
- * default it to the full instance id — so the prefix has to come off before the
- * name goes upstream, or Anthropic answers 404 `model: anthropic/claude-haiku-4-5`.
- * Only the model's own provider prefix is stripped: a name that legitimately
- * contains a slash (`fauxpaslife/arch-router:1.5b`) is left alone.
- */
-export function upstreamModelName(model: ModelConfig): string {
-  const raw = model.upstreamModelId ?? model.id;
-  const prefix = `${model.id.split('/')[0]}/`;
-  const stripped = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
-  return stripped || model.id;
-}
+/** The name this lane sends upstream (the rule lives in `provider/model-name.ts`). */
+export const upstreamModelName: (model: ModelConfig) => string = bareUpstreamName;
 
 /**
  * Serialize the outbound body, replacing the `model` field with the upstream
@@ -185,8 +176,8 @@ export function buildOAuthForwardHeaders(
   return out;
 }
 
-/** A non-2xx upstream answer, drained so it can be recorded and, when another candidate remains, skipped. */
-export interface UpstreamFailure { status: number; body: unknown; message: string }
+/** A non-2xx upstream answer, drained so it can be recorded and skipped. The caller (the lane) decides what the client gets: nothing is sent here (ROUT-1002). */
+export interface UpstreamFailure { status: number; body: unknown; message: string; headers?: Record<string, string> }
 
 const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
 
@@ -207,7 +198,8 @@ async function drainFailure(upstream: Response, model?: { provider: string; conn
   }
   const inner = (body as { error?: { message?: unknown } } | null)?.error?.message;
   const detail = typeof inner === 'string' ? inner : text.trim().slice(0, 500);
-  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}` };
+  const headers = retryAfterHeaders(upstream.headers);
+  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}`, ...(headers ? { headers } : {}) };
 }
 
 /**
@@ -218,7 +210,7 @@ export async function forwardAnthropicOAuth(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, deferFailure = false, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -243,13 +235,13 @@ export async function forwardAnthropicOAuth(
     void trackUsage({
       ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
+      ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -274,6 +266,7 @@ export async function forwardAnthropicOAuth(
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
@@ -288,11 +281,7 @@ export async function forwardAnthropicOAuth(
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   upstream.headers.forEach((value, key) => {
@@ -330,7 +319,7 @@ export async function forwardAnthropicApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, deferFailure = false, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -362,13 +351,13 @@ export async function forwardAnthropicApiKey(
     void trackUsage({
       ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
+      ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -385,6 +374,7 @@ export async function forwardAnthropicApiKey(
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
+      ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
       ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
@@ -395,17 +385,13 @@ export async function forwardAnthropicApiKey(
     }).catch(() => {});
   };
 
-  // A non-2xx answer is small: drain it so usage carries the reason and, when another candidate
-  // remains, the caller can fall back instead of the client receiving this error.
+  // A non-2xx answer is small: drain it so usage carries the reason; the lane tries the next
+  // candidate or decides the answer of the exhausted request.
   if (!upstream.ok && model.provider !== 'anthropic-web') {
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   // anthropic-web talks to claude.ai, a website: its Cloudflare headers and cookies are not

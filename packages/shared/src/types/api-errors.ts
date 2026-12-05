@@ -21,6 +21,7 @@ export const API_ERROR_CODES = [
   'spend_group_router_taken',
   'spend_group_router_unsupported',
   'router_not_found',
+  'profile_not_found',
   'sso_disabled',
   'sso_failed',
   'sso_no_group',

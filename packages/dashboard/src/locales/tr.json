@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} indirilmedi, bu nedenle bu adım her istek için atlanıyor. İndir veya indirilenlerden biriyle devam et.",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "Tekrar dene",
-      "startFailed": "İndirme başlatılamadı"
+      "startFailed": "İndirme başlatılamadı",
+      "cacheSafety": {
+        "tail-only": "Yalnızca yeni mesajlar",
+        "moves-prefix": "Öneki kaydırır"
+      },
+      "cacheHint": "İstem önbelleği olan modellerde, yönlendirici önbelleğin yeniden yazılmasına izin vermedikçe öneki kaydıran adımlar atlanır."
     },
     "routingPolicies": {
       "title": "Yönlendirme ilkeleri",
@@ -568,14 +573,21 @@
       "cacheHit": "ÖNBELLEK VURDU",
       "ttlExtended": "TTL uzatıldı",
       "model": "Model",
+      "resolvedModel": "Çözümlendi",
       "similarity": "Benzerlik",
       "embedding": "Gömme",
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
       "excludedByLimits": "LIMITS TARAFINDA HARIC TUTULDU",
       "finalRanking": "NİHAİ SIRALAMA",
-      "toolLoopKept": {
-        "title": "Araç kullanımı sırasında aynı model",
-        "text": "Bu turdaki araç sonuçları ilk turda seçilen modele gider: {{model}}."
+      "toolLoop": {
+        "task": "Görev parmak izi",
+        "kept": "Adım {{model}} modelinde kalır.",
+        "releasedNoMemory": "Görev için hatırlanan model yok (hiçbir şey kaydedilmedi veya 1 saatten uzun süredir kullanılmadı): yeniden yönlendirildi.",
+        "releasedNotEligible": "{{model}} hizmet veremiyor (kaldırıldı veya gizlilik, dayanıklılık, sınırlar ya da fiyat tavanı nedeniyle dışlandı): yeniden yönlendirildi.",
+        "releasedNoAnchor": "Görevi açan kullanıcı iletisi eksik: hiçbir şey hatırlanmaz.",
+        "fallback": "{{pinned}} başarısız oldu; {{served}} yanıtladı ve görevi sürdürüyor.",
+        "failedError": "{{model}} bir hata döndürdü.",
+        "failedBudget": "{{model}} bütçesini aştı."
       },
       "noRankingData": "Sıralama verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
       "policyScores": "POLİTİKA PUANLARI",
@@ -668,6 +680,9 @@
         "skipped": "karar modeline sorulmadı ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Araçlı istek",
+        "toolCalls": "Araçlı çağrılar",
+        "toolErrorRate": "Araçlı istek hata oranı",
         "window": "Pencere",
         "expected": "Beklenen kullanım",
         "used": "Kullanılan",
@@ -694,7 +709,8 @@
         "unusable_answer": "yanıt kullanılamadı",
         "few_candidates": "ikiden az aday, karar verilecek bir şey yok",
         "too_many_candidates": "{{max}} adaydan fazla",
-        "no_signal": "hiçbir politika adayları ayırt etmiyor"
+        "no_signal": "hiçbir politika adayları ayırt etmiyor",
+        "cooldown": "model bekleme süresinde"
       },
       "providerError": "Sağlayıcı yanıtı",
       "compat": {
@@ -748,6 +764,31 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "optimizerCache": {
+        "title": "İstem önbelleği",
+        "mode": {
+          "protected": "Önek korundu",
+          "rewrite": "Yeniden yazmaya izin var"
+        },
+        "reused": "Önceki gibi gönderilen mesajlar",
+        "fresh": "Yeni mesajlar",
+        "mayBeLost": "Bu yönlendirici önbelleğin yeniden yazılmasına izin veriyor: önbellekteki önek kaybolabilir."
+      },
+      "optimizerReason": {
+        "prompt-cache": "İstem önbelleğini korumak için atlandı: bu adım konuşmanın başını yeniden yazar.",
+        "no-new-messages": "Yeni mesaj yok: her şey zaten gönderilmişti."
+      },
+      "promotionGuard": {
+        "title": "Yükseltme yok",
+        "requested": "İstenen model",
+        "matched": "Bu yönlendiricinin modeli",
+        "ceiling": "Fiyat tavanı (girdi ve çıktı ortalaması)",
+        "perMillion": "1M token başına {{price}}",
+        "unknown": "Fiyat bilinmiyor",
+        "noCeiling": "İstenen modelin fiyatı yok: hiçbir model dışarıda bırakılmadı.",
+        "excluded": "Daha pahalı oldukları için dışarıda bırakılanlar",
+        "keptUnknown": "Tutulanlar, fiyatı bilinmiyor (karşılaştırılamaz)"
       }
     },
     "rankingAlgorithm": {
@@ -986,7 +1027,17 @@
           "scope": "Kapsam",
           "description": "Açıklama",
           "sourceModule": "Kaynak modülü",
-          "permission": "İzin"
+          "permission": "İzin",
+          "availableTo": "Kullanabilenler"
+        },
+        "forLabel": "Araçlar",
+        "forPlaceholder": "Rolünüzün tüm araçları",
+        "emptyToken": "Bu belirteç hiçbir araç sunmuyor.",
+        "tokenExpired": "Bu belirtecin süresi doldu: artık hiçbir aracı kullanamaz.",
+        "loadFailed": "Bu belirtecin araçları yüklenemedi",
+        "access": {
+          "every-token": "Her MCP belirteci",
+          "scoped-token": "Yalnızca kapsamında izin bulunan belirteçler"
         }
       },
       "connect": {
@@ -1064,6 +1115,8 @@
       "scopeCount_one": "{{count}} izin",
       "scopeCount_other": "{{count}} izin",
       "scopeAll": "Tüm izinleriniz",
+      "scopeAllReadOnly": "Tüm izinleriniz, yalnızca okuma araçları",
+      "legacyRouterTokens": "Yönlendirici belirteçleri de oluşturabilir (değişiklikten önce oluşturulan belirteç)",
       "neverUsed": "Hiç kullanılmadı",
       "noExpiry": "Süresi yok",
       "expired": "Süresi doldu",
@@ -1107,7 +1160,7 @@
         "scopeLabel": "İzinler",
         "limitScope": "İzinlerimin bir kısmıyla sınırlayın",
         "scopeHint": "En az birini seçin. Token asla sizin yapabileceklerinizden fazlasını yapamaz ve izin kaybettikçe token da o izni kaybeder.",
-        "scopeAllHint": "Token rolünüzün tüm izinlerine sahiptir ve rol değiştikçe onu takip eder.",
+        "scopeMcpReadOnlyHint": "Seçim yapılmazsa belirteç yalnızca okur. Bir şeyi değiştirmesine izin vermek için belirteci sınırlayın ve yazma izinlerini ekleyin.",
         "noPermissions": "Rolünüz bir tokena izin verme yetkisine sahip değil. Bir yöneticiye danışın.",
         "creatingButton": "Oluşturuluyor…",
         "createButton": "Token oluştur",
@@ -1943,8 +1996,8 @@
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
-        "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
-        "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
+        "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
+        "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
         "allowCacheRewrites": "Konuşmanın önbelleğe alınmış bölümünün yeniden yazılmasına izin ver",
         "allowCacheRewritesHint": "Optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcıya zaten gönderilmiş konuşma bölümünü yeniden yazabilir. Yeniden yazma önbelleği bozar, bu yüzden sonraki istek o bölüm için tam fiyat öder. Kapalı: bu bölüm hiçbir zaman yeniden yazılmaz. Optimize edici izni gerekir.",
         "allowCacheRewritesToggle": "Önbelleğe alınmış bölümün yeniden yazılmasına izin ver",
@@ -2108,7 +2161,8 @@
           "rolledBack": "Bu adımın ürettiği değişiklik geri alındı, bu yüzden istem sonraki adıma dokunulmamış ulaştı.",
           "skipped": "Bu adım çalışmadı: {{reason}}",
           "unchanged": "Bu adım istemi değiştirilmemiş bıraktı."
-        }
+        },
+        "skipPromptCache": "konuşmanın başını yeniden yazar ve istem önbelleği kaybolurdu"
       },
       "errors": {
         "assignFailed": "İyileştirici profilini atama başarısız oldu",
@@ -2978,6 +3032,7 @@
           "status": "Durum",
           "circuit": "Devre",
           "errorRate": "Hata oranı (5d)",
+          "toolErrorRate": "Araçlı istek hata oranı (5 dk)",
           "p95Latency": "P95 gecikme (1s)",
           "requests": "İstekler (1s)",
           "lastSuccess": "Son başarı",
@@ -4997,6 +5052,18 @@
       "testNeedsPassword": "Bağlantıyı test etmek için kaydedin veya bind parolasını yeniden yazın.",
       "groupsAttribute": "Grup özniteliği",
       "groupsAttributeHint": "Grupları listeleyen kullanıcı özniteliği. memberOf için boş bırakın. Grup temel DN'si ayarlıysa yok sayılır."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model bekleme süresinde",
+      "excludedTitle": "Bekleme süresince dışlandı",
+      "until": "Şuna kadar",
+      "level": "Kapsam",
+      "levels": {
+        "connection": "Bağlantı",
+        "model": "Model"
+      }
     }
   }
 }

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "再試行",
-      "startFailed": "ダウンロードの開始に失敗しました"
+      "startFailed": "ダウンロードの開始に失敗しました",
+      "cacheSafety": {
+        "tail-only": "新しいメッセージのみ",
+        "moves-prefix": "プレフィックスを変える"
+      },
+      "cacheHint": "プロンプトキャッシュのあるモデルでは、ルーターがキャッシュの書き換えを許可しない限り、プレフィックスを変えるステップはスキップされます。"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -568,14 +573,21 @@
       "cacheHit": "キャッシュヒット",
       "ttlExtended": "TTL拡張",
       "model": "モデル",
+      "resolvedModel": "解決先",
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
-      "toolLoopKept": {
-        "title": "ツール使用中も同じモデル",
-        "text": "このターンのツール結果は、最初のラウンドで選ばれたモデルに送られます: {{model}}"
+      "toolLoop": {
+        "task": "タスクのフィンガープリント",
+        "kept": "このステップは {{model}} のままです。",
+        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
+        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
+        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
+        "failedError": "{{model}} がエラーを返しました。",
+        "failedBudget": "{{model}} は予算を超えています。"
       },
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "policyScores": "ポリシースコア",
@@ -668,6 +680,9 @@
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ツール付きリクエスト",
+        "toolCalls": "ツール付き呼び出し",
+        "toolErrorRate": "ツール付きのエラー率",
         "window": "ウィンドウ",
         "expected": "想定使用量",
         "used": "使用量",
@@ -694,7 +709,8 @@
         "unusable_answer": "回答を利用できませんでした",
         "few_candidates": "候補が2つ未満のため判定不要",
         "too_many_candidates": "候補が{{max}}件を超えています",
-        "no_signal": "候補を区別するポリシーがありません"
+        "no_signal": "候補を区別するポリシーがありません",
+        "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
       "compat": {
@@ -748,6 +764,31 @@
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "optimizerCache": {
+        "title": "プロンプトキャッシュ",
+        "mode": {
+          "protected": "プレフィックスを保持",
+          "rewrite": "書き換えを許可"
+        },
+        "reused": "以前と同じ内容で送信したメッセージ",
+        "fresh": "新しいメッセージ",
+        "mayBeLost": "このルーターはキャッシュの書き換えを許可しています。キャッシュ済みのプレフィックスが失われる可能性があります。"
+      },
+      "optimizerReason": {
+        "prompt-cache": "プロンプトキャッシュを保つためにスキップしました。このステップは会話の冒頭を書き換えます。",
+        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。"
+      },
+      "promotionGuard": {
+        "title": "格上げなし",
+        "requested": "要求されたモデル",
+        "matched": "このルーターのモデル",
+        "ceiling": "価格上限（入力と出力の平均）",
+        "perMillion": "100 万トークンあたり {{price}}",
+        "unknown": "価格不明",
+        "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
+        "excluded": "より高価なため除外",
+        "keptUnknown": "価格不明のため残したモデル（比較できません）"
       }
     },
     "rankingAlgorithm": {
@@ -986,7 +1027,17 @@
           "scope": "スコープ",
           "description": "説明",
           "sourceModule": "ソースモジュール",
-          "permission": "権限"
+          "permission": "権限",
+          "availableTo": "利用できるトークン"
+        },
+        "forLabel": "ツールの対象",
+        "forPlaceholder": "あなたのロールのすべてのツール",
+        "emptyToken": "このトークンで使えるツールはありません。",
+        "tokenExpired": "このトークンは期限切れのため、どのツールも使えません。",
+        "loadFailed": "このトークンのツールを読み込めませんでした",
+        "access": {
+          "every-token": "すべての MCP トークン",
+          "scoped-token": "スコープに権限を含むトークンのみ"
         }
       },
       "connect": {
@@ -1064,6 +1115,8 @@
       "scopeCount_one": "{{count}} の権限",
       "scopeCount_other": "{{count}} の権限",
       "scopeAll": "すべての権限",
+      "scopeAllReadOnly": "あなたのすべての権限（読み取りツールのみ）",
+      "legacyRouterTokens": "ルーターのトークンも作成できます（変更前に作成されたトークン）",
       "neverUsed": "未使用",
       "noExpiry": "期限なし",
       "expired": "期限切れ",
@@ -1107,7 +1160,7 @@
         "scopeLabel": "権限",
         "limitScope": "自分の権限の一部に制限する",
         "scopeHint": "少なくとも一つ選択してください。トークンはあなたの権限以上のことはできず、あなたが権限を失うと同時にトークンも失います。",
-        "scopeAllHint": "トークンはあなたのロールのすべての権限を持ち、変更に追従します。",
+        "scopeMcpReadOnlyHint": "何も選択しない場合、トークンは読み取りのみ行います。変更を許可するには、トークンを制限して書き込み権限を含めてください。",
         "noPermissions": "あなたのロールはトークンに付与できる権限を持っていません。管理者に問い合わせてください。",
         "creatingButton": "作成中…",
         "createButton": "トークンを作成",
@@ -1943,8 +1996,8 @@
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
-        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
-        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
+        "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
+        "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
         "allowCacheRewrites": "会話のキャッシュ済み部分の書き換えを許可",
         "allowCacheRewritesHint": "オプティマイザーとコンパクターは、プロンプトキャッシュ付きのプロバイダーにすでに送信された会話の部分を書き換えることがあります。書き換えるとキャッシュが失われるため、次のリクエストではその部分も全額課金されます。オフ: その部分は決して書き換えられません。オプティマイザーの権限が必要です。",
         "allowCacheRewritesToggle": "キャッシュ済み部分の書き換えを許可",
@@ -2108,7 +2161,8 @@
           "rolledBack": "このステップが生成した変更はロールバックされたため、プロンプトは次のステップに変更されずに到達しました。",
           "skipped": "このステップは実行されませんでした: {{reason}}",
           "unchanged": "このステップはプロンプトを変更されないままにしました。"
-        }
+        },
+        "skipPromptCache": "会話の冒頭を書き換えてプロンプトキャッシュが失われるためです"
       },
       "errors": {
         "assignFailed": "オプティマイザープロファイル割り当てに失敗しました",
@@ -2978,6 +3032,7 @@
           "status": "ステータス",
           "circuit": "サーキット",
           "errorRate": "エラー率(5m)",
+          "toolErrorRate": "ツール付きリクエストのエラー率（5分）",
           "p95Latency": "P95遅延(1h)",
           "requests": "リクエスト(1h)",
           "lastSuccess": "最後の成功",
@@ -4997,6 +5052,18 @@
       "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
       "groupsAttribute": "グループ属性",
       "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "モデルは待機中",
+      "excludedTitle": "待機中のため除外",
+      "until": "終了時刻",
+      "level": "範囲",
+      "levels": {
+        "connection": "接続",
+        "model": "モデル"
+      }
     }
   }
 }

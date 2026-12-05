@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import type { ModelConfig } from '@routerly/shared'
 import { buildOpenAIOAuthHeaders, streamOpenAIOAuthChunks, resolveCodexToken, chunksToChatResponse, resolveOpenAICodexAuth, buildCodexPayload } from './openaiOAuthForward.js'
-import { UNTRACKED } from '../attribution.js'
+import { UNTRACKED, type UsageAttribution } from '../attribution.js'
 
 vi.mock('../../config/loader.js', () => ({ getOrCreateSecret: vi.fn().mockResolvedValue('d'.repeat(64)), readConfig: vi.fn().mockResolvedValue([]) }))
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
@@ -212,7 +212,7 @@ function makeReadableStream(text: string): ReadableStream<Uint8Array> {
 /** Writes the stream as the chat lane's egress frames it, so a test can read it as bytes. */
 async function writeAsSSE(raw: { write: (s: string) => void }, body: Record<string, unknown>, model: Parameters<typeof streamOpenAIOAuthChunks>[1], log: Parameters<typeof streamOpenAIOAuthChunks>[2], traceId: string, routerId: string, pii?: Parameters<typeof streamOpenAIOAuthChunks>[3]['pii']): Promise<void> {
   try {
-    for await (const chunk of streamOpenAIOAuthChunks(body, model, log, { traceId, attribution: { routerId }, pii })) {
+    for await (const chunk of streamOpenAIOAuthChunks(body, model, log, { traceId, attribution: { routerId, token: undefined }, pii })) {
       raw.write(`data: ${JSON.stringify(chunk)}\n\n`)
     }
   } catch (err) {
@@ -930,7 +930,7 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(sse) })
     const emit = vi.fn()
-    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r' }, emit })) { /* drain */ }
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
     const entries = emit.mock.calls.map((c) => c[0])
     expect(entries.map((e) => `${e.panel}:${e.message}`)).toEqual(['request:model:request', 'response:model:success'])
     expect(entries[1].details).toMatchObject({ inputTokens: 20, outputTokens: 9 })
@@ -943,7 +943,7 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     const emit = vi.fn()
     const messages = [{ role: 'user', content: 'hi' }]
     await expect((async () => {
-      for await (const _ of streamOpenAIOAuthChunks({ messages }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r' }, emit })) { /* drain */ }
+      for await (const _ of streamOpenAIOAuthChunks({ messages }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
     })()).rejects.toThrow()
     expect(emit.mock.calls[0]![0].content).toEqual({ messages })
   })
@@ -953,7 +953,7 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' })
     const emit = vi.fn()
     await expect((async () => {
-      for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r' }, emit })) { /* drain */ }
+      for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
     })()).rejects.toThrow('HTTP 500')
     expect(emit.mock.calls.at(-1)![0]).toMatchObject({ panel: 'response', message: 'model:error' })
     expect(mockHealth).toHaveBeenCalledWith(oauthModel, false, expect.objectContaining({ category: expect.any(String) }), 'r', expect.anything())
@@ -1002,7 +1002,7 @@ describe('streamOpenAIOAuthChunks — client disconnect (ROUT-809)', () => {
     })
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
     mockFetch.mockResolvedValue({ ok: true, status: 200, body })
-    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r' }, clientGone: () => true })) break
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, clientGone: () => true })) break
     expect(cancelled).toBe(true)
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true }))
     expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
@@ -1011,15 +1011,15 @@ describe('streamOpenAIOAuthChunks — client disconnect (ROUT-809)', () => {
   it('an early stop with the client still connected stays an error, without clientAborted', async () => {
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n') })
-    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r' }, clientGone: () => false })) break
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, clientGone: () => false })) break
     expect(mockTrackUsage.mock.calls.at(-1)![0]).toMatchObject({ outcome: 'error' })
     expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('clientAborted')
   })
 })
 
 describe('streamOpenAIOAuthChunks — usage attribution (ROUT-948)', () => {
-  const owner = { routerId: 'candidate-a', orchestratorId: 'orch', tokenId: 'tok-o', sessionId: 's-1', endUserId: 'u-1', tags: { team: 'x' } }
-  const drain = async (attribution: { routerId: string }) => {
+  const owner = { routerId: 'candidate-a', orchestratorId: 'orch', token: { id: 'tok-o', token: 'sk-o', createdAt: '', experiment: { id: 'exp', variantId: 'var' } }, sessionId: 's-1', endUserId: 'u-1', tags: { team: 'x' } }
+  const drain = async (attribution: UsageAttribution) => {
     for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution })) { /* drain */ }
   }
 
@@ -1045,5 +1045,30 @@ describe('streamOpenAIOAuthChunks — usage attribution (ROUT-948)', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
     await drain(UNTRACKED)
     expect(mockTrackUsage).not.toHaveBeenCalled()
+  })
+})
+
+describe('streamOpenAIOAuthChunks — requests with tools (ROUT-1128)', () => {
+  const tools = [{ type: 'function', function: { name: 'f', parameters: { type: 'object' } } }]
+  const drain = async (body: Record<string, unknown>) => {
+    for await (const _ of streamOpenAIOAuthChunks(body, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined } })) { /* drain */ }
+  }
+
+  beforeEach(() => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockTrackUsage.mockClear()
+  })
+
+  it('marks the upstream 400 on a request with tools', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 400, text: async () => 'tools are not supported', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('400')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', withTools: true, requestRejected: true }))
+  })
+
+  it('keeps a 500 as a model fault', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('500')
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ withTools: true })
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('requestRejected')
   })
 })

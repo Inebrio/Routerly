@@ -7,7 +7,7 @@ const ctx = (extra: Record<string, unknown>) =>
 
 describe('usageAttribution', () => {
   it('carries only the router when the call has nothing else', () => {
-    expect(usageAttribution(ctx({ piiRedacted: [], request: { user: '' } }))).toEqual({ routerId: 'r' })
+    expect(usageAttribution(ctx({ piiRedacted: [], request: { user: '' } }))).toEqual({ routerId: 'r', token: undefined })
   })
 
   it('reads the end user where each lane keeps the client body', () => {
@@ -16,9 +16,9 @@ describe('usageAttribution', () => {
   })
 
   it('is a copy of the attempt: what the context becomes afterwards does not change it', () => {
-    const context = ctx({ orchestratorId: 'o', token: { id: 't' } })
+    const context = ctx({ orchestratorId: 'o', token: { id: 't', experiment: { id: 'e', variantId: 'v' } } })
     const taken = usageAttribution(context)
     Object.assign(context, { router: { id: 'next' }, orchestratorId: undefined })
-    expect(taken).toEqual({ routerId: 'r', orchestratorId: 'o', tokenId: 't' })
+    expect(taken).toEqual({ routerId: 'r', orchestratorId: 'o', token: { id: 't', experiment: { id: 'e', variantId: 'v' } } })
   })
 })

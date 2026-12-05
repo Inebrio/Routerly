@@ -2,7 +2,10 @@ import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type Route
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { trackUsage } from '../usage/tracker.js';
-import { decideSafe, decisionErrorCode, decisionTraceEntry } from './dispatch.js';
+import { decideSafe, decisionErrorCode, decisionTraceEntry, recordDecisionOutcome } from './dispatch.js';
+import { getResilienceStore } from '../resilience/index.js';
+import { routingChain, timedBlock } from '../resilience/routing.js';
+import { emitResilienceBlocked } from '../resilience/trace.js';
 import type { DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
 /**
@@ -10,7 +13,7 @@ import type { DecisionQuestion, DecisionResult, SafeDecision } from './types.js'
  * (provider error, model id) for logs and the API, never for the operator's screen.
  */
 export type DecisionFailureCode =
-  | 'no_model' | 'not_found' | 'not_decision_model' | 'privacy_ineligible'
+  | 'no_model' | 'not_found' | 'not_decision_model' | 'privacy_ineligible' | 'cooldown'
   | 'timeout' | 'unreachable' | 'upstream_error' | 'unusable_answer';
 
 /** One model tried by `decideWithReserves`, in order. */
@@ -40,7 +43,7 @@ export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecisio
       ...(outcome.ok ? {} : { errorMessage: outcome.error }),
       callType: 'routing',
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
-      ...(env.token?.id ? { tokenId: env.token.id } : {}),
+      token: env.token,
       ...(env.orchestratorId ? { orchestratorId: env.orchestratorId } : {}),
     });
   } catch {
@@ -93,7 +96,16 @@ export async function decideWithReserves<T>(
     const all = await (env.deps?.models ?? listEffectiveModels)();
     const requirements = mergeRequirements(await (env.deps?.requirements ?? resolvePrivacyRequirements)(env.router), env.privacy);
     // Stored data may repeat a model: asking it twice would repeat the failure and waste time.
-    const models = [...new Set(ids)];
+    // Resilience (ROUT-1086): a model in cooldown or lockout is not asked; a breaker-open one goes last.
+    const store = getResilienceStore();
+    const chain = routingChain(store, [...new Set(ids)].map(id => ({ id })), x => all.find(m => m.id === x.id));
+    for (const { item, block } of chain.blocked) {
+      emitResilienceBlocked(env.emit, item.id, 'routing', block);
+      attempts.push({ model: item.id, status: 'skipped', code: 'cooldown', latencyMs: 0 });
+      lastMessage = `model ${item.id} cooling down`;
+      lastCode = 'cooldown';
+    }
+    const models = chain.callable.map(x => x.id);
 
     for (let i = 0; i < models.length; i++) {
       const remaining = env.timeoutMs - (Date.now() - t0);
@@ -105,6 +117,15 @@ export async function decideWithReserves<T>(
       const a0 = Date.now();
       const id = models[i]!;
       const model = all.find(m => m.id === id);
+      const blockedNow = model ? timedBlock(store, model) : undefined;
+      if (model && blockedNow) {
+        // Re-checked before each attempt: an earlier attempt may have just cooled this connection down.
+        emitResilienceBlocked(env.emit, id, 'routing', blockedNow);
+        lastMessage = `model ${id} cooling down`;
+        lastCode = 'cooldown';
+        attempts.push({ model: id, status: 'skipped', code: lastCode, latencyMs: 0 });
+        continue;
+      }
       if (!model || !isDecisionModel(model)) {
         lastMessage = model ? `model ${id} is not a decision model` : `model ${id} not found`;
         lastCode = model ? 'not_decision_model' : 'not_found';
@@ -125,6 +146,7 @@ export async function decideWithReserves<T>(
       const outcome = await decide(model, state, questions, { timeoutMs: attemptMs });
       env.emit?.(decisionTraceEntry(model, outcome));
       void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, orchestratorId: env.orchestratorId }, env.deps?.track);
+      recordDecisionOutcome(model, outcome, env.router.id);
       if (!outcome.ok) {
         lastMessage = outcome.error;
         lastCode = decisionErrorCode(outcome);
