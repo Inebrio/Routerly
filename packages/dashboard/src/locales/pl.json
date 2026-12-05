@@ -1027,7 +1027,17 @@
           "scope": "Zakres",
           "description": "Opis",
           "sourceModule": "Moduł źródłowy",
-          "permission": "Uprawnienie"
+          "permission": "Uprawnienie",
+          "availableTo": "Dostępne dla"
+        },
+        "forLabel": "Narzędzia dla",
+        "forPlaceholder": "Wszystkie narzędzia twojej roli",
+        "emptyToken": "Ten token nie udostępnia żadnego narzędzia.",
+        "tokenExpired": "Ten token wygasł: nie może już używać żadnego narzędzia.",
+        "loadFailed": "Nie udało się wczytać narzędzi tego tokena",
+        "access": {
+          "every-token": "Każdy token MCP",
+          "scoped-token": "Tylko tokeny z tym uprawnieniem w zakresie"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} uprawnienie",
       "scopeCount_other": "{{count}} uprawnienia",
       "scopeAll": "Wszystkie twoje uprawnienia",
+      "scopeAllReadOnly": "Wszystkie twoje uprawnienia, tylko narzędzia do odczytu",
+      "legacyRouterTokens": "Może też tworzyć tokeny routerów (token sprzed zmiany)",
       "neverUsed": "Nigdy nie używany",
       "noExpiry": "Bez wygaśnięcia",
       "expired": "Wygasł",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Uprawnienia",
         "limitScope": "Ogranicz do części moich uprawnień",
         "scopeHint": "Wybierz co najmniej jedno. Token nigdy nie może mieć więcej uprawnień niż ty, i traci uprawnienie natychmiast po tobie.",
-        "scopeAllHint": "Token ma wszystkie uprawnienia twojej roli i zmienia je wraz z nią.",
+        "scopeMcpReadOnlyHint": "Bez wyboru token tylko odczytuje. Aby mógł coś zmieniać, ogranicz token i dodaj uprawnienia do zapisu.",
         "noPermissions": "Twoja rola nie ma uprawnień do nadania tokenowi. Zwróć się do administratora.",
         "creatingButton": "Tworzenie…",
         "createButton": "Utwórz token",

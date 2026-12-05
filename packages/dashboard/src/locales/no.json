@@ -1027,7 +1027,17 @@
           "scope": "Omfang",
           "description": "Beskrivelse",
           "sourceModule": "Kildemodul",
-          "permission": "Tillatelse"
+          "permission": "Tillatelse",
+          "availableTo": "Tilgjengelig for"
+        },
+        "forLabel": "Verktøy for",
+        "forPlaceholder": "Alle verktøyene i rollen din",
+        "emptyToken": "Dette tokenet gir ingen verktøy.",
+        "tokenExpired": "Dette tokenet er utløpt: det kan ikke lenger bruke noe verktøy.",
+        "loadFailed": "Kunne ikke laste verktøyene for dette tokenet",
+        "access": {
+          "every-token": "Alle MCP-tokener",
+          "scoped-token": "Bare tokener med tillatelsen i omfanget"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} tillatelse",
       "scopeCount_other": "{{count}} tillatelser",
       "scopeAll": "Alle dine tillatelser",
+      "scopeAllReadOnly": "Alle tillatelsene dine, bare leseverktøy",
+      "legacyRouterTokens": "Kan også opprette ruter-tokener (token laget før endringen)",
       "neverUsed": "Aldri brukt",
       "noExpiry": "Ingen utløpsdato",
       "expired": "Utløpt",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Tillatelser",
         "limitScope": "Begrens til noen av mine tillatelser",
         "scopeHint": "Velg minst én. Tokenet kan aldri gjøre mer enn deg, og mister en tillatelse så snart du mister den.",
-        "scopeAllHint": "Tokenet har alle tillatelsene til rollen din, og følger med når den endres.",
+        "scopeMcpReadOnlyHint": "Uten et valg kan tokenet bare lese. For å la det endre noe må du begrense tokenet og ta med skrivetillatelsene.",
         "noPermissions": "Rollen din har ingen tillatelser å gi videre til et token. Kontakt en administrator.",
         "creatingButton": "Oppretter…",
         "createButton": "Opprett token",

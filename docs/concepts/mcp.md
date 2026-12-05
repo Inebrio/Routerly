@@ -25,14 +25,16 @@ To wire a specific client to it, see
 
 An MCP token belongs to a **user**, not to a router. Connecting a client to
 Routerly is the same act as logging into the dashboard: the client acts as
-you, and it can do exactly what your role lets you do, no more.
+you, and it can never do more than your role lets you do. Reading needs
+nothing else; changing configuration also needs a token whose scope names the
+permission (see [Write tools need an explicit scope](#write-scope)).
 
 | | |
 |---|---|
 | **Owner** | The user who created it. Each user manages their own tokens. |
 | **Prefix** | `sk-rt-mcp-…`, distinct from the `sk-rt-…` router tokens used by the LLM Proxy. |
 | **Storage** | SHA-256 hash only, on the owner's user record. The raw value is shown once at creation and is never retrievable afterwards. |
-| **Grants** | Every permission of the owner's role, resolved at call time. Change the role, and every token of that user changes with it. |
+| **Grants** | The token's scope intersected with the owner's role, resolved at call time; without a scope, every permission of the role, for read tools only. Change the role, and every token of that user changes with it. |
 | **Expiry** | Optional. An expired token is rejected with `401`, it is not deleted. |
 | **Revocation** | Immediate: revoking a token stops every client using it on the next call. |
 
@@ -71,26 +73,71 @@ that token owner's identity. See
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
 arrives on. One difference of note: HTTP resolves the token on every request,
-while stdio resolves it once at startup, so a role change reaches a running
-stdio session only after a restart.
+while stdio builds its tool list once at startup, so a role change reaches the
+list of a running stdio session only after a restart. Tools that go through the
+management API (below) resolve the token again on every call, so a revocation or
+a demotion reaches them at once.
+
+### How tools reach Routerly
+
+Tools such as `get_router_config`, `list_profiles` and `get_profile` call the
+management API inside the service, with the identity of your token: the same
+permission checks, router assignment and rules as an
+[API token](../api/management.md#personal-access-tokens) (no sign-in, personal
+or first-run routes). Nothing goes over the network, and one MCP call is
+recorded as one use of the token.
 
 ---
 
 ## Permissions
 
 There is no MCP-specific permission. Each tool declares the ordinary
-dashboard permission it needs, and the caller's role decides:
+dashboard permission it needs, and the caller's role and token scope decide:
 
-- `tools/list` returns only the tools the caller holds the permission for. A
-  tool the caller cannot use is not advertised at all.
-- `tools/call` re-checks the permission and returns an `isError` result,
-  `Permission denied: <permission> is required to call <tool>.`, if it is
-  missing. Filtering and enforcement are independent, so an under-permissioned
-  client can never reach a handler.
+- `tools/list` returns only the tools the token can call. A tool it cannot use
+  is not advertised at all.
+- `tools/call` applies the same rule again and returns an `isError` result if
+  it fails. Filtering and enforcement are independent, so an under-permissioned
+  client can never reach a handler. Every refused call is recorded in the audit
+  log as `mcp:<tool>` with result `forbidden` and the reason (`no_permission` or
+  `needs_scope`).
 
-An admin sees all 13 tools; a viewer sees only the read tools its role covers.
+### Write tools need an explicit scope {#write-scope}
+
+A tool that changes configuration (`create_router_token`, `toggle_model`,
+`reorder_router_models`, `set_router_quota_last_resort`) is listed and callable only when the token **has a scope** and that scope contains
+the tool's permission (and your role still holds it). A token without a scope
+only reads, whatever your role is. Create a token for writing with:
+
+```bash
+routerly token create agent --for mcp --scope router:read,token:write
+```
+
+or in the dashboard, **Profile → Access tokens → New token**, use *MCP*, tick
+**Limit to some of my permissions** and include the write permissions. The token
+`routerly mcp test` and `routerly mcp serve` create for themselves has no scope:
+pass `--token` (or set `ROUTERLY_MCP_TOKEN`) to write.
+
+:::note Upgrading
+Until this release a token without a scope could create router tokens. On the
+first start after the upgrade, unscoped MCP tokens whose owner holds
+`token:write` keep `create_router_token` (`legacyWriteTools` on the token,
+shown in the token list; `users.json` is backed up first). It ends when the
+token is revoked and cannot be given to another token. The other write tools
+are not kept: `toggle_model` flips a flag routing does not read yet, and
+`reorder_router_models` and `set_router_quota_last_resort` arrive in this same
+release. Tokens created from now on need a scope for every write tool.
+:::
+
+| Caller | Read tools | Write tools |
+|--------|------------|-------------|
+| Admin, operator | every tool their permissions cover | only with a token scoped to `token:write` / `router:write` |
+| Viewer | every read tool | never |
+| Custom role | the read tools of its permissions | with the permission **and** a scope naming it |
+
 See [Dashboard: Users & Roles](../dashboard/users-and-roles.md) for the
-permission catalogue.
+permission catalogue, and `routerly mcp tools --token-id <id|name>` for the
+exact list of one token.
 
 ### Router scope
 
@@ -105,7 +152,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 13 built-in tools, 9 read and 4 write. A tool only appears in
+Routerly ships 16 built-in tools, 12 read and 4 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -123,6 +170,9 @@ on that instance.
 | `get_model_health` | `report:read` | Operational status of each model over the last five minutes (the same numbers as `GET /api/health/providers`), with the error rate of requests with tools. Usage is limited to the routers the token reaches. |
 | `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `models`: the target models `{modelId, prompt?}` in routing order, `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites` and `allowCostlierModels`; the switches are read-only here). |
 | `get_router` | `router:read` | Gets one reachable router (`routerId`: id or name, optional with a single router): id, name, kind, model count, models (`modelId`, `enabled`), `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites`, `allowCostlierModels`. `keepModelInToolLoop`: [keep the same model for every tool step of a task](./routing.md#same-model-during-tool-use-keepmodelintoolloop), on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Read-only: it is changed with the API, the CLI or the dashboard. No tokens, prompts or policy settings. Admin, operator and viewer hold `router:read`; a role without it does not see the tool and a call is refused. |
+| `get_router_config` | `router:read` | Full configuration of one router (`routerId`, id or name), as returned by [`GET /api/routers/:id`](../api/management.md#get-router): models, `policies` and `effectiveRouting`, `keepModelInToolLoop`, `quotaPriority`, `optimizers` and `optimizersEnabled`, `compactor`, `callConfig`, `routingModelId`. A field that is absent is not set. For the short read-only view (switches and model order, no policy settings) use `get_router`. For a linked profile, read its settings with `get_profile` and the id in `effectiveRouting` or `optimizerProfileId`. Token values are never returned. |
+| `list_profiles` | `profiles:read` | Lists routing, optimizer and security profiles (`id`, `kind`, `label`, `version`, `builtin`, `baseId`), optionally of one `kind`. |
+| `get_profile` | `profiles:read` | One profile by `id`, with all its settings. |
 
 `route_preview` with the `llm` routing policy: like the `decision` policy, the preview asks the routing model (and, when it fails, its reserves) as a real request would, and the trace has the `llm-policy:*` entries and the attempts of the reserves. The trace returned by `route_preview` never carries prompt or answer text (no `content`), whatever the Router's trace content setting: only the live trace of a real request honours that opt-in.
 
@@ -135,7 +185,7 @@ on that instance.
 | `reorder_router_models` | `router:write` | Sets the routing order of a router's target models. `modelIds` must list every model of the router exactly once (the pass-through entry included), otherwise the call fails and nothing is written. Each row keeps its prompt, `enabled` flag and limits. Returns the saved order. |
 | `set_router_quota_last_resort` | `router:write` | Sets `quotaLastResort` on a router of kind `router`: quota models (subscriptions, quota-based connections) go last. Same write as `PUT /api/routers/:id`. |
 
-Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token). A call refused for a missing permission is recorded as `forbidden`.
+Every successful write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token).
 
 ---
 
@@ -146,8 +196,10 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 | HTTP | No `Authorization` header | `401` `Missing or invalid Authorization header. Expected: Bearer <mcp-token>` |
 | HTTP | Unknown token, or a router token used by mistake | `401` `Invalid MCP token.` |
 | HTTP | Token past its expiry | `401` `MCP token expired.` |
-| stdio | `ROUTERLY_MCP_TOKEN` missing or rejected | The process fails to start, with the same message on stderr |
-| Tool call | Caller lacks the tool's permission | `200` with `isError: true` in the JSON-RPC result |
+| stdio | `ROUTERLY_MCP_TOKEN` missing or rejected | The process exits with a non-zero code and the message on stderr; stdout carries only JSON-RPC |
+| Tool call | Caller lacks the tool's permission | `200` with `isError: true`: `Permission denied: <permission> is required to call <tool>.` (a scoped token is also told which scope to create) |
+| Tool call | Write tool, token without a scope | `200` with `isError: true`: `Permission denied: <tool> changes configuration and this token has no explicit permission scope. Create an MCP token that includes <permission> (…)` |
+| Tool call | The management API refuses the request behind a tool | `200` with `isError: true`: `<status> <code>: <message>`, e.g. `404 profile_not_found: Profile not found` |
 
 ---
 

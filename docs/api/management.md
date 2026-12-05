@@ -794,6 +794,18 @@ result to one kind; omit it to get all three.
 
 **Errors**: `400` `invalid_kind` · `403` insufficient permissions
 
+### Get profile by id
+
+```
+GET /api/profiles/:id
+```
+
+**Auth**: requires `profiles:read` (admin, operator, viewer; an `api` token whose scope holds it).
+
+One built-in or user-created profile with all its settings.
+
+**Errors**: `403` insufficient permissions · `404 profile_not_found`
+
 ### Create profile
 
 ```
@@ -1563,12 +1575,25 @@ that no longer exists (the default policies then apply). `llmRouting` (`{ model,
 `profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
 have no `effectiveRouting`.
 
-`keepModelInToolLoop`, `allowCacheRewrites`, `allowCostlierModels`, `optimizersEnabled` and
-`securityEnabled` are always `true` or `false`, also on a router that never set them. Reading
-the list needs `router:read` (admin, operator and viewer among the built-in roles).
+`keepModelInToolLoop`, `quotaPriority`, `allowCacheRewrites`, `allowCostlierModels`,
+`optimizersEnabled` and `securityEnabled` are always `true` or `false`, also on a
+router that never set them. Reading the list needs `router:read` (admin, operator
+and viewer among the built-in roles). Routers are addressed by `id`, never by name
+or slug.
 
-There is no single-router route: read a router from this list. Routers are
-addressed by `id`, never by name or slug.
+### Get router
+
+```
+GET /api/routers/:id
+```
+
+**Auth**: requires `router:read` (admin, operator, viewer; an `api` token whose scope holds it).
+
+One router, shaped exactly like an entry of [List routers](#list-routers): token
+values are never returned, and token metadata only to callers holding
+`token:read`, `token:write` or `router:write`.
+
+**Errors**: `403` insufficient permissions · `403 router_not_assigned` (the caller is limited to other routers) · `404 router_not_found`
 
 ### Create router
 
@@ -3922,10 +3947,18 @@ authenticated by an MCP token rather than a JWT.
 GET /api/me/mcp-tools
 ```
 
-**Auth**: `Authorization: Bearer <jwt>`
+**Auth**: `Authorization: Bearer <jwt>` (no permission needed; `api` tokens get `403`, like every `/api/me*` route but `GET /api/me`)
 
-Returns the tools the caller's own MCP tokens expose: the registry filtered by
-the caller's permissions. A tool the caller cannot call is never listed.
+Without parameters, returns the tools the caller's permissions open; `access`
+says which of their MCP tokens can use each one: `every-token`, or
+`scoped-token` for tools that change configuration
+([write scope](../concepts/mcp.md#write-scope)). `alsoAllowed` is present when
+other permissions open the tool too.
+
+With `?tokenId=<id>` of one of the caller's MCP tokens, returns exactly what
+`tools/list` answers to that token.
+
+**Errors** (with `tokenId`): `404 token_not_found` (unknown, not yours, or not an MCP token) · `422 token_expired`
 
 **Response `200`:**
 ```json
@@ -3935,14 +3968,16 @@ the caller's permissions. A tool the caller cannot call is never listed.
     "scope": "read",
     "description": "List the models configured on this Routerly gateway (id, provider, context window). No secrets are returned.",
     "sourceModule": "catalog.registry",
-    "permission": "model:read"
+    "permission": "model:read",
+    "access": "every-token"
   },
   {
     "name": "toggle_model",
     "scope": "write",
     "description": "Enable or disable one of a router's model refs (flips its `enabled` flag). The flag is persisted but not yet honored by the routing engine. Requires the 'router:write' permission.",
     "sourceModule": "config.store",
-    "permission": "router:write"
+    "permission": "router:write",
+    "access": "scoped-token"
   }
 ]
 ```
@@ -3993,7 +4028,10 @@ GET /api/me/access-tokens
 
 The hash never leaves the service: `tokenSnippet` is the display identity.
 `lastUsedAt`, `expiresAt` and `permissions` are absent when unset (no scope
-means every permission the owner holds). `lastUsedAt` is refreshed at most
+means every permission the owner holds; an `mcp` token without a scope cannot
+use [write tools](../concepts/mcp.md#write-scope)). `legacyWriteTools` lists the
+write tools an unscoped `mcp` token created before that rule keeps; it is set
+only by the upgrade and cannot be sent on create. `lastUsedAt` is refreshed at most
 once a minute per token, so a busy token shows the time of its last use within
 that minute. The same holds for router and experiment tokens and for MCP
 gateway secrets.
@@ -4019,7 +4057,7 @@ POST /api/me/access-tokens
 - `name` - 1 to 60 characters, unique among the caller's tokens (required)
 - `audience` - `"api"` or `"mcp"` (required)
 - `expiresAt` - ISO 8601 instant. **Required for `api`**: in the future and at most 365 days away. Optional for `mcp` (omitted = never expires)
-- `permissions` - non-empty subset of the permissions the caller holds. **Required for `api`**, optional for `mcp`
+- `permissions` - non-empty subset of the permissions the caller holds. **Required for `api`**, optional for `mcp` (without it an `mcp` token only reads)
 
 **Response `201`:** the token record plus `token`, the raw value. **This is
 the only time it is returned.**

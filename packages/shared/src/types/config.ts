@@ -1615,8 +1615,12 @@ export interface AccessToken {
   lastUsedAt?: string;
   /** ISO 8601 expiry; mandatory for `api`, absent on an `mcp` token means never expires. */
   expiresAt?: string;
-  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds. */
+  /** Scope, intersected at use time with the owner's current role. Absent = every permission the owner holds,
+   *  except that an MCP token without a scope cannot use tools that change configuration. */
   permissions?: Permission[];
+  /** MCP write tools an unscoped token keeps because it predates the explicit-scope rule (ROUT-1093).
+   *  Written once by the upgrade migration, never through the API. */
+  legacyWriteTools?: string[];
 }
 
 export interface UserConfig {

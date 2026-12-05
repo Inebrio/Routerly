@@ -153,7 +153,7 @@ export type {
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 
 export * from './types/access-tokens.js';
-export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
+export type { McpTool, McpToolResult, McpAuthContext, McpManagementApi, McpHttpMethod, McpToolAccessKind } from './types/mcp.js';
 
 export type {
   OptimizerClass,

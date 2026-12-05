@@ -543,6 +543,10 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1086 (routing calls and resilience, 04/12/2026)
 - Completion candidate loop — `reverse-proxy/candidate-loop.ts` reads the resilience store only before a retry (`canRetry`), never before it moves to the next candidate, and `routing/router.ts` filters the candidates once, before the policies. A cooldown that starts while a request is being served (for example on the routing model) does not stop the completion candidates of the same request (ROUT-999, evidence: trace 6c0efba5, 8th attempt on the cooled-down haiku). Out of ROUT-1086's scope; to verify and fix in its own item — status: open.
+## Added by ROUT-1093 (MCP in-process management client, 04/12/2026)
+- Older MCP tools bypass the API: the earlier read tools (including `get_model_health` and `get_router`, merged from ROUT-1128 and ROUT-1075) and the write tools `toggle_model`, `create_router_token`, `reorder_router_models` and `set_router_quota_last_resort` still read or write the config files directly (`modules/mcp/tools/read.ts`, `write.ts`), repeating router scope and, for the writes, validation and audit of the routes. Move them onto `management-client`. Status: open.
+- Two MCP tools read one router: `get_router` (whitelisted view: switches, model refs) and `get_router_config` (the `GET /api/routers/:id` body). Both are documented with their difference in `docs/concepts/mcp.md`. Good looks like: one tool, or `get_router` built on the same API call. Status: open.
+- Two ways to read the client base URL: `useGatewayUrl` (dashboard, `GET /api/clients`) is used by the token pages and `McpClientGuide`; `ConnectPage`, `ConnectClientPage` and the router Connect tab fetch it on their own. Status: open.
 
 ## Added by ROUT-998 (OpenAI function tools on /v1/responses, 03/12/2026)
 - The `/v1/responses` fallback is only on provider `openai`. `azure-openai`, `github-copilot` and a `custom` connection pointing at OpenAI models do not get it, nor the `toolsDefaults` rule. where: `provider/descriptor.ts`. Status: open (not verified whether those endpoints refuse the same calls).

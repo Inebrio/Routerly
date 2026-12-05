@@ -1027,7 +1027,17 @@
           "scope": "Əhatə dairəsi",
           "description": "Təsvir",
           "sourceModule": "Mənbə modulu",
-          "permission": "İcazə"
+          "permission": "İcazə",
+          "availableTo": "Kimə əlçatandır"
+        },
+        "forLabel": "Alətlər",
+        "forPlaceholder": "Rolunuzun bütün alətləri",
+        "emptyToken": "Bu token heç bir alət təqdim etmir.",
+        "tokenExpired": "Bu tokenin vaxtı bitib: artıq heç bir aləti istifadə edə bilməz.",
+        "loadFailed": "Bu tokenin alətlərini yükləmək alınmadı",
+        "access": {
+          "every-token": "Hər MCP tokeni",
+          "scoped-token": "Yalnız əhatəsində icazə olan tokenlər"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} icazə",
       "scopeCount_other": "{{count}} icazələr",
       "scopeAll": "Bütün icazələriniz",
+      "scopeAllReadOnly": "Bütün icazələriniz, yalnız oxuma alətləri",
+      "legacyRouterTokens": "Marşrutlaşdırıcı tokenləri də yarada bilər (dəyişiklikdən əvvəl yaradılmış token)",
       "neverUsed": "Heç vaxt istifadə edilməyib",
       "noExpiry": "Müddəti bitmir",
       "expired": "Müddəti bitmiş",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "İcazələr",
         "limitScope": "Bəzi icazələrimlə məhdudlaşdır",
         "scopeHint": "Ən azı birini seçin. Token sizdən artıq edə bilməz və siz bir icazəni itirəndə token də onu itirir.",
-        "scopeAllHint": "Token rolunuzun bütün icazələrinə malikdir və rol dəyişdikdə ona uyğunlaşır.",
+        "scopeMcpReadOnlyHint": "Seçim olmadıqda token yalnız oxuyur. Nəyisə dəyişməsinə icazə vermək üçün tokeni məhdudlaşdırın və yazma icazələrini daxil edin.",
         "noPermissions": "Rolunuzda tokenə vermək üçün icazə yoxdur. Administratora müraciət edin.",
         "creatingButton": "Yaradılır…",
         "createButton": "Token yarat",

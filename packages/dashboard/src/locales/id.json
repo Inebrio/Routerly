@@ -1027,7 +1027,17 @@
           "scope": "Cakupan",
           "description": "Deskripsi",
           "sourceModule": "Modul sumber",
-          "permission": "Izin"
+          "permission": "Izin",
+          "availableTo": "Tersedia untuk"
+        },
+        "forLabel": "Alat untuk",
+        "forPlaceholder": "Semua alat peran Anda",
+        "emptyToken": "Token ini tidak menyediakan alat apa pun.",
+        "tokenExpired": "Token ini sudah kedaluwarsa: tidak bisa lagi memakai alat apa pun.",
+        "loadFailed": "Gagal memuat alat token ini",
+        "access": {
+          "every-token": "Setiap token MCP",
+          "scoped-token": "Hanya token dengan izin tersebut dalam cakupannya"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} izin",
       "scopeCount_other": "{{count}} izin",
       "scopeAll": "Semua izin Anda",
+      "scopeAllReadOnly": "Semua izin Anda, hanya alat baca",
+      "legacyRouterTokens": "Juga dapat membuat token router (token yang dibuat sebelum perubahan)",
       "neverUsed": "Belum pernah digunakan",
       "noExpiry": "Tidak ada kadaluarsa",
       "expired": "Kadaluarsa",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Izin",
         "limitScope": "Batasi ke beberapa izin saya",
         "scopeHint": "Pilih setidaknya satu. Token tidak pernah bisa melakukan lebih dari Anda, dan kehilangan izin segera setelah Anda kehilangan izin itu.",
-        "scopeAllHint": "Token memiliki semua izin dari peran Anda, dan mengikuti saat peran berubah.",
+        "scopeMcpReadOnlyHint": "Tanpa pilihan, token hanya membaca. Agar dapat mengubah sesuatu, batasi token dan sertakan izin tulis.",
         "noPermissions": "Peran Anda tidak memiliki izin untuk diberikan ke token. Hubungi administrator.",
         "creatingButton": "Membuat…",
         "createButton": "Buat token",

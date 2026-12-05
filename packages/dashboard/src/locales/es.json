@@ -1027,7 +1027,17 @@
           "scope": "Alcance",
           "description": "Descripción",
           "sourceModule": "Módulo de origen",
-          "permission": "Permiso"
+          "permission": "Permiso",
+          "availableTo": "Disponible para"
+        },
+        "forLabel": "Herramientas para",
+        "forPlaceholder": "Todas las herramientas de tu rol",
+        "emptyToken": "Este token no expone ninguna herramienta.",
+        "tokenExpired": "Este token ha caducado: ya no puede usar ninguna herramienta.",
+        "loadFailed": "No se pudieron cargar las herramientas de este token",
+        "access": {
+          "every-token": "Cualquier token MCP",
+          "scoped-token": "Solo tokens con el permiso en su ámbito"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} permiso",
       "scopeCount_other": "{{count}} permisos",
       "scopeAll": "Todos tus permisos",
+      "scopeAllReadOnly": "Todos tus permisos, solo herramientas de lectura",
+      "legacyRouterTokens": "También puede crear tokens de router (token anterior al cambio)",
       "neverUsed": "Nunca usado",
       "noExpiry": "Sin expiración",
       "expired": "Expirado",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Permisos",
         "limitScope": "Limitar a algunos de mis permisos",
         "scopeHint": "Elige al menos uno. El token nunca puede hacer más de lo que tú puedes, y pierde un permiso tan pronto como tú lo pierdes.",
-        "scopeAllHint": "El token tiene todos los permisos de tu rol, y lo sigue cuando cambia.",
+        "scopeMcpReadOnlyHint": "Sin una selección, el token solo lee. Para permitirle cambiar algo, limita el token e incluye los permisos de escritura.",
         "noPermissions": "Tu rol no tiene permisos para dar a un token. Consulta a un administrador.",
         "creatingButton": "Creando…",
         "createButton": "Crear token",

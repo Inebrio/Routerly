@@ -76,12 +76,24 @@ export async function authenticateToken(raw: string, audience: TokenAudience): P
   for (const user of users) {
     const token = user.accessTokens?.find((t) => t.tokenHash === hash && t.audience === audience)
     if (!token) continue
-    if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return { ok: false, reason: 'expired' }
-    if (user.suspendedAt) return { ok: false, reason: 'suspended' } // SSO login refused (ROUT-626)
-    const held = await rolePermissions(user)
-    return { ok: true, user, token, permissions: token.permissions ? token.permissions.filter((p) => held.includes(p)) : held }
+    return authorizeToken(user, token)
   }
   return { ok: false, reason: 'invalid' }
+}
+
+/** The rules every use of a stored token goes through: expiry, suspension, scope ∩ the owner's current role. */
+export async function authorizeToken(user: UserConfig, token: AccessToken): Promise<TokenAuth> {
+  if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return { ok: false, reason: 'expired' }
+  if (user.suspendedAt) return { ok: false, reason: 'suspended' } // SSO login refused (ROUT-626)
+  const held = await rolePermissions(user)
+  return { ok: true, user, token, permissions: token.permissions ? token.permissions.filter((p) => held.includes(p)) : held }
+}
+
+/** Same rules for a token already identified by owner and id (the MCP in-process calls): a revoked one is invalid. */
+export async function authenticateTokenById(userId: string, tokenId: string): Promise<TokenAuth> {
+  const user = (await readConfig('users')).find((u) => u.id === userId)
+  const token = user?.accessTokens?.find((t) => t.id === tokenId)
+  return user && token ? authorizeToken(user, token) : { ok: false, reason: 'invalid' }
 }
 
 /**

@@ -1027,7 +1027,17 @@
           "scope": "スコープ",
           "description": "説明",
           "sourceModule": "ソースモジュール",
-          "permission": "権限"
+          "permission": "権限",
+          "availableTo": "利用できるトークン"
+        },
+        "forLabel": "ツールの対象",
+        "forPlaceholder": "あなたのロールのすべてのツール",
+        "emptyToken": "このトークンで使えるツールはありません。",
+        "tokenExpired": "このトークンは期限切れのため、どのツールも使えません。",
+        "loadFailed": "このトークンのツールを読み込めませんでした",
+        "access": {
+          "every-token": "すべての MCP トークン",
+          "scoped-token": "スコープに権限を含むトークンのみ"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} の権限",
       "scopeCount_other": "{{count}} の権限",
       "scopeAll": "すべての権限",
+      "scopeAllReadOnly": "あなたのすべての権限（読み取りツールのみ）",
+      "legacyRouterTokens": "ルーターのトークンも作成できます（変更前に作成されたトークン）",
       "neverUsed": "未使用",
       "noExpiry": "期限なし",
       "expired": "期限切れ",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "権限",
         "limitScope": "自分の権限の一部に制限する",
         "scopeHint": "少なくとも一つ選択してください。トークンはあなたの権限以上のことはできず、あなたが権限を失うと同時にトークンも失います。",
-        "scopeAllHint": "トークンはあなたのロールのすべての権限を持ち、変更に追従します。",
+        "scopeMcpReadOnlyHint": "何も選択しない場合、トークンは読み取りのみ行います。変更を許可するには、トークンを制限して書き込み権限を含めてください。",
         "noPermissions": "あなたのロールはトークンに付与できる権限を持っていません。管理者に問い合わせてください。",
         "creatingButton": "作成中…",
         "createButton": "トークンを作成",

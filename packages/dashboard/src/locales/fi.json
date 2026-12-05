@@ -1027,7 +1027,17 @@
           "scope": "Laajuus",
           "description": "Kuvaus",
           "sourceModule": "Lähdemoduuli",
-          "permission": "Käyttöoikeus"
+          "permission": "Käyttöoikeus",
+          "availableTo": "Käytettävissä"
+        },
+        "forLabel": "Työkalut tunnukselle",
+        "forPlaceholder": "Kaikki roolisi työkalut",
+        "emptyToken": "Tämä tunnus ei tarjoa yhtään työkalua.",
+        "tokenExpired": "Tämä tunnus on vanhentunut: se ei voi enää käyttää mitään työkalua.",
+        "loadFailed": "Tämän tunnuksen työkalujen lataaminen epäonnistui",
+        "access": {
+          "every-token": "Kaikille MCP-tunnuksille",
+          "scoped-token": "Vain tunnuksille, joiden laajuudessa on oikeus"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} oikeus",
       "scopeCount_other": "{{count}} oikeutta",
       "scopeAll": "Kaikki oikeutesi",
+      "scopeAllReadOnly": "Kaikki oikeutesi, vain lukutyökalut",
+      "legacyRouterTokens": "Voi myös luoda reitittimen tunnuksia (ennen muutosta luotu tunnus)",
       "neverUsed": "Ei koskaan käytetty",
       "noExpiry": "Ei vanhentumista",
       "expired": "Vanhentunut",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Käyttöoikeudet",
         "limitScope": "Rajoita oikeudet osaan omista oikeuksistani",
         "scopeHint": "Valitse vähintään yksi. Token ei voi tehdä enempää kuin sinä pystyt ja menettää oikeuden heti, kun sinä menetät sen.",
-        "scopeAllHint": "Tokenilla on kaikki roolisi oikeudet ja se seuraa rooliasi muutosten mukaan.",
+        "scopeMcpReadOnlyHint": "Ilman valintaa tunnus vain lukee. Jotta se voisi muuttaa jotain, rajaa tunnusta ja sisällytä kirjoitusoikeudet.",
         "noPermissions": "Roolillasi ei ole oikeuksia annettavaksi tokenille. Ota yhteyttä ylläpitäjään.",
         "creatingButton": "Luodaan…",
         "createButton": "Luo token",

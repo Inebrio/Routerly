@@ -1027,7 +1027,17 @@
           "scope": "Geltungsbereich",
           "description": "Beschreibung",
           "sourceModule": "Quellmodul",
-          "permission": "Berechtigung"
+          "permission": "Berechtigung",
+          "availableTo": "Verfügbar für"
+        },
+        "forLabel": "Werkzeuge für",
+        "forPlaceholder": "Alle Werkzeuge deiner Rolle",
+        "emptyToken": "Dieses Token stellt kein Werkzeug bereit.",
+        "tokenExpired": "Dieses Token ist abgelaufen: Es kann kein Werkzeug mehr verwenden.",
+        "loadFailed": "Die Werkzeuge dieses Tokens konnten nicht geladen werden",
+        "access": {
+          "every-token": "Jedes MCP-Token",
+          "scoped-token": "Nur Tokens mit der Berechtigung im Umfang"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} Berechtigung",
       "scopeCount_other": "{{count}} Berechtigungen",
       "scopeAll": "Alle deine Berechtigungen",
+      "scopeAllReadOnly": "Alle deine Berechtigungen, nur Lesewerkzeuge",
+      "legacyRouterTokens": "Kann auch Router-Tokens erstellen (Token von vor der Änderung)",
       "neverUsed": "Noch nie verwendet",
       "noExpiry": "Kein Ablauf",
       "expired": "Abgelaufen",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Berechtigungen",
         "limitScope": "Auf einige meiner Berechtigungen beschränken",
         "scopeHint": "Wählen Sie mindestens eine. Das Token kann niemals mehr als Sie selbst und verliert eine Berechtigung, sobald Sie sie verlieren.",
-        "scopeAllHint": "Das Token hat alle Berechtigungen Ihrer Rolle und folgt deren Änderungen.",
+        "scopeMcpReadOnlyHint": "Ohne Auswahl kann das Token nur lesen. Damit es etwas ändern darf, beschränke das Token und nimm die Schreibrechte auf.",
         "noPermissions": "Ihre Rolle hat keine Berechtigung, um ein Token zu vergeben. Fragen Sie einen Administrator.",
         "creatingButton": "Wird erstellt…",
         "createButton": "Token erstellen",

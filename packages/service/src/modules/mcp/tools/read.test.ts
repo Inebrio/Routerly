@@ -41,7 +41,7 @@ import {
 } from './read.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
-import { mcpAuthContext, TEST_MCP_ROUTER } from '../../../test-support/mcp-auth.js'
+import { mcpAuthContext, TEST_MCP_ROUTER, noApi } from '../../../test-support/mcp-auth.js'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockRouteRequest = vi.mocked(routeRequest)
@@ -105,7 +105,7 @@ describe('listModelsTool', () => {
       }),
     ])
 
-    const res = await listModelsTool.handler({}, emptyAuthCtx)
+    const res = await listModelsTool.handler({}, emptyAuthCtx, noApi)
 
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
@@ -124,7 +124,7 @@ describe('listModelsTool', () => {
       model({ id: 'a/dep', enabled: false, isNew: true, source: 'catalog', unavailable: 'deprecated' }),
     ])
 
-    const res = await listModelsTool.handler({}, emptyAuthCtx)
+    const res = await listModelsTool.handler({}, emptyAuthCtx, noApi)
 
     const byId = Object.fromEntries(
       (JSON.parse(res.content[0]!.text) as Array<{ id: string; enabled: boolean; status: string }>).map((m) => [m.id, m]),
@@ -139,7 +139,7 @@ describe('listModelsTool', () => {
   it('never leaks provider secrets in the output text', async () => {
     mockModels([model()])
 
-    const res = await listModelsTool.handler({}, emptyAuthCtx)
+    const res = await listModelsTool.handler({}, emptyAuthCtx, noApi)
 
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
   })
@@ -157,7 +157,7 @@ describe('getModelInstanceTool', () => {
   it('returns id/provider/contextWindow for the requested model, no secrets', async () => {
     mockModels([model()])
 
-    const res = await getModelInstanceTool.handler({ id: 'openai/gpt-4o' }, emptyAuthCtx)
+    const res = await getModelInstanceTool.handler({ id: 'openai/gpt-4o' }, emptyAuthCtx, noApi)
 
     expect(res.isError).toBeUndefined()
     expect(JSON.parse(res.content[0]!.text)).toEqual({
@@ -173,7 +173,7 @@ describe('getModelInstanceTool', () => {
   it('returns enabled and status for a disabled model (ROUT-437)', async () => {
     mockModels([model({ enabled: false, isNew: true, source: 'catalog' })])
 
-    const res = await getModelInstanceTool.handler({ id: 'openai/gpt-4o' }, emptyAuthCtx)
+    const res = await getModelInstanceTool.handler({ id: 'openai/gpt-4o' }, emptyAuthCtx, noApi)
 
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ enabled: false, status: 'new' })
   })
@@ -181,7 +181,7 @@ describe('getModelInstanceTool', () => {
   it('returns an isError result when the model is not found', async () => {
     mockModels([model()])
 
-    const res = await getModelInstanceTool.handler({ id: 'nope' }, emptyAuthCtx)
+    const res = await getModelInstanceTool.handler({ id: 'nope' }, emptyAuthCtx, noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('nope')
@@ -209,8 +209,7 @@ describe('routePreviewTool', () => {
 
     const res = await routePreviewTool.handler(
       { model: 'auto', messages: [{ role: 'user', content: 'hi' }] },
-      authCtx,
-    )
+      authCtx, noApi)
 
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
@@ -235,7 +234,7 @@ describe('routePreviewTool', () => {
     const preview = async (ctx: ReturnType<typeof mcpAuthContext>) => {
       mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model({ id: 'ollama/x', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })])
       mockRouteRequest.mockResolvedValue({ models: [], trace: [] } as never)
-      const res = await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx)
+      const res = await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx, noApi)
       return JSON.parse(res.content[0]!.text).optimizerCache
     }
 
@@ -276,7 +275,7 @@ describe('routePreviewTool', () => {
     })
 
     it('adds a per-candidate decision from the candidate window, keeping the candidate fields', async () => {
-      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [compactingRouter] }))
+      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [compactingRouter] }), noApi)
       const { models } = JSON.parse(res.content[0]!.text)
       expect(models[0]).toMatchObject({ model: 'small', weight: 2, compactor: { decision: 'would-compact', fits: false, wouldCompact: true, estimatedTokens: 10000, window: 4000, target: 3200 } })
       expect(models[1]).toMatchObject({ model: 'large', compactor: { decision: 'fits', fits: true, wouldCompact: false, window: 128000 } })
@@ -288,14 +287,14 @@ describe('routePreviewTool', () => {
         models: [{ model: 'small', weight: 2 }, { model: 'small', weight: 1 }],
         trace: [],
       } as never)
-      const res = await routePreviewTool.handler({ messages }, authCtx)
+      const res = await routePreviewTool.handler({ messages }, authCtx, noApi)
       const { models } = JSON.parse(res.content[0]!.text)
       expect(models.map((m: { compactor: { decision: string } }) => m.compactor.decision)).toEqual(['would-skip', 'unchecked'])
     })
 
     it('omits the field for passthrough routers', async () => {
       for (const kind of ['passthrough']) {
-        const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [{ ...router, kind } as unknown as RouterConfig] }))
+        const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [{ ...router, kind } as unknown as RouterConfig] }), noApi)
         const { models } = JSON.parse(res.content[0]!.text)
         expect(models.every((m: Record<string, unknown>) => !('compactor' in m))).toBe(true)
       }
@@ -319,7 +318,7 @@ describe('routePreviewTool', () => {
         onRanked?.(ranked as never)
         return ranked.map((r) => r.candidate) as never
       })
-      const res = await routePreviewTool.handler({ messages: [] }, mcpAuthContext({ routers: [orch] }))
+      const res = await routePreviewTool.handler({ messages: [] }, mcpAuthContext({ routers: [orch] }), noApi)
       expect(res.isError).toBeUndefined()
       expect(JSON.parse(res.content[0]!.text)).toEqual({
         kind: 'orchestrator',
@@ -342,11 +341,11 @@ describe('routePreviewTool', () => {
     const beta = { id: 'proj-2', name: 'Beta', models: [] } as unknown as RouterConfig
     const ctx = mcpAuthContext({ routers: [router, beta] })
 
-    const ok = await routePreviewTool.handler({ routerId: 'Beta' }, ctx)
+    const ok = await routePreviewTool.handler({ routerId: 'Beta' }, ctx, noApi)
     expect(ok.isError).toBeUndefined()
     expect(mockRouteRequest.mock.calls[0]![1]).toBe(beta)
 
-    const denied = await routePreviewTool.handler({ routerId: 'proj-9' }, ctx)
+    const denied = await routePreviewTool.handler({ routerId: 'proj-9' }, ctx, noApi)
     expect(denied.isError).toBe(true)
     expect(denied.content[0]!.text).toContain('not accessible')
   })
@@ -356,14 +355,14 @@ describe('routePreviewTool', () => {
       routers: [router, { id: 'proj-2', name: 'Beta', models: [] } as unknown as RouterConfig],
     })
 
-    const res = await routePreviewTool.handler({}, ctx)
+    const res = await routePreviewTool.handler({}, ctx, noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('routerId is required')
   })
 
   it('reports no accessible router when the token reaches none', async () => {
-    const res = await routePreviewTool.handler({}, mcpAuthContext({ routers: [] }))
+    const res = await routePreviewTool.handler({}, mcpAuthContext({ routers: [] }), noApi)
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('no router')
@@ -383,7 +382,7 @@ describe('routePreviewTool', () => {
       ],
     } as never)
 
-    const res = await routePreviewTool.handler({}, authCtx)
+    const res = await routePreviewTool.handler({}, authCtx, noApi)
 
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
   })
@@ -412,7 +411,7 @@ describe('usageSummaryTool', () => {
     mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
       fixture.filter((r) => opts?.sinceMs === undefined || new Date(r.timestamp).getTime() >= opts.sinceMs)) as never)
 
-    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, noApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       routerId: 'proj-1',
@@ -428,7 +427,7 @@ describe('usageSummaryTool', () => {
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 
-    const res = await usageSummaryTool.handler({}, authCtx)
+    const res = await usageSummaryTool.handler({}, authCtx, noApi)
 
     expect(JSON.parse(res.content[0]!.text).windowHours).toBe(24)
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -453,7 +452,7 @@ describe('budgetStatusTool', () => {
       { metric: 'cost', window: 'daily', value: 10, current: 3, remaining: 7 },
     ] as never)
 
-    const res = await budgetStatusTool.handler({}, authCtx)
+    const res = await budgetStatusTool.handler({}, authCtx, noApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual([
       {
@@ -503,7 +502,7 @@ describe('metricsSnapshotTool', () => {
       models: [],
     } as never)
 
-    const res = await metricsSnapshotTool.handler({}, authCtx)
+    const res = await metricsSnapshotTool.handler({}, authCtx, noApi)
     const parsed = JSON.parse(res.content[0]!.text)
 
     expect(parsed.router).toEqual({ id: 'proj-1', name: 'Alpha' })
@@ -534,7 +533,7 @@ describe('listRoutersTool', () => {
       { id: 'proj-2', name: 'Beta', models: [] },
     ] as never)
 
-    const res = await listRoutersTool.handler({}, authCtx)
+    const res = await listRoutersTool.handler({}, authCtx, noApi)
     const parsed = JSON.parse(res.content[0]!.text)
 
     expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false }])
@@ -550,7 +549,7 @@ describe('listRoutersTool', () => {
         { id: 'proj-2', name: 'Beta', models: [], allowCostlierModels: true },
       ] as never,
     })
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
     expect(parsed).toEqual([
       { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: true, allowCostlierModels: false },
       { id: 'proj-2', name: 'Beta', modelCount: 0, models: [], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: true },
@@ -565,7 +564,7 @@ describe('listRoutersTool', () => {
       ],
     })
 
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
 
     expect(parsed).toEqual([
       { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false },
@@ -608,7 +607,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage(TEST_MCP_ROUTER.id, 'success', false),
       usage(TEST_MCP_ROUTER.id, 'error', true),
     ] as never)
-    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
     const [entry] = JSON.parse(res.content[0]!.text)
     expect(entry.modelId).toBe('openai/gpt-4o')
     expect(entry.errorRate).toBeCloseTo(0.5)
@@ -619,7 +618,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
   it('reports toolRequests null when the window had no request with tools', async () => {
     mockModels([model()])
     mockReadUsageRecords.mockResolvedValue([usage(TEST_MCP_ROUTER.id, 'success', false)] as never)
-    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
     expect(JSON.parse(res.content[0]!.text)[0].toolRequests).toBeNull()
   })
 
@@ -629,14 +628,14 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage('other-router', 'error', true),
       usage('other-router', 'error', false),
     ] as never)
-    const res = await modelHealthTool.handler({}, mcpAuthContext())
+    const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
     const [entry] = JSON.parse(res.content[0]!.text)
     expect(entry.requestsLastHour).toBe(0)
     expect(entry.toolRequests).toBeNull()
   })
 
   it('refuses a routerId the token cannot reach, like the other router-scoped tools', async () => {
-    const res = await modelHealthTool.handler({ routerId: 'not-mine' }, mcpAuthContext())
+    const res = await modelHealthTool.handler({ routerId: 'not-mine' }, mcpAuthContext(), noApi)
     expect(res.isError).toBe(true)
   })
 })
@@ -660,7 +659,7 @@ describe('getRouterTool (ROUT-1075)', () => {
   })
 
   it('returns the whitelisted view: switches off when unset, no token, prompt or policy setting', async () => {
-    const res = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter] as never }))
+    const res = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter] as never }), noApi)
     expect(res.isError).toBeUndefined()
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       id: 'proj-1', name: 'Alpha', kind: 'router', modelCount: 2,
@@ -672,15 +671,15 @@ describe('getRouterTool (ROUT-1075)', () => {
 
   it('finds a router by name and reports keepModelInToolLoop true when stored true', async () => {
     const ctx = mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', kind: 'orchestrator', models: [], keepModelInToolLoop: true }] as never })
-    const res = await getRouterTool.handler({ routerId: 'Beta' }, ctx)
+    const res = await getRouterTool.handler({ routerId: 'Beta' }, ctx, noApi)
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'proj-2', kind: 'orchestrator', keepModelInToolLoop: true, models: [] })
   })
 
   it('refuses a router outside the owner scope, and asks which one when several are reachable', async () => {
-    const outside = await getRouterTool.handler({ routerId: 'proj-9' }, mcpAuthContext({ routers: [secretRouter] as never }))
+    const outside = await getRouterTool.handler({ routerId: 'proj-9' }, mcpAuthContext({ routers: [secretRouter] as never }), noApi)
     expect(outside.isError).toBe(true)
     expect(outside.content[0]!.text).toContain('not found or not accessible')
-    const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }))
+    const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }), noApi)
     expect(several.isError).toBe(true)
     expect(several.content[0]!.text).toContain('routerId is required')
   })
