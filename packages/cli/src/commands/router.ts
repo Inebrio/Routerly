@@ -4,12 +4,12 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
-import type { RewriteConfig, RewriteIntensity, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
 
@@ -1805,9 +1805,9 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
 /** What a compaction does to the prompt cache on this router (ROUT-1069). Undefined while mode is `never`. */
 function compactorCacheLine(cfg: CompactorConfig, inhibited: boolean): string | undefined {
   if (cfg.mode === 'never') return undefined;
-  if (!inhibited) return 'rewrites allowed: a compaction drops the cached prefix (inhibit with router edit --no-allow-cache-rewrites)';
+  if (!inhibited) return 'rewrites allowed: a compaction drops the cached prefix (inhibit with router edit --inhibit-cache-rewrites)';
   if (cfg.mode === 'if-needed') return 'rewrites inhibited: mode if-needed already waits for the context limit';
-  const percent = Math.max(cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
+  const percent = compactorCacheTriggerPercent(cfg);
   return `rewrites inhibited: on models with prompt cache, compacts only over ${percent}% of the context window`;
 }
 
@@ -2159,6 +2159,42 @@ function rejectBothFlags(command: Command, on: string, off: string): void {
   }
 }
 
+/** What the cache inhibitions hold back, computed by the service (ROUT-1070). A failed read never fails `router show`. */
+async function readCacheSettings(routerId: string): Promise<{ settings?: RouterCacheSettings; error?: string }> {
+  try {
+    const settings = await api<RouterCacheSettings>('GET', `/api/routers/${encodeURIComponent(routerId)}/cache-settings`);
+    return Array.isArray(settings?.models) ? { settings } : { error: 'unexpected answer from the server' };
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
+}
+
+function printCacheInhibitions(router: RouterConfig, { settings, error }: { settings?: RouterCacheSettings; error?: string }): void {
+  const line = (label: string, text: string) => console.log(chalk.gray(`  ${label}: `) + text);
+  const kind = router.kind ?? 'router';
+  line('Inhibit cache rewrites', router.inhibitCacheRewrites === true
+    ? 'on (optimizers and compactor keep the cached prefix as sent; lift with router edit --no-inhibit-cache-rewrites)'
+    : 'off (a cached prefix may be rewritten; inhibit with router edit --inhibit-cache-rewrites)');
+  const ceiling = router.inhibitCostlierModels === true;
+  line('Inhibit costlier models', kind !== 'router'
+    ? `${ceiling ? 'on' : 'off'} (no effect on a router of kind ${kind})`
+    : ceiling
+      ? 'on (the requested model is a price ceiling; lift with router edit --no-inhibit-costlier-models)'
+      : 'off (a costlier model may be served; inhibit with router edit --inhibit-costlier-models)');
+  line('Cache risk', 'rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price');
+  if (!settings) return line('Cache details unavailable', error ?? 'unknown error');
+  if (settings.models.length) {
+    const unknown = settings.models.filter((m) => m.hasPromptCache === null).length;
+    line('Models with prompt cache', `${settings.models.filter((m) => m.hasPromptCache === true).length} of ${settings.models.length}${unknown ? `, ${unknown} not configured` : ''}`);
+  }
+  for (const step of settings.optimizers?.steps ?? []) {
+    if (step.skipped) line('Skipped to keep the cache', `${step.id} (optimizer step)`);
+  }
+  if (settings.compactor?.waitsForLimit) {
+    line('Compactor held back for the cache', `runs only over ${settings.compactor.triggerPercent}% of the context window on models with prompt cache`);
+  }
+}
+
 export function makeRouterCommand(): Command {
   const cmd = new Command('router').description('Manage Routerly routers');
 
@@ -2217,7 +2253,8 @@ Examples:
       try {
         const router = await resolveRouter(nameOrId);
         if (opts.json) {
-          console.log(JSON.stringify(router, null, 2));
+          const { settings } = await readCacheSettings(router.id);
+          console.log(JSON.stringify({ ...router, ...(settings ? { cacheSettings: settings } : {}) }, null, 2));
           return;
         }
         const { users, readable } = await listUsersOrNone();
@@ -2244,8 +2281,7 @@ Examples:
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
         }
-        console.log(chalk.gray(`  Inhibit cache rewrites: `) + (router.inhibitCacheRewrites === true ? 'on (optimizers and compactor keep the cached prefix as sent; lift with router edit --allow-cache-rewrites)' : 'off (a cached prefix may be rewritten; inhibit with router edit --no-allow-cache-rewrites)'));
-        console.log(chalk.gray(`  Inhibit costlier models: `) + (router.inhibitCostlierModels === true ? 'on (the requested model is a price ceiling; lift with router edit --allow-costlier-models)' : 'off (a costlier model may be served; inhibit with router edit --no-allow-costlier-models)'));
+        printCacheInhibitions(router, await readCacheSettings(router.id));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2340,6 +2376,9 @@ Examples:
   # With auto-routing enabled and a routing model
   routerly router create --name "Smart API" --routing-model ollama/qwen3.5:9b --auto-routing
 
+  # Keep the prompt cache and never serve a model costlier than the requested one
+  routerly router create --name "Coding" --inhibit-cache-rewrites --inhibit-costlier-models
+
   # A passthrough router: forwards the client's own credential unchanged
   routerly router create --name "My OpenAI" --kind passthrough
   # Note: budgets/limits do not apply to a passthrough router (cost is unknown for that traffic)
@@ -2373,13 +2412,20 @@ Units:    second | minute | hour | day | week | month
     .option('--quota-alert', 'Notify when the tokens of one hour on quota models exceed the threshold (off by default, needs --quota-alert-tokens, kind router only)')
     .option('--no-quota-alert', 'No quota token alert (default)')
     .option('--quota-alert-tokens <n>', 'Threshold of the quota token alert: input + output tokens of one UTC hour')
+    // ROUT-1070: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
+    .option('--inhibit-cache-rewrites', 'Inhibit cache rewrites: optimizers and compactor keep the cached part of a conversation as sent; rewriting it costs 1.25x the input price on the whole context (needs the optimizers permission)')
+    .option('--no-inhibit-cache-rewrites', 'Let the optimizers and the compactor rewrite a cached prefix (default; needs the optimizers permission)')
+    .option('--inhibit-costlier-models', 'Inhibit costlier models: never serve a model more expensive than the one the client asked for (kind router only)')
+    .option('--no-inhibit-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (default)')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; kind?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
         rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
         rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
+        rejectBothFlags(command, '--inhibit-cache-rewrites', '--no-inhibit-cache-rewrites');
+        rejectBothFlags(command, '--inhibit-costlier-models', '--no-inhibit-costlier-models');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2389,6 +2435,8 @@ Units:    second | minute | hour | day | week | month
         if (opts.routingModel) body.routingModelId = opts.routingModel;
         if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.quotaLastResort !== undefined) body.quotaLastResort = opts.quotaLastResort;
+        if (opts.inhibitCacheRewrites !== undefined) body.inhibitCacheRewrites = opts.inhibitCacheRewrites;
+        if (opts.inhibitCostlierModels !== undefined) body.inhibitCostlierModels = opts.inhibitCostlierModels;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
         const quotaAlert = quotaAlertBody(opts);
         if (quotaAlert) {
@@ -2463,10 +2511,10 @@ Examples:
   routerly router edit my-api --security
   routerly router edit my-api --no-security
   routerly router edit my-api --no-security --yes
-  routerly router edit my-api --allow-cache-rewrites
-  routerly router edit my-api --no-allow-cache-rewrites
-  routerly router edit my-api --allow-costlier-models
-  routerly router edit my-api --no-allow-costlier-models
+  routerly router edit my-api --inhibit-cache-rewrites
+  routerly router edit my-api --no-inhibit-cache-rewrites
+  routerly router edit my-api --inhibit-costlier-models
+  routerly router edit my-api --no-inhibit-costlier-models
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2509,19 +2557,18 @@ Units:    second | minute | hour | day | week | month
     .option('--yes', 'Confirm turning security off without asking')
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
     .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
-    // ROUT-1065: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
-    // The server reads these as the deprecated aliases of inhibit* with the opposite value (ROUT-1149).
-    .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (default; needs the optimizers permission)')
-    .option('--no-allow-cache-rewrites', 'Inhibit cache rewrites: never rewrite the cached part of a conversation on this router (needs the optimizers permission)')
-    .option('--allow-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (default)')
-    .option('--no-allow-costlier-models', 'Inhibit costlier models: never serve a model more expensive than the one the client asked for on this router')
+    // ROUT-1070: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
+    .option('--inhibit-cache-rewrites', 'Inhibit cache rewrites: optimizers and compactor keep the cached part of a conversation as sent; rewriting it costs 1.25x the input price on the whole context (needs the optimizers permission)')
+    .option('--no-inhibit-cache-rewrites', 'Let the optimizers and the compactor rewrite a cached prefix (default; needs the optimizers permission)')
+    .option('--inhibit-costlier-models', 'Inhibit costlier models: never serve a model more expensive than the one the client asked for (kind router only)')
+    .option('--no-inhibit-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; keepModelInToolLoop?: boolean; allowCacheRewrites?: boolean; allowCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; keepModelInToolLoop?: boolean; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
@@ -2529,19 +2576,19 @@ Units:    second | minute | hour | day | week | month
       rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
       rejectBothFlags(command, '--security', '--no-security');
-      rejectBothFlags(command, '--allow-cache-rewrites', '--no-allow-cache-rewrites');
-      rejectBothFlags(command, '--allow-costlier-models', '--no-allow-costlier-models');
+      rejectBothFlags(command, '--inhibit-cache-rewrites', '--no-inhibit-cache-rewrites');
+      rejectBothFlags(command, '--inhibit-costlier-models', '--no-inhibit-costlier-models');
       const quotaPriority = opts.quotaPriority;
       const quotaLastResort = opts.quotaLastResort;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const optimizersEnabled = opts.optimizers;
       const securityEnabled = opts.security;
-      const allowCacheRewrites = opts.allowCacheRewrites;
-      const allowCostlierModels = opts.allowCostlierModels;
+      const inhibitCacheRewrites = opts.inhibitCacheRewrites;
+      const inhibitCostlierModels = opts.inhibitCostlierModels;
       const clearChannels = opts.notificationChannels === false;
       const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined;
-      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && allowCacheRewrites === undefined && allowCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2601,8 +2648,8 @@ Units:    second | minute | hour | day | week | month
           ...(quotaLastResort !== undefined ? { quotaLastResort } : {}),
           ...(quotaAlert !== undefined ? { quotaConsumptionAlert: quotaAlert } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
-          ...(allowCacheRewrites !== undefined ? { allowCacheRewrites } : {}),
-          ...(allowCostlierModels !== undefined ? { allowCostlierModels } : {}),
+          ...(inhibitCacheRewrites !== undefined ? { inhibitCacheRewrites } : {}),
+          ...(inhibitCostlierModels !== undefined ? { inhibitCostlierModels } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
           ...(notifications !== undefined ? { notifications } : {}),

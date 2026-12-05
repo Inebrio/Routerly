@@ -72,6 +72,7 @@ import { localLoginDisabled } from '../sso/local-login.js';
 import { authenticateToken, authenticateTokenById, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
 import { consumeInternalKey, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
+import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
@@ -1803,6 +1804,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
     if (!inRouterScope(req, router.id)) return notAssigned(reply);
     return reply.send(await toRouterResponse(router, routers, showsTokens(req)));
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/routers/:id/cache-settings', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const router = (await readConfig('routers')).find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    if (!inRouterScope(req, router.id)) return notAssigned(reply);
+    return reply.send(await routerCacheSettings(router));
   });
 
   fastify.post<{

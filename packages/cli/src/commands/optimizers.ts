@@ -74,7 +74,7 @@ function cacheCell(safety: OptimizerCacheSafety | undefined): string {
 
 /** What prompt cache does to a previewed pipeline, or nothing to say. */
 const CACHE_MODE_LINE: Partial<Record<OptimizerCacheMode, string>> = {
-  protected: 'protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --allow-cache-rewrites`)',
+  protected: 'protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --no-inhibit-cache-rewrites`)',
   rewrite: 'rewrites not inhibited: the cached prefix may be lost',
 };
 

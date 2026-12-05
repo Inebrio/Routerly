@@ -650,7 +650,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Usage cards in Italian — `common.savings.tokenSub` / `in` / `out` keep «in» and «out» in `it.json`, so the Tokens card reads «414.4k in · 39.0k out · 243.1k da cache». Status: open.
 
 ## Added by ROUT-1149 (router inhibit switches, 05/12/2026)
-- Deprecated aliases — `allowCacheRewrites` / `allowCostlierModels` are still taken and returned by the router API (`modules/api/router-switches.ts`, `LegacyRouterSwitches` in shared), still sent by `routerly router edit --allow-*` and still read by the dashboard General tab. Good looks like: dashboard (ROUT-1071) and CLI/MCP (ROUT-1070) on `inhibit*`, then aliases removed in 0.7.0 (API, shared type, startup migration kept). Status: open.
+- Deprecated aliases — `allowCacheRewrites` / `allowCostlierModels` are still taken and returned by the router API (`modules/api/router-switches.ts`, `LegacyRouterSwitches` in shared), still read by the dashboard General tab (CLI and MCP use `inhibit*` since ROUT-1070). Good looks like: dashboard (ROUT-1071) on `inhibit*`, then aliases removed in 0.7.0 (API, shared type, startup migration kept). Status: open.
 - Router switches on other kinds — the API accepts `inhibitCostlierModels` on a passthrough or orchestrator router, where nothing applies it, while `quotaPriority` and `quotaLastResort` refuse `true` there. Evidence: `promotionGuardApplies` (kind `router` only), `parseRouterSwitches`. Status: open (pre-existing since ROUT-1065).
 
 ## Added by ROUT-1069 (cache-aware compactor)
@@ -659,3 +659,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1049 (quota models, integration, 05/12/2026)
 - Call detail prints `router:result` as raw JSON (`final [{"model":...,"weight":2}]`) between the translated ranking boxes. Evidence: `/home/carlo/rtr/evidence/ROUT-1049/trace-off-auto-it-light.png`. Good looks like: the entry drawn in words, translated, or left to the final ranking box. Status: open.
+
+## Added by ROUT-1070 (cache settings on CLI and MCP, 05/12/2026)
+- `route_preview` refusals — only the price ceiling is answered as a result (`models: []`, `refused`); every other routing refusal (privacy, limits, no model) is a thrown tool error without its trace. Good looks like: one shape for a refused preview. Where: `modules/mcp/tools/read.ts`. Status: open.

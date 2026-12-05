@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn() }))
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(), ConfigUpdateAbort: class extends Error {} }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
@@ -57,6 +57,7 @@ const freshUsers = () => [
     token('admin-conn-write-only', { permissions: ['connections:manage'] }),
     token('admin-read', { permissions: ['router:read'] }),
     token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
+    token('admin-cache', { permissions: ['router:read', 'router:write', 'optimizers:manage'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
   user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
@@ -430,5 +431,90 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
     expect(res.isError).toBe(true)
     expect(res.text).toContain(text)
     expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+})
+
+describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', () => {
+  const READ = 'get_router_cache_settings'
+  const SET = 'set_router_cache_settings'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone(ROUTERS) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = () => routers.find((r) => r.id === 'support')!
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it('both are listed for a token with router:write, optimizers:manage and router:read', async () => {
+    expect(await listed('admin-cache')).toEqual(expect.arrayContaining([READ, SET]))
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s without the write permission in force never sees the write', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'support', inhibitCostlierModels: true })
+    expect(res.isError).toBe(true)
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'forbidden' })
+    untouched()
+  })
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the settings, without secrets', async (name) => {
+    const res = await call(name, READ, { routerId: 'support' })
+    expect(res.text).not.toMatch(/^\d{3} /)
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ inhibitCacheRewrites: false, inhibitCostlierModels: false, models: [{ modelId: 'openai/gpt-4o', hasPromptCache: null }] })
+    expectNoSecrets(res.text)
+  })
+
+  it('the read is neither listed nor callable without router:read', async () => {
+    expect(await listed('blind')).not.toContain(READ)
+    expect((await call('blind', READ, { routerId: 'support' })).text).toContain('router:read')
+  })
+
+  it('a router outside the token scope is not found, for read and write', async () => {
+    expect((await call('assigned', READ, { routerId: 'support' })).text).toContain('not accessible')
+  })
+
+  it('sets both, shows them on GET /api/routers/:id and on the read, and audits', async () => {
+    const res = await call('admin-cache', SET, { routerId: 'support', inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(stored()).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true, models: FULL_ROUTER.models, policies: FULL_ROUTER.policies })
+    expect(JSON.parse((await call('admin-cache', 'get_router_config', { routerId: 'support' })).text)).toMatchObject({ inhibitCacheRewrites: true })
+    expect(JSON.parse((await call('admin-cache', READ, { routerId: 'support' })).text)).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('router:write alone changes the price ceiling only', async () => {
+    const res = await call('operator-write', SET, { routerId: 'support', inhibitCostlierModels: true })
+    expect(JSON.parse(res.text)).toMatchObject({ inhibitCostlierModels: true, inhibitCacheRewrites: false })
+  })
+
+  it.each([
+    { inhibitCacheRewrites: true },
+    { inhibitCacheRewrites: false, inhibitCostlierModels: true },
+  ])('without optimizers:manage %j is refused naming the permission, nothing written', async (args) => {
+    const res = await call('operator-write', SET, { routerId: 'support', ...args })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('403')
+    expect(res.text).toContain('optimizers:manage')
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'support' }, 'Nothing was changed'],
+    [{ routerId: 'support', inhibitCostlierModels: 'yes' }, 'inhibitCostlierModels'],
+    [{ routerId: 'ghost', inhibitCostlierModels: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-cache', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
   })
 })

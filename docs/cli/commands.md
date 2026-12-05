@@ -706,6 +706,11 @@ routerly router create --name "Global" --kind orchestrator \
   --candidate-limit <router-id-1>:cost:period:daily:50
 ```
 
+`--inhibit-cache-rewrites` / `--no-inhibit-cache-rewrites` and
+`--inhibit-costlier-models` / `--no-inhibit-costlier-models` set the two
+[inhibitions](#routerly-router-edit) at creation, with the same permissions as on
+`router edit`; both are off by default and nothing is sent without a flag.
+
 Candidate limit spec format (repeatable, requires a matching `--candidate`):
 ```
 <router-id>:<metric>:period:<period>:<value>
@@ -739,10 +744,10 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
-| `--allow-cache-rewrites` | Do not inhibit cache rewrites: the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache (default). Needs the `optimizers:manage` permission on the server |
-| `--no-allow-cache-rewrites` | Inhibit cache rewrites: never rewrite the cached part of a conversation on this router. Needs `optimizers:manage`. Both flags together are an error |
-| `--allow-costlier-models` | Do not inhibit costlier models: the router may serve a model more expensive than the one the client asked for (default). Needs `router:write` |
-| `--no-allow-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for. `router show` prints both states as **Inhibit cache rewrites** and **Inhibit costlier models**. Both flags together are an error |
+| `--inhibit-cache-rewrites` | Inhibit cache rewrites: optimizers and compactor keep the part of the conversation already sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache) as it was. Rewriting it makes the provider write the whole context again, at 1.25x the input price. Needs `router:write` and `optimizers:manage` |
+| `--no-inhibit-cache-rewrites` | A cached prefix may be rewritten (default). Same permissions. Both flags together are an error |
+| `--inhibit-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for (routers of kind `router`). Needs `router:write` |
+| `--no-inhibit-costlier-models` | A costlier model may be served (default). Both flags together are an error |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -756,6 +761,26 @@ setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
 leaves the stored value alone. `router show` prints the quota alert as `Quota token alert:` (`off (default)`, or the state and the threshold). To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
+
+`router show` prints both inhibitions and what they hold back, read from
+[`GET /api/routers/:id/cache-settings`](../api/management.md#router-cache-settings)
+(`--json` adds it as `cacheSettings`):
+
+```
+  Inhibit cache rewrites: on (optimizers and compactor keep the cached prefix as sent; lift with router edit --no-inhibit-cache-rewrites)
+  Inhibit costlier models: off (a costlier model may be served; inhibit with router edit --inhibit-costlier-models)
+  Cache risk: rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price
+  Models with prompt cache: 2 of 3
+  Skipped to keep the cache: ccr (optimizer step)
+  Compactor held back for the cache: runs only over 90% of the context window on models with prompt cache
+```
+
+One `Skipped to keep the cache` line per skipped optimizer step; the compactor
+line appears only while it waits. If the details cannot be read the command still
+succeeds and prints `Cache details unavailable: <reason>`. On an orchestrator or
+passthrough router the price ceiling reads `(no effect on a router of kind …)`.
+Without the permission, `router create` and `router edit` fail with
+`Error: Required permission: <permission>` and write nothing.
 
 ```bash
 routerly router edit my-api --trace-content
@@ -977,7 +1002,7 @@ Compactor — my-api
     3. on  truncate-oldest (lossy)
 ```
 
-`Prompt cache` says what a compaction does to a provider's [prompt cache](../concepts/compactor.md#prompt-cache) on this router: with rewrites inhibited (`router edit --no-allow-cache-rewrites`), the percent of the window that `always` and `over-threshold` wait for (90, or the target when higher); otherwise that a compaction drops the cached prefix. It is not printed while the mode is `never`.
+`Prompt cache` says what a compaction does to a provider's [prompt cache](../concepts/compactor.md#prompt-cache) on this router: with rewrites inhibited (`router edit --inhibit-cache-rewrites`), the percent of the window that `always` and `over-threshold` wait for (90, or the target when higher); otherwise that a compaction drops the cached prefix. It is not printed while the mode is `never`.
 
 Without a compactor: `Compactor not configured (mode never, context check on)`.
 
@@ -2540,7 +2565,7 @@ routerly optimizers preview Test --fixture long-context-en --model ollama/qwen3:
 
 When a provider with prompt cache can serve the sample (the `--model`, or one
 of the router's candidates), a `Prompt cache:` line precedes the table:
-``protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --allow-cache-rewrites`)``
+``protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --no-inhibit-cache-rewrites`)``
 or `rewrites not inhibited: the cached prefix may be lost` (the default). The skipped steps say so in **Note**, and
 `--json` carries `cacheMode` and `perStep[].skipCode`. See
 [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache).
@@ -3526,7 +3551,9 @@ routerly mcp tools
 │ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
-└────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴─────────────┘
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
+│ set_router_cache_settings          │ write │ config.store           │ router:write       │ scoped only │
+└────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
 A role holding none of these permissions gets
