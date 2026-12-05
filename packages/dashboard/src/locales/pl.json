@@ -696,7 +696,12 @@
           "no_usable_window": "brak okna do porównania"
         },
         "score": "Wynik",
-        "confidence": "Pewność"
+        "confidence": "Pewność",
+        "comparedPrice": "Porównywana cena",
+        "priceFrom": "Źródło ceny",
+        "fromQuotaCost": "koszt zastępczy połączenia",
+        "fromModel": "cena modelu",
+        "fromProvider": "publiczna cena u {{provider}}"
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",
@@ -2670,6 +2675,18 @@
         "auto": "Automatycznie",
         "yes": "Tak",
         "no": "Nie"
+      },
+      "quotaCost": {
+        "title": "Koszt zastępczy",
+        "hint": "Używany tylko przez politykę najtańszego. Puste: publiczna cena API każdego modelu.",
+        "input": "Wejście, USD za 1M tokenów",
+        "output": "Wyjście, USD za 1M tokenów",
+        "placeholder": "cena katalogowa",
+        "errors": {
+          "both": "Podaj obie ceny albo zostaw obie puste.",
+          "number": "Podaj liczbę nie mniejszą niż 0.",
+          "invalid": "Sprawdź koszt zastępczy w ustawieniach zaawansowanych."
+        }
       }
     },
     "tree": {

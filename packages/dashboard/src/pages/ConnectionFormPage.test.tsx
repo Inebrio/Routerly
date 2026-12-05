@@ -532,6 +532,110 @@ describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
   });
 });
 
+describe('ConnectionFormPage — equivalent cost for Cheapest (ROUT-1061)', () => {
+  const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
+  const section = () => screen.queryByTestId('advanced-settings-quota-cost');
+  const toggle = () => within(section()!).getByRole('button', { name: 'Advanced settings' });
+  const input = () => screen.getByLabelText('Input, USD per 1M tokens') as HTMLInputElement;
+  const output = () => screen.getByLabelText('Output, USD per 1M tokens') as HTMLInputElement;
+  const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^Save/ }));
+  async function open(over: Record<string, unknown> = {}) {
+    mockGetConnections.mockResolvedValue([sub(over)]);
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    return userEvent.setup();
+  }
+
+  afterEach(() => { denied.length = 0; });
+
+  it('is not offered on a pay-per-use connection, and appears when it is marked quota-based', async () => {
+    const user = await open({ providerId: 'openai' });
+    expect(section()).toBeNull();
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Quota-based models' })).getByRole('radio', { name: 'Yes' }));
+    expect(section()).not.toBeNull();
+  });
+
+  it('is closed by default on a quota connection and saves null while empty', async () => {
+    const user = await open();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: null })));
+  });
+
+  it('saves both prices as numbers, accepting a decimal comma and keeping 0', async () => {
+    const user = await open();
+    await user.click(toggle());
+    expect(input().placeholder).toBe('list price');
+    await user.type(input(), '0');
+    await user.type(output(), '75,5');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: { inputPerMillion: 0, outputPerMillion: 75.5 } })));
+  });
+
+  it('opens on a stored value, even on a connection that is no longer quota-based, and clearing both removes it', async () => {
+    const user = await open({ providerId: 'openai', quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } });
+    expect(input().value).toBe('15');
+    await user.clear(input());
+    await user.clear(output());
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: null })));
+  });
+
+  it('refuses one price alone: error under the empty field, section reopened, nothing saved', async () => {
+    const user = await open();
+    await user.click(toggle());
+    await user.type(input(), '10');
+    expect(screen.queryByText('Enter both prices, or leave both empty.')).toBeNull();
+    await user.click(toggle());
+    await save(user);
+    expect(await screen.findByText('Enter both prices, or leave both empty.')).toBeTruthy();
+    expect(output().getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Check the equivalent cost under advanced settings.')).toBeTruthy();
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it.each(['-1', 'abc'])('refuses %s as a price', async (bad) => {
+    const user = await open();
+    await user.click(toggle());
+    await user.type(input(), bad);
+    await user.type(output(), '1');
+    expect(screen.getByText('Enter a number of 0 or more.')).toBeTruthy();
+    await save(user);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('shows the message of the service under the rejected field', async () => {
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('Invalid connection'), { fields: [{ path: 'quotaCost.outputPerMillion', message: 'Too big' }] }));
+    const user = await open({ quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } });
+    await save(user);
+    expect(await screen.findByText('Too big')).toBeTruthy();
+    await user.type(output(), '3');
+    expect(screen.queryByText('Too big')).toBeNull();
+  });
+
+  it('sends it when creating a quota connection', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Claude subscription', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([]);
+    renderNew();
+    await waitFor(() => expect(section()).not.toBeNull());
+    const user = userEvent.setup();
+    await user.click(toggle());
+    await user.type(input(), '15');
+    await user.type(output(), '75');
+    await user.type(document.querySelector('input[type="password"]') as HTMLInputElement, 'sk-ant-oat01-x');
+    await user.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } })));
+  });
+
+  it('read-only: the section is open so the value can be read, the fields are locked and there is no save', async () => {
+    denied.push('connections:manage');
+    await open({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } });
+    expect(input().value).toBe('15');
+    expect(input().disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
+  });
+});
+
 describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)', () => {
   afterEach(() => { denied.length = 0; });
 

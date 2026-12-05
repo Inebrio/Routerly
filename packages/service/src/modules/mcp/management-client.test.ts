@@ -6,7 +6,7 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
-import { readConfig, updateConfig } from '../config/loader.js'
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
 import { logAudit } from '../audit/logger.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
 import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
@@ -16,6 +16,7 @@ import { mcpModule } from './index.js'
 import { mcpHttpRoutes } from './http.js'
 import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
 import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { expectNoSecrets } from './tools/expectNoSecrets.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
 
@@ -37,6 +38,11 @@ const ROUTERS = [FULL_ROUTER, { id: 'research', name: 'research', members: [], m
 const ROLES = [{ id: 'blind', name: 'blind', permissions: ['model:read'] as Permission[] }]
 
 const raw = (name: string) => `sk-rt-mcp-${name}`
+const CONNECTIONS = [
+  { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, credentials: { oauthEnc: 'enc-secret-value' }, endpoint: 'https://private.example' },
+  { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, credentials: { apiKey: 'sk-provider-secret' }, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+]
+let connections: typeof CONNECTIONS
 const token = (name: string, over: Partial<AccessToken> = {}): AccessToken => ({
   id: name, name, audience: 'mcp', tokenHash: hashToken(raw(name)), tokenSnippet: name, createdAt: '2026-01-01T00:00:00.000Z', ...over,
 })
@@ -47,11 +53,14 @@ let users: UserConfig[]
 const freshUsers = () => [
   user('admin', 'admin', [
     token('admin'),
+    token('admin-conn', { permissions: ['connections:read', 'connections:manage'] }),
+    token('admin-conn-write-only', { permissions: ['connections:manage'] }),
     token('admin-read', { permissions: ['router:read'] }),
     token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
   user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
+  user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
   user('assigned', 'viewer', [token('assigned')], ['research']),
 ]
@@ -60,8 +69,10 @@ let app: FastifyInstance
 beforeEach(async () => {
   vi.clearAllMocks()
   users = freshUsers()
+  connections = structuredClone(CONNECTIONS)
   const read = async (key: string) =>
-    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'settings' ? {} : []
+    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'connections' ? connections : key === 'settings' ? {} : []
+  vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => { if (key === 'connections') connections = value }) as never)
   vi.mocked(readConfig).mockImplementation(read as never)
   vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => mutate(await read(key))) as never)
 
@@ -277,3 +288,60 @@ describe('GET /api/profiles/:id', () => {
     expect((await client('viewer').request('GET', '/api/profiles/x')).status).toBe(404)
   })
 })
+
+describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+
+  it.each(['admin', 'operator', 'viewer'])('%s lists connections with a whitelist and no secret', async (name) => {
+    const res = await call(name, 'list_connections')
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual([
+      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true },
+      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+    ])
+    expectNoSecrets(res.text, SECRETS)
+  })
+
+  it('is neither listed nor callable without connections:read, and the refusal is audited', async () => {
+    expect(await listed('blind')).not.toContain('list_connections')
+    expect((await call('blind', 'list_connections')).text).toContain('connections:read')
+    expect(actions('mcp:list_connections')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it.each(['admin-conn', 'admin-conn-write-only'])('%s sets the price by label through the API route, then clears it by id', async (name) => {
+    const set = await call(name, 'set_connection_quota_cost', { connection: ' claude sub ', inputPerMillion: 30, outputPerMillion: 150 })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text)).toMatchObject({ id: 'c-sub', quotaCost: { inputPerMillion: 30, outputPerMillion: 150 } })
+    expectNoSecrets(set.text, SECRETS)
+    expect(connections[0]).toMatchObject({ quotaCost: { inputPerMillion: 30, outputPerMillion: 150 }, credentials: { oauthEnc: 'enc-secret-value' } })
+    expect(actions('connection:update')[0]).toMatchObject({ result: 'success' })
+    expect(actions('mcp:set_connection_quota_cost')[0]).toMatchObject({ result: 'success' })
+
+    const cleared = await call(name, 'set_connection_quota_cost', { connection: 'c-sub', clear: true })
+    expect(JSON.parse(cleared.text)).not.toHaveProperty('quotaCost')
+    expect(connections[0]).not.toHaveProperty('quotaCost')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-conn'])('%s cannot set it: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_connection_quota_cost')
+    const res = await call(name, 'set_connection_quota_cost', { connection: 'c-sub', inputPerMillion: 1, outputPerMillion: 1 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('connections:manage')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each([
+    [{ connection: 'c-sub' }, 'or clear: true'],
+    [{ connection: 'c-sub', clear: true, inputPerMillion: 1 }, 'or clear: true'],
+    [{ connection: 'c-sub', inputPerMillion: 1 }, 'quotaCost.outputPerMillion'],
+    [{ connection: 'c-sub', inputPerMillion: -1, outputPerMillion: 1 }, 'quotaCost.inputPerMillion'],
+    [{ connection: 'ghost', clear: true }, 'Connection not found'],
+    [{ clear: true }, 'connection must be'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-conn', 'set_connection_quota_cost', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
+

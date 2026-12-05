@@ -178,6 +178,25 @@ describe('getModelInstanceTool', () => {
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ enabled: false, status: 'new' })
   })
 
+  it('adds quota to quota models only, in get_model and list_models, without secrets (ROUT-1061)', async () => {
+    const { instances, connections } = splitModelsIntoInstancesConnections([
+      model(),
+      model({ id: 'sub/claude-sonnet-x', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0 } }),
+      model({ id: 'cop/mystery', provider: 'github-copilot', cost: { inputPerMillion: 0, outputPerMillion: 0 } }),
+    ])
+    connections[1]!.quotaCost = { inputPerMillion: 10, outputPerMillion: 50 }
+    mockReadConfig.mockImplementation(async (key: string) =>
+      (key === 'connections' ? connections : key === 'instances' ? instances : []) as never)
+
+    const list = JSON.parse((await listModelsTool.handler({}, emptyAuthCtx, noApi)).content[0]!.text) as Array<{ quota?: unknown }>
+    expect(list[0]).not.toHaveProperty('quota')
+    expect(list[1]!.quota).toEqual({ reason: 'subscription', pricePerMillion: 30, costFrom: 'quotaCost' })
+    expect(list[2]!.quota).toEqual({ reason: 'subscription', priceUnknown: true })
+    const one = (await getModelInstanceTool.handler({ id: 'sub/claude-sonnet-x' }, emptyAuthCtx, noApi)).content[0]!.text
+    expect(JSON.parse(one).quota).toEqual(list[1]!.quota)
+    expectNoSecrets(one, [SECRET_KEY, SECRET_CF])
+  })
+
   it('returns an isError result when the model is not found', async () => {
     mockModels([model()])
 

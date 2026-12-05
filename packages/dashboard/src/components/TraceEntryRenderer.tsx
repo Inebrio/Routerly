@@ -177,7 +177,7 @@ function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate']);
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -200,6 +200,12 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
     if (detail.classCalls != null) items.push([d('toolCalls'), String(detail.classCalls)]);
     if (detail.classErrorRate != null) items.push([d('toolErrorRate'), PCT(detail.classErrorRate)]);
+  }
+  // Cheapest on a quota model (ROUT-1061): the equivalent price it compared and where it comes from.
+  if (detail.costFrom != null) {
+    if (detail.pricePerMillion != null) items.push([d('comparedPrice'), t('common.trace.promotionGuard.perMillion', { price: formatBudgetUsd(Number(detail.pricePerMillion)) })]);
+    items.push([d('priceFrom'), detail.costFrom === 'quotaCost' ? d('fromQuotaCost')
+      : detail.priceProvider != null ? t('common.trace.policyDetail.fromProvider', { provider: String(detail.priceProvider) }) : d('fromModel')]);
   }
   // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
   for (const [k, v] of Object.entries(detail)) {

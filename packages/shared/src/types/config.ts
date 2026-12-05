@@ -114,6 +114,17 @@ export interface ProviderConnection {
    * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
    */
   quotaBased?: boolean;
+  /**
+   * Equivalent price of this connection's quota models, compared ONLY by the `cheapest` policy (ROUT-1061).
+   * Absent = the public pay-per-use price of each model. Never used for costs, budgets or savings.
+   */
+  quotaCost?: QuotaCost;
+}
+
+/** An equivalent price in USD per 1M tokens (see `ProviderConnection.quotaCost`). */
+export interface QuotaCost {
+  inputPerMillion: number;
+  outputPerMillion: number;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */

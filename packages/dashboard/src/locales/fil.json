@@ -696,7 +696,12 @@
           "no_usable_window": "walang window na maihahambing"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Inihambing na presyo",
+        "priceFrom": "Pinagmulan ng presyo",
+        "fromQuotaCost": "katumbas na gastos ng koneksyon",
+        "fromModel": "presyo ng modelo",
+        "fromProvider": "pampublikong presyo sa {{provider}}"
       },
       "decisionCode": {
         "no_model": "walang naka-configure na decision model",
@@ -2670,6 +2675,18 @@
         "auto": "Awtomatiko",
         "yes": "Oo",
         "no": "Hindi"
+      },
+      "quotaCost": {
+        "title": "Katumbas na gastos",
+        "hint": "Ginagamit lang ng patakaran sa pinakamura. Walang laman: ang pampublikong presyo ng API ng bawat modelo.",
+        "input": "Input, USD bawat 1M token",
+        "output": "Output, USD bawat 1M token",
+        "placeholder": "presyo sa listahan",
+        "errors": {
+          "both": "Ilagay ang parehong presyo, o iwang blangko ang dalawa.",
+          "number": "Maglagay ng numerong 0 o higit pa.",
+          "invalid": "Suriin ang katumbas na gastos sa mga advanced na setting."
+        }
       }
     },
     "tree": {

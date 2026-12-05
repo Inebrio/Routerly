@@ -696,7 +696,12 @@
           "no_usable_window": "tidak ada jendela untuk dibandingkan"
         },
         "score": "Skor",
-        "confidence": "Keyakinan"
+        "confidence": "Keyakinan",
+        "comparedPrice": "Harga yang dibandingkan",
+        "priceFrom": "Asal harga",
+        "fromQuotaCost": "biaya setara koneksi",
+        "fromModel": "harga model",
+        "fromProvider": "harga publik di {{provider}}"
       },
       "decisionCode": {
         "no_model": "tidak ada model keputusan yang dikonfigurasi",
@@ -2670,6 +2675,18 @@
         "auto": "Otomatis",
         "yes": "Ya",
         "no": "Tidak"
+      },
+      "quotaCost": {
+        "title": "Biaya setara",
+        "hint": "Hanya dipakai oleh kebijakan termurah. Kosong: harga API publik tiap model.",
+        "input": "Input, USD per 1M token",
+        "output": "Output, USD per 1M token",
+        "placeholder": "harga daftar",
+        "errors": {
+          "both": "Isi kedua harga, atau kosongkan keduanya.",
+          "number": "Masukkan angka 0 atau lebih.",
+          "invalid": "Periksa biaya setara di pengaturan lanjutan."
+        }
       }
     },
     "tree": {

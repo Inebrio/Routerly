@@ -8,7 +8,7 @@ import {
   CONFIG_STORE,
 } from '../../../core/tokens.js'
 import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
-import type { EffectiveModel, RouterConfig } from '@routerly/shared'
+import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
@@ -16,6 +16,7 @@ import { routeRequest } from '../../routing/router.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
 import { readConfig } from '../../config/loader.js'
+import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
@@ -28,13 +29,21 @@ import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './co
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
-const publicModel = (m: EffectiveModel) => ({
-  id: m.id,
-  provider: m.provider,
-  contextWindow: m.contextWindow,
-  enabled: isModelRoutable(m),
-  status: statusText(m),
-})
+const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
+  // Quota models only (ROUT-1061): why, and the price the `cheapest` policy compares for them.
+  const quota = resolveQuotaPrice(m, connections.find((c) => c.id === m.connectionId))
+  return {
+    id: m.id,
+    provider: m.provider,
+    contextWindow: m.contextWindow,
+    enabled: isModelRoutable(m),
+    status: statusText(m),
+    ...(quota ? { quota } : {}),
+  }
+}
+
+const QUOTA_FIELD_TEXT =
+  ' A quota model (subscription or quota-based connection) also has quota: reason, and either pricePerMillion (the average price the cheapest routing policy compares for it) with costFrom (quotaCost: set on the connection; model: public pay-per-use price, from priceProvider when taken from the pay-per-use twin) or priceUnknown.'
 
 /**
  * list_models: enumerate the models configured on this gateway for MCP clients.
@@ -49,15 +58,15 @@ const publicModel = (m: EffectiveModel) => ({
 export const listModelsTool: McpToolEntry = {
   name: 'list_models',
   description:
-    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status). No secrets are returned.',
+    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'model:read',
   requires: CATALOG,
   async handler() {
     // read-only management listing: show disabled-connection models too
-    const models = await listEffectiveModelsIncludingDisabled()
-    return jsonResult(models.map(publicModel))
+    const [models, connections] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections')])
+    return jsonResult(models.map((m) => publicModel(m, connections)))
   },
 }
 
@@ -69,7 +78,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status). No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
@@ -85,7 +94,7 @@ export const getModelInstanceTool: McpToolEntry = {
     const models = await listEffectiveModelsIncludingDisabled()
     const m = models.find((x) => x.id === id)
     if (!m) return errorResult(`Model not found: ${String(id)}`)
-    return jsonResult(publicModel(m))
+    return jsonResult(publicModel(m, await readConfig('connections')))
   },
 }
 

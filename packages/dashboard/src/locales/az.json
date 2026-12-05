@@ -696,7 +696,12 @@
           "no_usable_window": "müqayisə üçün pəncərə yoxdur"
         },
         "score": "Bal",
-        "confidence": "Etibarlılıq"
+        "confidence": "Etibarlılıq",
+        "comparedPrice": "Müqayisə edilən qiymət",
+        "priceFrom": "Qiymətin mənbəyi",
+        "fromQuotaCost": "bağlantının ekvivalent dəyəri",
+        "fromModel": "modelin qiyməti",
+        "fromProvider": "{{provider}} üzrə açıq qiymət"
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
@@ -2670,6 +2675,18 @@
         "auto": "Avtomatik",
         "yes": "Bəli",
         "no": "Xeyr"
+      },
+      "quotaCost": {
+        "title": "Ekvivalent dəyər",
+        "hint": "Yalnız «Ən ucuz» siyasəti tərəfindən istifadə olunur. Boş: hər modelin açıq API qiyməti.",
+        "input": "Giriş, 1M token üçün USD",
+        "output": "Çıxış, 1M token üçün USD",
+        "placeholder": "siyahı qiyməti",
+        "errors": {
+          "both": "Hər iki qiyməti daxil edin və ya hər ikisini boş saxlayın.",
+          "number": "0 və ya daha böyük ədəd daxil edin.",
+          "invalid": "Qabaqcıl parametrlərdə ekvivalent dəyəri yoxlayın."
+        }
       }
     },
     "tree": {

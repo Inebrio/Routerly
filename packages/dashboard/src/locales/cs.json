@@ -696,7 +696,12 @@
           "no_usable_window": "žádné okno ke srovnání"
         },
         "score": "Skóre",
-        "confidence": "Spolehlivost"
+        "confidence": "Spolehlivost",
+        "comparedPrice": "Porovnávaná cena",
+        "priceFrom": "Zdroj ceny",
+        "fromQuotaCost": "ekvivalentní cena připojení",
+        "fromModel": "cena modelu",
+        "fromProvider": "veřejná cena u {{provider}}"
       },
       "decisionCode": {
         "no_model": "není nastaven žádný rozhodovací model",
@@ -2670,6 +2675,18 @@
         "auto": "Automaticky",
         "yes": "Ano",
         "no": "Ne"
+      },
+      "quotaCost": {
+        "title": "Ekvivalentní cena",
+        "hint": "Používá ji jen politika nejlevnějšího. Prázdné: veřejná cena API každého modelu.",
+        "input": "Vstup, USD za 1M tokenů",
+        "output": "Výstup, USD za 1M tokenů",
+        "placeholder": "ceníková cena",
+        "errors": {
+          "both": "Zadejte obě ceny, nebo obě nechte prázdné.",
+          "number": "Zadejte číslo 0 nebo větší.",
+          "invalid": "Zkontrolujte ekvivalentní cenu v pokročilých nastaveních."
+        }
       }
     },
     "tree": {
