@@ -1,5 +1,6 @@
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
+import { UNTRACKED } from '../reverse-proxy/attribution.js';
 import { deterministicSampling, isReasoningModel, REASONING_HEADROOM_TOKENS, upstreamName } from '../provider/judge-sampling.js';
 import { stripJsonFence } from '../provider/json-fence.js';
 import type { DecisionAnswer, DecisionOptions, DecisionQuestion, DecisionResult } from './types.js';
@@ -119,7 +120,7 @@ export async function chatDecide(
     // Same call as the chat lane and the model test (Codex backend, same credential).
     const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
     call = chunksToChatResponse(
-      streamOpenAIOAuthChunks(request as unknown as Record<string, unknown>, model, NOOP_LOG as never, { traceId: `decision-${t0}`, routerId: '' }),
+      streamOpenAIOAuthChunks(request as unknown as Record<string, unknown>, model, NOOP_LOG as never, { traceId: `decision-${t0}`, attribution: UNTRACKED }),
       model.id,
     ) as typeof call;
   } else {

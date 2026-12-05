@@ -100,7 +100,7 @@ describe('listModelsTool', () => {
       model(),
       model({ id: 'custom/decider', provider: 'custom', capabilities: { decision: true, json: true } }),
     ])
-    const res = await listModelsTool.handler({}, emptyAuthCtx)
+    const res = await listModelsTool.handler({}, emptyAuthCtx, noApi)
     const byId = Object.fromEntries((JSON.parse(res.content[0]!.text) as Array<Record<string, unknown>>).map(m => [m['id'], m]))
     expect(byId['custom/decider']).toMatchObject({ decision: true, enabled: true })
     expect(byId['openai/gpt-4o']).not.toHaveProperty('decision')
