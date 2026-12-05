@@ -422,6 +422,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       const errMsg = err instanceof Error ? err.message : String(err);
       if (err instanceof BudgetExceededError) {
         log?.info({ modelId, reason: 'budget_exhausted' }, 'llm policy: skipping model');
+        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'budget exhausted' } });
         record('skipped', undefined, 'budget_exhausted');
       } else if (err instanceof PrivacyIneligibleError) {
         log?.info({ modelId, reason: 'privacy_ineligible' }, 'llm policy: skipping model');
