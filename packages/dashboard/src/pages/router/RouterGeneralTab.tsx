@@ -331,6 +331,7 @@ export function RouterGeneralTab() {
                   </p>
                   <Toggle
                     checked={form.quotaAlertEnabled}
+                    disabled={!canWrite}
                     onChange={quotaAlertEnabled => setForm(f => ({ ...f, quotaAlertEnabled }))}
                     label={t('routers.general.form.quotaAlertToggle')}
                   />
