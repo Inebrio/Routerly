@@ -2233,8 +2233,8 @@ Examples:
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
         }
-        console.log(chalk.gray(`  Cache rewrites: `) + (router.allowCacheRewrites === true ? 'allowed (optimizers and compactor may rewrite a cached prefix)' : 'off (change with router edit --allow-cache-rewrites)'));
-        console.log(chalk.gray(`  Costlier models: `) + (router.allowCostlierModels === true ? 'allowed' : 'off (change with router edit --allow-costlier-models)'));
+        console.log(chalk.gray(`  Inhibit cache rewrites: `) + (router.inhibitCacheRewrites === true ? 'on (optimizers and compactor keep the cached prefix as sent; lift with router edit --allow-cache-rewrites)' : 'off (a cached prefix may be rewritten; inhibit with router edit --no-allow-cache-rewrites)'));
+        console.log(chalk.gray(`  Inhibit costlier models: `) + (router.inhibitCostlierModels === true ? 'on (the requested model is a price ceiling; lift with router edit --allow-costlier-models)' : 'off (a costlier model may be served; inhibit with router edit --no-allow-costlier-models)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2499,10 +2499,11 @@ Units:    second | minute | hour | day | week | month
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
     .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
     // ROUT-1065: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
-    .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default; needs the optimizers permission)')
-    .option('--no-allow-cache-rewrites', 'Never rewrite the cached part of a conversation on this router (default)')
-    .option('--allow-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (off by default)')
-    .option('--no-allow-costlier-models', 'Never serve a costlier model than the one asked for on this router (default)')
+    // The server reads these as the deprecated aliases of inhibit* with the opposite value (ROUT-1149).
+    .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (default; needs the optimizers permission)')
+    .option('--no-allow-cache-rewrites', 'Inhibit cache rewrites: never rewrite the cached part of a conversation on this router (needs the optimizers permission)')
+    .option('--allow-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (default)')
+    .option('--no-allow-costlier-models', 'Inhibit costlier models: never serve a model more expensive than the one the client asked for on this router')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])

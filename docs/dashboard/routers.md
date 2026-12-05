@@ -63,8 +63,8 @@ Shows and lets you edit:
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Same model during tool use** — off by default (router kind only), always in view. Switch **Keep the same model for every tool step of a task**: keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses), keeping its prompt cache; off, every step is routed again. **Open documentation** leads to [how it works](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). Without `router:write` the switch is locked. The call detail says in a sentence what happened on each tool step, with the task fingerprint. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Send quota-based models last** — router kind only; new routers have it on. Quota models (subscriptions, connections marked as quota-based) are tried after the others: [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). Without `router:write` the switch is locked. CLI equivalent: `routerly router edit <router> --quota-last-resort`
-- **Allow rewriting the cached part** — off by default (router kind only). The optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite breaks that cache, so the next request pays full price for that part. While off, the optimizers send that part as before ([Prompt cache](../concepts/optimizers.md#prompt-cache)). Changing it needs the `optimizers:manage` permission: without it the switch is shown disabled. CLI equivalent: `routerly router edit <router> --allow-cache-rewrites`
-- **Allow serving a costlier model** — off by default (router kind only). When on, the router may serve a model more expensive than the one the client asked for; while off, the requested model is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model). CLI equivalent: `routerly router edit <router> --allow-costlier-models`
+- **Allow rewriting the cached part** — on by default (router kind only). The optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite breaks that cache, so the next request pays full price for that part. Turning it off inhibits the rewrite: the optimizers send that part as before ([Prompt cache](../concepts/optimizers.md#prompt-cache)). Changing it needs the `optimizers:manage` permission: without it the switch is shown disabled. The router stores the opposite value, `inhibitCacheRewrites`. CLI equivalent: `routerly router edit <router> --no-allow-cache-rewrites`
+- **Allow serving a costlier model** — on by default (router kind only). The router may serve a model more expensive than the one the client asked for. Turning it off makes the requested model a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model). The router stores the opposite value, `inhibitCostlierModels`. CLI equivalent: `routerly router edit <router> --no-allow-costlier-models`
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
 - **Quota token alert** — under **Advanced settings**, router kind only, off by default. The switch **Notify above the threshold** and the field **Tokens per hour** (a whole number, at least 1). A notification is raised once per router and UTC hour when input plus output tokens on quota models go over the threshold: [hourly alert](../concepts/routing.md#quota-consumption). A value that is not a threshold is refused under the field and nothing is saved; switching the alert off keeps the threshold, emptying the field with the alert off removes it. Without `router:write` it is shown locked. The current hour of each alert is read in [Usage](usage.md#quota-consumption). CLI equivalent: `routerly router edit <router> --quota-alert --quota-alert-tokens <n>`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
@@ -317,7 +317,8 @@ order:
   at all
 - **Prompt cache badge**: **New messages only** or **Moves the prefix**. A line
   above the list explains it: on models with prompt cache, steps that move the
-  prefix are skipped unless the router allows cache rewrites (see
+  prefix are skipped unless the router allows cache rewrites, which it does by
+  default (see
   [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache))
 - **Drag handle**: drag rows to reorder; the pipeline runs top to bottom
 
@@ -411,9 +412,10 @@ them) with each one's context window on the label. Steps that trim to fit a
 window need to know which window: on **No model** they are skipped, exactly
 as they would be on a request naming a model Routerly has no window for.
 
-When a model with prompt cache can serve the sample, steps that move the prefix
-read **skipped:** with that reason; on a router that allows cache rewrites they
-run, and a warning above the totals says the cached prefix may be lost.
+When a model with prompt cache can serve the sample and the router inhibits cache
+rewrites, steps that move the prefix read **skipped:** with that reason; otherwise
+(the default) they run, and a warning above the totals says the cached prefix may
+be lost.
 
 Click **Run preview** for tokens before, tokens after, tokens saved, and a
 per-step breakdown. Clicking anywhere on a step row expands it to a word-level

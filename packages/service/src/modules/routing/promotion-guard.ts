@@ -3,8 +3,8 @@ import { averagePricePerMillion } from '../../lib/cost.js';
 import { modelsNamed } from '../provider/model-name.js';
 
 /**
- * No promotion beyond the requested model (ROUT-1067). On a router of kind `router` that does not allow
- * costlier models (`allowCostlierModels`), the model named by the client is a price ceiling: candidates
+ * No promotion beyond the requested model (ROUT-1067). On a router of kind `router` that inhibits
+ * costlier models (`inhibitCostlierModels`, off by default), the model named by the client is a price ceiling: candidates
  * with a known, strictly higher price leave the set before policies, ranking and fallback, so the chain of
  * reserves cannot promote either. An unknown price is not comparable: the candidate stays and the trace
  * says so. This narrows the candidates; it does not score them (the policies still choose).
@@ -15,10 +15,10 @@ export const COSTLIER_EXCLUDED = 'costlier_excluded';
 
 const TOLERANCE = 1e-9;
 
-/** True when the rule applies to this call: a router that did not allow costlier models and a client that named a model (`routerly/ada` leaves the choice to the router). */
+/** True when the rule applies to this call: a router that inhibits costlier models and a client that named a model (`routerly/ada` leaves the choice to the router). */
 export function promotionGuardApplies(router: RouterConfig, requested: unknown): requested is string {
   return (router.kind ?? 'router') === 'router'
-    && router.allowCostlierModels !== true
+    && router.inhibitCostlierModels === true
     && typeof requested === 'string' && requested !== '' && requested !== AUTO_MODEL;
 }
 
