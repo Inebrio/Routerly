@@ -709,7 +709,8 @@
         "unusable_answer": "jibu halikuweza kutumika",
         "few_candidates": "chini ya wagombea wawili, hakuna cha kuamua",
         "too_many_candidates": "zaidi ya wagombea {{max}}",
-        "no_signal": "hakuna sera inayowatofautisha wagombea"
+        "no_signal": "hakuna sera inayowatofautisha wagombea",
+        "cooldown": "modeli iko kwenye mapumziko"
       },
       "providerError": "Jibu la mtoa huduma",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Hifadhi, au andika tena nenosiri la bind, ili kujaribu muunganisho.",
       "groupsAttribute": "Sifa ya vikundi",
       "groupsAttributeHint": "Sifa ya mtumiaji inayoorodhesha vikundi. Acha tupu kwa memberOf. Hupuuzwa wakati DN ya msingi ya vikundi imewekwa."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modeli iko kwenye mapumziko",
+      "excludedTitle": "Imetengwa wakati wa mapumziko",
+      "until": "Hadi",
+      "level": "Upeo",
+      "levels": {
+        "connection": "Muunganisho",
+        "model": "Modeli"
+      }
     }
   }
 }

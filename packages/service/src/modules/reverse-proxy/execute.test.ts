@@ -15,6 +15,7 @@ vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn(
 import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState, callerUsageFields } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { resilienceKeys } from '../resilience/keys.js'
 import { getProviderAdapter } from '../provider/registry.js'
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
@@ -1926,14 +1927,40 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     )
   })
 
-  it('a failing routing (scoring) call is not recorded in the resilience store', async () => {
+  it('a failing routing (scoring) call is recorded in the resilience store like a completion (ROUT-1086)', async () => {
     const store = makeFakeStore(99)
     setResilienceStore(store)
     mockIsAllowedForRouting.mockResolvedValue(true)
-    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, error: { type: 'rate_limit_error' } })
+    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, headers: { 'retry-after': '60' }, error: { type: 'rate_limit_error' } })
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(sdkErr) } as any)
     const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
-    await expect(llmChat({ messages: [] } as any, makeModel('routing-no-health'), ctx)).rejects.toThrow('rate limited')
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-health'), ctx)).rejects.toThrow('rate limited')
+    expect(store.records).toHaveLength(1)
+    expect(store.records[0]!.fault).toMatchObject({ category: 'rate-limit', retryAfterMs: 60000 })
+  })
+
+  it('a routing 400 is a request problem: lastFault only, no breaker, no cooldown (criterion 5)', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const badErr = Object.assign(new Error('bad request'), { status: 400, error: { type: 'invalid_request_error' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(badErr) } as any)
+    const model = makeModel('routing-400')
+    const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
+    for (let i = 0; i < 6; i++) await expect(llmChat({ messages: [] } as any, model, ctx)).rejects.toThrow('bad request')
+    expect(store.isAvailable({ level: 'connection', id: resilienceKeys(model).connection.id })).toBe(true)
+    expect(store.isAvailable({ level: 'model', id: model.id })).toBe(true)
+  })
+
+  it('our own deadline aborting a call is not recorded: the provider did not fail (criterion 5)', async () => {
+    const store = makeFakeStore(99)
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const controller = new AbortController()
+    const abortErr = Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockImplementation(() => { controller.abort(); return Promise.reject(abortErr) }) } as any)
+    const ctx = makeCtx({ callType: 'routing', signal: controller.signal, router: { ...makeRouter('other'), models: [] } })
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-deadline'), ctx)).rejects.toThrow('aborted')
     expect(store.records).toHaveLength(0)
   })
 

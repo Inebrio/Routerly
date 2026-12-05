@@ -653,9 +653,10 @@ export async function llmChat(
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    // A scoring (routing) failure says nothing about the model as a completion target: keep it out of the health store.
+    // Every call records its outcome, routing included (ROUT-1086): a 429 on a routing call cools the connection down
+    // like a completion does. Our own deadline (the caller aborted the signal) says nothing about the provider: not recorded.
     const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
-    if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
+    if (ctx.signal?.aborted !== true) handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
       ...toolUsageFlags(request, fault),

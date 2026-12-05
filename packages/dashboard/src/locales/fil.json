@@ -709,7 +709,8 @@
         "unusable_answer": "hindi magamit ang sagot",
         "few_candidates": "kulang sa dalawang kandidato, walang pagpapasyahan",
         "too_many_candidates": "higit sa {{max}} na kandidato",
-        "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
+        "no_signal": "walang patakarang nagpapaiba sa mga kandidato",
+        "cooldown": "naka-pahinga ang modelo"
       },
       "providerError": "Sagot ng provider",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "I-save, o i-type muli ang password ng bind, para subukan ang koneksyon.",
       "groupsAttribute": "Attribute ng mga grupo",
       "groupsAttributeHint": "Attribute ng user na naglilista ng mga grupo. Iwanang blangko para sa memberOf. Binabalewala kapag may nakatakdang base DN ng grupo."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Naka-pahinga ang modelo",
+      "excludedTitle": "Hindi isinama habang naka-pahinga",
+      "until": "Hanggang",
+      "level": "Saklaw",
+      "levels": {
+        "connection": "Koneksyon",
+        "model": "Modelo"
+      }
     }
   }
 }

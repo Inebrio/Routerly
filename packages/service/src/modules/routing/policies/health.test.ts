@@ -219,6 +219,28 @@ describe('healthPolicy dopo resilience reset', () => {
   })
 })
 
+describe('healthPolicy: routing calls are not the model health (ROUT-1086, ROUT-711 AC2)', () => {
+  it('a run of failed routing calls does not demote the model', async () => {
+    const usage = await import('../../usage/usageStore.js')
+    const routingFailures = Array.from({ length: 8 }, (_, i) => ({ ...makeRecord('m1', 1 + i * 0.1, 'error'), callType: 'routing' as const }))
+    const spy = vi.spyOn(usage, 'readUsageRecords').mockResolvedValue(routingFailures)
+    const out = await healthPolicy(makeInput([{ model: makeModel('m1') }] as any))
+    expect(out.demotes).toBeUndefined()
+    expect(out.routing[0]!.point).toBe(1)
+    spy.mockRestore()
+  })
+
+  it('completion failures still demote, next to routing ones that are ignored', async () => {
+    const usage = await import('../../usage/usageStore.js')
+    const completionFailures = Array.from({ length: 8 }, (_, i) => makeRecord('m1', 1 + i * 0.1, 'error'))
+    const routingOk = Array.from({ length: 8 }, (_, i) => ({ ...makeRecord('m1', 1 + i * 0.1, 'success'), callType: 'routing' as const }))
+    const spy = vi.spyOn(usage, 'readUsageRecords').mockResolvedValue([...completionFailures, ...routingOk])
+    const out = await healthPolicy(makeInput([{ model: makeModel('m1') }] as any))
+    expect(out.demotes).toEqual(['m1'])
+    spy.mockRestore()
+  })
+})
+
 describe('healthPolicy — request class with tools (ROUT-1128)', () => {
   const TOOL_REQUEST = { model: 'auto', messages: [], tools: [{ type: 'function', function: { name: 'f' } }] }
   const withTools = (r: UsageRecord): UsageRecord => ({ ...r, withTools: true as const })

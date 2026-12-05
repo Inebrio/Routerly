@@ -709,7 +709,8 @@
         "unusable_answer": "לא ניתן היה להשתמש בתשובה",
         "few_candidates": "פחות משני מועמדים, אין מה להכריע",
         "too_many_candidates": "יותר מ-{{max}} מועמדים",
-        "no_signal": "אף מדיניות אינה מבחינה בין המועמדים"
+        "no_signal": "אף מדיניות אינה מבחינה בין המועמדים",
+        "cooldown": "המודל בהמתנה"
       },
       "providerError": "תשובת הספק",
       "compat": {
@@ -5040,6 +5041,18 @@
       "testNeedsPassword": "שמור, או הקלד שוב את סיסמת הקישור, כדי לבדוק את החיבור.",
       "groupsAttribute": "אטריבוט קבוצות",
       "groupsAttributeHint": "אטריבוט של המשתמש שמפרט את הקבוצות. השאר ריק עבור memberOf. מתעלמים ממנו כאשר מוגדר DN בסיס לקבוצות."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "המודל בהמתנה",
+      "excludedTitle": "הוחרג בזמן ההמתנה",
+      "until": "עד",
+      "level": "היקף",
+      "levels": {
+        "connection": "חיבור",
+        "model": "מודל"
+      }
     }
   }
 }

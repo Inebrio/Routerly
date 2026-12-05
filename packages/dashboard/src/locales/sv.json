@@ -709,7 +709,8 @@
         "unusable_answer": "svaret gick inte att använda",
         "few_candidates": "färre än två kandidater, inget att avgöra",
         "too_many_candidates": "fler än {{max}} kandidater",
-        "no_signal": "ingen policy skiljer kandidaterna åt"
+        "no_signal": "ingen policy skiljer kandidaterna åt",
+        "cooldown": "modellen är i paus"
       },
       "providerError": "Leverantörens svar",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Spara, eller skriv bind-lösenordet igen, för att testa anslutningen.",
       "groupsAttribute": "Gruppattribut",
       "groupsAttributeHint": "Användarattribut som listar grupperna. Lämna tomt för memberOf. Ignoreras när ett bas-DN för grupper har angetts."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell i paus",
+      "excludedTitle": "Utesluten under pausen",
+      "until": "Till",
+      "level": "Omfång",
+      "levels": {
+        "connection": "Anslutning",
+        "model": "Modell"
+      }
     }
   }
 }

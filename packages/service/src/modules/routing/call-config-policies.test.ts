@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setResilienceStore } from '../resilience/index.js';
+import { InMemoryResilienceStore } from '../resilience/store.js';
 import type { CallConfig, CallPolicy, ModelConfig, RouterConfig } from '@routerly/shared';
 import { capFromScore, decideCallConfig, pointsForTier, type CallPolicyDeps } from './call-config-policies.js';
 
@@ -373,5 +375,62 @@ describe('call-config decision policy: usage record (ROUT-893)', () => {
     const track = vi.fn((_r: unknown) => new Promise<void>(() => {}));
     const { d } = await exec(async () => answer, dec({ timeoutMs: 500 }), [priced], track);
     expect(d.policies![0]).toMatchObject({ status: 'ok' });
+  });
+});
+
+describe('call-config policies, resilience of the routing models (ROUT-1086)', () => {
+  const connA = { ...chatModel, id: 'oa/mini', connectionId: 'conn-a' } as unknown as ModelConfig;
+  const connB = { ...chatModel, id: 'oa/mini-b', connectionId: 'conn-b' } as unknown as ModelConfig;
+  const store = () => new InMemoryResilienceStore();
+  const ok = async () => ({ choices: [{ message: { content: '{"tier":"high"}' } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+  const byModel = (map: Record<string, () => Promise<unknown>>): CallPolicyDeps['chat'] => ((_r: unknown, m: ModelConfig) => (map[m.id] ?? map['*']!)()) as never;
+  const go = (policy: CallPolicy, over: Partial<CallPolicyDeps> = {}, resilience?: InMemoryResilienceStore) => {
+    setResilienceStore(resilience);
+    return decideCallConfig(short, cfg([policy, tok]), 'router', { router, deps: deps({ models: async () => [connA, connB, decModel], ...over }) });
+  };
+  afterEach(() => { setResilienceStore(undefined); });
+
+  it('the main model in cooldown is not called: the reserve answers at once, attempt code cooldown', async () => {
+    const s = store();
+    s.record({ level: 'connection', id: 'conn-a' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat.mock.calls.map(c => (c[0] as { model: string }).model)).toEqual(['oa/mini-b']);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts!.map(a => [a.model, a.status, a.code])).toEqual([['oa/mini', 'skipped', 'cooldown'], ['oa/mini-b', 'ok', undefined]]);
+  });
+
+  it('every model of the chain in cooldown: no call, the policy fails and the tier is the mechanical one', async () => {
+    const s = store();
+    s.record({ level: 'connection', id: 'conn-a' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    s.record({ level: 'connection', id: 'conn-b' }, { category: 'quota', retryAfterMs: 60_000 });
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat).not.toHaveBeenCalled();
+    expect(d.policies![0]!.status).toBe('failed');
+    expect(d.policies![0]!.attempts!.every(a => a.code === 'cooldown')).toBe(true);
+    expect(d.policies!.find(p => p.type === 'tokens')?.status).toBe('ok');
+  });
+
+  it('a breaker-open main model goes last: the closed reserve is asked first', async () => {
+    const s = store();
+    for (let i = 0; i < 5; i++) s.record({ level: 'connection', id: 'conn-a' }, { category: 'server' });
+    const chat = vi.fn(byModel({ '*': ok }));
+    await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat.mock.calls.map(c => (c[0] as { model: string }).model)).toEqual(['oa/mini-b']);
+  });
+
+  it('a decision model that answers with a 429 cools its connection down (fault recorded like a completion)', async () => {
+    const s = store();
+    const decide = vi.fn(async () => ({ ok: false as const, error: 'HTTP 429', latencyMs: 1, timedOut: false, fault: { category: 'rate-limit' as const, retryAfterMs: 60_000 } }));
+    await go(dec(), { decide: decide as never }, s);
+    expect(s.snapshot().entries.find(e => e.key.level === 'connection' && e.key.id === 'typesafe')?.cooldownUntil).toBeGreaterThan(Date.now());
+  });
+
+  it('a decision timeout is our own deadline: nothing is recorded', async () => {
+    const s = store();
+    const decide = vi.fn(async () => ({ ok: false as const, error: 'aborted', latencyMs: 1, timedOut: true }));
+    await go(dec(), { decide: decide as never }, s);
+    expect(s.snapshot().entries).toEqual([]);
   });
 });

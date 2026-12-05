@@ -709,7 +709,8 @@
         "unusable_answer": "het antwoord was niet bruikbaar",
         "few_candidates": "minder dan twee kandidaten, niets te beslissen",
         "too_many_candidates": "meer dan {{max}} kandidaten",
-        "no_signal": "geen policy onderscheidt de kandidaten"
+        "no_signal": "geen policy onderscheidt de kandidaten",
+        "cooldown": "model is in pauze"
       },
       "providerError": "Antwoord van de provider",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Sla op, of typ het bind-wachtwoord opnieuw, om de verbinding te testen.",
       "groupsAttribute": "Groepenattribuut",
       "groupsAttributeHint": "Gebruikersattribuut met de lijst van groepen. Laat leeg voor memberOf. Genegeerd als er een basis-DN voor groepen is ingesteld."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model in pauze",
+      "excludedTitle": "Uitgesloten tijdens de pauze",
+      "until": "Tot",
+      "level": "Bereik",
+      "levels": {
+        "connection": "Verbinding",
+        "model": "Model"
+      }
     }
   }
 }

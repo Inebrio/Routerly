@@ -1,6 +1,7 @@
-import type { ResilienceEntry, ResilienceKey, ResilienceLevel, ResilienceStore } from '@routerly/shared';
+import type { ResilienceKey, ResilienceLevel, ResilienceStore } from '@routerly/shared';
 import type { CandidateModel } from '../routing/policies/types.js';
 import { resilienceKeys } from './keys.js';
+import { timedBlock } from './routing.js';
 
 export interface ResilienceExclusion {
   modelId: string;
@@ -14,27 +15,6 @@ export interface FilterAvailableResult {
   /** Candidates that can be dispatched now; a connection whose breaker is open stays here marked `resilienceDemoted`. */
   available: CandidateModel[];
   excluded: ResilienceExclusion[];
-}
-
-function entryFor(store: ResilienceStore, key: ResilienceKey): ResilienceEntry | undefined {
-  return store.snapshot().entries.find(e => e.key.level === key.level && e.key.id === key.id);
-}
-
-/**
- * Picks the single timestamp that best represents "when does this key recover", in the
- * priority order the brief specifies: cooldownUntil, then lockoutUntil, then openedAt.
- */
-function untilFor(entry: ResilienceEntry | undefined): number | undefined {
-  if (!entry) return undefined;
-  return entry.cooldownUntil ?? entry.lockoutUntil ?? entry.openedAt;
-}
-
-/**
- * A cooldown or lockout still running on this entry. Cooldowns/lockouts have no probe: they simply
- * expire once the clock passes `until`. A connection entry can carry a breaker AND a cooldown at once.
- */
-function hasTimedBlock(entry: ResilienceEntry | undefined, now: number): boolean {
-  return entry !== undefined && ((entry.cooldownUntil ?? 0) > now || (entry.lockoutUntil ?? 0) > now);
 }
 
 /**
@@ -65,14 +45,9 @@ export function filterAvailable(candidates: CandidateModel[], store: ResilienceS
     // Pass 2 — mutate LAST, and only when it decides the outcome. A cooldown or lockout excludes
     // outright: its probe-less expiry is the only way back, and a probe must not be spent on a
     // candidate that stays excluded (it would wedge the breaker half-open).
-    const now = Date.now();
-    const timed = blockers.find(([, key]) => hasTimedBlock(entryFor(store, key), now));
+    const timed = timedBlock(store, candidate.model);
     if (timed) {
-      const [level, key] = timed;
-      const entry = entryFor(store, key);
-      const until = untilFor(entry);
-      const reason = (entry?.cooldownUntil ?? 0) > now ? 'cooldown' : 'lockout';
-      excluded.push({ modelId: candidate.model.id, level, reason, ...(until !== undefined ? { until } : {}) });
+      excluded.push({ modelId: candidate.model.id, level: timed.level, reason: timed.reason, until: timed.until });
       excludedCandidates.set(candidate.model.id, candidate);
       continue;
     }

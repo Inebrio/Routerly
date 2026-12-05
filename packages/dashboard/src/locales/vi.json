@@ -709,7 +709,8 @@
         "unusable_answer": "không thể dùng câu trả lời",
         "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
         "too_many_candidates": "hơn {{max}} ứng viên",
-        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+        "no_signal": "không chính sách nào phân biệt được các ứng viên",
+        "cooldown": "mô hình đang tạm nghỉ"
       },
       "providerError": "Phản hồi của nhà cung cấp",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Lưu, hoặc nhập lại mật khẩu bind, để kiểm tra kết nối.",
       "groupsAttribute": "Thuộc tính nhóm",
       "groupsAttributeHint": "Thuộc tính người dùng liệt kê các nhóm. Để trống để dùng memberOf. Bị bỏ qua khi đã đặt DN cơ sở của nhóm."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Mô hình đang tạm nghỉ",
+      "excludedTitle": "Bị loại trừ trong thời gian nghỉ",
+      "until": "Đến",
+      "level": "Phạm vi",
+      "levels": {
+        "connection": "Kết nối",
+        "model": "Mô hình"
+      }
     }
   }
 }

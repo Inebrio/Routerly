@@ -709,7 +709,8 @@
         "unusable_answer": "la respuesta no se pudo usar",
         "few_candidates": "menos de dos candidatos, nada que arbitrar",
         "too_many_candidates": "más de {{max}} candidatos",
-        "no_signal": "ninguna política distingue a los candidatos"
+        "no_signal": "ninguna política distingue a los candidatos",
+        "cooldown": "el modelo está en pausa"
       },
       "providerError": "Respuesta del proveedor",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Guarda, o vuelve a escribir la contraseña de enlace, para probar la conexión.",
       "groupsAttribute": "Atributo de grupos",
       "groupsAttributeHint": "Atributo del usuario que enumera los grupos. Déjalo vacío para usar memberOf. Se ignora si hay un DN base de grupos."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modelo en pausa",
+      "excludedTitle": "Excluidos durante la pausa",
+      "until": "Hasta",
+      "level": "Ámbito",
+      "levels": {
+        "connection": "Conexión",
+        "model": "Modelo"
+      }
     }
   }
 }

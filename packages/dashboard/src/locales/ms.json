@@ -709,7 +709,8 @@
         "unusable_answer": "jawapan tidak dapat digunakan",
         "few_candidates": "kurang daripada dua calon, tiada apa untuk diputuskan",
         "too_many_candidates": "lebih daripada {{max}} calon",
-        "no_signal": "tiada dasar yang membezakan calon"
+        "no_signal": "tiada dasar yang membezakan calon",
+        "cooldown": "model sedang berehat"
       },
       "providerError": "Jawapan pembekal",
       "compat": {
@@ -5039,6 +5040,18 @@
       "testNeedsPassword": "Simpan, atau taip semula kata laluan bind, untuk menguji sambungan.",
       "groupsAttribute": "Atribut kumpulan",
       "groupsAttributeHint": "Atribut pengguna yang menyenaraikan kumpulan. Biarkan kosong untuk memberOf. Diabaikan apabila DN asas kumpulan ditetapkan."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model sedang berehat",
+      "excludedTitle": "Dikecualikan semasa rehat",
+      "until": "Sehingga",
+      "level": "Skop",
+      "levels": {
+        "connection": "Sambungan",
+        "model": "Model"
+      }
     }
   }
 }

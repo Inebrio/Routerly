@@ -709,7 +709,8 @@
         "unusable_answer": "odpověď nebylo možné použít",
         "few_candidates": "méně než dva kandidáti, není co rozhodovat",
         "too_many_candidates": "více než {{max}} kandidátů",
-        "no_signal": "žádná politika kandidáty nerozlišuje"
+        "no_signal": "žádná politika kandidáty nerozlišuje",
+        "cooldown": "model je v pauze"
       },
       "providerError": "Odpověď poskytovatele",
       "compat": {
@@ -5040,6 +5041,18 @@
       "testNeedsPassword": "Chcete-li otestovat připojení, uložte, nebo znovu zadejte heslo pro bind.",
       "groupsAttribute": "Atribut skupin",
       "groupsAttributeHint": "Atribut uživatele se seznamem skupin. Pro memberOf ponechte prázdné. Ignoruje se, když je nastaveno základní DN skupin."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model v pauze",
+      "excludedTitle": "Vyřazeno během pauzy",
+      "until": "Do",
+      "level": "Úroveň",
+      "levels": {
+        "connection": "Připojení",
+        "model": "Model"
+      }
     }
   }
 }

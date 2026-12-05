@@ -12,6 +12,9 @@ import type { LimitSnapshot } from '../../budget/budget.js';
 import { deterministicSampling } from '../../provider/judge-sampling.js';
 import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
+import { getResilienceStore } from '../../resilience/index.js';
+import { routingChain, timedBlock } from '../../resilience/routing.js';
+import { emitResilienceBlocked } from '../../resilience/trace.js';
 
 function buildSystemPrompt(
   candidates: { id: string; prompt?: string; limits?: LimitSnapshot[] }[],
@@ -302,12 +305,34 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
   // when the previous model failed, timed out, was skipped (budget, privacy, unknown) or answered nothing usable.
   const started = Date.now();
   const attempts: DecisionAttempt[] = [];
-  for (let i = 0; i < chain.length; i++) {
-    const modelId = chain[i] as string;
+  // Resilience (ROUT-1086): a routing model in cooldown or lockout is not called (the reserve is used at once) and one
+  // whose connection breaker is open goes last, so only the callable models share the time budget.
+  const store = getResilienceStore();
+  const ordered = routingChain(
+    store,
+    chain.map((modelId, position) => ({ modelId, position })),
+    x => allModels.find(m => m.id === x.modelId),
+  );
+  for (const { item, block } of ordered.blocked) {
+    emitResilienceBlocked(emit, item.modelId, 'routing', block);
+    attempts.push({ model: item.modelId, status: 'skipped', code: 'cooldown', latencyMs: 0 });
+  }
+  const callable = ordered.callable;
+  for (let i = 0; i < callable.length; i++) {
+    // `position` is the place in the configured chain (0 = the main model), whatever the order the models are tried in.
+    const { modelId, position } = callable[i] as { modelId: string; position: number };
     const a0 = Date.now();
     const record = (status: DecisionAttempt['status'], code: DecisionAttempt['code'] | undefined, reason?: string): void => {
       attempts.push({ model: modelId, status, ...(code ? { code } : {}), ...(reason ? { reason: clip(reason) } : {}), latencyMs: Date.now() - a0 });
     };
+    const model = allModels.find(m => m.id === modelId);
+    // Re-checked before each attempt: a 429 of an earlier attempt may have just cooled this connection down.
+    const blockedNow = model ? timedBlock(store, model) : undefined;
+    if (blockedNow) {
+      emitResilienceBlocked(emit, modelId, 'routing', blockedNow);
+      record('skipped', 'cooldown');
+      continue;
+    }
 
     // The policy's time budget is shared by the models left, as in the decision reserves; each attempt is aborted with a signal.
     let signal: AbortSignal | undefined;
@@ -318,11 +343,10 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
         emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'time budget used up' } });
         continue;
       }
-      const attemptMs = Math.min(remaining, Math.max(LLM_ROUTING_TIMEOUT_MIN_MS, Math.floor(remaining / (chain.length - i))));
+      const attemptMs = Math.min(remaining, Math.max(LLM_ROUTING_TIMEOUT_MIN_MS, Math.floor(remaining / (callable.length - i))));
       signal = AbortSignal.timeout(attemptMs);
     }
 
-    const model = allModels.find(m => m.id === modelId);
     if (!model) {
       log?.info({ modelId, reason: 'model not found' }, 'llm policy: skipping model');
       emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'model not found in config' } });
@@ -345,7 +369,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(privacy !== undefined ? { privacyExtra: privacy } : {}),
       ...(signal !== undefined ? { signal } : {}),
       // Which reserve made this routing call (0 = the main model); recorded on its usage record.
-      ...(i > 0 ? { routingReserve: i } : {}),
+      ...(position > 0 ? { routingReserve: position } : {}),
     };
 
     log?.info(
@@ -377,8 +401,8 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       log?.info({ modelId, rawChars: text.length }, 'llm policy: raw response');
 
       let routing = parseRoutingResponse(text, log);
-      // Repair only on the last model of the chain: earlier models hand over to their reserve instead.
-      if (!routing && i === chain.length - 1) {
+      // Repair only on the last model that can be called: earlier models hand over to their reserve instead.
+      if (!routing && i === callable.length - 1) {
         log?.warn({ modelId, reason: 'parse failed, attempting repair' }, 'llm policy: repair');
         emit?.({ panel: 'router-response', message: 'llm-policy:repair', details: { modelId } });
         routing = await repairRoutingResponse(routingModel, systemPrompt, maxCompletionTokens, ctx, log);
@@ -395,7 +419,8 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       }
 
       record('ok', undefined);
-      if (attempts.length > 1) {
+      // A reserve served: the main model failed, was skipped, or was moved behind it by its open breaker.
+      if (modelId !== routingModelId) {
         log?.warn({ primary: routingModelId, used: modelId, attempts }, 'llm policy: reserve routing model served the scoring');
         emit?.({
           panel: 'router-response',
@@ -404,7 +429,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
         });
       }
       log?.info({ modelId, routing: usable }, 'llm policy: output');
-      emit?.({ panel: 'router-response', message: 'llm-policy:result', details: { model: modelId, reserve: i, attempts } });
+      emit?.({ panel: 'router-response', message: 'llm-policy:result', details: { model: modelId, reserve: position, attempts } });
       emit?.({
         panel: 'router-response',
         message: 'llm-policy:scores',
