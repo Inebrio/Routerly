@@ -747,8 +747,64 @@ describe('router show', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
     const out = lines.join('\n');
-    expect(out).toContain('on (optimizers and compactor keep the cached prefix as sent; lift with router edit --allow-cache-rewrites)');
-    expect(out).toContain('on (the requested model is a price ceiling; lift with router edit --allow-costlier-models)');
+    expect(out).toContain('on (optimizers and compactor keep the cached prefix as sent; lift with router edit --no-inhibit-cache-rewrites)');
+    expect(out).toContain('on (the requested model is a price ceiling; lift with router edit --no-inhibit-costlier-models)');
+  });
+
+  /** `router show` against a server that answers the cache settings with `cache` (an Error = refused). */
+  async function showWith(router: Record<string, unknown>, cache: unknown, ...flags: string[]) {
+    mockApi.mockImplementation(async (_m: string, path: string) => {
+      if (path === '/api/routers') return [router];
+      if (path.endsWith('/cache-settings')) { if (cache instanceof Error) throw cache; return cache; }
+      return [];
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api', ...flags]);
+    mockApi.mockReset();
+    return lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+  }
+  const cacheSettings = {
+    inhibitCacheRewrites: true,
+    inhibitCostlierModels: false,
+    models: [{ modelId: 'a', hasPromptCache: true }, { modelId: 'b', hasPromptCache: false }, { modelId: 'c', hasPromptCache: null }],
+    optimizers: { mode: 'protected', steps: [{ id: 'ccr', cacheSafety: 'moves-prefix', skipped: true }, { id: 'rtk', cacheSafety: 'tail-only', skipped: false }] },
+    compactor: { mode: 'always', waitsForLimit: true, triggerPercent: 90 },
+  };
+
+  it('shows the risk, the models with prompt cache and what is skipped for it (ROUT-1070)', async () => {
+    const out = await showWith({ ...baseRouter, inhibitCacheRewrites: true }, cacheSettings);
+    expect(out).toContain('Cache risk: rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price');
+    expect(out).toContain('Models with prompt cache: 1 of 3, 1 not configured');
+    expect(out).toContain('Skipped to keep the cache: ccr (optimizer step)');
+    expect(out).not.toContain('rtk (optimizer step)');
+    expect(out).toContain('Compactor held back for the cache: runs only over 90% of the context window on models with prompt cache');
+  });
+
+  it('says nothing about skips when nothing is skipped, and no model line without models (ROUT-1070)', async () => {
+    const out = await showWith(baseRouter, { inhibitCacheRewrites: false, inhibitCostlierModels: false, models: [], compactor: { mode: 'if-needed', waitsForLimit: false } });
+    expect(out).toContain('Cache risk:');
+    expect(out).not.toContain('Skipped to keep the cache');
+    expect(out).not.toContain('held back for the cache');
+    expect(out).not.toContain('Models with prompt cache');
+  });
+
+  it('keeps showing the router when the cache details cannot be read (ROUT-1070)', async () => {
+    const out = await showWith(baseRouter, new Error('Not Found'));
+    expect(out).toContain('Cache details unavailable: Not Found');
+    expect(out).toContain('Target models');
+  });
+
+  it('--json adds cacheSettings, and omits it when it cannot be read (ROUT-1070)', async () => {
+    expect(JSON.parse(await showWith(baseRouter, cacheSettings, '--json')).cacheSettings).toEqual(cacheSettings);
+    const failed = JSON.parse(await showWith(baseRouter, new Error('x'), '--json'));
+    expect(failed.id).toBe(baseRouter.id);
+    expect(failed).not.toHaveProperty('cacheSettings');
+  });
+
+  it('says that the price ceiling has no effect on an orchestrator (ROUT-1070)', async () => {
+    const out = await showWith({ ...baseRouter, kind: 'orchestrator', candidates: [], inhibitCostlierModels: true }, { ...cacheSettings, models: [] });
+    expect(out).toContain('Inhibit costlier models: on (no effect on a router of kind orchestrator)');
   });
 
   it('shows router details with members and tokens', async () => {
@@ -776,9 +832,9 @@ describe('router show', () => {
     expect(out).toContain('Same model during tool use:');
     // ROUT-1149: both inhibit switches are shown, off when absent
     expect(out).toContain('Inhibit cache rewrites: ');
-    expect(out).toContain('off (a cached prefix may be rewritten; inhibit with router edit --no-allow-cache-rewrites)');
+    expect(out).toContain('off (a cached prefix may be rewritten; inhibit with router edit --inhibit-cache-rewrites)');
     expect(out).toContain('Inhibit costlier models: ');
-    expect(out).toContain('off (a costlier model may be served; inhibit with router edit --no-allow-costlier-models)');
+    expect(out).toContain('off (a costlier model may be served; inhibit with router edit --inhibit-costlier-models)');
     expect(out).toContain('off (every tool step is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
@@ -921,7 +977,7 @@ describe('router show', () => {
 
   it('prints the effective security pipeline from the service (ROUT-697)', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, securityProfileId: null }])
-           .mockResolvedValueOnce([])
+           .mockResolvedValueOnce([]).mockResolvedValueOnce(undefined) /* cache settings */
            .mockResolvedValueOnce({ pipeline: { kind: 'none', label: 'None' }, guardrails: { rules: [] }, pii: { policies: [] } });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
@@ -935,7 +991,7 @@ describe('router show', () => {
 
   it('lists the rules of the profile the router runs (ROUT-697)', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, securityProfileId: 'sec-1' }])
-           .mockResolvedValueOnce([])
+           .mockResolvedValueOnce([]).mockResolvedValueOnce(undefined) /* cache settings */
            .mockResolvedValueOnce({
              pipeline: { kind: 'profile', profileId: 'sec-1', label: 'Strict' },
              guardrails: { rules: [{ type: 'regex', target: 'input', block: true }, { type: 'topic', target: 'both', enabled: false }] },
@@ -952,7 +1008,7 @@ describe('router show', () => {
   });
 
   it('security section says not readable when the preview fails', async () => {
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('forbidden'));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce([]).mockResolvedValueOnce(undefined) /* cache settings */.mockRejectedValueOnce(new Error('forbidden'));
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
@@ -1180,7 +1236,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1352,31 +1408,67 @@ describe('router edit', () => {
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ keepModelInToolLoop: expect.anything() }));
   });
 
-  it('turns the cache rewrite and costlier model switches on and off, and leaves them untouched otherwise (ROUT-1065)', async () => {
+  it.each([
+    ['--inhibit-cache-rewrites', { inhibitCacheRewrites: true }],
+    ['--no-inhibit-cache-rewrites', { inhibitCacheRewrites: false }],
+    ['--inhibit-costlier-models', { inhibitCostlierModels: true }],
+    ['--no-inhibit-costlier-models', { inhibitCostlierModels: false }],
+  ])('edit %s sends the inhibition (ROUT-1070)', async (flag, sent) => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: true }));
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-cache-rewrites']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: false }));
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: true }));
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-costlier-models']);
-    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: false }));
-    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
-    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
-    const body = mockApi.mock.lastCall?.[2] as Record<string, unknown>;
-    expect(body).not.toHaveProperty('allowCacheRewrites');
-    expect(body).not.toHaveProperty('allowCostlierModels');
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', flag]);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining(sent));
   });
 
-  it('refuses both flags of a switch together (ROUT-1065)', async () => {
+  it('edit and create send no inhibition without a flag (ROUT-1070)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    mockApi.mockResolvedValueOnce({ id: 'n' });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N']);
+    for (const c of mockApi.mock.calls.filter((c) => c[0] !== 'GET')) {
+      expect(c[2]).not.toHaveProperty('inhibitCacheRewrites');
+      expect(c[2]).not.toHaveProperty('inhibitCostlierModels');
+    }
+  });
+
+  it('create sends the inhibitions (ROUT-1070)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'n' });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--inhibit-cache-rewrites', '--no-inhibit-costlier-models']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers', expect.objectContaining({ inhibitCacheRewrites: true, inhibitCostlierModels: false }));
+  });
+
+  it.each([
+    [['edit', 'my-api'], '--inhibit-cache-rewrites', '--no-inhibit-cache-rewrites'],
+    [['edit', 'my-api'], '--inhibit-costlier-models', '--no-inhibit-costlier-models'],
+    [['create', '--name', 'N'], '--inhibit-cache-rewrites', '--no-inhibit-cache-rewrites'],
+    [['create', '--name', 'N'], '--inhibit-costlier-models', '--no-inhibit-costlier-models'],
+  ])('%j refuses %s with %s, without a request (ROUT-1070)', async (cmd, on, off) => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites', '--no-allow-cache-rewrites'])).rejects.toThrow('exit');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeCmd().parseAsync(['node', 'router', ...cmd, on, off])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models', '--no-allow-costlier-models'])).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('no longer knows the allow flags (ROUT-1070)', async () => {
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    await expect(makeCmd().commands.find((c) => c.name() === 'edit')!.exitOverride().parseAsync(['node', 'edit', 'my-api', '--allow-cache-rewrites'])).rejects.toThrow('unknown option');
+  });
+
+  it.each([
+    ['edit', ['edit', 'my-api', '--inhibit-cache-rewrites'], 'optimizers:manage'],
+    ['create', ['create', '--name', 'N', '--inhibit-costlier-models'], 'router:write'],
+  ])('%s without the permission says which one is missing (ROUT-1070)', async (verb, args, permission) => {
+    const { ApiError } = await import('../api.js');
+    const denied = new ApiError(403, `Required permission: ${permission}`);
+    if (verb === 'edit') mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(denied);
+    else mockApi.mockRejectedValueOnce(denied);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await expect(makeCmd().parseAsync(['node', 'router', ...args])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain(`Required permission: ${permission}`);
   });
 
   it('turns moderation fallback on and back off, and leaves it untouched otherwise', async () => {

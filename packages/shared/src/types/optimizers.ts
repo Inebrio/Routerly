@@ -5,6 +5,8 @@
  * in the service because it references `ProxyContext`.
  */
 
+import type { CompactorMode } from './compactor.js';
+
 /** Reversibility class of an optimizer's transformation. */
 export type OptimizerClass = 'lossless' | 'recoverable' | 'lossy';
 
@@ -332,4 +334,22 @@ export function optimizerLabel(id: string): string {
 /** Threshold spec of an optimizer, or `undefined` when it takes no threshold. */
 export function optimizerThreshold(id: string): OptimizerThresholdSpec | undefined {
   return OPTIMIZER_CATALOG[id as OptimizerId]?.threshold;
+}
+
+/** What prompt cache does to the enabled steps of a router, without running them. */
+export interface OptimizerCachePreview {
+  mode: OptimizerCacheMode;
+  steps: Array<{ id: OptimizerId; cacheSafety: OptimizerCacheSafety; skipped: boolean }>;
+}
+
+/** Body of `GET /api/routers/:id/cache-settings` (ROUT-1070). */
+export interface RouterCacheSettings {
+  inhibitCacheRewrites: boolean;
+  inhibitCostlierModels: boolean;
+  /** The router's own models, in order; `null` = the model is not configured. Empty on an orchestrator. */
+  models: { modelId: string; hasPromptCache: boolean | null }[];
+  /** Absent = no enabled optimizer step. */
+  optimizers?: OptimizerCachePreview;
+  /** Absent = no compactor runs. */
+  compactor?: { mode: CompactorMode; waitsForLimit: boolean; triggerPercent?: number };
 }

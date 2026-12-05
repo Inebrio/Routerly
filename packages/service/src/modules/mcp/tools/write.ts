@@ -334,3 +334,35 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
     return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null })
   },
 }
+
+/** set_router_cache_settings: the two cache inhibitions of a router (ROUT-1070) through PUT /api/routers/:id. */
+export const setRouterCacheSettingsTool: McpToolEntry = {
+  name: 'set_router_cache_settings',
+  description:
+    "Inhibit or allow again two things on a router: inhibitCacheRewrites (optimizers and compactor keep the cached prefix as sent; rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price) and inhibitCostlierModels (the requested model is a price ceiling; it acts only on routers of kind router). A value not given is kept. Requires the 'router:write' permission; inhibitCacheRewrites also requires 'optimizers:manage', and without it nothing is written.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, inhibitCacheRewrites: { type: 'boolean' }, inhibitCostlierModels: { type: 'boolean' } },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, inhibitCacheRewrites, inhibitCostlierModels } = (input ?? {}) as {
+      routerId?: string; inhibitCacheRewrites?: unknown; inhibitCostlierModels?: unknown
+    }
+    if (inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined) {
+      return errorResult('Give inhibitCacheRewrites and/or inhibitCostlierModels. Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    // No GET first: a token scoped to router:write alone can still write. Type and permission are the route's.
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, {
+      body: { inhibitCacheRewrites, inhibitCostlierModels },
+    })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as RouterConfig
+    return jsonResult({ routerId: saved.id, inhibitCacheRewrites: saved.inhibitCacheRewrites, inhibitCostlierModels: saved.inhibitCostlierModels })
+  },
+}

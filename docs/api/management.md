@@ -1600,6 +1600,37 @@ values are never returned, and token metadata only to callers holding
 
 **Errors**: `403` insufficient permissions · `403 router_not_assigned` (the caller is limited to other routers) · `404 router_not_found`
 
+### Router cache settings {#router-cache-settings}
+
+```
+GET /api/routers/:id/cache-settings
+```
+
+**Auth**: requires `router:read` (admin, operator, viewer; an `api` token whose scope holds it).
+
+The two inhibitions of a router and what they hold back for the
+[prompt cache](../concepts/compactor.md#prompt-cache). The service computes it;
+CLI (`router show`) and MCP (`get_router_cache_settings`) only read it. Writing
+stays on [Update router](#update-router).
+
+```json
+{
+  "inhibitCacheRewrites": true,
+  "inhibitCostlierModels": false,
+  "models": [{ "modelId": "anthropic/claude-sonnet-4-5", "hasPromptCache": true }],
+  "optimizers": { "mode": "protected", "steps": [{ "id": "ccr", "cacheSafety": "moves-prefix", "skipped": true }] },
+  "compactor": { "mode": "always", "waitsForLimit": true, "triggerPercent": 90 }
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `models` | The router's own models, in order. `hasPromptCache: null` = the model is not configured. Empty on an orchestrator |
+| `optimizers` | Absent when no optimizer step runs. `mode`: `none` (no candidate with prompt cache), `protected` (steps with `skipped: true` do not run on a model with prompt cache) or `rewrite` (not inhibited) |
+| `compactor` | Absent when no compactor runs. `waitsForLimit`: on models with prompt cache it runs only over `triggerPercent` % of the context window |
+
+**Errors**: `403` insufficient permissions · `403 router_not_assigned` · `404 router_not_found`
+
 ### Create router
 
 ```
