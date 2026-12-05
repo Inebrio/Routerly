@@ -1651,10 +1651,16 @@ describe('ModelFormPage — save edit', () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    expect((await screen.findByRole('note', {}, { timeout: 30000 })).textContent).toContain('model:write');
+    // Direct DOM queries: role queries over this large form are slow in jsdom and timed out under load (QUALITY-DEBT, ROUT-889).
+    await waitFor(() => expect(document.querySelector('.form-note[role="note"]')?.textContent).toContain('model:write'), {
+      timeout: 20000,
+      // Keep the rendered page in the failure: the cause of the rare timeout is not known yet.
+      onTimeout: (e) => { e.message += `\nRendered: ${document.body.innerHTML.slice(0, 2000)}`; return e; },
+    });
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
-    expect(screen.queryByRole('button', { name: /Save changes/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
+    const buttons = Array.from(document.querySelectorAll('button')).map(b => b.textContent ?? '');
+    expect(buttons.some(text => /Save changes/.test(text))).toBe(false);
+    expect(buttons.some(text => /Test/.test(text))).toBe(true);
   }, 30000);
 
   it('opened from a connection: save returns to that connection page', async () => {
