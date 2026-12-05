@@ -794,6 +794,23 @@
         "noCeiling": "İstenen modelin fiyatı yok: hiçbir model dışarıda bırakılmadı.",
         "excluded": "Daha pahalı oldukları için dışarıda bırakılanlar",
         "keptUnknown": "Tutulanlar, fiyatı bilinmiyor (karşılaştırılamaz)"
+      },
+      "fallback": {
+        "title": "Yedeğe geçiş",
+        "failedModel": "Başarısız olan model",
+        "decision": "Sonraki adım",
+        "strategy": "Strateji",
+        "reason": "Neden",
+        "retry": "Yeniden deneme numarası",
+        "wait": "Bekleme",
+        "unspecified": "belirtilmedi",
+        "quota": "Kota tabanlı modele geçiş",
+        "action": {
+          "retry": "Aynı modeli yeniden dene",
+          "next": "Sonraki modeli dene",
+          "abort": "Burada dur",
+          "exhausted": "Denenecek başka model yok"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Ağ geçidi",
       "anonymous": "Anonim",
-      "byUser": "Kişisel belirteç"
+      "byUser": "Kişisel belirteç",
+      "quotaFallback": "Kotaya geçiş"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "2 saniye bekleyip aynı modeli en fazla iki kez dener, sonra bir sonraki modele geçer. „$t(common.routingPolicies.labels.health)“ ilkesi tarafından soğuma süresine alınan modeller yeniden denenmez."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Sonlandır",
             "description": "İlk başarısızlıkta durur ve sağlayıcı hatasını döner."
           }
         }

@@ -794,6 +794,23 @@
         "noCeiling": "Den forespurte modellen har ingen pris: ingen modell ble utelatt.",
         "excluded": "Utelatt fordi de koster mer",
         "keptUnknown": "Beholdt, ukjent pris (kan ikke sammenlignes)"
+      },
+      "fallback": {
+        "title": "Reservebytte",
+        "failedModel": "Modellen som feilet",
+        "decision": "Neste steg",
+        "strategy": "Strategi",
+        "reason": "Årsak",
+        "retry": "Nytt forsøk nummer",
+        "wait": "Ventetid",
+        "unspecified": "ikke oppgitt",
+        "quota": "Bytte til en kvotemodell",
+        "action": {
+          "retry": "Prøv samme modell igjen",
+          "next": "Prøv neste modell",
+          "abort": "Stopp her",
+          "exhausted": "Ingen annen modell å prøve"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personlig token"
+      "byUser": "Personlig token",
+      "quotaFallback": "Bytte til kvote"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Vent 2 sekunder og prøv samme modell på nytt, maks to ganger per forespørsel, og deretter neste modell. Modeller som policyen „$t(common.routingPolicies.labels.health)“ har satt i nedkjøling, prøves ikke på nytt."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Avbryt",
             "description": "Stopp ved første feil og returner leverandørfeilen."
           }
         }

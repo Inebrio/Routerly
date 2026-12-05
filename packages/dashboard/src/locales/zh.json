@@ -794,6 +794,23 @@
         "noCeiling": "请求的模型没有价格：未排除任何模型。",
         "excluded": "因价格更高而排除",
         "keptUnknown": "已保留，价格未知（无法比较）"
+      },
+      "fallback": {
+        "title": "回退处理",
+        "failedModel": "失败的模型",
+        "decision": "下一步",
+        "strategy": "策略",
+        "reason": "原因",
+        "retry": "重试序号",
+        "wait": "等待时间",
+        "unspecified": "未注明",
+        "quota": "回退到配额模型",
+        "action": {
+          "retry": "重试同一模型",
+          "next": "尝试下一个模型",
+          "abort": "在此停止",
+          "exhausted": "没有其他可尝试的模型"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "网关",
       "anonymous": "匿名",
-      "byUser": "个人令牌"
+      "byUser": "个人令牌",
+      "quotaFallback": "配额回退"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被「$t(common.routingPolicies.labels.health)」策略置于冷却的模型不重试。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "遇到第一次失败即停止并返回提供者错误。"
           }
         }

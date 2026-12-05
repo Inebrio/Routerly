@@ -5,6 +5,7 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
+import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
 
@@ -163,6 +164,10 @@ function parseTimelineKind(value: string): string {
   }
   return value;
 }
+
+/** The fallback marker of a request; one answered by a quota model says so (ROUT-1066). */
+const fallbackLabel = (g: Pick<TimelineGroup, 'fallback' | 'quotaFallback'>): string | null =>
+  g.quotaFallback ? 'quota fallback' : g.fallback ? 'fallback' : null;
 
 const colorOutcome = (outcome: string) =>
   outcome === 'success' ? chalk.green(outcome) : outcome === 'blocked' ? chalk.yellow(outcome) : chalk.red(outcome);
@@ -801,7 +806,8 @@ Examples:
   # MCP tool calls for one router, as JSON
   routerly report timeline --kind mcp --router my-api --json
 
-  # One request in detail (id from the first column)
+  # One request in detail (id from the first column): the events, then each fallback decision
+  # (onto a quota model too) and each time the reasoning mode was turned off
   routerly report timeline 3f2b1c4d-...
 `)
     .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')
@@ -824,7 +830,7 @@ Examples:
 
           console.log(chalk.bold(`\nRequest ${group.id}\n`));
           console.log(chalk.gray('Outcome:  ') + colorOutcome(group.outcome)
-            + (group.fallback ? chalk.yellow(`  (fallback, ${group.attempts} attempts)`) : '')
+            + (fallbackLabel(group) ? chalk.yellow(`  (${fallbackLabel(group)}, ${group.attempts} attempts)`) : '')
             + (group.clientAborted ? chalk.yellow('  (client disconnected)') : ''));
           console.log(chalk.gray('Started:  ') + new Date(group.startedAt).toLocaleString() + chalk.gray(`  (${group.durationMs}ms)`));
           for (const [label, value] of [['Router:   ', group.routerId], ['Token:    ', group.tokenId], ['Session:  ', group.sessionId], ['End user: ', group.endUserId], ['User:     ', group.userId]] as const) {
@@ -832,6 +838,7 @@ Examples:
           }
           console.log(chalk.gray('Cost:     ') + fmtUsd(group.cost, 6));
           console.log(printTimelineEvents(group.events));
+          for (const line of requestTraceLines(group.events)) console.log(line);
           return;
         }
 
@@ -876,7 +883,7 @@ Examples:
             g.id,
             g.routerId ? g.routerId.slice(0, 8) : '-',
             [...kinds].map(([k, n]) => (n > 1 ? `${k} x${n}` : k)).join(', '),
-            g.fallback ? chalk.yellow(`${g.attempts} (fallback)`) : String(g.attempts),
+            fallbackLabel(g) ? chalk.yellow(`${g.attempts} (${fallbackLabel(g)})`) : String(g.attempts),
             `${g.durationMs}ms`,
             fmtUsd(g.cost, 6),
             colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),

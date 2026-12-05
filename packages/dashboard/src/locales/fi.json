@@ -794,6 +794,23 @@
         "noCeiling": "Pyydetyllä mallilla ei ole hintaa: yhtään mallia ei jätetty pois.",
         "excluded": "Jätetty pois, koska ne maksavat enemmän",
         "keptUnknown": "Säilytetty, hinta tuntematon (ei vertailtavissa)"
+      },
+      "fallback": {
+        "title": "Varasiirtymä",
+        "failedModel": "Epäonnistunut malli",
+        "decision": "Seuraava vaihe",
+        "strategy": "Strategia",
+        "reason": "Syy",
+        "retry": "Uudelleenyrityksen numero",
+        "wait": "Odotus",
+        "unspecified": "ei ilmoitettu",
+        "quota": "Siirtymä kiintiömalliin",
+        "action": {
+          "retry": "Yritä samaa mallia uudelleen",
+          "next": "Kokeile seuraavaa mallia",
+          "abort": "Pysähdy tähän",
+          "exhausted": "Ei muuta kokeiltavaa mallia"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
-      "byUser": "Henkilökohtainen token"
+      "byUser": "Henkilökohtainen token",
+      "quotaFallback": "Siirtymä kiintiöön"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Odota 2 sekuntia ja yritä samaa mallia uudelleen, enintään kahdesti per pyyntö, siirry sitten seuraavaan malliin. Mallit, jotka „$t(common.routingPolicies.labels.health)“-käytäntö on laittanut jäähdytystilaan, eivät saa uudelleenyrityksiä."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Keskeytä",
             "description": "Pysähdy heti ensimmäiseen virheeseen ja palauta tarjoajan virhe."
           }
         }

@@ -794,6 +794,23 @@
         "noCeiling": "Żądany model nie ma ceny: żaden model nie został pominięty.",
         "excluded": "Pominięte, bo kosztują więcej",
         "keptUnknown": "Zachowane, cena nieznana (nie można porównać)"
+      },
+      "fallback": {
+        "title": "Przełączenie awaryjne",
+        "failedModel": "Model, który zawiódł",
+        "decision": "Następny krok",
+        "strategy": "Strategia",
+        "reason": "Powód",
+        "retry": "Numer ponowienia",
+        "wait": "Oczekiwanie",
+        "unspecified": "nie podano",
+        "quota": "Przełączenie na model z limitem",
+        "action": {
+          "retry": "Ponów ten sam model",
+          "next": "Spróbuj następnego modelu",
+          "abort": "Zatrzymaj tutaj",
+          "exhausted": "Brak innego modelu do wypróbowania"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Brama",
       "anonymous": "Anonimowy",
-      "byUser": "Token osobisty"
+      "byUser": "Token osobisty",
+      "quotaFallback": "Przełączenie na limit"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte polityką „$t(common.routingPolicies.labels.health)” w okresie odczekiwania nie są powtarzane."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Przerwij",
             "description": "Zatrzymaj się przy pierwszym błędzie i zwróć błąd dostawcy."
           }
         }

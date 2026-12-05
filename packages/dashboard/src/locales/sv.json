@@ -794,6 +794,23 @@
         "noCeiling": "Den begärda modellen saknar pris: ingen modell uteslöts.",
         "excluded": "Uteslutna eftersom de kostar mer",
         "keptUnknown": "Behållna, okänt pris (kan inte jämföras)"
+      },
+      "fallback": {
+        "title": "Reservbyte",
+        "failedModel": "Modell som misslyckades",
+        "decision": "Nästa steg",
+        "strategy": "Strategi",
+        "reason": "Orsak",
+        "retry": "Nytt försök nummer",
+        "wait": "Väntan",
+        "unspecified": "inte angivet",
+        "quota": "Byte till en kvotmodell",
+        "action": {
+          "retry": "Försök igen med samma modell",
+          "next": "Prova nästa modell",
+          "abort": "Stanna här",
+          "exhausted": "Ingen annan modell att prova"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token"
+      "byUser": "Personligt token",
+      "quotaFallback": "Byte till kvot"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som policyn „$t(common.routingPolicies.labels.health)“ har satt i nedkylning försöks inte igen."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Avbryt",
             "description": "Stoppa vid första fel och returnera leverantörsfel."
           }
         }

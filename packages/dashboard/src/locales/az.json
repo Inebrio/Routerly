@@ -794,6 +794,23 @@
         "noCeiling": "Tələb olunan modelin qiyməti yoxdur: heç bir model kənarda qalmadı.",
         "excluded": "Daha baha olduqları üçün kənarda qalanlar",
         "keptUnknown": "Saxlanılanlar, qiymət naməlumdur (müqayisə edilmir)"
+      },
+      "fallback": {
+        "title": "Ehtiyat keçid",
+        "failedModel": "Uğursuz olan model",
+        "decision": "Növbəti addım",
+        "strategy": "Strategiya",
+        "reason": "Səbəb",
+        "retry": "Təkrar cəhdin nömrəsi",
+        "wait": "Gözləmə",
+        "unspecified": "göstərilməyib",
+        "quota": "Kvota modelinə ehtiyat keçid",
+        "action": {
+          "retry": "Eyni modeli yenidən sına",
+          "next": "Növbəti modeli sına",
+          "abort": "Burada dayan",
+          "exhausted": "Sınamaq üçün başqa model yoxdur"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Keçid",
       "anonymous": "Anonim",
-      "byUser": "Şəxsi token"
+      "byUser": "Şəxsi token",
+      "quotaFallback": "Kvotaya keçid"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "2 saniyə gözləyin və eyni modelə yenidən cəhd edin, hər müraciət üçün ən çox iki dəfə, sonra növbəti modelə keçin. \"$t(common.routingPolicies.labels.health)\" siyasətinin soyuma müddətinə qoyduğu modellərə yenidən cəhd edilmir."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Dayandır",
             "description": "İlk uğursuzluqda dayanın və təminatçı səhvini qaytarın."
           }
         }

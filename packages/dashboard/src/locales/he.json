@@ -794,6 +794,23 @@
         "noCeiling": "למודל המבוקש אין מחיר: לא הוחרג אף מודל.",
         "excluded": "הוחרגו כי הם יקרים יותר",
         "keptUnknown": "נשארו, המחיר לא ידוע (לא ניתן להשוות)"
+      },
+      "fallback": {
+        "title": "מעבר לגיבוי",
+        "failedModel": "המודל שנכשל",
+        "decision": "הצעד הבא",
+        "strategy": "אסטרטגיה",
+        "reason": "סיבה",
+        "retry": "מספר הניסיון החוזר",
+        "wait": "המתנה",
+        "unspecified": "לא צוין",
+        "quota": "מעבר למודל מבוסס מכסה",
+        "action": {
+          "retry": "ניסיון חוזר באותו מודל",
+          "next": "ניסיון במודל הבא",
+          "abort": "עצירה כאן",
+          "exhausted": "אין מודל נוסף לנסות"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "שער",
       "anonymous": "אנונימי",
-      "byUser": "אסימון אישי"
+      "byUser": "אסימון אישי",
+      "quotaFallback": "מעבר למכסה"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "המתן 2 שניות ונסה שוב את אותו המודל, עד פעמיים לבקשה, ואז עבור למודל הבא. מודלים שמדיניות \"$t(common.routingPolicies.labels.health)\" שמה עליהם cooldown לא ינסו שנית."
           },
           "abort": {
-            "label": "Abort",
+            "label": "ביטול",
             "description": "עצור בשגיאה הראשונה והחזר את שגיאת הספק."
           }
         }

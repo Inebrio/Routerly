@@ -1,0 +1,34 @@
+import chalk from 'chalk';
+import type { TimelineEvent, TraceEntry } from '@routerly/shared';
+import { compatTraceLine } from './call-config.js';
+
+/** One line for a `router:fallback` trace entry (ROUT-1066): which model failed and what the loop did next. */
+export function fallbackTraceLine(details: unknown): string {
+  const d = (details ?? {}) as { model?: unknown; action?: unknown; strategy?: unknown; reason?: unknown; retry?: unknown; waitMs?: unknown; quotaModel?: unknown };
+  const next: Record<string, string> = {
+    next: 'moved to the next model',
+    retry: `retry ${String(d.retry ?? '?')} of the same model${d.waitMs === undefined ? '' : ` after ${String(d.waitMs)} ms`}`,
+    abort: 'stopped, no other model tried',
+    exhausted: 'no other model to try',
+  };
+  const why = d.reason === undefined || d.reason === 'error' ? 'reason not specified' : String(d.reason);
+  return `Fallback: ${String(d.model ?? '-')} failed (${why}), ${next[String(d.action)] ?? String(d.action ?? '-')}`
+    + (d.strategy ? ` [strategy ${String(d.strategy)}]` : '')
+    // Only a trace that says so: `false` and absent claim nothing.
+    + (d.quotaModel === true ? chalk.yellow(' - fallback onto a quota model') : '');
+}
+
+/**
+ * The fallback decisions and the reasoning turned off of one request, in trace order. Every record of
+ * a request carries the trace of the whole request, so the longest one is read and no line repeats.
+ */
+export function requestTraceLines(events: TimelineEvent[]): string[] {
+  const trace = events.reduce<TraceEntry[]>((longest, e) => ((e.trace?.length ?? 0) > longest.length ? e.trace! : longest), []);
+  return trace.flatMap((e) => {
+    const line = e.message === 'router:fallback' ? fallbackTraceLine(e.details)
+      : e.message === 'compat:thinking-disabled' ? compatTraceLine(e.details)
+        : null;
+    // Under an Orchestrator the entry says which candidate Router it belongs to.
+    return line === null ? [] : [`${e.router?.name ? `[${e.router.name}] ` : ''}${line}`];
+  });
+}

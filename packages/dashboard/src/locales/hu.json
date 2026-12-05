@@ -794,6 +794,23 @@
         "noCeiling": "A kért modellnek nincs ára: egyetlen modell sem maradt ki.",
         "excluded": "Kihagyva, mert többe kerülnek",
         "keptUnknown": "Megtartva, az ár ismeretlen (nem hasonlítható össze)"
+      },
+      "fallback": {
+        "title": "Tartalékra váltás",
+        "failedModel": "Hibázó modell",
+        "decision": "Következő lépés",
+        "strategy": "Stratégia",
+        "reason": "Ok",
+        "retry": "Ismétlés sorszáma",
+        "wait": "Várakozás",
+        "unspecified": "nincs megadva",
+        "quota": "Váltás kvótás modellre",
+        "action": {
+          "retry": "Ugyanaz a modell újra",
+          "next": "A következő modell kipróbálása",
+          "abort": "Megállás itt",
+          "exhausted": "Nincs több kipróbálható modell"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
-      "byUser": "Személyes token"
+      "byUser": "Személyes token",
+      "quotaFallback": "Váltás kvótára"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Várjon 2 másodpercet, majd próbálja ugyanazt a modellt újra, legfeljebb kétszer kérésenként, majd lépjen a következő modellre. A „$t(common.routingPolicies.labels.health)” politika által hűtési időre helyezett modelleket nem próbálja újra."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Megszakítás",
             "description": "Az első hiba után leáll és visszaadja a szolgáltató hibáját."
           }
         }

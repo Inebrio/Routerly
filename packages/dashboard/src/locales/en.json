@@ -794,6 +794,23 @@
         "noCeiling": "The requested model has no price: no model was left out.",
         "excluded": "Left out because they cost more",
         "keptUnknown": "Kept, price unknown (cannot be compared)"
+      },
+      "fallback": {
+        "title": "Fallback",
+        "failedModel": "Failed model",
+        "decision": "Next step",
+        "strategy": "Strategy",
+        "reason": "Reason",
+        "retry": "Retry number",
+        "wait": "Wait",
+        "unspecified": "not specified",
+        "quota": "Fallback onto a quota model",
+        "action": {
+          "retry": "Retry the same model",
+          "next": "Try the next model",
+          "abort": "Stop here",
+          "exhausted": "No other model to try"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token"
+      "byUser": "Personal token",
+      "quotaFallback": "Quota fallback"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

@@ -95,6 +95,11 @@ export interface TimelineGroup {
   attempts: number;
   /** attempts > 1 */
   fallback: boolean;
+  /**
+   * The answer came from a quota model the fallback moved to (ROUT-1066), read from the trace of the
+   * answering call. Absent when it did not, or when the trace cannot tell: never `false`.
+   */
+  quotaFallback?: true;
   /** Some event of the request was cut by the client disconnecting; `outcome` still says what the provider did */
   clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */

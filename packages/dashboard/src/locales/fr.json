@@ -794,6 +794,23 @@
         "noCeiling": "Le modèle demandé n’a pas de prix : aucun modèle n’a été écarté.",
         "excluded": "Écartés parce qu’ils coûtent plus cher",
         "keptUnknown": "Conservés, prix inconnu (non comparables)"
+      },
+      "fallback": {
+        "title": "Repli",
+        "failedModel": "Modèle en échec",
+        "decision": "Étape suivante",
+        "strategy": "Stratégie",
+        "reason": "Motif",
+        "retry": "Numéro de nouvelle tentative",
+        "wait": "Attente",
+        "unspecified": "non précisé",
+        "quota": "Repli sur un modèle à quota",
+        "action": {
+          "retry": "Réessayer le même modèle",
+          "next": "Essayer le modèle suivant",
+          "abort": "Arrêter ici",
+          "exhausted": "Aucun autre modèle à essayer"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3749,7 +3766,8 @@
       "cost": "Cost",
       "gateway": "Passerelle",
       "anonymous": "Anonyme",
-      "byUser": "Jeton personnel"
+      "byUser": "Jeton personnel",
+      "quotaFallback": "Repli sur quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4157,7 +4175,7 @@
             "description": "Attendez 2 secondes et réessayez le même modèle, au maximum deux fois par requête, puis passez au modèle suivant. Les modèles mis en pause par la politique « $t(common.routingPolicies.labels.health) » ne sont pas réessayés."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abandonner",
             "description": "Arrêtez dès la première erreur et retournez l'erreur du fournisseur."
           }
         }
