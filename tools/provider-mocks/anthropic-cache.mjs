@@ -4,6 +4,7 @@
  * provider mocks (tools/cache-bench --dry-run). One place holds the rules:
  * a prefix is cached per model, a hit needs the same units from the start, and an entry expires
  * after the TTL (5 minutes; the 1-hour TTL is not simulated). Tokens are a rough 4 characters each.
+ * It also holds the check of what a policy must not do to a task: rewrite its cached prefix or change model.
  */
 
 export const CACHE_TTL_MS = 5 * 60_000;
@@ -38,7 +39,6 @@ const tokensOf = (units) => Math.ceil(units.reduce((n, u) => n + u.length, 0) / 
 export function createPromptCache() {
   let entries = [];
   return {
-    clear() { entries = []; },
     /** Serves one request at time `now` (ms): looks the prefix up, then stores it up to the breakpoint. */
     use(body, now) {
       const { units, keys, breakpoint } = unitsOf(body);
@@ -65,4 +65,29 @@ export function createPromptCache() {
       return { units, keys, breakpoint, usage };
     },
   };
+}
+
+/**
+ * Compares each request of one task with the one before it. A request must start with every unit the earlier
+ * one cached (up to its breakpoint), byte for byte, cache_control included, except the marker of that
+ * breakpoint, which the client moves to its new last block; the model must not change between the requests.
+ *
+ * The whole list is one task. The task is not recognised from the upstream bytes: a policy that drops or
+ * condenses the first message would then look like a new task and go unreported.
+ */
+export function prefixViolations(seen) {
+  const out = [];
+  for (let index = 1; index < seen.length; index++) {
+    const prev = seen[index - 1];
+    const cur = seen[index];
+    if (prev.model !== cur.model) out.push({ kind: 'model-switch', index });
+    const bp = prev.breakpoint;
+    for (let i = 0; i <= bp; i++) {
+      const moved = i === bp;
+      const before = moved ? prev.keys[i] : prev.units[i];
+      const after = moved ? cur.keys[i] : cur.units[i];
+      if (after !== before) { out.push({ kind: 'prefix-rewritten', index, at: i }); break; }
+    }
+  }
+  return out;
 }

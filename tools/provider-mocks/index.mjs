@@ -21,8 +21,9 @@
  *
  * `mock-cache` (Anthropic Messages only, ROUT-1076, used by tools/cache-bench --dry-run): the answer carries the
  * usage of the simulated prompt cache (anthropic-cache.mjs) and, when the request offers a Glob, Grep or Read tool,
- * asks for it twice before the final text, so a coding client runs a tool loop. `POST /__mock/anthropic-cache
- * {advanceSeconds}` moves the cache clock forward (to expire entries without waiting), `DELETE` empties the cache.
+ * asks for it twice before the final text, so a coding client runs a tool loop. `POST /__mock/clock {advanceMs}`
+ * moves the cache clock forward (to expire entries without waiting). `GET /__mock/cache?since=<n>` answers the
+ * number of requests served and the prefix violations among those from position n on.
  *
  * Limits: replies are canned; real credentials, sessions and anti-bot defences are NOT validated.
  * GitHub Copilot (ROUT-655): device flow, token exchange, `/models` and `/chat/completions`. Point the connection at the
@@ -36,7 +37,7 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { createPromptCache } from './anthropic-cache.mjs';
+import { createPromptCache, prefixViolations } from './anthropic-cache.mjs';
 
 const REPLY = ['Hello', ' from', ' the', ' provider', ' mock'];
 const TEXT = REPLY.join('');
@@ -449,8 +450,13 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
   const log = [];
   const github = { device: 'ok', exchange: 'ok', ttl: 1800, exchanges: 0 };
   const cache = createPromptCache();
-  let cacheOffset = 0;
-  const promptCache = (body) => cache.use(body ?? {}, Date.now() + cacheOffset).usage;
+  const cacheSeen = [];
+  let clockOffset = 0;
+  const promptCache = (body) => {
+    const { units, keys, breakpoint, usage } = cache.use(body ?? {}, Date.now() + clockOffset);
+    cacheSeen.push({ model: String(body?.model), units, keys, breakpoint });
+    return usage;
+  };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://mock');
     if (url.pathname === '/__mock/requests') {
@@ -462,10 +468,13 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       Object.assign(github, typeof body === 'object' ? body : {});
       return json(res, 200, github);
     }
-    if (url.pathname === '/__mock/anthropic-cache') {
-      if (req.method === 'DELETE') { cache.clear(); res.writeHead(204); return res.end(); }
-      cacheOffset += Number(body?.advanceSeconds ?? 0) * 1000;
-      return json(res, 200, { offsetSeconds: cacheOffset / 1000 });
+    if (url.pathname === '/__mock/clock') {
+      clockOffset += Number(body?.advanceMs ?? 0);
+      return json(res, 200, { offsetMs: clockOffset });
+    }
+    if (url.pathname === '/__mock/cache') {
+      const since = Number(url.searchParams.get('since') ?? 0);
+      return json(res, 200, { count: cacheSeen.length, violations: prefixViolations(cacheSeen.slice(since)) });
     }
     const entry = {
       method: req.method, path: url.pathname + url.search, body,

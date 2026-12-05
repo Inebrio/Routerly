@@ -19,7 +19,7 @@ const DIRECT_AUTH = ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'];
  * `cacheTtl` `5m` (default) or `1h` pins the cache lifetime of every run: left to itself Claude Code picks it
  * from how it is signed in, so a direct run and a routed one would not be comparable. `client` leaves it alone.
  */
-export function clientEnv(configDir, target, source = process.env, cacheTtl = '5m') {
+export function clientEnv(configDir, target, source = process.env, cacheTtl = '5m', home) {
   const env = Object.fromEntries(Object.entries(source).filter(([k]) => !INHERITED.test(k)));
   if (target) {
     env.ANTHROPIC_BASE_URL = target.baseUrl;
@@ -29,6 +29,8 @@ export function clientEnv(configDir, target, source = process.env, cacheTtl = '5
   }
   return {
     ...env,
+    // A dry run with the real client gets an empty home too: nothing of the operator's login is reachable.
+    ...(home ? { HOME: home } : {}),
     CLAUDE_CONFIG_DIR: configDir,
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
     // Memory notes written by one run would change the prompt of the next one.
@@ -39,7 +41,7 @@ export function clientEnv(configDir, target, source = process.env, cacheTtl = '5
   };
 }
 
-export function clientArgs({ prompt, model, sessionId, resume, nonce }) {
+export function clientArgs({ prompt, model, sessionId, resume }) {
   return [
     '-p', prompt,
     '--output-format', 'json',
@@ -48,8 +50,6 @@ export function clientArgs({ prompt, model, sessionId, resume, nonce }) {
     '--strict-mcp-config',
     '--tools', TOOLS,
     '--allowedTools', TOOLS,
-    // The same length in every run; it makes the instructions and the task of each run start cold.
-    '--append-system-prompt', `cache-bench run ${nonce}`,
     resume ? '--resume' : '--session-id', sessionId,
   ];
 }

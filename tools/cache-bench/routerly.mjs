@@ -50,20 +50,23 @@ export async function usageRecords(api, routerId, from) {
   }
 }
 
-/** Waits until the instance has written the records of the calls the client made (they follow the answer). */
-export async function waitForUsage(api, routerId, from, atLeast, { timeoutMs = 10_000, everyMs = 250 } = {}) {
+/**
+ * Waits until the instance has written the records of the calls the client made (they follow the answer):
+ * `wanted` picks those of interest among the records of the router.
+ */
+export async function waitForUsage(api, routerId, from, wanted, atLeast, { timeoutMs = 10_000, everyMs = 250 } = {}) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const records = await usageRecords(api, routerId, from);
-    const answered = records.filter((r) => !r.callType || r.callType === 'completion').length;
+    const answered = wanted(records).filter((r) => !r.callType || r.callType === 'completion').length;
     if (answered >= atLeast || Date.now() > deadline) return records;
     await new Promise((r) => setTimeout(r, everyMs));
   }
 }
 
 /**
- * Temporary provider for --dry-run: connections pointing at the provider mocks, three Claude models (most
- * expensive first) and one non-Claude model. `created` collects what to delete afterwards.
+ * Temporary provider for --dry-run: connections pointing at the provider mocks, three Claude models and one
+ * non-Claude model. `created` collects what to delete afterwards.
  */
 export async function createMockModels(api, mockUrl, runId, created) {
   const connection = async (providerId, label, apiKey, endpoint) => {
@@ -84,13 +87,16 @@ export async function createMockModels(api, mockUrl, runId, created) {
   // Declared, so the call-settings rung has a setting the models accept.
   const effort = { reasoningEffort: true };
   return {
-    models: [
-      await instance(claude, 'claude-sonnet-4-5', 3, 15, effort),
-      await instance(claude, 'claude-haiku-4-5', 1, 5, effort),
-      await instance(claude, 'claude-3-haiku-20240307', 0.25, 1.25, effort),
-    ],
+    a: await instance(claude, 'claude-sonnet-4-5', 3, 15, effort),
+    b: await instance(claude, 'claude-haiku-4-5', 1, 5, effort),
+    c: await instance(claude, 'claude-3-haiku-20240307', 0.25, 1.25, effort),
     gemma: await instance(other, 'gemma3:27b', 0.1, 0.2),
   };
+}
+
+/** Deletes one router of the bench now; what fails stays in `created` for the final cleanup. */
+export async function deleteRouter(api, created, id) {
+  await api('DELETE', `/api/routers/${id}`).then(() => { created.routers.splice(created.routers.indexOf(id), 1); }, () => {});
 }
 
 /** Deletes what the bench created, routers first. Returns what could not be deleted. */

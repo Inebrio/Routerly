@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Stand-in for `claude -p` where Claude Code is not installed (and in the automated tests): the same flags the
- * cache bench passes, a Messages request with cache breakpoints and tool definitions to ANTHROPIC_BASE_URL, a
+ * The bench's simulated client: the default of --dry-run, so it runs where Claude Code is not installed (and
+ * in the automated tests). The same flags the cache bench passes to `claude -p`, a Messages request with cache breakpoints and tool definitions to ANTHROPIC_BASE_URL, a
  * tool loop, and a session log of the same shape. It is not Claude Code: its numbers only prove the bench.
  */
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 if (process.argv.includes('--version')) {
-  process.stdout.write('fake-claude 1 (cache-bench stand-in)\n');
+  process.stdout.write('simulated client 1 (cache-bench)\n');
   process.exit(0);
 }
 
@@ -17,7 +17,7 @@ const { values } = parseArgs({
   options: {
     p: { type: 'string', short: 'p' }, 'output-format': { type: 'string' }, model: { type: 'string' },
     'setting-sources': { type: 'string' }, 'strict-mcp-config': { type: 'boolean' }, tools: { type: 'string' },
-    allowedTools: { type: 'string' }, 'append-system-prompt': { type: 'string' }, 'session-id': { type: 'string' }, resume: { type: 'string' },
+    allowedTools: { type: 'string' }, 'session-id': { type: 'string' }, resume: { type: 'string' },
   },
 });
 
@@ -50,7 +50,7 @@ for (let round = 0; round < 10; round++) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({
       model: values.model, max_tokens: 1024, tools: TOOLS,
-      system: [{ type: 'text', text: `${INSTRUCTIONS}\n${values['append-system-prompt'] ?? ''}`, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: INSTRUCTIONS, cache_control: { type: 'ephemeral' } }],
       messages: withBreakpoint(history),
     }),
   });

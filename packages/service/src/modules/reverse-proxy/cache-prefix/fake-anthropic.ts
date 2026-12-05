@@ -7,14 +7,17 @@ export type Body = Record<string, unknown>
 
 type Usage = { cache_read_input_tokens: number; cache_creation_input_tokens: number; input_tokens: number }
 
-// The cache rules live in tools/provider-mocks, shared with the mock the cache bench runs against.
+// The cache rules and the prefix check live in tools/provider-mocks, shared with the mock the cache bench runs against.
 interface Simulator {
   CACHE_TTL_MS: number
+  prefixViolations: (seen: Seen[]) => PrefixViolation[]
   createPromptCache: () => { use: (body: Body, now: number) => { units: string[]; keys: string[]; breakpoint: number; usage: Usage } }
 }
 const simulator = (await import(new URL('../../../../../../tools/provider-mocks/anthropic-cache.mjs', import.meta.url).href)) as Simulator
 
 export const CACHE_TTL_MS = simulator.CACHE_TTL_MS
+/** Compares each request of one task with the one before it (see tools/provider-mocks/anthropic-cache.mjs). */
+export const prefixViolations = (seen: Seen[]): PrefixViolation[] => simulator.prefixViolations(seen)
 
 export interface Seen {
   /** Client-facing model name the upstream received (`body.model`). */
@@ -62,28 +65,3 @@ export class FakeAnthropic {
   }
 }
 
-/**
- * Compares each request of one task with the one before it. A request must start with every
- * unit the earlier one cached (up to its breakpoint), byte for byte, cache_control included,
- * except the marker of that breakpoint, which the client moves to its new last block; the model
- * must not change between the requests.
- *
- * The whole list is one task. The task is not recognised from the upstream bytes: a policy that
- * drops or condenses the first message would then look like a new task and go unreported.
- */
-export function prefixViolations(seen: Seen[]): PrefixViolation[] {
-  const out: PrefixViolation[] = []
-  for (let index = 1; index < seen.length; index++) {
-    const prev = seen[index - 1]!
-    const cur = seen[index]!
-    if (prev.model !== cur.model) out.push({ kind: 'model-switch', index })
-    const bp = prev.breakpoint
-    for (let i = 0; i <= bp; i++) {
-      const moved = i === bp
-      const before = moved ? prev.keys[i] : prev.units[i]
-      const after = moved ? cur.keys[i] : cur.units[i]
-      if (after !== before) { out.push({ kind: 'prefix-rewritten', index, at: i }); break }
-    }
-  }
-  return out
-}
