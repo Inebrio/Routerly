@@ -119,6 +119,15 @@ describe('buildMcpServer tools/list', () => {
     expect(names).toContain('toggle_model')
   })
 
+  it('get_metrics_snapshot (fallback counts included) is listed and callable only with report:read (ROUT-1063)', async () => {
+    const withRead = await request(['report:read'], 'tools/list')
+    expect(withRead.result.tools.map((t: any) => t.name)).toContain('get_metrics_snapshot')
+    const withoutRead = await request(['router:read'], 'tools/list')
+    expect(withoutRead.result.tools.map((t: any) => t.name)).not.toContain('get_metrics_snapshot')
+    const refused = await request(['router:read'], 'tools/call', { name: 'get_metrics_snapshot', arguments: {} })
+    expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
+  })
+
   it('lists nothing for a token owner with no matching permission', async () => {
     const res = await request(['audit:read'], 'tools/list')
     expect(res.result.tools).toEqual([])

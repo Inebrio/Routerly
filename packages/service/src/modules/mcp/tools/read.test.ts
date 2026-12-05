@@ -495,6 +495,10 @@ describe('metricsSnapshotTool', () => {
           ['f', { labels: { router: 'Alpha', model: 'openai/gpt-4o' }, latencies: [100, 200, 300] }],
           ['g', { labels: { router: 'Beta', model: 'x/secret-model' }, latencies: [1, 2] }],
         ]),
+        fallbacks: new Map([
+          ['h', { labels: { router: 'Alpha', model: 'anthropic-oauth/sonnet', quota: 'true' }, value: 2 }],
+          ['i', { labels: { router: 'Beta', model: 'x/secret-model', quota: 'false' }, value: 7 }],
+        ]),
       },
       routerName: (id: string) => id,
       modelInfo: (id: string) => ({ model: id, provider: 'x' }),
@@ -510,6 +514,8 @@ describe('metricsSnapshotTool', () => {
     expect(parsed.tokens).toEqual([{ model: 'openai/gpt-4o', type: 'input', value: 200 }])
     expect(parsed.cost).toEqual([{ model: 'openai/gpt-4o', value: 1.5 }])
     expect(parsed.latency).toEqual([{ model: 'openai/gpt-4o', count: 3, p50: 200, p95: 300 }])
+    // Fallbacks: the count and whether the fallback model is a quota model (ROUT-1063).
+    expect(parsed.fallbacks).toEqual([{ model: 'anthropic-oauth/sonnet', quota: true, value: 2 }])
     // No other router's name/model may appear.
     expect(res.content[0]!.text).not.toContain('Beta')
     expect(res.content[0]!.text).not.toContain('secret-model')

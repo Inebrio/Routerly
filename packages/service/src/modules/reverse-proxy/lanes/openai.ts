@@ -16,6 +16,7 @@ import { emitEvent } from '../../notifications/emitter.js'
 import { forwardableRequestHeaders } from '../../provider/passthrough.js'
 import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
+import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { usageAttribution } from '../attribution.js'
@@ -261,9 +262,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       if (ctx.result) {
         forgetUpstreamError(router.id)
         moderation.onSuccess(model)
-        if (primaryFailed && model.id !== primaryModelId) {
-          void emitEvent('routing.fallback_used', 'info', { routerId: router.id, primaryModelId, fallbackModelId: model.id, traceId: ctx.traceId }, { routerId: router.id, log })
-        }
+        if (primaryFailed && model.id !== primaryModelId && primaryModelId) await reportFallbackUsed(ctx, primaryModelId, model)
         return true
       }
       // The fault (if any) was already recorded once by handleProviderResult inside
@@ -280,7 +279,7 @@ export const openaiAttempt: Processor<ProxyContext> = {
       // streaming and non-streaming requests get the same HTTP error.
       if (ctx.stream) ctx.emit?.({ panel: 'response', message: 'model:error', details: { error: 'All candidates unavailable or budget-exhausted' } })
       ctx.result = moderation.exhausted() ?? exhaustionOf(ctx).decide('openai', 'All candidate models failed or are budget-exhausted.')
-    }, laneFallbackOptions(ctx))
+    }, laneFallbackOptions(ctx, allModels))
   },
 }
 

@@ -167,6 +167,18 @@ describe('escapeLabel and renderLabels helpers', () => {
 });
 
 describe('aggregate', () => {
+  it('counts fallbacks per router name, fallback model and quota flag (ROUT-1063)', () => {
+    const names: Record<string, string> = { r1: 'Alpha' };
+    const agg = aggregate([], (id) => names[id] ?? id, (id) => ({ model: id, provider: 'x' }), [
+      { routerId: 'r1', fallbackModelId: 'sonnet', quota: true, value: 3 },
+      { routerId: 'r1', fallbackModelId: 'gpt-4o', quota: false, value: 1 },
+    ]);
+    expect([...agg.fallbacks.values()]).toEqual([
+      { labels: { router: 'Alpha', model: 'sonnet', quota: 'true' }, value: 3 },
+      { labels: { router: 'Alpha', model: 'gpt-4o', quota: 'false' }, value: 1 },
+    ]);
+  });
+
   it('builds request, token, cost, and duration maps from usage records', () => {
     const records = [
       { routerId: 'p1', modelId: 'm1', outcome: 'success', inputTokens: 10, outputTokens: 5, cachedInputTokens: 2, cost: 0.001, latencyMs: 100 },
