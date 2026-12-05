@@ -63,7 +63,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routedBy'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -77,6 +77,7 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
     ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
     ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
   };
 }
@@ -95,6 +96,8 @@ export interface LLMCallContext {
   traceId?: string;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
+  /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */
+  routingReserve?: number;
   /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
   signal?: AbortSignal;
   /** End-user id from the OpenAI `user` field (#96) */
@@ -482,6 +485,20 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
   }
 }
 
+/**
+ * Settles with `call`, or rejects as soon as `signal` aborts. Adapters cancel their own request on the
+ * signal; this holds the caller's time budget also for steps they cannot cancel (token exchange, web sessions).
+ */
+function abortable<T>(call: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return call;
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(signal.reason);
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+    call.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
 // ─── API pubblica ─────────────────────────────────────────────────────────────
 
 /**
@@ -542,19 +559,20 @@ export async function llmChat(
   });
 
   // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
-  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  // ponytail: the router timeout is a race only — the underlying fetch lives on until the SDK timeout.
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
     const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, ctx.signal));
-    const response = chatTimeoutMs
-      ? await Promise.race([
+    const bounded = chatTimeoutMs
+      ? Promise.race([
           call,
           new Promise<never>((_, reject) => {
             chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
           }),
         ]).finally(() => clearTimeout(chatTimer))
-      : await call;
+      : call;
+    const response = await abortable(bounded, ctx.signal);
     const latencyMs = Date.now() - t0;
     const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)

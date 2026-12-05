@@ -310,7 +310,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyPromptCaching(params);
     this.finalizeParams(params);
 
-    const { data: response, response: raw } = await client.messages.create(params).withResponse();
+    const { data: response, response: raw } = await client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
 
     // Convert Anthropic response to OpenAI format

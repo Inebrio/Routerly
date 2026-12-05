@@ -126,6 +126,14 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
   })
 
+  it('gives up when the caller signal aborts, even if the adapter ignores it (ROUT-1118)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn(() => new Promise(() => {})) } as any)
+    const ctx = makeCtx({ callType: 'routing', signal: AbortSignal.timeout(50) })
+    await expect(llmChat({ messages: [] } as any, makeModel(), ctx)).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
+  })
+
   it('tracks outcome timeout when the SDK request timeout fires', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const timeoutErr = Object.assign(new Error('Request timed out.'), { name: 'APIConnectionTimeoutError' })

@@ -208,6 +208,22 @@ describe('POST /api/profiles', () => {
     expect(res.statusCode).toBe(400)
   })
 
+  it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {
+    const app = await buildApp()
+    const policies = [{ type: 'llm', enabled: true, config: { timeoutMs } }]
+    const create = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'Slow', policies } })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies } })
+    await app.close()
+    for (const res of [create, patch]) {
+      expect(res.statusCode).toBe(400)
+      const body = JSON.parse(res.body)
+      expect(body.error).toBe('validation_failed')
+      expect(body.fields).toEqual([{ path: 'policies[0].config.timeoutMs', message: expect.any(String) }])
+      expect(body.message).toContain('policies[0].config.timeoutMs')
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('fills routing defaults when only kind and label are sent', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'Empty' } })
@@ -443,7 +459,7 @@ describe('PATCH /api/profiles/:id', () => {
     await app.close()
     for (const res of [patch, create]) {
       expect(res.statusCode).toBe(400)
-      expect(JSON.parse(res.body).error.fieldErrors.selector).toEqual([message])
+      expect(JSON.parse(res.body)).toEqual({ error: 'validation_failed', message: `Invalid profile: selector: ${message}`, fields: [{ path: 'selector', message }] })
     }
   })
 
