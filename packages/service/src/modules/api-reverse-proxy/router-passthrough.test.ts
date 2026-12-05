@@ -9,7 +9,7 @@ vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn().mockResolvedVal
 import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
 import { appendActivity } from '../usage/activity.js';
-import { routerPassthroughRoutes } from './router-passthrough.js';
+import { forwardPassthroughRaw, routerPassthroughRoutes } from './router-passthrough.js';
 import { traceModule } from '../trace/index.js';
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js';
 import { resetTraceStore } from '../trace/store.js';
@@ -349,6 +349,34 @@ describe('routerPassthroughRoutes', () => {
 });
 
 // ROUT-667: the slug lane never enters the pipeline, so it opens its own trace.
+describe('forwardPassthroughRaw onAccepted (ROUT-1069)', () => {
+  async function run(status: number): Promise<string[]> {
+    const order: string[] = [];
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(
+      new ReadableStream({ pull(c) { order.push('body'); c.enqueue(new TextEncoder().encode('{}')); c.close(); } }, { highWaterMark: 0 }),
+      { status, headers: { 'content-type': 'application/json' } },
+    )));
+    mockReadConfig.mockResolvedValue([] as never);
+    const app = Fastify({ logger: false });
+    app.post('/v1/messages', async (req, reply) => {
+      await forwardPassthroughRaw(plainRouter, '/v1/messages', 'POST', { 'x-api-key': 'k' },
+        Buffer.from('{"model":"claude","messages":[]}'), reply, req.log, undefined, undefined, () => order.push('accepted'));
+      return reply;
+    });
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{}' });
+    await app.close();
+    return order;
+  }
+
+  it('is called before the answer is relayed when the provider accepts', async () => {
+    expect(await run(200)).toEqual(['accepted', 'body']);
+  });
+
+  it('is not called when the provider refuses', async () => {
+    expect(await run(400)).not.toContain('accepted');
+  });
+});
+
 describe('routerPassthroughRoutes tracing', () => {
   const recapOf = (c: TraceCompletedEvent) => c.entries.find((e) => e.message === 'trace:recap')?.details;
 

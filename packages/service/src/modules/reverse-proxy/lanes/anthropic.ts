@@ -21,6 +21,7 @@ import { mergePolicies } from '../../pii/piiScrubber.js'
 import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { usageAttribution } from '../attribution.js'
+import { recordSentPrefix } from '../../optimizers/cache-prefix.js'
 import {
   anthropicToChatRequest, openAIToAnthropicResponse, openAIChunksToAnthropicSSE,
 } from '../../provider/messages-compat.js'
@@ -86,6 +87,9 @@ function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig |
     scrub: outputScrub(ctx),
     callSettings,
     trace: passthroughTrace(ctx),
+    // The answer is relayed to the client inside this phase, before response.postprocess:
+    // remember the sent prefix before its first byte leaves (ROUT-1069).
+    onAccepted: () => recordSentPrefix(ctx),
   }
 }
 

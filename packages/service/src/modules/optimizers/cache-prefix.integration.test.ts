@@ -10,6 +10,7 @@ import { splitModelsIntoInstancesConnections } from '../../test-support/effectiv
 import { resetSentPrefixStore, sentPrefixStats, stripCacheControl } from './sentPrefixStore.js'
 import { estimateInputTokens } from '../routing/request-content.js'
 import { readUsageRecords } from '../usage/usageStore.js'
+import { getProxyPipeline } from '../reverse-proxy/run.js'
 
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 
@@ -23,6 +24,8 @@ let upstream: Server
 let app: Awaited<ReturnType<typeof buildServer>>
 let seen: Body[] = []
 let upstreamStatus = 200
+let slowPostprocess = false
+const lagging: Promise<void>[] = []
 
 const anthropicJson = JSON.stringify({
   id: 'msg_1', type: 'message', role: 'assistant', model: 'y', content: [{ type: 'text', text: 'hello' }],
@@ -116,6 +119,16 @@ beforeAll(async () => {
   await writeConfig('settings', { ...(await readConfig('settings')), logLevel: 'fatal' })
   app = await buildServer()
   await app.ready()
+  // A response.postprocess slower than the client, ahead of the remember step: on demand only.
+  getProxyPipeline().contribute({
+    id: 'test.slow-postprocess', phase: 'response.postprocess', weight: -150,
+    run: async () => {
+      if (!slowPostprocess) return
+      const done = new Promise<void>((r) => setTimeout(r, 300))
+      lagging.push(done)
+      await done
+    },
+  })
 })
 
 afterAll(async () => {
@@ -369,7 +382,9 @@ describe('prompt cache: the compactor waits for the context limit (ROUT-1069)', 
       bodies.push(await call(id, conversation(turn), { lane }))
       records.push(await recordOf(id, turn))
       if (!rewriteAt && records.at(-1)!.compactor) rewriteAt = turn
-      await vi.waitFor(() => expect(sentPrefixStats().entries).toBe(1))
+      // No wait: this turn's prefix is remembered before its answer reaches the client, so a client
+      // that sends the next turn at once never finds the turn before (ROUT-1069, test return 1).
+      expect(sentPrefixStats()).toMatchObject({ entries: 1, messages: conversation(turn).length })
     }
     expect(rewriteAt).toBeGreaterThan(2)
     expect(records.filter((r) => r.compactor)).toHaveLength(1)
@@ -394,6 +409,23 @@ describe('prompt cache: the compactor waits for the context limit (ROUT-1069)', 
     if (id === 'near-limit-steered') {
       for (const body of bodies) expect(JSON.stringify(body).match(/INVENTORY-ONLY/g)).toHaveLength(1)
       expect(bodies.at(-1)!.system).toEqual(bodies[0]!.system)
+    }
+  })
+
+  it.each([['near-limit'], ['near-limit-optimized']])('the turn is remembered before its answer reaches the client, even when response.postprocess lags (%s)', async (id) => {
+    slowPostprocess = true
+    try {
+      let previous: Body | undefined
+      for (let turn = 1; turn <= 4; turn++) {
+        const body = await call(id, conversation(turn))
+        // the client already has the answer while the postprocess of this turn is still waiting
+        expect(sentPrefixStats()).toMatchObject({ entries: 1, messages: conversation(turn).length })
+        if (previous) expect(extendsByteForByte(body, previous), `turn ${turn}`).toBe(true)
+        previous = body
+      }
+    } finally {
+      slowPostprocess = false
+      await Promise.all(lagging.splice(0))
     }
   })
 

@@ -268,13 +268,16 @@ which steps take part in a given request. The switch is described under
 
 ### What is remembered between turns
 
-After the provider accepts a request, Routerly remembers, for that router, token
-and conversation, a hash of every message the client sent and, only where it
+As soon as the provider accepts a request, before the answer is relayed to the
+client, Routerly remembers, for that router, token and conversation, a hash of every message the client sent and, only where it
 differs, the message actually forwarded (after the optimizers and the
 compactor). On the next turn the messages the client repeats are replaced with
 what was forwarded, so the prefix is identical, and only the messages added since
 are optimized. Cache markers (`cache_control`) are taken from the current
 request, so they never pile up past the provider's limit.
+Because it is remembered before the client sees the answer, a client that sends
+its next turn the moment an answer ends (an agent in a tool loop) always finds
+the previous turn.
 
 This memory is held in the service process only:
 
