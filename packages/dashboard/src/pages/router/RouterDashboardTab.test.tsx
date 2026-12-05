@@ -271,6 +271,22 @@ describe('RouterDashboardTab — what the compactor did', () => {
   });
 });
 
+describe('RouterDashboardTab — compactor cache rewrites (ROUT-1069)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('counts them next to the other compactor totals, also when they are all it did', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      savings: { ...makeStats().savings, compactor: { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 37 } },
+    }));
+    renderTab();
+    expect(await screen.findByText('Cache rewrites')).toBeInTheDocument();
+    expect(screen.getByText('37')).toBeInTheDocument();
+  });
+});
+
 describe('RouterDashboardTab — without report:read', () => {
   it('does not call getUsage and shows the no-permission message', async () => {
     mockCan.mockImplementation((p: string) => p !== 'report:read');

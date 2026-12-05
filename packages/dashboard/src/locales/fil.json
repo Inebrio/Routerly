@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "tumatakbo kapag higit sa (token)",
+        "cacheRewrite": "muling pagsulat ng cache",
         "thinkingStripped": "isipin na tinanggal",
         "summaryModel": "modelo ng buod",
         "summaryCost": "gastos sa buod",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Mga tawag na pinagsama",
           "tokensSaved": "Mga token na natipid",
-          "summaryCost": "Kabuuang gastos"
+          "summaryCost": "Kabuuang gastos",
+          "cacheRewrites": "Mga muling pagsulat ng cache"
         },
         "hint": "Mga token na tinanggal mula sa mga kahilingang hindi kasya sa model window. Ang summary cost ay ang bayarin mula sa sariling summarization calls ng compactor; ang cached summary ay walang gastos."
       },
@@ -2456,6 +2459,7 @@
         "always": "Tatakbo ang mga patakaran sa bawat request."
       },
       "modeDefault": "Default: Kung kinakailangan lamang.",
+      "cacheHint": "Pinipigilan ng router na ito ang muling pagsulat ng cache: sa mga modelong may prompt cache, tumatakbo lang ang compactor kapag higit sa {{value}}% ng context window.",
       "targetHint": "Default {{value}}. Hihinto ang compaction kapag mas mababa na ang request sa bahaging ito ng window.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Context window",
         "target": "Target",
         "tokens": "Tokens bago → pagkatapos",
+        "cacheRewrite": "Muling pagsulat ng cache",
         "step": "Step",
         "noSteps": "Walang compaction step na tumakbo.",
         "summaryModel": "Modelo ng summary",

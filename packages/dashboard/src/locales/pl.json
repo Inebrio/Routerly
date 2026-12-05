@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "działa powyżej (tokeny)",
+        "cacheRewrite": "przepisanie pamięci podręcznej",
         "thinkingStripped": "myślenie usunięte",
         "summaryModel": "model podsumowujący",
         "summaryCost": "koszt podsumowania",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Zredukowane wywołania",
           "tokensSaved": "Zaoszczędzone tokeny",
-          "summaryCost": "Suma kosztów"
+          "summaryCost": "Suma kosztów",
+          "cacheRewrites": "Przepisania pamięci podręcznej"
         },
         "hint": "Tokeny usunięte z żądań, które nie zmieściły się w oknie modelu. Suma kosztów to opłaty za własne wywołania kompakatora do podsumowań; pamięciowe podsumowania nic nie kosztują."
       },
@@ -2456,6 +2459,7 @@
         "always": "Zasady uruchamiają się przy każdym requeście."
       },
       "modeDefault": "Domyślnie: Tylko w razie potrzeby.",
+      "cacheHint": "Ten router blokuje przepisywanie pamięci podręcznej: w modelach z pamięcią podręczną promptów kompaktor działa dopiero powyżej {{value}}% okna kontekstu.",
       "targetHint": "Domyślnie {{value}}. Kompaktowanie kończy się, gdy request mieści się poniżej tej części okna.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Okno kontekstu",
         "target": "Target",
         "tokens": "Tokeny przed → po",
+        "cacheRewrite": "Przepisanie pamięci podręcznej",
         "step": "Step",
         "noSteps": "Nie przeprowadzono żadnego kroku kompaktowania.",
         "summaryModel": "Model podsumowujący",

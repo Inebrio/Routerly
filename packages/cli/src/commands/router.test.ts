@@ -5012,6 +5012,23 @@ describe('router compactor', () => {
     expect(out.join('\n')).toContain('Compactor not configured (mode never, context check on)');
   });
 
+  it.each([
+    [{ mode: 'always' }, true, 'compacts only over 90% of the context window'],
+    [{ mode: 'over-threshold', targetPercent: 95 }, true, 'compacts only over 95% of the context window'],
+    [{ mode: 'if-needed' }, true, 'mode if-needed already waits for the context limit'],
+    [{ mode: 'always' }, undefined, 'rewrites allowed: a compaction drops the cached prefix'],
+  ])('show says what a compaction does to the prompt cache (%o, inhibited %s)', async (over, inhibitCacheRewrites, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, ...over }, ...(inhibitCacheRewrites ? { inhibitCacheRewrites } : {}) }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toContain(line);
+  });
+
+  it('show says nothing about the prompt cache while the mode is never', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, mode: 'never' }, inhibitCacheRewrites: true }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).not.toContain('Prompt cache');
+  });
+
   it('show prints mode, target and the ordered policies', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: comp }]);
     await run('show', 'my-api');

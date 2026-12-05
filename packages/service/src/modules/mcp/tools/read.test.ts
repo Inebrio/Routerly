@@ -313,6 +313,24 @@ describe('routePreviewTool', () => {
       expect(models[2].compactor).toEqual({ decision: 'unchecked', fits: true, wouldCompact: false, estimatedTokens: 10000 })
     })
 
+    it('a candidate with prompt cache on a router that inhibits cache rewrites waits for the context limit (ROUT-1069)', async () => {
+      mockModels([
+        model({ id: 'small', provider: 'anthropic', contextWindow: 12_000 }),
+        model({ id: 'large', provider: 'ollama', contextWindow: 12_000, cost: { inputPerMillion: 1, outputPerMillion: 1 } }),
+      ])
+      mockRouteRequest.mockResolvedValue({ models: [{ model: 'small', weight: 2 }, { model: 'large', weight: 1 }], trace: [] } as never)
+      const protectedRouter = {
+        ...compactingRouter,
+        inhibitCacheRewrites: true,
+        compactor: { enabled: true, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }] },
+      } as unknown as RouterConfig
+      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [protectedRouter] }), noApi)
+      const { models } = JSON.parse(res.content[0]!.text)
+      expect(models[0].compactor).toMatchObject({ decision: 'fits', wouldCompact: false, cacheProtected: true, triggerTokens: 10_800 })
+      expect(models[1].compactor).toMatchObject({ decision: 'would-compact', wouldCompact: true })
+      expect(models[1].compactor).not.toHaveProperty('cacheProtected')
+    })
+
     it('without a compactor, an over-window candidate would be skipped unless it is the last one', async () => {
       mockRouteRequest.mockResolvedValue({
         models: [{ model: 'small', weight: 2 }, { model: 'small', weight: 1 }],

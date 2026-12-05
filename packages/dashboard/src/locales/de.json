@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "läuft ab mehr als (Token)",
+        "cacheRewrite": "Cache-Neuschreibung",
         "thinkingStripped": "Denken reduziert",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Verkleinerte Aufrufe",
           "tokensSaved": "Gesparte Tokens",
-          "summaryCost": "Zusammenfassungskosten"
+          "summaryCost": "Zusammenfassungskosten",
+          "cacheRewrites": "Cache-Neuschreibungen"
         },
         "hint": "Tokens, die aus Anfragen entfernt wurden, welche nicht ins Modellfenster passten. Die Zusammenfassungskosten sind die Kosten der eigenen Zusammenfassungsaufrufe des Kompaktierers; eine zwischengespeicherte Zusammenfassung kostet nichts."
       },
@@ -2456,6 +2459,7 @@
         "always": "Richtlinien laufen bei jeder Anfrage."
       },
       "modeDefault": "Standard: Nur falls nötig.",
+      "cacheHint": "Dieser Router unterbindet das Neuschreiben des Caches: Bei Modellen mit Prompt-Cache läuft der Compactor erst über {{value}} % des Kontextfensters.",
       "targetHint": "Standard {{value}}. Die Kompaktierung endet, sobald die Anfrage unter diesem Anteil des Fensters liegt.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Kontextfenster",
         "target": "Target",
         "tokens": "Tokens vorher → nachher",
+        "cacheRewrite": "Cache-Neuschreibung",
         "step": "Step",
         "noSteps": "Kein Kompaktierungsschritt ausgeführt.",
         "summaryModel": "Zusammenfassungsmodell",

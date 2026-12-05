@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "berjalan melebihi (token)",
+        "cacheRewrite": "penulisan semula cache",
         "thinkingStripped": "pemikiran dipotong",
         "summaryModel": "model ringkasan",
         "summaryCost": "kos ringkasan",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Panggilan dipadatkan",
           "tokensSaved": "Token disimpan",
-          "summaryCost": "Kos ringkasan"
+          "summaryCost": "Kos ringkasan",
+          "cacheRewrites": "Penulisan semula cache"
         },
         "hint": "Token yang dikeluarkan daripada permintaan yang tidak muat dalam tetingkap model. Kos ringkasan ialah apa yang dibayar oleh panggilan ringkasan pemampat itu sendiri; ringkasan yang di-cache tidak dikenakan kos."
       },
@@ -2456,6 +2459,7 @@
         "always": "Dasar dijalankan pada setiap permintaan."
       },
       "modeDefault": "Lalai: Hanya jika perlu.",
+      "cacheHint": "Penghala ini menghalang penulisan semula cache: pada model dengan cache prom, pemadat hanya berjalan melebihi {{value}}% tetingkap konteks.",
       "targetHint": "Lalai {{value}}. Pemadatan berhenti apabila permintaan berada di bawah bahagian tetingkap ini.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Tingkap konteks",
         "target": "Target",
         "tokens": "Token sebelum → selepas",
+        "cacheRewrite": "Penulisan semula cache",
         "step": "Step",
         "noSteps": "Tiada langkah pemampatan dijalankan.",
         "summaryModel": "Model ringkasan",

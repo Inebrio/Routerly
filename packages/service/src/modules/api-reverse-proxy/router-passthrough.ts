@@ -108,6 +108,8 @@ export async function forwardPassthroughRaw(
   log: FastifyBaseLogger,
   token: RequestToken | undefined,
   trace?: PassthroughTrace,
+  /** Called once the provider accepted the request (2xx), before the answer reaches the client (ROUT-1069). */
+  onAccepted?: () => void,
 ): Promise<void> {
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
@@ -265,6 +267,7 @@ export async function forwardPassthroughRaw(
       return;
     }
 
+    if (upstream.status < 300) onAccepted?.();
     upstream.headers.forEach((value, key) => {
       if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
     });

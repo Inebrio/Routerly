@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "実行しきい値（トークン）",
+        "cacheRewrite": "キャッシュの書き換え",
         "thinkingStripped": "思考が除去されました",
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "圧縮された呼び出し",
           "tokensSaved": "節約されたトークン",
-          "summaryCost": "要約コスト"
+          "summaryCost": "要約コスト",
+          "cacheRewrites": "キャッシュ書き換え回数"
         },
         "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
       },
@@ -2456,6 +2459,7 @@
         "always": "すべてのリクエストでポリシーを実行します。"
       },
       "modeDefault": "デフォルト: 必要な場合のみ。",
+      "cacheHint": "このルーターはキャッシュの書き換えを禁止しています。プロンプトキャッシュを持つモデルでは、コンテキストウィンドウの{{value}}%を超えた場合にのみコンパクターが実行されます。",
       "targetHint": "デフォルトは{{value}}。リクエストがウィンドウのこの割合を下回ると圧縮を停止します。",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "コンテキストウィンドウ",
         "target": "Target",
         "tokens": "トークン前 → 後",
+        "cacheRewrite": "キャッシュの書き換え",
         "step": "Step",
         "noSteps": "圧縮ステップは実行されませんでした。",
         "summaryModel": "要約モデル",

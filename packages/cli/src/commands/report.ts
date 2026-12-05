@@ -995,11 +995,15 @@ Examples:
         }
 
         const compactor = savings.compactor;
-        if (compactor && (compactor.calls > 0 || compactor.summaryCostUsd > 0)) {
+        if (compactor && (compactor.calls > 0 || compactor.summaryCostUsd > 0 || (compactor.cacheRewrites ?? 0) > 0)) {
           console.log(chalk.bold('\nWhat the compactor did'));
           console.log(chalk.gray('Calls compacted: ') + compactor.calls);
           console.log(chalk.gray('Tokens saved:    ') + `${compactor.tokensSaved.toLocaleString()} (estimated, before/after compaction)`);
           console.log(chalk.gray('Summary cost:    ') + `${fmtUsd(compactor.summaryCostUsd, 6)}`);
+          // Absent on a service older than ROUT-1069.
+          if (compactor.cacheRewrites !== undefined) {
+            console.log(chalk.gray('Cache rewrites:  ') + `${compactor.cacheRewrites} (compactions that dropped a provider's cached prefix)`);
+          }
         }
 
         if (opts.trend) printSavingsTrend(data.series);

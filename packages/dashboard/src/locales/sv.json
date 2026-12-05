@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "körs över (token)",
+        "cacheRewrite": "omskrivning av cache",
         "thinkingStripped": "tänkande borttaget",
         "summaryModel": "sammanfattningsmodell",
         "summaryCost": "sammanfattningskostnad",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Krympningar",
           "tokensSaved": "Sparade tokens",
-          "summaryCost": "Sammanfattningskostnad"
+          "summaryCost": "Sammanfattningskostnad",
+          "cacheRewrites": "Omskrivningar av cache"
         },
         "hint": "Tokens borttagna från förfrågningar som inte fick plats i modellfönstret. Sammanfattningskostnaden avser kompaktorns egna samtal för sammanfattning; en cachad sammanfattning kostar inget."
       },
@@ -2456,6 +2459,7 @@
         "always": "Policyer körs vid varje begäran."
       },
       "modeDefault": "Standard: Endast om det behövs.",
+      "cacheHint": "Den här routern förhindrar att cachen skrivs om: på modeller med promptcache körs komprimeringen först över {{value}} % av kontextfönstret.",
       "targetHint": "Standard {{value}}. Kompakteringen slutar när begäran är under denna andel av fönstret.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Kontextfönster",
         "target": "Target",
         "tokens": "Tokens före → efter",
+        "cacheRewrite": "Omskrivning av cache",
         "step": "Step",
         "noSteps": "Ingen kompakteringssteg kördes.",
         "summaryModel": "Sammanfattningsmodell",

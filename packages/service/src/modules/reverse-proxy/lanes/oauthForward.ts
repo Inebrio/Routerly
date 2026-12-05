@@ -42,6 +42,12 @@ export interface PassthroughOptions {
   callSettings?: AppliedCallConfig | undefined;
   /** The request's trace: the forward is reported to it and the call returns once the response is complete. */
   trace?: PassthroughTrace | undefined;
+  /**
+   * Called once the provider accepted the request (2xx), before any byte reaches the client: the
+   * lane remembers the prefix it sent there, so a client that sends its next turn as soon as this
+   * answer ends always finds it (ROUT-1069).
+   */
+  onAccepted?: (() => void) | undefined;
 }
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
@@ -210,7 +216,7 @@ export async function forwardAnthropicOAuth(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -283,6 +289,7 @@ export async function forwardAnthropicOAuth(
     record(ZERO_USAGE, failure.message);
     return failure;
   }
+  onAccepted?.();
 
   upstream.headers.forEach((value, key) => {
     if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
@@ -319,7 +326,7 @@ export async function forwardAnthropicApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -398,6 +405,7 @@ export async function forwardAnthropicApiKey(
   // the Anthropic API's and must not reach the client, and its non-JSON errors (empty 404
   // on a bad session key) are rebuilt as an Anthropic error.
   const web = model.provider === 'anthropic-web';
+  if (upstream.ok) onAccepted?.();
   upstream.headers.forEach((value, key) => {
     const k = key.toLowerCase();
     if (HOP_BY_HOP_RESPONSE.has(k)) return;

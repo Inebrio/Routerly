@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "s'active au-delà de (tokens)",
+        "cacheRewrite": "réécriture du cache",
         "thinkingStripped": "pensée supprimée",
         "summaryModel": "modèle de résumé",
         "summaryCost": "coût du résumé",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Appels compactés",
           "tokensSaved": "Tokens économisés",
-          "summaryCost": "Coût du résumé"
+          "summaryCost": "Coût du résumé",
+          "cacheRewrites": "Réécritures du cache"
         },
         "hint": "Tokens retirés des requêtes trop volumineuses pour la fenêtre du modèle. Le coût du résumé correspond aux appels de synthèse du compacteur ; un résumé mis en cache ne coûte rien."
       },
@@ -2456,6 +2459,7 @@
         "always": "Les politiques s'exécutent à chaque requête."
       },
       "modeDefault": "Par défaut : seulement si nécessaire.",
+      "cacheHint": "Ce routeur interdit la réécriture du cache : sur les modèles avec cache de prompt, le compacteur ne s'active qu'au-delà de {{value}} % de la fenêtre de contexte.",
       "targetHint": "Par défaut {{value}}. Le compactage s'arrête dès que la requête passe sous cette part de la fenêtre.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Fenêtre de contexte",
         "target": "Target",
         "tokens": "Tokens avant → après",
+        "cacheRewrite": "Réécriture du cache",
         "step": "Step",
         "noSteps": "Aucune étape de compactage effectuée.",
         "summaryModel": "Modèle résumé",

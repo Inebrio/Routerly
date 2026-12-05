@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "huendeshwa juu ya (tokeni)",
+        "cacheRewrite": "uandishi upya wa kache",
         "thinkingStripped": "kuondolewa kwa mawazo",
         "summaryModel": "mfano wa muhtasari",
         "summaryCost": "gharama ya muhtasari",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Mawaiti yaliyopunguzwa",
           "tokensSaved": "Tokeni zilizohifadhiwa",
-          "summaryCost": "Gharama ya muhtasari"
+          "summaryCost": "Gharama ya muhtasari",
+          "cacheRewrites": "Uandishi upya wa kache"
         },
         "hint": "Tokeni zilizotolewa kutoka kwa maombi ambayo hayakukidhi dirisha la mfano. Gharama ya muhtasari ni ile inayolipwa kwa miito ya muhtasari ya compactor; muhtasari ulihifadhiwa hakuna gharama."
       },
@@ -2456,6 +2459,7 @@
         "always": "Sera huendeshwa kwa kila ombi."
       },
       "modeDefault": "Chaguo-msingi: Inapohitajika tu.",
+      "cacheHint": "Kipanga njia hiki kinazuia kuandika upya kache: kwenye miundo yenye kache ya prompti, kibanaji huendeshwa tu juu ya {{value}}% ya dirisha la muktadha.",
       "targetHint": "Chaguo-msingi {{value}}. Ubanaji husimama ombi likishuka chini ya sehemu hii ya dirisha.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Dirisha la muktadha",
         "target": "Target",
         "tokens": "Tokeni kabla → baada",
+        "cacheRewrite": "Uandishi upya wa kache",
         "step": "Step",
         "noSteps": "Hakuna hatua za kukandamiza zilizotekelezwa.",
         "summaryModel": "Mfano wa muhtasari",

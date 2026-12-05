@@ -197,6 +197,9 @@ export function resetSentPrefixStore(): void {
   totalChars = 0
 }
 
-export function sentPrefixStats(): { entries: number; chars: number } {
-  return { entries: store.size, chars: totalChars }
+/** Counts only, never content: entries, rewritten characters held, and client messages covered by all entries. */
+export function sentPrefixStats(): { entries: number; chars: number; messages: number } {
+  let messages = 0
+  for (const e of store.values()) messages += e.hashes.length
+  return { entries: store.size, chars: totalChars, messages }
 }

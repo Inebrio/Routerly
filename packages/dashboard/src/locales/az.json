@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "bundan yuxarı işə düşür (token)",
+        "cacheRewrite": "keşin yenidən yazılması",
         "thinkingStripped": "düşüncə çıxarıldı",
         "summaryModel": "xülasə modeli",
         "summaryCost": "xülasə xərci",
@@ -1952,7 +1954,8 @@
         "columns": {
           "calls": "Sıxılmış çağırışlar",
           "tokensSaved": "Qorunan tokenlər",
-          "summaryCost": "Yekun xərc"
+          "summaryCost": "Yekun xərc",
+          "cacheRewrites": "Keşin yenidən yazılmaları"
         },
         "hint": "Model pəncərəsinə sığmayan sorğulardan çıxarılan tokenlər. Yekun xərc kompressorun özünün yekunlaşdırma çağırışlarının qiymətidir; keşlənmiş yekun pulsuzdur."
       },
@@ -2456,6 +2459,7 @@
         "always": "Siyasətlər hər sorğuda işləyir."
       },
       "modeDefault": "Əsas dəyər: yalnız lazım olduqda.",
+      "cacheHint": "Bu router keşin yenidən yazılmasını qadağan edir: prompt keşi olan modellərdə sıxıcı yalnız kontekst pəncərəsinin {{value}}%-dən yuxarıda işə düşür.",
       "targetHint": "Əsas dəyər {{value}}. Sorğu bu pəncərənin payından kiçik olduğunda kompaktlaşdırma dayanır.",
       "policy": {
         "clear-tool-results": {
@@ -3733,6 +3737,7 @@
         "window": "Kontekst pəncərəsi",
         "target": "Target",
         "tokens": "Əvvəl → sonra tokenlər",
+        "cacheRewrite": "Keşin yenidən yazılması",
         "step": "Step",
         "noSteps": "Heç bir sıxılma addımı işə düşmədi.",
         "summaryModel": "Yekun model",
