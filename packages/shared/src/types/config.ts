@@ -108,9 +108,9 @@ export interface ProviderConnection {
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
   /**
-   * Whether this connection is a quota-based model (ROUT-1058): `true` and `false` are the
-   * operator's word; absent = derived by `isQuotaBasedConnection` (subscription provider or
-   * declared non-rolling window).
+   * Explicit quota flag (ROUT-1059): `true` = its models draw on a quota (a plan, a subscription);
+   * `false` = pay-per-use even when the provider or a declared window says otherwise. Absent = decided
+   * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
    */
   quotaBased?: boolean;
 }
@@ -185,21 +185,6 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
   if (key === 'daily') return 'daily';
   if (key === 'monthly') return 'monthly';
   return 'rolling';
-}
-
-/** Providers that sell a subscription: their models draw on a quota (ROUT-1058). */
-export const SUBSCRIPTION_PROVIDER_IDS = ['anthropic-oauth', 'openai-oauth', 'github-copilot'] as const;
-
-/**
- * The one definition of a quota-based connection (ROUT-1058), used by routing and the surfaces that show it.
- * Order: an explicit `quotaBased` wins (`false` excludes even a subscription); else a subscription
- * provider; else a declared window that is not rolling (session, daily, weekly, monthly).
- * Rate-limit windows (requests or tokens per minute) never make a connection quota-based.
- */
-export function isQuotaBasedConnection(connection: { providerId: string; quotaBased?: boolean; quota?: ConnectionQuota }): boolean {
-  if (connection.quotaBased !== undefined) return connection.quotaBased;
-  if ((SUBSCRIPTION_PROVIDER_IDS as readonly string[]).includes(connection.providerId)) return true;
-  return (connection.quota?.declared ?? []).some(w => quotaWindowKind(w.window) !== 'rolling');
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
@@ -1539,9 +1524,9 @@ export interface RouterConfig {
    */
   quotaPriority?: boolean;
   /**
-   * Quota models last (ROUT-1058): a candidate on a quota-based connection (`isQuotaBasedConnection`)
-   * is demoted after every other candidate, never removed, so the pool never empties. An explicitly
-   * requested model is not affected. Absent = false: nothing is on by default (L12).
+   * Quota models last (ROUT-1059): a model of a connection that draws on a quota (`isQuotaModel`) goes
+   * after the other candidates, the same way as a demoted model; never removed. A model the request names
+   * explicitly is not demoted. Absent = false (existing routers); creation writes `true` by default. Kind `router` only.
    */
   quotaLastResort?: boolean;
   /**
@@ -1549,6 +1534,17 @@ export interface RouterConfig {
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Lets optimizers and the compactor rewrite the part of the conversation already sent to a provider
+   * with prompt cache, which drops the cached prefix. Absent or `false` = never rewrite it (ROUT-1065).
+   * Changed with the optimizers permission, on top of `router:write`.
+   */
+  allowCacheRewrites?: boolean;
+  /**
+   * Lets this router serve a model more expensive than the one the client asked for (ROUT-1065).
+   * Absent or `false` = never serve a costlier model.
+   */
+  allowCostlierModels?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */
@@ -1572,6 +1568,18 @@ export interface ModelUsage {
 export function routerUsesModel(router: RouterConfig, modelId: string): boolean {
   return (router.models ?? []).some(m => m.modelId === modelId) ||
     (router.tokens ?? []).some(t => (t.models ?? []).some(m => m.modelId === modelId));
+}
+
+/**
+ * True when the model can keep a prompt cache on the provider side (ROUT-1065): the provider is
+ * Anthropic (direct or OAuth), or the model prices a cache read below its input price. One definition
+ * for every surface that needs it; a model with no price and no Anthropic provider has no known cache.
+ */
+export function modelHasPromptCache(model: { provider: Provider; cost?: TokenCost | undefined }): boolean {
+  if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return true;
+  const cost = model.cost;
+  if (!cost || cost.cachePerMillion === undefined) return false;
+  return cost.cachePerMillion < cost.inputPerMillion;
 }
 
 /**
@@ -2184,6 +2192,24 @@ export type EmailConfig =
 // ─── Trace types ─────────────────────────────────────────────────────────────
 
 /** A single entry in a request trace log */
+/**
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * models, what the model named by the client put out of reach. Prices are the average of input and output,
+ * USD per 1M tokens.
+ */
+export interface PromotionGuardTrace {
+  /** Model name the client sent. */
+  requested: string;
+  /** Models of the router that name designates. */
+  matched: string[];
+  /** Highest price a candidate may have. Null = the requested model has no price, so nothing is excluded. */
+  ceiling: number | null;
+  /** Candidates removed before policies, ranking and fallback because they cost more. */
+  excluded: { model: string; price: number }[];
+  /** Candidates kept because their price is unknown and cannot be compared. */
+  priceUnknown: string[];
+}
+
 export interface TraceEntry {
   panel: string;
   message: string;

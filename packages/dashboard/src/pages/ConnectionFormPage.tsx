@@ -16,9 +16,9 @@ import {
 } from '../components/ConnectionCredentialsFields';
 import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
-import { TriStateToggle } from '../components/TriStateToggle';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
+import { TriStateToggle, type TriState } from '../components/TriStateToggle';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -80,8 +80,8 @@ export function ConnectionFormPage() {
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
   const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
-  // Quota-based (ROUT-1058): undefined = derived from the provider and the declared windows.
-  const [quotaBased, setQuotaBased] = useState<boolean | undefined>(undefined);
+  // Explicit quota flag (ROUT-1059): undefined = decided by the provider and the declared windows.
+  const [quotaBased, setQuotaBased] = useState<TriState>(undefined);
   const canManage = can('connections:manage');
   // Creating needs manage: a read-only role has nothing to look at in an empty create form.
   const createDenied = !isEditing && !canManage;
@@ -377,18 +377,13 @@ export function ConnectionFormPage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">{t('connections.form.quotaBased.label')}</label>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>{t('connections.form.quotaBased.hint')}</p>
+              <span className="form-label">{t('connections.form.quotaBased.label')}</span>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 6 }}>{t('connections.form.quotaBased.hint')}</div>
               <TriStateToggle
                 label={t('connections.form.quotaBased.label')}
+                labels={{ unset: t('connections.form.quotaBased.auto'), yes: t('connections.form.quotaBased.yes'), no: t('connections.form.quotaBased.no') }}
                 value={quotaBased}
                 onChange={setQuotaBased}
-                disabled={!canManage}
-                labels={{
-                  unset: t('connections.form.quotaBased.automatic'),
-                  yes: t('connections.form.quotaBased.yes'),
-                  no: t('connections.form.quotaBased.no'),
-                }}
               />
             </div>
           </div>

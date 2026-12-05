@@ -590,6 +590,7 @@ export const createRouter = (data: {
   models: { modelId: string; prompt?: string }[];
   timeoutMs?: number;
   privacyRequirements?: PrivacyRequirements | null;
+  quotaLastResort?: boolean;
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
@@ -618,9 +619,11 @@ export const updateRouter = (id: string, data: {
   traceContent?: boolean;
   moderationFallback?: boolean;
   quotaPriority?: boolean;
-  /** Quota-based models are served after every other model (ROUT-1058); absent = off. */
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
+  allowCacheRewrites?: boolean;
+  allowCostlierModels?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
@@ -1323,11 +1326,11 @@ export interface Connection {
   privacy?: PrivacyMetadata;
   /** Models of this connection are loaded from the provider catalog (absent = off). */
   catalogSync?: boolean;
+  /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
+  quotaBased?: boolean;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
-  /** Quota-based model: true or false as the operator set it; absent = derived (ROUT-1058). */
-  quotaBased?: boolean;
 }
 
 /** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */

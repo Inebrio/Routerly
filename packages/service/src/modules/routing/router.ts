@@ -1,6 +1,7 @@
-import { DEFAULT_RANKING_ALGORITHM, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, isQuotaBasedConnection, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
-import { listEffectiveModels } from '../provider/list-effective.js';
+import { DEFAULT_RANKING_ALGORITHM, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { readConfig } from '../config/loader.js';
+import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable } from '../resilience/filter.js';
@@ -25,9 +26,10 @@ import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
+import { matchClientModel } from './client-model.js';
 import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
-import { isToolLoopContinuation, recallToolLoopModel } from './routingMemoryStore.js';
-import { callConfigTraceDetails, pickCallConfig, type CallDecision } from './call-config.js';
+import { recallToolLoopRound, toolLoopState, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
+import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
 /** Extra fields a policy puts on a routing entry that the trace shows as they are (decision: score, confidence; quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
@@ -47,6 +49,16 @@ export interface RouteResult {
   fallbackStrategy?: FallbackStrategyType;
   /** Present only when the resolved call configuration is enabled. */
   callDecision?: CallDecision;
+  /** Set when a tool-loop round was pinned to the model remembered for its turn (keepModelInToolLoop). */
+  pinnedModel?: string;
+}
+
+/** Tool-loop input of one request: the precomputed state and the round remembered for its turn. */
+interface LoopPin {
+  continuation: boolean;
+  /** The request has a turn key (an anchor); without one nothing can be remembered. */
+  anchored: boolean;
+  remembered?: RememberedRound;
 }
 
 type Logger = {
@@ -87,25 +99,11 @@ export interface ScoringResult {
   policyExcludes: Set<string>;
   /** Candidates moved last by policies (model id -> policy types); never removed, excludes win. */
   demoteReasons: Map<string, string[]>;
-  /** Quota-based candidates when `quotaLastResort` is on (model id -> connection label), ROUT-1058. */
-  quotaModels: Map<string, string>;
   excludeReasons: Map<string, string[]>;
   failedPolicies: { type: string; error: string | undefined }[];
-  /** Prefix trace: privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
+  /** Prefix trace: promotion guard?, privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
-}
-
-/**
- * Quota last resort (ROUT-1058): the trace entry of the one model served when it sits on a quota-based
- * connection and the router has the switch on; undefined otherwise.
- */
-async function quotaServedEntry(router: RouterConfig, model: { id: string }): Promise<TraceEntry | undefined> {
-  if (router.quotaLastResort !== true) return undefined;
-  const connectionId = (model as { connectionId?: string }).connectionId;
-  const connection = (await readConfig('connections')).find(c => c.id === connectionId && isQuotaBasedConnection(c));
-  if (!connection) return undefined;
-  return te('router-response', 'router:quota-model', { phase: 'chosen', models: [{ model: model.id, connection: connection.label, reason: 'only-quota-models' }] });
 }
 
 export async function scoreCandidates(
@@ -119,6 +117,7 @@ export async function scoreCandidates(
   conversationId?: string,
   store?: ResilienceStore,
   privacyExtra?: PrivacyRequirements,
+  loop?: LoopPin,
 ): Promise<ScoringResult> {
   const enabledPolicies = profile.policies.filter(p => p.enabled);
 
@@ -188,12 +187,38 @@ export async function scoreCandidates(
   // Opt-in della policy model-preference abilitata con config.required: il nome scelto dal client (picker)
   // e' servito cosi' com'e', senza lasciare la scelta alle policy. Un nome che non e' un modello del router e' un errore.
   // Message prefix `model_not_available` is pattern-matched by routing/index.ts.
+  // The name may be the upstream name of a candidate (`claude-sonnet-5-5` for `anthropic-oauth/claude-sonnet-5-5`):
+  // the same resolver as model-preference (ROUT-1029). Its ids go to the intake trace, before limits and privacy.
+  const clientModelNamed = !!request.model && request.model !== 'routerly/ada';
+  const clientModelIds = clientModelNamed
+    ? matchClientModel(request.model, candidates).map(c => c.model.id)
+    : undefined;
   const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
-    && router.kind !== 'passthrough' && !!request.model && request.model !== 'routerly/ada';
+    && router.kind !== 'passthrough' && clientModelNamed;
   if (clientModelRequired) {
-    const wanted = candidates.filter(c => c.model.id === request.model);
+    const wanted = matchClientModel(request.model, candidates);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
+  }
+
+  // ── No promotion beyond the requested model (ROUT-1067) ──────────────────
+  // Before every other filter, so no later step (policies, ranking, reserves, a resilience fallback)
+  // can bring a costlier model back.
+  let guardTraceEntry: TraceEntry | undefined;
+  // Suffix of the refusals below when the rule had removed candidates, so the caller can say so.
+  let guardSuffix = '';
+  if (promotionGuardApplies(router, request.model)) {
+    // A requested model that is switched off still sets the ceiling, or switching it off would open the promotion.
+    const pool = missingModelIds.length > 0 ? await listEffectiveModelsIncludingDisabled() : allModels;
+    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates);
+    candidates = guard.candidates;
+    if (guard.trace) {
+      guardTraceEntry = te('router-request', 'router:promotion-guard', { ...guard.trace });
+      emit?.(guardTraceEntry);
+      if (guard.trace.excluded.length > 0) guardSuffix = `: ${COSTLIER_EXCLUDED}`;
+    }
+    // Message prefix `no_models_available` is pattern-matched by routing/index.ts.
+    if (candidates.length === 0) throw new Error(`no_models_available: ${COSTLIER_EXCLUDED}`);
   }
 
   // ── Pre-filtro privacy ───────────────────────────────────────────────────
@@ -244,17 +269,19 @@ export async function scoreCandidates(
   const excludedByLimits: LimitExclusion[] = [];
   const validCandidates: CandidateModel[] = [];
 
-  await Promise.all(
+  // Outcomes are collected by index and folded in candidate order, so the order
+  // declared in the router never depends on which limit check finishes first.
+  const limitOutcomes = await Promise.all(
     candidates.map(async (c) => {
       const allowed = await isAllowed(c.model, router, token);
-      if (!allowed) {
-        const violated = await getViolatedLimits(c.model, router, token);
-        excludedByLimits.push({ modelId: c.model.id, violated });
-      } else {
-        validCandidates.push(c);
-      }
+      if (allowed) return { c, violated: null as LimitSnapshot[] | null };
+      return { c, violated: await getViolatedLimits(c.model, router, token) };
     }),
   );
+  for (const o of limitOutcomes) {
+    if (o.violated) excludedByLimits.push({ modelId: o.c.model.id, violated: o.violated });
+    else validCandidates.push(o.c);
+  }
 
   if (excludedByLimits.length > 0) {
     for (const exc of excludedByLimits) {
@@ -278,6 +305,7 @@ export async function scoreCandidates(
   // ── Emit intake subito ────────────────────────────────────────────────────
   const intakeEntry = te('router-request', 'router:intake', {
     model: request.model,
+    ...(clientModelIds ? { resolvedModels: clientModelIds } : {}),
     messageCount: request.messages?.length ?? 0,
     routerId: router.id,
     ...(excludedByLimits.length > 0
@@ -303,7 +331,7 @@ export async function scoreCandidates(
   if (validCandidates.length === 0) {
     // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_limits_exceeded');
+    throw new Error(`all_models_limits_exceeded${guardSuffix}`);
   }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
@@ -311,35 +339,52 @@ export async function scoreCandidates(
   // Il modello ricordato resta soggetto a privacy/resilienza/limiti (e' tra i validCandidates);
   // gli altri restano come fallback. Nessun modello ricordato o non piu' valido: scoring normale.
   let pinned: CandidateModel | undefined;
-  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && isToolLoopContinuation(request)) {
-    const remembered = recallToolLoopModel(router.id, token?.id, request);
-    pinned = validCandidates.find(c => c.model.id === remembered);
+  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && loop?.continuation) {
+    const remembered = loop.remembered;
+    // A remembered model whose connection breaker is open (ROUT-985) is not kept: normal routing sends it last.
+    const found = remembered ? validCandidates.find(c => c.model.id === remembered.model) : undefined;
+    pinned = found && !found.resilienceDemoted ? found : undefined;
+    if (!pinned) {
+      // Released: the next scoring is the normal one. The trace says why the turn lost its model.
+      const reason = !loop.anchored ? 'no_anchor' : !remembered ? 'no_memory' : 'not_eligible';
+      emit?.(te('router-response', 'router:tool-loop', { note: 'released', reason, ...(remembered ? { model: remembered.model } : {}) }));
+    }
   }
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
   // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
   if (clientModelRequired || pinned || validCandidates.length === 1) {
-     
-    const only = pinned ?? validCandidates[0]!;
+    // A connection whose breaker is open goes last here too (ROUT-985), in declared order within each group:
+    // with `required` and two connections of the named model, the healthy one answers first.
+    const demoted = validCandidates.filter(c => c.resilienceDemoted);
+    const ordered = [...validCandidates.filter(c => !c.resilienceDemoted), ...demoted];
+    let demotesEntry: TraceEntry | undefined;
+    if (demoted.length > 0) {
+      const demotedReasons = Object.fromEntries(demoted.map(c => [c.model.id, ['resilience']]));
+      log?.info({ demoted: demotedReasons }, 'routing: models demoted by policies');
+      demotesEntry = te('router-response', 'router:demotes', { demoted: demotedReasons });
+      emit?.(demotesEntry);
+    }
+    const only = pinned ?? ordered[0]!;
     log?.info(
       { modelId: only.model.id, totalCandidates: candidates.length },
       'routing: single valid model — bypassing policies, forwarding directly',
     );
     const singleResult: RoutingCandidate = { model: only.model.id, weight: 1, ...(only.prompt ? { prompt: only.prompt } : {}) };
-    const fallbacks: RoutingCandidate[] = pinned
-      ? validCandidates.filter(c => c !== pinned).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
+    // A pinned tool loop keeps the others as fallback. `required` keeps the other connections that serve the
+    // same requested model, in the router's declared order (ROUT-1029): another model is never a fallback.
+    const fallbacks: RoutingCandidate[] = pinned || clientModelRequired
+      ? ordered.filter(c => c !== only).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
       : [];
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
       note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
     });
     emit?.(bypassEntry);
-    // Quota last resort (ROUT-1058): a lone candidate that is quota-based is the choice of the only model left.
-    const quotaOnly = !clientModelRequired && !pinned ? await quotaServedEntry(router, only.model) : undefined;
-    if (quotaOnly) emit?.(quotaOnly);
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
-      trace: [...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, bypassEntry, ...(quotaOnly ? [quotaOnly] : [])],
+      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, ...(demotesEntry ? [demotesEntry] : []), bypassEntry],
+      ...(pinned ? { pinnedModel: pinned.model.id } : {}),
     };
     return {
       scoringCandidates: [],
@@ -348,7 +393,6 @@ export async function scoreCandidates(
       scoringIds: new Set(),
       policyExcludes: new Set(),
       demoteReasons: new Map(),
-      quotaModels: new Map(),
       excludeReasons: new Map(),
       failedPolicies: [],
       trace: bypass.trace,
@@ -496,23 +540,20 @@ export async function scoreCandidates(
     if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
     demoteReasons.get(c.model.id)!.push('resilience');
   }
-  // Quota last resort (ROUT-1058): candidates on a quota-based connection go after every other one.
-  // Same demotes mechanism as the policies: never removed, excludes win, and an explicit request never gets here.
-  const quotaModels = new Map<string, string>();
+  // Quota last resort (ROUT-1059): a model that draws on a quota goes after the others, as a demoted one,
+  // unless the client names it. Never removed: when only quota models remain, they are served.
   if (router.quotaLastResort === true) {
     const connections = await readConfig('connections');
-    const quotaConnections = new Map(connections.filter(c => isQuotaBasedConnection(c)).map(c => [c.id, c.label] as const));
     for (const c of validCandidates) {
-      const label = quotaConnections.get((c.model as { connectionId?: string }).connectionId ?? '');
-      if (label === undefined || policyExcludes.has(c.model.id)) continue;
-      quotaModels.set(c.model.id, label);
+      // The model the client names, also by its upstream name (ROUT-1029), is not demoted.
+      if (policyExcludes.has(c.model.id) || c.model.id === request.model || clientModelIds?.includes(c.model.id)) continue;
+      const connectionId = (c.model as { connectionId?: string }).connectionId;
+      const connection = connections.find(x => x.id === connectionId);
+      const reason = quotaModelReason(connection);
+      if (reason === null) continue;
       if (!demoteReasons.has(c.model.id)) demoteReasons.set(c.model.id, []);
       demoteReasons.get(c.model.id)!.push('quota-last-resort');
-    }
-    if (quotaModels.size > 0) {
-      const demoted = [...quotaModels].map(([model, connection]) => ({ model, connection, reason: 'quota-last-resort' }));
-      log?.info({ demoted }, 'routing: quota-based models demoted (quotaLastResort)');
-      emit?.(te('router-response', 'router:quota-model', { phase: 'demoted', models: demoted }));
+      emit?.(te('router-response', 'router:quota-model', { model: c.model.id, connection: connection?.id, reason }));
     }
   }
   if (demoteReasons.size > 0) {
@@ -523,13 +564,14 @@ export async function scoreCandidates(
   if (scoringCandidates.length === 0) {
     // Message `all_models_excluded_by_policies` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error('all_models_excluded_by_policies');
+    throw new Error(`all_models_excluded_by_policies${guardSuffix}`);
   }
 
   const scoringIds = new Set(scoringCandidates.map(c => c.model.id));
   const successfulResults = policyResults.filter(r => !r.failed);
 
   const trace: TraceEntry[] = [
+    ...(guardTraceEntry ? [guardTraceEntry] : []),
     ...(privacyTraceEntry ? [privacyTraceEntry] : []),
     ...(resilienceTraceEntry ? [resilienceTraceEntry] : []),
     intakeEntry,
@@ -563,7 +605,6 @@ export async function scoreCandidates(
     scoringIds,
     policyExcludes,
     demoteReasons,
-    quotaModels,
     excludeReasons,
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
@@ -580,18 +621,37 @@ export async function routeRequest(
   conversationId?: string,
   store?: ResilienceStore,
   privacyExtra?: PrivacyRequirements,
+  toolLoop?: ToolLoopState,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   const picked = pickCallConfig(profile);
+  // Tool loop (keepModelInToolLoop): a continuation whose turn is remembered reuses the call decision of its
+  // first round and asks no model again; it is decided normally when the remembered model is released.
+  const loopState = router.keepModelInToolLoop && router.kind !== 'passthrough'
+    ? (toolLoop ?? toolLoopState(request, router.id, token?.id))
+    : undefined;
+  const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key) : undefined;
+  const loop: LoopPin | undefined = loopState
+    ? { continuation: loopState.continuation, anchored: loopState.key !== undefined, ...(remembered ? { remembered } : {}) }
+    : undefined;
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.
-  const callDecisionPromise = picked
+  const decideCall = (): Promise<CallDecision> | undefined => picked
     ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra })
     : undefined;
+  const callDecisionPromise = remembered ? undefined : decideCall();
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
-    const callDecision = await callDecisionPromise;
+    let callDecision: CallDecision | undefined;
+    if (result.pinnedModel && remembered) {
+      // Pinned round: the decision of the turn's first round, rebuilt from its remembered settings (mechanical part only).
+      callDecision = remembered.call && picked
+        ? { ...decideCallTier(request, picked.config, picked.source), tier: remembered.call.tier, source: remembered.call.source, desired: remembered.call.desired, ...(remembered.call.valuesCombined ? { valuesCombined: true as const } : {}) }
+        : undefined;
+    } else {
+      callDecision = await (callDecisionPromise ?? decideCall());
+    }
     if (!callDecision) {
       // Enabled but no policy on (ROUT-306): say so in the trace; the request is not touched. Disabled: no event.
       if (profile.callConfig && callConfigInactiveReason(profile.callConfig) === 'no_policy') {
@@ -610,9 +670,9 @@ export async function routeRequest(
     emit?.(entry);
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
-  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra);
+  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra, loop);
   if (sc.bypass) return withCallConfig(sc.bypass);
-  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, quotaModels, excludeReasons, failedPolicies, trace: preTrace } = sc;
+  const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
   // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
   // fallbacks ranked with the deterministic default algorithm (no second model call).
@@ -634,12 +694,12 @@ export async function routeRequest(
   const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
-  // The lanes iterate candidates by descending weight, and the demoted group was ranked apart (its weights
-  // can exceed the kept ones): cap them at the lowest kept weight (stable sort keeps kept ones first on ties).
-  const keptFloor = Math.min(...first.models.map(c => c.weight));
-  const capped = last ? last.models.map(c => (c.weight > keptFloor ? { ...c, weight: keptFloor } : c)) : [];
-  const finalCandidates = (last ? [...first.models, ...capped] : first.models)
-    .map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
+  // Each group is weighted on its own (n..1) and the candidate loop tries the heaviest first, so after
+  // concatenating them the weights are reassigned by position: a demoted model can never outweigh a kept one.
+  const merged = last
+    ? [...first.models, ...last.models].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
+    : first.models;
+  const finalCandidates = merged.map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
   // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
   // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
   const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;
@@ -723,14 +783,7 @@ export async function routeRequest(
   });
   emit?.(resultEntry);
 
-  // Quota last resort (ROUT-1058): the served model is quota-based only when no other candidate was left.
-  const quotaChosen = finalCandidates[0] && quotaModels.get(finalCandidates[0].model);
-  const quotaChosenEntry = quotaChosen !== undefined && kept.length === 0
-    ? te('router-response', 'router:quota-model', { phase: 'chosen', models: [{ model: finalCandidates[0]!.model, connection: quotaChosen, reason: 'only-quota-models' }] })
-    : undefined;
-  if (quotaChosenEntry) emit?.(quotaChosenEntry);
-
-  const trace: TraceEntry[] = [...preTrace, ...(quotaChosenEntry ? [quotaChosenEntry] : []), recapEntry, resultEntry];
+  const trace: TraceEntry[] = [...preTrace, recapEntry, resultEntry];
 
   return withCallConfig({ models: finalCandidates, trace });
 }

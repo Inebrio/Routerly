@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "オプティマイザー",
         "routerOverhead": "ルーターオーバーヘッド",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "トークン",
+        "cached": "キャッシュ",
+        "latency": "レイテンシ",
+        "ttft": "TTFT",
+        "speed": "速度",
+        "calls": "呼び出し",
+        "cost": "コスト",
+        "outcome": "結果",
+        "model": "モデル",
+        "steps": "ステップ",
+        "saved": "節約",
+        "checks": "チェック"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -556,6 +568,7 @@
       "cacheHit": "キャッシュヒット",
       "ttlExtended": "TTL拡張",
       "model": "モデル",
+      "resolvedModel": "解決先",
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
@@ -685,6 +698,13 @@
         "no_signal": "候補を区別するポリシーがありません"
       },
       "providerError": "プロバイダーの応答",
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly による測定",
         "demotesTitle": "最後に移動したモデル",
@@ -702,9 +722,14 @@
         "demoted": "最後に移動",
         "priority": "優先 router",
         "sourceHeader": "提供元ヘッダ",
-        "lastResortTitle": "クォータのモデルを最後に",
-        "lastResortDemoted": "クォータ制、他の後に使用",
-        "lastResortChosen": "使用: 他に残るモデルがありません"
+        "lastResortTitle": "クォータ対象のモデルを最後に",
+        "lastResortBy": "クォータを消費: {{reason}}",
+        "lastResortLabel": "クォータ対象のモデルを最後に",
+        "reason": {
+          "subscription": "サブスクリプション",
+          "flag": "クォータ対象としてマーク済み",
+          "declared-window": "申告されたクォータ枠"
+        }
       },
       "decisionPolicy": {
         "abstained": "動作しませんでした",
@@ -724,6 +749,17 @@
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "promotionGuard": {
+        "title": "格上げなし",
+        "requested": "要求されたモデル",
+        "matched": "このルーターのモデル",
+        "ceiling": "価格上限（入力と出力の平均）",
+        "perMillion": "100 万トークンあたり {{price}}",
+        "unknown": "価格不明",
+        "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
+        "excluded": "より高価なため除外",
+        "keptUnknown": "価格不明のため残したモデル（比較できません）"
       }
     },
     "rankingAlgorithm": {
@@ -1921,6 +1957,13 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
         "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
+        "allowCacheRewrites": "会話のキャッシュ済み部分の書き換えを許可",
+        "allowCacheRewritesHint": "オプティマイザーとコンパクターは、プロンプトキャッシュ付きのプロバイダーにすでに送信された会話の部分を書き換えることがあります。書き換えるとキャッシュが失われるため、次のリクエストではその部分も全額課金されます。オフ: その部分は決して書き換えられません。オプティマイザーの権限が必要です。",
+        "allowCacheRewritesToggle": "キャッシュ済み部分の書き換えを許可",
+        "allowCacheRewritesNoPermission": "この設定を変更するには optimizers:manage 権限が必要です。",
+        "allowCostlierModels": "より高価なモデルを許可",
+        "allowCostlierModelsHint": "ルーターは、クライアントが要求したモデルより高価なモデルで応答することがあります。オフ: 要求されたモデルより高価なモデルで応答することはありません。",
+        "allowCostlierModelsToggle": "より高価なモデルでの応答を許可",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -1930,9 +1973,9 @@
         "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
         "quotaPriorityToggle": "クォータの優先 router",
-        "quotaLastResort": "最後の手段としてのクォータ",
-        "quotaLastResortHint": "サブスクリプション、または日・週・月単位で更新されるクォータのモデルは、この router の他のすべてのモデルの後に使われます。除外されることはなく、それしか残っていない場合も使われます。",
-        "quotaLastResortToggle": "クォータのモデルを最後に"
+        "quotaLastResort": "クォータ対象のモデルを最後に",
+        "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る"
       }
     },
     "orchestrator": {
@@ -1979,6 +2022,7 @@
       "targetModels": {
         "heading": "ターゲットモデル",
         "hint": "ポリシーがフィルターと選択する対象のモデルプールを定義します。オプションのプロンプトはAIルーターに各モデルをいつ選択するかを指示します。",
+        "orderHint": "並び順はスコアを変えません。同点のモデルは、最初に選ばれたモデルの後にこの順で試されます。passthroughルーターでは、passthroughの項目の位置が既定の動作を決めます。",
         "endpointModel": "エンドポイントモデル",
         "selectModel": "モデルを選択",
         "promptDefinition": "プロンプト定義",
@@ -2579,11 +2623,11 @@
         "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
       },
       "quotaBased": {
-        "label": "クォータ制のモデル",
-        "hint": "自動では、サブスクリプションのプロバイダー、または日次・週次・月次のクォータを宣言した接続をクォータ制とみなします。",
-        "automatic": "自動",
-        "yes": "クォータ制",
-        "no": "クォータ制ではない"
+        "label": "クォータ対象のモデル",
+        "hint": "はい: モデルはクォータを消費します（プランまたはサブスクリプション）。いいえ: サブスクリプション提供元でも従量課金です。自動: 提供元と申告されたクォータ枠で決まります。",
+        "auto": "自動",
+        "yes": "はい",
+        "no": "いいえ"
       }
     },
     "tree": {

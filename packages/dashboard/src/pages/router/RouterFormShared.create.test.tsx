@@ -50,27 +50,27 @@ describe('shared router creation form', () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty('kind');
   });
 
-  it('writes quotaLastResort explicitly true for a new router by default (ROUT-1058)', async () => {
-    create.mockResolvedValueOnce({ id: 'r1' });
-    form();
+  it('creates a router with quota models last on by default, and sends false when the switch is turned off (ROUT-1059)', async () => {
+    create.mockResolvedValue({ id: 'r3' });
+    const first = form();
     enterName();
+    const sw = screen.getByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' });
+    expect((sw as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ quotaLastResort: true })));
-  });
-
-  it('writes quotaLastResort false when the switch is turned off (ROUT-1058)', async () => {
-    create.mockResolvedValueOnce({ id: 'r1' });
+    first.unmount();
     form();
     enterName();
     fireEvent.click(screen.getByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' }));
     fireEvent.click(screen.getByText('Create'));
-    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ quotaLastResort: false })));
+    await waitFor(() => expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ quotaLastResort: false })));
   });
 
-  it('does not send quotaLastResort for a passthrough router (ROUT-1058)', async () => {
-    create.mockResolvedValueOnce({ id: 'p1' });
+  it('sends no quota flag for a passthrough router', async () => {
+    create.mockResolvedValueOnce({ id: 'r4', token: 'x' });
     form('passthrough');
     enterName();
+    expect(screen.queryByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' })).toBeNull();
     fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(create).toHaveBeenCalled());
     expect(create.mock.calls[0]![0]).not.toHaveProperty('quotaLastResort');

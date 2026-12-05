@@ -20,6 +20,8 @@ export interface CommonFormState {
   name: string;
   timeoutMs: string;
   traceContent: boolean;
+  /** Quota models go last (ROUT-1059): on by default for new routers of kind router, shown as a primary setting. */
+  quotaLastResort: boolean;
 }
 
 export function useCommonRouterForm() {
@@ -27,6 +29,7 @@ export function useCommonRouterForm() {
     name: '',
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
+    quotaLastResort: true,
   });
 }
 
@@ -50,8 +53,6 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   const [err, setErr] = useState('');
   const [revealedToken, setRevealedToken] = useState<{ token: string; routerId: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  // Quota last resort (ROUT-1058): a new router of kind router starts with it on; the operator can switch it off here.
-  const [quotaLastResort, setQuotaLastResort] = useState(true);
 
   const isDirty = common.name !== '';
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty && !revealedToken);
@@ -64,10 +65,10 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
       const payload = {
         name: common.name,
         ...(kind !== 'router' ? { kind } : {}),
-        ...(kind === 'router' ? { quotaLastResort } : {}),
         models: [],
         timeoutMs: parseInt(common.timeoutMs),
         traceContent: common.traceContent,
+        ...(kind === 'router' ? { quotaLastResort: common.quotaLastResort } : {}),
         ...buildExtraPayload(),
       };
       const proj = await createRouter(payload);
@@ -155,8 +156,8 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
               {t('routers.general.form.quotaLastResortHint')}
             </p>
             <Toggle
-              checked={quotaLastResort}
-              onChange={setQuotaLastResort}
+              checked={common.quotaLastResort}
+              onChange={quotaLastResort => setCommon(f => ({ ...f, quotaLastResort }))}
               label={t('routers.general.form.quotaLastResortToggle')}
             />
           </div>

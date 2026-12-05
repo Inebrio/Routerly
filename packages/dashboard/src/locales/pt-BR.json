@@ -541,7 +541,19 @@
         "pii": "PII",
         "optimizers": "Otimizadores",
         "routerOverhead": "Overhead do roteador",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Em cache",
+        "latency": "Latência",
+        "ttft": "TTFT",
+        "speed": "Velocidade",
+        "calls": "chamadas",
+        "cost": "custo",
+        "outcome": "resultado",
+        "model": "modelo",
+        "steps": "etapas",
+        "saved": "economizado",
+        "checks": "verificações"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto de resposta",
@@ -556,6 +568,7 @@
       "cacheHit": "ACERTO DE CACHE",
       "ttlExtended": "TTL estendido",
       "model": "Modelo",
+      "resolvedModel": "Resolvido para",
       "similarity": "Similaridade",
       "embedding": "Embedding",
       "cacheMiss": "FALHA DE CACHE",
@@ -685,6 +698,13 @@
         "no_signal": "nenhuma política diferencia os candidatos"
       },
       "providerError": "Resposta do provedor",
+      "compat": {
+        "title": "Raciocínio desativado",
+        "reason": {
+          "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
+          "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
+        }
+      },
       "quota": {
         "sourceMeasured": "Medido pelo Routerly",
         "demotesTitle": "Modelos movidos para o último",
@@ -703,8 +723,13 @@
         "priority": "Roteador prioritário",
         "sourceHeader": "Cabeçalho do provedor",
         "lastResortTitle": "Modelos com cota por último",
-        "lastResortDemoted": "com cota, atendido depois dos outros",
-        "lastResortChosen": "atendido: nenhum outro modelo restante"
+        "lastResortBy": "Consome uma cota: {{reason}}",
+        "lastResortLabel": "modelos com cota por último",
+        "reason": {
+          "subscription": "assinatura",
+          "flag": "marcado como com cota",
+          "declared-window": "janela de cota declarada"
+        }
       },
       "decisionPolicy": {
         "abstained": "Não agiu",
@@ -724,6 +749,17 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "promotionGuard": {
+        "title": "Sem promoção",
+        "requested": "Modelo solicitado",
+        "matched": "Modelo deste roteador",
+        "ceiling": "Teto de preço (média de entrada e saída)",
+        "perMillion": "{{price}} por 1M de tokens",
+        "unknown": "Preço desconhecido",
+        "noCeiling": "O modelo solicitado não tem preço: nenhum modelo foi excluído.",
+        "excluded": "Excluídos porque custam mais",
+        "keptUnknown": "Mantidos, preço desconhecido (não comparáveis)"
       }
     },
     "rankingAlgorithm": {
@@ -1921,6 +1957,13 @@
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
         "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma busca na web), o cliente a executa e envia o resultado de volta como uma nova requisição, então uma resposta pode levar várias rodadas. Ativado: cada rodada é enviada para o modelo escolhido na primeira, sem rotear novamente, então a resposta não troca de modelo no meio do processo e fica mais rápida. Se esse modelo não estiver mais disponível, o roteamento escolhe novamente. Desativado: cada rodada é roteada novamente e um modelo diferente pode responder.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as rodadas",
+        "allowCacheRewrites": "Permitir reescrever a parte em cache da conversa",
+        "allowCacheRewritesHint": "Os otimizadores e o compactador podem reescrever a parte da conversa já enviada a um provedor com cache de prompt. A reescrita quebra o cache, então a próxima requisição paga preço integral por essa parte. Desligado: essa parte nunca é reescrita. Requer a permissão de otimizadores.",
+        "allowCacheRewritesToggle": "Permitir reescrever a parte em cache",
+        "allowCacheRewritesNoPermission": "Você precisa da permissão optimizers:manage para alterar isto.",
+        "allowCostlierModels": "Permitir um modelo mais caro",
+        "allowCostlierModelsHint": "O roteador pode atender com um modelo mais caro que o solicitado pelo cliente. Desligado: nunca atende com um modelo mais caro que o solicitado.",
+        "allowCostlierModelsToggle": "Permitir atender com um modelo mais caro",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também envie eventos deste router para esses canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Salvar alterações",
@@ -1930,9 +1973,9 @@
         "quotaPriorityHint": "Um router prioritário continua usando um modelo com cota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade de quota",
         "quotaPriorityToggle": "Roteador prioritário para a quota",
-        "quotaLastResort": "Cota como último recurso",
-        "quotaLastResortHint": "Modelos de assinatura, ou com cota que renova por dia, semana ou mês, são atendidos depois de todos os outros modelos deste roteador. Nunca são excluídos: se só restarem eles, ainda atendem.",
-        "quotaLastResortToggle": "Modelos com cota por último"
+        "quotaLastResort": "Modelos com cota por último",
+        "quotaLastResortHint": "Um modelo que consome uma cota (uma assinatura ou uma janela de cota declarada) fica depois dos outros modelos deste roteador. Nada é removido: se restarem só modelos com cota, eles continuam atendendo. Um modelo que a requisição nomeia explicitamente não é movido.",
+        "quotaLastResortToggle": "Enviar modelos com cota por último"
       }
     },
     "orchestrator": {
@@ -1979,6 +2022,7 @@
       "targetModels": {
         "heading": "Modelos de destino",
         "hint": "Defina o pool de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o roteador de IA sobre quando escolher cada modelo.",
+        "orderHint": "A ordem não altera as pontuações. Modelos com pontuação igual são testados nesta ordem depois do primeiro escolhido; em um roteador passthrough, a posição da entrada passthrough define o comportamento padrão.",
         "endpointModel": "Modelo de endpoint",
         "selectModel": "Selecionar modelo",
         "promptDefinition": "Definição de prompt",
@@ -2579,11 +2623,11 @@
         "unreachable": "Não foi possível acessar o GitHub. Tente novamente."
       },
       "quotaBased": {
-        "label": "Modelo com cota",
-        "hint": "Automático considera com cota um provedor de assinatura ou uma conexão que declara cota diária, semanal ou mensal.",
-        "automatic": "Automático",
-        "yes": "Com cota",
-        "no": "Sem cota"
+        "label": "Modelos com cota",
+        "hint": "Sim: os modelos consomem uma cota (plano ou assinatura). Não: pago por uso, mesmo em um provedor de assinatura. Automático: decidido pelo provedor e pelas janelas de cota declaradas.",
+        "auto": "Automático",
+        "yes": "Sim",
+        "no": "Não"
       }
     },
     "tree": {

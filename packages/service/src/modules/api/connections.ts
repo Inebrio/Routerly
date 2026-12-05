@@ -318,7 +318,7 @@ const connectionSchema = z.object({
   catalogSync: z.boolean().optional(),
   // null clears the quota sources (PATCH); on create it means "none".
   quota: connectionQuotaSchema.nullable().optional(),
-  // ROUT-1058: true = quota-based model, false = not quota-based, null (PATCH) or absent = derived from the provider and the declared windows.
+  // Explicit quota flag (ROUT-1059): true = the models draw on a quota, false = pay-per-use. null clears it (absent = decided by the provider).
   quotaBased: z.boolean().nullable().optional(),
 });
 

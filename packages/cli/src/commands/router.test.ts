@@ -745,6 +745,10 @@ describe('router show', () => {
     expect(out).toContain('health');
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
+    // ROUT-1065: both switches are shown, off when absent
+    expect(out).toContain('Cache rewrites:');
+    expect(out).toContain('off (change with router edit --allow-cache-rewrites)');
+    expect(out).toContain('off (change with router edit --allow-costlier-models)');
     expect(out).toContain('off (every round is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
@@ -1146,7 +1150,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1161,7 +1165,7 @@ describe('router edit', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  it('sets and clears quotaLastResort, and refuses both flags together (ROUT-1058)', async () => {
+  it('sets and clears quotaLastResort, and refuses both flags together (ROUT-1059)', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-last-resort']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaLastResort: true }));
@@ -1173,12 +1177,13 @@ describe('router edit', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  it('create writes quotaLastResort explicitly true for a router, false with --no-quota-last-resort (ROUT-1058)', async () => {
-    mockApi.mockResolvedValue({ id: 'r1', name: 'my-api' });
-    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api']);
-    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers', expect.objectContaining({ quotaLastResort: true }));
-    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api', '--no-quota-last-resort']);
-    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers', expect.objectContaining({ quotaLastResort: false }));
+  it('create sends quotaLastResort only when the flag is given (the server default is true)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('quotaLastResort');
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--no-quota-last-resort']);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ quotaLastResort: false });
   });
 
   it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
@@ -1270,6 +1275,33 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ keepModelInToolLoop: expect.anything() }));
+  });
+
+  it('turns the cache rewrite and costlier model switches on and off, and leaves them untouched otherwise (ROUT-1065)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-cache-rewrites']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: false }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-costlier-models']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: false }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    const body = mockApi.mock.lastCall?.[2] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('allowCacheRewrites');
+    expect(body).not.toHaveProperty('allowCostlierModels');
+  });
+
+  it('refuses both flags of a switch together (ROUT-1065)', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites', '--no-allow-cache-rewrites'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models', '--no-allow-costlier-models'])).rejects.toThrow('exit');
   });
 
   it('turns moderation fallback on and back off, and leaves it untouched otherwise', async () => {

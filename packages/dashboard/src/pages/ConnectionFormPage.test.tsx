@@ -342,38 +342,6 @@ describe('ConnectionFormPage — edit mode', () => {
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
   });
 
-  it('quota-based is a three-state control: automatic by default, saved as true when set to quota-based (ROUT-1058)', async () => {
-    const user = userEvent.setup();
-    renderEdit();
-    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
-    const group = screen.getByRole('radiogroup', { name: 'Quota-based model' });
-    expect(within(group).getByRole('radio', { name: 'Automatic' }).getAttribute('aria-checked')).toBe('true');
-    await user.click(within(group).getByRole('radio', { name: 'Quota-based' }));
-    await user.click(screen.getByRole('button', { name: /^save$/i }));
-    await waitFor(() => expect(mockUpdateConnection).toHaveBeenLastCalledWith('c1', expect.objectContaining({ quotaBased: true })));
-  });
-
-  it('sends null when a stored value is set back to automatic (ROUT-1058)', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection({ quotaBased: false })]);
-    const user = userEvent.setup();
-    renderEdit();
-    const group = await screen.findByRole('radiogroup', { name: 'Quota-based model' });
-    await user.click(within(group).getByRole('radio', { name: 'Automatic' }));
-    await user.click(screen.getByRole('button', { name: /^save$/i }));
-    await waitFor(() => expect(mockUpdateConnection).toHaveBeenLastCalledWith('c1', expect.objectContaining({ quotaBased: null })));
-  });
-
-  it('shows the stored quota-based value and sends false when the operator says not quota-based (ROUT-1058)', async () => {
-    mockGetConnections.mockResolvedValue([makeConnection({ quotaBased: true })]);
-    const user = userEvent.setup();
-    renderEdit();
-    const group = await screen.findByRole('radiogroup', { name: 'Quota-based model' });
-    expect(within(group).getByRole('radio', { name: 'Quota-based' }).getAttribute('aria-checked')).toBe('true');
-    await user.click(within(group).getByRole('radio', { name: 'Not quota-based' }));
-    await user.click(screen.getByRole('button', { name: /^save$/i }));
-    await waitFor(() => expect(mockUpdateConnection).toHaveBeenLastCalledWith('c1', expect.objectContaining({ quotaBased: false })));
-  });
-
   it('prefills non-secret cloud fields when editing a bedrock connection, secret left blank', async () => {
     mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'bedrock', label: 'AWS Bedrock', supportLevel: 'cloud' })]);
     mockGetConnections.mockResolvedValue([makeConnection({
@@ -537,6 +505,30 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
     renderEdit();
     await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
     expect((screen.getByLabelText(boxLabel) as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
+  it('leaves the flag automatic by default and saves an explicit Yes as true', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    expect(within(group).getByRole('radio', { name: 'Automatic' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(within(group).getByRole('radio', { name: 'Yes' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: true })));
+  });
+
+  it('sends null when the stored flag is cleared back to Automatic', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    await user.click(within(group).getByRole('radio', { name: 'No' }));
+    await user.click(within(group).getByRole('radio', { name: 'Automatic' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: null })));
   });
 });
 

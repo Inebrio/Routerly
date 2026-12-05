@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus, isQuotaBasedConnection } from '@routerly/shared';
+import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -50,13 +50,6 @@ function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): v
   console.log(`${sync.added.length} model${sync.added.length === 1 ? '' : 's'} loaded from the catalog (disabled). Enable with: routerly model enable --connection ${label} --new`);
 }
 
-/** Quota-based (ROUT-1058): the operator's word when set, else what the provider and the declared windows say. */
-function quotaBasedLine(conn: ProviderConnection): string {
-  if (conn.quotaBased === true) return 'yes (set by the operator)';
-  if (conn.quotaBased === false) return 'no (set by the operator)';
-  return isQuotaBasedConnection(conn) ? 'yes (derived from the provider or declared windows)' : 'no (derived)';
-}
-
 function printQuota(q: ProviderConnection['quota']): void {
   console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
   if (q?.freeWindow) console.log(`  Free quota window: ${q.freeWindow}`);
@@ -67,6 +60,9 @@ function printQuota(q: ProviderConnection['quota']): void {
 }
 
 const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green('on') : chalk.gray('off'));
+
+/** Quota-based flag (ROUT-1059): `auto` = decided by the provider and the declared windows. */
+const quotaBasedLabel = (c: ProviderConnection) => (c.quotaBased === true ? 'yes' : c.quotaBased === false ? 'no (pay-per-use)' : 'auto (by provider and declared windows)');
 
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
@@ -149,10 +145,10 @@ Examples:
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
-      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
-      .option('--quota-based', 'Quota-based model: its models are served after the others when the router has quota last resort (ROUT-1058)')
-      .option('--no-quota-based', 'Not a quota-based model, whatever the provider is (default: derived from the provider and the declared windows)'),
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
   )
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
     .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom, omniroute and azure-openai)')
@@ -253,11 +249,11 @@ Examples:
       .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--clear-privacy', 'Remove the privacy metadata')
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
-      .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)')
-      .option('--quota-based', 'Mark the connection as quota-based (ROUT-1058)')
-      .option('--no-quota-based', 'Mark the connection as not quota-based, whatever the provider is')
-      .option('--clear-quota-based', 'Back to the derived value (subscription provider or declared non-rolling window)'),
+      .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   )
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
+    .option('--clear-quota-based', 'Forget the explicit quota flag: decided by the provider and the declared windows again')
     .option('--enabled', 'Enable the connection: its enabled models return to routing')
     .option('--no-enabled', 'Disable the connection: ALL its models leave routing and execution (gateway, passthrough, compactor); nothing is deleted, --enabled brings everything back')
     .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
@@ -273,8 +269,6 @@ Examples:
   routerly connections edit c1 --clear-privacy
   routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
   routerly connections edit c1 --clear-quota
-  routerly connections edit c1 --quota-based
-  routerly connections edit c1 --clear-quota-based
 `)
     .action(async (idOrLabel: string, opts: CredentialOpts & {
       label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean; quotaBased?: boolean; clearQuotaBased?: boolean;
@@ -396,7 +390,7 @@ Examples:
         printPrivacy(safe.privacy);
         console.log(chalk.bold('\nQuota sources:'));
         printQuota((safe as ProviderConnection).quota);
-        console.log(`  Quota-based: ${quotaBasedLine(safe as ProviderConnection)}`);
+        console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

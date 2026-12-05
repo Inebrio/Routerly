@@ -130,14 +130,14 @@ export const toggleModelTool: McpToolEntry = {
 }
 
 /**
- * set_router_quota_last_resort (ROUT-1058): turn the router's `quotaLastResort` switch on or off.
- * Same rule as PUT /api/routers/:id: only routers of kind `router` run routing policies, so any
- * other kind is refused. The stored value is written explicitly; an absent value reads as off.
+ * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the same write as
+ * PUT /api/routers/:id. Only kind `router` routes models, so other kinds are refused. Absent stays absent
+ * until somebody writes it; this tool always writes a boolean.
  */
 export const setRouterQuotaLastResortTool: McpToolEntry = {
   name: 'set_router_quota_last_resort',
   description:
-    "Turn a router's quota last resort on or off: quota-based models (subscriptions, declared non-rolling quotas) are then served after every other candidate, never excluded. Only routers of kind router. Requires the 'router:write' permission.",
+    "Set whether a router sends quota-based models (subscriptions, declared quota windows) last. Only routers of kind router. Requires the 'router:write' permission.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' } },

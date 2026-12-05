@@ -182,8 +182,7 @@ describe('toggleModelTool', () => {
   })
 })
 
-// ROUT-1058: the MCP twin of PUT /api/routers/:id quotaLastResort (same permission, same kind rule).
-describe('setRouterQuotaLastResortTool', () => {
+describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
   it('is a write-scoped tool gated on router:write and the config-store DI token', () => {
     expect(setRouterQuotaLastResortTool.name).toBe('set_router_quota_last_resort')
     expect(setRouterQuotaLastResortTool.scope).toBe('write')
@@ -191,25 +190,35 @@ describe('setRouterQuotaLastResortTool', () => {
     expect(setRouterQuotaLastResortTool.requires.key).toBe('config.store')
   })
 
-  it('writes the switch explicitly on a router of kind router', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
-    mockReadConfig.mockResolvedValue([router] as never)
+  it('writes the boolean on the router and returns it', async () => {
+    const router = makeRouter({ kind: 'router' })
+    let stored: RouterConfig[] = []
+    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => {
+      stored = fn([router])
+      return stored
+    }) as never)
+
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router))
+
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', quotaLastResort: false })
+    expect(stored[0]!.quotaLastResort).toBe(false)
+  })
+
+  it('refuses a non-boolean and performs no write', async () => {
+    vi.mocked(updateConfig).mockClear()
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: 'yes' }, authCtx())
+
+    expect(res.isError).toBe(true)
+    expect(updateConfig).not.toHaveBeenCalled()
+  })
+
+  it('refuses a router that is not of kind router, with no write', async () => {
+    const router = makeRouter({ kind: 'passthrough' })
+    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => fn([router])) as never)
 
     const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(router))
 
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', quotaLastResort: true })
-    expect((mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.quotaLastResort).toBe(true)
-  })
-
-  it('refuses a non-boolean and a passthrough or orchestrator router, writing nothing', async () => {
-    const router = makeRouter({ kind: 'orchestrator' } as Partial<RouterConfig>)
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const badValue = await setRouterQuotaLastResortTool.handler({ enabled: 'yes' }, authCtx(router))
-    const wrongKind = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(router))
-
-    expect(badValue.isError).toBe(true)
-    expect(wrongKind.isError).toBe(true)
-    expect(mockWriteConfig).not.toHaveBeenCalled()
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('kind router')
   })
 })
