@@ -750,6 +750,15 @@
           "subscription": "assinatura",
           "flag": "marcado como com cota",
           "declared-window": "janela de cota declarada"
+        },
+        "chosenTitle": "Modelo com cota escolhido",
+        "chosenBecause": "Escolhido porque: {{cause}}",
+        "cause": {
+          "requested": "o cliente pediu pelo nome",
+          "tool-loop": "mantido para as etapas com ferramentas da tarefa",
+          "only-candidate": "único modelo capaz de atender à requisição",
+          "no-alternative": "nenhum outro modelo disponível à frente dele",
+          "ranked": "ficou em primeiro no router e “modelos com cota por último” está desligado"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "Custo equivalente",
-        "hint": "Usado somente pela política de mais barato. Vazio: o preço público da API de cada modelo.",
+        "hint": "Lido pelas políticas de mais barato e de decisão. Vazio: o preço público da API de cada modelo.",
         "input": "Entrada, USD por 1M de tokens",
         "output": "Saída, USD por 1M de tokens",
         "placeholder": "preço de tabela",

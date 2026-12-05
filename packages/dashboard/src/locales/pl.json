@@ -750,6 +750,15 @@
           "subscription": "subskrypcja",
           "flag": "oznaczony jako z limitem",
           "declared-window": "zadeklarowane okno limitu"
+        },
+        "chosenTitle": "Wybrano model z limitem",
+        "chosenBecause": "Wybrany, ponieważ: {{cause}}",
+        "cause": {
+          "requested": "klient poprosił o niego po nazwie",
+          "tool-loop": "zachowany dla kroków z narzędziami w zadaniu",
+          "only-candidate": "jedyny model zdolny obsłużyć żądanie",
+          "no-alternative": "żaden inny model nie był dostępny przed nim",
+          "ranked": "router uszeregował go jako pierwszy, „modele z limitem na końcu” jest wyłączone"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "Koszt zastępczy",
-        "hint": "Używany tylko przez politykę najtańszego. Puste: publiczna cena API każdego modelu.",
+        "hint": "Czytają go polityka najtańszego i polityka decyzyjna. Puste: publiczna cena API każdego modelu.",
         "input": "Wejście, USD za 1M tokenów",
         "output": "Wyjście, USD za 1M tokenów",
         "placeholder": "cena katalogowa",

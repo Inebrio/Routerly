@@ -750,6 +750,15 @@
           "subscription": "abonnement",
           "flag": "als quotamodel gemarkeerd",
           "declared-window": "opgegeven quotavenster"
+        },
+        "chosenTitle": "Quotamodel gekozen",
+        "chosenBecause": "Gekozen omdat: {{cause}}",
+        "cause": {
+          "requested": "de client vroeg er bij naam om",
+          "tool-loop": "behouden voor de toolstappen van de taak",
+          "only-candidate": "het enige model dat het verzoek kan afhandelen",
+          "no-alternative": "geen ander model beschikbaar ervoor",
+          "ranked": "door de router als eerste gerangschikt, “quotamodellen als laatste” staat uit"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "Equivalente kosten",
-        "hint": "Alleen gebruikt door het goedkoopste beleid. Leeg: de openbare API-prijs van elk model.",
+        "hint": "Gelezen door het goedkoopste beleid en het beslissingsbeleid. Leeg: de openbare API-prijs van elk model.",
         "input": "Invoer, USD per 1M tokens",
         "output": "Uitvoer, USD per 1M tokens",
         "placeholder": "lijstprijs",

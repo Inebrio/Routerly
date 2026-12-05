@@ -250,3 +250,42 @@ describe('provider mock: anthropic messages without streaming', () => {
     expect(await res.json()).toMatchObject({ type: 'message', content: [{ type: 'text', text: TEXT }], usage: { input_tokens: 7, output_tokens: 5 } });
   });
 });
+
+describe('provider mock: simulated Anthropic prompt cache (mock-cache, ROUT-1076)', () => {
+  const body = (text: string, extra: object = {}) => ({
+    model: 'claude-x', system: [{ type: 'text', text: 'rules '.repeat(50), cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: [{ type: 'text', text, cache_control: { type: 'ephemeral' } }] }], ...extra,
+  });
+  const post = async (path: string, payload: object, key = 'mock-cache') =>
+    (await fetch(`${mocks.url}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key }, body: JSON.stringify(payload) }));
+  const report = async (since: number) => (await (await fetch(`${mocks.url}/__mock/cache?since=${since}`)).json()) as { count: number; violations: Array<{ kind: string }> };
+
+  it('writes, then reads, then forgets once the clock passes the lifetime', async () => {
+    const usage = async () => ((await (await post('/v1/messages', body('first question'))).json()) as { usage: Record<string, number> }).usage;
+    const first = await usage();
+    expect(first.cache_creation_input_tokens).toBeGreaterThan(0);
+    expect(first.cache_read_input_tokens).toBe(0);
+    const second = await usage();
+    expect([second.cache_read_input_tokens, second.cache_creation_input_tokens]).toEqual([first.cache_creation_input_tokens, 0]);
+    await post('/__mock/clock', { advanceMs: 5 * 60_000 + 1_000 });
+    expect((await usage()).cache_read_input_tokens).toBe(0);
+  });
+
+  it('offers a tool loop, streaming too, and reports a rewritten prefix and a model switch', async () => {
+    const { count } = await report(0);
+    const tools = [{ name: 'Glob', input_schema: { type: 'object' } }];
+    const answer = (await (await post('/v1/messages', body('look', { tools }))).json()) as { stop_reason: string; content: Array<{ type: string; name?: string }> };
+    expect(answer.stop_reason).toBe('tool_use');
+    expect(answer.content[0]).toMatchObject({ type: 'tool_use', name: 'Glob' });
+    const stream = await (await post('/v1/messages', body('look again', { tools, stream: true, model: 'claude-y' }))).text();
+    expect(stream).toContain('input_json_delta');
+    expect(stream).toContain('cache_creation_input_tokens');
+    expect((await report(count)).violations.map((v) => v.kind)).toEqual(['model-switch', 'prefix-rewritten']);
+  });
+
+  it('leaves the other credentials as they were', async () => {
+    const plain = (await (await post('/v1/messages', body('hi'), 'mock-ok')).json()) as { usage: object; content: unknown };
+    expect(plain.usage).toEqual({ input_tokens: 7, output_tokens: 5 });
+    expect(plain.content).toEqual([{ type: 'text', text: TEXT }]);
+  });
+});

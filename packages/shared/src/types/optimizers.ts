@@ -188,14 +188,14 @@ export type OptimizerCacheSafety = 'tail-only' | 'moves-prefix';
  * `none`: no prompt cache involved, every step works on the whole request.
  * `protected`: the prefix already sent is kept as it was, steps work on the new
  * messages and `moves-prefix` steps are skipped.
- * `rewrite`: the router allows cache rewrites; every step works on the whole
- * request and the cached prefix may be lost.
+ * `rewrite`: the router does not inhibit cache rewrites (the default); every step
+ * works on the whole request and the cached prefix may be lost.
  */
 export type OptimizerCacheMode = 'none' | 'protected' | 'rewrite';
 
-export function optimizerCacheMode(hasPromptCache: boolean, allowCacheRewrites: boolean | undefined): OptimizerCacheMode {
+export function optimizerCacheMode(hasPromptCache: boolean, inhibitCacheRewrites: boolean | undefined): OptimizerCacheMode {
   if (!hasPromptCache) return 'none';
-  return allowCacheRewrites === true ? 'rewrite' : 'protected';
+  return inhibitCacheRewrites === true ? 'protected' : 'rewrite';
 }
 
 /** True when a step must not run in this cache mode. An unknown id is never blocked. */

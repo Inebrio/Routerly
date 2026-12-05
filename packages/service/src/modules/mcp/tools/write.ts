@@ -249,7 +249,7 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
 export const setConnectionQuotaCostTool: McpToolEntry = {
   name: 'set_connection_quota_cost',
   description:
-    "Set the equivalent price (USD per 1M tokens) the cheapest routing policy compares for the quota models of a provider connection, or remove it with clear: true (back to the public price of each model). Give both inputPerMillion and outputPerMillion; 0 and 0 makes the cheapest policy treat them as free. It never changes recorded costs or budgets. Requires the 'connections:manage' permission.",
+    "Set the equivalent price (USD per 1M tokens) the cheapest and decision routing policies read for the quota models of a provider connection, or remove it with clear: true (back to the public price of each model). Give both inputPerMillion and outputPerMillion; 0 and 0 makes the cheapest policy treat them as free. It never changes recorded costs or budgets. Requires the 'connections:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {

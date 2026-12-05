@@ -750,6 +750,15 @@
           "subscription": "サブスクリプション",
           "flag": "クォータ対象としてマーク済み",
           "declared-window": "申告されたクォータ枠"
+        },
+        "chosenTitle": "クォータ対象のモデルを選択",
+        "chosenBecause": "選択理由: {{cause}}",
+        "cause": {
+          "requested": "クライアントが名前を指定した",
+          "tool-loop": "タスクのツール手順のために維持した",
+          "only-candidate": "リクエストに対応できる唯一のモデル",
+          "no-alternative": "これより先に利用できるモデルがない",
+          "ranked": "ルーターの順位で1位（「クォータ対象のモデルを最後に」はオフ）"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "換算コスト",
-        "hint": "最安値ポリシーだけが使用します。空欄の場合は各モデルの公開 API 価格です。",
+        "hint": "最安値ポリシーと判定ポリシーが参照します。空欄の場合は各モデルの公開 API 価格です。",
         "input": "入力（100 万トークンあたり USD）",
         "output": "出力（100 万トークンあたり USD）",
         "placeholder": "定価",

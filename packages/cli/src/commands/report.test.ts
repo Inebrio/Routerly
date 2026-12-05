@@ -995,6 +995,21 @@ describe('report timeline', () => {
     expect(text).toContain('d failed (HTTP 500), teleport');
   });
 
+  it('says when a quota model was chosen and why, and keeps an unknown value as it is (ROUT-1049)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'sub/claude', reason: 'subscription', cause: 'ranked' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'x', reason: 'flag', cause: 'requested' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'y', reason: 'new-kind', cause: 'new-cause' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => l.includes('Quota model chosen'));
+    expect(lines).toEqual([
+      'Quota model chosen: sub/claude (subscription), ranked first by the router, quota models last is off',
+      '[Cheap] Quota model chosen: x (marked as quota-based), the client named it',
+      'Quota model chosen: y (new-kind), new-cause',
+    ]);
+  });
+
   it('shows one request in detail: ordered events, attempts, final, error text, unknown cost as -', async () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out, err } = await run('timeline', 'trace-1');

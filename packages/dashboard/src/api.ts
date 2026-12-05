@@ -485,6 +485,7 @@ export interface RoutingPolicy {
 
 import type {
   RouterConfig,
+  LegacyRouterSwitches,
   RouterKind,
   RouterToken as SharedRouterToken,
   RouterMember,
@@ -565,7 +566,8 @@ export interface OrchestratorCandidate {
  *  carry no raw token value (see RouterToken above), models/members/tokens
  *  are optional to match what list/detail responses actually send, and
  *  `candidates` is the name-resolved wire shape, not the stored one. */
-export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & {
+// The cache and promotion switches are still read under their deprecated allow* names (ROUT-1149, moved by ROUT-1071).
+export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & LegacyRouterSwitches & {
   models: RouterModelRef[];
   tokens?: RouterToken[];
   members?: RouterMember[];
@@ -1340,7 +1342,7 @@ export interface Connection {
   catalogSync?: boolean;
   /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
   quotaBased?: boolean;
-  /** Equivalent price compared only by the Cheapest policy; absent = the public price of each model. */
+  /** Equivalent price read by the Cheapest and Decision policies; absent = the public price of each model. */
   quotaCost?: QuotaCost;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */

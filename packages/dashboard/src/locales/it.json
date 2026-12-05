@@ -750,6 +750,15 @@
           "subscription": "abbonamento",
           "flag": "marcato come a quota",
           "declared-window": "finestra di quota dichiarata"
+        },
+        "chosenTitle": "Scelto un modello a quota",
+        "chosenBecause": "Scelto perché: {{cause}}",
+        "cause": {
+          "requested": "lo ha richiesto il client",
+          "tool-loop": "mantenuto per i passaggi con strumenti dell'attività",
+          "only-candidate": "è l'unico modello in grado di servire la richiesta",
+          "no-alternative": "nessun altro modello disponibile prima di lui",
+          "ranked": "primo nella classifica del router, «modelli a quota per ultimi» è spento"
         }
       },
       "decisionPolicy": {
@@ -2741,7 +2750,7 @@
       },
       "quotaCost": {
         "title": "Costo equivalente",
-        "hint": "Usato solo dalla policy «Modello più economico». Vuoto: prezzo API pubblico di ogni modello.",
+        "hint": "Letto dalle policy «Modello più economico» e «Decisione». Vuoto: prezzo API pubblico di ogni modello.",
         "input": "Ingresso, USD per 1M token",
         "output": "Uscita, USD per 1M token",
         "placeholder": "listino",

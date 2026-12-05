@@ -750,6 +750,15 @@
           "subscription": "abonelik",
           "flag": "kota tabanlı olarak işaretli",
           "declared-window": "beyan edilmiş kota penceresi"
+        },
+        "chosenTitle": "Kota modeli seçildi",
+        "chosenBecause": "Seçilme nedeni: {{cause}}",
+        "cause": {
+          "requested": "istemci adıyla istedi",
+          "tool-loop": "görevin araç adımları için korundu",
+          "only-candidate": "isteği karşılayabilen tek model",
+          "no-alternative": "önünde kullanılabilir başka model yok",
+          "ranked": "yönlendirici sıralamasında ilk, “kota modelleri sona” kapalı"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "Eşdeğer maliyet",
-        "hint": "Yalnızca en ucuz ilkesi kullanır. Boş: her modelin herkese açık API fiyatı.",
+        "hint": "En ucuz ve karar ilkeleri okur. Boş: her modelin herkese açık API fiyatı.",
         "input": "Girdi, 1M token başına USD",
         "output": "Çıktı, 1M token başına USD",
         "placeholder": "liste fiyatı",

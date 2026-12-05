@@ -20,6 +20,7 @@ import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-p
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
+import { parseRouterSwitches, routerSwitchView } from './router-switches.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
@@ -602,9 +603,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     keepModelInToolLoop: router.keepModelInToolLoop === true,
     // ROUT-1093: always explicit, like the switches around it; absent reads as false.
     quotaPriority: router.quotaPriority === true,
-    // ROUT-1065: always explicit; absent (every router stored before) reads as false.
-    allowCacheRewrites: router.allowCacheRewrites === true,
-    allowCostlierModels: router.allowCostlierModels === true,
+    // ROUT-1149: always explicit, under both names; absent reads as not inhibited.
+    ...routerSwitchView(router),
     ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
@@ -1827,7 +1827,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaPriority?: boolean;
       quotaLastResort?: boolean;
       quotaConsumptionAlert?: unknown;
+      inhibitCacheRewrites?: boolean;
+      inhibitCostlierModels?: boolean;
+      /** @deprecated Opposite of `inhibitCacheRewrites`. */
       allowCacheRewrites?: boolean;
+      /** @deprecated Opposite of `inhibitCostlierModels`. */
       allowCostlierModels?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -1857,15 +1861,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // The optimizers switch is changed with the optimizers permission, on top of router:write (ROUT-923).
     if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
-    // ROUT-1065: two booleans, absent = false. Allowing cache rewrites is an optimizer decision (optimizers:manage);
-    // allowing a costlier model needs router:write only.
-    if (req.body.allowCacheRewrites !== undefined && typeof req.body.allowCacheRewrites !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCostlierModels !== undefined && typeof req.body.allowCostlierModels !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // ROUT-1149: two booleans, absent = nothing inhibited. Cache rewrites are an optimizer decision
+    // (optimizers:manage, under either name); the costlier model switch needs router:write only.
+    const parsedSwitches = parseRouterSwitches(req.body);
+    if ('error' in parsedSwitches) return reply.status(400).send(parsedSwitches.error);
+    const { switches } = parsedSwitches;
+    if (switches.inhibitCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     let privacyRequirements: PrivacyRequirements | undefined;
     if (req.body.privacyRequirements != null) {
       const parsed = privacyRequirementsSchema.safeParse(req.body.privacyRequirements);
@@ -1994,8 +1995,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(pii ? { pii } : {}),
       ...(optimizers ? { optimizers } : {}),
       ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
-      ...(req.body.allowCacheRewrites !== undefined ? { allowCacheRewrites: req.body.allowCacheRewrites } : {}),
-      ...(req.body.allowCostlierModels !== undefined ? { allowCostlierModels: req.body.allowCostlierModels } : {}),
+      ...switches,
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
@@ -2057,8 +2057,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       securityEnabled: createdRouter.securityEnabled === true,
       // ROUT-1075: stated like on GET and PUT; POST does not take it, so a new router reads false.
       keepModelInToolLoop: createdRouter.keepModelInToolLoop === true,
-      allowCacheRewrites: createdRouter.allowCacheRewrites === true,
-      allowCostlierModels: createdRouter.allowCostlierModels === true,
+      ...routerSwitchView(createdRouter),
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -2091,7 +2090,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaLastResort?: boolean;
       quotaConsumptionAlert?: unknown;
       keepModelInToolLoop?: boolean;
+      inhibitCacheRewrites?: boolean;
+      inhibitCostlierModels?: boolean;
+      /** @deprecated Opposite of `inhibitCacheRewrites`. */
       allowCacheRewrites?: boolean;
+      /** @deprecated Opposite of `inhibitCostlierModels`. */
       allowCostlierModels?: boolean;
       kind?: RouterKind;
       candidates?: OrchestratorCandidateRef[];
@@ -2143,8 +2146,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.optimizersEnabled !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.compactor !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     if (req.body.rewrite !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
-    // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision (optimizers:manage).
-    if (req.body.allowCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
+    // ROUT-1149: same rules as on POST (booleans under either name; cache rewrites need optimizers:manage).
+    const parsedSwitches = parseRouterSwitches(req.body);
+    if ('error' in parsedSwitches) return reply.status(400).send(parsedSwitches.error);
+    const { switches } = parsedSwitches;
+    if (switches.inhibitCacheRewrites !== undefined && !requirePerm(req, 'optimizers:manage', reply)) return;
     // undefined keeps the stored compactor, null clears it, an object is validated and replaces it.
     let compactorUpdate: CompactorConfig | undefined;
     if (req.body.compactor != null) {
@@ -2174,13 +2180,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsedQuotaAlert.success) return reply.status(400).send(validationFailedBody('Invalid quotaConsumptionAlert', parsedQuotaAlert.error, 'quotaConsumptionAlert'));
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
-    }
-    // ROUT-1065: same rules as on POST (boolean; cache rewrites need optimizers:manage).
-    if (req.body.allowCacheRewrites !== undefined && typeof req.body.allowCacheRewrites !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCacheRewrites', fields: [{ path: 'allowCacheRewrites', message: 'expected a boolean' }] });
-    }
-    if (req.body.allowCostlierModels !== undefined && typeof req.body.allowCostlierModels !== 'boolean') {
-      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid allowCostlierModels', fields: [{ path: 'allowCostlierModels', message: 'expected a boolean' }] });
     }
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
@@ -2398,9 +2397,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(kind === 'router' && nextQuotaLastResort !== undefined ? { quotaLastResort: nextQuotaLastResort } : {}),
         ...(kind === 'router' && nextQuotaAlert ? { quotaConsumptionAlert: nextQuotaAlert } : {}),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
-        // ROUT-1065: absent = leave as is.
-        ...(req.body.allowCacheRewrites !== undefined ? { allowCacheRewrites: req.body.allowCacheRewrites } : {}),
-        ...(req.body.allowCostlierModels !== undefined ? { allowCostlierModels: req.body.allowCostlierModels } : {}),
+        // ROUT-1149: absent = leave as is.
+        ...switches,
         ...guardrailsUpdate,
         ...piiUpdate,
         ...optimizersUpdate,

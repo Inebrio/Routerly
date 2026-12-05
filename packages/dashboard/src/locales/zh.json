@@ -750,6 +750,15 @@
           "subscription": "订阅",
           "flag": "已标记为配额模型",
           "declared-window": "已声明的配额窗口"
+        },
+        "chosenTitle": "已选择配额模型",
+        "chosenBecause": "选择原因：{{cause}}",
+        "cause": {
+          "requested": "客户端按名称指定了它",
+          "tool-loop": "为任务的工具步骤保留",
+          "only-candidate": "唯一能处理该请求的模型",
+          "no-alternative": "没有其他可优先使用的模型",
+          "ranked": "路由器排名第一，且“配额模型置后”未开启"
         }
       },
       "decisionPolicy": {
@@ -2702,7 +2711,7 @@
       },
       "quotaCost": {
         "title": "等效成本",
-        "hint": "仅供“最便宜策略”使用。留空：采用各模型的公开 API 价格。",
+        "hint": "供“最便宜策略”和“决策策略”读取。留空：采用各模型的公开 API 价格。",
         "input": "输入，每 100 万 token（USD）",
         "output": "输出，每 100 万 token（USD）",
         "placeholder": "标价",

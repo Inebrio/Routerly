@@ -1,12 +1,23 @@
 // Fake Anthropic upstream for the cache-prefix regression. It replaces `fetch` (the last
 // network call before the provider), so no quota is used and the body Routerly sends is
-// observed byte for byte. It simulates the prompt cache: a prefix is cached per model, a
-// cache hit needs the same units from the start, and an entry expires after the TTL.
-
-export const CACHE_TTL_MS = 5 * 60_000
+// observed byte for byte. The prompt cache it simulates is tools/provider-mocks/anthropic-cache.mjs.
 
 /** A request body in the Anthropic Messages shape; the fields the check reads are typed where they are used. */
 export type Body = Record<string, unknown>
+
+type Usage = { cache_read_input_tokens: number; cache_creation_input_tokens: number; input_tokens: number }
+
+// The cache rules and the prefix check live in tools/provider-mocks, shared with the mock the cache bench runs against.
+interface Simulator {
+  CACHE_TTL_MS: number
+  prefixViolations: (seen: Seen[]) => PrefixViolation[]
+  createPromptCache: () => { use: (body: Body, now: number) => { units: string[]; keys: string[]; breakpoint: number; usage: Usage } }
+}
+const simulator = (await import(new URL('../../../../../../tools/provider-mocks/anthropic-cache.mjs', import.meta.url).href)) as Simulator
+
+export const CACHE_TTL_MS = simulator.CACHE_TTL_MS
+/** Compares each request of one task with the one before it (see tools/provider-mocks/anthropic-cache.mjs). */
+export const prefixViolations = (seen: Seen[]): PrefixViolation[] => simulator.prefixViolations(seen)
 
 export interface Seen {
   /** Client-facing model name the upstream received (`body.model`). */
@@ -20,40 +31,7 @@ export interface Seen {
   /** Index of the last unit carrying cache_control, -1 when there is none. */
   breakpoint: number
   /** Simulated usage returned to the caller. */
-  usage: { cache_read_input_tokens: number; cache_creation_input_tokens: number; input_tokens: number }
-}
-
-interface Entry { model: string; keys: string[]; lastUsed: number }
-
-interface Message { role: string; content: unknown }
-
-/** A unit without its cache_control marker. The marker moves with the client's breakpoint, so it is not content. */
-function keyOf(unit: string): string {
-  const parsed = JSON.parse(unit) as Record<string, unknown>
-  const block = parsed.block as Record<string, unknown> | undefined
-  if (block) delete block.cache_control
-  else delete parsed.cache_control
-  return JSON.stringify(parsed)
-}
-
-export function unitsOf(body: Body): { units: string[]; keys: string[]; breakpoint: number } {
-  const units: string[] = []
-  for (const tool of (body.tools as unknown[] | undefined) ?? []) units.push(JSON.stringify(tool))
-  const system = body.system
-  if (typeof system === 'string') units.push(JSON.stringify({ system }))
-  else for (const block of (system as unknown[] | undefined) ?? []) units.push(JSON.stringify(block))
-  for (const message of (body.messages as Message[] | undefined) ?? []) {
-    if (typeof message.content === 'string') units.push(JSON.stringify({ role: message.role, content: message.content }))
-    else for (const block of message.content as unknown[]) units.push(JSON.stringify({ role: message.role, block }))
-  }
-  let breakpoint = -1
-  units.forEach((u, i) => { if (u.includes('"cache_control"')) breakpoint = i })
-  return { units, keys: units.map(keyOf), breakpoint }
-}
-
-/** Tokens of a span of units: a rough 4 characters per token, as the rest of the service estimates. */
-function tokensOf(units: string[]): number {
-  return Math.ceil(units.reduce((n, u) => n + u.length, 0) / 4)
+  usage: Usage
 }
 
 export interface PrefixViolation {
@@ -67,33 +45,16 @@ export interface PrefixViolation {
 export class FakeAnthropic {
   now = 0
   readonly requests: Seen[] = []
-  private entries: Entry[] = []
+  private readonly cache = simulator.createPromptCache()
 
   /** Installs the fake as the global fetch; the caller restores it with vi.unstubAllGlobals(). */
   fetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input)
     if (!url.includes('/v1/messages')) throw new Error(`fake-anthropic: unexpected upstream call to ${url}`)
     const body = JSON.parse(String(init?.body ?? '{}')) as Body
-    const { units, keys, breakpoint } = unitsOf(body)
     const model = String(body.model)
-
-    // Cache lookup: the longest common prefix with a live entry of the same model, up to the breakpoint.
-    this.entries = this.entries.filter((e) => this.now - e.lastUsed <= CACHE_TTL_MS)
-    const limit = breakpoint + 1
-    let shared = 0
-    for (const e of this.entries) {
-      if (e.model !== model) continue
-      let n = 0
-      while (n < limit && n < e.keys.length && e.keys[n] === keys[n]) n++
-      shared = Math.max(shared, n)
-    }
-    const usage = {
-      cache_read_input_tokens: tokensOf(keys.slice(0, shared)),
-      cache_creation_input_tokens: breakpoint >= 0 ? tokensOf(keys.slice(shared, limit)) : 0,
-      input_tokens: tokensOf(keys.slice(Math.max(limit, shared))),
-      output_tokens: 10,
-    }
-    if (breakpoint >= 0) this.entries.push({ model, keys: keys.slice(0, limit), lastUsed: this.now })
+    const { units, keys, breakpoint, usage: cached } = this.cache.use(body, this.now)
+    const usage = { ...cached, output_tokens: 10 }
 
     this.requests.push({ model, body, units, keys, breakpoint, usage: { ...usage } })
 
@@ -104,28 +65,3 @@ export class FakeAnthropic {
   }
 }
 
-/**
- * Compares each request of one task with the one before it. A request must start with every
- * unit the earlier one cached (up to its breakpoint), byte for byte, cache_control included,
- * except the marker of that breakpoint, which the client moves to its new last block; the model
- * must not change between the requests.
- *
- * The whole list is one task. The task is not recognised from the upstream bytes: a policy that
- * drops or condenses the first message would then look like a new task and go unreported.
- */
-export function prefixViolations(seen: Seen[]): PrefixViolation[] {
-  const out: PrefixViolation[] = []
-  for (let index = 1; index < seen.length; index++) {
-    const prev = seen[index - 1]!
-    const cur = seen[index]!
-    if (prev.model !== cur.model) out.push({ kind: 'model-switch', index })
-    const bp = prev.breakpoint
-    for (let i = 0; i <= bp; i++) {
-      const moved = i === bp
-      const before = moved ? prev.keys[i] : prev.units[i]
-      const after = moved ? cur.keys[i] : cur.units[i]
-      if (after !== before) { out.push({ kind: 'prefix-rewritten', index, at: i }); break }
-    }
-  }
-  return out
-}

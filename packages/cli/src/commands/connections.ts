@@ -64,7 +64,7 @@ const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green
 /** Quota-based flag (ROUT-1059): `auto` = decided by the provider and the declared windows. */
 const quotaBasedLabel = (c: ProviderConnection) => (c.quotaBased === true ? 'yes' : c.quotaBased === false ? 'no (pay-per-use)' : 'auto (by provider and declared windows)');
 
-/** Equivalent price the `cheapest` policy compares for a quota connection (ROUT-1061). */
+/** Equivalent price the `cheapest` and `decision` policies read for a quota connection (ROUT-1061). */
 function quotaCostLabel(c: ProviderConnection): string {
   if (c.quotaCost) return `$${c.quotaCost.inputPerMillion} input / $${c.quotaCost.outputPerMillion} output per 1M tokens${isQuotaModel(c) ? '' : ' (not used: pay-per-use connection)'}`;
   return isQuotaModel(c) ? 'public list price of each model' : 'not used (pay-per-use connection: model prices apply)';
@@ -87,7 +87,7 @@ function readQuotaCost(opts: QuotaCostOpts): QuotaCost | undefined {
 /** The two price flags shared by `add` and `edit`. */
 function addQuotaCostOptions(c: Command): Command {
   return c
-    .option('--quota-cost-input <usd>', 'Equivalent input price (USD per 1M tokens) the cheapest policy compares for the quota models; needs --quota-cost-output. Default: the public price of each model')
+    .option('--quota-cost-input <usd>', 'Equivalent input price (USD per 1M tokens) the cheapest and decision policies read for the quota models; needs --quota-cost-output. Default: the public price of each model')
     .option('--quota-cost-output <usd>', 'Equivalent output price (USD per 1M tokens); needs --quota-cost-input');
 }
 
@@ -289,7 +289,7 @@ Examples:
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
       .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
   ))
-    .option('--clear-quota-cost', 'Remove the equivalent price: the cheapest policy uses the public price of each model again')
+    .option('--clear-quota-cost', 'Remove the equivalent price: the cheapest and decision policies use the public price of each model again')
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
     .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
     .option('--clear-quota-based', 'Forget the explicit quota flag: decided by the provider and the declared windows again')
@@ -449,7 +449,7 @@ Examples:
         console.log(chalk.bold('\nQuota sources:'));
         printQuota((safe as ProviderConnection).quota);
         console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
-        console.log(`  Equivalent price (cheapest): ${quotaCostLabel(safe as ProviderConnection)}`);
+        console.log(`  Equivalent price (cheapest, decision): ${quotaCostLabel(safe as ProviderConnection)}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

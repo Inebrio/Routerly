@@ -198,7 +198,7 @@ routerly connections add --provider-id <id> [options]
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
-| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` policy compares for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` and `decision` policies read for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
 | `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
@@ -249,7 +249,7 @@ routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
 routerly connections edit c1 --clear-quota-cost
 ```
 
-`connections show` prints «Equivalent price (cheapest)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
+`connections show` prints «Equivalent price (cheapest, decision)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
 
 ### `routerly connections sync`
 
@@ -739,10 +739,10 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
-| `--allow-cache-rewrites` | Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default). Needs the `optimizers:manage` permission on the server |
-| `--no-allow-cache-rewrites` | Never rewrite the cached part of a conversation on this router (default). Both flags together are an error |
-| `--allow-costlier-models` | Let this router serve a model more expensive than the one the client asked for (off by default) |
-| `--no-allow-costlier-models` | Never serve a costlier model than the one asked for on this router (default). Both flags together are an error |
+| `--allow-cache-rewrites` | Do not inhibit cache rewrites: the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache (default). Needs the `optimizers:manage` permission on the server |
+| `--no-allow-cache-rewrites` | Inhibit cache rewrites: never rewrite the cached part of a conversation on this router. Needs `optimizers:manage`. Both flags together are an error |
+| `--allow-costlier-models` | Do not inhibit costlier models: the router may serve a model more expensive than the one the client asked for (default). Needs `router:write` |
+| `--no-allow-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for. `router show` prints both states as **Inhibit cache rewrites** and **Inhibit costlier models**. Both flags together are an error |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -2538,8 +2538,8 @@ routerly optimizers preview Test --fixture long-context-en --model ollama/qwen3:
 
 When a provider with prompt cache can serve the sample (the `--model`, or one
 of the router's candidates), a `Prompt cache:` line precedes the table:
-``protected: steps that move the prefix are skipped (allow them with `routerly router edit <router> --allow-cache-rewrites`)``
-or `rewrites allowed: the cached prefix may be lost`. The skipped steps say so in **Note**, and
+``protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --allow-cache-rewrites`)``
+or `rewrites not inhibited: the cached prefix may be lost` (the default). The skipped steps say so in **Note**, and
 `--json` carries `cacheMode` and `perStep[].skipCode`. See
 [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache).
 
@@ -3868,7 +3868,7 @@ routerly report timeline [id] [options]
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) and one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking); under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Quota model chosen` line when the router [picked a quota model](../concepts/routing.md#quota-models-last-quotalastresort) (the model, the quota and why), one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) and one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking); under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error
