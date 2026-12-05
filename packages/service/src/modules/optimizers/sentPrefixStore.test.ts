@@ -52,6 +52,18 @@ describe('sent prefix store', () => {
     expect(moved.messages).toEqual([user([block('long one', { cache_control: { type: 'ephemeral', ttl: '1h' } })])])
   })
 
+  it('treats one text block and the same string as the same message (Claude Code, ROUT-1052)', () => {
+    remember([user([block('the long one', { cache_control: marker })])], [user([block('long one', { cache_control: marker })])])
+    const got = recall([user('the long one'), user('next')])
+    expect(got.consumed).toBe(1)
+    expect(got.messages).toEqual([user([block('long one')])])
+  })
+
+  it('holds nothing for a block message that went out as the equivalent string', () => {
+    remember([user([block('same')])], [user('same')])
+    expect(sentPrefixStats()).toEqual({ entries: 1, chars: 0 })
+  })
+
   it('keeps one marker on the replayed list when its blocks no longer line up', () => {
     const originals = [user([block('a', { cache_control: marker })]), user([block('b', { cache_control: marker })])]
     remember(originals, [user('merged')])
