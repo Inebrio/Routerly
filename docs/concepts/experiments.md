@@ -127,13 +127,18 @@ and Messages lanes, OAuth and API-key connections, failed calls (also before
 the first chunk), calls blocked by a limit or a guardrail, the embeddings
 calls, and the calls that went through a passthrough. The ids are not stored
 on the experiment or the router: they exist only while the request runs.
+The metrics below count the completion calls: a call blocked by a guardrail
+is recorded as a guardrail call (`callType: guardrail`) with the experiment
+ids, so it shows in Usage but not in the experiment metrics; the internal
+guardrail, routing and judge calls likewise.
 
 A record written before this fix, with the experiment token but no variant,
 is attributed at the next start only when the variant is certain: the
 experiment has exactly one variant on the router that served the call (the
 orchestrator's router, when the call went through one). Any other record is
 left as it was, and the startup log counts both. The usage file is backed up
-first.
+first (`data/usage.ndjson.bak-experiment-attribution-rout-1038-<timestamp>`,
+see [config files](../reference/config-files.md#datausagendjson)).
 
 Cost and usage stay attributed to the router that served the call. An
 experiment does not create a second billing entity; it labels the calls it
