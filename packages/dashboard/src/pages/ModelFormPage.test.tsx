@@ -2001,7 +2001,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
     await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(capState('Vision')).toBe('Not declared');
-    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared')).toBe(true);
+    // Decision has only Yes / No (absent = No = chat model).
+    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared' || r.closest('[role="radiogroup"]')?.getAttribute('aria-label') === 'Decision model')).toBe(true);
+    expect(capState('Decision model')).toBe('No');
   });
 
   it('shows the catalog source of a capability, or that it is not declared', async () => {

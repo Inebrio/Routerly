@@ -1023,6 +1023,7 @@ export function ModelFormPage() {
                             label={label}
                             labels={stateLabels}
                             value={caps[k]}
+                            binary={k === 'decision'}
                             onChange={v => {
                               setCaps(c => {
                                 const next = { ...c } as Record<string, boolean>;

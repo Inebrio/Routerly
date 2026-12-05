@@ -31,4 +31,15 @@ describe('TriStateToggle', () => {
     await userEvent.setup().click(screen.getByRole('radio', { name: 'Yes' }));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('binary: only Yes and No, and No is the absent value (a saved decision model reloads as No)', async () => {
+    const onChange = vi.fn();
+    render(<TriStateToggle value={undefined} onChange={onChange} label="decision" labels={labels} binary />);
+    expect(screen.queryByRole('radio', { name: 'Not declared' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'No' }).getAttribute('aria-checked')).toBe('true');
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'Yes' }));
+    expect(onChange).toHaveBeenCalledWith(true);
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'No' }));
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
 });

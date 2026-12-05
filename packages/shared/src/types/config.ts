@@ -460,7 +460,7 @@ export interface BudgetThresholds {
   monthly?: number;
 }
 
-/** Every capability a model can declare, in display order. `decision` is derived from the provider, never user-set. */
+/** Every capability a model can declare, in display order. `decision` is forced by a decision provider (TypeSafe) and declarable on a chat model. */
 export const CAPABILITY_KEYS = ['tools', 'thinking', 'vision', 'json', 'embedding', 'streaming', 'audio', 'reasoningEffort', 'verbosity', 'decision'] as const;
 export type CapabilityKey = typeof CAPABILITY_KEYS[number];
 
@@ -489,7 +489,7 @@ export interface ModelCapabilities {
   reasoningEffort?: boolean;
   /** Whether the model accepts a verbosity setting (call configuration). Absent = the built-in default applies. */
   verbosity?: boolean;
-  /** Decision model: answers predefined questions, cannot serve chat. Derived from the provider, never stored. */
+  /** Decision model: answers predefined questions, cannot serve chat. Forced by a decision provider (TypeSafe); on a chat model stored only when `true` (`false` = absent = chat). */
   decision?: boolean;
 }
 
