@@ -11,7 +11,7 @@ export interface TokenRates {
 }
 
 /** A tier counts only when it measures context tokens and its prices are finite numbers. */
-function isUsableTier(t: PricingTier): boolean {
+export function isUsableTier(t: PricingTier): boolean {
   return t?.metric === 'context_tokens'
     && Number.isFinite(t.above)
     && Number.isFinite(t.inputPerMillion)

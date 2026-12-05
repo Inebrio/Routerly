@@ -1708,6 +1708,16 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
     expect(screen.queryByText(/"confidence"/)).toBeNull();
   });
 
+  it('an abstained decision lists every candidate as not scored, with the abstention reason in words and no point', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:decision', panel: 'response', details: { type: 'decision', weight: 1, routing: [], unscored: [{ model: 'a', reason: 'no_intent' }, { model: 'b', reason: 'uncertain' }] } }} />);
+    const un = screen.getByTestId('policy-result-unscored');
+    expect(un.textContent).toContain('Not scored by this policy');
+    expect(un.textContent).toContain('The request fits no intent.');
+    expect(un.textContent).toContain('Too uncertain: the policy did not act.');
+    expect(un.textContent).not.toContain('no_intent');
+    expect(screen.queryByTestId('policy-result-row')).toBeNull();
+  });
+
   it('labels score and confidence of a decision row, confidence as a percentage', () => {
     render(<TraceEntryRenderer entry={{ message: 'policy:result:decision', details: { type: 'decision', routing: [{ model: 'm', point: 1, score: 8, confidence: 0.6 }] } }} />);
     expect(screen.getByText('Score')).toBeTruthy();

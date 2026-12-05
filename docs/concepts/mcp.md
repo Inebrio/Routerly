@@ -174,7 +174,7 @@ on that instance.
 | `list_profiles` | `profiles:read` | Lists routing, optimizer and security profiles (`id`, `kind`, `label`, `version`, `builtin`, `baseId`), optionally of one `kind`. |
 | `get_profile` | `profiles:read` | One profile by `id`, with all its settings. |
 
-`route_preview` with the `llm` routing policy: like the `decision` policy, the preview asks the routing model (and, when it fails, its reserves) as a real request would, and the trace has the `llm-policy:*` entries and the attempts of the reserves. The trace returned by `route_preview` never carries prompt or answer text (no `content`), whatever the Router's trace content setting: only the live trace of a real request honours that opt-in.
+`route_preview` with the `llm` routing policy: like the `decision` policy, the preview asks the routing model (and, when it fails, its reserves) as a real request would, and the trace has the `llm-policy:*` entries and the attempts of the reserves. The trace returned by `route_preview` never carries prompt or answer text (no `content`), whatever the Router's trace content setting: only the live trace of a real request honours that opt-in. When the `decision` policy [abstains](./routing.md#decision), the entry `policy:result:decision` has an empty `routing` and lists every candidate in `unscored` with the reason code.
 
 ### Write tools
 
