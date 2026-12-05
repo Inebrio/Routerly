@@ -1371,21 +1371,26 @@ export const deleteConnection = (id: string) => request<void>(`/connections/${en
 
 // ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { AccessToken } from '@routerly/shared';
+import type { AccessToken, McpToolAccessKind } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
   scope: 'read' | 'write';
   description: string;
   sourceModule: string;
-  /** Permission the caller must hold for this tool; always one the caller has. */
+  /** Permission the tool is gated on. */
   permission: Permission;
+  alsoAllowed?: Permission[];
+  /** Which MCP tokens can use the tool. */
+  access: McpToolAccessKind;
 }
 
 /** A stored token as the API returns it: everything but the hash. */
 export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
-export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
+/** Without a token: the tools the user's permissions open. With one of their MCP tokens: exactly what it can use. */
+export const getMyMcpTools = (tokenId?: string) =>
+  request<McpToolRow[]>(`/me/mcp-tools${tokenId ? `?tokenId=${encodeURIComponent(tokenId)}` : ''}`);
 export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
 export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>

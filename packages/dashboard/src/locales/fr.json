@@ -1027,7 +1027,17 @@
           "scope": "Portée",
           "description": "Description",
           "sourceModule": "Module source",
-          "permission": "Autorisation"
+          "permission": "Autorisation",
+          "availableTo": "Disponible pour"
+        },
+        "forLabel": "Outils pour",
+        "forPlaceholder": "Tous les outils de votre rôle",
+        "emptyToken": "Ce jeton n'expose aucun outil.",
+        "tokenExpired": "Ce jeton a expiré : il ne peut plus utiliser aucun outil.",
+        "loadFailed": "Impossible de charger les outils de ce jeton",
+        "access": {
+          "every-token": "Tout jeton MCP",
+          "scoped-token": "Uniquement les jetons ayant l'autorisation dans leur portée"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} permission",
       "scopeCount_other": "{{count}} permissions",
       "scopeAll": "Toutes vos permissions",
+      "scopeAllReadOnly": "Toutes vos autorisations, outils de lecture uniquement",
+      "legacyRouterTokens": "Peut aussi créer des jetons de routeur (jeton antérieur au changement)",
       "neverUsed": "Jamais utilisé",
       "noExpiry": "Sans expiration",
       "expired": "Expiré",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Permissions",
         "limitScope": "Limiter à certaines de mes permissions",
         "scopeHint": "Choisissez au moins une. Le token ne peut jamais faire plus que vous, et perd une permission dès que vous la perdez.",
-        "scopeAllHint": "Le token a toutes les permissions de votre rôle, et les suit en cas de changement.",
+        "scopeMcpReadOnlyHint": "Sans sélection, le jeton ne fait que lire. Pour lui permettre de modifier quelque chose, limitez le jeton et incluez les autorisations d'écriture.",
         "noPermissions": "Votre rôle n'a pas de permission à donner à un token. Demandez à un administrateur.",
         "creatingButton": "Création…",
         "createButton": "Créer le token",

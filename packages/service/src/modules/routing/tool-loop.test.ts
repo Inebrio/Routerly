@@ -203,6 +203,50 @@ describe('keepModelInToolLoop across three rounds of one turn (ROUT-1030, AC1/AC
   })
 })
 
+// ── Claude Code from the second turn on (ROUT-1052) ──
+// Captured from Claude Code 2.1.334: the newest user message is one text block carrying `cache_control`
+// on the first request of the turn, and a plain string once the marker has moved to the tool result.
+const laterTurn = (opening: unknown, tail: unknown[]) => ({
+  ...anthropicTurn('r'),
+  messages: [
+    ...anthropicTurn('r').messages, { role: 'system', content: 'Environment notes.' },
+    { role: 'assistant', content: [{ type: 'text', text: 'All done.' }] },
+    { role: 'user', content: opening },
+    ...tail,
+  ],
+}) as never
+const asBlock = [{ type: 'text', text: 'and now once more', cache_control: CACHE }]
+const asString = 'and now once more'
+
+describe('a client that moves between block and string content (ROUT-1052)', () => {
+  it('Claude Code second turn: the first tool step keeps the model that opened the turn', async () => {
+    setup([model('openai/a'), model('openai/b'), model('openai/c')])
+    const r = router('cc-turn2')
+    await rememberToolLoopModel(r.id, undefined, laterTurn(asBlock, []), 'openai/c')
+    const res = await routeRequest(laterTurn(asString, [toolUse('t1'), toolResult('t1', true)]), r)
+    expect(res.models[0]!.model).toBe('openai/c')
+    expect(pinnedNote(res)).toBe(true)
+  })
+
+  it('the same text is the same task in either form, in the history and in a tool result', () => {
+    const key = (body: never) => toolLoopState(body, 'r', undefined).key
+    expect(key(laterTurn(asBlock, []))).toBe(key(laterTurn(asString, [])))
+    const history = (content: unknown) => ({ messages: [
+      { role: 'user', content: 'start' }, toolUse('t1'),
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content }] },
+      { role: 'assistant', content: 'done' }, { role: 'user', content: 'next' },
+    ] }) as never
+    expect(key(history('out'))).toBe(key(history([{ type: 'text', text: 'out' }])))
+  })
+
+  it('different text, or a block that says more than its text, is still another task', () => {
+    const key = (content: unknown) => toolLoopState({ messages: [{ role: 'user', content }] } as never, 'r', undefined).key
+    expect(key('one')).not.toBe(key('two'))
+    expect(key('one')).not.toBe(key([{ type: 'text', text: 'one', citations: [{ cited_text: 'x' }] }]))
+    expect(key('ab')).not.toBe(key([{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }]))
+  })
+})
+
 // ── Task fingerprint on the trace (ROUT-1075) ──
 const TASK = /^[0-9a-f]{12}$/
 const taskOf = (res: { trace: { details?: unknown }[] }) =>

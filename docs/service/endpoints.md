@@ -198,7 +198,9 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `PUT` | `/api/models/:id` | Update a model |
 | `DELETE` | `/api/models/:id` | Remove a model |
 | `GET` | `/api/routers` | List routers |
+| `GET` | `/api/routers/:id` | Read one router |
 | `POST` | `/api/routers` | Create a router |
+| `GET` | `/api/profiles[/:id]` | List profiles, or read one |
 | `GET` | `/api/usage` | Query usage records |
 | `GET` | `/api/usage/:id` | Read one usage record by record id or trace id |
 | `GET` | `/api/settings` | Read service settings |
@@ -206,7 +208,7 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `GET` | `/api/users` | List users (admin only) |
 | `GET` | `/api/notifications/inbox` | List the current user's in-app notifications |
 | `POST` | `/api/notifications/inbox/read` | Mark notifications as read (`ids[]` or `all`) |
-| `GET` | `/api/me/mcp-tools` | List the MCP tools the caller's own tokens expose |
+| `GET` | `/api/me/mcp-tools[?tokenId=]` | List the MCP tools the caller's permissions open, or those of one of their MCP tokens |
 | `GET` | `/api/me/access-tokens` | List the caller's personal access tokens (no hash) |
 | `POST` | `/api/me/access-tokens` | Create a token, for the management API (`api`) or MCP (`mcp`); raw value returned once |
 | `DELETE` | `/api/me/access-tokens/:id` | Revoke a token |
@@ -266,9 +268,10 @@ Accept: application/json, text/event-stream
 }
 ```
 
-`tools/list` returns only the tools the token owner's role permits, and
-`tools/call` re-checks the same permission, so an under-permissioned client
-can neither see nor reach a tool it cannot use.
+`tools/list` returns only the tools the token can call (its owner's role and its
+scope; [write tools need an explicit scope](../concepts/mcp.md#write-scope)), and
+`tools/call` applies the same rule again, so an under-permissioned client can
+neither see nor reach a tool it cannot use.
 
 ### stdio transport
 
@@ -282,8 +285,9 @@ routerly mcp serve
 This is a thin wrapper: it resolves an MCP token, then spawns the Routerly
 service binary with `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>`
 set, which starts only the stdio MCP server bound to that token owner's
-identity. The identity is resolved once at startup, so a role change reaches
-a running session only after a restart. See
+identity. The tool list is built once at startup, so a role change reaches it
+only after a restart; tools that go through the management API resolve the token
+again on every call. See
 [Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables)
 if you are connecting a real MCP client directly to the service binary
 instead of via the CLI.

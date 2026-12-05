@@ -19,7 +19,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../core/tokens.js'
-import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { mcpAuthContext, noDispatch, TEST_MCP_TOKEN } from '../../test-support/mcp-auth.js'
 import { mcpModule } from './index.js'
 import { buildMcpServer } from './server.js'
 
@@ -76,8 +76,8 @@ async function waitForSend(sent: any[], timeoutMs = 1000) {
 }
 
 async function request(permissions: Permission[], method: string, params: unknown = {}) {
-  const { container, registry } = await fullRegistry()
-  const server = buildMcpServer(registry, container)
+  const { registry } = await fullRegistry()
+  const server = buildMcpServer(registry, noDispatch)
   const { transport, sent } = makeFakeTransport()
   await server.connect(transport)
   transport.onmessage(
@@ -117,6 +117,15 @@ describe('buildMcpServer tools/list', () => {
     const names = res.result.tools.map((t: any) => t.name)
     expect(names).toContain('create_router_token')
     expect(names).toContain('toggle_model')
+  })
+
+  it('get_metrics_snapshot (fallback counts included) is listed and callable only with report:read (ROUT-1063)', async () => {
+    const withRead = await request(['report:read'], 'tools/list')
+    expect(withRead.result.tools.map((t: any) => t.name)).toContain('get_metrics_snapshot')
+    const withoutRead = await request(['router:read'], 'tools/list')
+    expect(withoutRead.result.tools.map((t: any) => t.name)).not.toContain('get_metrics_snapshot')
+    const refused = await request(['router:read'], 'tools/call', { name: 'get_metrics_snapshot', arguments: {} })
+    expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
   })
 
   it('lists nothing for a token owner with no matching permission', async () => {
@@ -176,8 +185,8 @@ describe('buildMcpServer tools/call', () => {
   })
 
   it('returns a JSON-RPC error (not a result) when the auth context is missing', async () => {
-    const { container, registry } = await fullRegistry()
-    const server = buildMcpServer(registry, container)
+    const { registry } = await fullRegistry()
+    const server = buildMcpServer(registry, noDispatch)
     const { transport, sent } = makeFakeTransport()
     await server.connect(transport)
     // No authInfo on the second argument: toAuthContext must throw an McpError,
@@ -261,6 +270,28 @@ describe('buildMcpServer write-tool audit', () => {
   it('audits a permission refusal on a write tool as forbidden', async () => {
     await request(['router:read'], 'tools/call', { name: 'toggle_model', arguments: { modelId: 'x' } })
     expect(mockLogAudit.mock.calls[0]![0]).toMatchObject({ action: 'mcp:toggle_model', result: 'forbidden' })
+  })
+
+  it('refuses a write tool to an unscoped token, says how to fix it and audits why', async () => {
+    const { registry } = await fullRegistry()
+    const server = buildMcpServer(registry, noDispatch)
+    const { transport, sent } = makeFakeTransport()
+    await server.connect(transport)
+    transport.onmessage(
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'create_router_token', arguments: {} } },
+      { authInfo: authInfo(mcpAuthContext({ permissions: ['token:write'], token: TEST_MCP_TOKEN })) },
+    )
+    const res = await waitForSend(sent)
+    expect(res.result.isError).toBe(true)
+    expect(res.result.content[0].text).toContain('no explicit permission scope')
+    expect(res.result.content[0].text).toContain('--for mcp --scope token:write')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    expect(mockLogAudit.mock.calls[0]![0]).toMatchObject({ result: 'forbidden', details: { reason: 'needs_scope', permission: 'token:write' } })
+  })
+
+  it('audits a refused read tool too', async () => {
+    await request(['audit:read'], 'tools/call', { name: 'list_routers', arguments: {} })
+    expect(mockLogAudit.mock.calls[0]![0]).toMatchObject({ action: 'mcp:list_routers', result: 'forbidden', details: { reason: 'no_permission' } })
   })
 
   it('does not audit read tools', async () => {

@@ -441,8 +441,10 @@ non-streaming:
 
 - Streaming requests fail over only before the first chunk is sent.
 - Every decision is traced as a `router:fallback` entry
-  (`{ strategy, action, model, reason, retry?, waitMs? }`, `action` one of
-  `retry`, `next`, `abort`, `exhausted`); see
+  (`{ strategy, action, model, reason, quotaModel?, retry?, waitMs? }`, `action` one of
+  `retry`, `next`, `abort`, `exhausted`; `quotaModel` comes with `next` and says whether the
+  candidate next in line is a
+  [quota model](../concepts/routing.md#quota-models-last-quotalastresort)); see
   [Get Routing Trace](../api/management.md#get-routing-trace).
 
 The strategies are declared in `packages/service/src/modules/routing/fallback/index.ts`

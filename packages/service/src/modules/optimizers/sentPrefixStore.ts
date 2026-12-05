@@ -11,6 +11,7 @@
  */
 import { createHash } from 'node:crypto'
 import type { Message } from '@routerly/shared'
+import { foldTextContent } from '../../lib/message-identity.js'
 
 export const MAX_AGE_MS = 60 * 60 * 1_000 // 1 hour
 export const MAX_ENTRIES = 1_000
@@ -48,7 +49,7 @@ export function stripCacheControl<T>(v: T): T {
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
 
 export function hashMessage(m: Message): string {
-  return sha(JSON.stringify(stripCacheControl(m)))
+  return sha(JSON.stringify(foldTextContent(stripCacheControl(m))))
 }
 
 /** Identifies a conversation by what never changes in it: its system prefix and first message. */
@@ -174,10 +175,9 @@ export function rememberSentPrefix(key: string, hashes: string[], sent: Message[
   const aligned = sent.length === hashes.length && sent.every((m, i) => m.role === roles[i])
   let size = 0
   const slots = sent.map((m, i): Message | null => {
+    if (aligned && hashMessage(m) === hashes[i]) return null
     const bare = stripCacheControl(m)
-    const text = JSON.stringify(bare)
-    if (aligned && sha(text) === hashes[i]) return null
-    size += text.length
+    size += JSON.stringify(bare).length
     return bare
   })
   if (size > MAX_TOTAL_CHARS) return

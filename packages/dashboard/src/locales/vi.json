@@ -1027,7 +1027,17 @@
           "scope": "Phạm vi",
           "description": "Mô tả",
           "sourceModule": "Mô-đun nguồn",
-          "permission": "Quyền"
+          "permission": "Quyền",
+          "availableTo": "Dùng được cho"
+        },
+        "forLabel": "Công cụ cho",
+        "forPlaceholder": "Mọi công cụ của vai trò của bạn",
+        "emptyToken": "Token này không cung cấp công cụ nào.",
+        "tokenExpired": "Token này đã hết hạn: không thể dùng công cụ nào nữa.",
+        "loadFailed": "Không tải được công cụ của token này",
+        "access": {
+          "every-token": "Mọi token MCP",
+          "scoped-token": "Chỉ token có quyền trong phạm vi"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} quyền",
       "scopeCount_other": "{{count}} quyền",
       "scopeAll": "Tất cả các quyền của bạn",
+      "scopeAllReadOnly": "Mọi quyền của bạn, chỉ công cụ đọc",
+      "legacyRouterTokens": "Cũng có thể tạo token của router (token được tạo trước thay đổi)",
       "neverUsed": "Chưa từng sử dụng",
       "noExpiry": "Không hết hạn",
       "expired": "Đã hết hạn",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Quyền",
         "limitScope": "Giới hạn trong một số quyền của tôi",
         "scopeHint": "Chọn ít nhất một. Token không bao giờ được vượt quá quyền của bạn, và sẽ mất quyền ngay khi bạn mất nó.",
-        "scopeAllHint": "Token có tất cả quyền của vai trò của bạn và sẽ thay đổi khi vai trò thay đổi.",
+        "scopeMcpReadOnlyHint": "Nếu không chọn gì, token chỉ đọc. Để cho phép nó thay đổi, hãy giới hạn token và thêm các quyền ghi.",
         "noPermissions": "Vai trò của bạn không có quyền để cấp cho token. Vui lòng hỏi quản trị viên.",
         "creatingButton": "Đang tạo…",
         "createButton": "Tạo token",

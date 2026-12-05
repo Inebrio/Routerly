@@ -1,0 +1,59 @@
+import { CONFIG_STORE } from '../../../core/tokens.js'
+import type { McpToolEntry } from '../registry.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+
+/** Read tools on the stored configuration. All of them go through the management API (management-client.ts). */
+
+export const getRouterConfigTool: McpToolEntry = {
+  name: 'get_router_config',
+  description:
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Token values are never returned. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    return apiResult(await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`))
+  },
+}
+
+export const listProfilesTool: McpToolEntry = {
+  name: 'list_profiles',
+  description:
+    "List the routing, optimizer and security profiles (id, kind, label, version, builtin, baseId). Use get_profile for the settings of one. Requires the 'profiles:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { kind: { type: 'string', enum: ['routing', 'optimizer', 'security'] } },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'profiles:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { kind } = (input ?? {}) as { kind?: string }
+    const res = await api.request('GET', '/api/profiles', { query: { kind: kind === undefined ? undefined : String(kind) } })
+    if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
+    return jsonResult((res.body as Array<Record<string, unknown>>).map((p) => ({
+      id: p['id'], kind: p['kind'], label: p['label'], version: p['version'], builtin: p['builtin'] === true,
+      ...(p['baseId'] !== undefined ? { baseId: p['baseId'] } : {}),
+    })))
+  },
+}
+
+export const getProfileTool: McpToolEntry = {
+  name: 'get_profile',
+  description: "Get one profile by id with all its settings. Requires the 'profiles:read' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false },
+  scope: 'read',
+  permission: 'profiles:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    // "." and ".." survive encodeURIComponent and would walk the path.
+    if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Profile not found: ${String(id)}`)
+    return apiResult(await api.request('GET', `/api/profiles/${encodeURIComponent(id)}`))
+  },
+}

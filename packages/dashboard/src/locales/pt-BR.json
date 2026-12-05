@@ -1027,7 +1027,17 @@
           "scope": "Escopo",
           "description": "Descrição",
           "sourceModule": "Módulo de origem",
-          "permission": "Permissão"
+          "permission": "Permissão",
+          "availableTo": "Disponível para"
+        },
+        "forLabel": "Ferramentas para",
+        "forPlaceholder": "Todas as ferramentas da sua função",
+        "emptyToken": "Este token não expõe nenhuma ferramenta.",
+        "tokenExpired": "Este token expirou: não pode mais usar nenhuma ferramenta.",
+        "loadFailed": "Falha ao carregar as ferramentas deste token",
+        "access": {
+          "every-token": "Qualquer token MCP",
+          "scoped-token": "Somente tokens com a permissão no escopo"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} permissão",
       "scopeCount_other": "{{count}} permissões",
       "scopeAll": "Todas as suas permissões",
+      "scopeAllReadOnly": "Todas as suas permissões, somente ferramentas de leitura",
+      "legacyRouterTokens": "Também pode criar tokens de roteador (token anterior à mudança)",
       "neverUsed": "Nunca usado",
       "noExpiry": "Sem expiração",
       "expired": "Expirado",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Permissões",
         "limitScope": "Limitar a algumas das minhas permissões",
         "scopeHint": "Escolha pelo menos uma. O token nunca pode fazer mais que você, e perde uma permissão assim que você a perde.",
-        "scopeAllHint": "O token tem todas as permissões do seu papel e segue suas alterações.",
+        "scopeMcpReadOnlyHint": "Sem uma seleção, o token apenas lê. Para permitir que ele altere algo, limite o token e inclua as permissões de escrita.",
         "noPermissions": "Seu papel não tem permissões para conceder a um token. Peça a um administrador.",
         "creatingButton": "Criando…",
         "createButton": "Criar token",

@@ -3393,7 +3393,7 @@ routerly token revoke <token-id>
 |--------|-------------|
 | `--for <audience>` | `api` (management API and CLI, default) or `mcp` (the `/mcp` endpoint) |
 | `--all` | `list`: show tokens of both uses |
-| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions) |
+| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions, [read tools only](../concepts/mcp.md#write-scope)) |
 | `--days <n>` | `create`: validity in days. `api`: 1-365, default 90; `mcp`: optional |
 | `--expires <date>` | `create`: expiry date instead of `--days`, e.g. `2027-01-01` |
 | `--json` | Output raw JSON |
@@ -3412,7 +3412,8 @@ sk-rt-api-8f3c1d...
 
 `list` shows ID, name, use, scope, created, last used and expiry; a token
 expiring within 7 days is marked `(expires in Nd)` and an expired one
-`(expired)`. The raw value is returned once; Routerly stores only its SHA-256
+`(expired)`. An `mcp` token without a scope shows `all yours, read tools only`,
+plus `(+ create_router_token kept)` when it predates that rule. The raw value is returned once; Routerly stores only its SHA-256
 hash. Use an `api` token on another machine with
 `routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer
 token to the management API; it cannot create tokens or change credentials.
@@ -3432,8 +3433,9 @@ exposes to MCP clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, Ope
 OpenClaw, and similar) over `/mcp`, plus the personal tokens those clients
 authenticate with.
 
-MCP is per-user: a token acts as its owner and exposes exactly the tools that
-owner's role permits. `test` and `serve` need one, and resolve it in this
+MCP is per-user: a token acts as its owner, within its scope and the owner's
+role; tools that change configuration need a
+[token with an explicit scope](../concepts/mcp.md#write-scope). `test` and `serve` need one, and resolve it in this
 order:
 
 1. `--token <token>`
@@ -3443,54 +3445,69 @@ order:
 The third path exists because stored tokens are hashed and cannot be read
 back: the CLI can only use a token it has just created. Pass `--token` or
 export `ROUTERLY_MCP_TOKEN` to keep a long-lived token of your own instead.
+The `routerly-cli` token has no scope, so it can only read.
 
 ### `routerly mcp tools`
 
 ```
-routerly mcp tools [--json]
+routerly mcp tools [--token-id <id|name>] [--json]
 ```
 
-List the MCP tools your permissions expose (`GET /api/me/mcp-tools`). A tool
-is listed only when your role holds the permission gating it and its backing
-module is bootstrapped on this instance.
+| Option | Description |
+|--------|-------------|
+| `--token-id <id\|name>` | List exactly what this MCP token of yours can use (what `tools/list` answers to it) |
+| `--json` | Output raw JSON |
+
+Without options, list the tools your permissions open (`GET /api/me/mcp-tools`).
+The **Tokens** column says which of your MCP tokens can use each one: `any`, or
+`scoped only` for tools that change configuration. A tool is listed only when
+your role holds its permission and its backing module is bootstrapped.
 
 ```bash
 routerly mcp tools
 ```
 ```
-┌──────────────────────────────┬───────┬────────────────────────┬──────────────┐
-│ Name                         │ Scope │ Module                 │ Permission   │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ list_models                  │ read  │ catalog.registry       │ model:read   │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_model                    │ read  │ catalog.registry       │ model:read   │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ route_preview                │ read  │ routing.router         │ router:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_usage_summary            │ read  │ usage.tracker          │ report:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_budget_status            │ read  │ cost.budget            │ report:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_metrics_snapshot         │ read  │ observability.registry │ report:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_model_health             │ read  │ usage.tracker          │ report:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ list_routers                 │ read  │ config.store           │ router:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ get_router                   │ read  │ config.store           │ router:read  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ create_router_token          │ write │ config.store           │ token:write  │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ toggle_model                 │ write │ config.store           │ router:write │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ set_router_quota_last_resort │ write │ config.store           │ router:write │
-├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
-│ reorder_router_models        │ write │ config.store           │ router:write │
-└──────────────────────────────┴───────┴────────────────────────┴──────────────┘
+┌──────────────────────────────┬───────┬────────────────────────┬───────────────┬─────────────┐
+│ Name                         │ Scope │ Module                 │ Permission    │ Tokens      │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ list_models                  │ read  │ catalog.registry       │ model:read    │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_model                    │ read  │ catalog.registry       │ model:read    │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ route_preview                │ read  │ routing.router         │ router:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_usage_summary            │ read  │ usage.tracker          │ report:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_budget_status            │ read  │ cost.budget            │ report:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_metrics_snapshot         │ read  │ observability.registry │ report:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_model_health             │ read  │ usage.tracker          │ report:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ list_routers                 │ read  │ config.store           │ router:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_router                   │ read  │ config.store           │ router:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_router_config            │ read  │ config.store           │ router:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ list_profiles                │ read  │ config.store           │ profiles:read │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ get_profile                  │ read  │ config.store           │ profiles:read │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ create_router_token          │ write │ config.store           │ token:write   │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ toggle_model                 │ write │ config.store           │ router:write  │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ set_router_quota_last_resort │ write │ config.store           │ router:write  │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
+│ reorder_router_models        │ write │ config.store           │ router:write  │ scoped only │
+└──────────────────────────────┴───────┴────────────────────────┴───────────────┴─────────────┘
 ```
 
 A role holding none of these permissions gets
-`No MCP tool is available to your role.`
+`No MCP tool is available to your role.`; a token that can use nothing,
+`No MCP tool is available to this token.` An unknown `--token-id` exits 1 with
+`MCP token "<value>" not found.`
 
 ### `routerly mcp test`
 
@@ -3522,7 +3539,8 @@ routerly mcp test get_model --input '{"id":"openai/gpt-5.2"}'
 - `--input` is not valid JSON: `Error: --input must be valid JSON.` (checked before any network call or token minting)
 - Token unknown or revoked: `Error: Invalid MCP token.`
 - Token past its expiry: `Error: MCP token expired.`
-- Role lacks the tool's permission: `Error: Permission denied: <permission> is required to call <tool>.`
+- Role or scope lacks the tool's permission: `Error: Permission denied: <permission> is required to call <tool>.`
+- Write tool with a token without a scope (including the CLI's own): `Error: Permission denied: <tool> changes configuration and this token has no explicit permission scope. …`
 - Tool call fails (e.g. unknown id): the tool's `isError` message, printed to stderr
 
 ### `routerly mcp serve`
@@ -3536,6 +3554,8 @@ Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
 [Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
+For tools that change configuration give it a
+[scoped token](../concepts/mcp.md#write-scope).
 
 | Option | Description |
 |--------|-------------|

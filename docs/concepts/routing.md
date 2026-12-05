@@ -277,6 +277,8 @@ Asks a [decision model](decision-providers.md) how well every candidate fits the
 | `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
 | `intents` | none | Mode `intents` only: a map from intent name to `{ "examples": [...], "candidate_models": [...] }`, the same shape as the [`semantic-intent`](#semantic-intent) intents. |
 
+**What the decision model reads (mode `models`).** For each candidate: its provider, its price (base and usable tiers, "free" at 0, "price not tracked" when missing), its capabilities, its context window and the operator guidance (cut at 400 characters), never credentials or endpoints. Routers that already run `decision` send these facts from this version on, so their scores can change; no policy is switched on by the upgrade.
+
 **Mode `intents`.** The decision model answers one question: which intent the request belongs to, one option per intent (its name and examples, cut at 600 characters) or none. The intents are the operator's words, so the same intents can serve `semantic-intent` as well; that policy is not changed. Then:
 
 - an intent recognised with a confidence at or above `minConfidence` **excludes** the candidates that are not in its `candidate_models`; the candidates left keep the same point, so the choice among them stays with the other policies (cheapest, performance, and so on);
@@ -289,17 +291,17 @@ Asks a [decision model](decision-providers.md) how well every candidate fits the
     "development": { "examples": ["fix this function"], "candidate_models": ["openai/gpt-4o"] } } }
 ```
 
-**Abstention (mode `models`).** When it cannot judge, the policy gives every candidate the same score: the engine ignores it and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+**Abstention.** When it cannot judge, the policy gives no point to any candidate: it returns no `routing` and lists every candidate in `unscored` with the reason code (no point, no penalty), the trace shows that reason instead of a score, and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
 
 - `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
 - `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
 - `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
 
-The reasons of mode `intents` are listed above. In both modes the trace entry `decision-policy:result` carries `mode`, the model that answered, the confidence and the threshold in force, and the tokens of the call.
+Mode `intents` abstains the same way, with the reasons listed above (`uncertain`, `no_intent`, `no_candidate`, `unavailable`, `skipped`). In both modes the trace entry `decision-policy:result` carries `mode`, the model that answered, the confidence and the threshold in force, and the tokens of the call.
 
 **Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
 
-**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, routing guidance (at most 400 characters) and capabilities. Mode `intents` sends the same request text, and the names and examples of the intents instead of the candidates. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, provider, price (base and tiers), capabilities, context window and routing guidance (at most 400 characters), never credentials or endpoints. Mode `intents` sends the same request text, and the names and examples of the intents instead of the candidates. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
 
 This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
 
@@ -549,7 +551,7 @@ Notes:
 
 - A deterministic client error (400, 401, 403, 404, 422) is never retried, whatever the strategy: the request itself is wrong.
 - Streaming requests fail over only before the first chunk is sent; once bytes reached the client nothing is retried.
-- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason). It never contains request content or credentials, and no header or payload on the wire changes.
+- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a [quota model](#quota-models-last-quotalastresort)). It never contains request content or credentials, and no header or payload on the wire changes.
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
 
@@ -559,7 +561,7 @@ Keep the same model for every tool step of a task, on all protocols (Chat Comple
 
 When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one task can take several tool steps. Routed one by one, a `llm` policy calls the routing model again and a different model may answer inside the same task, losing the prompt cache of the previous one. With `keepModelInToolLoop` on, a request that carries a tool result is served by the model that answered the previous step, with no scoring and no routing-model call; the other models stay as fallback. Router kind only (not orchestrator or passthrough). Known limitation: a router that is called as a candidate of an orchestrator does not keep the model yet, so each of its tool steps is routed again (`released`, `no_memory`).
 
-**How a step is recognised.** Chat Completions sends the result as a `tool` message, Messages as a `tool_result` block, Responses as a `function_call_output` (converted to chat before routing). A task starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a task, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same task. Cache markers or reminders that change between steps do not change the task either, so no conversation id is needed.
+**How a step is recognised.** Chat Completions sends the result as a `tool` message, Messages as a `tool_result` block, Responses as a `function_call_output` (converted to chat before routing). A task starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a task, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same task. Cache markers or reminders that change between steps do not change the task either, and a content sent once as a single text block and later as a plain string (Claude Code does this when its cache marker moves) is the same content, so no conversation id is needed.
 
 **What is remembered.** The model that actually answered the step: a candidate that failed is never remembered, so when the kept model fails and a fallback answers, the following steps keep the fallback. A kept step reuses the call decision of the task's first step and asks no policy again. The memory is in `data/tool-loop.json`, so a restart does not lose it; each entry expires one hour after its last use. If the remembered model is gone, excluded by privacy, resilience, limits or the price ceiling, its connection breaker is open, or nothing was remembered, normal routing applies.
 

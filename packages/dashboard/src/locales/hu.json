@@ -1027,7 +1027,17 @@
           "scope": "Hatáskör",
           "description": "Leírás",
           "sourceModule": "Forrásmodul",
-          "permission": "Engedély"
+          "permission": "Engedély",
+          "availableTo": "Elérhető"
+        },
+        "forLabel": "Eszközök ehhez",
+        "forPlaceholder": "A szerepkörének összes eszköze",
+        "emptyToken": "Ez a token nem tesz elérhetővé eszközt.",
+        "tokenExpired": "Ez a token lejárt: többé nem használhat eszközt.",
+        "loadFailed": "Nem sikerült betölteni a token eszközeit",
+        "access": {
+          "every-token": "Minden MCP token",
+          "scoped-token": "Csak az a token, amelynek hatókörében szerepel a jogosultság"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} jogosultság",
       "scopeCount_other": "{{count}} jogosultság",
       "scopeAll": "Minden jogosultságod",
+      "scopeAllReadOnly": "Minden jogosultsága, csak olvasó eszközök",
+      "legacyRouterTokens": "Router tokeneket is létrehozhat (a változás előtt készült token)",
       "neverUsed": "Sosem használt",
       "noExpiry": "Nincs lejárat",
       "expired": "Lejárt",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Jogosultságok",
         "limitScope": "Csak az engedélyeim egy részére korlátozva",
         "scopeHint": "Válasszon legalább egyet. A token soha nem tehet többet, mint Ön, és elveszít egy jogosultságot, amint Ön is elveszíti.",
-        "scopeAllHint": "A token az Ön szerepkörének összes engedélyét megkapja, és követi annak változásait.",
+        "scopeMcpReadOnlyHint": "Kijelölés nélkül a token csak olvas. Ha módosítást is engedélyezne neki, korlátozza a tokent, és vegye fel az írási jogosultságokat.",
         "noPermissions": "Az Ön szerepkörének nincs olyan jogosultsága, amelyet tokennek adhatna. Kérjen segítséget egy rendszergazdától.",
         "creatingButton": "Létrehozás…",
         "createButton": "Token létrehozása",

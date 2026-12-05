@@ -1027,7 +1027,17 @@
           "scope": "Saklaw",
           "description": "Paglalarawan",
           "sourceModule": "Modyul na pinagmulan",
-          "permission": "Permiso"
+          "permission": "Permiso",
+          "availableTo": "Magagamit ng"
+        },
+        "forLabel": "Mga tool para sa",
+        "forPlaceholder": "Lahat ng tool ng iyong tungkulin",
+        "emptyToken": "Walang inilalantad na tool ang token na ito.",
+        "tokenExpired": "Nag-expire na ang token na ito: hindi na ito makakagamit ng anumang tool.",
+        "loadFailed": "Hindi na-load ang mga tool ng token na ito",
+        "access": {
+          "every-token": "Bawat MCP token",
+          "scoped-token": "Mga token lang na may pahintulot sa saklaw"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} na pahintulot",
       "scopeCount_other": "{{count}} na mga pahintulot",
       "scopeAll": "Lahat ng iyong mga pahintulot",
+      "scopeAllReadOnly": "Lahat ng iyong pahintulot, mga tool sa pagbasa lang",
+      "legacyRouterTokens": "Maaari ring gumawa ng mga token ng router (token na ginawa bago ang pagbabago)",
       "neverUsed": "Hindi pa nagagamit",
       "noExpiry": "Walang expiration",
       "expired": "Nag-expire na",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Mga pahintulot",
         "limitScope": "Limitahan sa ilan sa aking mga pahintulot",
         "scopeHint": "Piliin ang hindi bababa sa isa. Hindi kailanman gagawa ang token ng higit pa kaysa sa kaya mo, at mawawala ang pahintulot kapag nawala rin sa iyo.",
-        "scopeAllHint": "May lahat ng pahintulot ang token na naaayon sa iyong role, at sumusunod ito kapag nagbago ito.",
+        "scopeMcpReadOnlyHint": "Kung walang pinili, nagbabasa lang ang token. Para makapagbago ito, limitahan ang token at isama ang mga pahintulot sa pagsulat.",
         "noPermissions": "Walang pahintulot ang iyong role na maibigay sa token. Kumunsulta sa administrador.",
         "creatingButton": "Lumilikha…",
         "createButton": "Gumawa ng token",

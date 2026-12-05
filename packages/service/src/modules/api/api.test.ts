@@ -16807,7 +16807,7 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
     expect(created.json().quotaPriority).toBe(true)
     const on = await call('PUT', { quotaPriority: true })
     expect(on.json().quotaPriority).toBe(true)
-    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBeUndefined()
+    expect((await call('PUT', { name: 'R2' })).json().quotaPriority).toBe(false)
   })
 
   it('rejects a non-boolean with 400 validation_failed on POST and PUT', async () => {
@@ -16835,7 +16835,7 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
   it('drops a stored quotaPriority when the router leaves kind router', async () => {
     const res = await call('PUT', { kind: 'orchestrator' }, adminUser, { quotaPriority: true })
     expect(res.statusCode).toBe(200)
-    expect(res.json().quotaPriority).toBeUndefined()
+    expect(res.json().quotaPriority).toBe(false)
     expect((await call('PUT', { name: 'R2' }, adminUser, { quotaPriority: true })).json().quotaPriority).toBe(true)
   })
 

@@ -14,6 +14,7 @@ import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
+import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughOptions, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
@@ -277,29 +278,42 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     const allModels = await listEffectiveModels()
 
     const moderation = createModerationFallback(ctx, 'anthropic')
+    // The primary is the first candidate attempted; a fallback event needs it to have failed (ROUT-1063).
+    let primaryModelId: string | undefined
+    let primaryFailed = false
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
       const model = allModels.find((m) => m.id === candidate.model)
       if (!model) return false
       if (moderation.skip(model)) return false
+      if (!primaryModelId) primaryModelId = model.id
       ctx.attempt = { model, candidate }
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget
       if (ctx.result) return true
       if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)
-      if (ctx.result && await moderation.inspect(model)) return false
-      if (ctx.result) { forgetUpstreamError(ctx.router.id); moderation.onSuccess(model); return true }
+      if (ctx.result && await moderation.inspect(model)) {
+        if (model.id === primaryModelId) primaryFailed = true
+        return false
+      }
+      if (ctx.result) {
+        forgetUpstreamError(ctx.router.id)
+        moderation.onSuccess(model)
+        if (primaryFailed && primaryModelId && model.id !== primaryModelId) await reportFallbackUsed(ctx, primaryModelId, model)
+        return true
+      }
       // The fault (if any) was already recorded once by handleProviderResult inside
       // llmChat/llmStream — the single authoritative recorder. Here it is only read into the
       // request's exhaustion log, before the stash is cleared (ROUT-1002).
       recordAttemptFailure(ctx, model)
       if (moderation.onFailure(model)) return true
+      if (model.id === primaryModelId) primaryFailed = true
       // The loop only advances to the next candidate here.
       return takeAttemptFailure(ctx)
     }, () => {
-      // Exhausted, no events on the Anthropic lane (decision #8).
+      // Exhausted: no `routing.no_candidates` event on the Anthropic lane (decision #8, kept).
       ctx.result = moderation.exhausted() ?? exhaustionOf(ctx).decide('anthropic', 'All candidate models are budget-exhausted or unavailable.')
-    }, laneFallbackOptions(ctx))
+    }, laneFallbackOptions(ctx, allModels))
   },
 }
 

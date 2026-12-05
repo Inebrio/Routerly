@@ -68,7 +68,8 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { localLoginDisabled } from '../sso/local-login.js';
-import { authenticateToken, recordTokenUse, audienceOf, routerScope } from '../tokens/tokens.js';
+import { authenticateToken, authenticateTokenById, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
+import { consumeInternalKey, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
@@ -598,6 +599,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     securityEnabled: router.securityEnabled === true,
     // ROUT-1075: always explicit; absent reads as false.
     keepModelInToolLoop: router.keepModelInToolLoop === true,
+    // ROUT-1093: always explicit, like the switches around it; absent reads as false.
+    quotaPriority: router.quotaPriority === true,
     // ROUT-1065: always explicit; absent (every router stored before) reads as false.
     allowCacheRewrites: router.allowCacheRewrites === true,
     allowCostlierModels: router.allowCostlierModels === true,
@@ -605,6 +608,11 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
+}
+
+/** Token metadata of a router is listed only for callers who can read or manage tokens. */
+function showsTokens(req: FastifyRequest): boolean {
+  return (['token:read', 'token:write', 'router:write'] as Permission[]).some(p => req.dashUser?.permissions.includes(p));
 }
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
@@ -1010,20 +1018,39 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const jwtToken = authHeader.slice(7);
 
-    if (audienceOf(jwtToken) === 'api') {
-      // Automation token: scope ∩ owner's role. It may not mint tokens, change credentials or touch 2FA.
-      const auth = await authenticateToken(jwtToken, 'api');
-      if (!auth.ok) return auth.reason === 'suspended' ? suspended() : unauth();
+    // A request authenticated by a personal token: an API token, or an MCP tool calling in-process.
+    // It acts with scope ∩ owner's role and may not mint tokens, change credentials or touch 2FA.
+    // Answers true when the request may go on; otherwise the refusal has been sent.
+    const refused = (auth: { reason: string }) => (auth.reason === 'suspended' ? suspended() : unauth());
+    const actAsToken = async (auth: Extract<TokenAuth, { ok: true }>): Promise<boolean> => {
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
-        return reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
+        reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
+        return false;
       }
       req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
       const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
       if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
-        return notAssigned(reply);
+        notAssigned(reply);
+        return false;
       }
       if (auth.token.expiresAt) req.tokenExpiresAt = auth.token.expiresAt;
+      return true;
+    };
+
+    if (jwtToken.startsWith(INTERNAL_KEY_PREFIX)) {
+      // MCP in-process call (ROUT-1093). The use of the token is already recorded at the MCP entry.
+      const call = consumeInternalKey(jwtToken, req.method, req.url);
+      if (!call) return unauth();
+      const auth = await authenticateTokenById(call.userId, call.tokenId);
+      if (!auth.ok) return refused(auth);
+      return (await actAsToken(auth)) ? undefined : reply;
+    }
+
+    if (audienceOf(jwtToken) === 'api') {
+      const auth = await authenticateToken(jwtToken, 'api');
+      if (!auth.ok) return refused(auth);
+      if (!(await actAsToken(auth))) return reply;
       void recordTokenUse(`${req.method} ${req.url}`, auth.user, auth.token);
       return;
     }
@@ -1759,11 +1786,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:read', reply)) return;
     const routers = await readConfig('routers');
-    // Token metadata is listed only for callers who can read or manage tokens.
-    const showTokens = ['token:read', 'token:write', 'router:write'].some(p => req.dashUser?.permissions.includes(p as Permission));
+    const showTokens = showsTokens(req);
     // Strip the full token; clients use tokenSnippet for display. Orchestrators
     // additionally get their candidates opacity-limited (AC7).
     return reply.send(await Promise.all(routers.filter(p => inRouterScope(req, p.id)).map(p => toRouterResponse(p, routers, showTokens))));
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
+    if (!requirePerm(req, 'router:read', reply)) return;
+    const routers = await readConfig('routers');
+    const router = routers.find(p => p.id === req.params.id);
+    if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    if (!inRouterScope(req, router.id)) return notAssigned(reply);
+    return reply.send(await toRouterResponse(router, routers, showsTokens(req)));
   });
 
   fastify.post<{

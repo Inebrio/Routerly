@@ -1027,7 +1027,17 @@
           "scope": "Ambito",
           "description": "Descrizione",
           "sourceModule": "Modulo di origine",
-          "permission": "Permesso"
+          "permission": "Permesso",
+          "availableTo": "Disponibile per"
+        },
+        "forLabel": "Strumenti per",
+        "forPlaceholder": "Tutti gli strumenti del tuo ruolo",
+        "emptyToken": "Questo token non espone alcuno strumento.",
+        "tokenExpired": "Questo token è scaduto: non può più usare alcuno strumento.",
+        "loadFailed": "Impossibile caricare gli strumenti di questo token",
+        "access": {
+          "every-token": "Ogni token MCP",
+          "scoped-token": "Solo token con il permesso nell'ambito"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} permesso",
       "scopeCount_other": "{{count}} permessi",
       "scopeAll": "Tutti i tuoi permessi",
+      "scopeAllReadOnly": "Tutti i tuoi permessi, solo strumenti di lettura",
+      "legacyRouterTokens": "Può anche creare token dei router (token precedente alla modifica)",
       "neverUsed": "Mai usato",
       "noExpiry": "Senza scadenza",
       "expired": "Scaduto",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Permessi",
         "limitScope": "Limita ad alcuni dei miei permessi",
         "scopeHint": "Sceglierne almeno uno. Il token non può mai fare più di te e perde un permesso appena lo perdi tu.",
-        "scopeAllHint": "Il token ha tutti i permessi del tuo ruolo e li segue se cambiano.",
+        "scopeMcpReadOnlyHint": "Senza una selezione il token legge soltanto. Per permettergli di modificare qualcosa, limita il token e includi i permessi di scrittura.",
         "noPermissions": "Il tuo ruolo non ha permessi da dare a un token. Chiedi a un amministratore.",
         "creatingButton": "Creazione…",
         "createButton": "Crea token",

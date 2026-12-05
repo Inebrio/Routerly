@@ -1027,7 +1027,17 @@
           "scope": "Ruang lingkup",
           "description": "Deskripsi",
           "sourceModule": "Modul sumber",
-          "permission": "Izin"
+          "permission": "Izin",
+          "availableTo": "Tersedia untuk"
+        },
+        "forLabel": "Alat untuk",
+        "forPlaceholder": "Semua alat peranan anda",
+        "emptyToken": "Token ini tidak menyediakan sebarang alat.",
+        "tokenExpired": "Token ini telah tamat tempoh: ia tidak lagi boleh menggunakan sebarang alat.",
+        "loadFailed": "Gagal memuatkan alat token ini",
+        "access": {
+          "every-token": "Setiap token MCP",
+          "scoped-token": "Hanya token dengan kebenaran dalam skopnya"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} kebenaran",
       "scopeCount_other": "{{count}} kebenaran",
       "scopeAll": "Semua kebenaran anda",
+      "scopeAllReadOnly": "Semua kebenaran anda, alat baca sahaja",
+      "legacyRouterTokens": "Juga boleh mencipta token penghala (token dicipta sebelum perubahan)",
       "neverUsed": "Tidak pernah digunakan",
       "noExpiry": "Tiada tarikh tamat",
       "expired": "Telah tamat tempoh",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Kebenaran",
         "limitScope": "Hadkan kepada beberapa kebenaran saya",
         "scopeHint": "Pilih sekurang-kurangnya satu. Token tidak pernah boleh melakukan lebih daripada yang anda boleh lakukan, dan kehilangan kebenaran sebaik sahaja anda kehilangannya.",
-        "scopeAllHint": "Token mempunyai semua kebenaran peranan anda, dan mengikuti perubahan peranan tersebut.",
+        "scopeMcpReadOnlyHint": "Tanpa pilihan, token hanya membaca. Untuk membenarkannya mengubah sesuatu, hadkan token dan sertakan kebenaran tulis.",
         "noPermissions": "Peranan anda tidak mempunyai kebenaran untuk diberikan kepada token. Sila minta pentadbir.",
         "creatingButton": "Sedang mencipta…",
         "createButton": "Cipta token",

@@ -1027,7 +1027,17 @@
           "scope": "Rozsah",
           "description": "Popis",
           "sourceModule": "Zdrojový modul",
-          "permission": "Oprávnenie"
+          "permission": "Oprávnenie",
+          "availableTo": "Dostupné pre"
+        },
+        "forLabel": "Nástroje pre",
+        "forPlaceholder": "Všetky nástroje vašej roly",
+        "emptyToken": "Tento token nesprístupňuje žiadny nástroj.",
+        "tokenExpired": "Platnosť tokenu vypršala: už nemôže používať žiadny nástroj.",
+        "loadFailed": "Nástroje tohto tokenu sa nepodarilo načítať",
+        "access": {
+          "every-token": "Každý token MCP",
+          "scoped-token": "Iba tokeny s oprávnením v rozsahu"
         }
       },
       "connect": {
@@ -1105,6 +1115,8 @@
       "scopeCount_one": "{{count}} oprávnenie",
       "scopeCount_other": "{{count}} oprávnení",
       "scopeAll": "Všetky vaše oprávnenia",
+      "scopeAllReadOnly": "Všetky vaše oprávnenia, iba nástroje na čítanie",
+      "legacyRouterTokens": "Môže tiež vytvárať tokeny routerov (token vytvorený pred zmenou)",
       "neverUsed": "Nikdy nepoužité",
       "noExpiry": "Bez expirácie",
       "expired": "Expirované",
@@ -1148,7 +1160,7 @@
         "scopeLabel": "Oprávnenia",
         "limitScope": "Obmedziť na niektoré z mojich oprávnení",
         "scopeHint": "Vyberte aspoň jedno. Token nikdy nemôže mať viac práv ako vy, a stratí oprávnenie hneď, ako ho stratíte vy.",
-        "scopeAllHint": "Token má všetky oprávnenia vašej roly a sleduje jej zmeny.",
+        "scopeMcpReadOnlyHint": "Bez výberu token iba číta. Ak má niečo meniť, obmedzte token a zahrňte oprávnenia na zápis.",
         "noPermissions": "Vaša rola nemá oprávnenia, ktoré by mohla tokenu udeliť. Požiadajte správcu.",
         "creatingButton": "Vytváram…",
         "createButton": "Vytvoriť token",
