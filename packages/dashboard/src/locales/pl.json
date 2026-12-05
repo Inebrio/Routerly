@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nie jest pobrany, więc ten krok jest pomijany przy każdym żądaniu. Pobierz go lub wybierz inny.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Spróbuj ponownie",
-      "startFailed": "Nie udało się rozpocząć pobierania"
+      "startFailed": "Nie udało się rozpocząć pobierania",
+      "cacheSafety": {
+        "tail-only": "Tylko nowe wiadomości",
+        "moves-prefix": "Przesuwa prefiks"
+      },
+      "cacheHint": "W modelach z pamięcią podręczną promptu kroki przesuwające prefiks są pomijane, chyba że router pozwala na przepisanie pamięci podręcznej."
     },
     "routingPolicies": {
       "title": "Polityki routingu",
@@ -749,6 +754,20 @@
         "routerResponse": "Odpowiedź routera",
         "modelRequest": "Żądanie do modelu",
         "modelResponse": "Odpowiedź modelu"
+      },
+      "optimizerCache": {
+        "title": "Pamięć podręczna promptu",
+        "mode": {
+          "protected": "Prefiks zachowany",
+          "rewrite": "Przepisywanie dozwolone"
+        },
+        "reused": "Wiadomości wysłane jak poprzednio",
+        "fresh": "Nowe wiadomości",
+        "mayBeLost": "Ten router pozwala przepisywać pamięć podręczną: zapisany prefiks może zostać utracony."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Pominięto, aby zachować pamięć podręczną promptu: ten krok przepisuje początek rozmowy.",
+        "no-new-messages": "Brak nowych wiadomości: wszystko zostało już wysłane."
       },
       "promotionGuard": {
         "title": "Bez przejścia na droższy model",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Zmiana, którą wytworzyła ta faza, została wycofana, więc prompt dotarł do następnej fazy niezmieniony.",
           "skipped": "Ta faza nie uruchomiła się: {{reason}}",
           "unchanged": "Ta faza pozostawiła prompt niezmieniony."
-        }
+        },
+        "skipPromptCache": "przepisałby początek rozmowy i pamięć podręczna promptu zostałaby utracona"
       },
       "errors": {
         "assignFailed": "Nie udało się przypisać profilu optymalizatora",

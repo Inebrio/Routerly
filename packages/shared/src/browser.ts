@@ -77,6 +77,8 @@ export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js'
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,
@@ -84,6 +86,8 @@ export {
 } from './types/optimizers.js';
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
   OptimizerId,
   OptimizerResult,
   OptimizerStep,

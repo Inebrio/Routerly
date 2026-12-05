@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nie je stiahnutý, takže sa tento krok preskočí pri každom požiadavke. Stiahnite ho alebo si vyberte iný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Skús znova",
-      "startFailed": "Nepodarilo sa začať sťahovanie"
+      "startFailed": "Nepodarilo sa začať sťahovanie",
+      "cacheSafety": {
+        "tail-only": "Len nové správy",
+        "moves-prefix": "Posúva prefix"
+      },
+      "cacheHint": "Pri modeloch s vyrovnávacou pamäťou promptu sa kroky, ktoré posúvajú prefix, preskočia, ak router nepovoľuje prepis vyrovnávacej pamäte."
     },
     "routingPolicies": {
       "title": "Politiky smerovaniia",
@@ -749,6 +754,20 @@
         "routerResponse": "Odpoveď routera",
         "modelRequest": "Požiadavka na model",
         "modelResponse": "Odpoveď modelu"
+      },
+      "optimizerCache": {
+        "title": "Vyrovnávacia pamäť promptu",
+        "mode": {
+          "protected": "Prefix zachovaný",
+          "rewrite": "Prepis povolený"
+        },
+        "reused": "Správy odoslané ako predtým",
+        "fresh": "Nové správy",
+        "mayBeLost": "Tento router povoľuje prepis vyrovnávacej pamäte: uložený prefix sa môže stratiť."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Preskočené na zachovanie vyrovnávacej pamäte promptu: tento krok prepisuje začiatok konverzácie.",
+        "no-new-messages": "Žiadne nové správy: všetko už bolo odoslané."
       },
       "promotionGuard": {
         "title": "Bez povýšenia",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Zmena, ktorú tento krok vyrobil, bola vrátená späť, takže výzva dosiahla ďalší krok bez zmeny.",
           "skipped": "Tento krok nebeží: {{reason}}",
           "unchanged": "Tento krok nechal výzvu bez zmeny."
-        }
+        },
+        "skipPromptCache": "prepísal by začiatok konverzácie a vyrovnávacia pamäť promptu by sa stratila"
       },
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",

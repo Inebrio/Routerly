@@ -1518,7 +1518,7 @@ export const deleteExperiment = (id: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Optimizers ────────────────────────────────────────────────────────────
-import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
+import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerCacheMode, OptimizerId, OptimizerStep } from '@routerly/shared';
 export type { OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
 
 export interface InstalledOptimizer {
@@ -1539,6 +1539,8 @@ export interface OptimizerPreviewStep {
   rolledBack?: boolean;
   /** Why a step that saved nothing never ran, in the operator's words. */
   skipReason?: string;
+  /** Set when the step is skipped to keep a provider's prompt cache. */
+  skipCode?: 'prompt-cache';
 }
 
 export interface OptimizerPreviewResult {
@@ -1549,6 +1551,8 @@ export interface OptimizerPreviewResult {
   pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
+  /** How prompt cache affects the pipeline for this model or router. */
+  cacheMode?: OptimizerCacheMode;
 }
 
 export const previewOptimizers = (body: {

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} er ikke lastet ned, så dette steget hoppes over for hver forespørsel. Last det ned, eller velg ett som er.",
       "progressOf": "{{loaded}} av {{total}} MB",
       "retry": "Prøv igjen",
-      "startFailed": "Kunne ikke starte nedlastingen"
+      "startFailed": "Kunne ikke starte nedlastingen",
+      "cacheSafety": {
+        "tail-only": "Bare nye meldinger",
+        "moves-prefix": "Flytter prefikset"
+      },
+      "cacheHint": "På modeller med ledetekstbuffer hoppes trinn som flytter prefikset over, med mindre ruteren tillater omskriving av bufferen."
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -749,6 +754,20 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "optimizerCache": {
+        "title": "Ledetekstbuffer",
+        "mode": {
+          "protected": "Prefikset beholdt",
+          "rewrite": "Omskriving tillatt"
+        },
+        "reused": "Meldinger sendt som før",
+        "fresh": "Nye meldinger",
+        "mayBeLost": "Denne ruteren tillater omskriving av bufferen: det bufrede prefikset kan gå tapt."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Hoppet over for å beholde ledetekstbufferen: dette trinnet skriver om starten av samtalen.",
+        "no-new-messages": "Ingen nye meldinger: alt var allerede sendt."
       },
       "promotionGuard": {
         "title": "Ingen oppgradering",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Endringen dette trinnet produserte ble rullet tilbake, så meldingen nådde neste trinn uendret.",
           "skipped": "Dette trinnet kjørte ikke: {{reason}}",
           "unchanged": "Dette trinnet gjorde ikke meldingen uendret."
-        }
+        },
+        "skipPromptCache": "det ville skrive om starten av samtalen, og ledetekstbufferen ville gå tapt"
       },
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
