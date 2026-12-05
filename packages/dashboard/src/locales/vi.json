@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
       "progressOf": "{{loaded}} trong {{total}} MB",
       "retry": "Thử lại",
-      "startFailed": "Không thể bắt đầu tải xuống"
+      "startFailed": "Không thể bắt đầu tải xuống",
+      "cacheSafety": {
+        "tail-only": "Chỉ tin nhắn mới",
+        "moves-prefix": "Làm dịch tiền tố"
+      },
+      "cacheHint": "Với mô hình có bộ nhớ đệm prompt, các bước làm dịch tiền tố sẽ bị bỏ qua trừ khi router cho phép ghi lại bộ nhớ đệm."
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -541,7 +546,19 @@
         "pii": "PII",
         "optimizers": "Trình tối ưu hóa",
         "routerOverhead": "Tính chế độ bộ định tuyến",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Token",
+        "cached": "Đã cache",
+        "latency": "Độ trễ",
+        "ttft": "TTFT",
+        "speed": "Tốc độ",
+        "calls": "lượt gọi",
+        "cost": "chi phí",
+        "outcome": "kết quả",
+        "model": "mô hình",
+        "steps": "bước",
+        "saved": "tiết kiệm",
+        "checks": "kiểm tra"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -556,14 +573,21 @@
       "cacheHit": "BẮT ĐƯỢC CACHE",
       "ttlExtended": "TTL được mở rộng",
       "model": "Mô hình",
+      "resolvedModel": "Phân giải thành",
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
-      "toolLoopKept": {
-        "title": "Cùng một mô hình trong khi dùng công cụ",
-        "text": "Kết quả công cụ của lượt này được gửi tới mô hình đã chọn ở vòng đầu: {{model}}."
+      "toolLoop": {
+        "task": "Dấu vân tay tác vụ",
+        "kept": "Bước này vẫn ở {{model}}.",
+        "releasedNoMemory": "Không có mô hình nào được ghi nhớ cho tác vụ (chưa lưu gì, hoặc không dùng quá 1 giờ): đã định tuyến lại.",
+        "releasedNotEligible": "{{model}} không thể phục vụ (đã bị xóa, hoặc bị loại do quyền riêng tư, khả năng phục hồi, giới hạn hoặc trần giá): đã định tuyến lại.",
+        "releasedNoAnchor": "Thiếu tin nhắn người dùng mở đầu tác vụ: không ghi nhớ gì.",
+        "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
+        "failedError": "{{model}} trả về lỗi.",
+        "failedBudget": "{{model}} đã vượt ngân sách."
       },
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "policyScores": "ĐIỂM CHÍNH SÁCH",
@@ -656,6 +680,9 @@
         "skipped": "không hỏi mô hình quyết định ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Yêu cầu có công cụ",
+        "toolCalls": "Lượt gọi có công cụ",
+        "toolErrorRate": "Tỷ lệ lỗi với công cụ",
         "window": "Cửa sổ",
         "expected": "Dự kiến sử dụng",
         "used": "Đã sử dụng",
@@ -685,6 +712,13 @@
         "no_signal": "không chính sách nào phân biệt được các ứng viên"
       },
       "providerError": "Phản hồi của nhà cung cấp",
+      "compat": {
+        "title": "Đã tắt suy luận",
+        "reason": {
+          "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
+          "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
+        }
+      },
       "quota": {
         "sourceMeasured": "Đo bằng Routerly",
         "demotesTitle": "Các mô hình được đưa xuống cuối",
@@ -701,7 +735,15 @@
         "sourceDeclared": "Khai báo",
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
-        "sourceHeader": "Tiêu đề nhà cung cấp"
+        "sourceHeader": "Tiêu đề nhà cung cấp",
+        "lastResortTitle": "Mô hình theo hạn ngạch xếp cuối",
+        "lastResortBy": "Tiêu hao hạn ngạch: {{reason}}",
+        "lastResortLabel": "mô hình theo hạn ngạch xếp cuối",
+        "reason": {
+          "subscription": "gói đăng ký",
+          "flag": "đánh dấu là theo hạn ngạch",
+          "declared-window": "cửa sổ hạn ngạch đã khai báo"
+        }
       },
       "decisionPolicy": {
         "abstained": "Đã không hành động",
@@ -721,6 +763,31 @@
         "routerResponse": "Phản hồi của router",
         "modelRequest": "Yêu cầu tới mô hình",
         "modelResponse": "Phản hồi của mô hình"
+      },
+      "optimizerCache": {
+        "title": "Bộ nhớ đệm prompt",
+        "mode": {
+          "protected": "Giữ nguyên tiền tố",
+          "rewrite": "Cho phép ghi lại"
+        },
+        "reused": "Tin nhắn gửi như trước",
+        "fresh": "Tin nhắn mới",
+        "mayBeLost": "Router này cho phép ghi lại bộ nhớ đệm: tiền tố đã lưu đệm có thể bị mất."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Bỏ qua để giữ bộ nhớ đệm prompt: bước này viết lại phần đầu cuộc trò chuyện.",
+        "no-new-messages": "Không có tin nhắn mới: mọi thứ đã được gửi."
+      },
+      "promotionGuard": {
+        "title": "Không nâng cấp",
+        "requested": "Mô hình được yêu cầu",
+        "matched": "Mô hình của bộ định tuyến này",
+        "ceiling": "Trần giá (trung bình đầu vào và đầu ra)",
+        "perMillion": "{{price}} cho 1M token",
+        "unknown": "Không rõ giá",
+        "noCeiling": "Mô hình được yêu cầu không có giá: không mô hình nào bị loại.",
+        "excluded": "Bị loại vì đắt hơn",
+        "keptUnknown": "Được giữ lại, không rõ giá (không so sánh được)"
       }
     },
     "rankingAlgorithm": {
@@ -1916,8 +1983,15 @@
         "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
         "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
-        "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
-        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
+        "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
+        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
+        "allowCacheRewrites": "Cho phép viết lại phần hội thoại đã được lưu cache",
+        "allowCacheRewritesHint": "Bộ tối ưu hóa và bộ nén có thể viết lại phần hội thoại đã gửi tới nhà cung cấp có prompt cache. Việc viết lại làm hỏng cache, nên yêu cầu sau sẽ trả giá đầy đủ cho phần đó. Tắt: phần đó không bao giờ bị viết lại. Cần quyền của bộ tối ưu hóa.",
+        "allowCacheRewritesToggle": "Cho phép viết lại phần đã cache",
+        "allowCacheRewritesNoPermission": "Bạn cần quyền optimizers:manage để thay đổi mục này.",
+        "allowCostlierModels": "Cho phép mô hình đắt hơn",
+        "allowCostlierModelsHint": "Bộ định tuyến có thể phục vụ bằng mô hình đắt hơn mô hình client yêu cầu. Tắt: không bao giờ phục vụ bằng mô hình đắt hơn mô hình được yêu cầu.",
+        "allowCostlierModelsToggle": "Cho phép phục vụ bằng mô hình đắt hơn",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -1926,7 +2000,10 @@
         "createPassthrough": "Tạo passthrough",
         "quotaPriorityHint": "Router ưu tiên tiếp tục dùng mô hình theo hạn ngạch ngay cả dưới mức dự trữ của «$t(common.routingPolicies.labels.quota-reserve)»; dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước. Điều này chỉ có tác dụng khi router dùng chính sách đó.",
         "quotaPriority": "Ưu tiên hạn ngạch",
-        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch"
+        "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
+        "quotaLastResort": "Mô hình hạn ngạch xếp cuối",
+        "quotaLastResortHint": "Mô hình tiêu hao hạn ngạch (gói đăng ký hoặc cửa sổ hạn ngạch đã khai báo) sẽ đứng sau các mô hình khác của router này. Không xóa gì: nếu chỉ còn mô hình hạn ngạch, chúng vẫn phục vụ. Mô hình mà yêu cầu nêu rõ tên sẽ không bị chuyển.",
+        "quotaLastResortToggle": "Gửi mô hình theo hạn ngạch xuống cuối"
       }
     },
     "orchestrator": {
@@ -1973,6 +2050,7 @@
       "targetModels": {
         "heading": "Mô hình mục tiêu",
         "hint": "Xác định nhóm mô hình mà các chính sách sẽ lọc và chọn từ đó. Các nhắc tùy chọn hướng dẫn AI router khi chọn mỗi mô hình.",
+        "orderHint": "Thứ tự không thay đổi điểm số. Các mô hình có điểm bằng nhau được thử theo thứ tự này sau mô hình được chọn đầu tiên; ở bộ định tuyến passthrough, vị trí của mục passthrough quyết định hành vi mặc định.",
         "endpointModel": "Mô hình điểm cuối",
         "selectModel": "Chọn mô hình",
         "promptDefinition": "Định nghĩa nhắc",
@@ -2070,7 +2148,8 @@
           "rolledBack": "Thay đổi mà bước này tạo ra đã được khôi phục, vì vậy lời nhắc đã tiếp cận bước tiếp theo không thay đổi.",
           "skipped": "Bước này không chạy: {{reason}}",
           "unchanged": "Bước này để nhắc không thay đổi."
-        }
+        },
+        "skipPromptCache": "bước này sẽ viết lại phần đầu cuộc trò chuyện và làm mất bộ nhớ đệm prompt"
       },
       "errors": {
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",
@@ -2571,6 +2650,13 @@
         "authorizeFirst": "Hãy ủy quyền bằng GitHub trước khi lưu.",
         "noAccess": "Tài khoản này không có quyền truy cập GitHub Copilot.",
         "unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+      },
+      "quotaBased": {
+        "label": "Mô hình theo hạn ngạch",
+        "hint": "Có: mô hình tiêu hao hạn ngạch (gói cước hoặc đăng ký). Không: trả theo mức dùng, kể cả với nhà cung cấp đăng ký. Tự động: nhà cung cấp và các cửa sổ hạn ngạch đã khai báo quyết định.",
+        "auto": "Tự động",
+        "yes": "Có",
+        "no": "Không"
       }
     },
     "tree": {
@@ -2933,6 +3019,7 @@
           "status": "Trạng thái",
           "circuit": "Mạch",
           "errorRate": "Tỷ lệ lỗi (5m)",
+          "toolErrorRate": "Tỷ lệ lỗi với công cụ (5 phút)",
           "p95Latency": "Độ trễ P95 (1h)",
           "requests": "Yêu cầu (1h)",
           "lastSuccess": "Thành công lần cuối",

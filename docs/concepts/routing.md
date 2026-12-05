@@ -24,7 +24,7 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 
 ## How routing works
 
-1. The Router's configured models are loaded as the candidate set.
+1. The Router's configured models are loaded as the candidate set. When the client named one of them, the models that cost more than it leave the set (see [No promotion beyond the requested model](#no-promotion-beyond-the-requested-model)).
 2. Policies run in parallel. The position of a policy in the list sets only its weight (see [Policy weights, abstention and ties](#policy-weights-abstention-and-ties)).
 3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest weighted mean score is selected; ties are broken at random.
 4. If no model passes all filters, Routerly returns a `503` error with a descriptive message.
@@ -127,6 +127,8 @@ Selects the model with the lowest estimated cost for the current request. Estima
 ### `health`
 
 Demotes models that have had a high error rate in the recent window, or a run of consecutive errors. A demoted model goes last and is used only when the others fail: it is never removed, so a request never runs out of candidates because of health. Keeps Routerly routing away from degraded providers automatically.
+
+**Requests with tools are a class of their own (ROUT-1128).** Each usage record of a request that carries `tools` is marked `withTools`, and a provider's own 400 on such a request is marked `requestRejected`. For a request with tools, the policy scores the model on the complete history and on the records of requests with tools alone, and keeps the lower of the two points: a run of consecutive tool failures demotes the model for tool requests even when plain requests succeed in between. A request without tools does not count `requestRejected` records. The `policy:result` trace shows `requestClass`, `classCalls` and `classErrorRate` for each candidate. The same thresholds and windows apply: no configuration option was added. A model with no requests with tools has no class signal and is scored as before.
 
 The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
 
@@ -237,7 +239,9 @@ Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when u
 
 Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.
 
-**Use only the client's model** (`required: true`, off by default). With the policy enabled and `required: true`, a request that names a model of the router is served by that model only: no other policy runs, no fallback to other models, and the trace shows `client_model_required`. Privacy requirements and limits still apply to that model. A name that is not a model of the router is a `404` in the protocol's own format (`model_not_found` on OpenAI endpoints, `not_found_error` on `/v1/messages`). `routerly/ada` or an absent model keeps automatic routing. `bonus` and the position of the policy do not matter in this mode. It applies to routers and routing profiles, not to passthrough routers.
+The client may name a model by its connection id (`anthropic-oauth/claude-sonnet-5-5`) or by its upstream name (`claude-sonnet-5-5`, which Claude Code sends). An exact id is matched first; otherwise the candidates whose upstream name is that name match. When several connections of the router serve the same model, all of them count as the named model: the other policies choose between them, and no connection is picked arbitrarily. The trace of the request (`router:intake`) shows the name sent and the connection model(s) it resolved to (`resolvedModels`).
+
+**Use only the client's model** (`required: true`, off by default). With the policy enabled and `required: true`, a request that names a model of the router is served by that model only: no other policy runs, and no other model is a fallback. The connections that serve that same model are the exception: they are the fallbacks, in the router's declared order (a model served by two connections answers from the first one that is available). A connection whose circuit breaker is open goes after the healthy ones, as in automatic routing: it is tried only when they fail, and the trace shows `router:demotes` with reason `resilience`. When every connection of the model has its breaker open, they are tried in declared order. The name is matched as above (connection id or upstream name). The trace shows `client_model_required`. Privacy requirements and limits still apply to that model. A name that is not a model of the router is a `404` in the protocol's own format (`model_not_found` on OpenAI endpoints, `not_found_error` on `/v1/messages`). `routerly/ada` or an absent model keeps automatic routing. `bonus` and the position of the policy do not matter in this mode. It applies to routers and routing profiles, not to passthrough routers.
 
 Dashboard: routing policies editor (router or routing profile) › model preference › *When the client picks a model*. CLI: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`.
 
@@ -333,6 +337,30 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 :::
 
 ---
+
+## No promotion beyond the requested model
+
+On a Router of kind `router`, the model the client asks for is a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. This is the default. A Router that may promote sets **Allow serving a costlier model** (`allowCostlierModels: true`, `routerly router edit <router> --allow-costlier-models`).
+
+**Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
+
+**Which name sets the ceiling.** The requested name is looked up among the models of the Router, switched-off ones included, by the first of these that finds any:
+
+1. the exact model id (`anthropic/claude-sonnet-4-5`);
+2. a name the provider knows, without the prefix (`claude-sonnet-4-5`, as Claude Code sends it);
+3. an alias and a dated snapshot of it (`claude-sonnet-4-5` and `claude-sonnet-4-5-20250929`).
+
+If the name designates several models (several connections of one model), the ceiling is the highest of their prices. No ceiling applies when the client asks for `routerly/ada`, sends no model, or names something that is not a model of the Router.
+
+**What happens to the others.** Candidates with a known, strictly higher price are removed before policies, ranking and fallback, so no policy, reserve or recovery step can bring them back. A candidate without a price cannot be compared: it stays, and the trace says so. A requested model without a price sets no ceiling.
+
+**When the requested model cannot serve** (over a limit, in cooldown, refused by privacy requirements, switched off), only equal or cheaper models can answer. When none is left the request fails with the usual error of that cause (`429` for limits, `503` when no model is available, the privacy refusal); the message of the first two says that only models costing no more than the requested one were considered. It is never promoted silently. A model remembered by [`keepModelInToolLoop`](#same-model-during-tool-use-keepmodelintoolloop) that costs more than the requested one is not reused.
+
+**Trace.** `router:promotion-guard` carries `requested`, `matched` (the models of the Router the name designates), `ceiling` (USD per 1M tokens, `null` when unknown), `excluded` (`model`, `price`) and `priceUnknown`. It is written when a model was left out, a candidate could not be compared or the ceiling is unknown. It shows in the call detail and the Playground as **No promotion**, in [`route_preview`](./mcp.md), and with `routerly report promotion-guard <usage-id>`.
+
+**Orchestrators and passthrough routers.** Under an [Orchestrator](#orchestrator) each candidate Router applies its own setting to its own models; a candidate left with nothing within the ceiling fails like any candidate and the next one is tried; a candidate that does not have the requested model sets no ceiling. A [Passthrough](#passthrough) Router is not affected: it forwards the model the client names and chooses nothing.
+
+**Upgrade.** Nothing stored changes. At the first start after the upgrade the log lists, once, the Routers in which the rule can leave a model out.
 
 ## Orchestrators and passthrough routers
 
@@ -514,7 +542,47 @@ Notes:
 
 ### Same model during tool use (`keepModelInToolLoop`)
 
-When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one answer can take several rounds. By default every round is routed on its own: a `llm` policy calls the routing model again and a different model may answer inside the same turn. Per router, off by default: with `keepModelInToolLoop` on, a request whose last message is a tool result is served by the model chosen at the first round of that turn, with no scoring and no routing-model call; the other models stay as fallback. The request is recognised the same way on every protocol: chat sends the result as a `tool` message, `/v1/messages` as a `tool_result` block, `/v1/responses` as a `function_call_output` (converted to chat before routing). The turn starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a turn, and cache markers or reminders that change between rounds do not change the turn either, so no conversation id is needed. If the remembered model is gone, excluded by privacy, resilience or limits, or nothing was remembered (first round, restart, memory older than one hour), normal routing applies. Router kind only (not passthrough). Dashboard: router **General** tab, **Same model during tool use**. CLI: `routerly router edit <router> --keep-model-in-tool-loop`. The trace shows `tool_loop_model_kept`; the call detail says in a sentence which model the round kept. When a round is served by a model that is no longer valid, routing chooses again and that model is the one the following rounds keep.
+Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.
+
+When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one task can take several tool steps. Routed one by one, a `llm` policy calls the routing model again and a different model may answer inside the same task, losing the prompt cache of the previous one. With `keepModelInToolLoop` on, a request that carries a tool result is served by the model that answered the previous step, with no scoring and no routing-model call; the other models stay as fallback. Router kind only (not orchestrator or passthrough). Known limitation: a router that is called as a candidate of an orchestrator does not keep the model yet, so each of its tool steps is routed again (`released`, `no_memory`).
+
+**How a step is recognised.** Chat Completions sends the result as a `tool` message, Messages as a `tool_result` block, Responses as a `function_call_output` (converted to chat before routing). A task starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a task, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same task. Cache markers or reminders that change between steps do not change the task either, so no conversation id is needed.
+
+**What is remembered.** The model that actually answered the step: a candidate that failed is never remembered, so when the kept model fails and a fallback answers, the following steps keep the fallback. A kept step reuses the call decision of the task's first step and asks no policy again. The memory is in `data/tool-loop.json`, so a restart does not lose it; each entry expires one hour after its last use. If the remembered model is gone, excluded by privacy, resilience, limits or the price ceiling, its connection breaker is open, or nothing was remembered, normal routing applies.
+
+**Trace.** The call detail, the live call and the Playground say in a sentence what happened on the step, with the **Task fingerprint**: 12 hexadecimal digits that are the same on every step of one task. It holds no conversation text and no router or token id.
+
+| Event | `details` | Meaning |
+|---|---|---|
+| `router:result` | `note: tool_loop_model_kept`, `task` | The step stayed on the first model of `final` |
+| `router:tool-loop` | `note: released`, `reason: no_memory`, `task` | No model remembered for the task: routed again |
+| `router:tool-loop` | `note: released`, `reason: not_eligible`, `model`, `task` | The remembered model cannot serve (removed, excluded by privacy, resilience, limits or the [price ceiling](#no-promotion-beyond-the-requested-model), or its connection breaker is open): routed again |
+| `router:tool-loop` | `note: released`, `reason: no_anchor` | The user message that opens the task is missing, so nothing is remembered and there is no `task` |
+| `router:tool-loop` | `note: fallback`, `pinned`, `served`, `task` | The kept model failed, `served` answered and keeps the task |
+| `router:tool-loop` | `note: pinned_failed`, `pinned`, `reason: error` or `budget`, `task` | The kept model failed and no other model answered |
+
+Traces recorded before the fingerprint existed have no `task`.
+
+**Where to set and read it.**
+
+| Surface | Set | Read |
+|---|---|---|
+| Dashboard | Router **General** tab, **Same model during tool use** (`router:write`) | Same tab (`router:read`); call detail (`report:read`) |
+| API | `PUT /api/routers/:id`, field `keepModelInToolLoop` (`router:write`) | `GET /api/routers`, always `true` or `false` (`router:read`); `GET /api/usage/:id` for the trace (`report:read`) |
+| CLI | `routerly router edit <router> --keep-model-in-tool-loop` | `routerly router show <router>`; `routerly report tool-loop <usage-id>` |
+| MCP | Not available: the tools below only read | `get_router` and `list_routers` (`router:read`) |
+
+Of the built-in roles, admin and operator hold `router:write`; admin, operator and viewer hold `router:read` and `report:read`.
+
+### Quota models last (`quotaLastResort`)
+
+A **quota model** is a model that draws on a plan or subscription rather than on pay-per-use: a connection of a subscription provider (`anthropic-oauth`, `openai-oauth`, `github-copilot`), a connection marked as quota-based, or a connection with a declared quota window that is not rolling. Calling it can exhaust a quota the whole account shares, so a router can keep such models as the last resort: set `quotaLastResort` on the router, in the General tab, with `routerly router edit <router> --quota-last-resort` or the MCP tool `set_router_quota_last_resort`. New routers are created with it on; a router saved before the setting exists stays off until someone turns it on.
+
+With it on, the quota models go after the other candidates, the same way as demoted models: they are never removed, so when only quota models are left they are served. A model the request names explicitly (its id as `model`) is not moved. Every demotion is traced as `router:quota-model` (the model, its connection and the reason: `subscription`, `flag` or `declared-window`) and the demotion appears in `router:demotes` with reason `quota-last-resort`.
+
+A connection can state the fact itself with `quotaBased` (`routerly connections edit <name> --quota-based | --no-quota-based | --clear-quota-based`, or the **Quota-based models** choice in the connection form): `true` makes its models quota models, `false` makes them pay-per-use even on a subscription provider. Absent means decided by the provider and the declared windows.
+
+This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers.
 
 ### Moderation fallback
 

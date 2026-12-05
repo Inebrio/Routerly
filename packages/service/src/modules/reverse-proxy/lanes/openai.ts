@@ -18,6 +18,7 @@ import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { traceEgress } from '../helpers.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
+import { usageAttribution } from '../attribution.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
 import type { ResponsesRequest } from '../../provider/responses-compat.js'
 
@@ -120,7 +121,6 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.req?.experiment ? { experiment: ctx.req.experiment } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
@@ -138,12 +138,10 @@ export const openaiUpstream: Processor<ProxyContext> = {
         try {
           const chunks = streamOpenAIOAuthChunks(body as Record<string, unknown>, model, log, {
             traceId: ctx.traceId,
-            routerId: router.id,
+            attribution: usageAttribution(ctx),
             ...(router.pii ? { pii: router.pii } : {}),
-            ...(ctx.token ? { tokenId: ctx.token.id } : {}),
-          ...(ctx.emit ? { emit: ctx.emit } : {}),
-          ...(callSettings ? { callSettings } : {}),
-          ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+            ...(ctx.emit ? { emit: ctx.emit } : {}),
+            ...(callSettings ? { callSettings } : {}),
           })
           ctx.result = { kind: 'json', body: await chunksToChatResponse(chunks, model.id) }
         } catch (err) {
@@ -160,13 +158,11 @@ export const openaiUpstream: Processor<ProxyContext> = {
       try {
         const chunks = streamOpenAIOAuthChunks(body as Record<string, unknown>, model, log, {
           traceId: ctx.traceId,
-          routerId: router.id,
+          attribution: usageAttribution(ctx),
           clientGone: () => ctx.reply.raw.destroyed,
           ...(router.pii ? { pii: router.pii } : {}),
-          ...(ctx.token ? { tokenId: ctx.token.id } : {}),
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
-          ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
         })
         ctx.result = { kind: 'stream', body: await primeStream(chunks) }
       } catch (err) {

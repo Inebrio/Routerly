@@ -3,7 +3,7 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { ExperimentConfig, ExperimentVariant, Permission, RouterToken } from '@routerly/shared';
 import { EXPERIMENT_ROTATIONS, STICKY_KEYS } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -20,6 +20,25 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
     result,
     ...(details !== undefined ? { details } : {}),
   });
+}
+
+/** updateConfig for experiments.json: an aborted update comes back as the value, so the route can reply with it. */
+async function editExperiments(mutate: (list: ExperimentConfig[]) => ExperimentConfig[]): Promise<ExperimentConfig[] | ConfigUpdateAbort> {
+  try {
+    return await updateConfig('experiments', mutate);
+  } catch (err) {
+    if (err instanceof ConfigUpdateAbort) return err;
+    throw err;
+  }
+}
+
+/** Returns a copy of the list with one experiment changed; an unknown id aborts the update with 404. */
+function changeExperiment(list: ExperimentConfig[], id: string, change: (e: ExperimentConfig) => ExperimentConfig): ExperimentConfig[] {
+  const idx = list.findIndex(e => e.id === id);
+  if (idx === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+  const next = [...list];
+  next[idx] = change(list[idx]!);
+  return next;
 }
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
@@ -136,10 +155,6 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: validationError(parsed.error) });
 
-    const experiments = await readConfig('experiments');
-    if (experiments.some(e => e.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
-      return reply.status(409).send({ error: `An experiment named "${parsed.data.name}" already exists` });
-    }
     const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
     if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', routerIds: unknown });
 
@@ -159,8 +174,13 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
       ...(parsed.data.minSamplesPerVariant ? { minSamplesPerVariant: parsed.data.minSamplesPerVariant } : {}),
       createdAt: new Date().toISOString(),
     };
-    experiments.push(experiment);
-    await writeConfig('experiments', experiments);
+    const saved = await editExperiments((list) => {
+      if (list.some(e => e.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
+        throw new ConfigUpdateAbort(409, { error: `An experiment named "${parsed.data.name}" already exists` });
+      }
+      return [...list, experiment];
+    });
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:create', 'success', { id: experiment.id });
     // The raw token is returned here and nowhere else, exactly like a router's first token.
     return reply.status(201).send({ ...mask(experiment), token: token.token });
@@ -171,10 +191,8 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = patchSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: validationError(parsed.error) });
 
-    const experiments = await readConfig('experiments');
-    const idx = experiments.findIndex(e => e.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
-    const current = experiments[idx]!;
+    const current = (await readConfig('experiments')).find(e => e.id === req.params.id);
+    if (!current) return reply.status(404).send({ error: 'Not found' });
 
     if (parsed.data.variants) {
       const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
@@ -184,8 +202,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const d = parsed.data;
     const notSelectable = await modelNotSelectableBody({ judge: d.judge }, current);
     if (notSelectable) return reply.status(400).send(notSelectable);
-    const updated: ExperimentConfig = {
-      ...current,
+    const fields: Partial<ExperimentConfig> = {
       ...(d.name !== undefined ? { name: d.name } : {}),
       ...(d.description !== undefined ? { description: d.description } : {}),
       ...(d.rotation !== undefined ? { rotation: d.rotation } : {}),
@@ -194,47 +211,41 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
       ...(d.judge !== undefined ? { judge: d.judge } : {}),
       ...(d.minSamplesPerVariant !== undefined ? { minSamplesPerVariant: d.minSamplesPerVariant } : {}),
     };
-    experiments[idx] = updated;
-    await writeConfig('experiments', experiments);
+    // Applied to the copy read under the lock, so a token or verdict saved meanwhile is kept.
+    const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, ...fields })));
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:update', 'success', { id: req.params.id });
-    return reply.send(mask(updated));
+    return reply.send(mask(saved.find(e => e.id === req.params.id)!));
   });
 
   fastify.post<{ Params: { id: string } }>('/api/experiments/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
-    const experiments = await readConfig('experiments');
-    const idx = experiments.findIndex(e => e.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
-
     const token = newToken();
-    experiments[idx] = { ...experiments[idx]!, tokens: [...experiments[idx]!.tokens, token] };
-    await writeConfig('experiments', experiments);
+    const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] })));
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:token:create', 'success', { id: req.params.id });
     return reply.send({ token: token.token, tokenInfo: { ...token, token: undefined } });
   });
 
   fastify.delete<{ Params: { id: string; tokenId: string } }>('/api/experiments/:id/tokens/:tokenId', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
-    const experiments = await readConfig('experiments');
-    const idx = experiments.findIndex(e => e.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
-    const tokens = experiments[idx]!.tokens.filter(t => t.id !== req.params.tokenId);
-    if (tokens.length === experiments[idx]!.tokens.length) return reply.status(404).send({ error: 'Token not found' });
-
-    experiments[idx] = { ...experiments[idx]!, tokens };
-    await writeConfig('experiments', experiments);
+    const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => {
+      const tokens = e.tokens.filter(t => t.id !== req.params.tokenId);
+      if (tokens.length === e.tokens.length) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
+      return { ...e, tokens };
+    }));
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:token:delete', 'success', { id: req.params.id, tokenId: req.params.tokenId });
     return reply.status(204).send();
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/experiments/:id', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
-    const experiments = await readConfig('experiments');
-    const idx = experiments.findIndex(e => e.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
-
-    experiments.splice(idx, 1);
-    await writeConfig('experiments', experiments);
+    const saved = await editExperiments((list) => {
+      if (!list.some(e => e.id === req.params.id)) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      return list.filter(e => e.id !== req.params.id);
+    });
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });

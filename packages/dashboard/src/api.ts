@@ -590,6 +590,7 @@ export const createRouter = (data: {
   models: { modelId: string; prompt?: string }[];
   timeoutMs?: number;
   privacyRequirements?: PrivacyRequirements | null;
+  quotaLastResort?: boolean;
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
@@ -618,7 +619,11 @@ export const updateRouter = (id: string, data: {
   traceContent?: boolean;
   moderationFallback?: boolean;
   quotaPriority?: boolean;
+  quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
+  allowCacheRewrites?: boolean;
+  allowCostlierModels?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
@@ -944,6 +949,8 @@ export interface ProviderHealth {
   circuitState: ResilienceState;
   cooldownUntil: number | null;
   lockoutUntil: number | null;
+  /** Requests with tools over five minutes; null = none (no data, not 0%) (ROUT-1128). */
+  toolRequests: ToolRequestHealth | null;
 }
 
 export const getProviderHealth = () =>
@@ -1321,6 +1328,8 @@ export interface Connection {
   privacy?: PrivacyMetadata;
   /** Models of this connection are loaded from the provider catalog (absent = off). */
   catalogSync?: boolean;
+  /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
+  quotaBased?: boolean;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
@@ -1334,11 +1343,11 @@ export const getConnections = () => request<Connection[]>('/connections');
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota;
+  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota; quotaBased?: boolean;
 }) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null;
+  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null; quotaBased: boolean | null;
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
@@ -1396,7 +1405,7 @@ export const updateInstance = (id: string, data: Partial<{
 export const deleteInstance = (id: string) => request<void>(`/instances/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Resilience ───────────────────────────────────────────────────────────
-import type { ResilienceLevel, ResilienceState } from '@routerly/shared';
+import type { ResilienceLevel, ResilienceState, ToolRequestHealth } from '@routerly/shared';
 export type { ResilienceLevel, ResilienceState } from '@routerly/shared';
 
 export const resetResilience = (body?: { level: ResilienceLevel; id: string }) =>
@@ -1511,7 +1520,7 @@ export const deleteExperiment = (id: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Optimizers ────────────────────────────────────────────────────────────
-import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
+import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerCacheMode, OptimizerId, OptimizerStep } from '@routerly/shared';
 export type { OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
 
 export interface InstalledOptimizer {
@@ -1532,6 +1541,8 @@ export interface OptimizerPreviewStep {
   rolledBack?: boolean;
   /** Why a step that saved nothing never ran, in the operator's words. */
   skipReason?: string;
+  /** Set when the step is skipped to keep a provider's prompt cache. */
+  skipCode?: 'prompt-cache';
 }
 
 export interface OptimizerPreviewResult {
@@ -1542,6 +1553,8 @@ export interface OptimizerPreviewResult {
   pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
+  /** How prompt cache affects the pipeline for this model or router. */
+  cacheMode?: OptimizerCacheMode;
 }
 
 export const previewOptimizers = (body: {

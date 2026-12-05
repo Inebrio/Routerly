@@ -18,13 +18,17 @@ describe('core modules processor ordering', () => {
     const pipeline = container.resolve(PROXY_PIPELINE)
     const ids = (phase: string) => pipeline.orderedFor(phase).map((p) => p.id)
 
-    expect(ids('ingress')).toEqual(['trace.ingress', 'trace.content.received'])
+    // routing.tool-loop.ingress reads the request before any request.preprocess rewrite (ROUT-1074).
+    expect(ids('ingress')).toEqual(['trace.ingress', 'routing.tool-loop.ingress', 'trace.content.received'])
     expect(ids('request.preprocess')).toEqual(['pii.input', 'guardrail.request', 'trace.content.preprocessed'])
     expect(ids('routing.prepare')).toEqual(['routing.prepare', 'routing.memory'])
     expect(ids('upstream.prepare')).toEqual(['privacy.upstream', 'budget.upstream', 'compactor.apply', 'trace.content.to-provider'])
-    expect(ids('response.postprocess')).toEqual(['trace.content.from-provider', 'pii.output', 'guardrail.response', 'response.rewrite', 'pii.restore', 'trace.content.postprocessed'])
+    // routing.tool-loop.memory runs last among the answer processors: a response a guardrail blocks is not remembered (ROUT-1074).
+    expect(ids('response.postprocess')).toEqual(['trace.content.from-provider', 'pii.output', 'guardrail.response', 'response.rewrite', 'pii.restore', 'routing.tool-loop.memory', 'trace.content.postprocessed'])
     // experiments.judge runs last: it scores the answer after usage and trace
     // recorded the call, and only when an experiment routed it (T72).
-    expect(ids('finalize')).toEqual(['usage.finalize', 'trace.finalize', 'experiments.judge'])
+    expect(ids('finalize').filter((id) => id !== 'routing.tool-loop.failed')).toEqual(['usage.finalize', 'trace.finalize', 'experiments.judge'])
+    // routing.tool-loop.failed adds its entry while the trace is still open (ROUT-1075).
+    expect(ids('finalize').indexOf('routing.tool-loop.failed')).toBeLessThan(ids('finalize').indexOf('trace.finalize'))
   })
 })

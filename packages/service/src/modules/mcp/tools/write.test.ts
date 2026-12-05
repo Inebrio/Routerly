@@ -8,7 +8,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, toggleModelTool } from './write.js'
+import { createRouterTokenTool, setRouterQuotaLastResortTool, toggleModelTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext } from '../../../test-support/mcp-auth.js'
 
@@ -179,5 +179,46 @@ describe('toggleModelTool', () => {
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('no router')
     expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
+  it('is a write-scoped tool gated on router:write and the config-store DI token', () => {
+    expect(setRouterQuotaLastResortTool.name).toBe('set_router_quota_last_resort')
+    expect(setRouterQuotaLastResortTool.scope).toBe('write')
+    expect(setRouterQuotaLastResortTool.permission).toBe('router:write')
+    expect(setRouterQuotaLastResortTool.requires.key).toBe('config.store')
+  })
+
+  it('writes the boolean on the router and returns it', async () => {
+    const router = makeRouter({ kind: 'router' })
+    let stored: RouterConfig[] = []
+    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => {
+      stored = fn([router])
+      return stored
+    }) as never)
+
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router))
+
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', quotaLastResort: false })
+    expect(stored[0]!.quotaLastResort).toBe(false)
+  })
+
+  it('refuses a non-boolean and performs no write', async () => {
+    vi.mocked(updateConfig).mockClear()
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: 'yes' }, authCtx())
+
+    expect(res.isError).toBe(true)
+    expect(updateConfig).not.toHaveBeenCalled()
+  })
+
+  it('refuses a router that is not of kind router, with no write', async () => {
+    const router = makeRouter({ kind: 'passthrough' })
+    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => fn([router])) as never)
+
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(router))
+
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('kind router')
   })
 })

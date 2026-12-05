@@ -56,7 +56,7 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 
 | Provider | Parallel calls | `tool_choice` values | Tool result continuation | Source |
 |---|---|---|---|---|
-| openai | yes, `parallel_tool_calls` default true | none, auto, required, named function, allowed_tools | `role:tool` with `tool_call_id`. gpt-5.6: function tools on Chat Completions only with `reasoning_effort:none`; gpt-6 Astra / 6.1 Sol need Responses for tools. | `[OA1]` `[OA2]` |
+| openai | yes, `parallel_tool_calls` default true | none, auto, required, named function, allowed_tools | `role:tool` with `tool_call_id`. gpt-5.6: function tools on Chat Completions only with `reasoning_effort:none`; gpt-6 Astra / 6.1 Sol need Responses for tools. Routerly moves these calls to Responses (rules in section 3). | `[OA1]` `[OA2]` |
 | openai-oauth | yes (Responses) | Responses `tool_choice`: ? | `function_call_output` item with `call_id`. Reasoning items must be passed back with tool outputs. | `[OA2]` `[OA4]` |
 | anthropic / anthropic-oauth | yes; `disable_parallel_tool_use` | auto, any, tool (named), none | `tool_result` content block in a user message. Manual thinking (`type:enabled`) allows only `auto` or `none`. | `[AN1]` `[AN3]` |
 | gemini | ? | `auto` documented; others ? | ? | `[GE1]` |
@@ -84,7 +84,7 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 | gemini | OpenAI compat `reasoning_effort`: minimal/low -> low, medium, high; `none` disables only on 2.5; cannot disable on 2.5 Pro, Gemini 3, Gemini 4 | ? | ? | `[GE1]` |
 | vertex | thinking config: ? | Thought signatures returned unmodified with function result; signed and unsigned parts not merged | ? | `[VX1]` |
 | ollama | `reasoning_effort` / `reasoning.effort` on compat endpoint; native `think` true/false/level, output in `message.thinking` | ? | ? | `[OL1]` `[OL2]` |
-| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400. Routerly restores it from the response it remembered (ROUT-704) and disables thinking only when it is no longer available | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
+| deepseek | `thinking` (on by default), then `reasoning_effort` | `reasoning_content` must be passed back when tools are present, otherwise 400. Routerly restores it from the response it remembered (ROUT-704). When a tool-call turn still has none, thinking is turned off for that call even if the client asked for it, and `reasoning_effort` / `reasoning` are removed; if the provider refuses the request with a 400 about `reasoning_content`, the call is retried once with thinking off (ROUT-1057). Each such decision is a `compat:thinking-disabled` trace entry | `temperature`, `presence_penalty`, `frequency_penalty` have no effect; `required`/named `tool_choice` return 400 | `[DS1]` `[DS2]` |
 | groq | `reasoning_effort` per model (Qwen 3.8 27B: none, default, low, medium, high; GPT-OSS: low, medium, high; Muse Spark Open: low..xhigh, cannot disable); `include_reasoning` (GPT-OSS) | Not stated | `reasoning_format` and `include_reasoning` mutually exclusive; `raw` format with JSON mode or tools returns 400; `reasoning_format` unsupported on GPT-OSS | `[GQ4]` |
 | together | ? | ? | ? | - |
 | perplexity | Sonar `reasoning_effort`: not confirmed. Agent API has `effort`. | ? | ? | `[PX3]` |
@@ -196,6 +196,11 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### openai
 - Reasoning/o-series and newer: rename `max_tokens` to `max_completion_tokens`. `[OA1]`
+- Function tools on `gpt-5.6` and later (ROUT-669): when neither the client nor the router chooses an effort, send `reasoning_effort:"none"`. `[OA1]`
+- Function tools that Chat Completions refuses (ROUT-998): on a 400 that points to `/v1/responses` (or that rejects the `none` Routerly added), the same call is repeated once on `/v1/responses` with the requested effort, and later calls of that model go there directly. No model list: OpenAI's answer decides. Calls with and without an effort are remembered apart, in memory (a restart learns again). The client keeps the protocol it spoke; usage includes cached and reasoning tokens.
+  - Not repeated: `reasoning_effort:"none"` chosen by the client or router; requests without function tools; and requests Responses cannot express (non-empty `stop`, `n` > 1, `logprobs`, `logit_bias`, non-zero penalties, audio, `prediction`, other tool types or content parts). The Chat Completions error is returned and the router tries the next candidate.
+  - `seed` is not sent on Responses (no equivalent). `temperature` and `top_p` are sent unless the catalog lists them in `stripParams`. `store` is `false` unless the client sends it.
+  - An endpoint without `/v1/responses` (404) keeps the original 400. Only provider `openai`; `azure-openai`, `github-copilot`, `vertex` and `openai-oauth` are unaffected.
 - o3 and o4-mini: drop `stop`. `[OA1]`
 - Non-strict function tools: no schema rewrite required. If `strict:true` is set: `additionalProperties:false` on every object and all properties in `required`. `[OA2]`
 - System role: `system` to `developer` only for o1 and newer. `[OA1]`

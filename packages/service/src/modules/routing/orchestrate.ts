@@ -250,7 +250,7 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
  */
 const CANDIDATE_STATE_KEYS = [
   'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
-  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'phase',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'sentPrefix', 'phase',
 ] as const satisfies readonly (keyof ProxyContext)[];
 
 interface CandidateState {
