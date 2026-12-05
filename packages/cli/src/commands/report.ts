@@ -38,6 +38,8 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
+  /** Input tokens served from the provider's prompt cache (subset of inputTokens). */
+  cachedInputTokens?: number;
   /** Calls with no token count from the provider (ROUT-663). */
   unknownTokenCalls?: number;
   cost: number | null;
@@ -75,6 +77,8 @@ interface UsageResponse {
     modelId: string;
     inputTokens: number;
     outputTokens: number;
+    /** Input tokens served from the provider's prompt cache (subset of inputTokens). */
+    cachedInputTokens?: number;
     /** Provider reported no token counts: show n/a, not 0. */
     tokensUnknown?: true;
     cost: number;
@@ -296,7 +300,7 @@ Examples:
 
         console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Cached tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -305,6 +309,8 @@ Examples:
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
             fmtTokens(stats.inputTokens, stats),
+            // Part of the input tokens the provider served from its prompt cache, billed at the cache rate.
+            fmtTokens(stats.cachedInputTokens ?? 0, stats),
             fmtTokens(stats.outputTokens, stats),
             fmtUsd(stats.cost, 6),
           ]);
@@ -383,7 +389,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cached', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -396,7 +402,7 @@ Examples:
           ].join('\n');
           table.push([
             new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, '-', '-',
-            '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+            '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
           ]);
         }
 
@@ -413,6 +419,8 @@ Examples:
             // Same for callType: back then everything tracked was a completion.
             r.callType ?? 'completion',
             r.tokensUnknown ? 'n/a' : r.inputTokens,
+            // Subset of the input tokens read from the provider's prompt cache.
+            r.tokensUnknown ? 'n/a' : (r.cachedInputTokens ?? 0),
             r.tokensUnknown ? 'n/a' : r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,

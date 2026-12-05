@@ -188,7 +188,7 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens.",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens and the input tokens served from the provider's prompt cache.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' } },
@@ -214,6 +214,8 @@ export const usageSummaryTool: McpToolEntry = {
       count: scoped.length,
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
+      // Subset of inputTokens read from the provider's prompt cache (billed at the cache rate).
+      cachedInputTokens: scoped.reduce((s, r) => s + (r.cachedInputTokens ?? 0), 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
     })
   },

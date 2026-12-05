@@ -77,6 +77,16 @@ const usageFixture = {
 // ── report usage ─────────────────────────────────────────────────────────────
 
 describe('report usage', () => {
+  it('shows the cached input tokens of each model (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      byModel: { 'openai/gpt-6-luna': { calls: 2, inputTokens: 19770, cachedInputTokens: 7330, outputTokens: 240, cost: 0.0006, errors: 0 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toMatch(/Input tokens\s*│\s*Cached tokens\s*│\s*Output tokens/);
+    expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*240/);
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -117,7 +127,7 @@ describe('report usage', () => {
       },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a/);
+    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a\s*│\s*n\/a/);
     expect(text).toContain('1,200 (+1 n/a)');
     expect(text).toContain('4 calls without token count');
   });
@@ -374,6 +384,27 @@ describe('report calls pending', () => {
 // ── report calls ─────────────────────────────────────────────────────────────
 
 describe('report calls', () => {
+  it('shows the input tokens read from the prompt cache next to the input tokens (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'openai/gpt-6-luna', inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 },
+        { ...usageFixture.records[0], modelId: 'openai/no-cache', inputTokens: 400, outputTokens: 20 },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/In tokens\s*│\s*Cached\s*│\s*Out tokens/);
+    expect(text).toMatch(/9885\s*│\s*7330\s*│\s*120/);
+    // No cache read reported: a measured 0, not a blank.
+    expect(text).toMatch(/400\s*│\s*0\s*│\s*20/);
+  });
+
+  it('prints n/a in the cached column when the provider reported no token count', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], inputTokens: 0, outputTokens: 0, tokensUnknown: true }] });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/n\/a\s*│\s*n\/a\s*│\s*n\/a/);
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');

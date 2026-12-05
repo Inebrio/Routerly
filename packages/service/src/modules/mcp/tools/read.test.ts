@@ -368,7 +368,7 @@ describe('usageSummaryTool', () => {
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
     const fixture = [
-      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, outputTokens: 40 },
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40 },
       { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
@@ -387,6 +387,7 @@ describe('usageSummaryTool', () => {
       count: 2,
       cost: 0.75,
       inputTokens: 150,
+      cachedInputTokens: 64,
       outputTokens: 50,
     })
   })

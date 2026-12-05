@@ -3549,6 +3549,8 @@ routerly report usage [options]
 
 With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
 
+The **Cached tokens** column is the part of **Input tokens** the provider read from its prompt cache (billed at the model's cache read price, `cachePerMillion`); `--json` carries it as `byModel.<model>.cachedInputTokens`.
+
 The footer line below the model table shows a summary and a **callType breakdown**:
 
 ```
@@ -3593,6 +3595,8 @@ routerly report calls [options]
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 
 The **Token** column shows the head of the router token the call came in on, the one identifier that separates two clients of the same router. It reads `-` on records written before 0.4.0 and on calls the gateway made on its own behalf. Pass the full token ID to `--token` to keep only that client's traffic.
+
+The **Cached** column is the part of **In tokens** the provider read from its prompt cache, priced at the model's cache read price (`cachePerMillion`): it explains why a call with a cache hit costs less than its input tokens suggest. It reads `0` when there was no cache read and `n/a` when the provider reported no token count; `--json` carries it as `cachedInputTokens` (absent when zero).
 
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
 
