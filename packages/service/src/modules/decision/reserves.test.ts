@@ -34,7 +34,7 @@ describe('decideWithReserves', () => {
     expect(attemptsOf(out)).toEqual([['a', 'failed'], ['b', 'ok']])
     expect(emitted.map(e => [e.message, e.details.totalCostUsd])).toEqual([['decision:error', 0], ['decision:ok', 0.000012]])
     const [first, second] = track.mock.calls.map(c => c[0] as Record<string, unknown>)
-    expect(first).toMatchObject({ callType: 'routing', routerId: 'r1', outcome: 'error', errorMessage: 'upstream 500', inputTokens: 0, outputTokens: 0, latencyMs: 3, traceId: 't1', tokenId: 'tk', orchestratorId: 'o1' })
+    expect(first).toMatchObject({ callType: 'routing', routerId: 'r1', outcome: 'error', errorMessage: 'upstream 500', inputTokens: 0, outputTokens: 0, latencyMs: 3, traceId: 't1', token: { id: 'tk' }, orchestratorId: 'o1' })
     expect(first).not.toHaveProperty('tokensUnknown')
     expect(second).toMatchObject({ callType: 'routing', outcome: 'success', inputTokens: 10, outputTokens: 2, latencyMs: 5 })
   })

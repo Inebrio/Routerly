@@ -78,6 +78,8 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 20 }}>
           <Field label={t('usage.record.fields.inputTokens')} value={tokenValue(record.inputTokens)} />
+          {/* Part of the input read from the provider's prompt cache (billed at the cache rate); same label as the trace fact. */}
+          <Field label={t('common.trace.fact.cachedTokens')} value={tokenValue(record.cachedInputTokens ?? 0)} />
           <Field label={t('usage.record.fields.outputTokens')} value={tokenValue(record.outputTokens)} />
           <Field label={t('usage.record.fields.totalTokens')} value={tokenValue(totalTokens)} />
           <Field label={t('usage.record.fields.costUsd')} value={<span className="mono">{record.cost != null ? `$${record.cost.toFixed(8)}`

@@ -162,7 +162,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
         outcome: 'success',
         callType: 'routing',
         requestType: 'embedding',
-        ...(token?.id ? { tokenId: token.id } : {}),
+        token,
         ...(traceId !== undefined ? { traceId } : {}),
       }).catch(() => {});
     }

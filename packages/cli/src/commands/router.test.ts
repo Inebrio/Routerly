@@ -722,6 +722,25 @@ describe('router show', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
+  it.each([
+    [{ keepModelInToolLoop: true }, 'Same model during tool use: on (every tool step of a task goes to the same model, on all protocols)'],
+    [{ keepModelInToolLoop: false }, 'Same model during tool use: off (every tool step is routed again)'],
+  ])('shows the tool loop switch %j (ROUT-1075)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
+  it('does not show the tool loop switch for an orchestrator (ROUT-1075)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Same model during tool use');
+  });
+
   it('shows router details with members and tokens', async () => {
     const router = {
       ...baseRouter,
@@ -745,7 +764,11 @@ describe('router show', () => {
     expect(out).toContain('health');
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
-    expect(out).toContain('off (every round is routed again)');
+    // ROUT-1065: both switches are shown, off when absent
+    expect(out).toContain('Cache rewrites:');
+    expect(out).toContain('off (change with router edit --allow-cache-rewrites)');
+    expect(out).toContain('off (change with router edit --allow-costlier-models)');
+    expect(out).toContain('off (every tool step is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
@@ -1146,7 +1169,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1159,6 +1182,27 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-priority', '--no-quota-priority'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('sets and clears quotaLastResort, and refuses both flags together (ROUT-1059)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-last-resort']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaLastResort: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-quota-last-resort']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ quotaLastResort: false }));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--quota-last-resort', '--no-quota-last-resort'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('create sends quotaLastResort only when the flag is given (the server default is true)', async () => {
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('quotaLastResort');
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--no-quota-last-resort']);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ quotaLastResort: false });
   });
 
   it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
@@ -1250,6 +1294,33 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ keepModelInToolLoop: expect.anything() }));
+  });
+
+  it('turns the cache rewrite and costlier model switches on and off, and leaves them untouched otherwise (ROUT-1065)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-cache-rewrites']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCacheRewrites: false }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: true }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--no-allow-costlier-models']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ allowCostlierModels: false }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    const body = mockApi.mock.lastCall?.[2] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('allowCacheRewrites');
+    expect(body).not.toHaveProperty('allowCostlierModels');
+  });
+
+  it('refuses both flags of a switch together (ROUT-1065)', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-cache-rewrites', '--no-allow-cache-rewrites'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--allow-costlier-models', '--no-allow-costlier-models'])).rejects.toThrow('exit');
   });
 
   it('turns moderation fallback on and back off, and leaves it untouched otherwise', async () => {
@@ -2414,6 +2485,35 @@ describe('model reorder', () => {
     // not mentioned → appended, preserving relative order
     expect(body.models[2]!.modelId).toBe('anthropic/claude-opus-4-6');
     expect(lines.join('\n')).toContain('reordered');
+  });
+
+  it('refuses an unknown or repeated id with nothing written (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'openai/gpt-3.5' }],
+    };
+    mockApi.mockResolvedValueOnce([router]);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await expect(makeCmd().parseAsync(['node', 'router', 'model', 'reorder', 'my-api', 'openai/gpt-4,openai/typo,openai/gpt-4']))
+      .rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errors.join('\n')).toContain('openai/typo');
+    expect(errors.join('\n')).toContain('repeated: openai/gpt-4');
+  });
+
+  it('show numbers the target models in routing order (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'anthropic/claude-opus-4-6' }],
+    };
+    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const text = lines.join('\n');
+    expect(text).toMatch(/1\. openai\/gpt-4/);
+    expect(text).toMatch(/2\. anthropic\/claude-opus-4-6/);
   });
 
   it('accepts the pass-through entry anywhere in the order — first', async () => {

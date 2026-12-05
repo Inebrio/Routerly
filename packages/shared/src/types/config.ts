@@ -5,6 +5,7 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
+import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
@@ -107,6 +108,12 @@ export interface ProviderConnection {
   catalogSeen?: string[];
   /** Real-quota sources of this connection (ROUT-570). Absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /**
+   * Explicit quota flag (ROUT-1059): `true` = its models draw on a quota (a plan, a subscription);
+   * `false` = pay-per-use even when the provider or a declared window says otherwise. Absent = decided
+   * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
+   */
+  quotaBased?: boolean;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -1518,10 +1525,27 @@ export interface RouterConfig {
    */
   quotaPriority?: boolean;
   /**
+   * Quota models last (ROUT-1059): a model of a connection that draws on a quota (`isQuotaModel`) goes
+   * after the other candidates, the same way as a demoted model; never removed. A model the request names
+   * explicitly is not demoted. Absent = false (existing routers); creation writes `true` by default. Kind `router` only.
+   */
+  quotaLastResort?: boolean;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Lets optimizers and the compactor rewrite the part of the conversation already sent to a provider
+   * with prompt cache, which drops the cached prefix. Absent or `false` = never rewrite it (ROUT-1065).
+   * Changed with the optimizers permission, on top of `router:write`.
+   */
+  allowCacheRewrites?: boolean;
+  /**
+   * Lets this router serve a model more expensive than the one the client asked for (ROUT-1065).
+   * Absent or `false` = never serve a costlier model.
+   */
+  allowCostlierModels?: boolean;
   /** Call configuration used when no routing profile is bound (a bound profile wins entirely). */
   callConfig?: CallConfig;
   /** Destination constraints on declared privacy metadata; merged with a bound routing profile's. */
@@ -1545,6 +1569,18 @@ export interface ModelUsage {
 export function routerUsesModel(router: RouterConfig, modelId: string): boolean {
   return (router.models ?? []).some(m => m.modelId === modelId) ||
     (router.tokens ?? []).some(t => (t.models ?? []).some(m => m.modelId === modelId));
+}
+
+/**
+ * True when the model can keep a prompt cache on the provider side (ROUT-1065): the provider is
+ * Anthropic (direct or OAuth), or the model prices a cache read below its input price. One definition
+ * for every surface that needs it; a model with no price and no Anthropic provider has no known cache.
+ */
+export function modelHasPromptCache(model: { provider: Provider; cost?: TokenCost | undefined }): boolean {
+  if (model.provider === 'anthropic' || model.provider === 'anthropic-oauth') return true;
+  const cost = model.cost;
+  if (!cost || cost.cachePerMillion === undefined) return false;
+  return cost.cachePerMillion < cost.inputPerMillion;
 }
 
 /**
@@ -2157,6 +2193,24 @@ export type EmailConfig =
 // ─── Trace types ─────────────────────────────────────────────────────────────
 
 /** A single entry in a request trace log */
+/**
+ * Details of the `router:promotion-guard` trace entry (ROUT-1067): on a router that does not allow costlier
+ * models, what the model named by the client put out of reach. Prices are the average of input and output,
+ * USD per 1M tokens.
+ */
+export interface PromotionGuardTrace {
+  /** Model name the client sent. */
+  requested: string;
+  /** Models of the router that name designates. */
+  matched: string[];
+  /** Highest price a candidate may have. Null = the requested model has no price, so nothing is excluded. */
+  ceiling: number | null;
+  /** Candidates removed before policies, ranking and fallback because they cost more. */
+  excluded: { model: string; price: number }[];
+  /** Candidates kept because their price is unknown and cannot be compared. */
+  priceUnknown: string[];
+}
+
 export interface TraceEntry {
   panel: string;
   message: string;
@@ -2206,6 +2260,33 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/**
+ * Health of one model for requests with tools, over the last five minutes (ROUT-1128).
+ * `null` on ModelHealth.toolRequests means no such request in the window: no data, not 0.
+ */
+export interface ToolRequestHealth {
+  total: number;
+  errors: number;
+  errorRate: number;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+}
+
+/** Per-model operational status returned by GET /api/health/providers (and the health MCP tool). */
+export interface ModelHealth {
+  modelId: string;
+  name: string;
+  provider: string;
+  status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
+  errorRate: number;
+  p95LatencyMs: number | null;
+  requestsLastHour: number;
+  lastSuccessAt: string | null;
+  circuitState: ResilienceState;
+  cooldownUntil: number | null;
+  lockoutUntil: number | null;
+  toolRequests: ToolRequestHealth | null;
+}
+
 export interface UsageRecord {
   id: string;
   timestamp: string; // ISO 8601
@@ -2241,6 +2322,16 @@ export interface UsageRecord {
    * never got all of it (ROUT-563).
    */
   clientAborted?: true;
+  /**
+   * The request carried tool definitions (`tools`). Absent = no tools, or a record written before 0.6.2.
+   * Health scores the tool class (requests with tools) on these records separately (ROUT-1128).
+   */
+  withTools?: true;
+  /**
+   * Set on an `error` record for a request with tools when the provider rejected the request itself
+   * (`invalid-request`, HTTP 400). Counted as a model fault only in the tool class (ROUT-1128).
+   */
+  requestRejected?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */

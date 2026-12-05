@@ -43,7 +43,7 @@ export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecisio
       ...(outcome.ok ? {} : { errorMessage: outcome.error }),
       callType: 'routing',
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
-      ...(env.token?.id ? { tokenId: env.token.id } : {}),
+      token: env.token,
       ...(env.orchestratorId ? { orchestratorId: env.orchestratorId } : {}),
     });
   } catch {

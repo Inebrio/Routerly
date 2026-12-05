@@ -24,6 +24,7 @@ import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
 
@@ -1335,5 +1336,119 @@ describe('yielding excludes (ROUT-895)', () => {
     const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
     expect(result.models.map(m => m.model)).toEqual(['m2'])
     expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
+  })
+})
+
+describe('quota last resort (ROUT-1059)', () => {
+  const quotaRouter = (modelIds: string[], extra: Partial<RouterConfig> = {}, policies: any[] = []): RouterConfig => ({ ...makeRouter(modelIds, policies), ...extra })
+  // A deterministic score: the first model is the favourite (ties between models would be broken at random).
+  const favourFirst = (ids: string[]) => mockCheapestPolicy.mockResolvedValue({ routing: ids.map((model, i) => ({ model, point: 0.9 - i * 0.4 })) } as never)
+
+  it('a subscription model goes last while a pay-per-use model is available (Claude listed first)', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom'), makeModel('ollama', 'ollama')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'deepseek', 'ollama'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek', 'ollama'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models.map(m => m.model)).toEqual(['deepseek', 'ollama', 'claude'])
+  })
+
+  it('weights decrease strictly over the merged list, so the candidate loop tries every kept model before a demoted one', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('copilot', 'github-copilot'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'copilot', 'deepseek'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'copilot', 'deepseek'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models[0]!.model).toBe('deepseek')
+    const tried: string[] = []
+    await runCandidateLoop(result.models, async (c) => { tried.push(c.model); return false }, () => {})
+    expect(tried).toEqual(result.models.map(m => m.model))
+    expect(tried[0]).toBe('deepseek')
+  })
+
+  it('without the flag the order is unchanged (absent = false, existing routers do not move)', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'deepseek'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek'], {}, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models.map(m => m.model)).toEqual(['claude', 'deepseek'])
+  })
+
+  it('a model the request names explicitly is not demoted, and wins when the policy prefers it', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude' }, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('claude')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
+  it('a quota model named by its upstream name (no connection prefix) is not demoted either (ROUT-1029)', async () => {
+    mockModels([{ ...makeModel('anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth'), upstreamModelId: 'claude-sonnet-5-5' }, makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude-sonnet-5-5' }, quotaRouter(['anthropic-oauth/claude-sonnet-5-5', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('anthropic-oauth/claude-sonnet-5-5')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
+  it('a quota model that the request does not name is still demoted under the same policy', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'deepseek' }, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('deepseek')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')?.details.model).toBe('claude')
+  })
+
+  it('when only quota models remain they are served, never removed', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('copilot', 'github-copilot')])
+    mockIsAllowed.mockResolvedValue(true)
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'copilot'], { quotaLastResort: true }))
+
+    expect(result.models.map(m => m.model).sort()).toEqual(['claude', 'copilot'])
+  })
+
+  it('traces router:quota-model with the model, its connection and the reason', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    await routeRequest(request, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }), undefined, emit)
+
+    const entry = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')
+    expect(entry?.details).toEqual({ model: 'claude', connection: 'conn-claude', reason: 'subscription' })
+    const demotes = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:demotes')
+    expect(demotes?.details.demoted).toEqual({ claude: ['quota-last-resort'] })
+  })
+
+  it('a connection with quotaBased false is pay-per-use even on a subscription provider', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const connections = [
+      { id: 'conn-claude', providerId: 'anthropic-oauth', label: 'c', credentials: {}, enabled: true, quotaBased: false },
+      { id: 'conn-deepseek', providerId: 'custom', label: 'd', credentials: {}, enabled: true },
+    ]
+    const { instances } = splitModelsIntoInstancesConnections([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'connections' ? connections : key === 'instances' ? instances : []) as never)
+
+    const emit = vi.fn()
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }), undefined, emit)
+
+    const messages = emit.mock.calls.map((c: any) => c[0].message)
+    expect(messages).not.toContain('router:quota-model')
+    expect(messages).not.toContain('router:demotes')
+    expect(result.models.map(m => m.model).sort()).toEqual(['claude', 'deepseek'])
   })
 })
