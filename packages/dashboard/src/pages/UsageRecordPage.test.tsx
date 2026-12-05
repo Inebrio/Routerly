@@ -140,9 +140,25 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    // input, output, total, cost, speed: one word for the same cause on the page.
-    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(5);
+    // input, cached, output, total, cost, speed: one word for the same cause on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(6);
     expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
+  });
+
+  it('shows the input tokens read from the prompt cache (ROUT-998)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain((7330).toLocaleString());
+  });
+
+  it('shows 0 cached tokens when the provider served none from cache', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain('0');
   });
 
   it('shows router name when router matches routerId', async () => {

@@ -131,6 +131,15 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: tiers: Unrecognized key: "x"')
   })
 
+  it('does not repeat the fields the sentence already names', async () => {
+    const message = 'Invalid profile: policies[0].config.timeoutMs: too small'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'validation_failed', message, fields: [{ path: 'policies[0].config.timeoutMs', message: 'too small' }] }),
+    }))
+    await expect(api('POST', '/api/profiles', {})).rejects.toHaveProperty('message', message)
+  })
+
   it('reads the error contract `fields` list into the message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
@@ -148,12 +157,12 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow(new RegExp('Choose another model\\.$'))
   })
 
-  it('reads a zod flatten() object sent as the error itself (profile 400)', async () => {
+  it('reads a zod flatten() object sent as the error itself', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
       json: async () => ({ error: { formErrors: [], fieldErrors: { callConfig: ['Required'] } } }),
     }))
-    await expect(api('PATCH', '/api/profiles/p1', {})).rejects.toThrow('callConfig: Required')
+    await expect(api('PATCH', '/api/connections/c1', {})).rejects.toThrow('callConfig: Required')
   })
 
   it('throws ApiError when response is not ok', async () => {

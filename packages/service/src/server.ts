@@ -26,7 +26,9 @@ import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
+import { routersNowPriceCapped } from './modules/routing/profiles/promotion-guard-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
+import { EXPERIMENT_ATTRIBUTION_MIGRATION_ID, migrateExperimentAttribution } from './modules/experiments/attribution-migration.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -276,6 +278,12 @@ export async function startServer() {
     if (names.length > 0) console.log(`[startup] orchestrator candidates: guardrails, PII, optimizers and rewrite now also apply when reached through an orchestrator: ${names.join(', ')}`);
   });
 
+  // ROUT-1067: a request that names a model is no longer served by a costlier one. Listed once, at the upgrade; nothing is written.
+  await runOnce('promotion-guard-notice-rout-1067', async () => {
+    const names = await routersNowPriceCapped();
+    if (names.length > 0) console.log(`[startup] routing: a request that names a model of these routers is no longer served by a costlier one: ${names.join(', ')}. To allow it again: routerly router edit "<router>" --allow-costlier-models`);
+  });
+
   // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
   await runOnce('compactor-enabled-rout-926', async () => {
     const n = await migrateCompactorEnabled();
@@ -286,6 +294,12 @@ export async function startServer() {
   await runOnce('mcp-write-scope-rout-1093', async () => {
     const n = await migrateMcpWriteScope();
     if (n > 0) console.log(`[startup] MCP: ${n} token(s) without a scope keep create_router_token; other changes need a token with an explicit scope (users.json backed up)`);
+  });
+
+  // ROUT-1121: usage of an experiment token written before the attribution fix gets its variant back, only when it is certain.
+  await runOnce(EXPERIMENT_ATTRIBUTION_MIGRATION_ID, async () => {
+    const { attributed, left, backup } = await migrateExperimentAttribution();
+    if (attributed > 0 || left > 0) console.log(`[startup] experiments: ${attributed} usage record(s) attributed to their variant, ${left} left as they were (variant not unique)${backup ? ` (usage.ndjson backed up: ${backup})` : ''}`);
   });
 
   // stdio after routes and migrations: tools call the management API of this server in-process.

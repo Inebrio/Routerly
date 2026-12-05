@@ -20,7 +20,6 @@ import type {
   ModelConfig,
   EffectiveModel,
   RouterConfig,
-  RouterToken,
   StreamChunk,
   CallType,
   MessagesRequest,
@@ -33,7 +32,8 @@ import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
 import { recordProviderQuota } from '../budget/provider-quota.js';
-import { trackUsage } from '../usage/tracker.js';
+import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
+import type { RequestToken } from '../auth/request-token.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
@@ -52,6 +52,7 @@ import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
+import { toolUsageFlags } from '../routing/request-content.js';
 
 // ─── Tipi ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,26 @@ type Logger = {
   error: (obj: object, msg?: string) => void;
 };
 
+/** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy'>;
+
+export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
+  return {
+    token: ctx.token,
+    ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
+    ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
+    ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
+    ...(ctx.tags ? { tags: ctx.tags } : {}),
+    ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
+    ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
+    ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+    ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+    ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
+    ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+  };
+}
+
 /**
  * Contesto condiviso per ogni chiamata LLM.
  * Deve essere popolato dal chiamante (route o policy).
@@ -69,11 +90,14 @@ export interface LLMCallContext {
   routerId: string;
   router: RouterConfig;
   /** Token associato alla richiesta, per la gerarchia token > router > global */
-  token?: RouterToken;
+  /** Token the request authenticated with (with its experiment attribution, if any). */
+  token?: RequestToken;
   callType: CallType;
   traceId?: string;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
+  /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */
+  routingReserve?: number;
   /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
   signal?: AbortSignal;
   /** End-user id from the OpenAI `user` field (#96) */
@@ -90,8 +114,6 @@ export interface LLMCallContext {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this attempt's request */
   compactor?: CompactorCallStat;
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experiment?: { id: string; variantId: string };
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
   /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */
@@ -143,6 +165,12 @@ function callOptions(ctx: LLMCallContext, connectionId: string | undefined, sign
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
     onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
+    // Compat decisions of the provider profile (ROUT-1057) land in this call's trace, on the request panel.
+    onCompat: (e) => ctx.emit?.({
+      panel: getPanels(ctx.callType).req,
+      message: 'compat:thinking-disabled',
+      details: { modelId: e.modelId, reason: e.reason },
+    }),
   };
 }
 
@@ -411,6 +439,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       details: { modelId: model.id, reason },
     });
     await trackUsage({
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -419,10 +448,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       outcome: 'error',
       errorMessage: 'budget_exceeded',
       callType,
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     budgetExceededKeys.add(budgetKey);
     emitEvent('budget.exceeded', 'critical', { routerId, modelId: model.id, reason, ...(traceId !== undefined ? { traceId } : {}) }, { ...(ctx.log ? { log: ctx.log } : {}) }).catch(() => {});
@@ -457,6 +483,20 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       }
     }).catch(() => {});
   }
+}
+
+/**
+ * Settles with `call`, or rejects as soon as `signal` aborts. Adapters cancel their own request on the
+ * signal; this holds the caller's time budget also for steps they cannot cancel (token exchange, web sessions).
+ */
+function abortable<T>(call: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return call;
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(signal.reason);
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+    call.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
 }
 
 // ─── API pubblica ─────────────────────────────────────────────────────────────
@@ -519,19 +559,20 @@ export async function llmChat(
   });
 
   // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
-  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  // ponytail: the router timeout is a race only — the underlying fetch lives on until the SDK timeout.
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
     const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, ctx.signal));
-    const response = chatTimeoutMs
-      ? await Promise.race([
+    const bounded = chatTimeoutMs
+      ? Promise.race([
           call,
           new Promise<never>((_, reject) => {
             chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
           }),
         ]).finally(() => clearTimeout(chatTimer))
-      : await call;
+      : call;
+    const response = await abortable(bounded, ctx.signal);
     const latencyMs = Date.now() - t0;
     const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
@@ -583,6 +624,8 @@ export async function llmChat(
     const cachedInputTokens = cachedTokens;
     const cacheCreationInputTokens = cacheCreationTokens;
     await trackUsage({
+      ...toolUsageFlags(request),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens,
@@ -594,19 +637,7 @@ export async function llmChat(
       ttftMs: latencyMs,     // non-streaming: tutta la latenza ≡ TTFT
       outcome: 'success',
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
     handleProviderResult(model, true, undefined, routerId, log);
@@ -627,6 +658,8 @@ export async function llmChat(
     if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      ...toolUsageFlags(request, fault),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -636,19 +669,7 @@ export async function llmChat(
       errorMessage: msg,
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
     throw err;
@@ -751,16 +772,14 @@ export async function llmStream(
     const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      ...toolUsageFlags(request, fault),
+      ...callerUsageFields(ctx),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;
   }
@@ -897,6 +916,8 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
+        ...toolUsageFlags(request),
+        ...callerUsageFields(ctx),
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
         ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
@@ -905,16 +926,7 @@ export async function llmStream(
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
-        ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),
-        ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-        ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-        ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-        ...(ctx.tags ? { tags: ctx.tags } : {}),
-        ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-        ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-        ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
       }).catch(() => {});
       if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
     }
@@ -964,7 +976,7 @@ export async function llmMessages(
   });
 
   try {
-    const response = await adapter.messages(request, model);
+    const response = await adapter.messages(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
     const latencyMs = Date.now() - t0;
 
     const inputTokens = response.usage.input_tokens;
@@ -999,6 +1011,8 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      ...toolUsageFlags(request),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens,
@@ -1010,17 +1024,6 @@ export async function llmMessages(
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
     // llmMessages never called handleProviderResult before Task 7 (no provider.degraded/.recovered
@@ -1038,6 +1041,8 @@ export async function llmMessages(
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
+      ...toolUsageFlags(request, classifyUpstreamError(err, upstreamResponseFromError(err))),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -1047,17 +1052,6 @@ export async function llmMessages(
       errorMessage: msg,
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;
   }

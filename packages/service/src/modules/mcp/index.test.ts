@@ -88,12 +88,16 @@ describe('mcp module', () => {
         'get_usage_summary',
         'get_budget_status',
         'get_metrics_snapshot',
+        'get_model_health',
         'list_routers',
+        'get_router',
         'get_router_config',
         'list_profiles',
         'get_profile',
         'create_router_token',
         'toggle_model',
+        'reorder_router_models',
+        'set_router_quota_last_resort',
       ].sort(),
     )
   })
