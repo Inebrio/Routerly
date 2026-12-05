@@ -88,7 +88,7 @@ dashboard permission it needs, and the caller's role decides:
   missing. Filtering and enforcement are independent, so an under-permissioned
   client can never reach a handler.
 
-An admin sees all 12 tools; a viewer sees only the read tools its role covers.
+An admin sees all 13 tools; a viewer sees only the read tools its role covers.
 See [Dashboard: Users & Roles](../dashboard/users-and-roles.md) for the
 permission catalogue.
 
@@ -105,7 +105,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 12 built-in tools, 9 read and 3 write. A tool only appears in
+Routerly ships 13 built-in tools, 9 read and 4 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -121,7 +121,7 @@ on that instance.
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
 | `get_model_health` | `report:read` | Operational status of each model over the last five minutes (the same numbers as `GET /api/health/providers`), with the error rate of requests with tools. Usage is limited to the routers the token reaches. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites` and `allowCostlierModels`; the switches are read-only here). |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `models`: the target models `{modelId, prompt?}` in routing order, `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites` and `allowCostlierModels`; the switches are read-only here). |
 | `get_router` | `router:read` | Gets one reachable router (`routerId`: id or name, optional with a single router): id, name, kind, model count, models (`modelId`, `enabled`), `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites`, `allowCostlierModels`. `keepModelInToolLoop`: [keep the same model for every tool step of a task](./routing.md#same-model-during-tool-use-keepmodelintoolloop), on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Read-only: it is changed with the API, the CLI or the dashboard. No tokens, prompts or policy settings. Admin, operator and viewer hold `router:read`; a role without it does not see the tool and a call is refused. |
 
 ### Write tools
@@ -130,6 +130,7 @@ on that instance.
 |------|------------|------|
 | `create_router_token` | `token:write` | Mints a new API token on a router. Returns only `id`/`tokenSnippet`/`createdAt`/`scopes`; the raw token is never returned to the MCP client. |
 | `toggle_model` | `router:write` | Flips the `enabled` flag on one of a router's model refs. The flag is persisted but not yet honored by the routing engine. |
+| `reorder_router_models` | `router:write` | Sets the routing order of a router's target models. `modelIds` must list every model of the router exactly once (the pass-through entry included), otherwise the call fails and nothing is written. Each row keeps its prompt, `enabled` flag and limits. Returns the saved order. |
 | `set_router_quota_last_resort` | `router:write` | Sets `quotaLastResort` on a router of kind `router`: quota models (subscriptions, quota-based connections) go last. Same write as `PUT /api/routers/:id`. |
 
 Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token). A call refused for a missing permission is recorded as `forbidden`.

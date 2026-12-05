@@ -19,6 +19,7 @@ import { validateOrchestratorCandidates } from '../routing/validate-orchestrator
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
+import { mergeRouterModelRows } from './router-model-rows.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
@@ -2334,10 +2335,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(req.body.policies !== undefined && { policies: req.body.policies }),
         ...(parsedRanking.data !== undefined ? { rankingAlgorithm: parsedRanking.data } : {}),
         ...(parsedRankingDecision.data !== undefined ? { rankingDecision: parsedRankingDecision.data } : {}),
-        models: normalizedModels.map(m => ({
-          modelId: m.modelId,
-          ...(m.prompt ? { prompt: m.prompt } : {}),
-        })),
+        // Rows keep the fields the body does not manage (ROUT-1116): enabled, limits, limitsMode, thresholds.
+        models: mergeRouterModelRows(normalizedModels, routers[index]!.models ?? []),
         timeoutMs: req.body.timeoutMs ?? existing.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS,
         // Absent = leave as is; the flag gates prompt/answer capture in traces.
         ...(req.body.traceContent !== undefined ? { traceContent: req.body.traceContent } : {}),
