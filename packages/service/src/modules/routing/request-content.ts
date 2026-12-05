@@ -93,3 +93,13 @@ export function hasTools(request: object | undefined): boolean {
   const tools = (request as { tools?: unknown } | undefined)?.tools;
   return Array.isArray(tools) && tools.length > 0;
 }
+
+/**
+ * Tool flags of a usage record, the one rule for every lane that writes one (ROUT-1128): a request with
+ * tools is scored as its own class by health. `fault` is the classification of a failed attempt:
+ * `requestRejected` marks the provider's own refusal of such a request (`invalid-request`), not a model outage.
+ */
+export function toolUsageFlags(request: unknown, fault?: { category: string }): { withTools?: true; requestRejected?: true } {
+  if (typeof request !== 'object' || request === null || !hasTools(request)) return {};
+  return fault?.category === 'invalid-request' ? { withTools: true, requestRejected: true } : { withTools: true };
+}

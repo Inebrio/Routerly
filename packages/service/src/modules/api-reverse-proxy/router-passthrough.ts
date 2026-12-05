@@ -16,7 +16,7 @@ import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail 
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
-import { hasTools } from '../routing/request-content.js';
+import { toolUsageFlags } from '../routing/request-content.js';
 import { classifyUpstreamError } from '../resilience/classifier.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 
@@ -180,7 +180,7 @@ export async function forwardPassthroughRaw(
     const modelId: string = typeof parsed?.model === 'string' ? parsed.model : 'unknown';
     const isStream = parsed?.stream === true;
     // A request with tools is scored as its own class by health (ROUT-1128).
-    const toolFlag = hasTools(parsed) ? { withTools: true as const } : {};
+    const toolFlag = toolUsageFlags(parsed);
 
     const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router };
     let outBody: Buffer | undefined = hasBody ? body : undefined;
@@ -282,18 +282,16 @@ export async function forwardPassthroughRaw(
 
     // The provider's own 400 on a request with tools is not a model outage. The error body is read
     // from a clone, so the client still receives the upstream bytes.
-    let rejectedFlag: { requestRejected?: true } = {};
+    let failedFlag = toolFlag;
     if (toolFlag.withTools && upstream.status === 400) {
       const errorBody: unknown = await upstream.clone().json().catch(() => undefined);
-      const fault = classifyUpstreamError(new Error('Upstream returned 400'), { status: 400, body: errorBody });
-      if (fault.category === 'invalid-request') rejectedFlag = { requestRejected: true };
+      failedFlag = toolUsageFlags(parsed, classifyUpstreamError(new Error('Upstream returned 400'), { status: 400, body: errorBody }));
     }
 
     const finalizeUsage = (outcome: 'success' | 'error' | 'blocked', extra?: { redacted?: string[]; blockedBy?: string }) => {
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
-        latencyMs: Date.now() - startedAt, outcome, requestType, ...toolFlag,
-        ...(outcome === 'error' ? rejectedFlag : {}),
+        latencyMs: Date.now() - startedAt, outcome, requestType, ...(outcome === 'error' ? failedFlag : toolFlag),
         ...(extra?.blockedBy ? { blockedBy: extra.blockedBy } : {}),
         ...(!extra?.blockedBy && guardrailTriggeredName ? { guardrailTriggered: guardrailTriggeredName } : {}),
         ...((piiRedactedRequest.length || extra?.redacted?.length)

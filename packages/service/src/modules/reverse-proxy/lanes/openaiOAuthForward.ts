@@ -8,7 +8,7 @@ import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
-import { hasTools } from '../../routing/request-content.js';
+import { toolUsageFlags } from '../../routing/request-content.js';
 import { calculateCost } from '../../../lib/cost.js';
 import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
@@ -494,9 +494,7 @@ export async function* streamOpenAIOAuthChunks(
         ...opts.attribution, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
-        ...(hasTools(body) ? { withTools: true as const } : {}),
-        ...(hasTools(body) && outcome === 'error' && classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)).category === 'invalid-request'
-          ? { requestRejected: true as const } : {}),
+        ...toolUsageFlags(body, outcome === 'error' ? classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)) : undefined),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
       }).catch(() => {});
     }
