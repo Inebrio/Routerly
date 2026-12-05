@@ -45,6 +45,11 @@ export const COMPACTOR_DEFAULT_TARGET_PERCENT = 80;
  */
 export const COMPACTOR_CACHE_TRIGGER_PERCENT = 90;
 
+/** Share of the context window a compactor held back for the cache waits for. */
+export function compactorCacheTriggerPercent(cfg: Pick<CompactorConfig, 'targetPercent'>): number {
+  return Math.max(cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
+}
+
 /**
  * Estimated tokens a request must exceed for the compactor to run on a model with this context
  * window. `-1`: every call. `undefined`: never (mode `never`, or a threshold that needs a window

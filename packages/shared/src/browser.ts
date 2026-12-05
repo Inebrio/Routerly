@@ -92,6 +92,8 @@ export type {
   OptimizerClass,
   OptimizerCacheSafety,
   OptimizerCacheMode,
+  OptimizerCachePreview,
+  RouterCacheSettings,
   OptimizerId,
   OptimizerResult,
   OptimizerStep,
@@ -107,7 +109,7 @@ export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULT
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export {
   COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor,
-  COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, compactorTriggerTokens,
+  COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, compactorTriggerTokens, compactorCacheTriggerPercent,
 } from './types/compactor.js';
 export type {
   CompactorMode,

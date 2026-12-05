@@ -108,3 +108,19 @@ export const getQuotaConsumptionTool: McpToolEntry = {
     }))
   },
 }
+
+export const getRouterCacheSettingsTool: McpToolEntry = {
+  name: 'get_router_cache_settings',
+  description:
+    "Get the prompt cache settings of one router: inhibitCacheRewrites and inhibitCostlierModels, hasPromptCache for each of its models (null: the model is not configured; empty list on an orchestrator), the enabled optimizer steps with skipped: true on those held back to keep the cache, and the compactor with waitsForLimit and triggerPercent when it waits. Absent optimizers or compactor: none runs. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    return apiResult(await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}/cache-settings`))
+  },
+}

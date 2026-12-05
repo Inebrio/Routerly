@@ -280,7 +280,7 @@ export async function startServer() {
 
   // ROUT-1149: the allow* router switches became inhibit*, nothing inhibited. Idempotent, so no runOnce.
   const switchRouters = await migrateCacheInhibit();
-  if (switchRouters.length > 0) console.log(`[startup] routers: allowCacheRewrites/allowCostlierModels replaced by inhibitCacheRewrites/inhibitCostlierModels, nothing inhibited (routers.json backed up): ${switchRouters.join(', ')}. To inhibit again: routerly router edit "<router>" --no-allow-cache-rewrites --no-allow-costlier-models`);
+  if (switchRouters.length > 0) console.log(`[startup] routers: allowCacheRewrites/allowCostlierModels replaced by inhibitCacheRewrites/inhibitCostlierModels, nothing inhibited (routers.json backed up): ${switchRouters.join(', ')}. To inhibit again: routerly router edit "<router>" --inhibit-cache-rewrites --inhibit-costlier-models`);
 
   // ROUT-926: the compactor flag, same rules as the switches above: a saved block keeps running as enabled.
   await runOnce('compactor-enabled-rout-926', async () => {
