@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} är inte nedladdad, så detta steg hoppas över vid varje förfrågan. Ladda ner den, eller välj en som är det.",
       "progressOf": "{{loaded}} av {{total}} MB",
       "retry": "Försök igen",
-      "startFailed": "Misslyckades med att starta nedladdningen"
+      "startFailed": "Misslyckades med att starta nedladdningen",
+      "cacheSafety": {
+        "tail-only": "Endast nya meddelanden",
+        "moves-prefix": "Flyttar prefixet"
+      },
+      "cacheHint": "För modeller med promptcache hoppas steg som flyttar prefixet över, om inte routern tillåter att cachen skrivs om."
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -749,6 +754,20 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modellförfrågan",
         "modelResponse": "Modellsvar"
+      },
+      "optimizerCache": {
+        "title": "Promptcachen",
+        "mode": {
+          "protected": "Prefixet behålls",
+          "rewrite": "Omskrivning tillåten"
+        },
+        "reused": "Meddelanden skickade som tidigare",
+        "fresh": "Nya meddelanden",
+        "mayBeLost": "Den här routern tillåter att cachen skrivs om: det cachade prefixet kan gå förlorat."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Överhoppat för att behålla promptcachen: det här steget skriver om början av konversationen.",
+        "no-new-messages": "Inga nya meddelanden: allt hade redan skickats."
       },
       "promotionGuard": {
         "title": "Ingen uppgradering",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Den förändring som detta steg producerade rullade tillbaka, så instruktionen nådde nästa steg oförändrad.",
           "skipped": "Detta steg kördes inte: {{reason}}",
           "unchanged": "Detta steg lämnade instruktionen oförändrad."
-        }
+        },
+        "skipPromptCache": "det skulle skriva om början av konversationen och promptcachen skulle gå förlorad"
       },
       "errors": {
         "assignFailed": "Misslyckades att tilldela optimerarprofil",

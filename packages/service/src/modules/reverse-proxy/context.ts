@@ -16,6 +16,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { PendingSentPrefix } from '../optimizers/cache-prefix.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -135,4 +136,8 @@ export interface ProxyContext {
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution
   optimizerStats?: OptimizerCallStat[] // what each optimizer step removed from this prompt; threaded into the usage record (T63)
+  /** Per router level, what to remember of the messages sent once the provider answers (ROUT-1068). */
+  sentPrefix?: Record<string, PendingSentPrefix>
+  /** While optimizers work on the new messages only: the originals of the ones already sent (ROUT-1068). */
+  optimizerHistory?: Message[]
 }

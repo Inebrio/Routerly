@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} não está transferido, por isso esta etapa é ignorada em cada pedido. Transfira-o, ou escolha um que esteja.",
       "progressOf": "{{loaded}} de {{total}} MB",
       "retry": "Tentar novamente",
-      "startFailed": "Falha ao iniciar a transferência"
+      "startFailed": "Falha ao iniciar a transferência",
+      "cacheSafety": {
+        "tail-only": "Apenas as mensagens novas",
+        "moves-prefix": "Desloca o prefixo"
+      },
+      "cacheHint": "Em modelos com cache de prompt, os passos que deslocam o prefixo são ignorados, a menos que o router permita reescrever a cache."
     },
     "routingPolicies": {
       "title": "Políticas de encaminhamento",
@@ -749,6 +754,20 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "optimizerCache": {
+        "title": "Cache de prompt",
+        "mode": {
+          "protected": "Prefixo mantido",
+          "rewrite": "Reescrita permitida"
+        },
+        "reused": "Mensagens enviadas como antes",
+        "fresh": "Mensagens novas",
+        "mayBeLost": "Este router permite reescrever a cache: o prefixo em cache pode perder-se."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ignorado para manter a cache de prompt: este passo reescreve o início da conversa.",
+        "no-new-messages": "Sem mensagens novas: já tinha sido tudo enviado."
       },
       "promotionGuard": {
         "title": "Sem promoção",
@@ -2120,7 +2139,8 @@
           "rolledBack": "A alteração que este passo produziu foi revertida, por isso o prompt chegou ao passo seguinte intocado.",
           "skipped": "Este passo não foi executado: {{reason}}",
           "unchanged": "Este passo deixou o prompt inalterado."
-        }
+        },
+        "skipPromptCache": "reescreveria o início da conversa e a cache de prompt perder-se-ia"
       },
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",

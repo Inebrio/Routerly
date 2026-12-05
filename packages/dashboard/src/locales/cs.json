@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} není stažen, takže je tento krok přeskočen u každého požadavku. Stáhněte jej nebo vyberte jiný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Zkusit znovu",
-      "startFailed": "Spuštění stahování selhalo"
+      "startFailed": "Spuštění stahování selhalo",
+      "cacheSafety": {
+        "tail-only": "Jen nové zprávy",
+        "moves-prefix": "Posouvá prefix"
+      },
+      "cacheHint": "U modelů s mezipamětí promptu se kroky, které posouvají prefix, přeskočí, pokud router nepovoluje přepis mezipaměti."
     },
     "routingPolicies": {
       "title": "Směrovací politiky",
@@ -749,6 +754,20 @@
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "optimizerCache": {
+        "title": "Mezipaměť promptu",
+        "mode": {
+          "protected": "Prefix zachován",
+          "rewrite": "Přepis povolen"
+        },
+        "reused": "Zprávy odeslané jako dříve",
+        "fresh": "Nové zprávy",
+        "mayBeLost": "Tento router povoluje přepis mezipaměti: uložený prefix se může ztratit."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Přeskočeno kvůli zachování mezipaměti promptu: tento krok přepisuje začátek konverzace.",
+        "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno."
       },
       "promotionGuard": {
         "title": "Bez povýšení",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Změna, kterou tento krok provedl, byla vrácena zpět, takže prompt dosáhl dalšího kroku nezměněný.",
           "skipped": "Tento krok se nespustil: {{reason}}",
           "unchanged": "Tento krok nechal prompt nezměněný."
-        }
+        },
+        "skipPromptCache": "přepsal by začátek konverzace a mezipaměť promptu by se ztratila"
       },
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit optimalizační profil",

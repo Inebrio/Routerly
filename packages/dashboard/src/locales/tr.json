@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} indirilmedi, bu nedenle bu adım her istek için atlanıyor. İndir veya indirilenlerden biriyle devam et.",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "Tekrar dene",
-      "startFailed": "İndirme başlatılamadı"
+      "startFailed": "İndirme başlatılamadı",
+      "cacheSafety": {
+        "tail-only": "Yalnızca yeni mesajlar",
+        "moves-prefix": "Öneki kaydırır"
+      },
+      "cacheHint": "İstem önbelleği olan modellerde, yönlendirici önbelleğin yeniden yazılmasına izin vermedikçe öneki kaydıran adımlar atlanır."
     },
     "routingPolicies": {
       "title": "Yönlendirme ilkeleri",
@@ -749,6 +754,20 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "optimizerCache": {
+        "title": "İstem önbelleği",
+        "mode": {
+          "protected": "Önek korundu",
+          "rewrite": "Yeniden yazmaya izin var"
+        },
+        "reused": "Önceki gibi gönderilen mesajlar",
+        "fresh": "Yeni mesajlar",
+        "mayBeLost": "Bu yönlendirici önbelleğin yeniden yazılmasına izin veriyor: önbellekteki önek kaybolabilir."
+      },
+      "optimizerReason": {
+        "prompt-cache": "İstem önbelleğini korumak için atlandı: bu adım konuşmanın başını yeniden yazar.",
+        "no-new-messages": "Yeni mesaj yok: her şey zaten gönderilmişti."
       },
       "promotionGuard": {
         "title": "Yükseltme yok",
@@ -2120,7 +2139,8 @@
           "rolledBack": "Bu adımın ürettiği değişiklik geri alındı, bu yüzden istem sonraki adıma dokunulmamış ulaştı.",
           "skipped": "Bu adım çalışmadı: {{reason}}",
           "unchanged": "Bu adım istemi değiştirilmemiş bıraktı."
-        }
+        },
+        "skipPromptCache": "konuşmanın başını yeniden yazar ve istem önbelleği kaybolurdu"
       },
       "errors": {
         "assignFailed": "İyileştirici profilini atama başarısız oldu",

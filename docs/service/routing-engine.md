@@ -47,16 +47,14 @@ carries the resolved model's `contextWindow`, is only populated once step 1
 above has selected a candidate, i.e. after the optimizer pipeline has
 already run.
 
-:::caution headroom is a permanent no-op on live requests today
-The `headroom` optimizer needs the target model's `contextWindow` to decide
-how many turns to trim, but reads it from `ctx.attempt`, which does not
-exist yet during `request.preprocess`. As a result `headroom` never sees a
-context window on a real request and never trims anything in production,
-even though its trim logic is correct and fully covered in isolation by its
-own tests. This is a pipeline-phase ordering gap, not a bug in `headroom`
-itself. Re-checking attempt-dependent optimizers once a candidate is
-resolved is a documented follow-up, not yet scheduled.
-:::
+`headroom` therefore sizes its budget on the context window of the model the
+client asked for, not of the candidate that ends up serving the request.
+
+Because the candidate is not chosen yet, [prompt cache
+protection](../concepts/optimizers.md#prompt-cache) also looks at the requested
+model and, for a virtual or unknown name, at every candidate: one with prompt
+cache is enough. What went out is remembered in `response.postprocess`, once the
+provider accepted the request.
 
 ---
 
