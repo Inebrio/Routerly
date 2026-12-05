@@ -16650,6 +16650,32 @@ describe('router inhibitCacheRewrites and inhibitCostlierModels (ROUT-1149)', ()
     return res
   }
 
+  describe('GET /api/routers/:id/cache-settings (ROUT-1070)', () => {
+    const path = '/api/routers/r1/cache-settings'
+    const stored = { inhibitCacheRewrites: true, tokens: [{ id: 't', token: 'sk-rt-cache-secret', tokenSnippet: 'sk-rt-ca' }] }
+
+    it.each([['admin', adminUser], ['viewer', { ...userWith('viewer'), routerIds: ['r1'] }]])('%s reads the inhibitions, no token in the body', async (_n, user) => {
+      const res = await call('GET', undefined, stored, user, path)
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual({ inhibitCacheRewrites: true, inhibitCostlierModels: false, models: [] })
+      expect(res.body).not.toContain('sk-rt-')
+    })
+
+    it('without router:read is 403', async () => {
+      const blind = { ...userWith('wo'), routerIds: ['r1'] }
+      const res = await call('GET', undefined, stored, blind, path)
+      expect(res.statusCode).toBe(403)
+      expect(res.body).toContain('router:read')
+    })
+
+    it('a router outside the assignment is 403, an unknown one 404', async () => {
+      expect((await call('GET', undefined, stored, { ...userWith('viewer'), routerIds: ['other'] }, path)).statusCode).toBe(403)
+      const res = await call('GET', undefined, stored, adminUser, '/api/routers/ghost/cache-settings')
+      expect(res.statusCode).toBe(404)
+      expect(res.json().error).toBe('router_not_found')
+    })
+  })
+
   /** The router as the last write saved it. */
   const saved = (name: string) => (mockWriteConfig.mock.calls.filter((c) => c[0] === 'routers').at(-1)![1] as any[]).find((r) => r.name === name)
 

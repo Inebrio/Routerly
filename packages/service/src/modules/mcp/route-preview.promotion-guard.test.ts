@@ -19,11 +19,12 @@ const model = (id: string, perMillion: number): ModelConfig => ({
 const router: RouterConfig = { id: 'guard-r', name: 'Guarded', tokens: [], members: [], models: [{ modelId: 'p/cheap' }, { modelId: 'p/dear' }], policies: [], inhibitCostlierModels: true }
 
 /** Calls route_preview through the real MCP server and the real routing. */
-async function preview(permissions: Permission[]) {
-  const { instances, connections } = splitModelsIntoInstancesConnections([model('p/cheap', 1), model('p/dear', 9)])
+async function preview(permissions: Permission[], over: Partial<RouterConfig> = {}, cheap: Partial<ModelConfig> & { enabled?: boolean } = {}) {
+  const target: RouterConfig = { ...router, ...over }
+  const { instances, connections } = splitModelsIntoInstancesConnections([{ ...model('p/cheap', 1), ...cheap }, model('p/dear', 9)])
   await writeConfig('connections', connections)
   await writeConfig('instances', instances)
-  await writeConfig('routers', [router])
+  await writeConfig('routers', [target])
   const rt = { container: new ServiceContainer(), events: new EventBus() }
   await mcpModule.register(rt)
   const others: Token<unknown>[] = [CATALOG, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE]
@@ -34,7 +35,7 @@ async function preview(permissions: Permission[]) {
   const sent: any[] = []
   const transport: any = { async start() {}, async send(m: unknown) { sent.push(m) }, async close() {} }
   await server.connect(transport)
-  const context: McpAuthContext = mcpAuthContext({ permissions, routers: [router] })
+  const context: McpAuthContext = mcpAuthContext({ permissions, routers: [target] })
   transport.onmessage(
     { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'route_preview', arguments: { model: 'p/cheap', messages: [{ role: 'user', content: 'hi' }] } } },
     { authInfo: { token: 'sk-rt-mcp-secret', clientId: context.user.id, scopes: permissions, extra: { mcpContext: context } } },
@@ -51,6 +52,23 @@ describe('route_preview and the price ceiling (ROUT-1067)', () => {
     expect(body.models.map((m: { model: string }) => m.model)).toEqual(['p/cheap'])
     expect(body.trace.find((e: { message: string }) => e.message === 'router:promotion-guard').details)
       .toMatchObject({ requested: 'p/cheap', ceiling: 1, excluded: [{ model: 'p/dear', price: 9 }] })
+    // ROUT-1070: the same facts as a field of their own.
+    expect(body.promotionGuard).toMatchObject({ requested: 'p/cheap', ceiling: 1, excluded: [{ model: 'p/dear', price: 9 }] })
+  })
+
+  it('has no promotionGuard when the router does not inhibit costlier models', async () => {
+    const body = JSON.parse((await preview(['router:read'], { inhibitCostlierModels: false })).content[0]!.text)
+    expect(body.models).toHaveLength(2)
+    expect(body).not.toHaveProperty('promotionGuard')
+  })
+
+  it('when every candidate costs more than the requested model, says so instead of failing', async () => {
+    const result = await preview(['router:read'], {}, { enabled: false })
+    expect(result.isError).toBeUndefined()
+    const body = JSON.parse(result.content[0]!.text)
+    expect(body.models).toEqual([])
+    expect(body.refused).toContain('costlier_excluded')
+    expect(body.promotionGuard.excluded).toEqual([{ model: 'p/dear', price: 9 }])
   })
 
   it('without router:read, is denied', async () => {
