@@ -721,7 +721,7 @@
       "compat": {
         "title": "Uvažování vypnuto",
         "reason": {
-          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
+          "missing_reasoning": "Předchozí tah asistenta nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
           "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
         }
       },

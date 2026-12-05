@@ -721,7 +721,7 @@
       "compat": {
         "title": "Resonemang avstängt",
         "reason": {
-          "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
+          "missing_reasoning": "En tidigare tur från assistenten har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
           "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
         }
       },

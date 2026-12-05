@@ -721,7 +721,7 @@
       "compat": {
         "title": "Ufikiri umezimwa",
         "reason": {
-          "missing_reasoning": "Zamu ya awali yenye miito ya zana haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
+          "missing_reasoning": "Zamu ya awali ya msaidizi haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
           "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa."
         }
       },

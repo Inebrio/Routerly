@@ -721,7 +721,7 @@
       "compat": {
         "title": "Schlussfolgerung deaktiviert",
         "reason": {
-          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
+          "missing_reasoning": "Ein früherer Schritt des Assistenten hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
           "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
         }
       },

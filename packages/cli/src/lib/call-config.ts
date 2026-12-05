@@ -111,7 +111,7 @@ export function compatTraceLine(details: unknown): string {
   const d = (details ?? {}) as { modelId?: unknown; reason?: unknown };
   const why = d.reason === 'upstream_400_retry'
     ? 'the provider refused the request about reasoning_content, retried once with thinking off'
-    : 'a tool-call turn came back without its reasoning, thinking turned off for this call';
+    : 'an earlier assistant turn came back without its reasoning, thinking turned off for this call';
   return `Thinking off${d.modelId ? ` (${String(d.modelId)})` : ''}: ${why}`;
 }
 

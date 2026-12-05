@@ -721,7 +721,7 @@
       "compat": {
         "title": "Gondolkodás kikapcsolva",
         "reason": {
-          "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
+          "missing_reasoning": "Az asszisztens egy korábbi körében nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
           "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
         }
       },

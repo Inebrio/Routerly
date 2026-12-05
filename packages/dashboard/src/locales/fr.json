@@ -721,7 +721,7 @@
       "compat": {
         "title": "Raisonnement désactivé",
         "reason": {
-          "missing_reasoning": "Un tour précédent avec appels d'outils n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
+          "missing_reasoning": "Un tour précédent de l'assistant n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
           "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé."
         }
       },

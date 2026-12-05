@@ -721,7 +721,7 @@
       "compat": {
         "title": "Đã tắt suy luận",
         "reason": {
-          "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
+          "missing_reasoning": "Lượt trước của trợ lý không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
           "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
         }
       },

@@ -721,7 +721,7 @@
       "compat": {
         "title": "Naka-off ang reasoning",
         "reason": {
-          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
+          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn ng assistant, kaya naka-off ang reasoning mode para sa tawag na ito.",
           "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
         }
       },

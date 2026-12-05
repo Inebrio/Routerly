@@ -721,7 +721,7 @@
       "compat": {
         "title": "Päättely pois päältä",
         "reason": {
-          "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
+          "missing_reasoning": "Avustajan aiemmalla vuorolla ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
           "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
         }
       },

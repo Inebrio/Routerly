@@ -1548,7 +1548,7 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
     expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
     cleanup();
     render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
-    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+    expect(screen.getByText(/An earlier assistant turn has no reasoning to send back/)).toBeTruthy();
   });
 
   it('names the model, and shows an unknown reason as it is rather than a key (ROUT-1066)', () => {

@@ -721,7 +721,7 @@
       "compat": {
         "title": "Reasoning turned off",
         "reason": {
-          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
+          "missing_reasoning": "An earlier assistant turn has no reasoning to send back, so the reasoning mode is off for this call.",
           "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
         }
       },
