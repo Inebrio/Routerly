@@ -710,6 +710,7 @@
         "not_found": "nie znaleziono modelu",
         "not_decision_model": "model nie jest modelem decyzyjnym",
         "privacy_ineligible": "wykluczony przez wymagania prywatności",
+        "budget_exhausted": "wyczerpany budżet lub limit",
         "timeout": "przekroczono limit czasu",
         "unreachable": "usługa nieosiągalna",
         "upstream_error": "dostawca odpowiedział błędem",
@@ -2911,6 +2912,10 @@
         "legendYes": "model to potrafi",
         "legendNo": "żądania wymagające tego pomijają ten model",
         "items": {
+          "decision": {
+            "label": "Model decyzyjny",
+            "hint": "Odpowiada na decyzje routingu przez czat, nie obsługuje żądań czatu"
+          },
           "tools": {
             "label": "Wywołania narzędzi",
             "hint": "Wywołania funkcji i narzędzi"

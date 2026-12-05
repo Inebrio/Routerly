@@ -710,6 +710,7 @@
         "not_found": "mallia ei löytynyt",
         "not_decision_model": "malli ei ole päätösmalli",
         "privacy_ineligible": "yksityisyysvaatimukset sulkivat pois",
+        "budget_exhausted": "budjetti tai raja täynnä",
         "timeout": "aikaraja ylittyi",
         "unreachable": "palveluun ei saada yhteyttä",
         "upstream_error": "palveluntarjoaja vastasi virheellä",
@@ -2911,6 +2912,10 @@
         "legendYes": "malli osaa tämän",
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
+          "decision": {
+            "label": "Päätösmalli",
+            "hint": "Vastaa reitityspäätöksiin chatin kautta, mutta ei palvele chat-pyyntöjä"
+          },
           "tools": {
             "label": "Työkalukutsut",
             "hint": "Funktio- ja työkalukutsut"

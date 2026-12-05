@@ -1,6 +1,7 @@
 import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type RouterConfig, type RouterToken, type RoutingPurpose, type TraceEntry } from '@routerly/shared';
+import { BudgetExceededError, checkBudget } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
-import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from '../routing/privacy.js';
+import { evaluatePrivacy, isActive, mergeRequirements, PrivacyIneligibleError, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { trackUsage } from '../usage/tracker.js';
 import { decideSafe, decisionErrorCode, decisionTraceEntry, recordDecisionOutcome } from './dispatch.js';
 import { getResilienceStore } from '../resilience/index.js';
@@ -13,7 +14,7 @@ import type { DecisionQuestion, DecisionResult, SafeDecision } from './types.js'
  * (provider error, model id) for logs and the API, never for the operator's screen.
  */
 export type DecisionFailureCode =
-  | 'no_model' | 'not_found' | 'not_decision_model' | 'privacy_ineligible' | 'cooldown'
+  | 'no_model' | 'not_found' | 'not_decision_model' | 'privacy_ineligible' | 'budget_exhausted' | 'cooldown'
   | 'timeout' | 'unreachable' | 'upstream_error' | 'unusable_answer';
 
 /** One model tried by `decideWithReserves`, in order. */
@@ -54,6 +55,23 @@ export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecisio
   }
 }
 
+/** What the model's limits need to judge one decision call (the same context a chat call gets). */
+export interface DecisionLimitsCtx {
+  router: RouterConfig;
+  token?: RouterToken | undefined;
+  traceId?: string | undefined;
+  emit?: ((entry: TraceEntry) => void) | undefined;
+}
+
+/**
+ * The model's limits apply to decision calls as to chat calls (ROUT-1105): budget and privacy. A refused call is
+ * recorded by checkBudget itself, so the caller must not record it again. Throws BudgetExceededError or
+ * PrivacyIneligibleError when the call is refused.
+ */
+export async function checkDecisionLimits(model: ModelConfig, ctx: DecisionLimitsCtx): Promise<void> {
+  await checkBudget(model, { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), callType: 'routing', ...(ctx.traceId !== undefined ? { traceId: ctx.traceId } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}) });
+}
+
 export interface DecideReservesEnv<T> {
   router: RouterConfig;
   token?: RouterToken | undefined;
@@ -74,6 +92,7 @@ export interface DecideReservesEnv<T> {
     models?: () => Promise<ModelConfig[]>;
     track?: typeof trackUsage;
     requirements?: typeof resolvePrivacyRequirements;
+    limits?: typeof checkDecisionLimits;
   } | undefined;
 }
 
@@ -145,6 +164,17 @@ export async function decideWithReserves<T>(
           attempts.push({ model: model.id, status: 'skipped', code: lastCode, reason: lastMessage, latencyMs: 0 });
           continue;
         }
+      }
+      try {
+        await (env.deps?.limits ?? checkDecisionLimits)(model, { router: env.router, ...(env.token ? { token: env.token } : {}), traceId: env.traceId, emit: env.emit });
+      } catch (err) {
+        // A refusal by the budget or by the privacy limits of the model: the next model is asked.
+        const code: DecisionFailureCode | undefined = err instanceof BudgetExceededError ? 'budget_exhausted' : err instanceof PrivacyIneligibleError ? 'privacy_ineligible' : undefined;
+        if (!code) throw err;
+        lastMessage = err instanceof Error ? err.message : String(err);
+        lastCode = code;
+        attempts.push({ model: model.id, status: 'skipped', code, reason: lastMessage, latencyMs: 0 });
+        continue;
       }
       // Each attempt gets an equal share of what is left, so the client never waits longer than the whole budget.
       const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));

@@ -24,6 +24,7 @@ const deps = (over: Partial<CallPolicyDeps> = {}): Partial<CallPolicyDeps> => ({
   models: async () => [chatModel, decModel],
   requirements: async () => ({}),
   track: async () => {},
+  limits: async () => {},
   ...over,
 });
 const run = (policies: CallPolicy[] | undefined, over: Partial<CallPolicyDeps> = {}) =>
@@ -238,14 +239,16 @@ describe('call-config policies, values mode (ROUT-841 v3)', () => {
     }) as never;
     const d = await vrun([decV()], { decide: decideWith(3.2) }, t);
     expect(Object.keys(seen[0]!)).toEqual(['complexity', 'effort', 'length']); // verbosity not managed: not asked
-    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 4736 });
-    expect(capFromScore(1, [512, 8192])).toBe(512);
-    expect(capFromScore(2, [512, 8192])).toBe(2432);
-    expect(capFromScore(3, [512, 8192])).toBe(4352);
-    expect(capFromScore(4, [512, 8192])).toBe(6272);
-    expect(capFromScore(5, [512, 8192])).toBe(8192);
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 6656 });
+    // ROUT-1105: the length score is 0..N-1 (N = 5 criteria), as in the TypeSafe spec: 0 is the shortest answer.
     expect(capFromScore(0, [512, 8192])).toBe(512);
+    expect(capFromScore(1, [512, 8192])).toBe(2432);
+    expect(capFromScore(2, [512, 8192])).toBe(4352);
+    expect(capFromScore(3, [512, 8192])).toBe(6272);
+    expect(capFromScore(4, [512, 8192])).toBe(8192);
+    expect(capFromScore(-1, [512, 8192])).toBe(512);
     expect(capFromScore(7, [512, 8192])).toBe(8192);
+    expect(capFromScore(2.5, [512, 8192])).toBe(5312);
     expect(capFromScore(3, [900, 900])).toBe(900);
   });
 

@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, modelHasPromptCache, optimizerCacheMode } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -41,6 +41,8 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
     enabled: isModelRoutable(m),
     status: statusText(m),
     ...(quota ? { quota } : {}),
+    // A decision model (ROUT-1105) answers decision questions and never serves chat; absent for chat models.
+    ...(isDecisionModel(m) ? { decision: true } : {}),
   }
 }
 

@@ -710,6 +710,7 @@
         "not_found": "hindi nahanap ang model",
         "not_decision_model": "hindi decision model ang model na ito",
         "privacy_ineligible": "hindi isinama dahil sa mga kinakailangan sa privacy",
+        "budget_exhausted": "naubos ang budget o limitasyon",
         "timeout": "naubos ang oras",
         "unreachable": "hindi maabot ang serbisyo",
         "upstream_error": "sumagot ang provider nang may error",
@@ -2911,6 +2912,10 @@
         "legendYes": "kaya ito ng modelo",
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
+          "decision": {
+            "label": "Modelo ng desisyon",
+            "hint": "Sumasagot sa mga desisyon sa routing sa pamamagitan ng chat, hindi nagsisilbi sa mga chat request"
+          },
           "tools": {
             "label": "Pag-tawag ng tool",
             "hint": "Mga tawag sa function at tool"

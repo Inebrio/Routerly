@@ -710,6 +710,7 @@
         "not_found": "모델을 찾을 수 없습니다",
         "not_decision_model": "이 모델은 의사결정 모델이 아닙니다",
         "privacy_ineligible": "개인정보 보호 요구 사항으로 제외됨",
+        "budget_exhausted": "예산 또는 한도 소진",
         "timeout": "시간 초과",
         "unreachable": "서비스에 연결할 수 없습니다",
         "upstream_error": "공급자가 오류로 응답했습니다",
@@ -2911,6 +2912,10 @@
         "legendYes": "모델이 지원함",
         "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
         "items": {
+          "decision": {
+            "label": "판단 모델",
+            "hint": "채팅으로 라우팅 판단에 답하며, 채팅 요청은 처리하지 않습니다"
+          },
           "tools": {
             "label": "도구 호출",
             "hint": "함수 및 도구 호출"

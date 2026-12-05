@@ -4,7 +4,7 @@ import type { ModelConfig, ProviderConnection, RouterConfig, TraceEntry, UsageRe
 // Integration (ROUT-1049): the quota setting, the equivalent price and the consumption metric together,
 // with the real health, cheapest and decision policies. Only storage, catalog and the decision model are fake.
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }));
-vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), getViolatedLimits: vi.fn(), getLimitUsageSnapshot: vi.fn() }));
+vi.mock('../budget/budget.js', () => ({ isAllowed: vi.fn(), getViolatedLimits: vi.fn(), getLimitUsageSnapshot: vi.fn(), isAllowedForRoutingModel: vi.fn(async () => true) }));
 vi.mock('../catalog/fetcher.js', () => ({
   catalogFetcher: { peek: vi.fn(() => ({ anthropic: { endpoint: '', models: [{ id: 'claude-sonnet-x', input: 3, output: 15 }] } })) },
 }));

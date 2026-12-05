@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { normalizeCapabilities, type ModelCapabilities } from '@routerly/shared';
 
 /**
- * Management-API input for a model's capabilities. `functionCalling` is the legacy name of `tools`;
- * `decision` is accepted so a client can send back what it read, but it is derived from the provider.
+ * Management-API input for a model's capabilities. `functionCalling` is the legacy name of `tools`.
+ * `decision` (ROUT-1105) is declared by the operator on any provider whose endpoint answers the decision
+ * questions over chat; a decision provider (TypeSafe) forces it on in resolve.ts, whatever is stored.
  */
 export const capabilitiesSchema = z.object({
   tools: z.boolean().optional(),
@@ -19,8 +20,12 @@ export const capabilitiesSchema = z.object({
   decision: z.boolean().optional(),
 }).strict();
 
-/** The stored form of validated capabilities: canonical `tools`, no derived `decision`; empty means "none declared". */
+/**
+ * The stored form of validated capabilities: canonical `tools`; `decision` only when declared true (never stored
+ * as false, so "off" is the absence of the flag and the model is a chat model again). Empty means "none declared".
+ */
 export function toStoredCapabilities(input: z.infer<typeof capabilitiesSchema>): ModelCapabilities | undefined {
-  const { decision: _derived, ...rest } = normalizeCapabilities(input as ModelCapabilities);
-  return Object.keys(rest).length > 0 ? rest : undefined;
+  const { decision, ...rest } = normalizeCapabilities(input as ModelCapabilities);
+  const stored = decision === true ? { ...rest, decision: true } : rest;
+  return Object.keys(stored).length > 0 ? stored : undefined;
 }

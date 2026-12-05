@@ -710,6 +710,7 @@
         "not_found": "modelul nu a fost găsit",
         "not_decision_model": "modelul nu este un model de decizie",
         "privacy_ineligible": "exclus de cerințele de confidențialitate",
+        "budget_exhausted": "buget sau limită epuizată",
         "timeout": "limita de timp a fost atinsă",
         "unreachable": "serviciul nu poate fi accesat",
         "upstream_error": "furnizorul a răspuns cu o eroare",
@@ -2911,6 +2912,10 @@
         "legendYes": "modelul poate face asta",
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
+          "decision": {
+            "label": "Model de decizie",
+            "hint": "Răspunde la deciziile de rutare prin chat, fără să deservească cereri de chat"
+          },
           "tools": {
             "label": "Apelarea instrumentelor",
             "hint": "Apeluri de funcții și instrumente"

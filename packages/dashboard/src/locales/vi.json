@@ -710,6 +710,7 @@
         "not_found": "không tìm thấy mô hình",
         "not_decision_model": "mô hình này không phải mô hình quyết định",
         "privacy_ineligible": "bị loại theo yêu cầu quyền riêng tư",
+        "budget_exhausted": "đã hết ngân sách hoặc giới hạn",
         "timeout": "đã hết thời gian chờ",
         "unreachable": "không thể kết nối dịch vụ",
         "upstream_error": "nhà cung cấp trả về lỗi",
@@ -2911,6 +2912,10 @@
         "legendYes": "mô hình làm được",
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
+          "decision": {
+            "label": "Mô hình quyết định",
+            "hint": "Trả lời các quyết định định tuyến qua chat, không phục vụ yêu cầu chat"
+          },
           "tools": {
             "label": "Gọi công cụ",
             "hint": "Lệnh gọi hàm và công cụ"
