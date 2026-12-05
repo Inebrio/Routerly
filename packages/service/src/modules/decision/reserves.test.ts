@@ -15,7 +15,7 @@ function setup(answers: SafeDecision[], over: Partial<DecideReservesEnv<string>>
   const track = vi.fn(async (_r: unknown) => {})
   const env: DecideReservesEnv<string> = {
     router, timeoutMs: 2000, interpret: () => ({ ok: true, value: 'v' }),
-    deps: { decide: decide as never, models: async () => models, track: track as never, requirements: async () => ({}) as never },
+    deps: { decide: decide as never, models: async () => models, track: track as never, requirements: async () => ({}) as never, limits: async () => {} },
     ...over,
   }
   const run = (ids: string[]) => decideWithReserves(ids, 'state', {}, env)
@@ -24,6 +24,19 @@ function setup(answers: SafeDecision[], over: Partial<DecideReservesEnv<string>>
 const attemptsOf = (o: { attempts: { model: string; status: string }[] }) => o.attempts.map(a => [a.model, a.status])
 
 describe('decideWithReserves', () => {
+  it('a model refused by its budget is skipped, not called, and its refusal is not recorded twice (ROUT-1105)', async () => {
+    const { BudgetExceededError } = await import('../reverse-proxy/execute.js')
+    const limits = vi.fn(async (m: ModelConfig) => { if (m.id === 'a') throw new BudgetExceededError('a') })
+    const { run, decide, track, env } = setup([ok])
+    env.deps!.limits = limits as never
+    const out = await run(['a', 'b'])
+    expect(out).toMatchObject({ ok: true, model: 'b' })
+    expect(attemptsOf(out)).toEqual([['a', 'skipped'], ['b', 'ok']])
+    expect(out.attempts[0]).toMatchObject({ code: 'budget_exhausted' })
+    expect(decide.mock.calls.map(c => (c[0] as ModelConfig).id)).toEqual(['b'])
+    expect(track).toHaveBeenCalledTimes(1)
+  })
+
   it('uses the reserve when the first fails, and records both calls', async () => {
     const emitted: TraceEntry[] = []
     const { run, track } = setup([fail('upstream 500'), ok], {

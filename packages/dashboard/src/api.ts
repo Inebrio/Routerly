@@ -310,7 +310,7 @@ export interface ModelCapabilities {
   reasoningEffort?: boolean;
   /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
   verbosity?: boolean;
-  /** Decision model (derived from the provider): answers questions, cannot serve chat. */
+  /** Decision model (forced by a decision provider, or declared on a chat model): answers questions, cannot serve chat. */
   decision?: boolean;
 }
 

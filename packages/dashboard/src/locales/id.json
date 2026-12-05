@@ -710,6 +710,7 @@
         "not_found": "model tidak ditemukan",
         "not_decision_model": "model ini bukan model keputusan",
         "privacy_ineligible": "dikecualikan oleh persyaratan privasi",
+        "budget_exhausted": "anggaran atau batas habis",
         "timeout": "batas waktu tercapai",
         "unreachable": "layanan tidak dapat dijangkau",
         "upstream_error": "penyedia menjawab dengan galat",
@@ -2911,6 +2912,10 @@
         "legendYes": "model dapat melakukannya",
         "legendNo": "permintaan yang membutuhkannya melewati model ini",
         "items": {
+          "decision": {
+            "label": "Model keputusan",
+            "hint": "Menjawab keputusan routing lewat chat, tanpa melayani permintaan chat"
+          },
           "tools": {
             "label": "Pemanggilan tool",
             "hint": "Panggilan fungsi dan tool"

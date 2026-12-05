@@ -710,6 +710,7 @@
         "not_found": "未找到模型",
         "not_decision_model": "该模型不是决策模型",
         "privacy_ineligible": "因隐私要求被排除",
+        "budget_exhausted": "预算或上限已用尽",
         "timeout": "已超时",
         "unreachable": "无法连接服务",
         "upstream_error": "提供商返回了错误",
@@ -2911,6 +2912,10 @@
         "legendYes": "模型支持",
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
+          "decision": {
+            "label": "决策模型",
+            "hint": "通过聊天回答路由决策，但不处理聊天请求"
+          },
           "tools": {
             "label": "工具调用",
             "hint": "函数和工具调用"

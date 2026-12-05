@@ -1624,6 +1624,7 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
 .capability-catalog a { color: var(--primary); display: inline-flex; }
 .capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-binary { grid-template-columns: repeat(2, 1fr); width: 66.667%; justify-self: end; }
 .capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
 

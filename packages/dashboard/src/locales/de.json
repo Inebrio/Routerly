@@ -710,6 +710,7 @@
         "not_found": "Modell nicht gefunden",
         "not_decision_model": "das Modell ist kein Entscheidungsmodell",
         "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "budget_exhausted": "Budget oder Limit erreicht",
         "timeout": "Zeitlimit erreicht",
         "unreachable": "Dienst nicht erreichbar",
         "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
@@ -2911,6 +2912,10 @@
         "legendYes": "das Modell kann es",
         "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
         "items": {
+          "decision": {
+            "label": "Entscheidungsmodell",
+            "hint": "Beantwortet Routing-Entscheidungen per Chat, bedient aber keine Chat-Anfragen"
+          },
           "tools": {
             "label": "Tool-Aufrufe",
             "hint": "Funktions- und Tool-Aufrufe"

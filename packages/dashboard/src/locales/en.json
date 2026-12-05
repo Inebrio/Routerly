@@ -710,6 +710,7 @@
         "not_found": "model not found",
         "not_decision_model": "the model is not a decision model",
         "privacy_ineligible": "excluded by the privacy requirements",
+        "budget_exhausted": "budget or limit reached",
         "timeout": "time limit reached",
         "unreachable": "service unreachable",
         "upstream_error": "the provider answered with an error",
@@ -2911,6 +2912,10 @@
         "legendYes": "the model can do it",
         "legendNo": "requests that need it skip this model",
         "items": {
+          "decision": {
+            "label": "Decision model",
+            "hint": "Answers routing decisions over chat, without serving chat requests"
+          },
           "tools": {
             "label": "Tool calling",
             "hint": "Function and tool calls"

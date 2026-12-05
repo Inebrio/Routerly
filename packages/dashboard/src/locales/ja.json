@@ -710,6 +710,7 @@
         "not_found": "モデルが見つかりません",
         "not_decision_model": "このモデルは意思決定モデルではありません",
         "privacy_ineligible": "プライバシー要件により除外",
+        "budget_exhausted": "予算または上限に到達",
         "timeout": "時間切れ",
         "unreachable": "サービスに接続できません",
         "upstream_error": "プロバイダーがエラーを返しました",
@@ -2911,6 +2912,10 @@
         "legendYes": "モデルが対応している",
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
+          "decision": {
+            "label": "判断モデル",
+            "hint": "チャットでルーティングの判断に答えます。チャットのリクエストは処理しません"
+          },
           "tools": {
             "label": "ツール呼び出し",
             "hint": "関数とツールの呼び出し"

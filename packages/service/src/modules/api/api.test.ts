@@ -7476,12 +7476,27 @@ describe('PUT /api/models/:id — optional fields', () => {
     }
     const storedInstance = () => mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').at(-1)?.[1].find((i: { id: string }) => i.id === 'gpt4')
 
-    it('stores every declared capability, maps functionCalling to tools and drops decision', async () => {
+    it('stores every declared capability, maps functionCalling to tools and keeps decision when declared true (ROUT-1105)', async () => {
       setupAdminAuth(); seedGpt4()
       const res = await putModel({ capabilities: { functionCalling: false, thinking: true, vision: false, audio: true, decision: true } })
       expect(res.statusCode).toBe(200)
-      expect(storedInstance().capabilities).toEqual({ tools: false, thinking: true, vision: false, audio: true })
-      expect(JSON.parse(res.body).capabilities).toMatchObject({ tools: false, thinking: true })
+      expect(storedInstance().capabilities).toEqual({ tools: false, thinking: true, vision: false, audio: true, decision: true })
+      expect(JSON.parse(res.body).capabilities).toMatchObject({ tools: false, thinking: true, decision: true })
+    })
+
+    it('decision false is not stored: the model is a chat model again (ROUT-1105)', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { decision: true, vision: true } })
+      const res = await putModel({ capabilities: { decision: false, vision: true } })
+      expect(res.statusCode).toBe(200)
+      expect(storedInstance().capabilities).toEqual({ vision: true })
+    })
+
+    it('decision false as the only capability removes the flag (ROUT-1105, return 1)', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { decision: true } })
+      const res = await putModel({ capabilities: { decision: false } })
+      expect(res.statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+      expect(JSON.parse(res.body).capabilities?.decision).toBeUndefined()
     })
 
     it('rejects an unknown capability key with 400', async () => {
@@ -7523,11 +7538,10 @@ describe('PUT /api/models/:id — optional fields', () => {
       await app.close()
     })
 
-    it('keeps stored capabilities when the body carries only the derived decision key', async () => {
+    it('a body carrying only decision: true stores exactly that declaration (ROUT-1105)', async () => {
       setupAdminAuth(); seedGpt4({ capabilities: { tools: true, vision: false } })
       expect((await putModel({ capabilities: { decision: true } })).statusCode).toBe(200)
-      expect(storedInstance().capabilities).toEqual({ tools: true, vision: false })
-      expect(storedInstance().fieldOverrides?.capabilities).toBeUndefined()
+      expect(storedInstance().capabilities).toEqual({ decision: true })
     })
 
     it('pins fieldOverrides.capabilities when the request changes them', async () => {

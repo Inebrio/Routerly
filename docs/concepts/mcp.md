@@ -180,6 +180,8 @@ on that instance.
 
 `route_preview` with the `llm` routing policy: like the `decision` policy, the preview asks the routing model (and, when it fails, its reserves) as a real request would, and the trace has the `llm-policy:*` entries and the attempts of the reserves. The trace returned by `route_preview` never carries prompt or answer text (no `content`), whatever the Router's trace content setting: only the live trace of a real request honours that opt-in. When the `decision` policy [abstains](./routing.md#decision), the entry `policy:result:decision` has an empty `routing` and lists every candidate in `unscored` with the reason code.
 
+`list_models` and `get_model` mark a [decision model](./decision-providers.md) with `decision: true`; the field is absent on every other model.
+
 ### Write tools
 
 | Tool | Permission | Does |

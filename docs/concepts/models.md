@@ -99,7 +99,7 @@ Capabilities control which models the **capability** routing policy will select.
 | `embedding` | Model is an embedding model: it serves embedding requests, not chat |
 | `streaming` | Model supports streamed responses |
 | `audio` | Model accepts audio input |
-| `decision` | Decision model (TypeSafe AI). Read-only: derived from the provider, never stored |
+| `decision` | Decision model: answers the decision questions over chat and is never a chat candidate. Always on for TypeSafe AI (derived from the provider); on any other model only when declared (`decision=true`), off by default |
 
 Each capability has three states: **declared true**, **declared false** and **not declared**. Not declared means unknown and compatible: the model stays eligible. Only an explicit `false` excludes the model for requests that need that capability.
 
