@@ -722,6 +722,25 @@ describe('router show', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
+  it.each([
+    [{ keepModelInToolLoop: true }, 'Same model during tool use: on (every tool step of a task goes to the same model, on all protocols)'],
+    [{ keepModelInToolLoop: false }, 'Same model during tool use: off (every tool step is routed again)'],
+  ])('shows the tool loop switch %j (ROUT-1075)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
+  it('does not show the tool loop switch for an orchestrator (ROUT-1075)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Same model during tool use');
+  });
+
   it('shows router details with members and tokens', async () => {
     const router = {
       ...baseRouter,
@@ -749,7 +768,7 @@ describe('router show', () => {
     expect(out).toContain('Cache rewrites:');
     expect(out).toContain('off (change with router edit --allow-cache-rewrites)');
     expect(out).toContain('off (change with router edit --allow-costlier-models)');
-    expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('off (every tool step is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });

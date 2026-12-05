@@ -725,8 +725,8 @@ routerly router edit <router> [options]
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
 | `--no-security` | Run no guardrail or PII on this router. On a router that is on, it shows how many rules and PII policies stop and asks to confirm (`--yes` skips the question; without a terminal and without `--yes` it fails and writes nothing). A refused question writes nothing, not even the other options of the command. Both flags together are an error |
 | `--yes` | With `--no-security`: confirm turning security off without asking |
-| `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
-| `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
+| `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
+| `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
 | `--allow-cache-rewrites` | Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default). Needs the `optimizers:manage` permission on the server |
 | `--no-allow-cache-rewrites` | Never rewrite the cached part of a conversation on this router (default). Both flags together are an error |
 | `--allow-costlier-models` | Let this router serve a model more expensive than the one the client asked for (off by default) |
@@ -1077,6 +1077,21 @@ routerly report call-config <usage-id> [--json]
 ```
 
 Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`). When the provider compat rules turned thinking off for the call (ROUT-1057), each decision is printed first, one line with the model and the reason: a tool-call turn came back without its reasoning, or the provider refused the request about `reasoning_content` and was retried once. `--json` adds a `compat` array with the same decisions.
+
+#### `routerly report tool-loop <id>`
+
+```
+routerly report tool-loop <usage-id> [--json]
+```
+
+Shows what happened to the model of a task on one tool step, on a router with [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) on: one line per event (kept, released with the reason, fallback, failed), with the model and the task fingerprint. `<usage-id>` is the record id or the trace id. A call with no event says so (option off for its router, first step of a task, or trace not available). `--json` prints the trace events (`message`, `details`, `router`). Requires `report:read` (admin, operator and viewer among the built-in roles).
+
+```bash
+routerly report tool-loop 3f2b1c4d-8a51-4c0e-9d2a-5b7e6f1a2c3d
+```
+```
+task a1b2c3d4e5f6  kept: the step stays on openai/gpt-5-mini
+```
 
 #### `routerly router call-config clear <router>`
 
@@ -3443,29 +3458,33 @@ module is bootstrapped on this instance.
 routerly mcp tools
 ```
 ```
-┌──────────────────────┬───────┬───────────────────────┬───────────────┐
-│ Name                 │ Scope │ Module                │ Permission    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_models          │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_model            │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ route_preview        │ read  │ routing.router        │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_usage_summary    │ read  │ usage.tracker         │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_budget_status    │ read  │ cost.budget           │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_metrics_snapshot │ read  │ observability.registry│ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_routers        │ read  │ config.store          │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ create_router_token │ write │ config.store          │ token:write   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ toggle_model         │ write │ config.store          │ router:write │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ reorder_router_models │ write │ config.store         │ router:write │
-└──────────────────────┴───────┴───────────────────────┴───────────────┘
+┌──────────────────────────────┬───────┬────────────────────────┬──────────────┐
+│ Name                         │ Scope │ Module                 │ Permission   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ list_models                  │ read  │ catalog.registry       │ model:read   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_model                    │ read  │ catalog.registry       │ model:read   │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ route_preview                │ read  │ routing.router         │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_usage_summary            │ read  │ usage.tracker          │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_budget_status            │ read  │ cost.budget            │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_metrics_snapshot         │ read  │ observability.registry │ report:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ list_routers                 │ read  │ config.store           │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ get_router                   │ read  │ config.store           │ router:read  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ create_router_token          │ write │ config.store           │ token:write  │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ toggle_model                 │ write │ config.store           │ router:write │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ set_router_quota_last_resort │ write │ config.store           │ router:write │
+├──────────────────────────────┼───────┼────────────────────────┼──────────────┤
+│ reorder_router_models        │ write │ config.store           │ router:write │
+└──────────────────────────────┴───────┴────────────────────────┴──────────────┘
 ```
 
 A role holding none of these permissions gets

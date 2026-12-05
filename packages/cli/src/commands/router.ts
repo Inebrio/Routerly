@@ -2198,7 +2198,10 @@ Examples:
         console.log(chalk.gray(`  Quota last resort: `) + (router.quotaLastResort === true ? 'yes (quota-based models go after the others, unless the request names one)' : 'no (quota-based models are ranked like the others)'));
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
-        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
+        // ROUT-1075: only a router of kind router picks a model per request; the other kinds have nothing to keep.
+        if ((router.kind ?? 'router') === 'router') {
+          console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
+        }
         console.log(chalk.gray(`  Cache rewrites: `) + (router.allowCacheRewrites === true ? 'allowed (optimizers and compactor may rewrite a cached prefix)' : 'off (change with router edit --allow-cache-rewrites)'));
         console.log(chalk.gray(`  Costlier models: `) + (router.allowCostlierModels === true ? 'allowed' : 'off (change with router edit --allow-costlier-models)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
@@ -2388,7 +2391,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2448,8 +2451,8 @@ Units:    second | minute | hour | day | week | month
     .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
     .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
     .option('--yes', 'Confirm turning security off without asking')
-    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
-    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
+    .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
+    .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
     // ROUT-1065: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
     .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default; needs the optimizers permission)')
     .option('--no-allow-cache-rewrites', 'Never rewrite the cached part of a conversation on this router (default)')

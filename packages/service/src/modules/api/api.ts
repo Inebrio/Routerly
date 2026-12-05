@@ -10,7 +10,7 @@ import { pingTelemetry } from '../telemetry/telemetry.js';
 import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
-import { createSessionToken, verifyToken, generateRawToken } from '../auth/jwt.js';
+import { createSessionToken, verifyToken } from '../auth/jwt.js';
 import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
@@ -597,6 +597,8 @@ async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], s
     optimizersEnabled: router.optimizersEnabled === true,
     // ROUT-924: always explicit; only `true` runs guardrails and PII.
     securityEnabled: router.securityEnabled === true,
+    // ROUT-1075: always explicit; absent reads as false.
+    keepModelInToolLoop: router.keepModelInToolLoop === true,
     // ROUT-1065: always explicit; absent (every router stored before) reads as false.
     allowCacheRewrites: router.allowCacheRewrites === true,
     allowCostlierModels: router.allowCostlierModels === true,
@@ -1530,7 +1532,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // One model's test result. The orphan case is reported as a failed test, an unknown id as 404 (null).
   const testOneModel = async (id: string, log: FastifyRequest['log']): Promise<(ModelTestResult & { id: string }) | null> => {
     const t0 = Date.now();
-    let provider: string | undefined;
     try {
       // inside the try: oauth credential resolution can throw, which must surface as ok:false, not a 500
       const model = await loadEffectiveModel(id);
@@ -2010,6 +2011,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind,
       optimizersEnabled: createdRouter.optimizersEnabled === true,
       securityEnabled: createdRouter.securityEnabled === true,
+      // ROUT-1075: stated like on GET and PUT; POST does not take it, so a new router reads false.
+      keepModelInToolLoop: createdRouter.keepModelInToolLoop === true,
       allowCacheRewrites: createdRouter.allowCacheRewrites === true,
       allowCostlierModels: createdRouter.allowCostlierModels === true,
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),

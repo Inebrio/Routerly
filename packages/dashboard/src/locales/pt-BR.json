@@ -579,9 +579,15 @@
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "RANKING FINAL",
-      "toolLoopKept": {
-        "title": "Mesmo modelo durante o uso de ferramentas",
-        "text": "Os resultados das ferramentas deste turno vão para o modelo escolhido na primeira rodada: {{model}}."
+      "toolLoop": {
+        "task": "Impressão digital da tarefa",
+        "kept": "A etapa continua em {{model}}.",
+        "releasedNoMemory": "Nenhum modelo lembrado para a tarefa (nada salvo ou sem uso há mais de 1 hora): roteada de novo.",
+        "releasedNotEligible": "{{model}} não pode atender (removido ou excluído por privacidade, resiliência, limites ou o teto de preço): roteada de novo.",
+        "releasedNoAnchor": "Falta a mensagem do usuário que abre a tarefa: nada é lembrado.",
+        "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
+        "failedError": "{{model}} retornou um erro.",
+        "failedBudget": "{{model}} ultrapassou o orçamento."
       },
       "noRankingData": "Nenhum dado de ranking (registro pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
@@ -1974,8 +1980,8 @@
         "moderationFallbackHint": "Quando um provedor recusa uma solicitação por motivos de política de conteúdo (com um erro ou uma marca de recusa na resposta), outro modelo deste router em um provedor diferente é tentado (no máximo dois). Desligado: o cliente recebe a recusa original. O prompt recusado é enviado ao modelo substituto.",
         "moderationFallbackToggle": "Trocar de modelo em caso de recusa de moderação",
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
-        "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma busca na web), o cliente a executa e envia o resultado de volta como uma nova requisição, então uma resposta pode levar várias rodadas. Ativado: cada rodada é enviada para o modelo escolhido na primeira, sem rotear novamente, então a resposta não troca de modelo no meio do processo e fica mais rápida. Se esse modelo não estiver mais disponível, o roteamento escolhe novamente. Desativado: cada rodada é roteada novamente e um modelo diferente pode responder.",
-        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as rodadas",
+        "keepModelInToolLoopHint": "As etapas com ferramentas de uma tarefa ficam em um só modelo, em todos os protocolos, mantendo o cache de prompt dele. Desligado: cada etapa é roteada de novo.",
+        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as etapas com ferramentas de uma tarefa",
         "allowCacheRewrites": "Permitir reescrever a parte em cache da conversa",
         "allowCacheRewritesHint": "Os otimizadores e o compactador podem reescrever a parte da conversa já enviada a um provedor com cache de prompt. A reescrita quebra o cache, então a próxima requisição paga preço integral por essa parte. Desligado: essa parte nunca é reescrita. Requer a permissão de otimizadores.",
         "allowCacheRewritesToggle": "Permitir reescrever a parte em cache",

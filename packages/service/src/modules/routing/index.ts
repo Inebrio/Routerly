@@ -10,7 +10,7 @@ import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, 
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
-import { addRoutingDecision, rememberToolLoopRound, toolLoopState, type RememberedCall } from './routingMemoryStore.js'
+import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
@@ -274,7 +274,7 @@ const toolLoopIngress: Processor<ProxyContext> = {
 /**
  * keepModelInToolLoop, after the round: the model that answered is remembered for the turn, with the call
  * decision it ran with. A failed candidate is never remembered (ROUT-1074). A round that was pinned and
- * answered by another model is traced as a fallback; a pinned round that failed is traced with its cause.
+ * answered by another model is traced as a fallback.
  */
 const toolLoopMemory: Processor<ProxyContext> = {
   id: 'routing.tool-loop.memory',
@@ -285,16 +285,31 @@ const toolLoopMemory: Processor<ProxyContext> = {
     const loop = ctx.toolLoop
     if (!loop || !ctx.router.keepModelInToolLoop) return
     const served = ctx.result && ctx.result.kind !== 'block' ? ctx.attempt?.model.id : undefined
-    if (served) {
-      const d = ctx.callDecision
-      const call: RememberedCall | null = d ? { tier: d.tier, source: d.source, desired: d.desired, ...(d.valuesCombined ? { valuesCombined: true as const } : {}) } : null
-      if (loop.key) await rememberToolLoopRound(loop.key, { model: served, call })
-      if (ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
-        ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'fallback', pinned: ctx.toolLoopPinned, served, reason: 'error' } })
-      }
-    } else if (ctx.toolLoopPinned) {
-      ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: ctx.toolLoopPinned, reason: ctx.blockedBy === 'budget' ? 'budget' : 'error' } })
+    if (!served) return
+    const d = ctx.callDecision
+    const call: RememberedCall | null = d ? { tier: d.tier, source: d.source, desired: d.desired, ...(d.valuesCombined ? { valuesCombined: true as const } : {}) } : null
+    if (loop.key) await rememberToolLoopRound(loop.key, { model: served, call })
+    if (ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
+      ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'fallback', pinned: ctx.toolLoopPinned, served, reason: 'error', ...taskDetail(loop) } })
     }
+  },
+}
+
+const taskDetail = (loop: ToolLoopState | undefined): { task?: string } => (loop?.key ? { task: toolLoopTask(loop.key) } : {})
+
+/**
+ * A pinned round that no model answered ends in a block, and a block skips response.postprocess (runProxy):
+ * it is traced in finalize, which always runs, before the trace is closed (ROUT-1075). A block by another
+ * rule (guardrail) has its own trace entry and is not a failure of the model.
+ */
+const toolLoopFailed: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.failed',
+  phase: 'finalize',
+  before: ['trace.finalize'],
+  run(ctx) {
+    if (!ctx.toolLoopPinned || ctx.result?.kind !== 'block') return
+    if (ctx.blockedBy && ctx.blockedBy !== 'budget') return
+    ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: ctx.toolLoopPinned, reason: ctx.blockedBy === 'budget' ? 'budget' : 'error', ...taskDetail(ctx.toolLoop) } })
   },
 }
 
@@ -320,6 +335,7 @@ export const routingModule: RouterlyModule = defineModule({
     pipeline.contribute(memory)
     pipeline.contribute(toolLoopIngress)
     pipeline.contribute(toolLoopMemory)
+    pipeline.contribute(toolLoopFailed)
     pipeline.contribute(privacyUpstream)
   },
 })

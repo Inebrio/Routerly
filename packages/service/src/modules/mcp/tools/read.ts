@@ -8,7 +8,7 @@ import {
   CONFIG_STORE,
 } from '../../../core/tokens.js'
 import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
-import type { EffectiveModel } from '@routerly/shared'
+import type { EffectiveModel, RouterConfig } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
@@ -317,32 +317,69 @@ export const metricsSnapshotTool: McpToolEntry = {
   },
 }
 
+/** What `keepModelInToolLoop` does, in the words every surface uses. */
+const TOOL_LOOP_SENTENCE =
+  'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.'
+
+/**
+ * The one MCP view of a router: a whitelist, so tokens, prompts and policy settings can never travel.
+ * The switches are read-only here; they are changed with the API, the CLI or the dashboard.
+ */
+const publicRouter = (r: RouterConfig) => ({
+  id: r.id,
+  name: r.name,
+  modelCount: r.models.length,
+  quotaLastResort: r.quotaLastResort === true,
+  keepModelInToolLoop: r.keepModelInToolLoop === true,
+  allowCacheRewrites: r.allowCacheRewrites === true,
+  allowCostlierModels: r.allowCostlierModels === true,
+})
+
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count, models in order, quotaLastResort and the two cache/cost switches). Derived straight from authCtx.routers, so a router outside the
- * owner's scope can never appear in the output.
+ * model count, models in routing order, switches). Derived straight from
+ * authCtx.routers, so a router outside the owner's scope can never appear in
+ * the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, keepModelInToolLoop, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
+    // ROUT-1065: the switches are read-only here; they are changed with the API, the CLI or the dashboard.
     return jsonResult(
-      // ROUT-1065: the two switches are read-only here; they are changed with the API, the CLI or the dashboard.
       authCtx.routers.map((p) => ({
-        id: p.id,
-        name: p.name,
-        modelCount: p.models.length,
+        ...publicRouter(p),
         // Routing order of the target models (ROUT-1116): the list order is the weight.
         models: p.models.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
-        quotaLastResort: p.quotaLastResort === true,
-        allowCacheRewrites: p.allowCacheRewrites === true,
-        allowCostlierModels: p.allowCostlierModels === true,
       })),
     )
+  },
+}
+
+/** get_router: the same view of one reachable router, with its kind and model references. */
+export const getRouterTool: McpToolEntry = {
+  name: 'get_router',
+  description:
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, keepModelInToolLoop, allowCacheRewrites, allowCostlierModels). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const router = resolved.router
+    return jsonResult({
+      ...publicRouter(router),
+      kind: router.kind ?? 'router',
+      // Same reading as toggle_model: a reference without the flag is enabled.
+      models: router.models.map((m) => ({ modelId: m.modelId, enabled: m.enabled ?? true })),
+    })
   },
 }

@@ -279,11 +279,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaPriority: true })));
   });
 
-  it('saves the tool-loop toggle (ROUT-764)', async () => {
+  it('saves the tool-loop toggle, in view without opening Advanced settings (ROUT-764, ROUT-1075)', async () => {
     const { setRouter } = renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Keep the same model for every round/i });
+    const sw = await screen.findByRole('switch', { name: /Keep the same model for every tool step of a task/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
@@ -471,5 +469,40 @@ describe('router cache-rewrite and costlier-model switches (ROUT-1065)', () => {
     await screen.findByRole('button', { name: /Save changes/i }).catch(() => null);
     expect(screen.queryByRole('switch', { name: /Allow serving a costlier model/i })).toBeNull();
     expect(screen.queryByRole('switch', { name: /Allow rewriting the cached part/i })).toBeNull();
+  });
+});
+
+// ROUT-1075: wording, docs link and read-only behaviour of the tool loop switch.
+describe('router tool loop switch (ROUT-1075)', () => {
+  const name = /Keep the same model for every tool step of a task/i;
+
+  it('is off by default, says what it does on every protocol and links its docs section', async () => {
+    renderTab();
+    expect((await screen.findByRole('switch', { name }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText(/Tool steps of a task stay on one model, on all protocols/)).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Open documentation' });
+    expect(link.getAttribute('href')).toBe('https://doc.routerly.ai/next/concepts/routing#same-model-during-tool-use-keepmodelintoolloop');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('without router:write the switch is locked and the docs link stays usable', async () => {
+    allow('router:read');
+    renderTab({ ...mockRouter, keepModelInToolLoop: true });
+    const sw = await screen.findByRole('switch', { name }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    expect(sw.disabled).toBe(true);
+    expect(sw.closest('fieldset')!.disabled).toBe(true);
+    // Every switch in view looks locked too, not only the tool loop one.
+    const others = screen.getAllByRole('switch') as HTMLInputElement[];
+    expect(others.length).toBeGreaterThanOrEqual(4);
+    expect(others.filter(s => !s.disabled)).toEqual([]);
+    expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
+  });
+
+  it.each(['orchestrator', 'passthrough'])('is not offered on a router of kind %s', async (kind) => {
+    renderTab({ ...mockRouter, kind });
+    await screen.findByRole('button', { name: /Advanced settings/i });
+    expect(screen.queryByRole('switch', { name })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open documentation' })).toBeNull();
   });
 });

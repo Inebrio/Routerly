@@ -1896,19 +1896,41 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
   });
 });
 
-describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)', () => {
-  it('says the turn kept the first round model, in a sentence instead of the raw note and list', () => {
-    const { container } = render(
-      <TraceEntryRenderer entry={{
-        message: 'router:result',
-        panel: 'router-response',
-        details: { note: 'tool_loop_model_kept', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] },
-      }} />
-    );
-    const line = screen.getByTestId('trace-tool-loop-kept');
-    expect(line.textContent).toContain('openai/c');
-    expect(line.textContent).not.toContain('openai/a');
+describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the task kept its model, in a sentence with the fingerprint instead of the raw note and list', () => {
+    const { container } = show('router:result', { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe('The step stays on openai/c.');
+    expect(container.textContent).toContain('Same model during tool use');
+    expect(container.textContent).toContain(`Task fingerprint ${task}`);
+    expect(container.textContent).not.toContain('openai/a');
     expect(container.textContent).not.toContain('tool_loop_model_kept');
+    cleanup();
+  });
+
+  it.each([
+    [{ note: 'released', reason: 'no_memory', task }, 'No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.'],
+    [{ note: 'released', reason: 'not_eligible', model: 'openai/b', task }, 'openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.'],
+    [{ note: 'released', reason: 'no_anchor' }, 'The user message that opens the task is missing: nothing is remembered.'],
+    [{ note: 'fallback', reason: 'error', pinned: 'openai/a', served: 'openai/c', task }, 'openai/a failed; openai/c answered and keeps the task.'],
+    [{ note: 'pinned_failed', reason: 'error', pinned: 'openai/a', task }, 'openai/a returned an error.'],
+    [{ note: 'pinned_failed', reason: 'budget', pinned: 'openai/a', task }, 'openai/a is over its budget.'],
+  ])('router:tool-loop %j reads as a sentence, without the event name or raw keys', (details, sentence) => {
+    const { container } = show('router:tool-loop', details);
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/router:tool-loop|no_memory|not_eligible|no_anchor|pinned_failed/);
+    expect(container.textContent?.includes('Task fingerprint')).toBe('task' in details);
+    cleanup();
+  });
+
+  it('a note or reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:tool-loop', { note: 'released', reason: 'brand_new' });
+    expect(screen.queryByTestId('trace-tool-loop')).toBeNull();
+    expect(container.textContent).toContain('router:tool-loop');
+    expect(container.textContent).toContain('brand_new');
     cleanup();
   });
 });
