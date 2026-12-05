@@ -285,11 +285,11 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       if (ranges.maxOutputTokens) questions['length'] = { type: 'score', instructions: 'How long should the answer be?', criteria: LENGTH_CRITERIA };
     }
     const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
-    env.emit?.(decisionTraceEntry(model, outcome));
+    env.emit?.(decisionTraceEntry(model, outcome, 'call-config'));
     recordDecisionOutcome(model, outcome, env.router.id);
     // Recorded before the outcome is judged (also an aborted or unusable call was sent), and never awaited:
     // this runner races the attempt's deadline.
-    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId }, deps.track);
+    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, purpose: 'call-config' }, deps.track);
     if (!outcome.ok) throw Object.assign(new Error(outcome.error), outcome.timedOut ? { name: 'TimeoutError' } : {});
     const answer = outcome.result.answers['complexity'];
     if (answer?.type !== 'choice' || !(CALL_TIERS as readonly string[]).includes(answer.choice)) throw new Error('unusable answer (no tier)');

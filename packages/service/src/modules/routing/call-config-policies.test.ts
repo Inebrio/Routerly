@@ -344,7 +344,7 @@ describe('call-config decision policy: usage record (ROUT-893)', () => {
   it('records a routing call with tokens and reports its cost', async () => {
     const { d, records } = await exec(async () => answer);
     expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({ callType: 'routing', routerId: 'r1', traceId: 't1', token: { id: 'tk' }, outcome: 'success', inputTokens: 900, outputTokens: 100 });
+    expect(records[0]).toMatchObject({ callType: 'routing', purpose: 'call-config', routerId: 'r1', traceId: 't1', token: { id: 'tk' }, outcome: 'success', inputTokens: 900, outputTokens: 100 });
     expect(records[0]).not.toHaveProperty('orchestratorId');
     expect(d.policies![0]).toMatchObject({ status: 'ok', costUsd: 0.001 });
   });
