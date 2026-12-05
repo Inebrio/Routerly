@@ -680,6 +680,9 @@
         "skipped": "সিদ্ধান্ত মডেলকে জিজ্ঞাসা করা হয়নি ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "টুল সহ অনুরোধ",
+        "toolCalls": "টুল সহ কল",
+        "toolErrorRate": "টুল ত্রুটির হার",
         "window": "উইন্ডো",
         "expected": "প্রত্যাশিত ব্যবহার",
         "used": "ব্যবহৃত",
@@ -3016,6 +3019,7 @@
           "status": "অবস্থা",
           "circuit": "সার্কিট",
           "errorRate": "ত্রুটির হার (5m)",
+          "toolErrorRate": "টুল ত্রুটির হার (৫ মি)",
           "p95Latency": "P95 বিলম্ব (1h)",
           "requests": "অনুরোধ (1h)",
           "lastSuccess": "সর্বশেষ সাফল্য",

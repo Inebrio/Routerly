@@ -680,6 +680,9 @@
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ツール付きリクエスト",
+        "toolCalls": "ツール付き呼び出し",
+        "toolErrorRate": "ツール付きのエラー率",
         "window": "ウィンドウ",
         "expected": "想定使用量",
         "used": "使用量",
@@ -3016,6 +3019,7 @@
           "status": "ステータス",
           "circuit": "サーキット",
           "errorRate": "エラー率(5m)",
+          "toolErrorRate": "ツール付きリクエストのエラー率（5分）",
           "p95Latency": "P95遅延(1h)",
           "requests": "リクエスト(1h)",
           "lastSuccess": "最後の成功",

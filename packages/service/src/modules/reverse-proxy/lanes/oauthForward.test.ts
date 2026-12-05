@@ -577,6 +577,37 @@ describe('forwardAnthropicApiKey upstream failure', () => {
   })
 })
 
+describe('pass-through usage records of requests with tools (ROUT-1128)', () => {
+  const tools = '[{"name":"f","input_schema":{"type":"object"}}]'
+
+  async function record(forward: typeof forwardAnthropicOAuth, status: number, payload: string) {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(
+      JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'tools are not supported' } }),
+      { status, headers: { 'content-type': 'application/json' } },
+    )))
+    const app = Fastify({ logger: false })
+    app.post('/v1/messages', async (req, reply) => forward(req, reply, oauthModel, { attribution }))
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload })
+    await app.close()
+    vi.unstubAllGlobals()
+    return mockTrackUsage.mock.calls[0]![0]
+  }
+
+  for (const [name, forward] of [['OAuth', forwardAnthropicOAuth], ['API key', forwardAnthropicApiKey]] as const) {
+    it(`${name}: marks the 400 on a request with tools, with its attribution`, async () => {
+      expect(await record(forward, 400, `{"model":"x","tools":${tools}}`)).toMatchObject({ routerId: 'proj-1', withTools: true, requestRejected: true })
+    })
+
+    it(`${name}: keeps a 500 as a model fault and adds nothing without tools`, async () => {
+      const failed = await record(forward, 500, `{"model":"x","tools":${tools}}`)
+      expect(failed).toMatchObject({ withTools: true })
+      expect(failed).not.toHaveProperty('requestRejected')
+      mockTrackUsage.mockClear()
+      expect(await record(forward, 400, '{"model":"x"}')).not.toHaveProperty('withTools')
+    })
+  }
+})
+
 describe('forwardAnthropicOAuth call settings (ROUT-306)', () => {
   const payload = { model: 'claude-sonnet-4-5', max_tokens: 100, messages: [{ role: 'user', content: 'hi' }] }
 

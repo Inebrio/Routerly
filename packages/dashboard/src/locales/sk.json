@@ -680,6 +680,9 @@
         "skipped": "rozhodovací model nebol oslovený ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Požiadavka s nástrojmi",
+        "toolCalls": "Volania s nástrojmi",
+        "toolErrorRate": "Miera chýb s nástrojmi",
         "window": "Okno",
         "expected": "Očakávané použitie",
         "used": "Použité",
@@ -3016,6 +3019,7 @@
           "status": "Stav",
           "circuit": "Obvod",
           "errorRate": "Chybovosť (5m)",
+          "toolErrorRate": "Miera chýb s nástrojmi (5 min)",
           "p95Latency": "P95 latencie (1h)",
           "requests": "Požiadavky (1h)",
           "lastSuccess": "Posledný úspech",

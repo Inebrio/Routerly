@@ -157,6 +157,31 @@ describe('llmChat', () => {
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('moderationRefusal')
   })
 
+  it('tags a request with tools in the usage record, and a provider 400 on it as requestRejected (ROUT-1128)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const tools = [{ type: 'function', function: { name: 'f', parameters: {} } }]
+    const badRequest = Object.assign(new Error('400 Invalid tool schema'), { status: 400, headers: {}, error: { message: 'Invalid tool schema' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(badRequest) } as any)
+    await expect(llmChat({ messages: [], tools } as any, makeModel(), makeCtx())).rejects.toThrow('Invalid tool schema')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', withTools: true, requestRejected: true }))
+
+    // The same 400 on a request without tools is an ordinary error: no tool flags at all.
+    mockTrackUsage.mockClear()
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('Invalid tool schema')
+    const plain = mockTrackUsage.mock.calls[0]![0]
+    expect(plain).not.toHaveProperty('withTools')
+    expect(plain).not.toHaveProperty('requestRejected')
+  })
+
+  it('tags a successful request with tools as withTools, without requestRejected (ROUT-1128)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue({ choices: [], usage: { prompt_tokens: 1, completion_tokens: 1 } }) } as any)
+    await llmChat({ messages: [], tools: [{ type: 'function', function: { name: 'f' } }] } as any, makeModel(), makeCtx())
+    const record = mockTrackUsage.mock.calls.at(-1)![0]
+    expect(record).toHaveProperty('withTools', true)
+    expect(record).not.toHaveProperty('requestRejected')
+  })
+
   it('throws and tracks error when chatCompletion fails', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const mockAdapter = { chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) }

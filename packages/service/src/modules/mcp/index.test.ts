@@ -93,6 +93,7 @@ describe('mcp module', () => {
         'get_usage_summary',
         'get_budget_status',
         'get_metrics_snapshot',
+        'get_model_health',
         'list_routers',
         'get_router',
         'create_router_token',

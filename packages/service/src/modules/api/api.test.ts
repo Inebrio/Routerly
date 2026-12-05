@@ -17314,6 +17314,83 @@ describe('integrations (ROUT-878)', () => {
   })
 })
 
+describe('GET /api/health/providers — requests with tools (ROUT-1128)', () => {
+  function setupHealth(models: any[], usage: any[], roles: any[] = []) {
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    const { instances, connections } = splitModelsIntoInstancesConnections(models)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return roles
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return usage
+      return []
+    })
+  }
+
+  function rec(modelId: string, outcome: string, ageMs: number, extra: Record<string, unknown> = {}): any {
+    return {
+      id: `r-${Math.random()}`, timestamp: new Date(Date.now() - ageMs).toISOString(),
+      routerId: 'p1', modelId, inputTokens: 10, outputTokens: 10, cost: 0.01, latencyMs: 100, outcome, ...extra,
+    }
+  }
+
+  it('reports the tool-class error rate per model, apart from the overall rate', async () => {
+    setupHealth(
+      [{ id: 'gpt-4', name: 'GPT-4', provider: 'openai' }],
+      [
+        rec('gpt-4', 'success', 1000),
+        rec('gpt-4', 'success', 2000),
+        rec('gpt-4', 'error', 3000, { withTools: true, requestRejected: true }),
+        rec('gpt-4', 'success', 4000, { withTools: true }),
+      ],
+    )
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json().providers[0].toolRequests).toEqual({ total: 2, errors: 1, errorRate: 0.5, status: 'unavailable' })
+  })
+
+  it('returns toolRequests null (no data) when no request with tools was seen in the window', async () => {
+    setupHealth([{ id: 'gpt-4', name: 'GPT-4', provider: 'openai' }], [rec('gpt-4', 'success', 1000)])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.json().providers[0].toolRequests).toBeNull()
+  })
+
+  it('answers 200 to a read-only role that holds report:read', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'ro-id' } as any)
+    const { instances, connections } = splitModelsIntoInstancesConnections([{ id: 'gpt-4', name: 'GPT-4', provider: 'openai' }])
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'ro-id', email: 'ro@example.com', passwordHash: 'h', roleId: 'readonly', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'readonly', name: 'Read only', permissions: ['report:read'] }]
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return []
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('returns 403 to a role without report:read', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'noperm-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'noperm-id', email: 'noperm@example.com', passwordHash: 'h', roleId: 'noperm', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoPerm', permissions: [] }]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/health/providers', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+})
+
 describe('router quotaLastResort (ROUT-1059)', () => {
   const call = async (method: 'POST' | 'PUT', payload: unknown, user: Record<string, unknown> = adminUser, stored: Record<string, unknown> = {}) => {
     setupAdminAuth()

@@ -680,6 +680,9 @@
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Förfrågan med verktyg",
+        "toolCalls": "Anrop med verktyg",
+        "toolErrorRate": "Felfrekvens med verktyg",
         "window": "Fönster",
         "expected": "Förväntad användning",
         "used": "Använt",
@@ -3016,6 +3019,7 @@
           "status": "Status",
           "circuit": "Kretsväktare",
           "errorRate": "Felfrekvens (5m)",
+          "toolErrorRate": "Felfrekvens med verktyg (5 min)",
           "p95Latency": "P95-latens (1h)",
           "requests": "Förfrågningar (1h)",
           "lastSuccess": "Senaste framgång",

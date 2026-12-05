@@ -52,6 +52,7 @@ import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
+import { toolUsageFlags } from '../routing/request-content.js';
 
 // ─── Tipi ────────────────────────────────────────────────────────────────────
 
@@ -623,6 +624,7 @@ export async function llmChat(
     const cachedInputTokens = cachedTokens;
     const cacheCreationInputTokens = cacheCreationTokens;
     await trackUsage({
+      ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
       model,
@@ -656,6 +658,7 @@ export async function llmChat(
     if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId,
       model,
@@ -769,6 +772,7 @@ export async function llmStream(
     const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
@@ -912,6 +916,7 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
+        ...toolUsageFlags(request),
         ...callerUsageFields(ctx),
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
@@ -1006,6 +1011,7 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
       model,
@@ -1035,6 +1041,7 @@ export async function llmMessages(
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
+      ...toolUsageFlags(request, classifyUpstreamError(err, upstreamResponseFromError(err))),
       ...callerUsageFields(ctx),
       routerId,
       model,

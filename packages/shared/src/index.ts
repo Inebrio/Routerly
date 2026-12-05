@@ -97,6 +97,8 @@ export type {
   CallType,
   TraceEntry,
   UsageRecord,
+  ModelHealth,
+  ToolRequestHealth,
   UsageByModelEntry,
   UpdateInfo,
   UpdateErrorCode,

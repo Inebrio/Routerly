@@ -680,6 +680,9 @@
         "skipped": "નિર્ણય મોડેલને પૂછવામાં આવ્યું નથી ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ટૂલવાળી વિનંતી",
+        "toolCalls": "ટૂલવાળા કૉલ",
+        "toolErrorRate": "ટૂલ ભૂલ દર",
         "window": "વિન્ડો",
         "expected": "અપેક્ષિત વપરાશ",
         "used": "વપરાયું",
@@ -3016,6 +3019,7 @@
           "status": "સ્થિતિ",
           "circuit": "સર્કિટ",
           "errorRate": "ભૂલ દર (5m)",
+          "toolErrorRate": "ટૂલ ભૂલ દર (5 મિ)",
           "p95Latency": "P95 વિલંબ (1h)",
           "requests": "વિનંતીઓ (1h)",
           "lastSuccess": "છેલ્લી સફલતા",

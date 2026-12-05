@@ -680,6 +680,9 @@
         "skipped": "निर्णय मॉडेलला विचारले नाही ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "टूल असलेली विनंती",
+        "toolCalls": "टूल असलेले कॉल",
+        "toolErrorRate": "टूल त्रुटी दर",
         "window": "विंडो",
         "expected": "अपेक्षित वापर",
         "used": "वापर",
@@ -3016,6 +3019,7 @@
           "status": "Status",
           "circuit": "सर्किट",
           "errorRate": "त्रुटी दर (5m)",
+          "toolErrorRate": "टूल त्रुटी दर (5 मि)",
           "p95Latency": "P95 लेटेंसी (1h)",
           "requests": "विनंती (1h)",
           "lastSuccess": "शेवटची यशस्वी",

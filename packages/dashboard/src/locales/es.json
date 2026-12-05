@@ -680,6 +680,9 @@
         "skipped": "no se consultó al modelo de decisión ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Petición con herramientas",
+        "toolCalls": "Llamadas con herramientas",
+        "toolErrorRate": "Tasa de error con herramientas",
         "window": "Ventana",
         "expected": "Uso esperado",
         "used": "Usado",
@@ -3016,6 +3019,7 @@
           "status": "Estado",
           "circuit": "Disyuntor",
           "errorRate": "Tasa de error (5m)",
+          "toolErrorRate": "Tasa de error con herramientas (5m)",
           "p95Latency": "Latencia P95 (1h)",
           "requests": "Solicitudes (1h)",
           "lastSuccess": "Último éxito",
