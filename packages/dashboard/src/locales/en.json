@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Quota consumption high"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",

@@ -262,6 +262,16 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: true })));
   });
 
+  it('saving the tab sends no quota token alert, so the saved one is kept (ROUT-1062)', async () => {
+    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await userEvent.click(await screen.findByRole('switch', { name: /Send quota-based models last/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const calls = mockUpdateRouter.mock.calls;
+    expect(calls[calls.length - 1]![1]).not.toHaveProperty('quotaConsumptionAlert');
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } })));
+  });
+
   it('does not show the quota last resort toggle on a passthrough router (ROUT-1059)', async () => {
     renderTab({ ...mockRouter, kind: 'passthrough' });
     await waitFor(() => screen.getByRole('button', { name: /Save changes/i }).closest('form'));

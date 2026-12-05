@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",

@@ -620,6 +620,28 @@ A connection can state the fact itself with `quotaBased` (`routerly connections 
 
 This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers. A third one, the connection's [equivalent price](#quota-cost), tells `cheapest` how expensive its quota models are compared with the others.
 
+### Consumption on quota models {#quota-consumption}
+
+Quota models have no price per call, so what they cost is tokens. Routerly adds up the input, cache and output tokens served by quota models **per router, router token and UTC hour**, from the same usage records and with the same sums as the usage report. Read it with [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) or the MCP tool [`get_quota_consumption`](./mcp.md#read-tools).
+
+Two things decide what is counted:
+
+- A record does not keep its connection: it is classified **when it is read**, from its model to the model's connection. Changing **Quota-based models** on a connection therefore reclassifies its history. Calls whose model or connection has since been deleted cannot be classified: they are reported as `unclassifiedCalls`, never counted as zero.
+- Traffic a passthrough router forwards with the client's own credentials uses no configured connection and is not part of the figures.
+
+**Hourly alert.** A router of kind `router` can warn when it consumes too much in one hour: `quotaConsumptionAlert` (`tokensPerHour`, `enabled`). It is off until someone enables it, and it never blocks or reorders a request. Set it with `routerly router edit <router> --quota-alert --quota-alert-tokens 200000`, `PUT /api/routers/:id` or the MCP tool `set_router_quota_consumption_alert`; all writes need `router:write`.
+
+The consumption compared with the threshold is **input plus output tokens** (cache reads and writes are part of the input). Every minute Routerly judges the current hour, and during the first five minutes of an hour also the one that just ended, so a notification arrives up to about a minute after the threshold is passed.
+
+| State | Meaning |
+|---|---|
+| `off` | The alert is disabled |
+| `high` | The hour is strictly over the threshold: [`budget.quota_consumption_high`](./notifications.md#notification-events) is raised, **once per router and hour**, a restart of the service included |
+| `unknown` | The hour is not over the threshold on what was measured, but it has calls with no token counts or calls that cannot be classified, or the records cannot be read. Nothing is notified |
+| `ok` | The hour is at or under the threshold and every call was measured |
+
+The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
+
 ### Moderation fallback
 
 Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.

@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",

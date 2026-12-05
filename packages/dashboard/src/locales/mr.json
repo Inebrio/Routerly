@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "प्रणाली – असुरक्षित फाइल परवानग्या",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",
       "removeChannelConfirm": "चॅनल काढून टाकायचा?",

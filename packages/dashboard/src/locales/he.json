@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",

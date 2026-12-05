@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "Sistem – Təhlükəli fayl icazələri",
         "quotaThresholdReached": "Büdcə – Model kvotası yaxınında",
         "quotaExhausted": "Büdcə – Model kvotası tükəndi",
-        "quotaReset": "Büdcə – Model kvotası sıfırlandı"
+        "quotaReset": "Büdcə – Model kvotası sıfırlandı",
+        "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir"
       },
       "removeChannelTooltip": "Kanalı sil",
       "removeChannelConfirm": "Kanal silinsin?",

@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "预算 - 配额消耗过高"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",

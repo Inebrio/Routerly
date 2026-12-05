@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "Sistem – Kebenaran fail tidak selamat",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi"
       },
       "removeChannelTooltip": "Hapus saluran",
       "removeChannelConfirm": "Hapus saluran?",

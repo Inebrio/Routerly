@@ -100,6 +100,8 @@ describe('mcp module', () => {
         'set_router_quota_last_resort',
         'list_connections',
         'set_connection_quota_cost',
+        'get_quota_consumption',
+        'set_router_quota_consumption_alert',
       ].sort(),
     )
   })

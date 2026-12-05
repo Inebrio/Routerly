@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",

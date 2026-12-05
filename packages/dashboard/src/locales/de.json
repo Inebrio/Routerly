@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
         "quotaThresholdReached": "Budget – Model Quota near Limit",
         "quotaExhausted": "Budget – Model Quota exhausted",
-        "quotaReset": "Budget – Modellkontingent zurückgesetzt"
+        "quotaReset": "Budget – Modellkontingent zurückgesetzt",
+        "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",

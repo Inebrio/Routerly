@@ -2110,6 +2110,34 @@ Examples:
 
 
 /** A flag with its `--no-` twin is a contradiction, not "last one wins" (`--quota-priority` and `--no-quota-priority`). */
+/** The router's hourly token alert on quota models (ROUT-1062), in words. */
+function quotaAlertText(alert: RouterConfig['quotaConsumptionAlert']): string {
+  if (!alert) return 'none';
+  const threshold = `${alert.tokensPerHour.toLocaleString()} tokens per hour`;
+  return alert.enabled === true ? `on, notifies over ${threshold}` : `off (threshold ${threshold})`;
+}
+
+/**
+ * `quotaConsumptionAlert` to send for the alert flags, merged with the saved one; undefined = no flag given,
+ * null = nothing to keep. Enabling without a threshold, given or saved, is an error.
+ */
+function quotaAlertBody(
+  flags: { quotaAlert?: boolean; quotaAlertTokens?: string },
+  saved?: RouterConfig['quotaConsumptionAlert'],
+): { tokensPerHour: number; enabled: boolean } | null | undefined {
+  if (flags.quotaAlert === undefined && flags.quotaAlertTokens === undefined) return undefined;
+  let tokensPerHour = saved?.tokensPerHour;
+  if (flags.quotaAlertTokens !== undefined) {
+    tokensPerHour = Number(flags.quotaAlertTokens);
+    if (!Number.isInteger(tokensPerHour) || tokensPerHour < 1) throw new Error('--quota-alert-tokens must be a whole number of at least 1.');
+  }
+  if (tokensPerHour === undefined) {
+    if (flags.quotaAlert) throw new Error('--quota-alert needs a threshold: add --quota-alert-tokens <n>.');
+    return null;
+  }
+  return { tokensPerHour, enabled: flags.quotaAlert ?? saved?.enabled === true };
+}
+
 function rejectBothFlags(command: Command, on: string, off: string): void {
   let root = command;
   while (root.parent) root = root.parent;
@@ -2196,6 +2224,9 @@ Examples:
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
         console.log(chalk.gray(`  Quota last resort: `) + (router.quotaLastResort === true ? 'yes (quota-based models go after the others, unless the request names one)' : 'no (quota-based models are ranked like the others)'));
+        if ((router.kind ?? 'router') === 'router') {
+          console.log(chalk.gray(`  Quota token alert: `) + quotaAlertText(router.quotaConsumptionAlert));
+        }
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
         // ROUT-1075: only a router of kind router picks a model per request; the other kinds have nothing to keep.
@@ -2328,12 +2359,16 @@ Units:    second | minute | hour | day | week | month
     .option('--no-quota-priority', 'Not a priority router (default)')
     .option('--quota-last-resort', 'Quota-based models (subscriptions, declared quota windows) go after the other models (default on new routers, kind router only)')
     .option('--no-quota-last-resort', 'Quota-based models are ranked like the others')
+    .option('--quota-alert', 'Notify when the tokens of one hour on quota models exceed the threshold (off by default, needs --quota-alert-tokens, kind router only)')
+    .option('--no-quota-alert', 'No quota token alert (default)')
+    .option('--quota-alert-tokens <n>', 'Threshold of the quota token alert: input + output tokens of one UTC hour')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
         rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
+        rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2344,6 +2379,11 @@ Units:    second | minute | hour | day | week | month
         if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.quotaLastResort !== undefined) body.quotaLastResort = opts.quotaLastResort;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
+        const quotaAlert = quotaAlertBody(opts);
+        if (quotaAlert) {
+          if ((body.kind ?? 'router') !== 'router') throw new Error('The quota token alert applies to routers of kind router only.');
+          body.quotaConsumptionAlert = quotaAlert;
+        }
         if (opts.candidate.length) body.candidates = opts.candidate.map(parseCandidateSpec);
         if (opts.candidateLimit.length) {
           if (!body.candidates) {
@@ -2391,7 +2431,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, the quota token alert, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2403,6 +2443,8 @@ Examples:
   routerly router edit my-api --no-moderation-fallback
   routerly router edit my-api --quota-priority
   routerly router edit my-api --no-quota-priority
+  routerly router edit my-api --quota-alert --quota-alert-tokens 500000
+  routerly router edit my-api --no-quota-alert
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
   routerly router edit my-api --optimizers
@@ -2446,6 +2488,9 @@ Units:    second | minute | hour | day | week | month
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
     .option('--quota-last-resort', 'Quota-based models (subscriptions, declared quota windows) go after the other models, unless the request names one (kind router only)')
     .option('--no-quota-last-resort', 'Quota-based models are ranked like the others')
+    .option('--quota-alert', 'Notify when the tokens of one hour on quota models exceed the threshold (needs a threshold, kind router only)')
+    .option('--no-quota-alert', 'Turn the quota token alert off; the saved threshold is kept')
+    .option('--quota-alert-tokens <n>', 'Threshold of the quota token alert: input + output tokens of one UTC hour')
     .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
     .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
     .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
@@ -2464,11 +2509,12 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; keepModelInToolLoop?: boolean; allowCacheRewrites?: boolean; allowCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; keepModelInToolLoop?: boolean; allowCacheRewrites?: boolean; allowCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
       rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
+      rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
       rejectBothFlags(command, '--security', '--no-security');
       rejectBothFlags(command, '--allow-cache-rewrites', '--no-allow-cache-rewrites');
@@ -2481,12 +2527,15 @@ Units:    second | minute | hour | day | week | month
       const allowCacheRewrites = opts.allowCacheRewrites;
       const allowCostlierModels = opts.allowCostlierModels;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && allowCacheRewrites === undefined && allowCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined;
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && allowCacheRewrites === undefined && allowCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
         const router = await resolveRouter(nameOrId);
+        const quotaAlert = quotaAlertBody(opts, router.quotaConsumptionAlert);
+        if (quotaAlert !== undefined && (router.kind ?? 'router') !== 'router') throw new Error('The quota token alert applies to routers of kind router only. Nothing was changed.');
         // Turning security off from on is confirmed before anything is written (ROUT-924). Nothing is sent
         // when the answer is no, not even the other options of this command.
         let confirmDisableSecurity = false;
@@ -2538,6 +2587,7 @@ Units:    second | minute | hour | day | week | month
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
           ...(quotaLastResort !== undefined ? { quotaLastResort } : {}),
+          ...(quotaAlert !== undefined ? { quotaConsumptionAlert: quotaAlert } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
           ...(allowCacheRewrites !== undefined ? { allowCacheRewrites } : {}),
           ...(allowCostlierModels !== undefined ? { allowCostlierModels } : {}),

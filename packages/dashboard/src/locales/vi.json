@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao"
       },
       "removeChannelTooltip": "Xóa kênh",
       "removeChannelConfirm": "Xóa kênh?",

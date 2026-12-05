@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است"
       },
       "removeChannelTooltip": "حذف کانال",
       "removeChannelConfirm": "کانال حذف شود؟",

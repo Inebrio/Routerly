@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "Sistema – Permessi file non sicuri",
         "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
         "quotaExhausted": "Budget – Quota del modello esaurita",
-        "quotaReset": "Budget – Quota del modello azzerata"
+        "quotaReset": "Budget – Quota del modello azzerata",
+        "quotaConsumptionHigh": "Budget – Consumo di quota elevato"
       },
       "removeChannelTooltip": "Rimuovi canale",
       "removeChannelConfirm": "Rimuovere il canale?",

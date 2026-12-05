@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "النظام – أذونات الملفات غير الآمنة",
         "quotaThresholdReached": "الميزانية – قرب حد حصة النموذج",
         "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
-        "quotaReset": "الميزانية – إعادة ضبط حصة النموذج"
+        "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
+        "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع"
       },
       "removeChannelTooltip": "إزالة القناة",
       "removeChannelConfirm": "إزالة القناة؟",

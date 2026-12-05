@@ -1,5 +1,5 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TokenTotals, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
 
@@ -183,6 +183,35 @@ export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; token
 /** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
 export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
   return calls.filter((c) => c.tokensUnknown).length;
+}
+
+export function emptyTokenTotals(): TokenTotals {
+  return { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 };
+}
+
+/**
+ * Adds one record to a set of token sums: the one token aggregation, shared by `byModel` of /api/usage
+ * and by the quota consumption (ROUT-1062). A call with no token count adds nothing and is counted apart.
+ */
+export function addTokens(
+  totals: TokenTotals,
+  r: Pick<UsageRecord, 'inputTokens' | 'outputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens' | 'tokensUnknown'>,
+): void {
+  totals.calls++;
+  totals.inputTokens += r.inputTokens ?? 0;
+  totals.cachedInputTokens += r.cachedInputTokens ?? 0;
+  totals.cacheCreationInputTokens += r.cacheCreationInputTokens ?? 0;
+  totals.outputTokens += r.outputTokens ?? 0;
+  if (r.tokensUnknown) totals.unknownTokenCalls++;
+}
+
+/**
+ * True when the record was resolved against a configured model, so its `modelId` names a real model.
+ * Passthrough and unresolved-model records carry the client's own model string instead.
+ * `priceInput` covers the records written before `modelResolved`.
+ */
+export function namesConfiguredModel(r: Pick<UsageRecord, 'modelResolved' | 'priceInput'>): boolean {
+  return !!r.modelResolved || r.priceInput !== undefined;
 }
 
 /**

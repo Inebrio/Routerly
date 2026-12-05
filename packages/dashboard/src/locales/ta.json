@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "அமைப்பு – பாதுகாப்பற்ற கோப்பு அனுமதிகள்",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "பட்ஜெட் – ஒதுக்கீட்டு நுகர்வு அதிகம்"
       },
       "removeChannelTooltip": "சிறை அகற்றவும்",
       "removeChannelConfirm": "சிறை அகற்ற?",

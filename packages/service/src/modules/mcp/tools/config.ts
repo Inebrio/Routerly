@@ -1,5 +1,5 @@
 import type { ProviderConnection } from '@routerly/shared'
-import { CONFIG_STORE } from '../../../core/tokens.js'
+import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
 import { connectionView } from './connection-view.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
@@ -72,5 +72,35 @@ export const listConnectionsTool: McpToolEntry = {
     const res = await api.request('GET', '/api/connections')
     if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
     return jsonResult((res.body as ProviderConnection[]).map(connectionView))
+  },
+}
+
+/** Token consumption on quota models (ROUT-1062): the body of GET /api/usage/quota-consumption. */
+export const getQuotaConsumptionTool: McpToolEntry = {
+  name: 'get_quota_consumption',
+  description:
+    "Tokens consumed on quota models (subscriptions, quota-based connections) per UTC hour, router and router token (input, cache read, cache write, output), totals, calls that cannot be classified, and the state of each router's hourly token alert in the current hour: off, ok, high or unknown (missing data, never read as zero). Requires the 'report:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      routerId: { type: 'string', description: 'Router id or name. Absent: every router this token can reach.' },
+      period: { type: 'string', enum: ['daily', 'weekly', 'monthly', 'all'], description: 'UTC calendar window of the rows. Default daily.' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx, api) {
+    const { routerId, period } = (input ?? {}) as { routerId?: string; period?: string }
+    let id: string | undefined
+    if (routerId !== undefined) {
+      const resolved = resolveRouter(authCtx, routerId)
+      if ('error' in resolved) return resolved.error
+      id = resolved.router.id
+    }
+    return apiResult(await api.request('GET', '/api/usage/quota-consumption', {
+      query: { routerId: id, period: period === undefined ? undefined : String(period) },
+    }))
   },
 }

@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   'exception_not_found',
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
+  'usage_read_failed',
   'connection_without_catalog',
   'authorization_expired',
   'github_unreachable',
