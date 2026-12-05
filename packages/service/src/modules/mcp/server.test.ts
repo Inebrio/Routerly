@@ -137,6 +137,16 @@ describe('buildMcpServer tools/call', () => {
     expect(mockReadConfig).not.toHaveBeenCalled()
   })
 
+  it('lists get_usage_summary (cached input tokens included) only for report:read', async () => {
+    const held = (await request(['report:read'], 'tools/list')).result.tools.map((t: any) => t.name)
+    expect(held).toContain('get_usage_summary')
+    const lacking = (await request(['router:read'], 'tools/list')).result.tools.map((t: any) => t.name)
+    expect(lacking).not.toContain('get_usage_summary')
+    const refused = await request(['router:read'], 'tools/call', { name: 'get_usage_summary', arguments: {} })
+    expect(refused.result.isError).toBe(true)
+    expect(refused.result.content[0].text).toContain('report:read')
+  })
+
   it('returns an isError result for an unknown tool, not a thrown rejection', async () => {
     const res = await request(['router:read'], 'tools/call', { name: 'no_such_tool', arguments: {} })
     expect(res.result.isError).toBe(true)

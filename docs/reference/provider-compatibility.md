@@ -56,7 +56,7 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 
 | Provider | Parallel calls | `tool_choice` values | Tool result continuation | Source |
 |---|---|---|---|---|
-| openai | yes, `parallel_tool_calls` default true | none, auto, required, named function, allowed_tools | `role:tool` with `tool_call_id`. gpt-5.6: function tools on Chat Completions only with `reasoning_effort:none`; gpt-6 Astra / 6.1 Sol need Responses for tools. | `[OA1]` `[OA2]` |
+| openai | yes, `parallel_tool_calls` default true | none, auto, required, named function, allowed_tools | `role:tool` with `tool_call_id`. gpt-5.6: function tools on Chat Completions only with `reasoning_effort:none`; gpt-6 Astra / 6.1 Sol need Responses for tools. Routerly moves these calls to Responses (rules in section 3). | `[OA1]` `[OA2]` |
 | openai-oauth | yes (Responses) | Responses `tool_choice`: ? | `function_call_output` item with `call_id`. Reasoning items must be passed back with tool outputs. | `[OA2]` `[OA4]` |
 | anthropic / anthropic-oauth | yes; `disable_parallel_tool_use` | auto, any, tool (named), none | `tool_result` content block in a user message. Manual thinking (`type:enabled`) allows only `auto` or `none`. | `[AN1]` `[AN3]` |
 | gemini | ? | `auto` documented; others ? | ? | `[GE1]` |
@@ -196,6 +196,11 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### openai
 - Reasoning/o-series and newer: rename `max_tokens` to `max_completion_tokens`. `[OA1]`
+- Function tools on `gpt-5.6` and later (ROUT-669): when neither the client nor the router chooses an effort, send `reasoning_effort:"none"`. `[OA1]`
+- Function tools that Chat Completions refuses (ROUT-998): on a 400 that points to `/v1/responses` (or that rejects the `none` Routerly added), the same call is repeated once on `/v1/responses` with the requested effort, and later calls of that model go there directly. No model list: OpenAI's answer decides. Calls with and without an effort are remembered apart, in memory (a restart learns again). The client keeps the protocol it spoke; usage includes cached and reasoning tokens.
+  - Not repeated: `reasoning_effort:"none"` chosen by the client or router; requests without function tools; and requests Responses cannot express (non-empty `stop`, `n` > 1, `logprobs`, `logit_bias`, non-zero penalties, audio, `prediction`, other tool types or content parts). The Chat Completions error is returned and the router tries the next candidate.
+  - `seed` is not sent on Responses (no equivalent). `temperature` and `top_p` are sent unless the catalog lists them in `stripParams`. `store` is `false` unless the client sends it.
+  - An endpoint without `/v1/responses` (404) keeps the original 400. Only provider `openai`; `azure-openai`, `github-copilot`, `vertex` and `openai-oauth` are unaffected.
 - o3 and o4-mini: drop `stop`. `[OA1]`
 - Non-strict function tools: no schema rewrite required. If `strict:true` is set: `additionalProperties:false` on every object and all properties in `required`. `[OA2]`
 - System role: `system` to `developer` only for o1 and newer. `[OA1]`
