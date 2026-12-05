@@ -12,7 +12,7 @@ vi.mock('../provider/openai-oauth.js', () => ({ resolveOpenAIOAuthCredential: vi
 vi.mock('../provider/anthropic-web.js', () => ({ resolveAnthropicWebCredential: vi.fn() }))
 vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn() }))
 
-import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState } from './execute.js'
+import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState, callerUsageFields } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { getProviderAdapter } from '../provider/registry.js'
@@ -192,6 +192,23 @@ describe('llmChat', () => {
     await llmChat({ messages: [] } as any, makeModel(), ctx)
     expect(emitted.some(e => e.message === 'model:request')).toBe(true)
     expect(emitted.some(e => e.message === 'model:success')).toBe(true)
+  })
+
+  it('ROUT-1057: a compat decision of the provider lands in the call trace, on the request panel', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn(async (_r: unknown, _m: unknown, opts: any) => {
+        opts.onCompat({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'm1' })
+        return makeChatResponse()
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const entry = emitted.find(e => e.message === 'compat:thinking-disabled')
+    expect(entry).toBeDefined()
+    expect(entry.details).toEqual({ modelId: 'm1', reason: 'upstream_400_retry' })
+    expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
   })
 
   it('emits error trace when chatCompletion throws', async () => {
@@ -788,14 +805,14 @@ describe('llmChat — additional branches', () => {
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
     const ctx = makeCtx({ token: { id: 'tok-1', token: 'sk-rt-x', createdAt: new Date().toISOString() } })
     await llmChat({ messages: [] } as any, makeModel(), ctx)
-    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ tokenId: 'tok-1' }))
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ token: expect.objectContaining({ id: 'tok-1' }) }))
   })
 
   it('leaves tokenId off when the call carries no token', async () => {
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
     await llmChat({ messages: [] } as any, makeModel(), makeCtx())
-    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('tokenId')
+    expect(mockTrackUsage.mock.calls[0]![0].token).toBeUndefined()
   })
 
   it('lines 317-322: truthy endUserId/sessionId/tags/guardrailTriggered/piiRedacted in llmChat error trackUsage', async () => {
@@ -2247,3 +2264,18 @@ describe('connection breaker events (ROUT-985)', () => {
   })
 })
 
+describe('callerUsageFields (ROUT-1121)', () => {
+  it('carries the token, its experiment and every caller field to any usage write, streaming or not', () => {
+    const token = { id: 'tok-exp', token: 'sk', name: 'e', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-a' } }
+    const fields = callerUsageFields({
+      routerId: 'r', router: {} as never, callType: 'completion', token: token as never,
+      endUserId: 'u', sessionId: 's', tags: { env: 'x' }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'],
+    })
+    expect(fields).toEqual({ token, endUserId: 'u', sessionId: 's', tags: { env: 'x' }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'] })
+  })
+
+  it('keeps the token key even without a token, so a write cannot forget it', () => {
+    const fields = callerUsageFields({ routerId: 'r', router: {} as never, callType: 'completion' })
+    expect(fields).toHaveProperty('token', undefined)
+  })
+})

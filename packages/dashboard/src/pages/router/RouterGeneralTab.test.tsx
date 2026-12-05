@@ -253,6 +253,21 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
   });
 
+  it('saves the quota last resort toggle from the main section, not the advanced fold (ROUT-1059)', async () => {
+    renderTab();
+    const sw = await screen.findByRole('switch', { name: /Send quota-based models last/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: true })));
+  });
+
+  it('does not show the quota last resort toggle on a passthrough router (ROUT-1059)', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/i }).closest('form'));
+    expect(screen.queryByRole('switch', { name: /Send quota-based models last/i })).toBeNull();
+  });
+
   it('saves the quota priority toggle (ROUT-573)', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
@@ -264,11 +279,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaPriority: true })));
   });
 
-  it('saves the tool-loop toggle (ROUT-764)', async () => {
+  it('saves the tool-loop toggle, in view without opening Advanced settings (ROUT-764, ROUT-1075)', async () => {
     const { setRouter } = renderTab();
-    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    const sw = await screen.findByRole('switch', { name: /Keep the same model for every round/i });
+    const sw = await screen.findByRole('switch', { name: /Keep the same model for every tool step of a task/i });
     expect((sw as HTMLInputElement).checked).toBe(false);
     await userEvent.click(sw);
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
@@ -411,5 +424,85 @@ describe('RouterGeneralTab — notification channel override', () => {
     expect(screen.queryByLabelText(/d1/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ notifications: { channels: ['c1'] } })));
+  });
+});
+
+// ROUT-1065: the two router switches (allowCacheRewrites needs optimizers:manage, allowCostlierModels only router:write).
+describe('router cache-rewrite and costlier-model switches (ROUT-1065)', () => {
+  it('shows both switches in the primary section, pre-filled from the router', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, allowCostlierModels: true });
+    const costlier = await screen.findByRole('switch', { name: /Allow serving a costlier model/i });
+    expect((costlier as HTMLInputElement).checked).toBe(true);
+    const cache = screen.getByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('with optimizers:manage the cache switch is enabled and its value is saved', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab();
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(false);
+    await userEvent.click(cache);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCacheRewrites: true })));
+  });
+
+  it('without optimizers:manage the cache switch is disabled, says why, and the save does not send it (no 403 on an untouched field)', async () => {
+    allow('router:write');
+    renderTab({ ...mockRouter, allowCacheRewrites: true });
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(true);
+    expect((cache as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/optimizers:manage permission/i)).toBeTruthy();
+    const costlier = screen.getByRole('switch', { name: /Allow serving a costlier model/i });
+    await userEvent.click(costlier);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCostlierModels: true })));
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(payload).not.toHaveProperty('allowCacheRewrites');
+  });
+
+  it('hides both switches for orchestrators and passthrough routers', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, kind: 'orchestrator' });
+    await screen.findByRole('button', { name: /Save changes/i }).catch(() => null);
+    expect(screen.queryByRole('switch', { name: /Allow serving a costlier model/i })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Allow rewriting the cached part/i })).toBeNull();
+  });
+});
+
+// ROUT-1075: wording, docs link and read-only behaviour of the tool loop switch.
+describe('router tool loop switch (ROUT-1075)', () => {
+  const name = /Keep the same model for every tool step of a task/i;
+
+  it('is off by default, says what it does on every protocol and links its docs section', async () => {
+    renderTab();
+    expect((await screen.findByRole('switch', { name }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText(/Tool steps of a task stay on one model, on all protocols/)).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Open documentation' });
+    expect(link.getAttribute('href')).toBe('https://doc.routerly.ai/next/concepts/routing#same-model-during-tool-use-keepmodelintoolloop');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('without router:write the switch is locked and the docs link stays usable', async () => {
+    allow('router:read');
+    renderTab({ ...mockRouter, keepModelInToolLoop: true });
+    const sw = await screen.findByRole('switch', { name }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    expect(sw.disabled).toBe(true);
+    expect(sw.closest('fieldset')!.disabled).toBe(true);
+    // Every switch in view looks locked too, not only the tool loop one.
+    const others = screen.getAllByRole('switch') as HTMLInputElement[];
+    expect(others.length).toBeGreaterThanOrEqual(4);
+    expect(others.filter(s => !s.disabled)).toEqual([]);
+    expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
+  });
+
+  it.each(['orchestrator', 'passthrough'])('is not offered on a router of kind %s', async (kind) => {
+    renderTab({ ...mockRouter, kind });
+    await screen.findByRole('button', { name: /Advanced settings/i });
+    expect(screen.queryByRole('switch', { name })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open documentation' })).toBeNull();
   });
 });

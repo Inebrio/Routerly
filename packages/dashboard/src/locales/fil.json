@@ -197,7 +197,12 @@
       "notDownloaded": "Ang {{label}} ay hindi na-download, kaya ang hakbang na ito ay nilalaktawan sa bawat kahilingan. I-download ito, o pumili ng isa na na-download na.",
       "progressOf": "{{loaded}} ng {{total}} MB",
       "retry": "Subukang muli",
-      "startFailed": "Nabigong simulan ang pag-download"
+      "startFailed": "Nabigong simulan ang pag-download",
+      "cacheSafety": {
+        "tail-only": "Mga bagong mensahe lang",
+        "moves-prefix": "Inililipat ang prefix"
+      },
+      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix maliban kung pinapayagan ng router ang muling pagsulat ng cache."
     },
     "routingPolicies": {
       "title": "Mga patakaran sa routing",
@@ -568,14 +573,21 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "Pinahaba ang TTL",
       "model": "Model",
+      "resolvedModel": "Naresolba sa",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
-      "toolLoopKept": {
-        "title": "Parehong modelo habang gumagamit ng tool",
-        "text": "Ang mga resulta ng tool sa turn na ito ay napupunta sa modelong pinili sa unang ikot: {{model}}."
+      "toolLoop": {
+        "task": "Fingerprint ng gawain",
+        "kept": "Nananatili ang hakbang sa {{model}}.",
+        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
+        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
+        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
+        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
+        "failedError": "Nagbalik ng error ang {{model}}.",
+        "failedBudget": "Lampas na sa badyet ang {{model}}."
       },
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
@@ -700,6 +712,13 @@
         "no_signal": "walang patakarang nagpapaiba sa mga kandidato"
       },
       "providerError": "Sagot ng provider",
+      "compat": {
+        "title": "Naka-off ang reasoning",
+        "reason": {
+          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
+          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+        }
+      },
       "quota": {
         "sourceMeasured": "Sinukat ng Routerly",
         "demotesTitle": "Mga modelo na inilipat bilang huli",
@@ -716,7 +735,15 @@
         "sourceDeclared": "Itinakda",
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
-        "sourceHeader": "Header ng provider"
+        "sourceHeader": "Header ng provider",
+        "lastResortTitle": "Mga modelong may quota sa huli",
+        "lastResortBy": "Gumagamit ng quota: {{reason}}",
+        "lastResortLabel": "mga modelong may quota sa huli",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "minarkahang may quota",
+          "declared-window": "idineklarang quota window"
+        }
       },
       "decisionPolicy": {
         "abstained": "Hindi kumilos",
@@ -736,6 +763,31 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "optimizerCache": {
+        "title": "Cache ng prompt",
+        "mode": {
+          "protected": "Pinanatili ang prefix",
+          "rewrite": "Pinapayagan ang muling pagsulat"
+        },
+        "reused": "Mga mensaheng ipinadala gaya ng dati",
+        "fresh": "Mga bagong mensahe",
+        "mayBeLost": "Pinapayagan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Nilaktawan para mapanatili ang cache ng prompt: muling isinusulat ng hakbang na ito ang simula ng usapan.",
+        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat."
+      },
+      "promotionGuard": {
+        "title": "Walang pag-angat",
+        "requested": "Hiniling na modelo",
+        "matched": "Modelo ng router na ito",
+        "ceiling": "Pinakamataas na presyo (karaniwan ng input at output)",
+        "perMillion": "{{price}} bawat 1M token",
+        "unknown": "Hindi alam ang presyo",
+        "noCeiling": "Walang presyo ang hiniling na modelo: walang modelong inalis.",
+        "excluded": "Inalis dahil mas mahal",
+        "keptUnknown": "Pinanatili, hindi alam ang presyo (hindi maihahambing)"
       }
     },
     "rankingAlgorithm": {
@@ -1931,8 +1983,15 @@
         "moderationFallbackHint": "Kapag tinanggihan ng isang provider ang request dahil sa patakaran sa nilalaman (sa pamamagitan ng error o marka ng pagtanggi sa sagot nito), susubukan ang ibang model ng router na ito sa ibang provider (hanggang dalawa). Naka-off: matatanggap ng client ang orihinal na pagtanggi. Ipapadala ang tinanggihang prompt sa kapalit na model.",
         "moderationFallbackToggle": "Lumipat ng model kapag tinanggihan ng moderation",
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
-        "keepModelInToolLoopHint": "Kapag ang modelo ay gumamit ng tool (halimbawa isang web search), pinapatakbo ito ng kliyente at isinusumite ang resulta bilang bagong kahilingan, kaya ang isang sagot ay maaaring tumagal ng ilang hakbang. On: bawat hakbang ay ipinapadala sa modelong pinili noong una, nang hindi inuulit ang routing, kaya hindi magbabago ang modelo sa kalagitnaan at mas mabilis ang tugon. Kung hindi na available ang modelong iyon, pipiliin muli ng routing. Off: bawat hakbang ay daraan muli sa routing at maaaring ibang modelo ang sasagot.",
-        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang",
+        "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
+        "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
+        "allowCacheRewrites": "Payagan ang muling pagsusulat ng naka-cache na bahagi ng usapan",
+        "allowCacheRewritesHint": "Maaaring muling isulat ng mga optimizer at ng compactor ang bahagi ng usapan na naipadala na sa provider na may prompt cache. Sinisira ng muling pagsusulat ang cache, kaya buong presyo ang babayaran ng susunod na request para sa bahaging iyon. Naka-off: hindi kailanman isinusulat muli ang bahaging iyon. Kailangan ang pahintulot sa optimizers.",
+        "allowCacheRewritesToggle": "Payagan ang muling pagsusulat ng naka-cache na bahagi",
+        "allowCacheRewritesNoPermission": "Kailangan mo ang pahintulot na optimizers:manage para baguhin ito.",
+        "allowCostlierModels": "Payagan ang mas mahal na modelo",
+        "allowCostlierModelsHint": "Maaaring maghatid ang router ng mas mahal na modelo kaysa hiniling ng client. Naka-off: hindi ito naghahatid ng mas mahal kaysa hiniling.",
+        "allowCostlierModelsToggle": "Payagan ang paghahatid ng mas mahal na modelo",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -1941,7 +2000,10 @@
         "createPassthrough": "Lumikha ng passthrough",
         "quotaPriorityHint": "Patuloy na gumagamit ang priority router ng modelong may quota kahit bumaba sa reserba ng \"$t(common.routingPolicies.labels.quota-reserve)\"; kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use. Mahalaga lang ito kapag ginagamit ng router ang patakarang iyon.",
         "quotaPriority": "Prayoridad ng quota",
-        "quotaPriorityToggle": "Priority router para sa quota"
+        "quotaPriorityToggle": "Priority router para sa quota",
+        "quotaLastResort": "Mga modelong may quota sa huli",
+        "quotaLastResortHint": "Ang modelong gumagamit ng quota (subscription o idineklarang quota window) ay mapupunta pagkatapos ng iba pang modelo ng router na ito. Walang inaalis: kung mga modelong may quota na lang ang natira, patuloy pa rin silang naghahatid. Ang modelong tahasang pinangalanan ng kahilingan ay hindi inililipat.",
+        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota"
       }
     },
     "orchestrator": {
@@ -1988,6 +2050,7 @@
       "targetModels": {
         "heading": "Mga target model",
         "hint": "Tukuyin ang pool ng mga model na sasala at pipiliin ng mga patakaran. Ang opsyonal na mga prompt ay nagtuturo sa AI router kung kailan pipiliin ang bawat model.",
+        "orderHint": "Hindi binabago ng ayos ang mga puntos. Ang mga modelong may parehong puntos ay sinusubukan sa ayos na ito pagkatapos ng unang napili; sa passthrough router, ang posisyon ng passthrough entry ang nagtatakda ng default na gawi.",
         "endpointModel": "Endpoint model",
         "selectModel": "Piliin ang model",
         "promptDefinition": "Kahulugan ng prompt",
@@ -2085,7 +2148,8 @@
           "rolledBack": "Ang pagbabagong ginawa ng hakbang na ito ay nabawi, kaya naabot ng prompt ang susunod na hakbang nang hindi nagalaw.",
           "skipped": "Hindi tumakbo ang hakbang na ito: {{reason}}",
           "unchanged": "Iniwan ng hakbang na ito ang prompt na hindi nagbago."
-        }
+        },
+        "skipPromptCache": "muli nitong isusulat ang simula ng usapan at mawawala ang cache ng prompt"
       },
       "errors": {
         "assignFailed": "Nabigong itakda ang optimizer profile",
@@ -2586,6 +2650,13 @@
         "authorizeFirst": "Mag-authorize gamit ang GitHub bago mag-save.",
         "noAccess": "Walang access sa GitHub Copilot ang account na ito.",
         "unreachable": "Hindi maabot ang GitHub. Subukang muli."
+      },
+      "quotaBased": {
+        "label": "Mga modelong may quota",
+        "hint": "Oo: gumagamit ng quota ang mga modelo (plan o subscription). Hindi: bayad ayon sa gamit, kahit sa provider na subscription. Awtomatiko: ang provider at ang mga idineklarang quota window ang nagpapasya.",
+        "auto": "Awtomatiko",
+        "yes": "Oo",
+        "no": "Hindi"
       }
     },
     "tree": {

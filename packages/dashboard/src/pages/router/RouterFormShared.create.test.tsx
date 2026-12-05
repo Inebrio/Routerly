@@ -50,6 +50,32 @@ describe('shared router creation form', () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty('kind');
   });
 
+  it('creates a router with quota models last on by default, and sends false when the switch is turned off (ROUT-1059)', async () => {
+    create.mockResolvedValue({ id: 'r3' });
+    const first = form();
+    enterName();
+    const sw = screen.getByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' });
+    expect((sw as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ quotaLastResort: true })));
+    first.unmount();
+    form();
+    enterName();
+    fireEvent.click(screen.getByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' }));
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ quotaLastResort: false })));
+  });
+
+  it('sends no quota flag for a passthrough router', async () => {
+    create.mockResolvedValueOnce({ id: 'r4', token: 'x' });
+    form('passthrough');
+    enterName();
+    expect(screen.queryByRole('switch', { name: 'routers.general.form.quotaLastResortToggle' })).toBeNull();
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0]![0]).not.toHaveProperty('quotaLastResort');
+  });
+
   it('reveals the token once, copies it, and proceeds', async () => {
     create.mockResolvedValueOnce({ id: 'r2', token: 'test-token-value' });
     copy.mockResolvedValueOnce(undefined);

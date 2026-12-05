@@ -143,6 +143,21 @@ describe('buildMcpServer tools/call', () => {
     expect(res.result.content[0].text).toContain('no_such_tool')
   })
 
+  it('get_router answers a caller with router:read (ROUT-1075)', async () => {
+    const res = await request(['router:read'], 'tools/call', { name: 'get_router', arguments: {} })
+    expect(res.result.isError).toBeUndefined()
+    expect(JSON.parse(res.result.content[0].text)).toMatchObject({ name: 'Alpha', keepModelInToolLoop: false })
+  })
+
+  it('get_router is hidden and refused without router:read, and reads no config (ROUT-1075)', async () => {
+    const listed = await request(['router:write', 'report:read'], 'tools/list')
+    expect(listed.result.tools.map((t: any) => t.name)).not.toContain('get_router')
+    const res = await request(['router:write', 'report:read'], 'tools/call', { name: 'get_router', arguments: {} })
+    expect(res.result.isError).toBe(true)
+    expect(res.result.content[0].text).toContain('router:read')
+    expect(mockReadConfig).not.toHaveBeenCalled()
+  })
+
   it('round-trips a read tool through the transport', async () => {
     const res = await request(['router:read'], 'tools/call', { name: 'list_routers', arguments: {} })
     expect(res.result.isError).toBeUndefined()

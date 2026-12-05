@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} není stažen, takže je tento krok přeskočen u každého požadavku. Stáhněte jej nebo vyberte jiný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Zkusit znovu",
-      "startFailed": "Spuštění stahování selhalo"
+      "startFailed": "Spuštění stahování selhalo",
+      "cacheSafety": {
+        "tail-only": "Jen nové zprávy",
+        "moves-prefix": "Posouvá prefix"
+      },
+      "cacheHint": "U modelů s mezipamětí promptu se kroky, které posouvají prefix, přeskočí, pokud router nepovoluje přepis mezipaměti."
     },
     "routingPolicies": {
       "title": "Směrovací politiky",
@@ -568,14 +573,21 @@
       "cacheHit": "TRÉFA V MEZIPAMĚTI",
       "ttlExtended": "TTL prodlouženo",
       "model": "Model",
+      "resolvedModel": "Přiřazeno k",
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",
       "excludedByLimits": "VYLOUČENO LIMITY",
       "finalRanking": "FINÁLNÍ POŘADÍ",
-      "toolLoopKept": {
-        "title": "Stejný model při použití nástrojů",
-        "text": "Výsledky nástrojů v tomto kole jdou k modelu vybranému v prvním kole: {{model}}."
+      "toolLoop": {
+        "task": "Otisk úkolu",
+        "kept": "Krok zůstává na modelu {{model}}.",
+        "releasedNoMemory": "Pro úkol není zapamatovaný žádný model (nic se neuložilo, nebo se déle než 1 hodinu nepoužil): směrováno znovu.",
+        "releasedNotEligible": "{{model}} nemůže obsloužit (odebrán, nebo vyloučen kvůli soukromí, odolnosti, limitům či cenovému stropu): směrováno znovu.",
+        "releasedNoAnchor": "Chybí uživatelská zpráva, která úkol zahajuje: nic se nezapamatuje.",
+        "fallback": "{{pinned}} selhal; odpověděl {{served}} a úkol mu zůstává.",
+        "failedError": "{{model}} vrátil chybu.",
+        "failedBudget": "{{model}} překročil svůj rozpočet."
       },
       "noRankingData": "Žádná data o pořadí (záznam může být poškozený nebo ze starší verze)",
       "policyScores": "SKÓRE POLITIK",
@@ -700,6 +712,13 @@
         "no_signal": "žádná politika kandidáty nerozlišuje"
       },
       "providerError": "Odpověď poskytovatele",
+      "compat": {
+        "title": "Uvažování vypnuto",
+        "reason": {
+          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
+          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
+        }
+      },
       "quota": {
         "sourceMeasured": "Měřeno Routerly",
         "demotesTitle": "Modely posunuté na konec",
@@ -716,7 +735,15 @@
         "sourceDeclared": "Deklarováno",
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
-        "sourceHeader": "Hlavička poskytovatele"
+        "sourceHeader": "Hlavička poskytovatele",
+        "lastResortTitle": "Modely s kvótou až nakonec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakonec",
+        "reason": {
+          "subscription": "předplatné",
+          "flag": "označen jako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasáhla",
@@ -736,6 +763,31 @@
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "optimizerCache": {
+        "title": "Mezipaměť promptu",
+        "mode": {
+          "protected": "Prefix zachován",
+          "rewrite": "Přepis povolen"
+        },
+        "reused": "Zprávy odeslané jako dříve",
+        "fresh": "Nové zprávy",
+        "mayBeLost": "Tento router povoluje přepis mezipaměti: uložený prefix se může ztratit."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Přeskočeno kvůli zachování mezipaměti promptu: tento krok přepisuje začátek konverzace.",
+        "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno."
+      },
+      "promotionGuard": {
+        "title": "Bez povýšení",
+        "requested": "Požadovaný model",
+        "matched": "Model tohoto routeru",
+        "ceiling": "Cenový strop (průměr vstupu a výstupu)",
+        "perMillion": "{{price}} za 1M tokenů",
+        "unknown": "Cena neznámá",
+        "noCeiling": "Požadovaný model nemá cenu: žádný model nebyl vynechán.",
+        "excluded": "Vynechané, protože stojí víc",
+        "keptUnknown": "Ponechané, cena neznámá (nelze porovnat)"
       }
     },
     "rankingAlgorithm": {
@@ -1931,8 +1983,15 @@
         "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
         "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
-        "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
-        "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
+        "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
+        "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
+        "allowCacheRewrites": "Povolit přepisování cachované části konverzace",
+        "allowCacheRewritesHint": "Optimalizátory a kompaktor mohou přepisovat část konverzace, která už byla odeslána poskytovateli s cachováním promptu. Přepsání cache zruší, takže další požadavek za tuto část zaplatí plnou cenu. Vypnuto: tato část se nikdy nepřepisuje. Vyžaduje oprávnění optimalizátorů.",
+        "allowCacheRewritesToggle": "Povolit přepisování cachované části",
+        "allowCacheRewritesNoPermission": "Pro změnu potřebujete oprávnění optimizers:manage.",
+        "allowCostlierModels": "Povolit dražší model",
+        "allowCostlierModelsHint": "Router může obsloužit požadavek dražším modelem, než jaký klient požádal. Vypnuto: nikdy neobslouží dražším modelem, než jaký byl požadován.",
+        "allowCostlierModelsToggle": "Povolit obsluhu dražším modelem",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -1941,7 +2000,10 @@
         "createPassthrough": "Vytvořit passthrough",
         "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityToggle": "Prioritní router pro kvótu"
+        "quotaPriorityToggle": "Prioritní router pro kvótu",
+        "quotaLastResort": "Modely s kvótou až nakonec",
+        "quotaLastResortHint": "Model, který čerpá kvótu (předplatné nebo deklarované okno kvóty), jde v tomto routeru za ostatní modely. Nic se neodstraňuje: zbydou-li jen modely s kvótou, stále obsluhují požadavky. Model, který požadavek výslovně pojmenuje, se nepřesouvá.",
+        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec"
       }
     },
     "orchestrator": {
@@ -1988,6 +2050,7 @@
       "targetModels": {
         "heading": "Cílové modely",
         "hint": "Definuje pool modelů, ze kterých budou politiky filtrovat a vybírat. Volitelné prompty instruují AI router, kdy má vybrat každý model.",
+        "orderHint": "Pořadí nemění skóre. Modely se stejným skóre se po prvním zvoleném zkoušejí v tomto pořadí; u routeru passthrough určuje výchozí chování poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrat model",
         "promptDefinition": "Definice promptu",
@@ -2085,7 +2148,8 @@
           "rolledBack": "Změna, kterou tento krok provedl, byla vrácena zpět, takže prompt dosáhl dalšího kroku nezměněný.",
           "skipped": "Tento krok se nespustil: {{reason}}",
           "unchanged": "Tento krok nechal prompt nezměněný."
-        }
+        },
+        "skipPromptCache": "přepsal by začátek konverzace a mezipaměť promptu by se ztratila"
       },
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit optimalizační profil",
@@ -2586,6 +2650,13 @@
         "authorizeFirst": "Před uložením se autorizujte přes GitHub.",
         "noAccess": "Tento účet nemá přístup ke GitHub Copilot.",
         "unreachable": "GitHub není dostupný. Zkuste to znovu."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Ano: modely čerpají kvótu (tarif nebo předplatné). Ne: platba podle použití, i u poskytovatele předplatného. Automaticky: rozhodne poskytovatel a deklarovaná okna kvóty.",
+        "auto": "Automaticky",
+        "yes": "Ano",
+        "no": "Ne"
       }
     },
     "tree": {

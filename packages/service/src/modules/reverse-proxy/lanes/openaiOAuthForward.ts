@@ -1,7 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
-import type { ServerResponse } from 'node:http';
 import type {
   AppliedCallConfig, CallSettings, ChatCompletionRequest, ChatCompletionResponse, ChoiceDelta, ModelConfig, PiiConfig, StreamChoice, StreamChunk, TraceEntry,
 } from '@routerly/shared';
@@ -15,6 +14,7 @@ import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
+import type { UsageAttribution } from '../attribution.js';
 
 const CHATGPT_BASE = 'https://chatgpt.com';
 const CODEX_PATH = '/backend-api/codex/responses';
@@ -298,7 +298,15 @@ export async function* streamOpenAIOAuthChunks(
   body: Record<string, unknown>,
   model: ModelConfig,
   log: FastifyBaseLogger,
-  opts: { traceId: string; routerId: string; pii?: PiiConfig | undefined; tokenId?: string | undefined; emit?: ((entry: TraceEntry) => void) | undefined; callSettings?: AppliedCallConfig | undefined; routedBy?: 'exception' | undefined; clientGone?: (() => boolean) | undefined },
+  opts: {
+    traceId: string;
+    /** Who the usage record belongs to (`usageAttribution(ctx)`); `UNTRACKED` writes none. */
+    attribution: UsageAttribution;
+    pii?: PiiConfig | undefined;
+    emit?: ((entry: TraceEntry) => void) | undefined;
+    callSettings?: AppliedCallConfig | undefined;
+    clientGone?: (() => boolean) | undefined;
+  },
 ): AsyncGenerator<StreamChunk> {
   const startMs = Date.now();
   const modelId = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
@@ -467,7 +475,7 @@ export async function* streamOpenAIOAuthChunks(
     const clientAborted = outcome === 'error' && failure === undefined && opts.clientGone?.() === true;
     if (clientAborted) outcome = 'success';
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
-    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.routerId, log);
+    handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.attribution.routerId, log);
     if (outcome === 'success') {
       const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
       opts.emit?.({
@@ -481,17 +489,15 @@ export async function* streamOpenAIOAuthChunks(
     } else {
       opts.emit?.({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage, latencyMs } });
     }
-    if (opts.routerId) {
+    if (opts.attribution.routerId) {
       void trackUsage({
-        routerId: opts.routerId, model, inputTokens, outputTokens,
+        ...opts.attribution, model, inputTokens, outputTokens,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
         ...(hasTools(body) ? { withTools: true as const } : {}),
         ...(hasTools(body) && outcome === 'error' && classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)).category === 'invalid-request'
           ? { requestRejected: true as const } : {}),
-        ...(opts.tokenId ? { tokenId: opts.tokenId } : {}),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
-        ...(opts.routedBy ? { routedBy: opts.routedBy } : {}),
       }).catch(() => {});
     }
   }
@@ -556,28 +562,4 @@ export async function primeStream<T>(chunks: AsyncIterable<T>): Promise<AsyncGen
     if (!first.done) yield first.value;
     for (let next = await iter.next(); !next.done; next = await iter.next()) yield next.value;
   })();
-}
-
-/**
- * Writes the Codex stream back to the client as OpenAI SSE (the `/v1/chat/completions`
- * lane). Never throws: a failed upstream still terminates the stream cleanly.
- */
-export async function forwardOpenAIOAuthSSE(
-  raw: ServerResponse,
-  body: Record<string, unknown>,
-  model: ModelConfig,
-  log: FastifyBaseLogger,
-  traceId: string,
-  routerId: string,
-  piiConfig?: PiiConfig,
-  tokenId?: string,
-): Promise<void> {
-  try {
-    for await (const chunk of streamOpenAIOAuthChunks(body, model, log, { traceId, routerId, pii: piiConfig, tokenId })) {
-      raw.write(`data: ${JSON.stringify(chunk)}\n\n`);
-    }
-  } catch (err) {
-    log.error({ err, traceId }, 'openai-oauth stream failed');
-  }
-  raw.write('data: [DONE]\n\n');
 }

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nu este descărcat, așa că acest pas este sărit pentru fiecare cerere. Descarcă-l sau alege unul descărcat.",
       "progressOf": "{{loaded}} din {{total}} MB",
       "retry": "Reîncearcă",
-      "startFailed": "Eșuat la pornirea descărcării"
+      "startFailed": "Eșuat la pornirea descărcării",
+      "cacheSafety": {
+        "tail-only": "Doar mesajele noi",
+        "moves-prefix": "Mută prefixul"
+      },
+      "cacheHint": "La modelele cu memorie cache de prompt, pașii care mută prefixul sunt omiși dacă routerul nu permite rescrierea memoriei cache."
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -568,14 +573,21 @@
       "cacheHit": "LOVITURĂ CACHE",
       "ttlExtended": "TTL extins",
       "model": "Model",
+      "resolvedModel": "Rezolvat la",
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
-      "toolLoopKept": {
-        "title": "Același model în timpul utilizării instrumentelor",
-        "text": "Rezultatele instrumentelor din această tură merg la modelul ales în prima rundă: {{model}}."
+      "toolLoop": {
+        "task": "Amprenta sarcinii",
+        "kept": "Pasul rămâne pe {{model}}.",
+        "releasedNoMemory": "Niciun model memorat pentru sarcină (nimic salvat sau nefolosit de peste 1 oră): rutat din nou.",
+        "releasedNotEligible": "{{model}} nu poate răspunde (eliminat sau exclus de confidențialitate, reziliență, limite ori plafonul de preț): rutat din nou.",
+        "releasedNoAnchor": "Lipsește mesajul utilizatorului care deschide sarcina: nu se memorează nimic.",
+        "fallback": "{{pinned}} a eșuat; {{served}} a răspuns și păstrează sarcina.",
+        "failedError": "{{model}} a returnat o eroare.",
+        "failedBudget": "{{model}} și-a depășit bugetul."
       },
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "policyScores": "SCORURI POLITICE",
@@ -700,6 +712,13 @@
         "no_signal": "nicio politică nu deosebește candidații"
       },
       "providerError": "Răspunsul furnizorului",
+      "compat": {
+        "title": "Raționamentul este dezactivat",
+        "reason": {
+          "missing_reasoning": "O tură anterioară cu apeluri de unelte nu are raționament de trimis înapoi, deci modul de raționament este dezactivat pentru acest apel.",
+          "upstream_400_retry": "Furnizorul a refuzat cererea din cauza raționamentului lipsă: apelul a fost reluat o dată cu modul de raționament dezactivat."
+        }
+      },
       "quota": {
         "sourceMeasured": "Măsurat de Routerly",
         "demotesTitle": "Modelele mutate ca ultimele",
@@ -716,7 +735,15 @@
         "sourceDeclared": "Declarat",
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
-        "sourceHeader": "Antet furnizorului"
+        "sourceHeader": "Antet furnizorului",
+        "lastResortTitle": "Modele cu cotă la final",
+        "lastResortBy": "Consumă o cotă: {{reason}}",
+        "lastResortLabel": "modele cu cotă la final",
+        "reason": {
+          "subscription": "abonament",
+          "flag": "marcat ca bazat pe cotă",
+          "declared-window": "fereastră de cotă declarată"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nu a acționat",
@@ -736,6 +763,31 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "optimizerCache": {
+        "title": "Memoria cache de prompt",
+        "mode": {
+          "protected": "Prefix păstrat",
+          "rewrite": "Rescriere permisă"
+        },
+        "reused": "Mesaje trimise ca înainte",
+        "fresh": "Mesaje noi",
+        "mayBeLost": "Acest router permite rescrierea memoriei cache: prefixul memorat se poate pierde."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Omis pentru a păstra memoria cache de prompt: acest pas rescrie începutul conversației.",
+        "no-new-messages": "Niciun mesaj nou: totul fusese deja trimis."
+      },
+      "promotionGuard": {
+        "title": "Fără promovare",
+        "requested": "Model solicitat",
+        "matched": "Model al acestui router",
+        "ceiling": "Plafon de preț (media dintre intrare și ieșire)",
+        "perMillion": "{{price}} per 1M tokeni",
+        "unknown": "Preț necunoscut",
+        "noCeiling": "Modelul solicitat nu are preț: niciun model nu a fost exclus.",
+        "excluded": "Excluse pentru că costă mai mult",
+        "keptUnknown": "Păstrate, preț necunoscut (nu pot fi comparate)"
       }
     },
     "rankingAlgorithm": {
@@ -1931,8 +1983,15 @@
         "moderationFallbackHint": "Când un furnizor refuză o cerere din motive de politică de conținut (printr-o eroare sau un marcaj de refuz în răspuns), se încearcă un alt model al acestui router la un furnizor diferit (cel mult două). Dezactivat: clientul primește refuzul original. Promptul refuzat este trimis modelului înlocuitor.",
         "moderationFallbackToggle": "Schimbă modelul la refuzul moderării",
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
-        "keepModelInToolLoopHint": "Când modelul folosește un instrument (de exemplu o căutare web), clientul execută instrumentul și trimite rezultatul înapoi ca o nouă cerere, astfel încât un răspuns poate necesita mai multe runde. On: fiecare rundă ajunge la modelul ales în prima rundă, fără a trece din nou prin rutare, astfel răspunsul nu își schimbă modelul la jumătate și este mai rapid. Dacă acel model nu mai este disponibil, rutarea alege din nou. Off: fiecare rundă este rutată din nou și un model diferit poate răspunde.",
-        "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare rundă",
+        "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
+        "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
+        "allowCacheRewrites": "Permite rescrierea părții din conversație din cache",
+        "allowCacheRewritesHint": "Optimizatoarele și compactorul pot rescrie partea din conversație deja trimisă unui furnizor cu cache de prompt. Rescrierea strică cache-ul, deci următoarea cerere plătește prețul integral pentru acea parte. Oprit: partea respectivă nu se rescrie niciodată. Necesită permisiunea pentru optimizatoare.",
+        "allowCacheRewritesToggle": "Permite rescrierea părții din cache",
+        "allowCacheRewritesNoPermission": "Ai nevoie de permisiunea optimizers:manage ca să schimbi asta.",
+        "allowCostlierModels": "Permite un model mai scump",
+        "allowCostlierModelsHint": "Routerul poate servi un model mai scump decât cel cerut de client. Oprit: nu servește niciodată un model mai scump decât cel cerut.",
+        "allowCostlierModelsToggle": "Permite servirea unui model mai scump",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -1941,7 +2000,10 @@
         "createPassthrough": "Creează passthrough",
         "quotaPriorityHint": "Un router prioritar continuă să folosească un model bazat pe cotă chiar și sub pragul rezervei politicii „$t(common.routingPolicies.labels.quota-reserve)”; sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use. Contează doar când routerul folosește acea politică.",
         "quotaPriority": "Prioritate pentru cotă",
-        "quotaPriorityToggle": "Router cu prioritate pentru cotă"
+        "quotaPriorityToggle": "Router cu prioritate pentru cotă",
+        "quotaLastResort": "Modelele cu cotă la final",
+        "quotaLastResortHint": "Un model care consumă o cotă (un abonament sau o fereastră de cotă declarată) trece după celelalte modele ale acestui router. Nimic nu se elimină: dacă rămân doar modele cu cotă, ele servesc în continuare. Un model numit explicit de cerere nu este mutat.",
+        "quotaLastResortToggle": "Trimite modelele cu cotă la final"
       }
     },
     "orchestrator": {
@@ -1988,6 +2050,7 @@
       "targetModels": {
         "heading": "Modele țintă",
         "hint": "Definește grupul de modele pe care politicile îl vor filtra și selecta. Instrucțiuni opționale instruiesc rutere IA cu privire la când să selecteze fiecare model.",
+        "orderHint": "Ordinea nu schimbă scorurile. Modelele cu scor egal sunt încercate în această ordine după primul ales; într-un router passthrough, poziția intrării passthrough stabilește comportamentul implicit.",
         "endpointModel": "Model punct terminal",
         "selectModel": "Selectează model",
         "promptDefinition": "Definiție instrucțiune",
@@ -2085,7 +2148,8 @@
           "rolledBack": "Schimbarea pe care acest pas a produs-o a fost revenită, deci instrucțiunea a ajuns la pasul următor neatinsă.",
           "skipped": "Acest pas nu a rulat: {{reason}}",
           "unchanged": "Acest pas a lăsat instrucțiunea neschimbată."
-        }
+        },
+        "skipPromptCache": "ar rescrie începutul conversației și memoria cache de prompt s-ar pierde"
       },
       "errors": {
         "assignFailed": "Nu s-a putut atribui profilul optimizer",
@@ -2586,6 +2650,13 @@
         "authorizeFirst": "Autorizați cu GitHub înainte de salvare.",
         "noAccess": "Acest cont nu are acces la GitHub Copilot.",
         "unreachable": "GitHub nu poate fi accesat. Încercați din nou."
+      },
+      "quotaBased": {
+        "label": "Modele bazate pe cotă",
+        "hint": "Da: modelele consumă o cotă (plan sau abonament). Nu: plată pe utilizare, chiar și la un furnizor cu abonament. Automat: decid furnizorul și ferestrele de cotă declarate.",
+        "auto": "Automat",
+        "yes": "Da",
+        "no": "Nu"
       }
     },
     "tree": {

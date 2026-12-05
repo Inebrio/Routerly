@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readFile, stat, chmod } from 'node:fs/promises';
+import { readFile, stat, chmod, rm } from 'node:fs/promises';
 import { readConfig, writeConfig, updateConfig, initConfigDirs } from './loader.js';
+import { onConfigWrite } from './write-hooks.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
 // Real-filesystem proof of the data-loss fix (no fs mocks). Runs against the
@@ -130,4 +131,27 @@ describe('loader — real-FS concurrent safety (data-loss regression)', () => {
     expect(result).toEqual([]);
     await expect(readFile(CONFIG_PATHS.usage, 'utf-8')).rejects.toMatchObject({ code: 'ENOENT' });
   });
+});
+
+describe('loader — seeding a missing file', () => {
+  it('does not run write listeners, so a listener reading a missing sibling cannot wait on itself', async () => {
+    await initConfigDirs();
+    await rm(CONFIG_PATHS.connections, { force: true });
+    await rm(CONFIG_PATHS.instances, { force: true });
+    let refreshing: Promise<unknown> = Promise.resolve();
+    let calls = 0;
+    // The shape of the headroom context-window cache: wait for the refresh in flight, then read again.
+    const refresh = async (): Promise<void> => {
+      calls++;
+      await refreshing;
+      refreshing = readConfig('instances');
+      await refreshing;
+    };
+    onConfigWrite('instances', refresh);
+    onConfigWrite('connections', refresh);
+
+    await writeConfig('connections', []);
+
+    expect(calls).toBe(1); // the write itself, not the seeding of instances.json it caused
+  }, 5_000);
 });
