@@ -239,8 +239,9 @@ export async function* streamOpenAIOAuthChunks(
   let inputTokens = 0;
   let outputTokens = 0;
   // The provider's own answer status (Responses `status`, or its `incomplete_details.reason`) and the number of
-  // function_call items, read from `response.completed` (ROUT-1102). Absent until that event arrives.
+  // function_call items, read from `response.completed` or `response.incomplete` (ROUT-1102). Absent until then.
   let providerStop: string | undefined;
+  let truncatedFinish: StreamChoice['finish_reason'] = null;
   let providerToolCalls: number | undefined;
   let errorMessage = 'openai-oauth stream ended without a result';
   let failure: unknown;
@@ -304,7 +305,11 @@ export async function* streamOpenAIOAuthChunks(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let data: any;
       try { data = JSON.parse(dataStr); } catch { return []; }
-      if (eventType === 'response.completed') {
+      // A truncated answer ends with response.incomplete: same usage and outcome reading (as responses-compat.ts).
+      if (eventType === 'response.completed' || eventType === 'response.incomplete') {
+        if (eventType === 'response.incomplete') {
+          truncatedFinish = data.response?.incomplete_details?.reason === 'content_filter' ? 'content_filter' : 'length';
+        }
         const usage = data.response?.usage ?? {};
         inputTokens = usage.input_tokens ?? 0;
         outputTokens = usage.output_tokens ?? 0;
@@ -344,7 +349,7 @@ export async function* streamOpenAIOAuthChunks(
       const flushed = scrubber.flush();
       if (flushed.length > 0) yield chunk({ content: flushed });
     }
-    yield chunk({}, mapper.sawTool() ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens });
+    yield chunk({}, truncatedFinish ?? (mapper.sawTool() ? 'tool_calls' : 'stop'), { prompt_tokens: inputTokens, completion_tokens: outputTokens });
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);

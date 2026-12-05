@@ -205,11 +205,6 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
-| `billing` | `"subscription"` | Subscription connection (ROUT-1102); absent on pay-per-use and on older records |
-| `quota` | `array` | Provider quota windows read on this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`); subscription connections only, absent when no header came back |
-| `purpose` | `string` | Routing calls only: `llm`, `semantic-intent`, `decision`, `call-config` or `ranking` |
-| `stopReason` | `string` | The provider's stop value for the answer, when given; absent otherwise |
-| `toolCalls` | `number` | Tool calls in the answer, when given; absent otherwise |
 | `privacyRequirements` | `object` | Optional [privacy requirements](../concepts/privacy.md): `{ zeroRetention?, noTraining?, regions?, verifiedOnly? }`. Merged with a bound routing profile's |
 | `slug` | `string` | Only on `kind: "passthrough"`: the URL path segment at `/passthrough/<slug>/*` |
 
@@ -299,7 +294,7 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `billing` | `"subscription"` | Set when the connection is billed by subscription (`anthropic-oauth`, `openai-oauth`, `github-copilot`: `SUBSCRIPTION_PROVIDERS` in shared `quota-model.ts`). Absent on pay-per-use connections and on records written before 0.6.2 |
 | `quota` | `array` | Subscription connections only: the quota windows the provider reported in the headers of this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`). Absent when the call carried no quota header; records written before 0.6.2 have no field, which means not recorded |
 | `purpose` | `string` | Routing calls only: the kind of policy that made the call: `llm`, `semantic-intent`, `decision`, `call-config`, `ranking` |
-| `stopReason` | `string` | The stop value for the answer: the raw provider value on the verbatim Anthropic and OpenAI OAuth lanes (`end_turn`, `tool_use`), and on the SDK lanes the chat `finish_reason` the adapter produced from it (`stop`, `tool_calls`, `length`). Absent when the lane has none; never invented |
+| `stopReason` | `string` | The stop value for the answer: the raw provider value on the verbatim Anthropic lane (`end_turn`, `tool_use`, `max_tokens`) and on the OpenAI OAuth lane (the Responses status `completed`, or the `incomplete_details.reason` such as `max_output_tokens` when the answer was cut), and on the SDK lanes the chat `finish_reason` the adapter produced from it (`stop`, `tool_calls`, `length`). Absent when the lane has none; never invented |
 | `toolCalls` | `number` | Tool calls in the answer. Absent when the lane does not get the count from the provider |
 | `tokenId` | `string` | Id of the token the call authenticated with (a router token or an experiment token); absent for calls with no token, such as the unauthenticated `/passthrough/:slug/*` lane |
 | `experimentId` / `experimentVariantId` | `string` | Set when the call was made with an experiment's token: the experiment and the variant it drew. Every record of that call carries them, whatever the lane and the outcome (also errors, blocks and the internal guardrail, routing and judge calls). See [Experiments](../concepts/experiments.md) |
