@@ -157,11 +157,18 @@ const compacting = (id: string, modelId: string, targetPercent: number, extra: P
     ...extra,
   })
 
-/** The completion record of the n-th call of a router, once written. */
+/**
+ * The completion record of the n-th call of a router, once its trace is closed. Records are picked in
+ * call order (timestamp), not in read order: a call whose record is still held is listed after a
+ * later one already written.
+ */
 async function recordOf(routerId: string, n: number): Promise<UsageRecord> {
   return vi.waitFor(async () => {
-    const own = (await readUsageRecords()).filter((r) => r.routerId === routerId && (r.callType ?? 'completion') === 'completion')
+    const own = (await readUsageRecords())
+      .filter((r) => r.routerId === routerId && (r.callType ?? 'completion') === 'completion')
+      .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
     expect(own.length).toBeGreaterThanOrEqual(n)
+    expect(own[n - 1]!.trace!.some((e) => e.message === 'trace:recap')).toBe(true)
     return own[n - 1]!
   })
 }
