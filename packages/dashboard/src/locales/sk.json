@@ -568,6 +568,7 @@
       "cacheHit": "ZÁZNAM V KEŠI",
       "ttlExtended": "TTL rozšírené",
       "model": "Model",
+      "resolvedModel": "Vyriešené na",
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",

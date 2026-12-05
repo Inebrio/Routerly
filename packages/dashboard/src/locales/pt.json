@@ -568,6 +568,7 @@
       "cacheHit": "ACERTO DE CACHE",
       "ttlExtended": "TTL estendido",
       "model": "Modelo",
+      "resolvedModel": "Resolvido para",
       "similarity": "Semelhança",
       "embedding": "Incorporação",
       "cacheMiss": "FALHA DE CACHE",

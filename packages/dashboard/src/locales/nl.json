@@ -568,6 +568,7 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL verlengd",
       "model": "Model",
+      "resolvedModel": "Opgelost naar",
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",

@@ -568,6 +568,7 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL diperpanjang",
       "model": "Model",
+      "resolvedModel": "Diselesaikan kepada",
       "similarity": "Kesamaan",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",

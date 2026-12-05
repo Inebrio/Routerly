@@ -568,6 +568,7 @@
       "cacheHit": "ÖNBELLEK VURDU",
       "ttlExtended": "TTL uzatıldı",
       "model": "Model",
+      "resolvedModel": "Çözümlendi",
       "similarity": "Benzerlik",
       "embedding": "Gömme",
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",

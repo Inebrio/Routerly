@@ -568,6 +568,7 @@
       "cacheHit": "แคชกด",
       "ttlExtended": "TTL ขยายออก",
       "model": "รุ่น",
+      "resolvedModel": "แก้เป็น",
       "similarity": "ความคล้ายคลึง",
       "embedding": "การฝังตัว",
       "cacheMiss": "แคชพลาด",

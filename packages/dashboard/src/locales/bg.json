@@ -568,6 +568,7 @@
       "cacheHit": "ПОГОДЕНИЕ В КЕША",
       "ttlExtended": "TTL удължен",
       "model": "Модел",
+      "resolvedModel": "Разрешен към",
       "similarity": "Сходство",
       "embedding": "Вграждане",
       "cacheMiss": "НЕПОПАДЕНИЕ В КЕША",

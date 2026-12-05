@@ -568,6 +568,7 @@
       "cacheHit": "TRÉFA V MEZIPAMĚTI",
       "ttlExtended": "TTL prodlouženo",
       "model": "Model",
+      "resolvedModel": "Přiřazeno k",
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",

@@ -568,6 +568,7 @@
       "cacheHit": "KEŞ UĞURLU",
       "ttlExtended": "TTL uzadıldı",
       "model": "Model",
+      "resolvedModel": "Həll olundu",
       "similarity": "Oxşarlıq",
       "embedding": "Embedding",
       "cacheMiss": "KEŞ UĞURSUZ",

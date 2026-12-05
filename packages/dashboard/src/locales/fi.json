@@ -568,6 +568,7 @@
       "cacheHit": "VÄLIMUISTIOSUMA",
       "ttlExtended": "TTL pidennetty",
       "model": "Malli",
+      "resolvedModel": "Ratkaistu malliin",
       "similarity": "Samankaltaisuus",
       "embedding": "Upotus",
       "cacheMiss": "VÄLIMUISTIHUTI",

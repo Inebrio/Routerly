@@ -568,6 +568,7 @@
       "cacheHit": "キャッシュヒット",
       "ttlExtended": "TTL拡張",
       "model": "モデル",
+      "resolvedModel": "解決先",
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",

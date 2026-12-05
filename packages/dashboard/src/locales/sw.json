@@ -568,6 +568,7 @@
       "cacheHit": "KACHE KAMATIA",
       "ttlExtended": "TTL kupanua",
       "model": "Modeli",
+      "resolvedModel": "Imetatuliwa kuwa",
       "similarity": "Kufanana",
       "embedding": "Kuingiza",
       "cacheMiss": "KACHE IMEPOTEA",

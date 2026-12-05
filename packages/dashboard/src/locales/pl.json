@@ -568,6 +568,7 @@
       "cacheHit": "TRAFIENIE PAMIĘCI PODRĘCZNEJ",
       "ttlExtended": "TTL rozszerzony",
       "model": "Model",
+      "resolvedModel": "Rozwiązano do",
       "similarity": "Podobieństwo",
       "embedding": "Osadzanie",
       "cacheMiss": "BRAK PAMIĘCI PODRĘCZNEJ",

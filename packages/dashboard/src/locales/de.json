@@ -568,6 +568,7 @@
       "cacheHit": "CACHE-TREFFER",
       "ttlExtended": "TTL verlängert",
       "model": "Modell",
+      "resolvedModel": "Aufgelöst zu",
       "similarity": "Ähnlichkeit",
       "embedding": "Embedding",
       "cacheMiss": "CACHE-FEHLTREFFER",

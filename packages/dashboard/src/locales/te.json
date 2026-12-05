@@ -568,6 +568,7 @@
       "cacheHit": "CACHE హిట్",
       "ttlExtended": "TTL విస్తరించారు",
       "model": "మోడల్",
+      "resolvedModel": "దీనికి పరిష్కరించబడింది",
       "similarity": "సారూప్యత",
       "embedding": "ఎంబెడింగ్",
       "cacheMiss": "CACHE మిస్",

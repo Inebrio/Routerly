@@ -568,6 +568,7 @@
       "cacheHit": "GYORSÍTÓTÁR TALÁLAT",
       "ttlExtended": "TTL kiterjesztve",
       "model": "Modell",
+      "resolvedModel": "Feloldva erre",
       "similarity": "Hasonlóság",
       "embedding": "Beágyazás",
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",

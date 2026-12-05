@@ -568,6 +568,7 @@
       "cacheHit": "ACIERTO DE CACHÉ",
       "ttlExtended": "TTL extendido",
       "model": "Modelo",
+      "resolvedModel": "Resuelto a",
       "similarity": "Similitud",
       "embedding": "Incrustación",
       "cacheMiss": "FALLO DE CACHÉ",
