@@ -5,7 +5,8 @@ import type { RouterConfig, TraceEntry } from '@routerly/shared';
 import { PASSTHROUGH_MODEL_ID, requestTypeFromPath } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
-import { trackUsage } from '../usage/tracker.js';
+import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
+import type { RequestToken } from '../auth/request-token.js';
 import { appendActivity } from '../usage/activity.js';
 import { checkGuardrails } from '../guardrails/guardrails.js';
 import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
@@ -103,6 +104,7 @@ export async function forwardPassthroughRaw(
   body: Buffer | undefined,
   reply: FastifyReply,
   log: FastifyBaseLogger,
+  token: RequestToken | undefined,
   trace?: PassthroughTrace,
 ): Promise<void> {
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
@@ -114,12 +116,12 @@ export async function forwardPassthroughRaw(
       trace?.emit({ panel: 'passthrough', message, details });
     // `passthrough:outcome` repeats the usage record's verdict in the trace, so the
     // recap reports the same ok/error/blocked the usage shows (ROUT-667).
-    const track = (params: Parameters<typeof trackUsage>[0]): void => {
+    const track = (params: Omit<TrackUsageParams, 'token'>): void => {
       emit('passthrough:outcome', {
         outcome: params.outcome, modelId: params.modelId,
         ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
       });
-      void trackUsage(trace ? { ...params, traceId: trace.traceId } : params)
+      void trackUsage({ ...params, token, ...(trace ? { traceId: trace.traceId } : {}) })
         .catch(() => {})
         .finally(() => trace?.finish?.());
     };
@@ -396,7 +398,7 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const correlationId = correlationIdFrom(request.headers);
     const trace = events ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) }) : undefined;
     // The unauthenticated lane applies the security switch and bound profile too (ROUT-924), as the pipeline does.
-    await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, trace);
+    await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, undefined, trace);
     return reply;
   });
 };
