@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "预算 - 配额消耗过高"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -2021,7 +2022,13 @@
         "quotaPriorityToggle": "配额优先路由",
         "quotaLastResort": "配额模型置后",
         "quotaLastResortHint": "消耗配额（订阅或已声明的配额窗口）的模型会排在此路由器其他模型之后。不会删除任何模型：如果只剩配额模型，仍会提供服务。请求明确指定的模型不会被移动。",
-        "quotaLastResortToggle": "将配额模型置后"
+        "quotaLastResortToggle": "将配额模型置后",
+        "quotaAlert": "配额模型令牌提醒",
+        "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
+        "quotaAlertToggle": "超过阈值时通知",
+        "quotaAlertTokens": "每小时令牌数",
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
+        "quotaAlertTokensPlaceholder": "每小时令牌数"
       }
     },
     "orchestrator": {
@@ -3606,6 +3613,33 @@
         "totalRecords": "({{count}} 总记录)"
       },
       "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
+    },
+    "quota": {
+      "title": "配额模型消耗",
+      "hint": "按 UTC 小时、路由器和令牌统计配额模型的令牌。模型和调用筛选不适用。",
+      "loadFailed": "无法读取配额消耗（{{error}}）：数值未知。",
+      "empty": "此时间段内没有配额模型调用。",
+      "alertThreshold": "本小时，阈值 {{tokens}}",
+      "alertUnknownCalls": "{{count}} 次调用没有令牌计数",
+      "alertUnknownCalls_other": "{{count}} 次调用没有令牌计数",
+      "state": {
+        "ok": "低于阈值",
+        "high": "超过阈值",
+        "unknown": "未知",
+        "off": "关闭"
+      },
+      "table": {
+        "hour": "小时",
+        "router": "路由器",
+        "token": "令牌",
+        "noToken": "无令牌",
+        "cacheRead": "缓存读取",
+        "cacheWrite": "缓存写入"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。"
     },
     "record": {
       "back": "返回",

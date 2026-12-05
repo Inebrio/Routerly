@@ -7,6 +7,7 @@ import { readConfig } from '../config/loader.js'
 import { applyUsageRetention, stripStoredTraceContent } from '../config/usageNdjson.js'
 import { applyActivityRetention } from './activity.js'
 import { flushTrace } from './pending.js'
+import { runQuotaAlerts } from './quota-consumption-alert.js'
 import { trackUsage } from './tracker.js'
 
 // Same shape as observability/index.ts's runner: a module-level unref'd
@@ -15,6 +16,7 @@ import { trackUsage } from './tracker.js'
 // this codebase for "periodic background sweep interval", reused rather than
 // invented (RTR-06/AC3).
 let sweepTimer: NodeJS.Timeout | null = null
+let quotaAlertTimer: NodeJS.Timeout | null = null
 let warnedUnbounded = false
 
 async function runRetentionSweep(): Promise<void> {
@@ -121,10 +123,14 @@ export const usageModule: RouterlyModule = defineModule({
     void runRetentionSweep()
     // ponytail: unref'd — the listening socket is what keeps the process alive.
     sweepTimer ??= setInterval(() => { void runRetentionSweep() }, 60_000).unref()
+    // Hourly token alert on quota models (ROUT-1062): reads nothing while no router has it enabled.
+    quotaAlertTimer ??= setInterval(() => { void runQuotaAlerts() }, 60_000).unref()
   },
 
   stop() {
     if (sweepTimer) clearInterval(sweepTimer)
     sweepTimer = null
+    if (quotaAlertTimer) clearInterval(quotaAlertTimer)
+    quotaAlertTimer = null
   },
 })

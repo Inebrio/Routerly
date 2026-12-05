@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -2021,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritets-router til kvoten",
         "quotaLastResort": "Kvotemodeller sidst",
         "quotaLastResortHint": "En model der bruger en kvote (et abonnement eller et angivet kvotevindue) kommer efter de andre modeller i denne router. Intet fjernes: er der kun kvotemodeller tilbage, betjenes de stadig. En model som anmodningen navngiver udtrykkeligt flyttes ikke.",
-        "quotaLastResortToggle": "Send kvotebaserede modeller sidst"
+        "quotaLastResortToggle": "Send kvotebaserede modeller sidst",
+        "quotaAlert": "Tokenadvarsel for kvotemodeller",
+        "quotaAlertHint": "Giver besked én gang pr. UTC-time, når tokens på kvotemodeller overstiger tærsklen.",
+        "quotaAlertToggle": "Giv besked over tærsklen",
+        "quotaAlertTokens": "Tokens pr. time",
+        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1.",
+        "quotaAlertTokensPlaceholder": "Tokens pr. time"
       }
     },
     "orchestrator": {
@@ -3606,6 +3613,33 @@
         "totalRecords": "({{count}} poster i alt)"
       },
       "mcpNote": "MCP-kald har hverken tokens eller omkostning: totaler og diagrammer dækker kun modelkald."
+    },
+    "quota": {
+      "title": "Forbrug af kvotemodeller",
+      "hint": "Tokens på kvotemodeller pr. UTC-time, router og token. Model- og kaldsfiltre gælder ikke.",
+      "loadFailed": "Kvoteforbruget kunne ikke læses ({{error}}): tallene er ukendte.",
+      "empty": "Ingen kald til kvotemodeller i denne periode.",
+      "alertThreshold": "Denne time, tærskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} kald uden tokenoptælling",
+      "alertUnknownCalls_other": "{{count}} kald uden tokenoptælling",
+      "state": {
+        "ok": "Under tærsklen",
+        "high": "Over tærsklen",
+        "unknown": "Ukendt",
+        "off": "Fra"
+      },
+      "table": {
+        "hour": "Time",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache læst",
+        "cacheWrite": "Cache skrevet"
+      },
+      "rowCount": "{{count}} række",
+      "rowCount_other": "{{count}} rækker",
+      "unclassified": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
+      "unclassified_other": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne."
     },
     "record": {
       "back": "Tilbage",

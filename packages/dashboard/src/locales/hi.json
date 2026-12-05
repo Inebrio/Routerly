@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -2021,7 +2022,13 @@
         "quotaPriorityToggle": "Quota के लिए प्राथमिक router",
         "quotaLastResort": "कोटा वाले मॉडल सबसे अंत में",
         "quotaLastResortHint": "जो मॉडल कोटा खर्च करता है (सदस्यता या घोषित कोटा विंडो), वह इस router के बाकी मॉडलों के बाद आता है। कुछ नहीं हटता: केवल कोटा वाले मॉडल बचें तो भी वे सेवा देते हैं। जिस मॉडल का अनुरोध स्पष्ट रूप से नाम लेता है, वह नहीं हटाया जाता।",
-        "quotaLastResortToggle": "कोटा वाले मॉडल अंत में भेजें"
+        "quotaLastResortToggle": "कोटा वाले मॉडल अंत में भेजें",
+        "quotaAlert": "कोटा मॉडल टोकन अलर्ट",
+        "quotaAlertHint": "कोटा मॉडल पर टोकन सीमा पार करने पर हर UTC घंटे में एक बार सूचित करता है।",
+        "quotaAlertToggle": "सीमा से ऊपर सूचित करें",
+        "quotaAlertTokens": "प्रति घंटे टोकन",
+        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।",
+        "quotaAlertTokensPlaceholder": "प्रति घंटे टोकन"
       }
     },
     "orchestrator": {
@@ -3606,6 +3613,33 @@
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
       },
       "mcpNote": "MCP कॉल में न टोकन होते हैं न लागत: कुल योग और चार्ट केवल मॉडल कॉल के हैं।"
+    },
+    "quota": {
+      "title": "कोटा मॉडल की खपत",
+      "hint": "कोटा मॉडल पर टोकन प्रति UTC घंटा, राउटर और टोकन। मॉडल और कॉल फ़िल्टर लागू नहीं होते।",
+      "loadFailed": "कोटा खपत पढ़ी नहीं जा सकी ({{error}}): मान अज्ञात हैं।",
+      "empty": "इस अवधि में कोटा मॉडल पर कोई कॉल नहीं।",
+      "alertThreshold": "यह घंटा, सीमा {{tokens}}",
+      "alertUnknownCalls": "टोकन गिनती के बिना {{count}} कॉल",
+      "alertUnknownCalls_other": "टोकन गिनती के बिना {{count}} कॉल",
+      "state": {
+        "ok": "सीमा से नीचे",
+        "high": "सीमा से ऊपर",
+        "unknown": "अज्ञात",
+        "off": "बंद"
+      },
+      "table": {
+        "hour": "घंटा",
+        "router": "राउटर",
+        "token": "टोकन",
+        "noToken": "कोई टोकन नहीं",
+        "cacheRead": "कैश पढ़ा",
+        "cacheWrite": "कैश लिखा"
+      },
+      "rowCount": "{{count}} पंक्ति",
+      "rowCount_other": "{{count}} पंक्तियाँ",
+      "unclassified": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।",
+      "unclassified_other": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।"
     },
     "record": {
       "back": "वापस",

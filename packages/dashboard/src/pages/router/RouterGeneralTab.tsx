@@ -20,6 +20,12 @@ const KIND_ICON: Record<RouterKind, typeof Route> = {
 
 const TOOL_LOOP_DOCS = `${DOCS_BASE}concepts/routing#same-model-during-tool-use-keepmodelintoolloop`;
 
+/** Threshold field of the quota token alert (ROUT-1062): a whole number of tokens, at least 1. */
+function parseAlertTokens(value: string): number | null {
+  const n = Number(value.trim());
+  return value.trim() !== '' && Number.isInteger(n) && n >= 1 ? n : null;
+}
+
 // Editing an existing router only — creation lives in RouterFormRouter /
 // RouterFormOrchestrator / RouterFormPassthrough, one dedicated form per kind.
 export function RouterGeneralTab() {
@@ -44,6 +50,8 @@ export function RouterGeneralTab() {
     allowCacheRewrites: false,
     allowCostlierModels: false,
     notifyChannels: [] as string[],
+    quotaAlertEnabled: false,
+    quotaAlertTokens: '',
   });
 
   // External channels the override can target; the list needs notification:write,
@@ -68,6 +76,8 @@ export function RouterGeneralTab() {
         allowCacheRewrites: router.allowCacheRewrites === true,
         allowCostlierModels: router.allowCostlierModels === true,
         notifyChannels: router.notifications?.channels ?? [],
+        quotaAlertEnabled: router.quotaConsumptionAlert?.enabled === true,
+        quotaAlertTokens: router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '',
       });
     }
   }, [router]);  
@@ -82,7 +92,9 @@ export function RouterGeneralTab() {
     form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
     form.allowCacheRewrites !== (/* v8 ignore next */ router?.allowCacheRewrites === true) ||
     form.allowCostlierModels !== (/* v8 ignore next */ router?.allowCostlierModels === true) ||
-    form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
+    form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join() ||
+    form.quotaAlertEnabled !== (/* v8 ignore next */ router?.quotaConsumptionAlert?.enabled === true) ||
+    form.quotaAlertTokens !== (router?.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
 
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty);
 
@@ -90,6 +102,15 @@ export function RouterGeneralTab() {
     e.preventDefault();
     if (!router) return;
     setErr('');
+    // ROUT-1062: absent = keep the saved alert, null = remove it, an object replaces it.
+    const alertTokens = parseAlertTokens(form.quotaAlertTokens);
+    if (form.quotaAlertEnabled && alertTokens === null) {
+      setErr(t('routers.general.form.quotaAlertTokensInvalid'));
+      return;
+    }
+    const alertChanged = form.quotaAlertEnabled !== (router.quotaConsumptionAlert?.enabled === true)
+      || form.quotaAlertTokens !== (router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
+    const nextAlert = alertTokens !== null ? { tokensPerHour: alertTokens, enabled: form.quotaAlertEnabled } : null;
     setSaving(true);
     try {
       const payload = {
@@ -106,13 +127,15 @@ export function RouterGeneralTab() {
         // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
         ...(canManageOptimizers ? { allowCacheRewrites: form.allowCacheRewrites } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
+        ...((router.kind ?? 'router') === 'router' && alertChanged ? { quotaConsumptionAlert: nextAlert } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
-      const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, allowCacheRewrites: canManageOptimizers ? form.allowCacheRewrites : router.allowCacheRewrites === true, allowCostlierModels: form.allowCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
+      const savedAlert = alertChanged ? nextAlert : storedAlert;
+      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, allowCacheRewrites: canManageOptimizers ? form.allowCacheRewrites : router.allowCacheRewrites === true, allowCostlierModels: form.allowCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, allowCacheRewrites: updated.allowCacheRewrites, allowCostlierModels: updated.allowCostlierModels }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, allowCacheRewrites: updated.allowCacheRewrites, allowCostlierModels: updated.allowCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -296,6 +319,33 @@ export function RouterGeneralTab() {
                     checked={form.quotaPriority}
                     onChange={quotaPriority => setForm(f => ({ ...f, quotaPriority }))}
                     label={t('routers.general.form.quotaPriorityToggle')}
+                  />
+                </div>
+              )}
+
+              {(router.kind ?? 'router') === 'router' && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="quota-alert-tokens">{t('routers.general.form.quotaAlert')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.quotaAlertHint')}
+                  </p>
+                  <Toggle
+                    checked={form.quotaAlertEnabled}
+                    disabled={!canWrite}
+                    onChange={quotaAlertEnabled => setForm(f => ({ ...f, quotaAlertEnabled }))}
+                    label={t('routers.general.form.quotaAlertToggle')}
+                  />
+                  <input
+                    id="quota-alert-tokens"
+                    className="form-input"
+                    type="number"
+                    style={{ marginTop: 8 }}
+                    value={form.quotaAlertTokens}
+                    onChange={e => setForm(f => ({ ...f, quotaAlertTokens: e.target.value }))}
+                    min={1}
+                    step={1}
+                    placeholder={t('routers.general.form.quotaAlertTokensPlaceholder')}
+                    aria-label={t('routers.general.form.quotaAlertTokens')}
                   />
                 </div>
               )}

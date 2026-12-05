@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",
@@ -2021,7 +2022,13 @@
         "quotaPriorityToggle": "เราเตอร์ลำดับความสำคัญสำหรับโควตา",
         "quotaLastResort": "โมเดลที่ใช้โควตาไว้ท้ายสุด",
         "quotaLastResortHint": "โมเดลที่ใช้โควตา (การสมัครสมาชิกหรือช่วงโควตาที่ประกาศไว้) จะไปอยู่หลังโมเดลอื่นของเราเตอร์นี้ ไม่มีการลบอะไรออก: หากเหลือเฉพาะโมเดลที่ใช้โควตา ก็ยังให้บริการต่อไป โมเดลที่คำขอระบุชื่อโดยตรงจะไม่ถูกย้าย",
-        "quotaLastResortToggle": "ส่งโมเดลที่ใช้โควตาไปไว้ท้ายสุด"
+        "quotaLastResortToggle": "ส่งโมเดลที่ใช้โควตาไปไว้ท้ายสุด",
+        "quotaAlert": "การแจ้งเตือนโทเค็นของโมเดลโควตา",
+        "quotaAlertHint": "แจ้งเตือนหนึ่งครั้งต่อชั่วโมง UTC เมื่อโทเค็นของโมเดลโควตาเกินเกณฑ์",
+        "quotaAlertToggle": "แจ้งเตือนเมื่อเกินเกณฑ์",
+        "quotaAlertTokens": "โทเค็นต่อชั่วโมง",
+        "quotaAlertTokensInvalid": "ป้อนจำนวนเต็มของโทเค็นต่อชั่วโมง อย่างน้อย 1",
+        "quotaAlertTokensPlaceholder": "โทเค็นต่อชั่วโมง"
       }
     },
     "orchestrator": {
@@ -3606,6 +3613,33 @@
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
       },
       "mcpNote": "การเรียก MCP ไม่มีโทเค็นหรือค่าใช้จ่าย: ยอดรวมและกราฟครอบคลุมเฉพาะการเรียกโมเดล"
+    },
+    "quota": {
+      "title": "การใช้โมเดลโควตา",
+      "hint": "โทเค็นของโมเดลโควตาตามชั่วโมง UTC เราเตอร์ และโทเค็น ตัวกรองโมเดลและการเรียกไม่มีผล",
+      "loadFailed": "อ่านการใช้โควตาไม่ได้ ({{error}}): ไม่ทราบค่า",
+      "empty": "ไม่มีการเรียกโมเดลโควตาในช่วงนี้",
+      "alertThreshold": "ชั่วโมงนี้ เกณฑ์ {{tokens}}",
+      "alertUnknownCalls": "{{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
+      "alertUnknownCalls_other": "{{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
+      "state": {
+        "ok": "ต่ำกว่าเกณฑ์",
+        "high": "เกินเกณฑ์",
+        "unknown": "ไม่ทราบ",
+        "off": "ปิด"
+      },
+      "table": {
+        "hour": "ชั่วโมง",
+        "router": "เราเตอร์",
+        "token": "โทเค็น",
+        "noToken": "ไม่มีโทเค็น",
+        "cacheRead": "อ่านแคช",
+        "cacheWrite": "เขียนแคช"
+      },
+      "rowCount": "{{count}} แถว",
+      "rowCount_other": "{{count}} แถว",
+      "unclassified": "{{count}} การเรียกใช้โมเดลหรือการเชื่อมต่อที่ถูกลบ: ไม่รวมในผลรวม",
+      "unclassified_other": "{{count}} การเรียกใช้โมเดลหรือการเชื่อมต่อที่ถูกลบ: ไม่รวมในผลรวม"
     },
     "record": {
       "back": "กลับ",

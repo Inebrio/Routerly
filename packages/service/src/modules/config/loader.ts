@@ -59,6 +59,7 @@ const DEFAULTS: Record<string, unknown> = {
   connections: [] as ProviderConnection[],
   instances: [] as ModelInstance[],
   usage: [] as UsageRecord[],
+  quotaAlertState: {} as Record<string, string>,
   notifications: [] as NotificationInboxItem[],
   audit: [] as AuditEntry[],
   updateAnnouncement: {} as Partial<UpdateAnnouncement>,
@@ -85,6 +86,8 @@ type StoredTypeMap = {
   connections: ProviderConnection[];
   instances: ModelInstance[];
   usage: UsageRecord[];
+  /** Router id → last UTC hour for which the quota consumption alert was notified (ROUT-1062). */
+  quotaAlertState: Record<string, string>;
   notifications: NotificationInboxItem[];
   audit: AuditEntry[];
   updateAnnouncement: Partial<UpdateAnnouncement>;

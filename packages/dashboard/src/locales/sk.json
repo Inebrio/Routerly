@@ -1319,7 +1319,8 @@
         "systemPermissionsUnsafe": "Systém – Nechránené povolenia súborov",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty"
       },
       "removeChannelTooltip": "Odstrániť kanál",
       "removeChannelConfirm": "Odstrániť kanál?",
@@ -2021,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritný smerovač pre kvótu",
         "quotaLastResort": "Modely s kvótou až nakoniec",
         "quotaLastResortHint": "Model, ktorý čerpá kvótu (predplatné alebo deklarované okno kvóty), ide v tomto routeri za ostatné modely. Nič sa neodstraňuje: ak zostanú len modely s kvótou, stále obsluhujú požiadavky. Model, ktorý požiadavka výslovne pomenuje, sa nepresúva.",
-        "quotaLastResortToggle": "Posielať modely s kvótou až nakoniec"
+        "quotaLastResortToggle": "Posielať modely s kvótou až nakoniec",
+        "quotaAlert": "Upozornenie na tokeny kvótových modelov",
+        "quotaAlertHint": "Upozorní raz za hodinu UTC, keď tokeny kvótových modelov prekročia prah.",
+        "quotaAlertToggle": "Upozorniť nad prahom",
+        "quotaAlertTokens": "Tokeny za hodinu",
+        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1.",
+        "quotaAlertTokensPlaceholder": "Tokeny za hodinu"
       }
     },
     "orchestrator": {
@@ -3606,6 +3613,33 @@
         "totalRecords": "({{count}} celkovo záznamov)"
       },
       "mcpNote": "Volania MCP nemajú tokeny ani cenu: súčty a grafy zahŕňajú len volania modelov."
+    },
+    "quota": {
+      "title": "Spotreba kvótových modelov",
+      "hint": "Tokeny kvótových modelov podľa hodiny UTC, routera a tokenu. Filtre modelu a volania sa neuplatnia.",
+      "loadFailed": "Spotrebu kvóty nemožno načítať ({{error}}): hodnoty sú neznáme.",
+      "empty": "V tomto období žiadne volania kvótových modelov.",
+      "alertThreshold": "Táto hodina, prah {{tokens}}",
+      "alertUnknownCalls": "{{count}} volanie bez počtu tokenov",
+      "alertUnknownCalls_other": "{{count}} volaní bez počtu tokenov",
+      "state": {
+        "ok": "Pod prahom",
+        "high": "Nad prahom",
+        "unknown": "Neznámy",
+        "off": "Vypnuté"
+      },
+      "table": {
+        "hour": "Hodina",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Bez tokenu",
+        "cacheRead": "Čítanie z cache",
+        "cacheWrite": "Zápis do cache"
+      },
+      "rowCount": "{{count}} riadok",
+      "rowCount_other": "{{count}} riadkov",
+      "unclassified": "{{count}} volanie použilo zmazaný model alebo pripojenie: nie je v súčtoch.",
+      "unclassified_other": "{{count}} volaní použilo zmazaný model alebo pripojenie: nie sú v súčtoch."
     },
     "record": {
       "back": "Späť",

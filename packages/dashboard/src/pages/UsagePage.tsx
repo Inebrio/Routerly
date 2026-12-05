@@ -10,6 +10,7 @@ import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
+import { QuotaConsumptionSection } from '../components/QuotaConsumptionSection';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
@@ -177,6 +178,16 @@ export function UsagePage() {
         console.error('Failed to load usage stats:', msg);
       });
   }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+
+  // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
+  const resolveWindow = useCallback(() => {
+    const recentPreset = RECENT_PRESETS.find(p => p.label === dateRange.label);
+    const range = recentPreset ? recentPreset.range() : dateRange;
+    return { ...(range.from ? { from: range.from } : {}), ...(range.to ? { to: range.to } : {}) };
+  }, [dateRange]);
+  // A new key on every filter change and manual refresh: the section reloads with them.
+  const [quotaRefresh, setQuotaRefresh] = useState(0);
+  useEffect(() => { setQuotaRefresh(n => n + 1); }, [dateRange, routerIds, tokenIds, listRefresh]);
 
   const handleRefreshNow = useCallback(() => {
     setListRefresh(n => n + 1);
@@ -722,6 +733,10 @@ export function UsagePage() {
                 </div>
               );
             })()}
+
+            {/* Token consumption on quota models (ROUT-1062): router and token filters apply, model and call filters do not. */}
+            <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} routers={routers}
+              refreshKey={quotaRefresh} pollInterval={pollInterval} />
 
             </>}
 
