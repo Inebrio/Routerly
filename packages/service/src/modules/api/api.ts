@@ -1311,9 +1311,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
     }
     const bodyCaps = capsParsed?.success ? toStoredCapabilities(capsParsed.data) : undefined;
-    // Only derived keys (e.g. `decision`) sent back by a client change nothing: omitted, not "clear".
-    const capsTouched = req.body.capabilities !== undefined
-      && !(capsParsed?.success && Object.keys(capsParsed.data).length > 0 && bodyCaps === undefined);
+    // Any capabilities in the body replace the stored ones, like PATCH /api/instances/:id: `{ decision: false }`
+    // alone stores nothing, so the model is a chat model again (ROUT-1105).
+    const capsTouched = req.body.capabilities !== undefined;
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) {

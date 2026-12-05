@@ -7459,6 +7459,14 @@ describe('PUT /api/models/:id — optional fields', () => {
       expect(storedInstance().capabilities).toEqual({ vision: true })
     })
 
+    it('decision false as the only capability removes the flag (ROUT-1105, return 1)', async () => {
+      setupAdminAuth(); seedGpt4({ capabilities: { decision: true } })
+      const res = await putModel({ capabilities: { decision: false } })
+      expect(res.statusCode).toBe(200)
+      expect(storedInstance().capabilities).toBeUndefined()
+      expect(JSON.parse(res.body).capabilities?.decision).toBeUndefined()
+    })
+
     it('rejects an unknown capability key with 400', async () => {
       setupAdminAuth(); seedGpt4()
       const res = await putModel({ capabilities: { teleport: true } })
