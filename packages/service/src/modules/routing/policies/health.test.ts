@@ -266,14 +266,20 @@ describe('healthPolicy — request class with tools (ROUT-1128)', () => {
   })
 
   it('without records carrying tools the tool request scores exactly like before', async () => {
-    const records = [makeRecord('a', 1, 'error'), makeRecord('a', 2, 'success')]
-    mockReadConfig.mockResolvedValue(records)
-    const tools = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
-    mockReadConfig.mockResolvedValue(records)
-    const plain = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
-    // Two runs read Date.now() a few ms apart: the decayed scores agree to float precision, not bit for bit.
-    expect(tools.routing[0]!.point).toBeCloseTo(plain.routing[0]!.point, 9)
-    expect(tools.routing[0]!.detail).toEqual({ requestClass: 'tools', classCalls: 0, classErrorRate: 0 })
+    // Freeze the clock: both runs decay the scores against the same instant, so a loaded machine
+    // cannot make them drift apart between the two calls.
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-05T06:00:00Z'))
+    try {
+      const records = [makeRecord('a', 1, 'error'), makeRecord('a', 2, 'success')]
+      mockReadConfig.mockResolvedValue(records)
+      const tools = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))
+      mockReadConfig.mockResolvedValue(records)
+      const plain = await healthPolicy(input({ model: 'auto', messages: [] }, [{ model: makeModel('a') }]))
+      expect(tools.routing[0]!.point).toBeCloseTo(plain.routing[0]!.point, 9)
+      expect(tools.routing[0]!.detail).toEqual({ requestClass: 'tools', classCalls: 0, classErrorRate: 0 })
+    } finally {
+      now.mockRestore()
+    }
   })
 
   it('successes without tools do not break a tool-class cooldown', async () => {
