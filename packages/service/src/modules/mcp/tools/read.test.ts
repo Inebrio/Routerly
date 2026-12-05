@@ -36,6 +36,7 @@ import {
   budgetStatusTool,
   metricsSnapshotTool,
   listRoutersTool,
+  getRouterTool,
 } from './read.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -220,6 +221,37 @@ describe('routePreviewTool', () => {
     // routeRequest is called with the resolved router, minimal request.
     const call = mockRouteRequest.mock.calls[0]!
     expect(call[1]).toBe(router)
+  })
+
+  describe('optimizer prompt cache (ROUT-1068)', () => {
+    const withSteps = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
+      routers: [{
+        ...router, models: [{ modelId: 'anthropic/claude' }], optimizersEnabled: true,
+        optimizers: { steps: [{ id: 'ccr', enabled: true }, { id: 'rtk', enabled: true }, { id: 'relevance', enabled: false }] },
+        ...over,
+      } as RouterConfig],
+    })
+    const preview = async (ctx: ReturnType<typeof mcpAuthContext>) => {
+      mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model({ id: 'ollama/x', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } })])
+      mockRouteRequest.mockResolvedValue({ models: [], trace: [] } as never)
+      const res = await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx)
+      return JSON.parse(res.content[0]!.text).optimizerCache
+    }
+
+    it.each([
+      ['a cached candidate', {}, 'protected', true],
+      ['cache rewrites allowed', { allowCacheRewrites: true }, 'rewrite', false],
+      ['no cached candidate', { models: [{ modelId: 'ollama/x' }] }, 'none', false],
+    ])('reports %s', async (_name, over, mode, skipped) => {
+      expect(await preview(withSteps(over as Partial<RouterConfig>))).toEqual({
+        mode,
+        steps: [{ id: 'ccr', cacheSafety: 'moves-prefix', skipped }, { id: 'rtk', cacheSafety: 'tail-only', skipped: false }],
+      })
+    })
+
+    it('says nothing when the optimizers switch is off', async () => {
+      expect(await preview(withSteps({ optimizersEnabled: false }))).toBeUndefined()
+    })
   })
 
   describe('compactor dry decision', () => {
@@ -504,25 +536,39 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx)
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1 }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('reports the two ROUT-1065 switches as booleans, true only when stored true', async () => {
+    const ctx = mcpAuthContext({
+      routers: [
+        { ...router, allowCacheRewrites: true, allowCostlierModels: false },
+        { id: 'proj-2', name: 'Beta', models: [], allowCostlierModels: true },
+      ] as never,
+    })
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
+    expect(parsed).toEqual([
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: true, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 0, models: [], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: true },
+    ])
   })
 
   it('lists all routers the token owner can reach', async () => {
     const ctx = mcpAuthContext({
       routers: [
         router,
-        { id: 'proj-2', name: 'Beta', models: [{ modelId: 'a' }, { modelId: 'b' }] } as unknown as RouterConfig,
+        { id: 'proj-2', name: 'Beta', models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true } as unknown as RouterConfig,
       ],
     })
 
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx)).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1 },
-      { id: 'proj-2', name: 'Beta', modelCount: 2 },
+      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false },
+      { id: 'proj-2', name: 'Beta', modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false },
     ])
   })
 })
@@ -536,5 +582,50 @@ describe('tool permissions', () => {
     expect(usageSummaryTool.permission).toBe('report:read')
     expect(budgetStatusTool.permission).toBe('report:read')
     expect(metricsSnapshotTool.permission).toBe('report:read')
+  })
+})
+
+describe('getRouterTool (ROUT-1075)', () => {
+  const secretRouter = {
+    id: 'proj-1',
+    name: 'Alpha',
+    tokens: [{ id: 't1', token: SECRET_KEY, createdAt: '' }],
+    members: [],
+    models: [{ modelId: 'openai/gpt-4o', prompt: SECRET_CF }, { modelId: 'openai/gpt-5-nano', enabled: false }],
+    policies: [{ type: 'llm', enabled: true, config: { apiKey: SECRET_KEY } }],
+  }
+
+  it('is a read-scoped tool that needs router:read and says what keepModelInToolLoop does', () => {
+    expect(getRouterTool.name).toBe('get_router')
+    expect(getRouterTool.scope).toBe('read')
+    expect(getRouterTool.permission).toBe('router:read')
+    expect(getRouterTool.requires.key).toBe('config.store')
+    expect(getRouterTool.description).toContain('Keep the same model for every tool step of a task, on all protocols')
+  })
+
+  it('returns the whitelisted view: switches off when unset, no token, prompt or policy setting', async () => {
+    const res = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter] as never }))
+    expect(res.isError).toBeUndefined()
+    expect(JSON.parse(res.content[0]!.text)).toEqual({
+      id: 'proj-1', name: 'Alpha', kind: 'router', modelCount: 2,
+      models: [{ modelId: 'openai/gpt-4o', enabled: true }, { modelId: 'openai/gpt-5-nano', enabled: false }],
+      quotaLastResort: false, keepModelInToolLoop: false, allowCacheRewrites: false, allowCostlierModels: false,
+    })
+    expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
+  })
+
+  it('finds a router by name and reports keepModelInToolLoop true when stored true', async () => {
+    const ctx = mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', kind: 'orchestrator', models: [], keepModelInToolLoop: true }] as never })
+    const res = await getRouterTool.handler({ routerId: 'Beta' }, ctx)
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'proj-2', kind: 'orchestrator', keepModelInToolLoop: true, models: [] })
+  })
+
+  it('refuses a router outside the owner scope, and asks which one when several are reachable', async () => {
+    const outside = await getRouterTool.handler({ routerId: 'proj-9' }, mcpAuthContext({ routers: [secretRouter] as never }))
+    expect(outside.isError).toBe(true)
+    expect(outside.content[0]!.text).toContain('not found or not accessible')
+    const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }))
+    expect(several.isError).toBe(true)
+    expect(several.content[0]!.text).toContain('routerId is required')
   })
 })

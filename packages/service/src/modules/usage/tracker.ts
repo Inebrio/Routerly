@@ -4,6 +4,7 @@ import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
+import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -35,8 +36,6 @@ export interface TrackUsageParams {
   traceId?: string;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
-  /** Router token the call authenticated with, for per-caller attribution */
-  tokenId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
@@ -51,9 +50,12 @@ export interface TrackUsageParams {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this call's request (ROUT-729) */
   compactor?: CompactorCallStat;
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experimentId?: string;
-  experimentVariantId?: string;
+  /**
+   * The token the call authenticated with (required, `undefined` when there is none). The tracker
+   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * forget the attribution, because it does not compile without this key.
+   */
+  token: RequestToken | undefined;
   /** Set when this call was forwarded through an Orchestrator (RTR-02). */
   orchestratorId?: string;
   /** Set when a passthrough exception rule diverted this call. */
@@ -120,7 +122,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.traceId ? { traceId: params.traceId } : {}),
     ...(priced ? { ...priced, modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
-    ...(params.tokenId ? { tokenId: params.tokenId } : {}),
+    ...(params.token?.id ? { tokenId: params.token.id } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
@@ -128,8 +130,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),
-    ...(params.experimentId ? { experimentId: params.experimentId } : {}),
-    ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),

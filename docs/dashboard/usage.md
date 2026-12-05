@@ -153,6 +153,8 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 
 The **Tokens & cost** section shows input, **Cached tokens**, output and total tokens, and the cost. **Cached tokens** is the part of the input tokens the provider read from its prompt cache (OpenAI `cached_tokens`, Anthropic cache reads), also when OpenAI served the call through `/v1/responses`; those tokens are billed at the model's cache read price (`cachePerMillion`, the input price when none is set), so the cost of a call with a cache hit is lower than the input tokens alone suggest. `0` means no cache read; **n/a** means the provider reported no token count.
 
+When a router left models out because they cost more than the model the client asked for, the trace log has a **No promotion** box: the requested model, the price ceiling, each model left out with its price and the models kept because their price is unknown ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)). CLI: `routerly report promotion-guard <usage-id>`. Reading it needs `report:read`.
+
 A request still in progress has **Details** too: it opens the request's own page (`/dashboard/usage/<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the page moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.

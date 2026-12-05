@@ -34,6 +34,35 @@ function sanitizeTools(tools: unknown, keywords: readonly string[]): unknown {
   });
 }
 
+/** Result of normalizing one request: the body to send, and whether the reasoning mode was turned off for it. */
+export interface NormalizedRequest {
+  request: ChatCompletionRequest;
+  /** True when `reasoningPassback.disableWith` was applied: the client's reasoning mode was overridden. */
+  thinkingDisabled: boolean;
+}
+
+/**
+ * Turns the reasoning mode off in `body` as the profile says (`disableWith`), and removes the client's
+ * fields that the profile names as reasoning controls but does not set itself (`clientFields` minus
+ * `disableWith`). Returns a new object; the input is not touched.
+ */
+export function disableThinking<T extends Record<string, unknown>>(body: T, pb: { clientFields: string[]; disableWith?: Record<string, unknown> }): T {
+  const disableWith = pb.disableWith ?? {};
+  const next: Record<string, unknown> = { ...body };
+  for (const f of pb.clientFields) if (!(f in disableWith)) delete next[f];
+  return { ...next, ...disableWith } as T;
+}
+
+/**
+ * True when the provider refused the request because an assistant turn with tool calls carries no
+ * reasoning (DeepSeek: "The reasoning_content in the thinking mode must be passed back to the API").
+ * Matched on the HTTP 400 and the message, so any other 400 is not retried.
+ */
+export function isReasoningRejected(err: unknown): boolean {
+  const e = err as { status?: unknown; message?: unknown } | null;
+  return e?.status === 400 && typeof e.message === 'string' && /reasoning_content[\s\S]*must be passed back/i.test(e.message);
+}
+
 /**
  * Applies a provider's compat profile to an OpenAI-shaped request. The input is not mutated and,
  * when the profile asks for nothing that applies, the same object comes back. The one outside input
@@ -41,10 +70,15 @@ function sanitizeTools(tools: unknown, keywords: readonly string[]): unknown {
  * Every transformation is data in the profile; default is a verbatim forward.
  */
 export function normalizeRequest(request: ChatCompletionRequest, profile: CompatProfile | undefined, upstreamModel = ''): ChatCompletionRequest {
-  if (!profile) return request;
+  return normalizeRequestDetailed(request, profile, upstreamModel).request;
+}
+
+export function normalizeRequestDetailed(request: ChatCompletionRequest, profile: CompatProfile | undefined, upstreamModel = ''): NormalizedRequest {
+  if (!profile) return { request, thinkingDisabled: false };
   const r = request as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped client payload
   let out: Record<string, any> = r; // eslint-disable-line @typescript-eslint/no-explicit-any
   const set = (patch: Record<string, unknown>) => { out = { ...out, ...patch }; };
+  let thinkingDisabled = false;
 
   const missingDefaults = Object.entries(profile.bodyDefaults ?? {}).filter(([k]) => r[k] === undefined);
   if (missingDefaults.length) set(Object.fromEntries(missingDefaults));
@@ -59,16 +93,18 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
     const restored = restoreReasoning(out.messages, pb.field);
     if (restored !== out.messages) set({ messages: restored });
   }
+  // ROUT-1057: a tool-call turn without its reasoning is refused by the provider, whatever the client
+  // asked for; the reasoning mode is then turned off for this call (the client's own choice included).
   if (pb?.disableWith && Array.isArray(r.tools) && r.tools.length
-    && !pb.clientFields.some(f => r[f] !== undefined)
-    && out.messages.some((m: any) => m.role === 'assistant' && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
-    set(pb.disableWith);
+    && out.messages.some((m: any) => m.role === 'assistant' && Array.isArray(m.tool_calls) && m.tool_calls.length > 0 && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
+    out = disableThinking(out, pb);
+    thinkingDisabled = true;
   }
 
   if (profile.dropParams?.length && profile.dropParams.some(p => p in out)) {
     out = Object.fromEntries(Object.entries(out).filter(([k]) => !profile.dropParams!.includes(k)));
   }
-  return out as ChatCompletionRequest;
+  return { request: out as ChatCompletionRequest, thinkingDisabled };
 }
 
 /** Name the provider knows: `upstreamModelId`, else the id without its `vendor/` prefix, else the id. */
@@ -78,5 +114,10 @@ export function upstreamModelName(model: ModelConfig): string {
 
 /** Normalizes for the provider of `model`. Unknown provider → verbatim. */
 export function normalizeForModel(request: ChatCompletionRequest, model: ModelConfig): ChatCompletionRequest {
-  return normalizeRequest(request, getCompatProfile(model.provider, model.endpoint), upstreamModelName(model));
+  return normalizeForModelDetailed(request, model).request;
+}
+
+/** As `normalizeForModel`, also telling whether the reasoning mode was turned off (ROUT-1057). */
+export function normalizeForModelDetailed(request: ChatCompletionRequest, model: ModelConfig): NormalizedRequest {
+  return normalizeRequestDetailed(request, getCompatProfile(model.provider, model.endpoint), upstreamModelName(model));
 }

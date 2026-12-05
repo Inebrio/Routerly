@@ -856,6 +856,15 @@ Examples:
         const router = await resolveRouter(nameOrId);
         const order = modelIdsStr.split(',').map(s => s.trim()).filter(Boolean);
         const existing = router.models;
+        // Unknown or repeated ids are refused before any write (ROUT-1116): a typo must not pass silently.
+        const unknown = order.filter(id => !existing.some(m => m.modelId === id));
+        const repeated = [...new Set(order.filter((id, i) => order.indexOf(id) !== i))];
+        if (unknown.length || repeated.length) {
+          const parts: string[] = [];
+          if (unknown.length) parts.push(`not in "${router.name}": ${unknown.join(', ')}`);
+          if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`);
+          throw new Error(`Model order refused, nothing changed (${parts.join('; ')}). Run \`routerly router model list ${router.name}\` to see the models.`);
+        }
         // Place models matching the order first, then append any not mentioned
         const reordered: RouterModelRef[] = [];
         for (const id of order) {
@@ -2186,9 +2195,15 @@ Examples:
         console.log(chalk.gray(`  Traces:  `) + (router.traceContent ? 'metadata + content' : 'metadata only'));
         console.log(chalk.gray(`  Moderation fallback: `) + (router.moderationFallback ? 'on' : 'off'));
         console.log(chalk.gray(`  Quota priority: `) + (router.quotaPriority ? 'yes (keeps using quota-based models below the reserve of the quota-reserve policy)' : 'no'));
+        console.log(chalk.gray(`  Quota last resort: `) + (router.quotaLastResort === true ? 'yes (quota-based models go after the others, unless the request names one)' : 'no (quota-based models are ranked like the others)'));
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
-        console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (all rounds go to the model chosen at the first)' : 'off (every round is routed again)'));
+        // ROUT-1075: only a router of kind router picks a model per request; the other kinds have nothing to keep.
+        if ((router.kind ?? 'router') === 'router') {
+          console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
+        }
+        console.log(chalk.gray(`  Cache rewrites: `) + (router.allowCacheRewrites === true ? 'allowed (optimizers and compactor may rewrite a cached prefix)' : 'off (change with router edit --allow-cache-rewrites)'));
+        console.log(chalk.gray(`  Costlier models: `) + (router.allowCostlierModels === true ? 'allowed' : 'off (change with router edit --allow-costlier-models)'));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
         // Routing
@@ -2213,12 +2228,12 @@ Examples:
           console.log(chalk.gray('    (none)'));
         } else {
           const known = await modelsById();
-          for (const m of router.models) {
+          router.models.forEach((m, i) => {
             const prompt = m.prompt ? chalk.gray(` — "${m.prompt.slice(0, 50)}${m.prompt.length > 50 ? '…' : ''}"`) : '';
             const inst = known.get(m.modelId);
             const flag = inst && !isModelRoutable(inst) ? chalk.yellow(` [${modelStatusText(inst)}]`) : '';
-            console.log(`    • ${m.modelId}${flag}${prompt}`);
-          }
+            console.log(`    ${i + 1}. ${m.modelId}${flag}${prompt}`);
+          });
         }
 
         // Candidates (orchestrator only)
@@ -2311,11 +2326,14 @@ Units:    second | minute | hour | day | week | month
     .option('--kind <kind>', 'Router kind: router | orchestrator | passthrough (default: router). Budgets/limits do not apply to passthrough.')
     .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold (kind router only)')
     .option('--no-quota-priority', 'Not a priority router (default)')
+    .option('--quota-last-resort', 'Quota-based models (subscriptions, declared quota windows) go after the other models (default on new routers, kind router only)')
+    .option('--no-quota-last-resort', 'Quota-based models are ranked like the others')
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; kind?: string; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
         rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
+        rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
         const body: Record<string, unknown> = {
           name: opts.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : DEFAULT_ROUTER_TIMEOUT_MS,
@@ -2324,6 +2342,7 @@ Units:    second | minute | hour | day | week | month
         };
         if (opts.routingModel) body.routingModelId = opts.routingModel;
         if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
+        if (opts.quotaLastResort !== undefined) body.quotaLastResort = opts.quotaLastResort;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
         if (opts.candidate.length) body.candidates = opts.candidate.map(parseCandidateSpec);
         if (opts.candidateLimit.length) {
@@ -2372,7 +2391,7 @@ Units:    second | minute | hour | day | week | month
 
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
-    .description('Edit router name, timeout, trace content capture, moderation fallback, model keeping during tool use, the optimizers switch or the security switch')
+    .description('Edit router name, timeout, trace content capture, moderation fallback, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
     .addHelpText('after', `
 Examples:
   routerly router edit my-api --name "My Production API"
@@ -2391,6 +2410,10 @@ Examples:
   routerly router edit my-api --security
   routerly router edit my-api --no-security
   routerly router edit my-api --no-security --yes
+  routerly router edit my-api --allow-cache-rewrites
+  routerly router edit my-api --no-allow-cache-rewrites
+  routerly router edit my-api --allow-costlier-models
+  routerly router edit my-api --no-allow-costlier-models
 
   # Replace an orchestrator's candidates, in priority order (first = highest priority)
   routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2402,6 +2425,8 @@ Examples:
 
 To always serve the model the client names, require it in the model-preference routing policy:
   routerly router routing policy enable my-api model-preference --config '{"required":true}'
+The client may name the model by its connection id (anthropic-oauth/claude-sonnet-5-5) or by its upstream name (claude-sonnet-5-5, what Claude Code sends).
+If several connections of the router serve that model, they all count as the named model, in the router's order.
 
 Candidate limit spec format (repeatable, requires a matching --candidate):
   <router-id>:<metric>:period:<period>:<value>
@@ -2419,32 +2444,45 @@ Units:    second | minute | hour | day | week | month
     .option('--no-moderation-fallback', 'Return the original moderation refusal to the client (default)')
     .option('--quota-priority', 'Priority router for the quota-reserve policy: keeps using a quota-based model below the reserve threshold, while the other routers try pay-per-use models first (kind router only)')
     .option('--no-quota-priority', 'Not a priority router: below the threshold the quota-based model goes last (default)')
+    .option('--quota-last-resort', 'Quota-based models (subscriptions, declared quota windows) go after the other models, unless the request names one (kind router only)')
+    .option('--no-quota-last-resort', 'Quota-based models are ranked like the others')
     .option('--optimizers', 'Run the optimizer pipeline on this router (off by default; the saved optimizer configuration is kept either way)')
     .option('--no-optimizers', 'Run no optimizer on this router; the saved optimizer configuration is kept')
     .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
     .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
     .option('--yes', 'Confirm turning security off without asking')
-    .option('--keep-model-in-tool-loop', 'Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again')
-    .option('--no-keep-model-in-tool-loop', 'Route every round of a tool-use exchange again; the model may change between rounds (default)')
+    .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
+    .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
+    // ROUT-1065: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
+    .option('--allow-cache-rewrites', 'Let the optimizers and the compactor rewrite the part of the conversation already sent to a provider with prompt cache (off by default; needs the optimizers permission)')
+    .option('--no-allow-cache-rewrites', 'Never rewrite the cached part of a conversation on this router (default)')
+    .option('--allow-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (off by default)')
+    .option('--no-allow-costlier-models', 'Never serve a costlier model than the one asked for on this router (default)')
     .option('--notification-channel <idOrName>', 'Also send this router\'s events to a notification channel (repeatable); replaces the existing override', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--no-notification-channels', 'Remove the router\'s notification channel override')
     .option('--candidate <routerId>', "Candidate router for an orchestrator (repeatable); order of repetition sets priority; replaces the existing candidate list", (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; keepModelInToolLoop?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; keepModelInToolLoop?: boolean; allowCacheRewrites?: boolean; allowCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
+      rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
       rejectBothFlags(command, '--security', '--no-security');
+      rejectBothFlags(command, '--allow-cache-rewrites', '--no-allow-cache-rewrites');
+      rejectBothFlags(command, '--allow-costlier-models', '--no-allow-costlier-models');
       const quotaPriority = opts.quotaPriority;
+      const quotaLastResort = opts.quotaLastResort;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
       const optimizersEnabled = opts.optimizers;
       const securityEnabled = opts.security;
+      const allowCacheRewrites = opts.allowCacheRewrites;
+      const allowCostlierModels = opts.allowCostlierModels;
       const clearChannels = opts.notificationChannels === false;
-      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && allowCacheRewrites === undefined && allowCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --allow-cache-rewrites / --no-allow-cache-rewrites, --allow-costlier-models / --no-allow-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2499,7 +2537,10 @@ Units:    second | minute | hour | day | week | month
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),
           ...(quotaPriority !== undefined ? { quotaPriority } : {}),
+          ...(quotaLastResort !== undefined ? { quotaLastResort } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(allowCacheRewrites !== undefined ? { allowCacheRewrites } : {}),
+          ...(allowCostlierModels !== undefined ? { allowCostlierModels } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
