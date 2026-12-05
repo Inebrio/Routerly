@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "käynnistyy yli (tokenia)",
+        "cacheRewrite": "välimuistin uudelleenkirjoitus",
         "thinkingStripped": "ajattelu supistettu",
         "summaryModel": "yhteenvetomalli",
         "summaryCost": "yhteenvetokustannus",
@@ -1942,7 +1944,8 @@
         "columns": {
           "calls": "Kutistetut kutsut",
           "tokensSaved": "Säästetyt tokenit",
-          "summaryCost": "Yhteenvetokustannus"
+          "summaryCost": "Yhteenvetokustannus",
+          "cacheRewrites": "Välimuistin uudelleenkirjoitukset"
         },
         "hint": "Tokenit poistettiin pyynnöistä, jotka eivät mahtuneet mallin ikkunaan. Yhteenvedon kustannus on kompaktorin omien yhteenvedon kutsujen veloitus; välimuistissa oleva yhteenveto ei maksa mitään."
       },
@@ -2446,6 +2449,7 @@
         "always": "Käytännöt ajetaan jokaisella pyynnöllä."
       },
       "modeDefault": "Oletus: Vain tarvittaessa.",
+      "cacheHint": "Tämä reititin estää välimuistin uudelleenkirjoituksen: kehotevälimuistia käyttävissä malleissa tiivistin käynnistyy vasta, kun yli {{value}} % konteksti-ikkunasta on käytössä.",
       "targetHint": "Oletus {{value}}. Tiivistys päättyy, kun pyyntö alittaa tämän osuuden ikkunasta.",
       "policy": {
         "clear-tool-results": {
@@ -3719,6 +3723,7 @@
         "window": "Kontekstin ikkuna",
         "target": "Target",
         "tokens": "Tokenit ennen → jälkeen",
+        "cacheRewrite": "Välimuistin uudelleenkirjoitus",
         "step": "Step",
         "noSteps": "Tiivistyksen vaiheita ei suoritettu.",
         "summaryModel": "Yhteenvetomalli",

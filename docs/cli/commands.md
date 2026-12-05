@@ -970,12 +970,14 @@ Compactor — my-api
   Mode:          over-threshold
   Context check: on
   Target:        70% of the context window
-  Classes:       lossless, recoverable, lossy
+  Prompt cache:  rewrites inhibited: on models with prompt cache, compacts only over 90% of the context window
   Policies:
     1. on  clear-tool-results (recoverable) keep=5
     2. on  condense (recoverable)
     3. on  truncate-oldest (lossy)
 ```
+
+`Prompt cache` says what a compaction does to a provider's [prompt cache](../concepts/compactor.md#prompt-cache) on this router: with rewrites inhibited (`router edit --no-allow-cache-rewrites`), the percent of the window that `always` and `over-threshold` wait for (90, or the target when higher); otherwise that a compaction drops the cached prefix. It is not printed while the mode is `never`.
 
 Without a compactor: `Compactor not configured (mode never, context check on)`.
 
@@ -3783,6 +3785,7 @@ What the compactor did
 Calls compacted: 37
 Tokens saved:    412,880 (estimated, before/after compaction)
 Summary cost:    $0.000000
+Cache rewrites:  3 (compactions that dropped a provider's cached prefix)
 
 Costs are the observed tokens repriced, times are estimated from each model's own throughput in the period.
 ```
@@ -3791,7 +3794,7 @@ Reading the two tables:
 
 - **If everything had gone to one model** is a counterfactual, one row per enabled target model. `Saved` is positive when the routing came out cheaper than sending everything to that model and negative (red) when it did not, which is the expected shape for a cheap local model. `Would take` reads `no sample` when that model produced no output tokens in the period, so there is no throughput to estimate from, and `Time saved` then shows `-`. `Tokens saved` is an estimate from the ratio between tokenizer families, not a re-tokenization: Routerly does not retain prompts.
 - The lines under the table are the **summary**, the same figures the dashboard [Overview](../dashboard/overview.md#the-saving-cards) shows as cards. Each one is anchored on the costliest paid baseline, the worst case routing avoided, and names it. The second cost line repeats the comparison against the cheapest paid baseline, which is usually negative: sending everything to the cheapest model always costs less than routing, and costs quality. Free models are left out entirely: a saving measured against a local model that costs nothing says nothing about what routing avoided paying. Token savings are kept apart on purpose, what the optimizers really removed against what a different tokenizer would have counted.
-- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), and `Summary cost` is what the summary model calls cost. `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd }`, next to `optimizers`.
+- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), `Summary cost` is what the summary model calls cost, and `Cache rewrites` counts the compactions that rewrote the conversation sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache). `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd, cacheRewrites }`, next to `optimizers`.
 - **What the optimizers removed** is measured on the calls as they were served, not repriced. It is printed only when at least one optimizer changed a call in the period, and stays empty for records written before 0.4.0, which carry no per-optimizer numbers. A non-zero `Rolled back` count is highlighted: those results were rejected by the safety gate, which means that optimizer's threshold is too aggressive for this traffic. Tune it with [`routerly optimizers config`](#routerly-optimizers-config).
 
 When nothing in the window can be compared, the command prints `No comparable calls for period: <period>` instead of a table of zeros. When the traffic belongs to routers with no enabled target model, the headline still prints and the counterfactual is replaced by `No target model to compare against.`

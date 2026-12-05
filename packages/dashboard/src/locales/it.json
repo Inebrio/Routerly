@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "scatta oltre (token)",
+        "cacheRewrite": "riscrittura cache",
         "thinkingStripped": "pensiero rimosso",
         "summaryModel": "modello di sintesi",
         "summaryCost": "costo della sintesi",
@@ -1981,7 +1983,8 @@
         "columns": {
           "calls": "Chiamate compattate",
           "tokensSaved": "Token risparmiati",
-          "summaryCost": "Costo della sintesi"
+          "summaryCost": "Costo della sintesi",
+          "cacheRewrites": "Riscritture cache"
         },
         "hint": "Token rimossi dalle richieste che non entravano nella finestra del modello. Il costo della sintesi è ciò che è stato fatturato dalle chiamate di sintesi del compattatore; una sintesi in cache non costa nulla."
       },
@@ -2485,6 +2488,7 @@
         "always": "Le policy vengono eseguite a ogni richiesta."
       },
       "modeDefault": "Predefinito: Solo se necessario.",
+      "cacheHint": "Questo router impedisce di riscrivere la cache: sui modelli con cache del prompt il compactor scatta solo oltre il {{value}}% della finestra di contesto.",
       "targetHint": "Predefinito {{value}}. La compattazione si ferma quando la richiesta scende sotto questa quota della finestra.",
       "policy": {
         "clear-tool-results": {
@@ -3758,6 +3762,7 @@
         "window": "Finestra di contesto",
         "target": "Target",
         "tokens": "Token prima → dopo",
+        "cacheRewrite": "Riscrittura cache",
         "step": "Step",
         "noSteps": "Nessun passaggio di compattazione eseguito.",
         "summaryModel": "Modello riepilogativo",

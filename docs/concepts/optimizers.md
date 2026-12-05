@@ -258,6 +258,10 @@ a virtual or unknown model, any candidate could serve it, so one candidate with
 prompt cache is enough. An orchestrator counts the models of its candidate
 routers, and the pass-through entry counts as a provider with prompt cache.
 
+The [compactor](./compactor.md#prompt-cache) follows the same switch, but decides
+per attempt, from the model actually about to be called: on a protected attempt it
+puts the remembered prefix back and waits for the context limit before rewriting it.
+
 Saved step settings are never changed: the mode only decides which messages and
 which steps take part in a given request. The switch is described under
 [Routers](./routers.md) and needs `optimizers:manage`.

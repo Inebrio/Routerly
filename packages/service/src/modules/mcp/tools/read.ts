@@ -7,7 +7,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, modelHasPromptCache, optimizerCacheMode } from '@routerly/shared'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
@@ -109,7 +109,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown). When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -168,17 +168,21 @@ export const routePreviewTool: McpToolEntry = {
     // Dry compactor decision per candidate (routers only; orchestrators and passthrough never compact).
     let models: unknown[] = result.models
     if ((resolved.router.kind ?? 'router') === 'router') {
-      const windows = new Map((await listEffectiveModelsIncludingDisabled()).map((m) => [m.id, m.contextWindow]))
+      const byId = new Map((await listEffectiveModelsIncludingDisabled()).map((m) => [m.id, m]))
       const estimated = estimateInputTokens(request)
-      models = result.models.map((c, i) => ({
-        ...c,
-        compactor: previewCompactorDecision(
-          activeCompactor(resolved.router.compactor),
-          estimated,
-          windows.get(c.model) || undefined,
-          i === result.models.length - 1,
-        ),
-      }))
+      models = result.models.map((c, i) => {
+        const model = byId.get(c.model)
+        return {
+          ...c,
+          compactor: previewCompactorDecision(
+            activeCompactor(resolved.router.compactor),
+            estimated,
+            model?.contextWindow || undefined,
+            i === result.models.length - 1,
+            !!model && optimizerCacheMode(modelHasPromptCache(model), resolved.router.inhibitCacheRewrites) === 'protected',
+          ),
+        }
+      })
     }
     return jsonResult({
       models,

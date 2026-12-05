@@ -253,7 +253,7 @@ The Playground trace show **Privacy filter**, **Privacy check** and **Privacy bl
 
 ---
 
-**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved, the cost of the compactor's own summary calls (a cached summary costs nothing) and the **cache rewrites**, the compactions that rewrote the conversation sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer tab
 
@@ -452,7 +452,9 @@ There is no per-class switch: the policy list is the only control, and a policy 
 
 **Save** stores the compactor. Switching off and saving keeps the saved settings with the switch off; removing the compactor entirely is done from the CLI (`routerly router compactor clear`) or the API (`compactor: null`). A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
-The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
+On a router that inhibits cache rewrites, choosing **Over the target** or **Always** adds a line under the selector: on models with prompt cache the compactor runs only over 90% of the context window (or over the target, when higher). See [Prompt cache](../concepts/compactor.md#prompt-cache).
+
+The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy. On a model with prompt cache the check also shows whether the prefix is kept or rewrites are allowed, the threshold, the messages sent as before and **cache rewrite**; the call detail shows **Prompt cache** and **Cache rewrite** in its Compactor block.
 
 ---
 

@@ -623,6 +623,8 @@ export const updateRouter = (id: string, data: {
   quotaPriority?: boolean;
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** Read only here (ROUT-1069); the setting is edited elsewhere. Absent = cache rewrites allowed. */
+  inhibitCacheRewrites?: boolean;
   /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
   allowCacheRewrites?: boolean;
   allowCostlierModels?: boolean;

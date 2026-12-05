@@ -1389,6 +1389,16 @@ describe('TraceEntryRenderer — compactor', () => {
     expect(screen.getByText('openai/mini')).toBeTruthy();
   });
 
+  it('renders the prompt cache rows of compactor:check (ROUT-1069)', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'compacted', modelId: 'm', estimatedTokens: 950, tokensBefore: 950, tokensAfter: 300, promptCache: 'protected', triggerTokens: 900, reusedMessages: 7, cacheRewrite: true },
+    }} />);
+    for (const label of ['Prompt cache', 'Prefix kept', 'runs over (tokens)', '900', 'Messages sent as before', '7', 'cache rewrite', 'yes']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+  });
+
   it('renders compactor:check without tokensBefore or summary', () => {
     render(<TraceEntryRenderer entry={{
       message: 'compactor:check', panel: 'request',

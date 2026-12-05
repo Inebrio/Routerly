@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "실행 기준 초과(토큰)",
+        "cacheRewrite": "캐시 재작성",
         "thinkingStripped": "생각 제거됨",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
@@ -1942,7 +1944,8 @@
         "columns": {
           "calls": "압축된 호출 수",
           "tokensSaved": "절약된 토큰",
-          "summaryCost": "요약 비용"
+          "summaryCost": "요약 비용",
+          "cacheRewrites": "캐시 재작성 횟수"
         },
         "hint": "모델 최대 창에 맞지 않아 제거된 요청의 토큰 수입니다. 요약 비용은 압축기의 자체 요약 호출에 청구된 비용이며, 캐시된 요약은 비용이 들지 않습니다."
       },
@@ -2446,6 +2449,7 @@
         "always": "모든 요청에서 정책을 실행합니다."
       },
       "modeDefault": "기본값: 필요할 때만.",
+      "cacheHint": "이 라우터는 캐시 재작성을 막습니다. 프롬프트 캐시가 있는 모델에서는 컨텍스트 창의 {{value}}%를 넘을 때만 압축기가 실행됩니다.",
       "targetHint": "기본값 {{value}}. 요청이 윈도우의 이 비율 이하가 되면 압축을 멈춥니다.",
       "policy": {
         "clear-tool-results": {
@@ -3719,6 +3723,7 @@
         "window": "컨텍스트 창",
         "target": "Target",
         "tokens": "토큰 변경 전 → 후",
+        "cacheRewrite": "캐시 재작성",
         "step": "Step",
         "noSteps": "압축 단계가 실행되지 않았습니다.",
         "summaryModel": "요약 모델",

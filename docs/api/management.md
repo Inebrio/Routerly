@@ -2104,7 +2104,7 @@ The `decision` routing policy accepts `config` `{ mode: "models" | "intents", mo
 
 The `context` routing policy in a router's or profile's `policies` accepts `config` `{ allowCompaction?: boolean, feasibilityRatio?: number > 1, compactScore?: number 0..1 }`; an invalid value returns `400` with `Invalid context policy config: <path>: <message>`.
 
-The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel (the `trace:recap` summarises them in `details.compactor`: `{ checks, skipped, outcome, modelId, tokensBefore, tokensAfter, steps, applied, savedTokens }`, taken from the last check), and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`).
+The request trace carries `compactor:check` and `compactor:step` entries in the `request` panel (the `trace:recap` summarises them in `details.compactor`: `{ checks, skipped, outcome, modelId, tokensBefore, tokensAfter, steps, applied, savedTokens, cacheRewrite? }`, taken from the last check), and the usage record of a completion carries a `compactor` object (`modelId`, `contextWindow`, `target`, `tokensBefore`, `tokensAfter`, `outcome`, `steps`, `promptCache?`, `cacheRewrite?`), returned by `GET /api/usage` and `GET /api/usage/:id` (`report:read`). `promptCache` is `protected` (the router inhibits cache rewrites) or `rewrite` (it does not), absent on a model without [prompt cache](../concepts/compactor.md#prompt-cache); `cacheRewrite: true` says the compaction rewrote the conversation sent to a provider with prompt cache.
 
 ### Optimizers switch (router field, ROUT-923) {#optimizers-switch}
 
@@ -2556,7 +2556,7 @@ Add `savings=1` to `GET /api/usage` to get a `savings` object alongside the rest
 | `cache.cost` | USD those cached tokens saved against the same model's full input price |
 | `baselines` | One counterfactual per baseline model, cheapest first |
 | `optimizers` | One entry per optimizer that changed at least one compared call, most tokens saved first |
-| `compactor` | What the [compactor](../concepts/compactor.md) did, apart from `optimizers`: `{ calls, tokensSaved, summaryCostUsd }`. Always present (zeros when it did nothing) |
+| `compactor` | What the [compactor](../concepts/compactor.md) did, apart from `optimizers`: `{ calls, tokensSaved, summaryCostUsd, cacheRewrites }`. Always present (zeros when it did nothing) |
 
 Each optimizer entry:
 
@@ -2581,6 +2581,7 @@ Compactor block:
 | `calls` | Compared calls whose `compactor.outcome` is `compacted` or `target-missed` |
 | `tokensSaved` | Sum over those calls of `tokensBefore - tokensAfter` (never negative), the compactor's own estimate |
 | `summaryCostUsd` | USD paid for the successful `callType: "compaction"` records in the window (the summary model calls). A cached summary writes no record and costs 0 |
+| `cacheRewrites` | Compared calls whose compaction rewrote the conversation sent to a provider with prompt cache (`compactor.cacheRewrite`), whatever the outcome |
 
 `compaction` records are Routerly overhead like routing and guardrail calls: they are not part of the compared calls. Their cost is summed over every record in the window, whatever the other filters leave out of the comparison.
 
@@ -2793,7 +2794,7 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `guardrail:response-triggered` | Emitted whenever a rule triggers (block or log) on the response side | `{ rule, target, block, log, blockMessage }` |
 | `pii:evaluated` | After every PII scrubbing pass, on the request and on the response, whether or not anything was redacted | `{ target, mode?, policies: { configured, active }, entities: string[], customPatterns, scanned, redacted: string[], counts: Record<string, number>, ms }`. `entities` is what was looked for, `redacted` what was found, `counts` how many of each. `scanned` is how many message contents were scanned: multimodal parts are skipped, so a clean pass still says what it looked at. |
 | `pii:scrubbed` | When at least one PII entity was detected and replaced | `{ entities: string[], counts }`. Entity types that were replaced. Also emitted alongside `pii:evaluated` on a hit. |
-| `compactor:check` | Once per attempt of a router | `{ outcome, modelId, contextWindow?, estimatedTokens, target?, reason?, tokensBefore?, tokensAfter?, thinkingStripped? }`. `outcome` is `fits`, `compacted`, `target-missed`, `skipped`, `unchecked` or `disabled`. |
+| `compactor:check` | Once per attempt of a router | `{ outcome, modelId, contextWindow?, estimatedTokens, target?, reason?, tokensBefore?, tokensAfter?, thinkingStripped?, promptCache?, triggerTokens?, reusedMessages?, cacheRewrite? }`. `outcome` is `fits`, `compacted`, `target-missed`, `skipped`, `unchecked` or `disabled`. The last four concern [prompt cache](../concepts/compactor.md#prompt-cache). |
 | `compactor:step` | Once per compactor policy visited, when compaction triggered | `{ id, outcome, tokensBefore, tokensAfter, reason? }`. `outcome` is `applied`, `noop`, `failed` or `skipped` (`skipped-class` only on records stored before ROUT-866). |
 | `optimizer:step` | Once per configured optimizer step, whatever it did | `{ id, outcome, klass?, tokensBefore?, tokensAfter?, saved?, ms?, reason? }`. `outcome` is `applied`, `unchanged`, `skipped` or `rolled-back`; `reason` says why (`disabled`, `not-registered`, `unsupported-request`, `prompt-cache`, `no-new-messages`, `safety-gate`, `invalid-result`, `threw: …`). `cacheMayBeLost: true` marks a step that changed the prompt while the router does not inhibit cache rewrites. |
 | `optimizer:cache` | Once per router level, before the steps, when a provider with [prompt cache](../concepts/optimizers.md#prompt-cache) can serve the request and a step is enabled | `{ mode, reusedMessages?, newMessages? }`. `mode` is `protected` or `rewrite`; the counts (messages sent as before, messages the steps work on) come with `protected`. |

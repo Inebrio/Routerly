@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "spouští se nad (tokeny)",
+        "cacheRewrite": "přepsání cache",
         "thinkingStripped": "myšlení odstraněno",
         "summaryModel": "souhrnný model",
         "summaryCost": "náklady na souhrn",
@@ -1942,7 +1944,8 @@
         "columns": {
           "calls": "Zkomprimované volání",
           "tokensSaved": "Ušetřené tokeny",
-          "summaryCost": "Celkové náklady"
+          "summaryCost": "Celkové náklady",
+          "cacheRewrites": "Přepsání cache"
         },
         "hint": "Tokeny odebrané z požadavků, které se nevešly do okna modelu. Celkové náklady jsou náklady za vlastní sumarizační volání kompaktéru; uložené shrnutí nic nestojí."
       },
@@ -2446,6 +2449,7 @@
         "always": "Zásady se spustí při každém požadavku."
       },
       "modeDefault": "Výchozí: Jen v případě potřeby.",
+      "cacheHint": "Tento router zakazuje přepisování cache: u modelů s cache promptů se kompaktor spouští jen nad {{value}} % kontextového okna.",
       "targetHint": "Výchozí {{value}}. Komprese se zastaví, jakmile je požadavek pod tímto podílem okna.",
       "policy": {
         "clear-tool-results": {
@@ -3719,6 +3723,7 @@
         "window": "Kontextové okno",
         "target": "Target",
         "tokens": "Tokeny před → po",
+        "cacheRewrite": "Přepsání cache",
         "step": "Step",
         "noSteps": "Žádný krok kompakce nebyl proveden.",
         "summaryModel": "Souhrnný model",

@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "şunun üzerinde çalışır (token)",
+        "cacheRewrite": "önbelleğin yeniden yazılması",
         "thinkingStripped": "düşünme kırpıldı",
         "summaryModel": "özet modeli",
         "summaryCost": "özet maliyeti",
@@ -1942,7 +1944,8 @@
         "columns": {
           "calls": "Küçültülen çağrılar",
           "tokensSaved": "Kaydedilen token'lar",
-          "summaryCost": "Özet maliyet"
+          "summaryCost": "Özet maliyet",
+          "cacheRewrites": "Önbellek yeniden yazımları"
         },
         "hint": "Model penceresine sığmayan isteklerden çıkarılan token'lar. Özet maliyet, compactor'ın kendi özetleme çağrıları için faturalandırılan tutardır; önbelleğe alınmış özet hiçbir maliyet oluşturmaz."
       },
@@ -2446,6 +2449,7 @@
         "always": "Politikalar her istekte çalışır."
       },
       "modeDefault": "Varsayılan: Yalnızca gerekirse.",
+      "cacheHint": "Bu yönlendirici önbelleğin yeniden yazılmasını engeller: istem önbelleği olan modellerde sıkıştırıcı yalnızca bağlam penceresinin %{{value}} üzerinde çalışır.",
       "targetHint": "Varsayılan {{value}}. İstek pencerenin bu payının altına inince sıkıştırma durur.",
       "policy": {
         "clear-tool-results": {
@@ -3719,6 +3723,7 @@
         "window": "Bağlam penceresi",
         "target": "Target",
         "tokens": "Önce → sonra tokenlar",
+        "cacheRewrite": "Önbelleğin yeniden yazılması",
         "step": "Step",
         "noSteps": "Hiçbir sıkıştırma adımı çalıştırılmadı.",
         "summaryModel": "Özet modeli",

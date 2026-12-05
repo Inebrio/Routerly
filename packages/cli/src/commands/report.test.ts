@@ -756,6 +756,20 @@ describe('report savings', () => {
     expect(text).toContain('Tokens saved: 4,330 cut by optimizers, measured');
   });
 
+  it('prints the cache rewrites, also when they are all it did (ROUT-1069)', async () => {
+    const compactor = { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 2 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).toContain('Cache rewrites:  2');
+  });
+
+  it('prints no cache rewrite line for a service that does not count them', async () => {
+    const compactor = { calls: 1, tokensSaved: 10, summaryCostUsd: 0 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).not.toContain('Cache rewrites');
+  });
+
   it('stays quiet about the compactor when it did nothing or the service is older', async () => {
     for (const compactor of [{ calls: 0, tokensSaved: 0, summaryCostUsd: 0 }, undefined]) {
       mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });

@@ -556,6 +556,28 @@ describe('UsageRecordPage — compactor block', () => {
     expect(screen.getByText('openai/mini')).toBeTruthy();
   });
 
+  it('says that the compaction rewrote the provider prompt cache (ROUT-1069)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [], promptCache: 'protected', cacheRewrite: true },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    const block = screen.getByTestId('compactor-block');
+    expect(block.textContent).toContain('Prompt cache');
+    expect(block.textContent).toContain('Prefix kept');
+    expect(block.textContent).toContain('Cache rewrite');
+  });
+
+  it('says nothing about prompt cache on a model without one', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [] },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Cache rewrite');
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Prompt cache');
+  });
+
   it('shows the no-steps line and hides summary fields when there are none', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({
       compactor: { modelId: 'm', contextWindow: 100, target: 80, tokensBefore: 10, tokensAfter: 10, outcome: 'fits', steps: [] },
