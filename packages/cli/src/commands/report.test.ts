@@ -77,6 +77,16 @@ const usageFixture = {
 // ── report usage ─────────────────────────────────────────────────────────────
 
 describe('report usage', () => {
+  it('shows the cached input tokens of each model (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      byModel: { 'openai/gpt-6-luna': { calls: 2, inputTokens: 19770, cachedInputTokens: 7330, outputTokens: 240, cost: 0.0006, errors: 0 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toMatch(/Input tokens\s*│\s*Cached tokens\s*│\s*Output tokens/);
+    expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*240/);
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -117,7 +127,7 @@ describe('report usage', () => {
       },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a/);
+    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a\s*│\s*n\/a/);
     expect(text).toContain('1,200 (+1 n/a)');
     expect(text).toContain('4 calls without token count');
   });
@@ -374,6 +384,27 @@ describe('report calls pending', () => {
 // ── report calls ─────────────────────────────────────────────────────────────
 
 describe('report calls', () => {
+  it('shows the input tokens read from the prompt cache next to the input tokens (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'openai/gpt-6-luna', inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 },
+        { ...usageFixture.records[0], modelId: 'openai/no-cache', inputTokens: 400, outputTokens: 20 },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/In tokens\s*│\s*Cached\s*│\s*Out tokens/);
+    expect(text).toMatch(/9885\s*│\s*7330\s*│\s*120/);
+    // No cache read reported: a measured 0, not a blank.
+    expect(text).toMatch(/400\s*│\s*0\s*│\s*20/);
+  });
+
+  it('prints n/a in the cached column when the provider reported no token count', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], inputTokens: 0, outputTokens: 0, tokensUnknown: true }] });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/n\/a\s*│\s*n\/a\s*│\s*n\/a/);
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');
@@ -1112,5 +1143,57 @@ describe('report promotion-guard (ROUT-1067)', () => {
   it('surfaces a 403 from the service as an error exit', async () => {
     mockApi.mockRejectedValue(new Error('Required permission: report:read'));
     expect(stripAnsi((await run('promotion-guard', 'abc')).err.join('\n'))).toContain('report:read');
+  });
+});
+
+describe('report tool-loop (ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const trace = [
+    { message: 'router:intake', details: {} },
+    { message: 'router:result', details: { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/a' }] } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_memory', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'not_eligible', model: 'openai/b', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_anchor' } },
+    { message: 'router:tool-loop', details: { note: 'fallback', pinned: 'openai/a', served: 'openai/c', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'budget', task }, router: { id: 'r', name: 'Child' } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'brand_new' } },
+  ];
+
+  it('prints one line per event with the model and the task fingerprint', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(out.map(stripAnsi)).toEqual([
+      `task ${task}  kept: the step stays on openai/a`,
+      `task ${task}  released: no model remembered (nothing saved, or unused for over 1 hour), routed again`,
+      `task ${task}  released: openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling), routed again`,
+      'released: the user message that opens the task is missing, nothing is remembered',
+      `task ${task}  fallback: openai/a failed, openai/c answered and keeps the task`,
+      `[Child] task ${task}  failed: openai/a is over its budget`,
+      `task ${task}  failed: openai/a returned an error`,
+      'released brand_new',
+    ]);
+  });
+
+  it('--json returns the tool loop events only', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc', '--json');
+    const events = JSON.parse(out.join('\n'));
+    expect(events).toHaveLength(8);
+    expect(events[0]).toEqual({ message: 'router:result', details: trace[1]!.details });
+  });
+
+  it('explains why a call has no event', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:result', details: { note: 'single_candidate_bypass' } }] });
+    const { out } = await run('tool-loop', 'abc');
+    expect(stripAnsi(out.join('\n'))).toContain('No tool loop event on this call (option off for its router, first step of a task, or trace not available).');
+  });
+
+  it('shows the refusal of a caller without report:read and exits 1', async () => {
+    mockApi.mockRejectedValue(new Error('Forbidden: report:read required'));
+    const { err } = await run('tool-loop', 'abc');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+    expect(process.exit).toHaveBeenCalledWith(1);
   });
 });

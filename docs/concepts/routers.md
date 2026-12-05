@@ -59,7 +59,7 @@ The landing tab: what routing saved against the Router's own target models, late
 
 Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
 
-For a Router kind, two switches sit next to the name, both off by default (ROUT-1065): **Allow rewriting the cached part** (the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; needs `optimizers:manage`) and **Allow serving a costlier model** (the router may serve a model more expensive than the one the client asked for; while off, that model is a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). They are stored as `allowCacheRewrites` and `allowCostlierModels`; a router saved before they existed reads both as off, and no migration turns them on.
+For a Router kind, two switches sit next to the name, both off by default (ROUT-1065): **Allow rewriting the cached part** (the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; needs `optimizers:manage`; while off the optimizers keep that part as sent, see [Prompt cache](./optimizers.md#prompt-cache)) and **Allow serving a costlier model** (the router may serve a model more expensive than the one the client asked for; while off, that model is a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). They are stored as `allowCacheRewrites` and `allowCostlierModels`; a router saved before they existed reads both as off, and no migration turns them on.
 
 ### Orchestrator
 

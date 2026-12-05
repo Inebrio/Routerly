@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} non è stato scaricato, quindi questo passaggio viene saltato a ogni richiesta. Scaricalo oppure scegline uno già scaricato.",
       "progressOf": "{{loaded}} di {{total}} MB",
       "retry": "Riprova",
-      "startFailed": "Impossibile avviare il download"
+      "startFailed": "Impossibile avviare il download",
+      "cacheSafety": {
+        "tail-only": "Solo i messaggi nuovi",
+        "moves-prefix": "Sposta il prefisso"
+      },
+      "cacheHint": "Sui modelli con cache del prompt i passi che spostano il prefisso vengono saltati, a meno che il router consenta di riscrivere la cache."
     },
     "routingPolicies": {
       "title": "Policy di routing",
@@ -568,14 +573,21 @@
       "cacheHit": "CACHE RILEVATA",
       "ttlExtended": "TTL estesa",
       "model": "Modello",
+      "resolvedModel": "Risolto in",
       "similarity": "Similarità",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MANCATA",
       "excludedByLimits": "ESCLUSO DAI LIMITI",
       "finalRanking": "CLASSIFICA FINALE",
-      "toolLoopKept": {
-        "title": "Stesso modello durante l'uso dei tool",
-        "text": "I risultati dei tool di questo turno vanno al modello scelto al primo giro: {{model}}."
+      "toolLoop": {
+        "task": "Impronta del compito",
+        "kept": "Il passaggio resta sul modello {{model}}.",
+        "releasedNoMemory": "Nessun modello ricordato per il compito (niente salvato, o inutilizzato da oltre 1 ora): instradato di nuovo.",
+        "releasedNotEligible": "{{model}} non può servire (rimosso, o escluso da privacy, resilienza, limiti o tetto di prezzo): instradato di nuovo.",
+        "releasedNoAnchor": "Manca il messaggio utente che apre il compito: nulla viene ricordato.",
+        "fallback": "{{pinned}} ha fallito; ha risposto {{served}}, che tiene il compito.",
+        "failedError": "{{model}} ha restituito un errore.",
+        "failedBudget": "{{model}} ha superato il suo budget."
       },
       "noRankingData": "Nessun dato di classifica (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "policyScores": "PUNTEGGI POLICY",
@@ -668,6 +680,9 @@
         "skipped": "il modello decisionale non è stato interpellato ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Richiesta con tool",
+        "toolCalls": "Chiamate con tool",
+        "toolErrorRate": "Tasso di errore con tool",
         "window": "Finestra",
         "expected": "Consumo atteso",
         "used": "Consumato",
@@ -694,7 +709,8 @@
         "unusable_answer": "risposta non utilizzabile",
         "few_candidates": "meno di due candidati, niente da arbitrare",
         "too_many_candidates": "più di {{max}} candidati",
-        "no_signal": "nessuna policy distingue i candidati"
+        "no_signal": "nessuna policy distingue i candidati",
+        "cooldown": "il modello è in pausa"
       },
       "providerError": "Risposta del provider",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Risposta router",
         "modelRequest": "Richiesta modello",
         "modelResponse": "Risposta modello"
+      },
+      "optimizerCache": {
+        "title": "Cache del prompt",
+        "mode": {
+          "protected": "Prefisso conservato",
+          "rewrite": "Riscrittura consentita"
+        },
+        "reused": "Messaggi inviati come prima",
+        "fresh": "Messaggi nuovi",
+        "mayBeLost": "Questo router consente di riscrivere la cache: il prefisso in cache può andare perso."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Saltato per conservare la cache del prompt: questo passo riscrive l'inizio della conversazione.",
+        "no-new-messages": "Nessun messaggio nuovo: era già stato inviato tutto."
       },
       "promotionGuard": {
         "title": "Nessuna promozione",
@@ -997,7 +1027,17 @@
           "scope": "Ambito",
           "description": "Descrizione",
           "sourceModule": "Modulo di origine",
-          "permission": "Permesso"
+          "permission": "Permesso",
+          "availableTo": "Disponibile per"
+        },
+        "forLabel": "Strumenti per",
+        "forPlaceholder": "Tutti gli strumenti del tuo ruolo",
+        "emptyToken": "Questo token non espone alcuno strumento.",
+        "tokenExpired": "Questo token è scaduto: non può più usare alcuno strumento.",
+        "loadFailed": "Impossibile caricare gli strumenti di questo token",
+        "access": {
+          "every-token": "Ogni token MCP",
+          "scoped-token": "Solo token con il permesso nell'ambito"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} permesso",
       "scopeCount_other": "{{count}} permessi",
       "scopeAll": "Tutti i tuoi permessi",
+      "scopeAllReadOnly": "Tutti i tuoi permessi, solo strumenti di lettura",
+      "legacyRouterTokens": "Può anche creare token dei router (token precedente alla modifica)",
       "neverUsed": "Mai usato",
       "noExpiry": "Senza scadenza",
       "expired": "Scaduto",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Permessi",
         "limitScope": "Limita ad alcuni dei miei permessi",
         "scopeHint": "Sceglierne almeno uno. Il token non può mai fare più di te e perde un permesso appena lo perdi tu.",
-        "scopeAllHint": "Il token ha tutti i permessi del tuo ruolo e li segue se cambiano.",
+        "scopeMcpReadOnlyHint": "Senza una selezione il token legge soltanto. Per permettergli di modificare qualcosa, limita il token e includi i permessi di scrittura.",
         "noPermissions": "Il tuo ruolo non ha permessi da dare a un token. Chiedi a un amministratore.",
         "creatingButton": "Creazione…",
         "createButton": "Crea token",
@@ -1993,8 +2035,8 @@
         "moderationFallbackHint": "Quando un provider rifiuta una richiesta per motivi di policy sui contenuti (con un errore o con un marcatore di rifiuto nella risposta), prova un altro modello di questo router su un provider diverso (al massimo due). Spento: il client riceve il rifiuto originale. Il prompt rifiutato viene inviato al modello sostitutivo.",
         "moderationFallbackToggle": "Passa a un altro modello se la moderazione rifiuta",
         "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
-        "keepModelInToolLoopHint": "Quando il modello usa uno strumento (ad esempio una ricerca web), il client lo esegue e rimanda il risultato con una nuova richiesta: una sola risposta può richiedere più giri. Acceso: tutti i giri vanno al modello scelto al primo, senza rifare il routing; la risposta non cambia modello a metà ed è più rapida. Se quel modello nel frattempo non è disponibile, il routing sceglie di nuovo. Spento: ogni giro è instradato da capo e può rispondere un modello diverso.",
-        "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i giri",
+        "keepModelInToolLoopHint": "I passaggi con strumenti di un compito restano su un solo modello, su tutti i protocolli, conservando la cache del prompt. Spento: ogni passaggio viene instradato di nuovo.",
+        "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i passaggi di un compito",
         "allowCacheRewrites": "Consenti di riscrivere la parte di conversazione in cache",
         "allowCacheRewritesHint": "Ottimizzatori e compactor possono riscrivere la parte di conversazione già inviata a un provider con cache del prompt. La riscrittura rompe la cache, quindi la richiesta successiva paga di nuovo il prezzo pieno per quella parte. Spento: quella parte non viene mai riscritta. Richiede il permesso degli ottimizzatori.",
         "allowCacheRewritesToggle": "Consenti la riscrittura della parte in cache",
@@ -2158,7 +2200,8 @@
           "rolledBack": "La modifica prodotta da questo passaggio è stata annullata, quindi il prompt ha raggiunto il passaggio successivo invariato.",
           "skipped": "Questo passaggio non è stato eseguito: {{reason}}",
           "unchanged": "Questo passaggio ha lasciato il prompt invariato."
-        }
+        },
+        "skipPromptCache": "riscriverebbe l'inizio della conversazione e si perderebbe la cache del prompt"
       },
       "errors": {
         "assignFailed": "Assegnazione del profilo optimizer non riuscita",
@@ -3028,6 +3071,7 @@
           "status": "Stato",
           "circuit": "Circuito",
           "errorRate": "Tasso di errore (5min)",
+          "toolErrorRate": "Errori con tool (5 min)",
           "p95Latency": "Latenza P95 (1h)",
           "requests": "Richieste (1h)",
           "lastSuccess": "Ultimo successo",
@@ -5047,6 +5091,18 @@
       "testNeedsPassword": "Salva, o ridigita la password di bind, per provare la connessione.",
       "groupsAttribute": "Attributo dei gruppi",
       "groupsAttributeHint": "Attributo dell'utente che elenca i gruppi. Vuoto: memberOf. Ignorato se è impostato il DN di base dei gruppi."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modello in pausa",
+      "excludedTitle": "Esclusi durante la pausa",
+      "until": "Fino alle",
+      "level": "Ambito",
+      "levels": {
+        "connection": "Connessione",
+        "model": "Modello"
+      }
     }
   }
 }

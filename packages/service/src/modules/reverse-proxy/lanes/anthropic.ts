@@ -3,16 +3,16 @@ import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
 import type { MessagesRequest, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
-import type { ProxyContext, ProxyResult } from '../context.js'
+import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop, hasLaterCandidate, laneFallbackOptions, takeAttemptFailure, describeAttemptFailure } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { exhaustionOf, recordAttemptFailure } from '../exhaustion.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBodyFor, upstreamErrorText, retryAfterHeaders } from '../../../lib/protocol-errors.js'
-import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
+import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
@@ -84,30 +84,20 @@ function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig |
   return {
     attribution: usageAttribution(ctx),
     scrub: outputScrub(ctx),
-    deferFailure: hasLaterCandidate(ctx),
     callSettings,
     trace: passthroughTrace(ctx),
   }
 }
 
 /**
- * The last candidate's verbatim forward writes its upstream error straight to the client (nothing
- * left to fall back to) and still ends as a passthrough result: only a 2xx relay is an answer, so
- * only that may count as a fallback that answered (ROUT-1063).
- */
-function answered(result: ProxyResult): boolean {
-  return result.kind !== 'passthrough' || (result.status ?? 200) < 400
-}
-
-/**
- * Verbatim forward result: a non-2xx answer with candidates still to try was not sent to the
- * client. Record it as the attempt's failure so the candidate loop advances.
+ * Verbatim forward result: the forwarders never send a failed answer to the client (ROUT-1002).
+ * Record it as the attempt's failure, so the candidate loop advances or decides the answer.
  */
 function deferredFailure(ctx: ProxyContext, sent: unknown): boolean {
   const f = sent as Partial<UpstreamFailure> | undefined
   if (typeof f?.status !== 'number' || typeof f.message !== 'string') return false
   ctx.attemptError = new Error(f.message)
-  ctx.attemptResponse = { status: f.status, body: f.body }
+  ctx.attemptResponse = { status: f.status, body: f.body, ...(f.headers ? { headers: f.headers } : {}) }
   return true
 }
 
@@ -164,7 +154,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
       const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
-      ctx.result = { kind: 'passthrough', status: reply.statusCode }
+      ctx.result = { kind: 'passthrough' }
       return
     }
 
@@ -176,7 +166,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
       const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
-      ctx.result = { kind: 'passthrough', status: reply.statusCode }
+      ctx.result = { kind: 'passthrough' }
       return
     }
 
@@ -226,7 +216,6 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.req?.experiment ? { experiment: ctx.req.experiment } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
@@ -288,10 +277,6 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     // execution: only route to models on enabled connections
     const allModels = await listEffectiveModels()
 
-    // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
-    // candidate succeeds, instead of a generic 503, like a direct provider call.
-    let clientError: { status: number; body: unknown; headers?: Record<string, string> } | undefined
-    let lastFailure: string | undefined
     const moderation = createModerationFallback(ctx, 'anthropic')
     // The primary is the first candidate attempted; a fallback event needs it to have failed (ROUT-1063).
     let primaryModelId: string | undefined
@@ -314,28 +299,20 @@ export const anthropicAttempt: Processor<ProxyContext> = {
       if (ctx.result) {
         forgetUpstreamError(ctx.router.id)
         moderation.onSuccess(model)
-        if (primaryFailed && primaryModelId && model.id !== primaryModelId && answered(ctx.result)) await reportFallbackUsed(ctx, primaryModelId, model)
+        if (primaryFailed && primaryModelId && model.id !== primaryModelId) await reportFallbackUsed(ctx, primaryModelId, model)
         return true
       }
-      const ar = ctx.attemptResponse
-      if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
-        const headers = ar.status === 429 ? retryAfterHeaders(ar.headers) : undefined
-        clientError = { status: ar.status, body: upstreamErrorBodyFor('anthropic', model, ar.status, ar.body), ...(headers ? { headers } : {}) }
-        rememberUpstreamError(ctx.router.id, ar.status, ar.body, headers)
-      } else if (ar && ar.status !== undefined) lastFailure = upstreamErrorText(ar.status, ar.body)
+      // The fault (if any) was already recorded once by handleProviderResult inside
+      // llmChat/llmStream — the single authoritative recorder. Here it is only read into the
+      // request's exhaustion log, before the stash is cleared (ROUT-1002).
+      recordAttemptFailure(ctx, model)
       if (moderation.onFailure(model)) return true
       if (model.id === primaryModelId) primaryFailed = true
-      // The fault (if any) was already recorded once by handleProviderResult inside
-      // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
-      // candidate here; clearing the stash keeps it from leaking into the next iteration.
-      if (ar?.status === undefined) lastFailure = describeAttemptFailure(ctx) ?? lastFailure // con stato HTTP resta il testo del provider (ROUT-662)
+      // The loop only advances to the next candidate here.
       return takeAttemptFailure(ctx)
     }, () => {
       // Exhausted: no `routing.no_candidates` event on the Anthropic lane (decision #8, kept).
-      const refused = moderation.exhausted()
-      ctx.result = refused ?? (clientError
-        ? { kind: 'block', status: clientError.status, body: clientError.body, ...(clientError.headers ? { headers: clientError.headers } : {}) }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: `All candidate models are budget-exhausted or unavailable.${lastFailure ? ` Last failure: ${lastFailure}.` : ''}` } } })
+      ctx.result = moderation.exhausted() ?? exhaustionOf(ctx).decide('anthropic', 'All candidate models are budget-exhausted or unavailable.')
     }, laneFallbackOptions(ctx, allModels))
   },
 }

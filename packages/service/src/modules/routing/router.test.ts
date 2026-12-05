@@ -951,6 +951,19 @@ describe('routeRequest', () => {
       expect(result.models.map(m => m.model)).toEqual(['m2'])
     })
 
+    it('reports the cooldown exclusions of the request to the caller, for the exhaustion decision (ROUT-1002)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+    })
+
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)
@@ -1306,6 +1319,37 @@ describe('decision policy trace (ROUT-894)', () => {
   })
 })
 
+describe('returned trace of the llm and decision policies (shared emitDecision) carries no prompt text (ROUT-1118)', () => {
+  const CANARY = 'PROMPT-CANARY-1118'
+  const policyEmitting = (type: 'llm' | 'decision') => async (input: any) => {
+    input.emit?.({ panel: 'request', message: 'model:request', details: { callType: 'routing', model: 'judge' }, content: { system: `guide for ${CANARY}`, messages: [{ role: 'user', content: CANARY }] } })
+    input.emit?.({ panel: 'router-response', message: `${type}-policy:attempt`, details: { model: 'judge', outcome: 'ok' } })
+    return { routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.5 }] }
+  }
+
+  it('llm policy: entries reach the returned trace without content, the live stream keeps the whole entry', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const emit = vi.fn()
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]), undefined, emit)
+    expect(result.trace.map(e => e.message)).toEqual(expect.arrayContaining(['model:request', 'llm-policy:attempt']))
+    expect(result.trace.some(e => 'content' in e)).toBe(false)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+    // The live stream is gated by publishTrace (router opt-in), not here: it still receives the text.
+    expect(emit.mock.calls.find((c: any) => c[0].message === 'model:request')?.[0].content).toBeDefined()
+  })
+
+  it('without a live emit (route_preview) the returned trace still has no prompt text', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const result = await routeRequest({ ...request, messages: [{ role: 'user', content: CANARY }] }, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]))
+    expect(result.trace.some(e => e.message === 'llm-policy:attempt')).toBe(true)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+  })
+})
+
 describe('yielding excludes (ROUT-895)', () => {
   it('applies a yielding exclude while a candidate survives, and says so', async () => {
     mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
@@ -1386,6 +1430,17 @@ describe('quota last resort (ROUT-1059)', () => {
     const result = await routeRequest({ ...request, model: 'claude' }, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
 
     expect(result.models[0]!.model).toBe('claude')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
+  it('a quota model named by its upstream name (no connection prefix) is not demoted either (ROUT-1029)', async () => {
+    mockModels([{ ...makeModel('anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth'), upstreamModelId: 'claude-sonnet-5-5' }, makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude-sonnet-5-5' }, quotaRouter(['anthropic-oauth/claude-sonnet-5-5', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('anthropic-oauth/claude-sonnet-5-5')
     expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
   })
 

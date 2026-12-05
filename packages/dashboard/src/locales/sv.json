@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} är inte nedladdad, så detta steg hoppas över vid varje förfrågan. Ladda ner den, eller välj en som är det.",
       "progressOf": "{{loaded}} av {{total}} MB",
       "retry": "Försök igen",
-      "startFailed": "Misslyckades med att starta nedladdningen"
+      "startFailed": "Misslyckades med att starta nedladdningen",
+      "cacheSafety": {
+        "tail-only": "Endast nya meddelanden",
+        "moves-prefix": "Flyttar prefixet"
+      },
+      "cacheHint": "För modeller med promptcache hoppas steg som flyttar prefixet över, om inte routern tillåter att cachen skrivs om."
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -568,14 +573,21 @@
       "cacheHit": "CACHE TRÄFF",
       "ttlExtended": "TTL utökad",
       "model": "Modell",
+      "resolvedModel": "Löst till",
       "similarity": "Likhet",
       "embedding": "Inbäddning",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
-      "toolLoopKept": {
-        "title": "Samma modell under användning av verktyg",
-        "text": "Verktygsresultat i denna tur går till modellen som valdes i första omgången: {{model}}."
+      "toolLoop": {
+        "task": "Uppgiftens fingeravtryck",
+        "kept": "Steget stannar på {{model}}.",
+        "releasedNoMemory": "Ingen modell ihågkommen för uppgiften (inget sparat, eller oanvänd i över 1 timme): dirigerad om.",
+        "releasedNotEligible": "{{model}} kan inte svara (borttagen, eller utesluten av integritet, motståndskraft, gränser eller pristaket): dirigerad om.",
+        "releasedNoAnchor": "Användarmeddelandet som öppnar uppgiften saknas: inget kommer ihåg.",
+        "fallback": "{{pinned}} misslyckades; {{served}} svarade och behåller uppgiften.",
+        "failedError": "{{model}} returnerade ett fel.",
+        "failedBudget": "{{model}} har överskridit sin budget."
       },
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
       "policyScores": "PRINCIPPOÄNG",
@@ -668,6 +680,9 @@
         "skipped": "beslutsmodellen tillfrågades inte ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Förfrågan med verktyg",
+        "toolCalls": "Anrop med verktyg",
+        "toolErrorRate": "Felfrekvens med verktyg",
         "window": "Fönster",
         "expected": "Förväntad användning",
         "used": "Använt",
@@ -694,7 +709,8 @@
         "unusable_answer": "svaret gick inte att använda",
         "few_candidates": "färre än två kandidater, inget att avgöra",
         "too_many_candidates": "fler än {{max}} kandidater",
-        "no_signal": "ingen policy skiljer kandidaterna åt"
+        "no_signal": "ingen policy skiljer kandidaterna åt",
+        "cooldown": "modellen är i paus"
       },
       "providerError": "Leverantörens svar",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modellförfrågan",
         "modelResponse": "Modellsvar"
+      },
+      "optimizerCache": {
+        "title": "Promptcachen",
+        "mode": {
+          "protected": "Prefixet behålls",
+          "rewrite": "Omskrivning tillåten"
+        },
+        "reused": "Meddelanden skickade som tidigare",
+        "fresh": "Nya meddelanden",
+        "mayBeLost": "Den här routern tillåter att cachen skrivs om: det cachade prefixet kan gå förlorat."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Överhoppat för att behålla promptcachen: det här steget skriver om början av konversationen.",
+        "no-new-messages": "Inga nya meddelanden: allt hade redan skickats."
       },
       "promotionGuard": {
         "title": "Ingen uppgradering",
@@ -997,7 +1027,17 @@
           "scope": "Omfattning",
           "description": "Beskrivning",
           "sourceModule": "Källmodul",
-          "permission": "Behörighet"
+          "permission": "Behörighet",
+          "availableTo": "Tillgängligt för"
+        },
+        "forLabel": "Verktyg för",
+        "forPlaceholder": "Alla verktyg för din roll",
+        "emptyToken": "Denna token ger inga verktyg.",
+        "tokenExpired": "Denna token har gått ut: den kan inte längre använda något verktyg.",
+        "loadFailed": "Det gick inte att läsa in verktygen för denna token",
+        "access": {
+          "every-token": "Alla MCP-token",
+          "scoped-token": "Endast token med behörigheten i sitt omfång"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} behörighet",
       "scopeCount_other": "{{count}} behörigheter",
       "scopeAll": "Alla dina behörigheter",
+      "scopeAllReadOnly": "Alla dina behörigheter, endast läsverktyg",
+      "legacyRouterTokens": "Kan även skapa routertoken (token skapad före ändringen)",
       "neverUsed": "Används aldrig",
       "noExpiry": "Ingen utgång",
       "expired": "Utgånget",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Behörigheter",
         "limitScope": "Begränsa till vissa av mina behörigheter",
         "scopeHint": "Välj minst en. Token kan aldrig göra mer än du kan och förlorar en behörighet så fort du gör det.",
-        "scopeAllHint": "Token har alla behörigheter för din roll och följer den när den ändras.",
+        "scopeMcpReadOnlyHint": "Utan ett val kan token bara läsa. För att låta den ändra något, begränsa token och ta med skrivbehörigheterna.",
         "noPermissions": "Din roll har inga behörigheter att ge till en token. Kontakta en administratör.",
         "creatingButton": "Skapar…",
         "createButton": "Skapa token",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "När en leverantör avvisar en begäran av skäl som rör innehållspolicyn (med ett fel eller en avvisningsmarkering i svaret) provas en annan modell i denna router hos en annan leverantör (högst två). Av: klienten får det ursprungliga avvisandet. Den avvisade prompten skickas till ersättningsmodellen.",
         "moderationFallbackToggle": "Byt modell vid modereringsavvisning",
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
-        "keepModelInToolLoopHint": "När modellen använder ett verktyg (till exempel en webbsökning) körs det av klienten som skickar tillbaka resultatet som en ny förfrågan, så ett svar kan kräva flera rundor. På: varje runda skickas till den modell som valdes i första rundan, utan ny routning, så svaret byter inte modell halvvägs och blir snabbare. Om den modellen inte längre är tillgänglig väljer routningen igen. Av: varje runda routas på nytt och en annan modell kan svara.",
-        "keepModelInToolLoopToggle": "Behåll samma modell för varje runda",
+        "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
+        "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
         "allowCacheRewrites": "Tillåt omskrivning av den cachade delen av konversationen",
         "allowCacheRewritesHint": "Optimerare och kompaktorn får skriva om den del av konversationen som redan skickats till en leverantör med promptcache. Omskrivningen bryter cachen, så nästa förfrågan betalar fullt pris för den delen. Av: den delen skrivs aldrig om. Kräver behörigheten för optimerare.",
         "allowCacheRewritesToggle": "Tillåt omskrivning av den cachade delen",
@@ -2119,7 +2161,8 @@
           "rolledBack": "Den förändring som detta steg producerade rullade tillbaka, så instruktionen nådde nästa steg oförändrad.",
           "skipped": "Detta steg kördes inte: {{reason}}",
           "unchanged": "Detta steg lämnade instruktionen oförändrad."
-        }
+        },
+        "skipPromptCache": "det skulle skriva om början av konversationen och promptcachen skulle gå förlorad"
       },
       "errors": {
         "assignFailed": "Misslyckades att tilldela optimerarprofil",
@@ -2989,6 +3032,7 @@
           "status": "Status",
           "circuit": "Kretsväktare",
           "errorRate": "Felfrekvens (5m)",
+          "toolErrorRate": "Felfrekvens med verktyg (5 min)",
           "p95Latency": "P95-latens (1h)",
           "requests": "Förfrågningar (1h)",
           "lastSuccess": "Senaste framgång",
@@ -5008,6 +5052,18 @@
       "testNeedsPassword": "Spara, eller skriv bind-lösenordet igen, för att testa anslutningen.",
       "groupsAttribute": "Gruppattribut",
       "groupsAttributeHint": "Användarattribut som listar grupperna. Lämna tomt för memberOf. Ignoreras när ett bas-DN för grupper har angetts."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell i paus",
+      "excludedTitle": "Utesluten under pausen",
+      "until": "Till",
+      "level": "Omfång",
+      "levels": {
+        "connection": "Anslutning",
+        "model": "Modell"
+      }
     }
   }
 }

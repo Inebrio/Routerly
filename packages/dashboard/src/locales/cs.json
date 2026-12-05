@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} není stažen, takže je tento krok přeskočen u každého požadavku. Stáhněte jej nebo vyberte jiný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Zkusit znovu",
-      "startFailed": "Spuštění stahování selhalo"
+      "startFailed": "Spuštění stahování selhalo",
+      "cacheSafety": {
+        "tail-only": "Jen nové zprávy",
+        "moves-prefix": "Posouvá prefix"
+      },
+      "cacheHint": "U modelů s mezipamětí promptu se kroky, které posouvají prefix, přeskočí, pokud router nepovoluje přepis mezipaměti."
     },
     "routingPolicies": {
       "title": "Směrovací politiky",
@@ -568,14 +573,21 @@
       "cacheHit": "TRÉFA V MEZIPAMĚTI",
       "ttlExtended": "TTL prodlouženo",
       "model": "Model",
+      "resolvedModel": "Přiřazeno k",
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",
       "excludedByLimits": "VYLOUČENO LIMITY",
       "finalRanking": "FINÁLNÍ POŘADÍ",
-      "toolLoopKept": {
-        "title": "Stejný model při použití nástrojů",
-        "text": "Výsledky nástrojů v tomto kole jdou k modelu vybranému v prvním kole: {{model}}."
+      "toolLoop": {
+        "task": "Otisk úkolu",
+        "kept": "Krok zůstává na modelu {{model}}.",
+        "releasedNoMemory": "Pro úkol není zapamatovaný žádný model (nic se neuložilo, nebo se déle než 1 hodinu nepoužil): směrováno znovu.",
+        "releasedNotEligible": "{{model}} nemůže obsloužit (odebrán, nebo vyloučen kvůli soukromí, odolnosti, limitům či cenovému stropu): směrováno znovu.",
+        "releasedNoAnchor": "Chybí uživatelská zpráva, která úkol zahajuje: nic se nezapamatuje.",
+        "fallback": "{{pinned}} selhal; odpověděl {{served}} a úkol mu zůstává.",
+        "failedError": "{{model}} vrátil chybu.",
+        "failedBudget": "{{model}} překročil svůj rozpočet."
       },
       "noRankingData": "Žádná data o pořadí (záznam může být poškozený nebo ze starší verze)",
       "policyScores": "SKÓRE POLITIK",
@@ -668,6 +680,9 @@
         "skipped": "rozhodovací model nebyl dotázán ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Požadavek s nástroji",
+        "toolCalls": "Volání s nástroji",
+        "toolErrorRate": "Míra chyb s nástroji",
         "window": "Okno",
         "expected": "Očekávané použití",
         "used": "Použito",
@@ -694,7 +709,8 @@
         "unusable_answer": "odpověď nebylo možné použít",
         "few_candidates": "méně než dva kandidáti, není co rozhodovat",
         "too_many_candidates": "více než {{max}} kandidátů",
-        "no_signal": "žádná politika kandidáty nerozlišuje"
+        "no_signal": "žádná politika kandidáty nerozlišuje",
+        "cooldown": "model je v pauze"
       },
       "providerError": "Odpověď poskytovatele",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "optimizerCache": {
+        "title": "Mezipaměť promptu",
+        "mode": {
+          "protected": "Prefix zachován",
+          "rewrite": "Přepis povolen"
+        },
+        "reused": "Zprávy odeslané jako dříve",
+        "fresh": "Nové zprávy",
+        "mayBeLost": "Tento router povoluje přepis mezipaměti: uložený prefix se může ztratit."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Přeskočeno kvůli zachování mezipaměti promptu: tento krok přepisuje začátek konverzace.",
+        "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno."
       },
       "promotionGuard": {
         "title": "Bez povýšení",
@@ -997,7 +1027,17 @@
           "scope": "Rozsah",
           "description": "Popis",
           "sourceModule": "Zdrojový modul",
-          "permission": "Oprávnění"
+          "permission": "Oprávnění",
+          "availableTo": "Dostupné pro"
+        },
+        "forLabel": "Nástroje pro",
+        "forPlaceholder": "Všechny nástroje vaší role",
+        "emptyToken": "Tento token nezpřístupňuje žádný nástroj.",
+        "tokenExpired": "Platnost tohoto tokenu vypršela: nemůže už používat žádný nástroj.",
+        "loadFailed": "Nástroje tohoto tokenu se nepodařilo načíst",
+        "access": {
+          "every-token": "Každý token MCP",
+          "scoped-token": "Pouze tokeny s oprávněním v rozsahu"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} oprávnění",
       "scopeCount_other": "{{count}} oprávnění",
       "scopeAll": "Všechna vaše oprávnění",
+      "scopeAllReadOnly": "Všechna vaše oprávnění, pouze nástroje pro čtení",
+      "legacyRouterTokens": "Může také vytvářet tokeny routerů (token vytvořený před změnou)",
       "neverUsed": "Nikdy nepoužito",
       "noExpiry": "Bez vypršení platnosti",
       "expired": "Vypršelo",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Oprávnění",
         "limitScope": "Omezit na některá z mých oprávnění",
         "scopeHint": "Vyberte alespoň jedno. Token nemůže mít víc než vy a ztrácí oprávnění, jakmile je ztratíte vy.",
-        "scopeAllHint": "Token má všechna oprávnění vaší role a sleduje je, když se role změní.",
+        "scopeMcpReadOnlyHint": "Bez výběru token pouze čte. Aby mohl něco měnit, omezte token a zahrňte oprávnění k zápisu.",
         "noPermissions": "Vaše role nemá oprávnění, která by mohla být tokenu udělena. Požádejte správce.",
         "creatingButton": "Vytvářím…",
         "createButton": "Vytvořit token",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "Když poskytovatel odmítne požadavek kvůli zásadám obsahu (chybou nebo značkou odmítnutí v odpovědi), zkusí se jiný model tohoto routeru u jiného poskytovatele (nejvýše dva). Vypnuto: klient obdrží původní odmítnutí. Odmítnutý prompt se odešle náhradnímu modelu.",
         "moderationFallbackToggle": "Při odmítnutí moderací přepnout model",
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
-        "keepModelInToolLoopHint": "Když model používá nástroj (například webové vyhledávání), klient ho spustí a pošle výsledek zpět jako nový požadavek, takže jedna odpověď může proběhnout ve několika kolech. Zapnuto: každé kolo jde modelu zvolenému v prvním kole, bez opětovného směrování, takže se model během odpovědi nezmění a je to rychlejší. Pokud ten model už není dostupný, směrování vybere nový. Vypnuto: každé kolo se znovu směruje a odpovědět může jiný model.",
-        "keepModelInToolLoopToggle": "Udržet stejný model pro každé kolo",
+        "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
+        "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
         "allowCacheRewrites": "Povolit přepisování cachované části konverzace",
         "allowCacheRewritesHint": "Optimalizátory a kompaktor mohou přepisovat část konverzace, která už byla odeslána poskytovateli s cachováním promptu. Přepsání cache zruší, takže další požadavek za tuto část zaplatí plnou cenu. Vypnuto: tato část se nikdy nepřepisuje. Vyžaduje oprávnění optimalizátorů.",
         "allowCacheRewritesToggle": "Povolit přepisování cachované části",
@@ -2119,7 +2161,8 @@
           "rolledBack": "Změna, kterou tento krok provedl, byla vrácena zpět, takže prompt dosáhl dalšího kroku nezměněný.",
           "skipped": "Tento krok se nespustil: {{reason}}",
           "unchanged": "Tento krok nechal prompt nezměněný."
-        }
+        },
+        "skipPromptCache": "přepsal by začátek konverzace a mezipaměť promptu by se ztratila"
       },
       "errors": {
         "assignFailed": "Nepodařilo se přiřadit optimalizační profil",
@@ -2989,6 +3032,7 @@
           "status": "Stav",
           "circuit": "Pojistka",
           "errorRate": "Chybovost (5m)",
+          "toolErrorRate": "Míra chyb s nástroji (5 min)",
           "p95Latency": "P95 latence (1h)",
           "requests": "Požadavky (1h)",
           "lastSuccess": "Poslední úspěch",
@@ -5009,6 +5053,18 @@
       "testNeedsPassword": "Chcete-li otestovat připojení, uložte, nebo znovu zadejte heslo pro bind.",
       "groupsAttribute": "Atribut skupin",
       "groupsAttributeHint": "Atribut uživatele se seznamem skupin. Pro memberOf ponechte prázdné. Ignoruje se, když je nastaveno základní DN skupin."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model v pauze",
+      "excludedTitle": "Vyřazeno během pauzy",
+      "until": "Do",
+      "level": "Úroveň",
+      "levels": {
+        "connection": "Připojení",
+        "model": "Model"
+      }
     }
   }
 }

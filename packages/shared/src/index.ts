@@ -97,6 +97,8 @@ export type {
   CallType,
   TraceEntry,
   UsageRecord,
+  ModelHealth,
+  ToolRequestHealth,
   UsageByModelEntry,
   UpdateInfo,
   UpdateErrorCode,
@@ -151,10 +153,12 @@ export type {
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 
 export * from './types/access-tokens.js';
-export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
+export type { McpTool, McpToolResult, McpAuthContext, McpManagementApi, McpHttpMethod, McpToolAccessKind } from './types/mcp.js';
 
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
   OptimizerId,
   OptimizerEstimate,
   OptimizerResult,
@@ -170,6 +174,8 @@ export type {
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,

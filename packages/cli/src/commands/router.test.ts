@@ -722,6 +722,25 @@ describe('router show', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
+  it.each([
+    [{ keepModelInToolLoop: true }, 'Same model during tool use: on (every tool step of a task goes to the same model, on all protocols)'],
+    [{ keepModelInToolLoop: false }, 'Same model during tool use: off (every tool step is routed again)'],
+  ])('shows the tool loop switch %j (ROUT-1075)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
+  it('does not show the tool loop switch for an orchestrator (ROUT-1075)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Same model during tool use');
+  });
+
   it('shows router details with members and tokens', async () => {
     const router = {
       ...baseRouter,
@@ -749,7 +768,7 @@ describe('router show', () => {
     expect(out).toContain('Cache rewrites:');
     expect(out).toContain('off (change with router edit --allow-cache-rewrites)');
     expect(out).toContain('off (change with router edit --allow-costlier-models)');
-    expect(out).toContain('off (every round is routed again)');
+    expect(out).toContain('off (every tool step is routed again)');
     expect(out).toContain('Optimizers: ');
     expect(out).toContain('off (no optimizer runs; change with router edit --optimizers)');
   });
@@ -2466,6 +2485,35 @@ describe('model reorder', () => {
     // not mentioned → appended, preserving relative order
     expect(body.models[2]!.modelId).toBe('anthropic/claude-opus-4-6');
     expect(lines.join('\n')).toContain('reordered');
+  });
+
+  it('refuses an unknown or repeated id with nothing written (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'openai/gpt-3.5' }],
+    };
+    mockApi.mockResolvedValueOnce([router]);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await expect(makeCmd().parseAsync(['node', 'router', 'model', 'reorder', 'my-api', 'openai/gpt-4,openai/typo,openai/gpt-4']))
+      .rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errors.join('\n')).toContain('openai/typo');
+    expect(errors.join('\n')).toContain('repeated: openai/gpt-4');
+  });
+
+  it('show numbers the target models in routing order (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'anthropic/claude-opus-4-6' }],
+    };
+    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const text = lines.join('\n');
+    expect(text).toMatch(/1\. openai\/gpt-4/);
+    expect(text).toMatch(/2\. anthropic\/claude-opus-4-6/);
   });
 
   it('accepts the pass-through entry anywhere in the order — first', async () => {

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} haijapakuliwa, hivyo hatua hii imesahauliwa kwenye kila ombi. Pakua, au chagua moja.",
       "progressOf": "{{loaded}} ya {{total}} MB",
       "retry": "Jaribu tena",
-      "startFailed": "Imeshindikana kuanza kupakua"
+      "startFailed": "Imeshindikana kuanza kupakua",
+      "cacheSafety": {
+        "tail-only": "Ujumbe mpya pekee",
+        "moves-prefix": "Husogeza kiambishi awali"
+      },
+      "cacheHint": "Kwenye modeli zenye akiba ya maelekezo, hatua zinazosogeza kiambishi awali hurukwa isipokuwa kipanga njia kiruhusu kuandika upya akiba."
     },
     "routingPolicies": {
       "title": "Sera za njia",
@@ -568,14 +573,21 @@
       "cacheHit": "KACHE KAMATIA",
       "ttlExtended": "TTL kupanua",
       "model": "Modeli",
+      "resolvedModel": "Imetatuliwa kuwa",
       "similarity": "Kufanana",
       "embedding": "Kuingiza",
       "cacheMiss": "KACHE IMEPOTEA",
       "excludedByLimits": "KUKATALIWA NA VIKOMO",
       "finalRanking": "CHEO CHA MWISHO",
-      "toolLoopKept": {
-        "title": "Modeli ile ile wakati wa matumizi ya zana",
-        "text": "Matokeo ya zana katika zamu hii yanakwenda kwa modeli iliyochaguliwa katika raundi ya kwanza: {{model}}."
+      "toolLoop": {
+        "task": "Alama ya utambulisho wa kazi",
+        "kept": "Hatua inabaki kwenye {{model}}.",
+        "releasedNoMemory": "Hakuna modeli iliyokumbukwa kwa kazi hii (hakuna kilichohifadhiwa, au haijatumika kwa zaidi ya saa 1): imeelekezwa upya.",
+        "releasedNotEligible": "{{model}} haiwezi kuhudumia (imeondolewa, au imetengwa na faragha, ustahimilivu, vikomo au ukomo wa bei): imeelekezwa upya.",
+        "releasedNoAnchor": "Ujumbe wa mtumiaji unaofungua kazi haupo: hakuna kinachokumbukwa.",
+        "fallback": "{{pinned}} imeshindwa; {{served}} imejibu na inabaki na kazi.",
+        "failedError": "{{model}} imerudisha hitilafu.",
+        "failedBudget": "{{model}} imezidi bajeti yake."
       },
       "noRankingData": "Hakuna data ya cheo (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
       "policyScores": "ALAMA ZA SERA",
@@ -668,6 +680,9 @@
         "skipped": "modeli ya maamuzi haikuulizwa ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Ombi lenye zana",
+        "toolCalls": "Simu zenye zana",
+        "toolErrorRate": "Kiwango cha hitilafu na zana",
         "window": "Dirisha",
         "expected": "Matumizi yanayotarajiwa",
         "used": "Imetumika",
@@ -694,7 +709,8 @@
         "unusable_answer": "jibu halikuweza kutumika",
         "few_candidates": "chini ya wagombea wawili, hakuna cha kuamua",
         "too_many_candidates": "zaidi ya wagombea {{max}}",
-        "no_signal": "hakuna sera inayowatofautisha wagombea"
+        "no_signal": "hakuna sera inayowatofautisha wagombea",
+        "cooldown": "modeli iko kwenye mapumziko"
       },
       "providerError": "Jibu la mtoa huduma",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Jibu la router",
         "modelRequest": "Ombi kwa modeli",
         "modelResponse": "Jibu la modeli"
+      },
+      "optimizerCache": {
+        "title": "Akiba ya maelekezo",
+        "mode": {
+          "protected": "Kiambishi awali kimehifadhiwa",
+          "rewrite": "Kuandika upya kunaruhusiwa"
+        },
+        "reused": "Ujumbe uliotumwa kama awali",
+        "fresh": "Ujumbe mpya",
+        "mayBeLost": "Kipanga njia hiki kinaruhusu kuandika upya akiba: kiambishi awali kilichohifadhiwa kinaweza kupotea."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Imerukwa ili kulinda akiba ya maelekezo: hatua hii huandika upya mwanzo wa mazungumzo.",
+        "no-new-messages": "Hakuna ujumbe mpya: kila kitu kilikuwa kimetumwa tayari."
       },
       "promotionGuard": {
         "title": "Hakuna kupandishwa",
@@ -997,7 +1027,17 @@
           "scope": "Muktadha",
           "description": "Maelezo",
           "sourceModule": "Moduli ya chanzo",
-          "permission": "Ruhusa"
+          "permission": "Ruhusa",
+          "availableTo": "Inapatikana kwa"
+        },
+        "forLabel": "Zana za",
+        "forPlaceholder": "Zana zote za jukumu lako",
+        "emptyToken": "Tokeni hii haitoi zana yoyote.",
+        "tokenExpired": "Tokeni hii imeisha muda: haiwezi tena kutumia zana yoyote.",
+        "loadFailed": "Imeshindwa kupakia zana za tokeni hii",
+        "access": {
+          "every-token": "Kila tokeni ya MCP",
+          "scoped-token": "Tokeni zenye ruhusa katika wigo wake tu"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "ruksa {{count}}",
       "scopeCount_other": "ruksa {{count}}",
       "scopeAll": "Ruhusa zako zote",
+      "scopeAllReadOnly": "Ruhusa zako zote, zana za kusoma tu",
+      "legacyRouterTokens": "Pia inaweza kuunda tokeni za ruta (tokeni iliyoundwa kabla ya mabadiliko)",
       "neverUsed": "Haijatumiwa kamwe",
       "noExpiry": "Haikomi",
       "expired": "Ilikomeshwa",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Ruhusa",
         "limitScope": "Punguza kwa baadhi ya ruhusa zangu",
         "scopeHint": "Chagua angalau moja. Tokeni haiwezi kufanya zaidi kuliko wewe, na hupoteza ruhusa mara unapopoteza wewe.",
-        "scopeAllHint": "Tokeni ina ruhusa zote za cheo chako, na hubadilika inapobadilika.",
+        "scopeMcpReadOnlyHint": "Bila uteuzi, tokeni inasoma tu. Ili iweze kubadilisha kitu, weka mipaka kwa tokeni na ujumuishe ruhusa za kuandika.",
         "noPermissions": "Cheo chako hakina ruhusa za kutoa kwa tokeni. Muulize msimamizi.",
         "creatingButton": "Inaundwa…",
         "createButton": "Unda tokeni",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "Mtoa huduma anapokataa ombi kwa sababu za sera ya maudhui (kwa hitilafu au alama ya kukataa katika jibu lake), modeli nyingine ya router hii kwa mtoa huduma tofauti hujaribiwa (zisizozidi mbili). Imezimwa: mteja hupokea kukataa kwa awali. Prompt iliyokataliwa hutumwa kwa modeli mbadala.",
         "moderationFallbackToggle": "Badilisha modeli inapokataliwa na udhibiti",
         "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
-        "keepModelInToolLoopHint": "Wakati modeli inapotumia zana (kwa mfano utafutaji wa wavuti), mteja ndiye anaiendesha na kurudisha matokeo kama ombi jipya, kwa hivyo jibu moja linaweza kuchukua raundi kadhaa. Imewashwa: kila raundi inapelekwa kwa modeli iliyochaguliwa katika raundi ya kwanza, bila routing tena, hivyo jibu halibadilishi modeli katikati na ni haraka zaidi. Ikiwa modeli hiyo haipatikani tena, routing itachagua tena. Imezimwa: kila raundi inapangwa tena na routing na modeli tofauti inaweza kutoa jibu.",
-        "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila raundi",
+        "keepModelInToolLoopHint": "Hatua za zana za kazi moja hubaki kwenye modeli moja, katika itifaki zote, na hivyo kuhifadhi akiba yake ya kidokezo. Imezimwa: kila hatua inaelekezwa upya.",
+        "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila hatua ya zana ya kazi",
         "allowCacheRewrites": "Ruhusu kuandika upya sehemu ya mazungumzo iliyohifadhiwa",
         "allowCacheRewritesHint": "Viboreshaji na compactor vinaweza kuandika upya sehemu ya mazungumzo ambayo tayari imetumwa kwa mtoa huduma mwenye cache ya prompt. Kuandika upya kunavunja cache, kwa hiyo ombi lijalo linalipa bei kamili kwa sehemu hiyo. Zima: sehemu hiyo haiandikwi upya kamwe. Inahitaji ruhusa ya viboreshaji.",
         "allowCacheRewritesToggle": "Ruhusu kuandika upya sehemu iliyohifadhiwa",
@@ -2119,7 +2161,8 @@
           "rolledBack": "Mabadiliko hatua hii iliyozalisha iliyotengeneza upya, kwa sababu onyo ilifika hatua ijayo isiyobadilishwa.",
           "skipped": "Hatua hii haitendesha: {{reason}}",
           "unchanged": "Hatua hii alicha onyo yasiyobadilishwa."
-        }
+        },
+        "skipPromptCache": "ingeandika upya mwanzo wa mazungumzo na akiba ya maelekezo ingepotea"
       },
       "errors": {
         "assignFailed": "Kushindwa kugawia wasifu wa mboreshaji",
@@ -2989,6 +3032,7 @@
           "status": "Hali",
           "circuit": "Mzunguko",
           "errorRate": "Kiwango cha hitilafu (5m)",
+          "toolErrorRate": "Kiwango cha hitilafu na zana (dakika 5)",
           "p95Latency": "P95 kabila (1h)",
           "requests": "Maombi (1h)",
           "lastSuccess": "Mafanikio ya mwisho",
@@ -5008,6 +5052,18 @@
       "testNeedsPassword": "Hifadhi, au andika tena nenosiri la bind, ili kujaribu muunganisho.",
       "groupsAttribute": "Sifa ya vikundi",
       "groupsAttributeHint": "Sifa ya mtumiaji inayoorodhesha vikundi. Acha tupu kwa memberOf. Hupuuzwa wakati DN ya msingi ya vikundi imewekwa."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modeli iko kwenye mapumziko",
+      "excludedTitle": "Imetengwa wakati wa mapumziko",
+      "until": "Hadi",
+      "level": "Upeo",
+      "levels": {
+        "connection": "Muunganisho",
+        "model": "Modeli"
+      }
     }
   }
 }

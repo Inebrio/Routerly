@@ -91,6 +91,7 @@ describe('ROUT-864 texts translated in every locale', () => {
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
   const inScope = (k: string) =>
     /^routers\.general\.form\.(keepModelInToolLoop|allowCacheRewrites|allowCostlierModels)/.test(k) ||
+    k.startsWith('common.trace.toolLoop.') ||
     /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
@@ -399,6 +400,23 @@ describe('decision policy names come from their keys', () => {
         const text = key.split('.').reduce((o, k) => o?.[k], raw) as string;
         for (const ref of wanted) expect(text, `${key} ${ref}`).toContain(`$t(${ref})`);
       }
+    });
+  }
+});
+
+// ROUT-1068: the prompt cache texts (steps editor, trace, preview) are translated in every locale.
+describe('ROUT-1068 prompt cache texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) =>
+    /^common\.(optimizerSteps\.cache|trace\.optimizerCache\.|trace\.optimizerReason\.)|^routers\.optimizer\.preview\.skipPromptCache$/.test(k));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: no prompt cache text left in English`, () => {
+      const loc = read(file);
+      expect(en).toHaveLength(12);
+      expect(en.filter(([k, v]) => loc[k] === v).map(([k]) => k)).toEqual([]);
     });
   }
 });

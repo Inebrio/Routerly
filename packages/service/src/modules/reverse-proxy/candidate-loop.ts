@@ -7,8 +7,8 @@
  * The loop itself carries no usage-tracking or event-emission logic — that stays in each
  * caller's `attempt`/`onExhausted` closures, since it differs per lane (both lanes report a
  * fallback that answered through `fallback-used.ts`, ROUT-1063; only the OpenAI lane emits
- * `routing.no_candidates`, the Anthropic lane does not — decision #8) and per use (the plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop,
- * task 3).
+ * `routing.no_candidates`, the Anthropic lane does not — decision #8) and per use (the
+ * plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop, task 3).
  */
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';

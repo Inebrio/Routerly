@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.",
       "progressOf": "{{loaded}} of {{total}} MB",
       "retry": "Retry",
-      "startFailed": "Failed to start the download"
+      "startFailed": "Failed to start the download",
+      "cacheSafety": {
+        "tail-only": "New messages only",
+        "moves-prefix": "Moves the prefix"
+      },
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -568,14 +573,21 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL extended",
       "model": "Model",
+      "resolvedModel": "Resolved to",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
-      "toolLoopKept": {
-        "title": "Same model during tool use",
-        "text": "Tool results of this turn go to the model chosen at the first round: {{model}}."
+      "toolLoop": {
+        "task": "Task fingerprint",
+        "kept": "The step stays on {{model}}.",
+        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
+        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
+        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
+        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
+        "failedError": "{{model}} returned an error.",
+        "failedBudget": "{{model}} is over its budget."
       },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
@@ -668,6 +680,9 @@
         "skipped": "the decision model was not asked ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Request with tools",
+        "toolCalls": "Calls with tools",
+        "toolErrorRate": "Error rate with tools",
         "window": "Window",
         "expected": "Expected use",
         "used": "Used",
@@ -694,7 +709,8 @@
         "unusable_answer": "the answer could not be used",
         "few_candidates": "fewer than two candidates, nothing to arbitrate",
         "too_many_candidates": "more than {{max}} candidates",
-        "no_signal": "no policy tells the candidates apart"
+        "no_signal": "no policy tells the candidates apart",
+        "cooldown": "the model is cooling down"
       },
       "providerError": "Provider answer",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "optimizerCache": {
+        "title": "Prompt cache",
+        "mode": {
+          "protected": "Prefix kept",
+          "rewrite": "Rewrites allowed"
+        },
+        "reused": "Messages sent as before",
+        "fresh": "New messages",
+        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
+        "no-new-messages": "No new messages: everything had already been sent."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -997,7 +1027,17 @@
           "scope": "Scope",
           "description": "Description",
           "sourceModule": "Source module",
-          "permission": "Permission"
+          "permission": "Permission",
+          "availableTo": "Available to"
+        },
+        "forLabel": "Tools for",
+        "forPlaceholder": "All tools of your role",
+        "emptyToken": "This token exposes no tool.",
+        "tokenExpired": "This token has expired: it can no longer use any tool.",
+        "loadFailed": "Failed to load the tools of this token",
+        "access": {
+          "every-token": "Every MCP token",
+          "scoped-token": "Only tokens with the permission in their scope"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} permission",
       "scopeCount_other": "{{count}} permissions",
       "scopeAll": "All your permissions",
+      "scopeAllReadOnly": "All your permissions, read tools only",
+      "legacyRouterTokens": "Can also create router tokens (token created before the change)",
       "neverUsed": "Never used",
       "noExpiry": "No expiry",
       "expired": "Expired",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Permissions",
         "limitScope": "Limit to some of my permissions",
         "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "scopeMcpReadOnlyHint": "Without a selection the token only reads. To let it change something, limit the token and include the write permissions.",
         "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
         "creatingButton": "Creating…",
         "createButton": "Create token",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "keepModelInToolLoop": "Same model during tool use",
-        "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
-        "keepModelInToolLoopToggle": "Keep the same model for every round",
+        "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
+        "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
         "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
         "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
         "allowCacheRewritesToggle": "Allow rewriting the cached part",
@@ -2119,7 +2161,8 @@
           "rolledBack": "The change this step produced was rolled back, so the prompt reached the next step untouched.",
           "skipped": "This step did not run: {{reason}}",
           "unchanged": "This step left the prompt unchanged."
-        }
+        },
+        "skipPromptCache": "it would rewrite the start of the conversation and lose the prompt cache"
       },
       "errors": {
         "assignFailed": "Failed to assign optimizer profile",
@@ -2989,6 +3032,7 @@
           "status": "Status",
           "circuit": "Circuit",
           "errorRate": "Error rate (5m)",
+          "toolErrorRate": "Tool error rate (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Requests (1h)",
           "lastSuccess": "Last success",
@@ -5009,6 +5053,18 @@
       "testNeedsPassword": "Save, or type the bind password again, to test the connection.",
       "groupsAttribute": "Groups attribute",
       "groupsAttributeHint": "User attribute that lists the groups. Leave empty for memberOf. Ignored when a group base DN is set."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model cooling down",
+      "excludedTitle": "Excluded while cooling down",
+      "until": "Until",
+      "level": "Scope",
+      "levels": {
+        "connection": "Connection",
+        "model": "Model"
+      }
     }
   }
 }

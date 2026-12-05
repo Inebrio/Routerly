@@ -101,12 +101,6 @@ export function normalizeRequestDetailed(request: ChatCompletionRequest, profile
     thinkingDisabled = true;
   }
 
-  const td = profile.toolsDefaults;
-  if (td && Array.isArray(r.tools) && r.tools.length && new RegExp(td.modelPattern).test(upstreamModel)
-    && !td.unlessClientFields.some(f => r[f] !== undefined)) {
-    set(td.set);
-  }
-
   if (profile.dropParams?.length && profile.dropParams.some(p => p in out)) {
     out = Object.fromEntries(Object.entries(out).filter(([k]) => !profile.dropParams!.includes(k)));
   }

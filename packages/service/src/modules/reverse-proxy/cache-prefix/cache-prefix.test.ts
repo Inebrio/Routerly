@@ -33,8 +33,7 @@ function routerWith(id: string, modelIds: string[], extra: Partial<RouterConfig>
   return { id, name: id, tokens: [], members: [], models: modelIds.map((modelId) => ({ modelId })), ...extra } as RouterConfig
 }
 
-// The config files are written directly, not through writeConfig: writeConfig on a file that does
-// not exist yet re-enters the headroom listener and never returns (see QUALITY-DEBT, ROUT-1072).
+// The config files are written directly, so no write listener runs while a test is being set up.
 // The home is isolated per test process (test-setup.ts), so the files are rewritten per test.
 function seed(models: ModelConfig[], router: RouterConfig): void {
   const { instances, connections } = splitModelsIntoInstancesConnections(models)
@@ -198,8 +197,25 @@ describe('cache prefix regression (real /v1/messages pipeline, fake Anthropic up
     expect(fake.requests[2]!.units[violations[0]!.at!]).toContain('"tool_result"')
   })
 
-  it('negative case: an optimizer that condenses earlier turns is reported as a broken prefix', async () => {
+  it('an optimizer that would condense earlier turns is skipped on a provider with prompt cache', async () => {
+    const router = routerWith('r-protected', ['claude-a'], {
+      optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 1 }] },
+    })
+    seed([anthropicModel('claude-a')], router)
+    const app = await appFor(router)
+
+    await runTask(app, 'claude-a')
+    await send(app, followUpRequest('claude-a'))
+    await app.close()
+
+    expect(fake.requests).toHaveLength(TASK_STEPS + 1)
+    expect(JSON.stringify(fake.requests[TASK_STEPS]!.body)).not.toContain('[Condensed earlier context]')
+    expect(prefixViolations(fake.requests)).toEqual([])
+  })
+
+  it('negative case: an optimizer allowed to condense earlier turns is reported as a broken prefix', async () => {
     const router = routerWith('r-optimize', ['claude-a'], {
+      allowCacheRewrites: true,
       optimizers: { steps: [{ id: 'ccr', enabled: true, threshold: 1 }] },
     })
     seed([anthropicModel('claude-a')], router)

@@ -72,7 +72,7 @@ describe('McpTool', () => {
     expect(tool.scope).toBe('read');
     expect(tool.permission).toBe('model:read');
 
-    const result = await tool.handler({}, authCtx);
+    const result = await tool.handler({}, authCtx, { request: async () => ({ status: 200, body: {} }) });
     expect(result.content[0]?.text).toBe(JSON.stringify(['router:read', 'model:read']));
   });
 });

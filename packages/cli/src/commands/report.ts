@@ -5,6 +5,7 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
+import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
 
 /** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
@@ -39,6 +40,8 @@ interface UsageByModel {
   calls: number;
   inputTokens: number;
   outputTokens: number;
+  /** Input tokens served from the provider's prompt cache (subset of inputTokens). */
+  cachedInputTokens?: number;
   /** Calls with no token count from the provider (ROUT-663). */
   unknownTokenCalls?: number;
   cost: number | null;
@@ -76,6 +79,8 @@ interface UsageResponse {
     modelId: string;
     inputTokens: number;
     outputTokens: number;
+    /** Input tokens served from the provider's prompt cache (subset of inputTokens). */
+    cachedInputTokens?: number;
     /** Provider reported no token counts: show n/a, not 0. */
     tokensUnknown?: true;
     cost: number;
@@ -297,7 +302,7 @@ Examples:
 
         console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Cached tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -306,6 +311,8 @@ Examples:
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
             fmtTokens(stats.inputTokens, stats),
+            // Part of the input tokens the provider served from its prompt cache, billed at the cache rate.
+            fmtTokens(stats.cachedInputTokens ?? 0, stats),
             fmtTokens(stats.outputTokens, stats),
             fmtUsd(stats.cost, 6),
           ]);
@@ -384,7 +391,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cached', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -397,7 +404,7 @@ Examples:
           ].join('\n');
           table.push([
             new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, '-', '-',
-            '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+            '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
           ]);
         }
 
@@ -414,6 +421,8 @@ Examples:
             // Same for callType: back then everything tracked was a completion.
             r.callType ?? 'completion',
             r.tokensUnknown ? 'n/a' : r.inputTokens,
+            // Subset of the input tokens read from the provider's prompt cache.
+            r.tokensUnknown ? 'n/a' : (r.cachedInputTokens ?? 0),
             r.tokensUnknown ? 'n/a' : r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,
@@ -558,6 +567,31 @@ Examples:
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);
         if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report tool-loop ── (ROUT-1075)
+  cmd.command('tool-loop <id>')
+    .description('Show what happened to the model of a task on one tool step: kept, released, fallback or failed, with the task fingerprint (needs report:read)')
+    .option('--json', 'Output the trace events as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report tool-loop 3f2b1c4d-...
+  routerly report tool-loop 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: ToolLoopTraceEntry[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const events = (rec.trace ?? []).filter(isToolLoopEvent);
+        if (opts.json) { console.log(JSON.stringify(events.map(e => ({ message: e.message, details: e.details, ...(e.router ? { router: e.router } : {}) })), null, 2)); return; }
+        if (events.length === 0) {
+          console.log(chalk.yellow('No tool loop event on this call (option off for its router, first step of a task, or trace not available).'));
+          return;
+        }
+        for (const e of events) console.log(toolLoopLine(e));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

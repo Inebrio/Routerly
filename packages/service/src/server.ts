@@ -12,6 +12,9 @@ import { anthropicRoutes } from './modules/api-reverse-proxy/anthropic.js';
 import { passthroughHandler } from './modules/api-reverse-proxy/passthrough.js';
 import { routerPassthroughRoutes } from './modules/api-reverse-proxy/router-passthrough.js';
 import { mcpHttpRoutes } from './modules/mcp/http.js';
+import { startStdioServer } from './modules/mcp/stdio.js';
+import { migrateMcpWriteScope } from './modules/tokens/migrate-mcp-write-scope.js';
+import { MCP_TOOLS } from './core/tokens.js';
 import { mcpGatewayHttpRoutes } from './modules/mcp/gateway/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
@@ -25,6 +28,7 @@ import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-secur
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
 import { routersNowPriceCapped } from './modules/routing/profiles/promotion-guard-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
+import { EXPERIMENT_ATTRIBUTION_MIGRATION_ID, migrateExperimentAttribution } from './modules/experiments/attribution-migration.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -217,20 +221,20 @@ export async function startServer() {
 
   const reenabled = await reenableModules();
   if (reenabled.length > 0) {
-    process.stdout.write(`[startup] re-enabled ${reenabled.length} module(s): ${reenabled.join(', ')} (all modules are always active)\n`);
+    console.log(`[startup] re-enabled ${reenabled.length} module(s): ${reenabled.join(', ')} (all modules are always active)`);
   }
 
   const strippedPerms = await migrateRolePermissions();
   if (strippedPerms > 0) {
-    process.stdout.write(`[startup] removed the obsolete modules:manage permission from ${strippedPerms} role/channel record(s)\n`);
+    console.log(`[startup] removed the obsolete modules:manage permission from ${strippedPerms} role/channel record(s)`);
   }
 
   await loadSecret();
   await loadCredentialKey();
   const sso = await migrateSso();
-  if (sso.provider || sso.users) process.stdout.write(`[startup] single sign-on: migrated the old OIDC configuration to the sign-in system "oidc" (${sso.users} account(s))\n`);
+  if (sso.provider || sso.users) console.log(`[startup] single sign-on: migrated the old OIDC configuration to the sign-in system "oidc" (${sso.users} account(s))`);
   const sessions = await migrateRefreshTokens();
-  if (sessions > 0) process.stdout.write(`[startup] sessions: moved ${sessions} refresh token(s) to the list of sessions\n`);
+  if (sessions > 0) console.log(`[startup] sessions: moved ${sessions} refresh token(s) to the list of sessions`);
   const settings = await readConfig('settings');
 
   if (settings.telemetry?.enabled === true) {
@@ -286,7 +290,30 @@ export async function startServer() {
     if (n > 0) console.log(`[startup] compactor: ${n} saved router config(s) marked enabled, they keep running (routers.json backed up)`);
   });
 
-  if (isMcpStdio()) return;
+  // ROUT-1093: write tools need an explicit token scope; unscoped MCP tokens keep the one they could use.
+  await runOnce('mcp-write-scope-rout-1093', async () => {
+    const n = await migrateMcpWriteScope();
+    if (n > 0) console.log(`[startup] MCP: ${n} token(s) without a scope keep create_router_token; other changes need a token with an explicit scope (users.json backed up)`);
+  });
+
+  // ROUT-1121: usage of an experiment token written before the attribution fix gets its variant back, only when it is certain.
+  await runOnce(EXPERIMENT_ATTRIBUTION_MIGRATION_ID, async () => {
+    const { attributed, left, backup } = await migrateExperimentAttribution();
+    if (attributed > 0 || left > 0) console.log(`[startup] experiments: ${attributed} usage record(s) attributed to their variant, ${left} left as they were (variant not unique)${backup ? ` (usage.ndjson backed up: ${backup})` : ''}`);
+  });
+
+  // stdio after routes and migrations: tools call the management API of this server in-process.
+  if (isMcpStdio()) {
+    try {
+      await server.ready();
+      await startStdioServer(server.kernel.container.resolve(MCP_TOOLS), (options) => server.inject(options));
+    } catch (err) {
+      // Timers started by modules would keep a dead session alive: exit, with the reason on stderr.
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exit(1);
+    }
+    return;
+  }
 
   try {
     await server.listen({ port: effectivePort(settings), host: settings.host });

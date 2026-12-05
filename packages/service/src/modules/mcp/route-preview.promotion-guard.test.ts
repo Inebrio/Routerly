@@ -8,7 +8,7 @@ import { ServiceContainer, EventBus, type Token } from '../../core/index.js'
 import { MCP_TOOLS, CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
 import { writeConfig } from '../config/loader.js'
 import { routeRequest } from '../routing/router.js'
-import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { mcpAuthContext, noDispatch } from '../../test-support/mcp-auth.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { mcpModule } from './index.js'
 import { buildMcpServer } from './server.js'
@@ -30,7 +30,7 @@ async function preview(permissions: Permission[]) {
   for (const t of others) rt.container.register(t, {} as never)
   rt.container.register(ROUTER, { routeRequest })
   await mcpModule.start?.(rt)
-  const server = buildMcpServer(rt.container.resolve(MCP_TOOLS), rt.container)
+  const server = buildMcpServer(rt.container.resolve(MCP_TOOLS), noDispatch)
   const sent: any[] = []
   const transport: any = { async start() {}, async send(m: unknown) { sent.push(m) }, async close() {} }
   await server.connect(transport)

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} er ikke lastet ned, så dette steget hoppes over for hver forespørsel. Last det ned, eller velg ett som er.",
       "progressOf": "{{loaded}} av {{total}} MB",
       "retry": "Prøv igjen",
-      "startFailed": "Kunne ikke starte nedlastingen"
+      "startFailed": "Kunne ikke starte nedlastingen",
+      "cacheSafety": {
+        "tail-only": "Bare nye meldinger",
+        "moves-prefix": "Flytter prefikset"
+      },
+      "cacheHint": "På modeller med ledetekstbuffer hoppes trinn som flytter prefikset over, med mindre ruteren tillater omskriving av bufferen."
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -568,14 +573,21 @@
       "cacheHit": "HURTIGLAGRINGSTREFF",
       "ttlExtended": "TTL forlenget",
       "model": "Modell",
+      "resolvedModel": "Løst til",
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
-      "toolLoopKept": {
-        "title": "Samme modell under bruk av verktøy",
-        "text": "Verktøyresultater i denne runden går til modellen som ble valgt i første runde: {{model}}."
+      "toolLoop": {
+        "task": "Oppgavens fingeravtrykk",
+        "kept": "Trinnet blir på {{model}}.",
+        "releasedNoMemory": "Ingen modell husket for oppgaven (ingenting lagret, eller ubrukt i over 1 time): rutet på nytt.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller utelukket av personvern, robusthet, grenser eller pristaket): rutet på nytt.",
+        "releasedNoAnchor": "Brukermeldingen som åpner oppgaven mangler: ingenting huskes.",
+        "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
+        "failedError": "{{model}} returnerte en feil.",
+        "failedBudget": "{{model}} har overskredet budsjettet sitt."
       },
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
       "policyScores": "POLICYPOENGSUM",
@@ -668,6 +680,9 @@
         "skipped": "beslutningsmodellen ble ikke spurt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Forespørsel med verktøy",
+        "toolCalls": "Kall med verktøy",
+        "toolErrorRate": "Feilrate med verktøy",
         "window": "Vindu",
         "expected": "Forventet bruk",
         "used": "Brukt",
@@ -694,7 +709,8 @@
         "unusable_answer": "svaret kunne ikke brukes",
         "few_candidates": "færre enn to kandidater, ingenting å avgjøre",
         "too_many_candidates": "flere enn {{max}} kandidater",
-        "no_signal": "ingen policy skiller kandidatene fra hverandre"
+        "no_signal": "ingen policy skiller kandidatene fra hverandre",
+        "cooldown": "modellen er i pause"
       },
       "providerError": "Leverandørens svar",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "optimizerCache": {
+        "title": "Ledetekstbuffer",
+        "mode": {
+          "protected": "Prefikset beholdt",
+          "rewrite": "Omskriving tillatt"
+        },
+        "reused": "Meldinger sendt som før",
+        "fresh": "Nye meldinger",
+        "mayBeLost": "Denne ruteren tillater omskriving av bufferen: det bufrede prefikset kan gå tapt."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Hoppet over for å beholde ledetekstbufferen: dette trinnet skriver om starten av samtalen.",
+        "no-new-messages": "Ingen nye meldinger: alt var allerede sendt."
       },
       "promotionGuard": {
         "title": "Ingen oppgradering",
@@ -997,7 +1027,17 @@
           "scope": "Omfang",
           "description": "Beskrivelse",
           "sourceModule": "Kildemodul",
-          "permission": "Tillatelse"
+          "permission": "Tillatelse",
+          "availableTo": "Tilgjengelig for"
+        },
+        "forLabel": "Verktøy for",
+        "forPlaceholder": "Alle verktøyene i rollen din",
+        "emptyToken": "Dette tokenet gir ingen verktøy.",
+        "tokenExpired": "Dette tokenet er utløpt: det kan ikke lenger bruke noe verktøy.",
+        "loadFailed": "Kunne ikke laste verktøyene for dette tokenet",
+        "access": {
+          "every-token": "Alle MCP-tokener",
+          "scoped-token": "Bare tokener med tillatelsen i omfanget"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} tillatelse",
       "scopeCount_other": "{{count}} tillatelser",
       "scopeAll": "Alle dine tillatelser",
+      "scopeAllReadOnly": "Alle tillatelsene dine, bare leseverktøy",
+      "legacyRouterTokens": "Kan også opprette ruter-tokener (token laget før endringen)",
       "neverUsed": "Aldri brukt",
       "noExpiry": "Ingen utløpsdato",
       "expired": "Utløpt",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Tillatelser",
         "limitScope": "Begrens til noen av mine tillatelser",
         "scopeHint": "Velg minst én. Tokenet kan aldri gjøre mer enn deg, og mister en tillatelse så snart du mister den.",
-        "scopeAllHint": "Tokenet har alle tillatelsene til rollen din, og følger med når den endres.",
+        "scopeMcpReadOnlyHint": "Uten et valg kan tokenet bare lese. For å la det endre noe må du begrense tokenet og ta med skrivetillatelsene.",
         "noPermissions": "Rollen din har ingen tillatelser å gi videre til et token. Kontakt en administrator.",
         "creatingButton": "Oppretter…",
         "createButton": "Opprett token",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "Når en leverandør avviser en forespørsel av hensyn til innholdspolicyen (med en feil eller en avvisningsmarkør i svaret), prøves en annen modell i denne routeren hos en annen leverandør (maks. to). Av: klienten mottar den opprinnelige avvisningen. Den avviste prompten sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Bytt modell ved modereringsavvisning",
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
-        "keepModelInToolLoopHint": "Når modellen bruker et verktøy (for eksempel et nettsøk), kjører klienten dette og sender resultatet tilbake som en ny forespørsel, så et svar kan ta flere runder. På: hver runde går til modellen som ble valgt i første runde, uten ny ruting, så svaret bytter ikke modell halvveis og blir raskere. Hvis den modellen ikke lenger er tilgjengelig, velger rutingen på nytt. Av: hver runde rutes på nytt og en annen modell kan svare.",
-        "keepModelInToolLoopToggle": "Bruk samme modell i alle runder",
+        "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
+        "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
         "allowCacheRewrites": "Tillat omskriving av den bufrede delen av samtalen",
         "allowCacheRewritesHint": "Optimaliseringsverktøy og kompaktoren kan skrive om den delen av samtalen som allerede er sendt til en leverandør med promptbuffer. Omskrivingen bryter bufferen, så neste forespørsel betaler full pris for den delen. Av: den delen skrives aldri om. Krever tillatelsen for optimaliseringsverktøy.",
         "allowCacheRewritesToggle": "Tillat omskriving av den bufrede delen",
@@ -2119,7 +2161,8 @@
           "rolledBack": "Endringen dette trinnet produserte ble rullet tilbake, så meldingen nådde neste trinn uendret.",
           "skipped": "Dette trinnet kjørte ikke: {{reason}}",
           "unchanged": "Dette trinnet gjorde ikke meldingen uendret."
-        }
+        },
+        "skipPromptCache": "det ville skrive om starten av samtalen, og ledetekstbufferen ville gå tapt"
       },
       "errors": {
         "assignFailed": "Kunne ikke tildele optimisator-profil",
@@ -2989,6 +3032,7 @@
           "status": "Status",
           "circuit": "Krets",
           "errorRate": "Feilfrekvens (5m)",
+          "toolErrorRate": "Feilrate med verktøy (5 min)",
           "p95Latency": "P95 latens (1t)",
           "requests": "Forespørsler (1t)",
           "lastSuccess": "Sist vellykket",
@@ -5008,6 +5052,18 @@
       "testNeedsPassword": "Lagre, eller skriv inn bind-passordet på nytt, for å teste tilkoblingen.",
       "groupsAttribute": "Gruppeattributt",
       "groupsAttributeHint": "Brukerattributt som lister gruppene. La stå tomt for memberOf. Ignoreres når det er angitt et basis-DN for grupper."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell i pause",
+      "excludedTitle": "Utelukket under pausen",
+      "until": "Til",
+      "level": "Omfang",
+      "levels": {
+        "connection": "Tilkobling",
+        "model": "Modell"
+      }
     }
   }
 }

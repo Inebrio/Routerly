@@ -77,7 +77,8 @@ export class CustomAdapter implements ProviderAdapter {
       },
       // `stream` stays exactly as the client sent it.
       body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel }),
-      signal: AbortSignal.timeout(model.timeout ?? 60000),
+      // The caller's signal (e.g. a routing policy attempt out of time) cancels the request before the model timeout.
+      signal: opts?.signal ? AbortSignal.any([AbortSignal.timeout(model.timeout ?? 60000), opts.signal]) : AbortSignal.timeout(model.timeout ?? 60000),
     });
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {

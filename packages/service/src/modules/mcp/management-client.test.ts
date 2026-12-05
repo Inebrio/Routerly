@@ -1,0 +1,279 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import Fastify, { type FastifyInstance } from 'fastify'
+import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
+
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn() }))
+vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
+
+import { readConfig, updateConfig } from '../config/loader.js'
+import { logAudit } from '../audit/logger.js'
+import { ServiceContainer, type Token } from '../../core/index.js'
+import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
+import { apiRoutes } from '../api/api.js'
+import { hashToken } from '../tokens/tokens.js'
+import { mcpModule } from './index.js'
+import { mcpHttpRoutes } from './http.js'
+import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
+import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+
+/** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
+
+const mockAudit = vi.mocked(logAudit)
+
+const FULL_ROUTER = {
+  id: 'support', name: 'support', members: [],
+  models: [{ modelId: 'openai/gpt-4o' }],
+  tokens: [{ id: 'rt1', token: 'sk-rt-plaintext-router-secret', tokenSnippet: 'sk-rt-plai', createdAt: '2026-01-01T00:00:00.000Z' }],
+  policies: [{ type: 'cheapest', enabled: true }],
+  routingModelId: 'openai/gpt-4o-mini',
+  keepModelInToolLoop: true,
+  optimizersEnabled: true,
+  optimizers: { steps: [] },
+  compactor: { enabled: true },
+  callConfig: { timeoutMs: 5000 },
+}
+const ROUTERS = [FULL_ROUTER, { id: 'research', name: 'research', members: [], models: [], tokens: [] }]
+const ROLES = [{ id: 'blind', name: 'blind', permissions: ['model:read'] as Permission[] }]
+
+const raw = (name: string) => `sk-rt-mcp-${name}`
+const token = (name: string, over: Partial<AccessToken> = {}): AccessToken => ({
+  id: name, name, audience: 'mcp', tokenHash: hashToken(raw(name)), tokenSnippet: name, createdAt: '2026-01-01T00:00:00.000Z', ...over,
+})
+const user = (id: string, roleId: string, tokens: AccessToken[], routerIds: string[] = []) =>
+  ({ id, email: `${id}@x`, passwordHash: 'x', roleId, routerIds, accessTokens: tokens }) as UserConfig
+
+let users: UserConfig[]
+const freshUsers = () => [
+  user('admin', 'admin', [
+    token('admin'),
+    token('admin-read', { permissions: ['router:read'] }),
+    token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
+  ]),
+  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
+  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
+  user('blind', 'blind', [token('blind')]),
+  user('assigned', 'viewer', [token('assigned')], ['research']),
+]
+
+let app: FastifyInstance
+beforeEach(async () => {
+  vi.clearAllMocks()
+  users = freshUsers()
+  const read = async (key: string) =>
+    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'settings' ? {} : []
+  vi.mocked(readConfig).mockImplementation(read as never)
+  vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => mutate(await read(key))) as never)
+
+  const rt = { container: new ServiceContainer(), events: { emit: () => {} } as never }
+  await mcpModule.register(rt as never)
+  for (const t of [CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE] as Token<unknown>[]) rt.container.register(t, {} as never)
+  await mcpModule.start?.(rt as never)
+  app = Fastify({ logger: false })
+  app.decorate('kernel', { container: rt.container } as never)
+  await app.register(apiRoutes)
+  await app.register(mcpHttpRoutes)
+  await app.ready()
+})
+afterEach(() => app.close())
+
+async function rpc(name: string, method: string, params: object = {}) {
+  const res = await app.inject({
+    method: 'POST', url: '/mcp',
+    headers: { authorization: `Bearer ${raw(name)}`, accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
+    payload: { jsonrpc: '2.0', id: 1, method, params },
+  })
+  return res.json().result
+}
+const call = async (name: string, tool: string, args: object = {}) => {
+  const r = await rpc(name, 'tools/call', { name: tool, arguments: args })
+  return { isError: r.isError === true, text: r.content[0].text as string }
+}
+const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tools/list')).tools.map((t: { name: string }) => t.name)
+const WRITES = ['create_router_token', 'toggle_model']
+const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
+const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
+
+describe('tools/list by role and token scope', () => {
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s without write scope sees no write tool', async (name) => {
+    const names = await listed(name)
+    expect(names).toContain('get_router_config')
+    expect(names.filter((n) => WRITES.includes(n))).toEqual([])
+  })
+  it.each(['admin', 'operator', 'viewer'])('%s reads profiles', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(NEW_READS))
+  })
+  it.each(['admin-write', 'operator-write'])('%s with a write scope sees both write tools', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(WRITES))
+  })
+  it('a viewer never gets write tools, whatever the scope says', async () => {
+    expect(await listed('viewer-write')).toEqual([])
+  })
+  it('a role without router:read and profiles:read sees none of the new tools', async () => {
+    expect((await listed('blind')).filter((n) => NEW_READS.includes(n))).toEqual([])
+  })
+})
+
+describe('get_router_config', () => {
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s gets the whole configuration and no secret', async (name) => {
+    const res = await call(name, 'get_router_config', { routerId: 'support' })
+    expect(res.isError).toBe(false)
+    const config = JSON.parse(res.text)
+    for (const key of ['models', 'policies', 'effectiveRouting', 'optimizers', 'compactor', 'callConfig', 'routingModelId']) expect(config).toHaveProperty(key)
+    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true })
+    expect(res.text).not.toContain('sk-rt-plaintext-router-secret')
+  })
+
+  it('records exactly one token use and never logs the internal key', async () => {
+    await call('admin', 'get_router_config', { routerId: 'support' })
+    expect(actions('access_token:use')).toHaveLength(1)
+    expect(JSON.stringify(mockAudit.mock.calls)).not.toContain(INTERNAL_KEY_PREFIX)
+  })
+
+  it('is an isError with an audit entry for a role without router:read', async () => {
+    const res = await call('blind', 'get_router_config', { routerId: 'support' })
+    expect(res).toMatchObject({ isError: true })
+    expect(res.text).toContain('router:read')
+    expect(actions('mcp:get_router_config')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it('does not find a router the owner is not assigned to', async () => {
+    const res = await call('assigned', 'get_router_config', { routerId: 'support' })
+    expect(res).toMatchObject({ isError: true })
+    expect(res.text).toContain('Router not found or not accessible')
+    expect((await call('assigned', 'get_router_config')).isError).toBe(false)
+  })
+
+  it('keeps concurrent callers apart', async () => {
+    const [a, b] = await Promise.all([call('admin', 'get_router_config', { routerId: 'support' }), call('blind', 'list_profiles'), ])
+    expect(a.isError).toBe(false)
+    expect(b.isError).toBe(true)
+    const results = await Promise.all(['admin', 'assigned', 'viewer', 'assigned'].map((n) => call(n, 'get_router_config', { routerId: 'research' })))
+    expect(results.every((r) => !r.isError && JSON.parse(r.text).id === 'research')).toBe(true)
+  })
+})
+
+describe('list_profiles and get_profile', () => {
+  it('lists a short view, filtered by kind, and reads one in full', async () => {
+    const list = JSON.parse((await call('viewer', 'list_profiles', { kind: 'routing' })).text)
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.every((p: any) => p.kind === 'routing' && !('policies' in p))).toBe(true)
+    const one = JSON.parse((await call('viewer', 'get_profile', { id: list[0].id })).text)
+    expect(one).toHaveProperty('policies')
+  })
+
+  it('reports API errors with status and code', async () => {
+    expect((await call('viewer', 'get_profile', { id: 'nope' })).text).toBe('404 profile_not_found: Profile not found')
+    expect((await call('viewer', 'list_profiles', { kind: 'wrong' })).text).toContain('400 invalid_kind')
+    expect((await call('viewer', 'get_profile', { id: '..' })).isError).toBe(true)
+    expect((await call('viewer', 'get_profile', { id: 'a/b?c' })).text).toContain('404')
+  })
+
+  it.each(['list_profiles', 'get_profile'])('%s is refused without profiles:read', async (tool) => {
+    const res = await call('blind', tool, { id: 'x' })
+    expect(res.text).toContain('profiles:read')
+    expect(actions(`mcp:${tool}`)[0]).toMatchObject({ result: 'forbidden' })
+  })
+})
+
+describe('write tools', () => {
+  it('refuses an unscoped admin token and tells what to do', async () => {
+    const res = await call('admin', 'create_router_token', { routerId: 'support' })
+    expect(res.text).toContain('no explicit permission scope')
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+  it('runs with a scoped token', async () => {
+    expect((await call('operator-write', 'create_router_token', { routerId: 'support' })).isError).toBe(false)
+  })
+  it('refuses a viewer', async () => {
+    expect((await call('viewer-write', 'toggle_model', { routerId: 'support', modelId: 'openai/gpt-4o' })).isError).toBe(true)
+  })
+})
+
+describe('internal key', () => {
+  const forged = `${INTERNAL_KEY_PREFIX}${'a'.repeat(64)}`
+
+  it.each(['/api/routers', '/api/routers/support', '/api/profiles'])('401 from outside on %s', async (url) => {
+    expect((await app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${forged}` } })).statusCode).toBe(401)
+  })
+
+  it('401 on /mcp', async () => {
+    expect((await app.inject({ method: 'POST', url: '/mcp', headers: { authorization: `Bearer ${forged}` }, payload: {} })).statusCode).toBe(401)
+  })
+
+  it('cannot be replayed, also from inside the call that carried it', async () => {
+    let seen = ''
+    const statuses: number[] = []
+    const dispatch: McpDispatch = async (opts) => {
+      seen = String((opts.headers as Record<string, string>)['authorization'])
+      const first = await app.inject(opts)
+      statuses.push(first.statusCode, (await app.inject(opts)).statusCode)
+      return first
+    }
+    await createManagementClient(dispatch, ctxOf('admin'), { allowWrite: false }).request('GET', '/api/routers')
+    statuses.push((await app.inject({ method: 'GET', url: '/api/routers', headers: { authorization: seen } })).statusCode)
+    expect(statuses).toEqual([200, 401, 401])
+  })
+
+  it('is bound to the method and url it was minted for', async () => {
+    const dispatch: McpDispatch = async (opts) => app.inject({ ...opts, url: '/api/profiles' })
+    expect((await createManagementClient(dispatch, ctxOf('admin'), { allowWrite: false }).request('GET', '/api/routers')).status).toBe(401)
+    expect(consumeInternalKey(forged, 'GET', '/api/routers')).toBeNull()
+  })
+})
+
+function ctxOf(name: string) {
+  const owner = users.find((u) => u.accessTokens!.some((t) => t.id === name))!
+  return mcpAuthContext({ user: { id: owner.id, email: owner.email, roleId: owner.roleId }, token: owner.accessTokens!.find((t) => t.id === name)! })
+}
+const client = (name: string, allowWrite = false) => createManagementClient((o) => app.inject(o), ctxOf(name), { allowWrite })
+
+describe('management client rules', () => {
+  it('resolves the identity again on every call: revocation, expiry, suspension and downgrade apply at once', async () => {
+    const api = client('admin')
+    expect((await api.request('GET', '/api/routers')).status).toBe(200)
+    users[0]!.roleId = 'blind'
+    expect((await api.request('GET', '/api/routers')).status).toBe(403)
+    users[0]!.suspendedAt = '2026-01-01T00:00:00.000Z'
+    expect((await api.request('GET', '/api/routers')).status).toBe(401)
+    delete users[0]!.suspendedAt
+    users[0]!.accessTokens = []
+    expect((await api.request('GET', '/api/routers')).status).toBe(401)
+  })
+
+  it.each(['/api/me', '/api/me/access-tokens', '/api/auth/login', '/api/setup/status', '/v1/models', '/api/routers/..', '/api/profiles/%2e%2E', '/api/routers?x=1'])(
+    'refuses %s', async (path) => {
+      await expect(client('admin').request('GET', path)).rejects.toThrow(/cannot call/)
+    })
+
+  it('lets only write tools send anything but GET', async () => {
+    await expect(client('admin').request('POST', '/api/routers', { body: {} })).rejects.toThrow(/read tool/)
+    // The token's scope still decides on the route.
+    expect((await client('admin-read', true).request('POST', '/api/routers', { body: { name: 'n' } })).status).toBe(403)
+  })
+})
+
+describe('GET /api/routers/:id', () => {
+  const get = (name: string, id: string) => client(name).request('GET', `/api/routers/${id}`)
+  it('answers 200 with router:read, 403 without it', async () => {
+    expect((await get('viewer', 'support')).status).toBe(200)
+    expect((await get('blind', 'support')).status).toBe(403)
+  })
+  it('403 router_not_assigned outside the owner assignment, 404 for an unknown id', async () => {
+    expect((await get('assigned', 'support')).body).toMatchObject({ error: 'router_not_assigned' })
+    expect((await get('admin', 'ghost')).body).toMatchObject({ error: 'router_not_found' })
+  })
+  it('lists token metadata only to who may see tokens, never the value', async () => {
+    const own = JSON.stringify((await get('admin-write', 'support')).body)
+    expect(own).toContain('sk-rt-plai')
+    expect(own).not.toContain('sk-rt-plaintext-router-secret')
+    expect(((await get('blind', 'support')).body as any).tokens).toBeUndefined()
+  })
+})
+
+describe('GET /api/profiles/:id', () => {
+  it('answers 403 without profiles:read', async () => {
+    expect((await client('blind').request('GET', '/api/profiles/x')).status).toBe(403)
+    expect((await client('viewer').request('GET', '/api/profiles/x')).status).toBe(404)
+  })
+})

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} chưa được tải xuống, vì vậy bước này bị bỏ qua trong mỗi yêu cầu. Hãy tải xuống hoặc chọn một điểm kiểm tra khác.",
       "progressOf": "{{loaded}} trong {{total}} MB",
       "retry": "Thử lại",
-      "startFailed": "Không thể bắt đầu tải xuống"
+      "startFailed": "Không thể bắt đầu tải xuống",
+      "cacheSafety": {
+        "tail-only": "Chỉ tin nhắn mới",
+        "moves-prefix": "Làm dịch tiền tố"
+      },
+      "cacheHint": "Với mô hình có bộ nhớ đệm prompt, các bước làm dịch tiền tố sẽ bị bỏ qua trừ khi router cho phép ghi lại bộ nhớ đệm."
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -568,14 +573,21 @@
       "cacheHit": "BẮT ĐƯỢC CACHE",
       "ttlExtended": "TTL được mở rộng",
       "model": "Mô hình",
+      "resolvedModel": "Phân giải thành",
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
-      "toolLoopKept": {
-        "title": "Cùng một mô hình trong khi dùng công cụ",
-        "text": "Kết quả công cụ của lượt này được gửi tới mô hình đã chọn ở vòng đầu: {{model}}."
+      "toolLoop": {
+        "task": "Dấu vân tay tác vụ",
+        "kept": "Bước này vẫn ở {{model}}.",
+        "releasedNoMemory": "Không có mô hình nào được ghi nhớ cho tác vụ (chưa lưu gì, hoặc không dùng quá 1 giờ): đã định tuyến lại.",
+        "releasedNotEligible": "{{model}} không thể phục vụ (đã bị xóa, hoặc bị loại do quyền riêng tư, khả năng phục hồi, giới hạn hoặc trần giá): đã định tuyến lại.",
+        "releasedNoAnchor": "Thiếu tin nhắn người dùng mở đầu tác vụ: không ghi nhớ gì.",
+        "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
+        "failedError": "{{model}} trả về lỗi.",
+        "failedBudget": "{{model}} đã vượt ngân sách."
       },
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "policyScores": "ĐIỂM CHÍNH SÁCH",
@@ -668,6 +680,9 @@
         "skipped": "không hỏi mô hình quyết định ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Yêu cầu có công cụ",
+        "toolCalls": "Lượt gọi có công cụ",
+        "toolErrorRate": "Tỷ lệ lỗi với công cụ",
         "window": "Cửa sổ",
         "expected": "Dự kiến sử dụng",
         "used": "Đã sử dụng",
@@ -694,7 +709,8 @@
         "unusable_answer": "không thể dùng câu trả lời",
         "few_candidates": "ít hơn hai ứng viên, không có gì để phân xử",
         "too_many_candidates": "hơn {{max}} ứng viên",
-        "no_signal": "không chính sách nào phân biệt được các ứng viên"
+        "no_signal": "không chính sách nào phân biệt được các ứng viên",
+        "cooldown": "mô hình đang tạm nghỉ"
       },
       "providerError": "Phản hồi của nhà cung cấp",
       "compat": {
@@ -748,6 +764,20 @@
         "routerResponse": "Phản hồi của router",
         "modelRequest": "Yêu cầu tới mô hình",
         "modelResponse": "Phản hồi của mô hình"
+      },
+      "optimizerCache": {
+        "title": "Bộ nhớ đệm prompt",
+        "mode": {
+          "protected": "Giữ nguyên tiền tố",
+          "rewrite": "Cho phép ghi lại"
+        },
+        "reused": "Tin nhắn gửi như trước",
+        "fresh": "Tin nhắn mới",
+        "mayBeLost": "Router này cho phép ghi lại bộ nhớ đệm: tiền tố đã lưu đệm có thể bị mất."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Bỏ qua để giữ bộ nhớ đệm prompt: bước này viết lại phần đầu cuộc trò chuyện.",
+        "no-new-messages": "Không có tin nhắn mới: mọi thứ đã được gửi."
       },
       "promotionGuard": {
         "title": "Không nâng cấp",
@@ -997,7 +1027,17 @@
           "scope": "Phạm vi",
           "description": "Mô tả",
           "sourceModule": "Mô-đun nguồn",
-          "permission": "Quyền"
+          "permission": "Quyền",
+          "availableTo": "Dùng được cho"
+        },
+        "forLabel": "Công cụ cho",
+        "forPlaceholder": "Mọi công cụ của vai trò của bạn",
+        "emptyToken": "Token này không cung cấp công cụ nào.",
+        "tokenExpired": "Token này đã hết hạn: không thể dùng công cụ nào nữa.",
+        "loadFailed": "Không tải được công cụ của token này",
+        "access": {
+          "every-token": "Mọi token MCP",
+          "scoped-token": "Chỉ token có quyền trong phạm vi"
         }
       },
       "connect": {
@@ -1075,6 +1115,8 @@
       "scopeCount_one": "{{count}} quyền",
       "scopeCount_other": "{{count}} quyền",
       "scopeAll": "Tất cả các quyền của bạn",
+      "scopeAllReadOnly": "Mọi quyền của bạn, chỉ công cụ đọc",
+      "legacyRouterTokens": "Cũng có thể tạo token của router (token được tạo trước thay đổi)",
       "neverUsed": "Chưa từng sử dụng",
       "noExpiry": "Không hết hạn",
       "expired": "Đã hết hạn",
@@ -1118,7 +1160,7 @@
         "scopeLabel": "Quyền",
         "limitScope": "Giới hạn trong một số quyền của tôi",
         "scopeHint": "Chọn ít nhất một. Token không bao giờ được vượt quá quyền của bạn, và sẽ mất quyền ngay khi bạn mất nó.",
-        "scopeAllHint": "Token có tất cả quyền của vai trò của bạn và sẽ thay đổi khi vai trò thay đổi.",
+        "scopeMcpReadOnlyHint": "Nếu không chọn gì, token chỉ đọc. Để cho phép nó thay đổi, hãy giới hạn token và thêm các quyền ghi.",
         "noPermissions": "Vai trò của bạn không có quyền để cấp cho token. Vui lòng hỏi quản trị viên.",
         "creatingButton": "Đang tạo…",
         "createButton": "Tạo token",
@@ -1954,8 +1996,8 @@
         "moderationFallbackHint": "Khi một nhà cung cấp từ chối yêu cầu vì lý do chính sách nội dung (bằng một lỗi hoặc dấu hiệu từ chối trong câu trả lời), một mô hình khác của router này ở nhà cung cấp khác sẽ được thử (tối đa hai). Tắt: client nhận lời từ chối ban đầu. Prompt bị từ chối sẽ được gửi tới mô hình thay thế.",
         "moderationFallbackToggle": "Đổi mô hình khi bị kiểm duyệt từ chối",
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
-        "keepModelInToolLoopHint": "Khi mô hình sử dụng một công cụ (ví dụ tìm kiếm web), khách hàng chạy công cụ đó và gửi kết quả trở lại như một yêu cầu mới, vì vậy một câu trả lời có thể cần nhiều vòng. Bật: mỗi vòng sẽ được gửi đến mô hình đã được chọn ở vòng đầu, không định tuyến lại, nên câu trả lời không đổi sang mô hình khác giữa chừng và nhanh hơn. Nếu mô hình đó không còn sẵn có, định tuyến sẽ chọn lại. Tắt: mỗi vòng được định tuyến lại và có thể có một mô hình khác trả lời.",
-        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi vòng",
+        "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
+        "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
         "allowCacheRewrites": "Cho phép viết lại phần hội thoại đã được lưu cache",
         "allowCacheRewritesHint": "Bộ tối ưu hóa và bộ nén có thể viết lại phần hội thoại đã gửi tới nhà cung cấp có prompt cache. Việc viết lại làm hỏng cache, nên yêu cầu sau sẽ trả giá đầy đủ cho phần đó. Tắt: phần đó không bao giờ bị viết lại. Cần quyền của bộ tối ưu hóa.",
         "allowCacheRewritesToggle": "Cho phép viết lại phần đã cache",
@@ -2119,7 +2161,8 @@
           "rolledBack": "Thay đổi mà bước này tạo ra đã được khôi phục, vì vậy lời nhắc đã tiếp cận bước tiếp theo không thay đổi.",
           "skipped": "Bước này không chạy: {{reason}}",
           "unchanged": "Bước này để nhắc không thay đổi."
-        }
+        },
+        "skipPromptCache": "bước này sẽ viết lại phần đầu cuộc trò chuyện và làm mất bộ nhớ đệm prompt"
       },
       "errors": {
         "assignFailed": "Không thể gán hồ sơ trình tối ưu hóa",
@@ -2989,6 +3032,7 @@
           "status": "Trạng thái",
           "circuit": "Mạch",
           "errorRate": "Tỷ lệ lỗi (5m)",
+          "toolErrorRate": "Tỷ lệ lỗi với công cụ (5 phút)",
           "p95Latency": "Độ trễ P95 (1h)",
           "requests": "Yêu cầu (1h)",
           "lastSuccess": "Thành công lần cuối",
@@ -5008,6 +5052,18 @@
       "testNeedsPassword": "Lưu, hoặc nhập lại mật khẩu bind, để kiểm tra kết nối.",
       "groupsAttribute": "Thuộc tính nhóm",
       "groupsAttributeHint": "Thuộc tính người dùng liệt kê các nhóm. Để trống để dùng memberOf. Bị bỏ qua khi đã đặt DN cơ sở của nhóm."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Mô hình đang tạm nghỉ",
+      "excludedTitle": "Bị loại trừ trong thời gian nghỉ",
+      "until": "Đến",
+      "level": "Phạm vi",
+      "levels": {
+        "connection": "Kết nối",
+        "model": "Mô hình"
+      }
     }
   }
 }
