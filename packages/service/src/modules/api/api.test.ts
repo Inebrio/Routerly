@@ -16925,7 +16925,7 @@ describe('router keepModelInToolLoop state and permissions (ROUT-1075)', () => {
     { id: 'none', name: 'None', permissions: ['report:read'] },
   ]
   const userWith = (roleId: string) => ({ id: `${roleId}-id`, email: `${roleId}@x.com`, passwordHash: '$2b$12$h', roleId, routerIds: [] })
-  const call = async (method: 'GET' | 'PUT', user: any, payload?: unknown, stored: Record<string, unknown> = {}) => {
+  const call = async (method: 'GET' | 'PUT' | 'POST', user: any, payload?: unknown, stored: Record<string, unknown> = {}) => {
     setupAdminAuth()
     mockVerifyToken.mockReturnValue({ sub: user.id } as any)
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -16937,7 +16937,7 @@ describe('router keepModelInToolLoop state and permissions (ROUT-1075)', () => {
     mockWriteConfig.mockReset()
     mockWriteConfig.mockResolvedValue(undefined)
     const app = await buildApp()
-    const res = await app.inject({ method, url: method === 'GET' ? '/api/routers' : '/api/routers/r1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, ...(payload === undefined ? {} : { payload: JSON.stringify(payload) }) })
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, ...(payload === undefined ? {} : { payload: JSON.stringify(payload) }) })
     await app.close()
     return res
   }
@@ -16945,6 +16945,17 @@ describe('router keepModelInToolLoop state and permissions (ROUT-1075)', () => {
   it('GET always reports a boolean: false for a router that never set it (default off), true when stored', async () => {
     expect((await call('GET', adminUser)).json()[0].keepModelInToolLoop).toBe(false)
     expect((await call('GET', adminUser, undefined, { keepModelInToolLoop: true })).json()[0].keepModelInToolLoop).toBe(true)
+  })
+
+  it('POST states it too: a new router reads false, and POST does not take the field', async () => {
+    const plain = await call('POST', adminUser, { name: 'New', models: [] })
+    expect(plain.statusCode).toBe(201)
+    expect(plain.json().keepModelInToolLoop).toBe(false)
+    const asked = await call('POST', adminUser, { name: 'Asked', models: [], keepModelInToolLoop: true })
+    expect(asked.statusCode).toBe(201)
+    expect(asked.json().keepModelInToolLoop).toBe(false)
+    const written = mockWriteConfig.mock.calls.filter(c => c[0] === 'routers').at(-1)![1] as any[]
+    expect(written.find(r => r.name === 'Asked')).not.toHaveProperty('keepModelInToolLoop')
   })
 
   it('router:read reads the state (admin, operator, viewer); a role without it gets 403', async () => {

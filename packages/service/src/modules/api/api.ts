@@ -2010,6 +2010,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       kind,
       optimizersEnabled: createdRouter.optimizersEnabled === true,
       securityEnabled: createdRouter.securityEnabled === true,
+      // ROUT-1075: stated like on GET and PUT; POST does not take it, so a new router reads false.
+      keepModelInToolLoop: createdRouter.keepModelInToolLoop === true,
       allowCacheRewrites: createdRouter.allowCacheRewrites === true,
       allowCostlierModels: createdRouter.allowCostlierModels === true,
       ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
