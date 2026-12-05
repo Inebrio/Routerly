@@ -37,6 +37,7 @@ Everything lives under the installing user's home directory.
     ├── audit.json        # Audit log
     ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
+    ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -71,6 +72,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── audit.json
     ├── tool-loop.json
     ├── reasoning-replay.json
+    ├── quota-alert-state.json
     └── update-announcement.json
 ```
 
@@ -318,6 +320,16 @@ The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](.
 | `model` | `string` | The model id that answered the round |
 | `call` | `object \| null` | Tier, source and settings of the call decision of the first round; `null` without a call configuration |
 | `ts` | `number` | Epoch milliseconds of the last use; older than one hour = expired |
+
+---
+
+## data/quota-alert-state.json {#data-quota-alert-state}
+
+For each router, the start of the last UTC hour for which [`budget.quota_consumption_high`](../concepts/notifications.md#notification-events) was raised, so a restart does not repeat it. It is written only when a [quota token alert](../concepts/routing.md#quota-consumption) fires; entries of deleted routers are dropped at the next write. A missing file means nothing has been notified.
+
+```json
+{ "7c0e2c1a-...": "2026-12-05T10:00:00.000Z" }
+```
 
 ---
 

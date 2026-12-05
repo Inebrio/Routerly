@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Buget – Consum ridicat din cotă"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Router cu prioritate pentru cotă",
         "quotaLastResort": "Modelele cu cotă la final",
         "quotaLastResortHint": "Un model care consumă o cotă (un abonament sau o fereastră de cotă declarată) trece după celelalte modele ale acestui router. Nimic nu se elimină: dacă rămân doar modele cu cotă, ele servesc în continuare. Un model numit explicit de cerere nu este mutat.",
-        "quotaLastResortToggle": "Trimite modelele cu cotă la final"
+        "quotaLastResortToggle": "Trimite modelele cu cotă la final",
+        "quotaAlert": "Alertă de tokeni pe modele cu cotă",
+        "quotaAlertHint": "Notifică o dată pe oră UTC când tokenii pe modelele cu cotă depășesc pragul.",
+        "quotaAlertToggle": "Notifică peste prag",
+        "quotaAlertTokens": "Tokeni pe oră",
+        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
+        "quotaAlertTokensPlaceholder": "Tokeni pe oră"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} înregistrări totale)"
       },
       "mcpNote": "Apelurile MCP nu au tokeni și nici cost: totalurile și graficele includ doar apelurile către modele."
+    },
+    "quota": {
+      "title": "Consumul modelelor cu cotă",
+      "hint": "Tokeni pe modele cu cotă pe oră UTC, router și token. Filtrele de model și apel nu se aplică.",
+      "loadFailed": "Consumul de cotă nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
+      "empty": "Niciun apel la modele cu cotă în această perioadă.",
+      "alertThreshold": "Ora aceasta, prag {{tokens}}",
+      "alertUnknownCalls": "{{count}} apel fără număr de tokeni",
+      "alertUnknownCalls_other": "{{count}} apeluri fără număr de tokeni",
+      "state": {
+        "ok": "Sub prag",
+        "high": "Peste prag",
+        "unknown": "Necunoscut",
+        "off": "Oprit"
+      },
+      "table": {
+        "hour": "Oră",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Fără token",
+        "cacheRead": "Cache citit",
+        "cacheWrite": "Cache scris"
+      },
+      "rowCount": "{{count}} rând",
+      "rowCount_other": "{{count}} rânduri",
+      "unclassified": "{{count}} apel a folosit un model sau o conexiune șterse: nu este în sume.",
+      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume."
     },
     "record": {
       "back": "Înapoi",

@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "Системни – небезопасни разрешения за файлове.",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Приоритет router за квотата",
         "quotaLastResort": "Модели с квота в края",
         "quotaLastResortHint": "Модел, който изразходва квота (абонамент или деклариран прозорец на квота), отива след останалите модели на този рутер. Нищо не се премахва: ако останат само модели с квота, те пак обслужват. Модел, който заявката назовава изрично, не се премества.",
-        "quotaLastResortToggle": "Изпращай моделите с квота в края"
+        "quotaLastResortToggle": "Изпращай моделите с квота в края",
+        "quotaAlert": "Сигнал за токени на моделите с квота",
+        "quotaAlertHint": "Известява веднъж на час по UTC, когато токените на моделите с квота надхвърлят прага.",
+        "quotaAlertToggle": "Известие над прага",
+        "quotaAlertTokens": "Токени на час",
+        "quotaAlertTokensInvalid": "Въведете цяло число токени на час, поне 1.",
+        "quotaAlertTokensPlaceholder": "Токени на час"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} общо записа)"
       },
       "mcpNote": "MCP извикванията нямат токени и разход: сборовете и графиките обхващат само извикванията към модели."
+    },
+    "quota": {
+      "title": "Потребление на моделите с квота",
+      "hint": "Токени на моделите с квота по час UTC, рутер и токен. Филтрите за модел и извикване не се прилагат.",
+      "loadFailed": "Потреблението на квота не може да се прочете ({{error}}): стойностите са неизвестни.",
+      "empty": "Няма извиквания към модели с квота в този период.",
+      "alertThreshold": "Този час, праг {{tokens}}",
+      "alertUnknownCalls": "{{count}} извикване без брой токени",
+      "alertUnknownCalls_other": "{{count}} извиквания без брой токени",
+      "state": {
+        "ok": "Под прага",
+        "high": "Над прага",
+        "unknown": "Неизвестно",
+        "off": "Изключено"
+      },
+      "table": {
+        "hour": "Час",
+        "router": "Рутер",
+        "token": "Токен",
+        "noToken": "Без токен",
+        "cacheRead": "Прочетен кеш",
+        "cacheWrite": "Записан кеш"
+      },
+      "rowCount": "{{count}} ред",
+      "rowCount_other": "{{count}} реда",
+      "unclassified": "{{count}} извикване е използвало изтрит модел или връзка: не е в сумите.",
+      "unclassified_other": "{{count}} извиквания са използвали изтрит модел или връзка: не са в сумите."
     },
     "record": {
       "back": "Назад",

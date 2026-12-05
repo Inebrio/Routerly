@@ -1655,6 +1655,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `policies[].config.timeoutMs` (`llm`) | integer | Time budget of the `llm` routing policy, 500 to 120000 ms; absent = each model keeps its provider timeout. Any other value (not an integer, out of range, not a number) is a `400` `validation_failed` with `fields: [{ path: "policies[i].config.timeoutMs", ... }]`, on `POST` and `PUT /api/routers`. The routing profile routes (`POST` and `PATCH /api/profiles`) reject it with the same contract and paths. `routingModelId` and `fallbackModelIds` of the policy are read by the precedence in [routing concepts](../concepts/routing.md#llm): the policy's own, else the router's `routingModelId` / `fallbackRoutingModelIds`. Requires `router:write` (or `profiles:manage` on profiles), the same permissions as the rest of the policy config. |
 | `quotaPriority` | boolean | Default `false`. Priority router for the `quota-reserve` routing policy: it keeps using a quota-based model below the policy's `reservePercent`, while the other routers try the pay-per-use models first. Accepted by `POST` and `PUT /api/routers`; a non-boolean value is a `400` `validation_failed` with `fields: [{ path: "quotaPriority", ... }]`. Only routers of kind `router` run routing policies: `true` on a `passthrough` or `orchestrator` router is a `400` `validation_failed` (`false` is accepted), and a `PUT` that moves a router away from kind `router` drops the stored value. A `quota-reserve` policy `config.reservePercent` outside 0-100 or not an integer is a `400`. Requires `router:write`. |
 | `quotaLastResort` | boolean | Kind `router` only. Quota models (subscriptions, connections with `quotaBased: true`, declared non-rolling windows) go after the other candidates, as demoted models: never removed, and a model the request names explicitly is not moved. Absent on routers saved before ROUT-1059 = `false`; `POST /api/routers` writes `true` when the field is omitted. Accepted by `POST` and `PUT /api/routers` (`router:write`); a non-boolean is `400 validation_failed` (`fields: [{ path: "quotaLastResort" }]`), `true` on a passthrough or orchestrator router is `400` too. Trace: `router:quota-model` per model. See [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). |
+| `quotaConsumptionAlert` | object | Kind `router` only. `{ "tokensPerHour": integer >= 1, "enabled": boolean }`: the hourly [token alert on quota models](../concepts/routing.md#quota-consumption). `enabled` absent = `false`; no router has an alert until one is saved. Accepted by `POST` and `PUT /api/routers` (`router:write`: admin and operator; a viewer gets `403`). On `PUT`, omit the field to keep the stored alert, send `null` to remove it, or an object to replace it. Anything else, an unknown key included, is `400 validation_failed` (`fields: [{ path: "quotaConsumptionAlert.tokensPerHour", ... }]`); `enabled: true` on a passthrough or orchestrator router is `400` too, and a `PUT` that moves a router away from kind `router` drops the stored alert. Returned by `GET /api/routers` only when saved. |
 | `keepModelInToolLoop` | boolean | Default `false`. Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Used by routers of kind `router`. Changing it needs `router:write` (admin and operator among the built-in roles; a viewer gets `403`). Accepted by `PUT` only. Non-boolean: `400 validation_failed`. Every response (`GET`, `POST`, `PUT`) states it as `true` or `false`; a router stored without the field reads `false`. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). |
 | `allowCacheRewrites` | boolean | Default `false`. When `true`, the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; the rewrite drops that cache, so the next request pays full price for that part. When `false`, the optimizers send that part as before and skip the steps that would move it ([Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache)). Changing it needs `optimizers:manage` **in addition to** `router:write` (`403` otherwise). Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
 | `allowCostlierModels` | boolean | Default `false`. When `true`, the router may serve a model more expensive than the one the client asked for; otherwise that model is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model). Changing it needs `router:write`. Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`; a router stored before this field reads `false`. |
@@ -2493,6 +2494,8 @@ Each `byModel` entry includes:
 | Field | Description |
 |-------|-------------|
 | `calls` | Total requests for this model in the period |
+| `inputTokens` / `outputTokens` | Token totals; `inputTokens` includes the prompt cache reads and writes |
+| `cachedInputTokens` / `cacheCreationInputTokens` | The part of `inputTokens` read from, and written to, the provider's prompt cache |
 | `cost` | Total cost in USD; `null` when none of the model's calls has a known price |
 | `success` | Number of successful calls |
 | `avgLatencyMs` | Mean response time in milliseconds |
@@ -2657,6 +2660,68 @@ Each point:
 Every field is a total rather than an average, so a consumer can re-bucket or average them itself. Buckets with no compared call are left out rather than zero filled: a gap means there was no traffic, which a zero would misreport as free traffic.
 
 The series is rendered by the dashboard [Overview](../dashboard/overview.md#what-routing-saved) and by [`routerly report savings --trend`](../cli/commands.md#routerly-report-savings).
+
+### Quota consumption {#quota-consumption}
+
+```
+GET /api/usage/quota-consumption
+```
+
+Tokens consumed on [quota models](../concepts/routing.md#quota-consumption), per UTC hour, router and router token, from the same usage records and with the same token sums as `GET /api/usage`. Every `callType` is counted, routing calls included. Requires `report:read` (admin, operator and viewer among the built-in roles; a custom role or a token without it gets `403`). A user scoped to specific routers sees only those routers, in rows, totals and alerts.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `period` | string | `daily` (default), `weekly`, `monthly`, `all`, or `custom` with `from` and `to` |
+| `from` / `to` | ISO date | Range of `period=custom` |
+| `routerId` | string | One router ID |
+| `routerIds` | string | Comma-separated router IDs |
+| `tokenIds` | string | Comma-separated router token IDs. Narrows `rows`, `totals` and `unclassifiedCalls`; the state in `alerts` is always the one of the whole router |
+
+Another value of `period`, or a `from` / `to` that is not a date, is `400 validation_failed`. When the records cannot be read the answer is `500 { "error": "usage_read_failed" }`, never a list of zeros.
+
+```json
+{
+  "rows": [
+    {
+      "hour": "2026-12-05T10:00:00.000Z",
+      "routerId": "7c0e...",
+      "tokenId": "b41f...",
+      "calls": 12,
+      "inputTokens": 84000,
+      "cachedInputTokens": 61000,
+      "cacheCreationInputTokens": 4000,
+      "outputTokens": 9100,
+      "unknownTokenCalls": 0
+    }
+  ],
+  "totals": { "calls": 12, "inputTokens": 84000, "cachedInputTokens": 61000, "cacheCreationInputTokens": 4000, "outputTokens": 9100, "unknownTokenCalls": 0 },
+  "unclassifiedCalls": 0,
+  "alerts": [
+    {
+      "routerId": "7c0e...",
+      "enabled": true,
+      "tokensPerHour": 50000,
+      "hour": "2026-12-05T10:00:00.000Z",
+      "calls": 12,
+      "tokens": 93100,
+      "unknownTokenCalls": 0,
+      "unclassifiedCalls": 0,
+      "state": "high"
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `rows` | Most recent hour first. `tokenId` is `null` for calls that carry no router token |
+| `totals` | Sum of the rows |
+| `unknownTokenCalls` | Calls whose provider reported no token counts, including calls that failed or timed out after reaching the provider without any usage in their record. They are in `calls` and in no token sum: when it equals `calls` the consumption is unknown, not `0` |
+| `unclassifiedCalls` | Calls whose model or connection no longer exists, so it is not known whether they drew on a quota. They are in no row and no total |
+| `alerts` | The current UTC hour of every visible router that has [`quotaConsumptionAlert`](#update-router) configured, whatever `period` was asked. `tokens` is `inputTokens + outputTokens` of the hour, `null` when the hour has calls and none of them was measured |
+| `alerts[].state` | `off` (alert disabled), `high` (`tokens` strictly greater than `tokensPerHour`), `unknown` (at or under the threshold with calls that could not be measured or classified), `ok` |
+
+The same data is available with [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) and the MCP tool [`get_quota_consumption`](../concepts/mcp.md#read-tools).
 
 ### Get a single usage record
 

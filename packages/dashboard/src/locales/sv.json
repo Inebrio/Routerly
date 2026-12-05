@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Prioriterad router för kvoten",
         "quotaLastResort": "Kvotmodeller sist",
         "quotaLastResortHint": "En modell som förbrukar en kvot (en prenumeration eller ett angivet kvotfönster) hamnar efter de andra modellerna i den här routern. Inget tas bort: finns bara kvotmodeller kvar används de ändå. En modell som förfrågan uttryckligen anger flyttas inte.",
-        "quotaLastResortToggle": "Skicka kvotmodeller sist"
+        "quotaLastResortToggle": "Skicka kvotmodeller sist",
+        "quotaAlert": "Tokenvarning för kvotmodeller",
+        "quotaAlertHint": "Meddelar en gång per UTC-timme när tokens på kvotmodeller överstiger tröskeln.",
+        "quotaAlertToggle": "Meddela över tröskeln",
+        "quotaAlertTokens": "Tokens per timme",
+        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1.",
+        "quotaAlertTokensPlaceholder": "Tokens per timme"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} totalt records)"
       },
       "mcpNote": "MCP-anrop har varken tokens eller kostnad: summor och diagram omfattar bara modellanrop."
+    },
+    "quota": {
+      "title": "Förbrukning av kvotmodeller",
+      "hint": "Tokens på kvotmodeller per UTC-timme, router och token. Modell- och anropsfilter gäller inte.",
+      "loadFailed": "Kvotförbrukningen kunde inte läsas ({{error}}): värdena är okända.",
+      "empty": "Inga anrop till kvotmodeller under perioden.",
+      "alertThreshold": "Den här timmen, tröskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} anrop utan tokenräkning",
+      "alertUnknownCalls_other": "{{count}} anrop utan tokenräkning",
+      "state": {
+        "ok": "Under tröskeln",
+        "high": "Över tröskeln",
+        "unknown": "Okänt",
+        "off": "Av"
+      },
+      "table": {
+        "hour": "Timme",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache läst",
+        "cacheWrite": "Cache skriven"
+      },
+      "rowCount": "{{count}} rad",
+      "rowCount_other": "{{count}} rader",
+      "unclassified": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
+      "unclassified_other": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna."
     },
     "record": {
       "back": "Tillbaka",

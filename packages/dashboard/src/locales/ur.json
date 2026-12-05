@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router",
         "quotaLastResort": "کوٹے پر مبنی ماڈلز آخر میں",
         "quotaLastResortHint": "جو ماڈل کوٹہ استعمال کرتا ہے (سبسکرپشن یا اعلان شدہ کوٹہ ونڈو)، وہ اس router کے باقی ماڈلز کے بعد آتا ہے۔ کچھ نہیں ہٹایا جاتا: صرف کوٹے والے ماڈلز بچیں تب بھی وہ خدمت دیتے ہیں۔ جس ماڈل کا درخواست واضح طور پر نام لے، وہ منتقل نہیں ہوتا۔",
-        "quotaLastResortToggle": "کوٹے پر مبنی ماڈلز آخر میں بھیجیں"
+        "quotaLastResortToggle": "کوٹے پر مبنی ماڈلز آخر میں بھیجیں",
+        "quotaAlert": "کوٹہ ماڈلز کا ٹوکن الرٹ",
+        "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
+        "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
+        "quotaAlertTokens": "فی گھنٹہ ٹوکن",
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔",
+        "quotaAlertTokensPlaceholder": "فی گھنٹہ ٹوکن"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} کل ریکارڈز)"
       },
       "mcpNote": "MCP کالز کے نہ ٹوکن ہوتے ہیں نہ لاگت: مجموعے اور چارٹ صرف ماڈل کالز کے ہیں۔"
+    },
+    "quota": {
+      "title": "کوٹہ ماڈلز کا استعمال",
+      "hint": "کوٹہ ماڈلز پر ٹوکن فی UTC گھنٹہ، راؤٹر اور ٹوکن۔ ماڈل اور کال فلٹر لاگو نہیں ہوتے۔",
+      "loadFailed": "کوٹہ استعمال پڑھا نہیں جا سکا ({{error}}): قدریں نامعلوم ہیں۔",
+      "empty": "اس مدت میں کوٹہ ماڈلز پر کوئی کال نہیں۔",
+      "alertThreshold": "یہ گھنٹہ، حد {{tokens}}",
+      "alertUnknownCalls": "ٹوکن گنتی کے بغیر {{count}} کال",
+      "alertUnknownCalls_other": "ٹوکن گنتی کے بغیر {{count}} کالز",
+      "state": {
+        "ok": "حد سے نیچے",
+        "high": "حد سے اوپر",
+        "unknown": "نامعلوم",
+        "off": "بند"
+      },
+      "table": {
+        "hour": "گھنٹہ",
+        "router": "راؤٹر",
+        "token": "ٹوکن",
+        "noToken": "کوئی ٹوکن نہیں",
+        "cacheRead": "کیش پڑھا",
+        "cacheWrite": "کیش لکھا"
+      },
+      "rowCount": "{{count}} قطار",
+      "rowCount_other": "{{count}} قطاریں",
+      "unclassified": "{{count}} کال نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔",
+      "unclassified_other": "{{count}} کالز نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔"
     },
     "record": {
       "back": "واپس",

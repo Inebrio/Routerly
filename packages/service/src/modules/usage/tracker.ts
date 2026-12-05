@@ -128,7 +128,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
-    ...(priced ? { ...priced, modelResolved: true as const } : {}),
+    ...(priced ?? {}),
+    // Set for a model without a tracked price too (ROUT-1062): the record names a configured model.
+    ...(model ? { modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
     ...(params.token?.id ? { tokenId: params.token.id } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),

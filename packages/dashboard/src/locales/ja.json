@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "クォータの優先 router",
         "quotaLastResort": "クォータ対象のモデルを最後に",
         "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
-        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る"
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る",
+        "quotaAlert": "クォータモデルのトークンアラート",
+        "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
+        "quotaAlertToggle": "しきい値を超えたら通知",
+        "quotaAlertTokens": "1 時間あたりのトークン",
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
+        "quotaAlertTokensPlaceholder": "1 時間あたりのトークン"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "(合計{{count}}レコード)"
       },
       "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
+    },
+    "quota": {
+      "title": "クォータモデルの消費",
+      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
+      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
+      "empty": "この期間にクォータモデルへの呼び出しはありません。",
+      "alertThreshold": "この時間、しきい値 {{tokens}}",
+      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
+      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
+      "state": {
+        "ok": "しきい値未満",
+        "high": "しきい値超過",
+        "unknown": "不明",
+        "off": "オフ"
+      },
+      "table": {
+        "hour": "時間",
+        "router": "ルーター",
+        "token": "トークン",
+        "noToken": "トークンなし",
+        "cacheRead": "キャッシュ読み取り",
+        "cacheWrite": "キャッシュ書き込み"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。"
     },
     "record": {
       "back": "戻る",

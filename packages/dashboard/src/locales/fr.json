@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "Système – Permissions de fichiers non sécurisées",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget - consommation de quota élevée"
       },
       "removeChannelTooltip": "Supprimer le canal",
       "removeChannelConfirm": "Supprimer le canal ?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Routeur prioritaire pour le quota",
         "quotaLastResort": "Modèles à quota en dernier",
         "quotaLastResortHint": "Un modèle qui consomme un quota (un abonnement ou une fenêtre de quota déclarée) passe après les autres modèles de ce routeur. Rien n'est retiré : si seuls des modèles à quota restent, ils sont quand même servis. Un modèle que la requête nomme explicitement n'est pas déplacé.",
-        "quotaLastResortToggle": "Mettre les modèles à quota en dernier"
+        "quotaLastResortToggle": "Mettre les modèles à quota en dernier",
+        "quotaAlert": "Alerte de jetons sur quota",
+        "quotaAlertHint": "Notifie une fois par heure UTC lorsque les jetons des modèles à quota dépassent le seuil.",
+        "quotaAlertToggle": "Notifier au-dessus du seuil",
+        "quotaAlertTokens": "Jetons par heure",
+        "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1.",
+        "quotaAlertTokensPlaceholder": "Jetons par heure"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} enregistrements au total)"
       },
       "mcpNote": "Les appels MCP n'ont ni jetons ni coût : les totaux et graphiques ne couvrent que les appels aux modèles."
+    },
+    "quota": {
+      "title": "Consommation des modèles à quota",
+      "hint": "Jetons des modèles à quota par heure UTC, routeur et jeton. Les filtres de modèle et d'appel ne s'appliquent pas.",
+      "loadFailed": "Impossible de lire la consommation de quota ({{error}}) : les valeurs sont inconnues.",
+      "empty": "Aucun appel sur des modèles à quota dans cette période.",
+      "alertThreshold": "Cette heure, seuil {{tokens}}",
+      "alertUnknownCalls": "{{count}} appel sans décompte de jetons",
+      "alertUnknownCalls_other": "{{count}} appels sans décompte de jetons",
+      "state": {
+        "ok": "Sous le seuil",
+        "high": "Au-dessus du seuil",
+        "unknown": "Inconnu",
+        "off": "Désactivée"
+      },
+      "table": {
+        "hour": "Heure",
+        "router": "Routeur",
+        "token": "Jeton",
+        "noToken": "Aucun jeton",
+        "cacheRead": "Cache lu",
+        "cacheWrite": "Cache écrit"
+      },
+      "rowCount": "{{count}} ligne",
+      "rowCount_other": "{{count}} lignes",
+      "unclassified": "{{count}} appel a utilisé un modèle ou une connexion supprimés : hors des totaux.",
+      "unclassified_other": "{{count}} appels ont utilisé un modèle ou une connexion supprimés : hors des totaux."
     },
     "record": {
       "back": "Retour",

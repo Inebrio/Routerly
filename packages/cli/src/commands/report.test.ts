@@ -1240,3 +1240,50 @@ describe('report tool-loop (ROUT-1075)', () => {
     expect(process.exit).toHaveBeenCalledWith(1);
   });
 });
+
+describe('report quota-consumption (ROUT-1062)', () => {
+  const row = { hour: '2026-12-05T10:00:00.000Z', routerId: 'r-id-1', tokenId: 'tk-1', calls: 2, inputTokens: 1200, cachedInputTokens: 800, cacheCreationInputTokens: 100, outputTokens: 50, unknownTokenCalls: 0 };
+  const alert = { routerId: 'r-id-1', enabled: true, tokensPerHour: 1000, hour: row.hour, calls: 2, tokens: 1250, unknownTokenCalls: 0, unclassifiedCalls: 0, state: 'high' };
+  const body = { rows: [row], totals: row, unclassifiedCalls: 0, alerts: [alert] };
+
+  it('prints rows, totals and the alerts with router names, over the current day by default', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi.mock.calls[0]![1]).toBe('/api/usage/quota-consumption?period=daily');
+    expect(text).toContain('2026-12-05 10:00');
+    expect(text).toContain('my-proj');
+    expect(text).toContain('tk-1');
+    expect(text).toContain('my-proj: high, 1,250 this hour, threshold 1,000 tokens per hour');
+  });
+
+  it('sends router, token and range filters and prints the body with --json', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--json');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1');
+    expect(JSON.parse(out.join('\n'))).toEqual(body);
+  });
+
+  it('shows unknown as unknown: n/a tokens, unclassified calls, and ids without router:read', async () => {
+    const unknown = { ...row, calls: 1, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 1, tokenId: null };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/routers') throw new Error('403');
+      return { rows: [unknown], totals: unknown, unclassifiedCalls: 2, alerts: [{ ...alert, state: 'unknown', tokens: null, unknownTokenCalls: 1, unclassifiedCalls: 2 }] };
+    });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('n/a');
+    expect(text).toContain('2 calls of a deleted model or connection cannot be classified');
+    expect(text).toContain('r-id-1: unknown, n/a this hour');
+  });
+
+  it('says when there is nothing and still prints a disabled alert', async () => {
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 0, alerts: [{ ...alert, enabled: false, state: 'off', tokens: 0 }] });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('No calls on quota models for period: daily');
+    expect(text).toContain('my-proj: off (threshold 1,000 tokens per hour)');
+  });
+
+  it('the report group also answers to `usage`', () => {
+    expect(makeReportCommand().aliases()).toContain('usage');
+  });
+});

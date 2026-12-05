@@ -693,6 +693,8 @@ routerly router create [options]
 | `--kind <kind>` | Router kind: `router` (default), `orchestrator`, or `passthrough`. Budgets/limits do not apply to a passthrough router's fixed pass-through entry, but do apply to any real target model added to it, exactly like on a `router`-kind router. |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable). Order of repetition sets priority: the first `--candidate` given is highest priority. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
 | `--candidate-limit <spec>` | Usage limit for a candidate router (repeatable), format `<routerId>:<metric>:period\|rolling:...:<value>`. Requires a matching `--candidate`. |
+| `--quota-alert` / `--quota-alert-tokens <n>` | Create the router with the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) enabled, above `n` tokens an hour. Without them the router has no alert. Kind `router` only |
+| `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
 
 ```bash
 # An orchestrator, routing to two candidate routers in priority order (first = highest priority)
@@ -727,6 +729,9 @@ routerly router edit <router> [options]
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
 | `--quota-last-resort` | Quota models (subscriptions, connections with `quotaBased`, declared non-rolling windows) go after the other models, unless the request names one. Kind `router` only. New routers get it by default |
 | `--no-quota-last-resort` | Quota models are ranked like the others |
+| `--quota-alert` | Enable the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) (off by default). Needs a threshold, saved or given with `--quota-alert-tokens`. Kind `router` only |
+| `--no-quota-alert` | Disable the alert; the saved threshold is kept. Both flags together are an error |
+| `--quota-alert-tokens <n>` | Threshold of the alert: input plus output tokens on quota models in one UTC hour, a whole number of at least 1. Alone it saves the threshold and leaves the alert as it is |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
@@ -749,7 +754,7 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
+leaves the stored value alone. `router show` prints the quota alert as `Quota token alert:` (`off (default)`, or the state and the threshold). To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 ```bash
@@ -758,6 +763,9 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
+
+# Warn when the router consumes more than 200000 tokens on quota models in one hour
+routerly router edit my-api --quota-alert --quota-alert-tokens 200000
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -3474,45 +3482,49 @@ your role holds its permission and its backing module is bootstrapped.
 routerly mcp tools
 ```
 ```
-┌──────────────────────────────┬───────┬────────────────────────┬────────────────────┬─────────────┐
-│ Name                         │ Scope │ Module                 │ Permission         │ Tokens      │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ list_models                  │ read  │ catalog.registry       │ model:read         │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_model                    │ read  │ catalog.registry       │ model:read         │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ route_preview                │ read  │ routing.router         │ router:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_usage_summary            │ read  │ usage.tracker          │ report:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_budget_status            │ read  │ cost.budget            │ report:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_metrics_snapshot         │ read  │ observability.registry │ report:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_model_health             │ read  │ usage.tracker          │ report:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ list_routers                 │ read  │ config.store           │ router:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_router                   │ read  │ config.store           │ router:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_router_config            │ read  │ config.store           │ router:read        │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ list_profiles                │ read  │ config.store           │ profiles:read      │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ get_profile                  │ read  │ config.store           │ profiles:read      │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ list_connections             │ read  │ config.store           │ connections:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ create_router_token          │ write │ config.store           │ token:write        │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ toggle_model                 │ write │ config.store           │ router:write       │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ set_router_quota_last_resort │ write │ config.store           │ router:write       │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ reorder_router_models        │ write │ config.store           │ router:write       │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
-│ set_connection_quota_cost    │ write │ config.store           │ connections:manage │ scoped only │
-└──────────────────────────────┴───────┴────────────────────────┴────────────────────┴─────────────┘
+┌────────────────────────────────────┬───────┬────────────────────────┬────────────────────┬─────────────┐
+│ Name                               │ Scope │ Module                 │ Permission         │ Tokens      │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_models                        │ read  │ catalog.registry       │ model:read         │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model                          │ read  │ catalog.registry       │ model:read         │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ route_preview                      │ read  │ routing.router         │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_usage_summary                  │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_budget_status                  │ read  │ cost.budget            │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_metrics_snapshot               │ read  │ observability.registry │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model_health                   │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_routers                       │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router                         │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router_config                  │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_profiles                      │ read  │ config.store           │ profiles:read      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_profile                        │ read  │ config.store           │ profiles:read      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_connections                   │ read  │ config.store           │ connections:read   │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_quota_consumption              │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ toggle_model                       │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_quota_last_resort       │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
+└────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴─────────────┘
 ```
 
 A role holding none of these permissions gets
@@ -3600,6 +3612,8 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ## `routerly report`
 
+`routerly usage` is the same command group: `routerly usage quota-consumption` and `routerly report quota-consumption` are one command.
+
 ### `routerly report usage`
 
 Aggregated usage summary grouped by model.
@@ -3647,6 +3661,29 @@ The `--json` output includes these fields in `summary`:
 | `blockedCalls` | number | Requests blocked before reaching a model (zero cost) |
 
 Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
+
+### `routerly report quota-consumption`
+
+Tokens consumed on [quota models](../concepts/routing.md#quota-consumption), per hour, router and router token, with the state of the hourly alerts.
+
+```
+routerly report quota-consumption [options]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--period <period>` | `daily` (default), `weekly`, `monthly`, `all`, or `custom` |
+| `--from <date>` / `--to <date>` | Range of `--period custom` |
+| `--router <name\|id>` | Filter to one router (an unknown router exits with an error) |
+| `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--json` | The response of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption) |
+
+Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
+
+```bash
+routerly usage quota-consumption
+routerly report quota-consumption --period weekly --router my-api --json
+```
 
 ### `routerly report calls`
 

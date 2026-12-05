@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import type { ProviderConnection, RouterToken } from '@routerly/shared'
+import type { ProviderConnection, RouterConfig, RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -284,5 +284,53 @@ export const setConnectionQuotaCostTool: McpToolEntry = {
     })
     if (res.status >= 400) return apiResult(res)
     return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
+/**
+ * set_router_quota_consumption_alert: sets, switches or removes a router's `quotaConsumptionAlert`
+ * (ROUT-1062) through PUT /api/routers/:id, so validation, permission and audit are the route's own.
+ */
+export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
+  name: 'set_router_quota_consumption_alert',
+  description:
+    "Set the hourly token alert of a router on its quota models: enabled and tokensPerHour (input + output tokens of one UTC hour), or clear: true to remove it. A value not given keeps the saved one; enabling needs a threshold, given or saved. Only routers of kind router. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      enabled: { type: 'boolean' },
+      tokensPerHour: { type: 'integer', minimum: 1 },
+      clear: { type: 'boolean' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, enabled, tokensPerHour, clear } = (input ?? {}) as {
+      routerId?: string; enabled?: unknown; tokensPerHour?: unknown; clear?: unknown
+    }
+    const given = enabled !== undefined || tokensPerHour !== undefined
+    if (clear === true ? given : !given) {
+      return errorResult('Give enabled and/or tokensPerHour, or clear: true to remove the alert. Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    // Read from the store, not through GET: a token scoped to router:write alone can still write.
+    const router = (await readConfig('routers')).find((r) => r.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    if ((router.kind ?? 'router') !== 'router') return errorResult('quotaConsumptionAlert only applies to routers of kind router. Nothing was changed.')
+    const saved = router.quotaConsumptionAlert
+    const threshold = tokensPerHour ?? saved?.tokensPerHour
+    if (clear !== true && threshold === undefined) {
+      return errorResult('tokensPerHour is required: this router has no saved threshold. Nothing was changed.')
+    }
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+      body: { quotaConsumptionAlert: clear === true ? null : { tokensPerHour: threshold, enabled: enabled ?? saved?.enabled === true } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null })
   },
 }

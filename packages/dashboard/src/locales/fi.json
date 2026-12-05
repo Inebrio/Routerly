@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea"
       },
       "removeChannelTooltip": "Poista kanava",
       "removeChannelConfirm": "Poistetaanko kanava?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Kiintiöprioriteettireititin",
         "quotaLastResort": "Kiintiömallit viimeisinä",
         "quotaLastResortHint": "Malli, joka käyttää kiintiötä (tilaus tai ilmoitettu kiintiöikkuna), tulee tämän reitittimen muiden mallien jälkeen. Mitään ei poisteta: jos jäljellä on vain kiintiömalleja, ne palvelevat silti. Pyynnön nimenomaan nimeämää mallia ei siirretä.",
-        "quotaLastResortToggle": "Lähetä kiintiöpohjaiset mallit viimeisinä"
+        "quotaLastResortToggle": "Lähetä kiintiöpohjaiset mallit viimeisinä",
+        "quotaAlert": "Kiintiömallien tokenvaroitus",
+        "quotaAlertHint": "Ilmoittaa kerran UTC-tunnissa, kun kiintiömallien tokenit ylittävät rajan.",
+        "quotaAlertToggle": "Ilmoita rajan ylittyessä",
+        "quotaAlertTokens": "Tokeneita tunnissa",
+        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
+        "quotaAlertTokensPlaceholder": "Tokeneita tunnissa"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "(yhteensä {{count}} tietuetta)"
       },
       "mcpNote": "MCP-kutsuilla ei ole tokeneita eikä hintaa: summat ja kaaviot kattavat vain mallikutsut."
+    },
+    "quota": {
+      "title": "Kiintiömallien kulutus",
+      "hint": "Kiintiömallien tokenit UTC-tunneittain, reitittimittäin ja tokeneittain. Malli- ja kutsusuodattimet eivät koske tätä.",
+      "loadFailed": "Kiintiökulutusta ei voitu lukea ({{error}}): arvot ovat tuntemattomia.",
+      "empty": "Ei kutsuja kiintiömalleihin tällä aikavälillä.",
+      "alertThreshold": "Tämä tunti, raja {{tokens}}",
+      "alertUnknownCalls": "{{count}} kutsu ilman tokenmäärää",
+      "alertUnknownCalls_other": "{{count}} kutsua ilman tokenmäärää",
+      "state": {
+        "ok": "Rajan alla",
+        "high": "Rajan yli",
+        "unknown": "Tuntematon",
+        "off": "Pois"
+      },
+      "table": {
+        "hour": "Tunti",
+        "router": "Reititin",
+        "token": "Token",
+        "noToken": "Ei tokenia",
+        "cacheRead": "Välimuisti luettu",
+        "cacheWrite": "Välimuisti kirjoitettu"
+      },
+      "rowCount": "{{count}} rivi",
+      "rowCount_other": "{{count}} riviä",
+      "unclassified": "{{count}} kutsu käytti poistettua mallia tai yhteyttä: ei summissa.",
+      "unclassified_other": "{{count}} kutsua käytti poistettua mallia tai yhteyttä: ei summissa."
     },
     "record": {
       "back": "Takaisin",

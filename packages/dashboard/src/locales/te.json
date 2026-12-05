@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "క్వోటా కోసం ప్రాధాన్యత రౌటర్",
         "quotaLastResort": "కోటా ఆధారిత మోడల్స్ చివరలో",
         "quotaLastResortHint": "కోటాను వినియోగించే మోడల్ (సబ్‌స్క్రిప్షన్ లేదా ప్రకటించిన కోటా విండో), ఈ రౌటర్‌లోని ఇతర మోడల్స్ తర్వాత వస్తుంది. ఏదీ తొలగించబడదు: కోటా మోడల్స్ మాత్రమే మిగిలితే అవి ఇంకా సేవ అందిస్తాయి. అభ్యర్థన స్పష్టంగా పేర్కొన్న మోడల్ తరలించబడదు.",
-        "quotaLastResortToggle": "కోటా ఆధారిత మోడల్స్‌ను చివరగా పంపు"
+        "quotaLastResortToggle": "కోటా ఆధారిత మోడల్స్‌ను చివరగా పంపు",
+        "quotaAlert": "కోటా మోడల్ టోకెన్ హెచ్చరిక",
+        "quotaAlertHint": "కోటా మోడళ్లపై టోకెన్లు పరిమితి దాటినప్పుడు ప్రతి UTC గంటకు ఒకసారి తెలియజేస్తుంది.",
+        "quotaAlertToggle": "పరిమితి పైన తెలియజేయి",
+        "quotaAlertTokens": "గంటకు టోకెన్లు",
+        "quotaAlertTokensInvalid": "గంటకు టోకెన్ల పూర్ణ సంఖ్య ఇవ్వండి, కనీసం 1.",
+        "quotaAlertTokensPlaceholder": "గంటకు టోకెన్లు"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} మొత్తం రికార్డ్‌లు)"
       },
       "mcpNote": "MCP కాల్‌లకు టోకెన్లు లేదా ఖర్చు ఉండవు: మొత్తాలు, చార్టులు మోడల్ కాల్‌లకు మాత్రమే."
+    },
+    "quota": {
+      "title": "కోటా మోడళ్ల వినియోగం",
+      "hint": "కోటా మోడళ్లపై టోకెన్లు UTC గంట, రౌటర్, టోకెన్ వారీగా. మోడల్ మరియు కాల్ ఫిల్టర్లు వర్తించవు.",
+      "loadFailed": "కోటా వినియోగాన్ని చదవలేకపోయాం ({{error}}): విలువలు తెలియవు.",
+      "empty": "ఈ వ్యవధిలో కోటా మోడళ్లకు కాల్స్ లేవు.",
+      "alertThreshold": "ఈ గంట, పరిమితి {{tokens}}",
+      "alertUnknownCalls": "టోకెన్ లెక్క లేని {{count}} కాల్",
+      "alertUnknownCalls_other": "టోకెన్ లెక్క లేని {{count}} కాల్స్",
+      "state": {
+        "ok": "పరిమితి కింద",
+        "high": "పరిమితి పైన",
+        "unknown": "తెలియదు",
+        "off": "ఆఫ్"
+      },
+      "table": {
+        "hour": "గంట",
+        "router": "రౌటర్",
+        "token": "టోకెన్",
+        "noToken": "టోకెన్ లేదు",
+        "cacheRead": "కాష్ చదివింది",
+        "cacheWrite": "కాష్ రాసింది"
+      },
+      "rowCount": "{{count}} వరుస",
+      "rowCount_other": "{{count}} వరుసలు",
+      "unclassified": "{{count}} కాల్ తొలగించిన మోడల్ లేదా కనెక్షన్ వాడింది: మొత్తాలలో లేదు.",
+      "unclassified_other": "{{count}} కాల్స్ తొలగించిన మోడల్ లేదా కనెక్షన్ వాడాయి: మొత్తాలలో లేవు."
     },
     "record": {
       "back": "వెనుకకు",

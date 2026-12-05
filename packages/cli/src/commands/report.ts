@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
@@ -244,8 +244,35 @@ function printEmptyHints(period: string, router?: string): void {
   if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
 }
 
+/** Router names for the quota report; a caller without `router:read` sees the ids. */
+async function routerNames(): Promise<Map<string, string>> {
+  try {
+    const routers = await api<{ id: string; name: string }[]>('GET', '/api/routers');
+    return new Map(routers.map(r => [r.id, r.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+const quotaTokenCells = (t: TokenTotals) =>
+  [t.inputTokens, t.cachedInputTokens, t.cacheCreationInputTokens, t.outputTokens].map(n => fmtTokens(n, t));
+
+/** One line per configured alert: what the current hour measured, never a zero for what was not measured. */
+function quotaAlertLine(alert: QuotaAlertStatus, name: string): string {
+  const threshold = `${alert.tokensPerHour.toLocaleString()} tokens per hour`;
+  if (alert.state === 'off') return `  ${name}: off (threshold ${threshold})`;
+  const measured = alert.tokens === null ? 'n/a' : alert.tokens.toLocaleString();
+  const missing = [
+    ...(alert.unknownTokenCalls > 0 ? [`${alert.unknownTokenCalls} call${alert.unknownTokenCalls === 1 ? '' : 's'} without token count`] : []),
+    ...(alert.unclassifiedCalls > 0 ? [`${alert.unclassifiedCalls} unclassified call${alert.unclassifiedCalls === 1 ? '' : 's'}`] : []),
+  ];
+  const state = alert.state === 'high' ? chalk.red('high') : alert.state === 'unknown' ? chalk.yellow('unknown') : chalk.green('ok');
+  return `  ${name}: ${state}, ${measured} this hour, threshold ${threshold}${missing.length ? ` (${missing.join(', ')})` : ''}`;
+}
+
 export function makeReportCommand(): Command {
-  const cmd = new Command('report').description('View usage and cost reports');
+  // `routerly usage …` is the same group under the name of the API it reads (ROUT-1062).
+  const cmd = new Command('report').alias('usage').description('View usage and cost reports');
 
   cmd.command('usage')
     .description('Show aggregated usage by model')
@@ -345,6 +372,72 @@ Examples:
         const types = Object.entries(data.byRequestType ?? {}).sort(([, a], [, b]) => b - a);
         if (types.length > 0) {
           console.log(chalk.gray(`Types — ${types.map(([t, n]) => `${requestTypeLabel(t as RequestType)}: ${n}`).join('  |  ')}`));
+        }
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  cmd.command('quota-consumption')
+    .description('Show the tokens consumed on quota models per hour, router and router token, with the router alerts')
+    .addHelpText('after', `
+Examples:
+  # Today (UTC), also as \`routerly usage quota-consumption\`
+  routerly report quota-consumption
+
+  # This week, one router
+  routerly report quota-consumption --period weekly --router my-api
+
+  # A chosen range
+  routerly report quota-consumption --period custom --from 2026-12-01 --to 2026-12-03
+
+Hours are UTC. Cache read and cache write tokens are part of the input tokens.
+The alert of a router is set with \`routerly router edit <router> --quota-alert --quota-alert-tokens <n>\`.
+`)
+    .option('--period <period>', 'Period: daily | weekly | monthly | all | custom', 'daily')
+    .option('--from <date>', 'Start date of a custom period (YYYY-MM-DD or ISO time)')
+    .option('--to <date>', 'End date of a custom period (YYYY-MM-DD or ISO time)')
+    .option('--router <name|id>', 'Filter by router name or ID')
+    .option('--token <id>', 'Filter rows and totals by router token ID (comma-separated for several)')
+    .option('--json', 'Output as JSON')
+    .action(async (opts: { period: string; from?: string; to?: string; router?: string; token?: string; json?: boolean }) => {
+      try {
+        const params = new URLSearchParams({ period: opts.period });
+        if (opts.from) params.set('from', opts.from);
+        if (opts.to) params.set('to', opts.to);
+        if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
+        if (opts.token) params.set('tokenIds', opts.token);
+
+        const data = await api<QuotaConsumptionResponse>('GET', `/api/usage/quota-consumption?${params.toString()}`);
+
+        if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
+
+        const names = data.rows.length > 0 || data.alerts.length > 0 ? await routerNames() : new Map<string, string>();
+        const name = (id: string) => names.get(id) ?? id;
+        if (data.rows.length === 0) {
+          console.log(chalk.yellow(`No calls on quota models for period: ${opts.period}`));
+          printEmptyHints(opts.period, opts.router);
+        } else {
+          console.log(chalk.bold(`\nTokens on quota models — ${opts.period.toUpperCase()}\n`));
+          const table = new Table({
+            head: ['Hour (UTC)', 'Router', 'Token', 'Calls', 'Input tokens', 'Cache read', 'Cache write', 'Output tokens'].map(h => chalk.cyan(h)),
+          });
+          for (const row of data.rows) {
+            table.push([row.hour.slice(0, 16).replace('T', ' '), name(row.routerId), row.tokenId ?? '-', row.calls, ...quotaTokenCells(row)]);
+          }
+          table.push([chalk.bold('Total'), '', '', data.totals.calls, ...quotaTokenCells(data.totals)]);
+          console.log(table.toString());
+        }
+        if (data.totals.unknownTokenCalls > 0) {
+          console.log(chalk.gray(`${data.totals.unknownTokenCalls} call${data.totals.unknownTokenCalls === 1 ? '' : 's'} without token count: not in the token columns.`));
+        }
+        if (data.unclassifiedCalls > 0) {
+          console.log(chalk.yellow(`${data.unclassifiedCalls} call${data.unclassifiedCalls === 1 ? '' : 's'} of a deleted model or connection cannot be classified: not in these sums.`));
+        }
+        if (data.alerts.length > 0) {
+          console.log(chalk.bold('\nAlerts (current hour)'));
+          for (const alert of data.alerts) console.log(quotaAlertLine(alert, name(alert.routerId)));
         }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

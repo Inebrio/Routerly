@@ -1336,7 +1336,8 @@
         "systemPermissionsUnsafe": "Система – Небезпечні дозволи на файли",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Бюджет – Висока витрата квоти"
       },
       "removeChannelTooltip": "Видалити канал",
       "removeChannelConfirm": "Видалити канал?",
@@ -2038,7 +2039,13 @@
         "quotaPriorityToggle": "Пріоритетний маршрутизатор для квоти",
         "quotaLastResort": "Моделі за квотою в кінці",
         "quotaLastResortHint": "Модель, що витрачає квоту (підписка або заявлене вікно квоти), йде після інших моделей цього маршрутизатора. Нічого не видаляється: якщо залишилися лише моделі за квотою, вони все одно обслуговують запити. Модель, яку запит назвав явно, не переноситься.",
-        "quotaLastResortToggle": "Надсилати моделі за квотою в кінець"
+        "quotaLastResortToggle": "Надсилати моделі за квотою в кінець",
+        "quotaAlert": "Сповіщення про токени моделей із квотою",
+        "quotaAlertHint": "Сповіщає раз на годину UTC, коли токени моделей із квотою перевищують поріг.",
+        "quotaAlertToggle": "Сповіщати вище порогу",
+        "quotaAlertTokens": "Токенів на годину",
+        "quotaAlertTokensInvalid": "Введіть ціле число токенів на годину, не менше 1.",
+        "quotaAlertTokensPlaceholder": "Токенів на годину"
       }
     },
     "orchestrator": {
@@ -3623,6 +3630,33 @@
         "totalRecords": "({{count}} всього записів)"
       },
       "mcpNote": "Виклики MCP не мають токенів і вартості: підсумки та графіки враховують лише виклики моделей."
+    },
+    "quota": {
+      "title": "Витрата моделей із квотою",
+      "hint": "Токени моделей із квотою за годинами UTC, маршрутизаторами й токенами. Фільтри моделі та викликів тут не діють.",
+      "loadFailed": "Не вдалося прочитати витрату квоти ({{error}}): значення невідомі.",
+      "empty": "Немає викликів моделей із квотою за цей період.",
+      "alertThreshold": "Ця година, поріг {{tokens}}",
+      "alertUnknownCalls": "{{count}} виклик без підрахунку токенів",
+      "alertUnknownCalls_other": "{{count}} викликів без підрахунку токенів",
+      "state": {
+        "ok": "Нижче порогу",
+        "high": "Вище порогу",
+        "unknown": "Невідомо",
+        "off": "Вимкнено"
+      },
+      "table": {
+        "hour": "Година",
+        "router": "Маршрутизатор",
+        "token": "Токен",
+        "noToken": "Без токена",
+        "cacheRead": "Читання кешу",
+        "cacheWrite": "Запис кешу"
+      },
+      "rowCount": "{{count}} рядок",
+      "rowCount_other": "{{count}} рядків",
+      "unclassified": "{{count}} виклик використав видалену модель або з'єднання: не входить у суми.",
+      "unclassified_other": "{{count}} викликів використали видалену модель або з'єднання: не входять у суми."
     },
     "record": {
       "back": "Назад",
