@@ -501,7 +501,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Future catalog profile reads an old GitHub ref — the `0.6.1` file profile comes from `origin/release/0.6.1`, far behind the integration branch, so its required fields differ from what ships. ROUT-917 only relaxes `input` and `output` to the integration branch's optional fields (`integration_profile()` in `catalogversions.py`). Good looks like: the whole future profile read from the integration branch. Where: `/opt/routerly/ops/catalogversions.py`. Status: open.
 
 ## Added by ROUT-655 (29/11/2026)
-- Flaky dashboard test under load — `ModelFormPage — save edit > read-only without model:write: fieldset locked, save hidden, reason shown, Test still a…` failed once inside the full suite and passed alone (187/187). Where: `packages/dashboard/src/pages/ModelFormPage.test.tsx`. Status: open. Seen again on 05/12/2026 in ROUT-1062 (`vitest --changed`, file not touched; alone 187/187).
+- Flaky dashboard test under load — `ModelFormPage — save edit > read-only without model:write: fieldset locked, save hidden, reason shown, Test still a…` failed once inside the full suite and passed alone (187/187). Where: `packages/dashboard/src/pages/ModelFormPage.test.tsx`. Status: open. Seen again on 05/12/2026 in ROUT-1062 (`vitest --changed`, file not touched; alone 187/187). Seen again on 05/12/2026 in ROUT-1064 (`rtr advance`, file not touched; alone 187/187).
 
 ## Added by ROUT-626 (SSO test, 29/11/2026)
 - Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).
