@@ -208,6 +208,46 @@ describe('buildMcpServer write-tool audit', () => {
     })
   })
 
+  it('reorder_router_models keeps the rows and audits the new order (ROUT-1116)', async () => {
+    const rows = [{ modelId: 'openai/gpt-4o', enabled: false }, { modelId: 'anthropic/claude', prompt: 'p' }]
+    mockReadConfig.mockResolvedValue([{ ...router, models: rows }] as never)
+    const res = await request(['router:write'], 'tools/call', {
+      name: 'reorder_router_models',
+      arguments: { routerId: 'proj-1', modelIds: ['anthropic/claude', 'openai/gpt-4o'] },
+    })
+    expect(res.result.isError).toBeUndefined()
+    expect(JSON.parse(res.result.content[0].text).models).toEqual([
+      { modelId: 'anthropic/claude', prompt: 'p' },
+      { modelId: 'openai/gpt-4o' },
+    ])
+    const written = mockWriteConfig.mock.calls.at(-1)![1] as Array<{ models: unknown[] }>
+    expect(written[0]!.models).toEqual([rows[1], rows[0]])
+    expect(mockLogAudit.mock.calls.at(-1)![0]).toMatchObject({ action: 'mcp:reorder_router_models', result: 'success' })
+  })
+
+  it('reorder_router_models refuses a list that is not a permutation and writes nothing', async () => {
+    mockReadConfig.mockResolvedValue([{ ...router, models: [{ modelId: 'a' }, { modelId: 'b' }] }] as never)
+    const res = await request(['router:write'], 'tools/call', {
+      name: 'reorder_router_models',
+      arguments: { routerId: 'proj-1', modelIds: ['a', 'a'] },
+    })
+    expect(res.result.isError).toBe(true)
+    expect(res.result.content[0].text).toContain('Nothing was changed')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('reorder_router_models is refused without router:write, and the tool is not listed', async () => {
+    const list = await request(['router:read'], 'tools/list')
+    expect(list.result.tools.map((t: any) => t.name)).not.toContain('reorder_router_models')
+    const res = await request(['router:read'], 'tools/call', {
+      name: 'reorder_router_models',
+      arguments: { modelIds: ['a'] },
+    })
+    expect(res.result.isError).toBe(true)
+    expect(res.result.content[0].text).toContain('router:write')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('audits a permission refusal on a write tool as forbidden', async () => {
     await request(['router:read'], 'tools/call', { name: 'toggle_model', arguments: { modelId: 'x' } })
     expect(mockLogAudit.mock.calls[0]![0]).toMatchObject({ action: 'mcp:toggle_model', result: 'forbidden' })

@@ -130,6 +130,72 @@ export const toggleModelTool: McpToolEntry = {
 }
 
 /**
+ * reorder_router_models: set the routing order of a router's target models
+ * (ROUT-1116, the twin of `router model reorder` in the CLI). `modelIds` must be
+ * an exact permutation of the router's models, the pass-through entry included;
+ * anything else is refused with nothing written. The whole rows are kept (enabled,
+ * limits, prompt), only their order changes.
+ */
+export const reorderRouterModelsTool: McpToolEntry = {
+  name: 'reorder_router_models',
+  description:
+    "Set the routing order of a router's target models. modelIds must list every model of the router exactly once (the pass-through entry included); the order is kept as given. Each model keeps its prompt, enabled flag and limits. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      modelIds: { type: 'array', items: { type: 'string' } },
+    },
+    required: ['modelIds'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx) {
+    const { routerId, modelIds } = (input ?? {}) as { routerId?: string; modelIds?: unknown }
+    if (!Array.isArray(modelIds) || !modelIds.every((id) => typeof id === 'string')) {
+      return errorResult('modelIds must be an array of model ids')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    let error: string | undefined
+    let ordered: { modelId: string; prompt?: string }[] = []
+    await updateConfig('routers', (routers) => {
+      const index = routers.findIndex((p) => p.id === resolved.router.id)
+      if (index === -1) {
+        error = 'Router not found'
+        return routers
+      }
+      const router = routers[index]!
+      const current = router.models ?? []
+      const wanted = modelIds as string[]
+      const unknown = wanted.filter((id) => !current.some((m) => m.modelId === id))
+      const repeated = [...new Set(wanted.filter((id, i) => wanted.indexOf(id) !== i))]
+      const missing = current.map((m) => m.modelId).filter((id) => !wanted.includes(id))
+      if (unknown.length || repeated.length || missing.length) {
+        const parts: string[] = []
+        if (unknown.length) parts.push(`not in the router: ${unknown.join(', ')}`)
+        if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`)
+        if (missing.length) parts.push(`missing: ${missing.join(', ')}`)
+        error = `modelIds must list every model of the router exactly once (${parts.join('; ')}). Nothing was changed.`
+        return routers
+      }
+      // Whole rows move; only their order changes.
+      const rows = wanted.map((id) => current.find((m) => m.modelId === id)!)
+      ordered = rows.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) }))
+      const next = [...routers]
+      next[index] = { ...router, models: rows }
+      return next
+    })
+    if (error) return errorResult(error)
+
+    return jsonResult({ routerId: resolved.router.id, models: ordered })
+  },
+}
+
+/**
  * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the same write as
  * PUT /api/routers/:id. Only kind `router` routes models, so other kinds are refused. Absent stays absent
  * until somebody writes it; this tool always writes a boolean.

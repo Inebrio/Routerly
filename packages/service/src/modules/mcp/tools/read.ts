@@ -337,20 +337,27 @@ const publicRouter = (r: RouterConfig) => ({
 
 /**
  * list_routers: return the routers this token's owner can reach (id, name,
- * model count, switches). Derived straight from authCtx.routers, so a router
- * outside the owner's scope can never appear in the output.
+ * model count, models in routing order, switches). Derived straight from
+ * authCtx.routers, so a router outside the owner's scope can never appear in
+ * the output.
  */
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, quotaLastResort: quota models go last, keepModelInToolLoop, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, keepModelInToolLoop, allowCacheRewrites and allowCostlierModels: true or false, false when unset). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
   async handler(_input, authCtx) {
     // ROUT-1065: the switches are read-only here; they are changed with the API, the CLI or the dashboard.
-    return jsonResult(authCtx.routers.map(publicRouter))
+    return jsonResult(
+      authCtx.routers.map((p) => ({
+        ...publicRouter(p),
+        // Routing order of the target models (ROUT-1116): the list order is the weight.
+        models: p.models.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
+      })),
+    )
   },
 }
 
