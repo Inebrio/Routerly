@@ -94,6 +94,19 @@ describe('quotaAlertStatus', () => {
     expect(status([rec({ modelId: 'gone/model' })])).toMatchObject({ tokens: null, unclassifiedCalls: 1, state: 'unknown' })
   })
 
+  it('a failed or timed-out call with no token count is unknown, never zero; blocked and budget refusals are a true zero', () => {
+    const failed = rec({ outcome: 'error', inputTokens: 0, outputTokens: 0, errorMessage: 'upstream 529' })
+    expect(status([failed])).toMatchObject({ calls: 1, tokens: null, unknownTokenCalls: 1, state: 'unknown' })
+    expect(status([rec({ outcome: 'timeout', inputTokens: 0, outputTokens: 0 })])).toMatchObject({ unknownTokenCalls: 1, state: 'unknown' })
+    expect(status([rec({ inputTokens: 10, outputTokens: 0 }), failed])).toMatchObject({ tokens: 10, unknownTokenCalls: 1, state: 'unknown' })
+    // An error after the provider reported its usage is measured.
+    expect(status([rec({ outcome: 'error', inputTokens: 30, outputTokens: 0 })])).toMatchObject({ tokens: 30, unknownTokenCalls: 0, state: 'ok' })
+    expect(status([rec({ outcome: 'blocked', inputTokens: 0, outputTokens: 0 }), rec({ outcome: 'budget_exceeded', inputTokens: 0, outputTokens: 0 })]))
+      .toMatchObject({ tokens: 0, unknownTokenCalls: 0, state: 'ok' })
+    // Over the threshold the measured sum is already a minimum.
+    expect(status([rec({ inputTokens: 200 }), failed])).toMatchObject({ state: 'high', unknownTokenCalls: 1 })
+  })
+
   it('measured over the threshold is high even with missing data', () => {
     expect(status([rec({ inputTokens: 200 }), rec({ tokensUnknown: true, inputTokens: 0, outputTokens: 0 })])).toMatchObject({ state: 'high', unknownTokenCalls: 1 })
   })

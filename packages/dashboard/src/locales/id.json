@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Router prioritas untuk kuota",
         "quotaLastResort": "Model berbasis kuota di urutan terakhir",
         "quotaLastResortHint": "Model yang memakai kuota (langganan atau jendela kuota yang dinyatakan) berada setelah model lain di router ini. Tidak ada yang dihapus: jika hanya model berkuota yang tersisa, tetap dilayani. Model yang secara eksplisit disebut permintaan tidak dipindahkan.",
-        "quotaLastResortToggle": "Kirim model berbasis kuota ke urutan terakhir"
+        "quotaLastResortToggle": "Kirim model berbasis kuota ke urutan terakhir",
+        "quotaAlert": "Peringatan token model kuota",
+        "quotaAlertHint": "Memberi tahu sekali per jam UTC saat token pada model kuota melewati ambang.",
+        "quotaAlertToggle": "Beri tahu di atas ambang",
+        "quotaAlertTokens": "Token per jam",
+        "quotaAlertTokensInvalid": "Masukkan bilangan bulat token per jam, minimal 1.",
+        "quotaAlertTokensPlaceholder": "Token per jam"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} total catatan)"
       },
       "mcpNote": "Panggilan MCP tidak memiliki token atau biaya: total dan grafik hanya mencakup panggilan model."
+    },
+    "quota": {
+      "title": "Konsumsi model kuota",
+      "hint": "Token pada model kuota per jam UTC, router, dan token. Filter model dan panggilan tidak berlaku.",
+      "loadFailed": "Konsumsi kuota tidak dapat dibaca ({{error}}): nilainya tidak diketahui.",
+      "empty": "Tidak ada panggilan ke model kuota dalam periode ini.",
+      "alertThreshold": "Jam ini, ambang {{tokens}}",
+      "alertUnknownCalls": "{{count}} panggilan tanpa jumlah token",
+      "alertUnknownCalls_other": "{{count}} panggilan tanpa jumlah token",
+      "state": {
+        "ok": "Di bawah ambang",
+        "high": "Di atas ambang",
+        "unknown": "Tidak diketahui",
+        "off": "Mati"
+      },
+      "table": {
+        "hour": "Jam",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Tanpa token",
+        "cacheRead": "Cache dibaca",
+        "cacheWrite": "Cache ditulis"
+      },
+      "rowCount": "{{count}} baris",
+      "rowCount_other": "{{count}} baris",
+      "unclassified": "{{count}} panggilan memakai model atau koneksi yang dihapus: tidak termasuk dalam jumlah.",
+      "unclassified_other": "{{count}} panggilan memakai model atau koneksi yang dihapus: tidak termasuk dalam jumlah."
     },
     "record": {
       "back": "Kembali",

@@ -2716,7 +2716,7 @@ Another value of `period`, or a `from` / `to` that is not a date, is `400 valida
 |-------|-------------|
 | `rows` | Most recent hour first. `tokenId` is `null` for calls that carry no router token |
 | `totals` | Sum of the rows |
-| `unknownTokenCalls` | Calls whose provider reported no token counts. They are in `calls` and in no token sum: when it equals `calls` the consumption is unknown, not `0` |
+| `unknownTokenCalls` | Calls whose provider reported no token counts, including calls that failed or timed out after reaching the provider without any usage in their record. They are in `calls` and in no token sum: when it equals `calls` the consumption is unknown, not `0` |
 | `unclassifiedCalls` | Calls whose model or connection no longer exists, so it is not known whether they drew on a quota. They are in no row and no total |
 | `alerts` | The current UTC hour of every visible router that has [`quotaConsumptionAlert`](#update-router) configured, whatever `period` was asked. `tokens` is `inputTokens + outputTokens` of the hour, `null` when the hour has calls and none of them was measured |
 | `alerts[].state` | `off` (alert disabled), `high` (`tokens` strictly greater than `tokensPerHour`), `unknown` (at or under the threshold with calls that could not be measured or classified), `ok` |

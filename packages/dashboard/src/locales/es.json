@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "router de prioridad para la cuota",
         "quotaLastResort": "Modelos con cuota al final",
         "quotaLastResortHint": "Un modelo que consume una cuota (una suscripción o una ventana de cuota declarada) pasa detrás de los demás modelos de este router. No se elimina: si solo quedan modelos con cuota, se siguen sirviendo. Un modelo que la petición nombra explícitamente no se mueve.",
-        "quotaLastResortToggle": "Enviar los modelos con cuota al final"
+        "quotaLastResortToggle": "Enviar los modelos con cuota al final",
+        "quotaAlert": "Alerta de tokens en cuota",
+        "quotaAlertHint": "Avisa una vez por hora UTC cuando los tokens en modelos de cuota superan el umbral.",
+        "quotaAlertToggle": "Avisar por encima del umbral",
+        "quotaAlertTokens": "Tokens por hora",
+        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1.",
+        "quotaAlertTokensPlaceholder": "Tokens por hora"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} registros en total)"
       },
       "mcpNote": "Las llamadas MCP no tienen tokens ni coste: los totales y gráficos solo incluyen las llamadas a modelos."
+    },
+    "quota": {
+      "title": "Consumo de modelos de cuota",
+      "hint": "Tokens en modelos de cuota por hora UTC, router y token. Los filtros de modelo y llamada no se aplican.",
+      "loadFailed": "No se pudo leer el consumo de cuota ({{error}}): los valores son desconocidos.",
+      "empty": "No hay llamadas a modelos de cuota en este periodo.",
+      "alertThreshold": "Esta hora, umbral {{tokens}}",
+      "alertUnknownCalls": "{{count}} llamada sin recuento de tokens",
+      "alertUnknownCalls_other": "{{count}} llamadas sin recuento de tokens",
+      "state": {
+        "ok": "Bajo el umbral",
+        "high": "Sobre el umbral",
+        "unknown": "Desconocido",
+        "off": "Desactivada"
+      },
+      "table": {
+        "hour": "Hora",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Sin token",
+        "cacheRead": "Caché leída",
+        "cacheWrite": "Caché escrita"
+      },
+      "rowCount": "{{count}} fila",
+      "rowCount_other": "{{count}} filas",
+      "unclassified": "{{count}} llamada usó un modelo o una conexión eliminados: fuera de las sumas.",
+      "unclassified_other": "{{count}} llamadas usaron un modelo o una conexión eliminados: fuera de las sumas."
     },
     "record": {
       "back": "Volver",

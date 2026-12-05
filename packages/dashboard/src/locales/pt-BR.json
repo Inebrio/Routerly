@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Roteador prioritário para a quota",
         "quotaLastResort": "Modelos com cota por último",
         "quotaLastResortHint": "Um modelo que consome uma cota (uma assinatura ou uma janela de cota declarada) fica depois dos outros modelos deste roteador. Nada é removido: se restarem só modelos com cota, eles continuam atendendo. Um modelo que a requisição nomeia explicitamente não é movido.",
-        "quotaLastResortToggle": "Enviar modelos com cota por último"
+        "quotaLastResortToggle": "Enviar modelos com cota por último",
+        "quotaAlert": "Alerta de tokens em cota",
+        "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de cota passam do limite.",
+        "quotaAlertToggle": "Notificar acima do limite",
+        "quotaAlertTokens": "Tokens por hora",
+        "quotaAlertTokensInvalid": "Digite um número inteiro de tokens por hora, no mínimo 1.",
+        "quotaAlertTokensPlaceholder": "Tokens por hora"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} total de registros)"
       },
       "mcpNote": "Chamadas MCP não têm tokens nem custo: totais e gráficos incluem apenas chamadas a modelos."
+    },
+    "quota": {
+      "title": "Consumo de modelos de cota",
+      "hint": "Tokens em modelos de cota por hora UTC, roteador e token. Os filtros de modelo e chamada não se aplicam.",
+      "loadFailed": "Não foi possível ler o consumo de cota ({{error}}): os valores são desconhecidos.",
+      "empty": "Nenhuma chamada a modelos de cota neste período.",
+      "alertThreshold": "Esta hora, limite {{tokens}}",
+      "alertUnknownCalls": "{{count}} chamada sem contagem de tokens",
+      "alertUnknownCalls_other": "{{count}} chamadas sem contagem de tokens",
+      "state": {
+        "ok": "Abaixo do limite",
+        "high": "Acima do limite",
+        "unknown": "Desconhecido",
+        "off": "Desligado"
+      },
+      "table": {
+        "hour": "Hora",
+        "router": "Roteador",
+        "token": "Token",
+        "noToken": "Sem token",
+        "cacheRead": "Cache lido",
+        "cacheWrite": "Cache gravado"
+      },
+      "rowCount": "{{count}} linha",
+      "rowCount_other": "{{count}} linhas",
+      "unclassified": "{{count}} chamada usou um modelo ou conexão excluídos: fora das somas.",
+      "unclassified_other": "{{count}} chamadas usaram um modelo ou conexão excluídos: fora das somas."
     },
     "record": {
       "back": "Voltar",

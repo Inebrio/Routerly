@@ -92,6 +92,14 @@ describe('quota consumption alert (ROUT-1062)', () => {
     expect(await readConfig('quotaAlertState')).toEqual({})
   })
 
+  it('a call that failed upstream without usage is unknown, not zero: nothing notified, nothing claimed', async () => {
+    await writeConfig('routers', [router('r1', 1_000_000)])
+    await appendUsageRecords([call('r1', stamp('10:10:00'), 0, { outcome: 'error', errorMessage: 'upstream 500' })])
+    expect((await evaluateQuotaAlerts(at('10:20:00')))[0]).toMatchObject({ state: 'unknown', tokens: null, unknownTokenCalls: 1 })
+    expect(await notified()).toEqual([])
+    expect(await readConfig('quotaAlertState')).toEqual({})
+  })
+
   it('unreadable data is unknown with nothing claimed; the next round notifies', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     await appendUsageRecords([call('r1', stamp('10:10:00'), 200)])

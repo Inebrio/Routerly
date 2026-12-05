@@ -272,6 +272,65 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } })));
   });
 
+  const openAdvanced = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: /Advanced settings/i }));
+  };
+  const lastPayload = () => mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as Record<string, unknown>;
+
+  it('turns the quota token alert on with a threshold, in Advanced settings (ROUT-1062)', async () => {
+    renderTab();
+    await openAdvanced();
+    const sw = screen.getByRole('switch', { name: /Notify above the threshold/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '250000');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toEqual({ tokensPerHour: 250000, enabled: true });
+  });
+
+  it('refuses to turn the alert on without a valid threshold, nothing saved (ROUT-1062)', async () => {
+    renderTab();
+    await openAdvanced();
+    await userEvent.click(screen.getByRole('switch', { name: /Notify above the threshold/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByText('Enter a whole number of tokens per hour, at least 1.')).toBeInTheDocument();
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+  });
+
+  it('pre-fills the saved alert; switching it off keeps the threshold, clearing it removes the alert (ROUT-1062)', async () => {
+    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await openAdvanced();
+    const sw = screen.getByRole('switch', { name: /Notify above the threshold/i });
+    expect((sw as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('Tokens per hour') as HTMLInputElement).value).toBe('500');
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toEqual({ tokensPerHour: 500, enabled: false });
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: false } })));
+    mockUpdateRouter.mockClear();
+    await userEvent.clear(screen.getByLabelText('Tokens per hour'));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toBeNull();
+  });
+
+  it('shows the alert read-only without router:write (ROUT-1062)', async () => {
+    allow('notification:write');
+    renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await openAdvanced();
+    expect(screen.getByRole('switch', { name: /Notify above the threshold/i })).toBeDisabled();
+    expect(screen.getByLabelText('Tokens per hour')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
+  });
+
+  it('has no quota token alert on a passthrough router (ROUT-1062)', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await openAdvanced();
+    expect(screen.queryByRole('switch', { name: /Notify above the threshold/i })).toBeNull();
+  });
+
   it('does not show the quota last resort toggle on a passthrough router (ROUT-1059)', async () => {
     renderTab({ ...mockRouter, kind: 'passthrough' });
     await waitFor(() => screen.getByRole('button', { name: /Save changes/i }).closest('form'));

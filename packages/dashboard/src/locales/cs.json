@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritní router pro kvótu",
         "quotaLastResort": "Modely s kvótou až nakonec",
         "quotaLastResortHint": "Model, který čerpá kvótu (předplatné nebo deklarované okno kvóty), jde v tomto routeru za ostatní modely. Nic se neodstraňuje: zbydou-li jen modely s kvótou, stále obsluhují požadavky. Model, který požadavek výslovně pojmenuje, se nepřesouvá.",
-        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec"
+        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec",
+        "quotaAlert": "Upozornění na tokeny kvótových modelů",
+        "quotaAlertHint": "Upozorní jednou za hodinu UTC, když tokeny kvótových modelů překročí práh.",
+        "quotaAlertToggle": "Upozornit nad prahem",
+        "quotaAlertTokens": "Tokeny za hodinu",
+        "quotaAlertTokensInvalid": "Zadejte celý počet tokenů za hodinu, alespoň 1.",
+        "quotaAlertTokensPlaceholder": "Tokeny za hodinu"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "(celkem {{count}} záznamů)"
       },
       "mcpNote": "Volání MCP nemají tokeny ani cenu: součty a grafy zahrnují jen volání modelů."
+    },
+    "quota": {
+      "title": "Spotřeba kvótových modelů",
+      "hint": "Tokeny kvótových modelů podle hodiny UTC, routeru a tokenu. Filtry modelu a volání se neuplatní.",
+      "loadFailed": "Spotřebu kvóty nelze načíst ({{error}}): hodnoty jsou neznámé.",
+      "empty": "V tomto období žádná volání kvótových modelů.",
+      "alertThreshold": "Tato hodina, práh {{tokens}}",
+      "alertUnknownCalls": "{{count}} volání bez počtu tokenů",
+      "alertUnknownCalls_other": "{{count}} volání bez počtu tokenů",
+      "state": {
+        "ok": "Pod prahem",
+        "high": "Nad prahem",
+        "unknown": "Neznámý",
+        "off": "Vypnuto"
+      },
+      "table": {
+        "hour": "Hodina",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Bez tokenu",
+        "cacheRead": "Čtení z cache",
+        "cacheWrite": "Zápis do cache"
+      },
+      "rowCount": "{{count}} řádek",
+      "rowCount_other": "{{count}} řádků",
+      "unclassified": "{{count}} volání použilo smazaný model nebo připojení: není v součtech.",
+      "unclassified_other": "{{count}} volání použilo smazaný model nebo připojení: nejsou v součtech."
     },
     "record": {
       "back": "Zpět",

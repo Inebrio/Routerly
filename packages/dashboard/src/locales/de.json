@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
         "quotaLastResort": "Kontingentmodelle zuletzt",
         "quotaLastResortHint": "Ein Modell, das ein Kontingent verbraucht (ein Abo oder ein angegebenes Kontingentfenster), kommt in diesem Router nach den anderen Modellen. Nichts wird entfernt: Sind nur noch Kontingentmodelle übrig, werden sie trotzdem bedient. Ein Modell, das die Anfrage ausdrücklich nennt, wird nicht verschoben.",
-        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden"
+        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden",
+        "quotaAlert": "Token-Warnung für Kontingentmodelle",
+        "quotaAlertHint": "Benachrichtigt einmal pro UTC-Stunde, wenn die Tokens auf Kontingentmodellen den Schwellenwert überschreiten.",
+        "quotaAlertToggle": "Über dem Schwellenwert benachrichtigen",
+        "quotaAlertTokens": "Tokens pro Stunde",
+        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1.",
+        "quotaAlertTokensPlaceholder": "Tokens pro Stunde"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} Datensätze insgesamt)"
       },
       "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
+    },
+    "quota": {
+      "title": "Verbrauch der Kontingentmodelle",
+      "hint": "Tokens auf Kontingentmodellen pro UTC-Stunde, Router und Token. Modell- und Aufruffilter gelten hier nicht.",
+      "loadFailed": "Kontingentverbrauch konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
+      "empty": "Keine Aufrufe auf Kontingentmodellen in diesem Zeitraum.",
+      "alertThreshold": "Diese Stunde, Schwelle {{tokens}}",
+      "alertUnknownCalls": "{{count}} Aufruf ohne Token-Zählung",
+      "alertUnknownCalls_other": "{{count}} Aufrufe ohne Token-Zählung",
+      "state": {
+        "ok": "Unter der Schwelle",
+        "high": "Über der Schwelle",
+        "unknown": "Unbekannt",
+        "off": "Aus"
+      },
+      "table": {
+        "hour": "Stunde",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Kein Token",
+        "cacheRead": "Cache gelesen",
+        "cacheWrite": "Cache geschrieben"
+      },
+      "rowCount": "{{count}} Zeile",
+      "rowCount_other": "{{count}} Zeilen",
+      "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen."
     },
     "record": {
       "back": "Zurück",

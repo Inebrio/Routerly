@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Prioriteitsrouter voor de quota",
         "quotaLastResort": "Quotamodellen als laatste",
         "quotaLastResortHint": "Een model dat een quota verbruikt (een abonnement of een opgegeven quotavenster) komt in deze router na de andere modellen. Er wordt niets verwijderd: blijven alleen quotamodellen over, dan worden ze nog steeds gebruikt. Een model dat het verzoek expliciet noemt, wordt niet verplaatst.",
-        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken"
+        "quotaLastResortToggle": "Quotamodellen als laatste gebruiken",
+        "quotaAlert": "Tokenwaarschuwing voor quotamodellen",
+        "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
+        "quotaAlertToggle": "Melden boven de drempel",
+        "quotaAlertTokens": "Tokens per uur",
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
+        "quotaAlertTokensPlaceholder": "Tokens per uur"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} totale records)"
       },
       "mcpNote": "MCP-aanroepen hebben geen tokens of kosten: totalen en grafieken omvatten alleen modelaanroepen."
+    },
+    "quota": {
+      "title": "Verbruik van quotamodellen",
+      "hint": "Tokens op quotamodellen per UTC-uur, router en token. Model- en aanroepfilters gelden hier niet.",
+      "loadFailed": "Quotaverbruik kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
+      "empty": "Geen aanroepen op quotamodellen in deze periode.",
+      "alertThreshold": "Dit uur, drempel {{tokens}}",
+      "alertUnknownCalls": "{{count}} aanroep zonder tokentelling",
+      "alertUnknownCalls_other": "{{count}} aanroepen zonder tokentelling",
+      "state": {
+        "ok": "Onder de drempel",
+        "high": "Boven de drempel",
+        "unknown": "Onbekend",
+        "off": "Uit"
+      },
+      "table": {
+        "hour": "Uur",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Geen token",
+        "cacheRead": "Cache gelezen",
+        "cacheWrite": "Cache geschreven"
+      },
+      "rowCount": "{{count}} rij",
+      "rowCount_other": "{{count}} rijen",
+      "unclassified": "{{count}} aanroep gebruikte een verwijderd model of verbinding: niet in de totalen.",
+      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen."
     },
     "record": {
       "back": "Terug",

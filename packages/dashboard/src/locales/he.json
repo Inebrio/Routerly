@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "עדיפות router עבור המכסה",
         "quotaLastResort": "מודלים מבוססי מכסה בסוף",
         "quotaLastResortHint": "מודל שצורך מכסה (מנוי או חלון מכסה שהוצהר) יופיע אחרי שאר המודלים של הנתב הזה. דבר לא מוסר: אם נשארים רק מודלים מבוססי מכסה, הם עדיין משרתים. מודל שהבקשה מציינת במפורש לא מועבר.",
-        "quotaLastResortToggle": "שלח מודלים מבוססי מכסה לסוף"
+        "quotaLastResortToggle": "שלח מודלים מבוססי מכסה לסוף",
+        "quotaAlert": "התראת טוקנים במודלי מכסה",
+        "quotaAlertHint": "מודיעה פעם אחת בכל שעת UTC כשהטוקנים במודלי מכסה עוברים את הסף.",
+        "quotaAlertToggle": "להודיע מעל הסף",
+        "quotaAlertTokens": "טוקנים לשעה",
+        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1.",
+        "quotaAlertTokensPlaceholder": "טוקנים לשעה"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "(סה״כ {{count}} רשומות)"
       },
       "mcpNote": "לקריאות MCP אין אסימונים או עלות: הסיכומים והתרשימים כוללים רק קריאות למודלים."
+    },
+    "quota": {
+      "title": "צריכת מודלי מכסה",
+      "hint": "טוקנים במודלי מכסה לפי שעת UTC, נתב וטוקן. מסנני מודל וקריאה לא חלים כאן.",
+      "loadFailed": "לא ניתן לקרוא את צריכת המכסה ({{error}}): הערכים לא ידועים.",
+      "empty": "אין קריאות למודלי מכסה בטווח הזה.",
+      "alertThreshold": "השעה הזו, סף {{tokens}}",
+      "alertUnknownCalls": "קריאה {{count}} ללא ספירת טוקנים",
+      "alertUnknownCalls_other": "{{count}} קריאות ללא ספירת טוקנים",
+      "state": {
+        "ok": "מתחת לסף",
+        "high": "מעל הסף",
+        "unknown": "לא ידוע",
+        "off": "כבוי"
+      },
+      "table": {
+        "hour": "שעה",
+        "router": "נתב",
+        "token": "טוקן",
+        "noToken": "ללא טוקן",
+        "cacheRead": "קריאת מטמון",
+        "cacheWrite": "כתיבת מטמון"
+      },
+      "rowCount": "שורה {{count}}",
+      "rowCount_other": "{{count}} שורות",
+      "unclassified": "קריאה {{count}} השתמשה במודל או חיבור שנמחקו: לא בסכומים.",
+      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים."
     },
     "record": {
       "back": "חזרה",

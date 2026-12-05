@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritets-router for kvoten",
         "quotaLastResort": "Kvotemodeller sist",
         "quotaLastResortHint": "En modell som bruker en kvote (et abonnement eller et oppgitt kvotevindu) kommer etter de andre modellene i denne routeren. Ingenting fjernes: er det bare kvotemodeller igjen, betjenes de likevel. En modell forespørselen navngir uttrykkelig flyttes ikke.",
-        "quotaLastResortToggle": "Send kvotebaserte modeller sist"
+        "quotaLastResortToggle": "Send kvotebaserte modeller sist",
+        "quotaAlert": "Tokenvarsel for kvotemodeller",
+        "quotaAlertHint": "Varsler én gang per UTC-time når tokens på kvotemodeller går over terskelen.",
+        "quotaAlertToggle": "Varsle over terskelen",
+        "quotaAlertTokens": "Tokens per time",
+        "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1.",
+        "quotaAlertTokensPlaceholder": "Tokens per time"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} total poster)"
       },
       "mcpNote": "MCP-kall har verken tokens eller kostnad: summer og diagrammer dekker bare modellkall."
+    },
+    "quota": {
+      "title": "Forbruk av kvotemodeller",
+      "hint": "Tokens på kvotemodeller per UTC-time, ruter og token. Modell- og kallfiltre gjelder ikke.",
+      "loadFailed": "Kvoteforbruket kunne ikke leses ({{error}}): verdiene er ukjente.",
+      "empty": "Ingen kall til kvotemodeller i denne perioden.",
+      "alertThreshold": "Denne timen, terskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} kall uten tokentelling",
+      "alertUnknownCalls_other": "{{count}} kall uten tokentelling",
+      "state": {
+        "ok": "Under terskelen",
+        "high": "Over terskelen",
+        "unknown": "Ukjent",
+        "off": "Av"
+      },
+      "table": {
+        "hour": "Time",
+        "router": "Ruter",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache lest",
+        "cacheWrite": "Cache skrevet"
+      },
+      "rowCount": "{{count}} rad",
+      "rowCount_other": "{{count}} rader",
+      "unclassified": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
+      "unclassified_other": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene."
     },
     "record": {
       "back": "Tilbake",

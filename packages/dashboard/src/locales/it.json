@@ -2061,7 +2061,13 @@
         "quotaPriorityToggle": "Router prioritario per la quota",
         "quotaLastResort": "Modelli a quota per ultimi",
         "quotaLastResortHint": "Un modello che attinge a una quota (un abbonamento o una finestra di quota dichiarata) viene dopo gli altri modelli di questo router. Non viene escluso: se restano solo modelli a quota, vengono comunque serviti. Un modello richiesto esplicitamente dal client non viene spostato.",
-        "quotaLastResortToggle": "Manda per ultimi i modelli a quota"
+        "quotaLastResortToggle": "Manda per ultimi i modelli a quota",
+        "quotaAlert": "Avviso sui token a quota",
+        "quotaAlertHint": "Notifica una volta per ora UTC quando i token sui modelli a quota superano la soglia.",
+        "quotaAlertToggle": "Notifica sopra la soglia",
+        "quotaAlertTokens": "Token per ora",
+        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1.",
+        "quotaAlertTokensPlaceholder": "Token per ora"
       }
     },
     "orchestrator": {
@@ -3646,6 +3652,33 @@
         "totalRecords": "({{count}} record totali)"
       },
       "mcpNote": "Le chiamate MCP non hanno token né costo: totali e grafici riguardano solo le chiamate ai modelli."
+    },
+    "quota": {
+      "title": "Consumo dei modelli a quota",
+      "hint": "Token sui modelli a quota per ora UTC, router e token. I filtri su modello e chiamata non si applicano.",
+      "loadFailed": "Impossibile leggere il consumo a quota ({{error}}): i valori sono sconosciuti.",
+      "empty": "Nessuna chiamata sui modelli a quota in questo intervallo.",
+      "alertThreshold": "Quest'ora, soglia {{tokens}}",
+      "alertUnknownCalls": "{{count}} chiamata senza conteggio dei token",
+      "alertUnknownCalls_other": "{{count}} chiamate senza conteggio dei token",
+      "state": {
+        "ok": "Sotto la soglia",
+        "high": "Sopra la soglia",
+        "unknown": "Sconosciuto",
+        "off": "Spento"
+      },
+      "table": {
+        "hour": "Ora",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Nessun token",
+        "cacheRead": "Cache letta",
+        "cacheWrite": "Cache scritta"
+      },
+      "rowCount": "{{count}} riga",
+      "rowCount_other": "{{count}} righe",
+      "unclassified": "{{count}} chiamata ha usato un modello o una connessione eliminati: non è nelle somme.",
+      "unclassified_other": "{{count}} chiamate hanno usato un modello o una connessione eliminati: non sono nelle somme."
     },
     "record": {
       "back": "Indietro",

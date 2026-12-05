@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Priority router para sa quota",
         "quotaLastResort": "Mga modelong may quota sa huli",
         "quotaLastResortHint": "Ang modelong gumagamit ng quota (subscription o idineklarang quota window) ay mapupunta pagkatapos ng iba pang modelo ng router na ito. Walang inaalis: kung mga modelong may quota na lang ang natira, patuloy pa rin silang naghahatid. Ang modelong tahasang pinangalanan ng kahilingan ay hindi inililipat.",
-        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota"
+        "quotaLastResortToggle": "Ipadala sa huli ang mga modelong may quota",
+        "quotaAlert": "Alerto sa token ng mga quota model",
+        "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
+        "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
+        "quotaAlertTokens": "Token bawat oras",
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
+        "quotaAlertTokensPlaceholder": "Token bawat oras"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} kabuuang record)"
       },
       "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
+    },
+    "quota": {
+      "title": "Konsumo ng mga quota model",
+      "hint": "Mga token sa quota model bawat oras UTC, router at token. Hindi saklaw ng mga filter ng model at tawag.",
+      "loadFailed": "Hindi mabasa ang konsumo ng quota ({{error}}): hindi alam ang mga halaga.",
+      "empty": "Walang tawag sa mga quota model sa panahong ito.",
+      "alertThreshold": "Ngayong oras, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} tawag na walang bilang ng token",
+      "alertUnknownCalls_other": "{{count}} tawag na walang bilang ng token",
+      "state": {
+        "ok": "Mas mababa sa threshold",
+        "high": "Lampas sa threshold",
+        "unknown": "Hindi alam",
+        "off": "Naka-off"
+      },
+      "table": {
+        "hour": "Oras",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Walang token",
+        "cacheRead": "Nabasang cache",
+        "cacheWrite": "Naisulat na cache"
+      },
+      "rowCount": "{{count}} hilera",
+      "rowCount_other": "{{count}} hilera",
+      "unclassified": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan."
     },
     "record": {
       "back": "Bumalik",

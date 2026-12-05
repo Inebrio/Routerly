@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Prioritás router a kvótához",
         "quotaLastResort": "Kvótás modellek a végére",
         "quotaLastResortHint": "Az a modell, amely kvótát használ (előfizetés vagy megadott kvótaablak), ennek az útválasztónak a többi modellje után kerül. Semmi nem törlődik: ha csak kvótás modellek maradnak, azok is kiszolgálnak. A kérés által kifejezetten megnevezett modell nem kerül hátrébb.",
-        "quotaLastResortToggle": "Kvótás modellek küldése a végére"
+        "quotaLastResortToggle": "Kvótás modellek küldése a végére",
+        "quotaAlert": "Kvótás modellek tokenriasztása",
+        "quotaAlertHint": "UTC-óránként egyszer értesít, ha a kvótás modellek tokenjei túllépik a küszöböt.",
+        "quotaAlertToggle": "Értesítés a küszöb felett",
+        "quotaAlertTokens": "Token óránként",
+        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et.",
+        "quotaAlertTokensPlaceholder": "Token óránként"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} összes rekord)"
       },
       "mcpNote": "Az MCP-hívásoknak nincs tokenjük és költségük: az összesítések és grafikonok csak a modellhívásokat tartalmazzák."
+    },
+    "quota": {
+      "title": "Kvótás modellek fogyasztása",
+      "hint": "Kvótás modellek tokenjei UTC-óránként, routerenként és tokenenként. A modell- és hívásszűrők itt nem érvényesek.",
+      "loadFailed": "A kvótafogyasztás nem olvasható ({{error}}): az értékek ismeretlenek.",
+      "empty": "Nincs hívás kvótás modellekre ebben az időszakban.",
+      "alertThreshold": "Ez az óra, küszöb {{tokens}}",
+      "alertUnknownCalls": "{{count}} hívás tokenszám nélkül",
+      "alertUnknownCalls_other": "{{count}} hívás tokenszám nélkül",
+      "state": {
+        "ok": "Küszöb alatt",
+        "high": "Küszöb felett",
+        "unknown": "Ismeretlen",
+        "off": "Ki"
+      },
+      "table": {
+        "hour": "Óra",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Nincs token",
+        "cacheRead": "Gyorsítótár olvasás",
+        "cacheWrite": "Gyorsítótár írás"
+      },
+      "rowCount": "{{count}} sor",
+      "rowCount_other": "{{count}} sor",
+      "unclassified": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincs az összegekben.",
+      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben."
     },
     "record": {
       "back": "Vissza",

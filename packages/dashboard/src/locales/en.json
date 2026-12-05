@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Priority router for the quota",
         "quotaLastResort": "Quota models last",
         "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
-        "quotaLastResortToggle": "Send quota-based models last"
+        "quotaLastResortToggle": "Send quota-based models last",
+        "quotaAlert": "Quota token alert",
+        "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
+        "quotaAlertToggle": "Notify above the threshold",
+        "quotaAlertTokens": "Tokens per hour",
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1.",
+        "quotaAlertTokensPlaceholder": "Tokens per hour"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} total records)"
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
+    },
+    "quota": {
+      "title": "Quota model consumption",
+      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
+      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls on quota models in this window.",
+      "alertThreshold": "This hour, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} call without a token count",
+      "alertUnknownCalls_other": "{{count}} calls without a token count",
+      "state": {
+        "ok": "Under threshold",
+        "high": "Over threshold",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "table": {
+        "hour": "Hour",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "No token",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "rowCount": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums."
     },
     "record": {
       "back": "Back",

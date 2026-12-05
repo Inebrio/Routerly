@@ -2022,7 +2022,13 @@
         "quotaPriorityToggle": "Priorytet router dla kwot",
         "quotaLastResort": "Modele z limitem na końcu",
         "quotaLastResortHint": "Model, który zużywa limit (subskrypcja lub zadeklarowane okno limitu), trafia za inne modele tego routera. Nic nie jest usuwane: jeśli zostaną tylko modele z limitem, nadal będą obsługiwać ruch. Model wyraźnie wskazany w żądaniu nie jest przenoszony.",
-        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu"
+        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu",
+        "quotaAlert": "Alert tokenów modeli z limitem",
+        "quotaAlertHint": "Powiadamia raz na godzinę UTC, gdy tokeny modeli z limitem przekroczą próg.",
+        "quotaAlertToggle": "Powiadamiaj powyżej progu",
+        "quotaAlertTokens": "Tokeny na godzinę",
+        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1.",
+        "quotaAlertTokensPlaceholder": "Tokeny na godzinę"
       }
     },
     "orchestrator": {
@@ -3607,6 +3613,33 @@
         "totalRecords": "({{count}} rekordy razem)"
       },
       "mcpNote": "Wywołania MCP nie mają tokenów ani kosztu: sumy i wykresy obejmują tylko wywołania modeli."
+    },
+    "quota": {
+      "title": "Zużycie modeli z limitem",
+      "hint": "Tokeny modeli z limitem według godziny UTC, routera i tokenu. Filtry modelu i wywołań nie mają tu zastosowania.",
+      "loadFailed": "Nie udało się odczytać zużycia limitu ({{error}}): wartości są nieznane.",
+      "empty": "Brak wywołań modeli z limitem w tym okresie.",
+      "alertThreshold": "Ta godzina, próg {{tokens}}",
+      "alertUnknownCalls": "{{count}} wywołanie bez liczby tokenów",
+      "alertUnknownCalls_other": "{{count}} wywołań bez liczby tokenów",
+      "state": {
+        "ok": "Poniżej progu",
+        "high": "Powyżej progu",
+        "unknown": "Nieznany",
+        "off": "Wyłączony"
+      },
+      "table": {
+        "hour": "Godzina",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Brak tokenu",
+        "cacheRead": "Odczyt z cache",
+        "cacheWrite": "Zapis do cache"
+      },
+      "rowCount": "{{count}} wiersz",
+      "rowCount_other": "{{count}} wierszy",
+      "unclassified": "{{count}} wywołanie użyło usuniętego modelu lub połączenia: poza sumami.",
+      "unclassified_other": "{{count}} wywołań użyło usuniętego modelu lub połączenia: poza sumami."
     },
     "record": {
       "back": "Powrót",

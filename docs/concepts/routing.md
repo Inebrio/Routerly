@@ -622,14 +622,15 @@ This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-
 
 ### Consumption on quota models {#quota-consumption}
 
-Quota models have no price per call, so what they cost is tokens. Routerly adds up the input, cache and output tokens served by quota models **per router, router token and UTC hour**, from the same usage records and with the same sums as the usage report. Read it with [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) or the MCP tool [`get_quota_consumption`](./mcp.md#read-tools).
+Quota models have no price per call, so what they cost is tokens. Routerly adds up the input, cache and output tokens served by quota models **per router, router token and UTC hour**, from the same usage records and with the same sums as the usage report. Read it in the dashboard (**Usage**, section **Quota model consumption**, which follows the page's window, router and token filters), with [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) or the MCP tool [`get_quota_consumption`](./mcp.md#read-tools). All of them need `report:read`.
 
 Two things decide what is counted:
 
 - A record does not keep its connection: it is classified **when it is read**, from its model to the model's connection. Changing **Quota-based models** on a connection therefore reclassifies its history. Calls whose model or connection has since been deleted cannot be classified: they are reported as `unclassifiedCalls`, never counted as zero.
 - Traffic a passthrough router forwards with the client's own credentials uses no configured connection and is not part of the figures.
+- A call that failed or timed out after reaching the provider, with no token counts in its record, may still have drawn on the quota: it is counted among the calls **without a token count** (`unknownTokenCalls`), never as zero tokens. A call refused before reaching the provider (`blocked`, `budget_exceeded`) is a true zero.
 
-**Hourly alert.** A router of kind `router` can warn when it consumes too much in one hour: `quotaConsumptionAlert` (`tokensPerHour`, `enabled`). It is off until someone enables it, and it never blocks or reorders a request. Set it with `routerly router edit <router> --quota-alert --quota-alert-tokens 200000`, `PUT /api/routers/:id` or the MCP tool `set_router_quota_consumption_alert`; all writes need `router:write`.
+**Hourly alert.** A router of kind `router` can warn when it consumes too much in one hour: `quotaConsumptionAlert` (`tokensPerHour`, `enabled`). It is off until someone enables it, and it never blocks or reorders a request. Set it in the dashboard (router, **General**, **Advanced settings**, **Quota token alert**), with `routerly router edit <router> --quota-alert --quota-alert-tokens 200000`, `PUT /api/routers/:id` or the MCP tool `set_router_quota_consumption_alert`; all writes need `router:write`, and without it the dashboard shows the alert read-only.
 
 The consumption compared with the threshold is **input plus output tokens** (cache reads and writes are part of the input). Every minute Routerly judges the current hour, and during the first five minutes of an hour also the one that just ended, so a notification arrives up to about a minute after the threshold is passed.
 

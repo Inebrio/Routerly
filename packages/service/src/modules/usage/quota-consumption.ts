@@ -43,9 +43,21 @@ export function classifyQuotaRecords(records: UsageRecord[], config: QuotaConfig
     }
     const connection = connections.get(instance.connectionId);
     if (!connection) out.unclassified.push(r);
-    else if (isQuotaModel(connection)) out.quota.push(r);
+    else if (isQuotaModel(connection)) out.quota.push(withMeasuredTokens(r));
   }
   return out;
+}
+
+/**
+ * A call that failed or timed out after reaching the provider may have drawn on the quota, but its record
+ * carries no token count: the 0 tokens are a placeholder, not a measure. It is marked `tokensUnknown`, so the
+ * sums leave it out and count it in `unknownTokenCalls`. `blocked` and `budget_exceeded` never reached the
+ * provider: their zero is true.
+ */
+export function withMeasuredTokens(r: UsageRecord): UsageRecord {
+  const failedUpstream = r.outcome === 'error' || r.outcome === 'timeout';
+  const reported = (r.inputTokens ?? 0) + (r.outputTokens ?? 0) > 0;
+  return failedUpstream && !reported && !r.tokensUnknown ? { ...r, tokensUnknown: true } : r;
 }
 
 export function tokenTotals(records: UsageRecord[]): TokenTotals {
