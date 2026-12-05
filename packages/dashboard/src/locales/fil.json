@@ -749,6 +749,15 @@
           "subscription": "subscription",
           "flag": "minarkahang may quota",
           "declared-window": "idineklarang quota window"
+        },
+        "chosenTitle": "Napili ang modelong may quota",
+        "chosenBecause": "Napili dahil: {{cause}}",
+        "cause": {
+          "requested": "hiniling ito ng client ayon sa pangalan",
+          "tool-loop": "pinanatili para sa mga hakbang ng tool sa gawain",
+          "only-candidate": "ang tanging modelong kayang tumugon sa kahilingan",
+          "no-alternative": "walang ibang modelong available na mauuna rito",
+          "ranked": "nanguna sa ranggo ng router, naka-off ang “mga modelong may quota sa huli”"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Katumbas na gastos",
-        "hint": "Ginagamit lang ng patakaran sa pinakamura. Walang laman: ang pampublikong presyo ng API ng bawat modelo.",
+        "hint": "Binabasa ng patakaran sa pinakamura at ng patakaran sa desisyon. Walang laman: ang pampublikong presyo ng API ng bawat modelo.",
         "input": "Input, USD bawat 1M token",
         "output": "Output, USD bawat 1M token",
         "placeholder": "presyo sa listahan",

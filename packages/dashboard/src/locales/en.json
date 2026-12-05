@@ -749,6 +749,15 @@
           "subscription": "subscription",
           "flag": "marked as quota-based",
           "declared-window": "declared quota window"
+        },
+        "chosenTitle": "Quota model chosen",
+        "chosenBecause": "Chosen because: {{cause}}",
+        "cause": {
+          "requested": "the client named it",
+          "tool-loop": "kept for the tool steps of the task",
+          "only-candidate": "only model able to serve the request",
+          "no-alternative": "no other model available ahead of it",
+          "ranked": "ranked first by the router, “quota models last” is off"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Equivalent cost",
-        "hint": "Used only by the cheapest policy. Empty: the public API price of each model.",
+        "hint": "Read by the cheapest and decision policies. Empty: the public API price of each model.",
         "input": "Input, USD per 1M tokens",
         "output": "Output, USD per 1M tokens",
         "placeholder": "list price",

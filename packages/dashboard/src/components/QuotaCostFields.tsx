@@ -33,7 +33,7 @@ export function readQuotaCost(draft: QuotaCostDraft): { cost: QuotaCost | null; 
 const FIELDS = [['input', 'quotaCost.inputPerMillion'], ['output', 'quotaCost.outputPerMillion']] as const;
 
 /**
- * Equivalent price of a quota connection, compared only by the Cheapest policy (ROUT-1061). A secondary
+ * Equivalent price of a quota connection, read by the Cheapest and Decision policies (ROUT-1061, ROUT-1049). A secondary
  * parameter, so it lives under "Advanced settings"; it opens by itself when it holds a stored value, an
  * error, or the form is read-only (the disabled fieldset would not let the operator open it).
  */

@@ -749,6 +749,15 @@
           "subscription": "predplatné",
           "flag": "označený ako s kvótou",
           "declared-window": "deklarované okno kvóty"
+        },
+        "chosenTitle": "Vybraný model s kvótou",
+        "chosenBecause": "Vybraný, pretože: {{cause}}",
+        "cause": {
+          "requested": "klient si ho vyžiadal menom",
+          "tool-loop": "ponechaný pre kroky s nástrojmi v úlohe",
+          "only-candidate": "jediný model, ktorý dokáže obslúžiť požiadavku",
+          "no-alternative": "žiadny iný dostupný model pred ním",
+          "ranked": "router ho zaradil ako prvý, „modely s kvótou až nakoniec“ je vypnuté"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Ekvivalentná cena",
-        "hint": "Používa ju len politika najnižšej ceny. Prázdne: verejná cena API každého modelu.",
+        "hint": "Čítajú ju politika najnižšej ceny a rozhodovacia politika. Prázdne: verejná cena API každého modelu.",
         "input": "Vstup, USD za 1M tokenov",
         "output": "Výstup, USD za 1M tokenov",
         "placeholder": "cenníková cena",

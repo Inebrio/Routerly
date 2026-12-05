@@ -30,7 +30,7 @@ import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './co
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
 const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
-  // Quota models only (ROUT-1061): why, and the price the `cheapest` policy compares for them.
+  // Quota models only (ROUT-1061): why, and the price the `cheapest` and `decision` policies read for them.
   const quota = resolveQuotaPrice(m, connections.find((c) => c.id === m.connectionId))
   return {
     id: m.id,
@@ -43,7 +43,7 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
 }
 
 const QUOTA_FIELD_TEXT =
-  ' A quota model (subscription or quota-based connection) also has quota: reason, and either pricePerMillion (the average price the cheapest routing policy compares for it) with costFrom (quotaCost: set on the connection; model: public pay-per-use price, from priceProvider when taken from the pay-per-use twin) or priceUnknown.'
+  ' A quota model (subscription or quota-based connection) also has quota: reason, and either pricePerMillion (the average price the cheapest and decision routing policies read for it) with costFrom (quotaCost: set on the connection; model: public pay-per-use price, from priceProvider when taken from the pay-per-use twin) or priceUnknown.'
 
 /**
  * list_models: enumerate the models configured on this gateway for MCP clients.

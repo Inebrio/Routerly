@@ -749,6 +749,15 @@
           "subscription": "abonament",
           "flag": "marcat ca bazat pe cotă",
           "declared-window": "fereastră de cotă declarată"
+        },
+        "chosenTitle": "A fost ales un model cu cotă",
+        "chosenBecause": "Ales deoarece: {{cause}}",
+        "cause": {
+          "requested": "clientul l-a cerut pe nume",
+          "tool-loop": "păstrat pentru pașii cu instrumente ai sarcinii",
+          "only-candidate": "singurul model care poate deservi cererea",
+          "no-alternative": "niciun alt model disponibil înaintea lui",
+          "ranked": "clasat primul de router, „modele cu cotă la final” este oprit"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Cost echivalent",
-        "hint": "Folosit numai de politica celei mai ieftine. Gol: prețul public API al fiecărui model.",
+        "hint": "Citit de politica celei mai ieftine și de politica de decizie. Gol: prețul public API al fiecărui model.",
         "input": "Intrare, USD per 1M tokeni",
         "output": "Ieșire, USD per 1M tokeni",
         "placeholder": "preț de listă",

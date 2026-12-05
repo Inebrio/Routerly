@@ -1342,7 +1342,7 @@ export interface Connection {
   catalogSync?: boolean;
   /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
   quotaBased?: boolean;
-  /** Equivalent price compared only by the Cheapest policy; absent = the public price of each model. */
+  /** Equivalent price read by the Cheapest and Decision policies; absent = the public price of each model. */
   quotaCost?: QuotaCost;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */

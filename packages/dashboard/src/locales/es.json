@@ -749,6 +749,15 @@
           "subscription": "suscripción",
           "flag": "marcado como con cuota",
           "declared-window": "ventana de cuota declarada"
+        },
+        "chosenTitle": "Se eligió un modelo con cuota",
+        "chosenBecause": "Elegido porque: {{cause}}",
+        "cause": {
+          "requested": "el cliente lo pidió por su nombre",
+          "tool-loop": "se mantiene para los pasos con herramientas de la tarea",
+          "only-candidate": "es el único modelo capaz de atender la solicitud",
+          "no-alternative": "no hay otro modelo disponible por delante",
+          "ranked": "el router lo puso primero y «modelos con cuota al final» está desactivado"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "Coste equivalente",
-        "hint": "Solo lo usa la política de menor costo. Vacío: el precio público de la API de cada modelo.",
+        "hint": "Lo leen las políticas de menor costo y de decisión. Vacío: el precio público de la API de cada modelo.",
         "input": "Entrada, USD por 1M de tokens",
         "output": "Salida, USD por 1M de tokens",
         "placeholder": "precio de lista",

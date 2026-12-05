@@ -749,6 +749,15 @@
           "subscription": "구독",
           "flag": "쿼터 기반으로 표시됨",
           "declared-window": "신고된 쿼터 기간"
+        },
+        "chosenTitle": "쿼터 기반 모델이 선택됨",
+        "chosenBecause": "선택 이유: {{cause}}",
+        "cause": {
+          "requested": "클라이언트가 이름으로 요청함",
+          "tool-loop": "작업의 도구 단계를 위해 유지됨",
+          "only-candidate": "요청을 처리할 수 있는 유일한 모델",
+          "no-alternative": "앞에 둘 수 있는 다른 모델이 없음",
+          "ranked": "라우터 순위 1위이며 “쿼터 기반 모델을 맨 뒤로”가 꺼져 있음"
         }
       },
       "decisionPolicy": {
@@ -2701,7 +2710,7 @@
       },
       "quotaCost": {
         "title": "환산 비용",
-        "hint": "가장 저렴한 정책에서만 사용합니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
+        "hint": "가장 저렴한 정책과 판단 정책에서 읽습니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
         "input": "입력, 토큰 100만 개당 USD",
         "output": "출력, 토큰 100만 개당 USD",
         "placeholder": "정가",
