@@ -396,7 +396,7 @@ If the name designates several models (several connections of one model), the ce
 
 **Orchestrators and passthrough routers.** Under an [Orchestrator](#orchestrator) each candidate Router applies its own setting to its own models; a candidate left with nothing within the ceiling fails like any candidate and the next one is tried; a candidate that does not have the requested model sets no ceiling. A [Passthrough](#passthrough) Router is not affected: it forwards the model the client names and chooses nothing.
 
-**Upgrade.** No Router is capped until the switch is set. Routers saved by a 0.6.2 development build with `allowCacheRewrites` / `allowCostlierModels` lose those fields at the next start (`routers.json` is backed up and the log names them) and inhibit nothing.
+**Upgrade.** No router is capped until the switch is set. Routers saved by a 0.6.2 development build with `allowCacheRewrites` / `allowCostlierModels` lose those fields at the next start (`routers.json` is backed up and the log names them) and inhibit nothing.
 
 ## Orchestrators and passthrough routers
 
