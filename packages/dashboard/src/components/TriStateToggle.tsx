@@ -9,7 +9,7 @@ interface TriStateToggleProps {
   label: string;
   labels: { unset: string; yes: string; no: string };
   disabled?: boolean;
-  /** Only Yes / No, with No stored as absent: for a flag where "not declared" and "no" mean the same (decision). */
+  /** Only Yes / No, with No stored as absent and shown neutral: for a flag where "not declared" and "no" mean the same (decision). */
   binary?: boolean;
 }
 
@@ -44,7 +44,7 @@ export function TriStateToggle({ value, onChange, label, labels, disabled, binar
           role="radio"
           aria-checked={o.value === value}
           tabIndex={o.value === value ? 0 : -1}
-          className={`segmented-item${o.value === value ? ' is-active' : ''}${o.value === value && o.key !== 'yes' ? ` is-${o.key}` : ''}`}
+          className={`segmented-item${o.value === value ? ' is-active' : ''}${o.value === value && o.key !== 'yes' ? ` is-${o.value === undefined ? 'unset' : 'no'}` : ''}`}
           disabled={disabled}
           onClick={() => onChange(o.value)}
         >
