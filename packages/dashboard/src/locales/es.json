@@ -579,9 +579,15 @@
       "cacheMiss": "FALLO DE CACHÉ",
       "excludedByLimits": "EXCLUIDO POR LÍMITES",
       "finalRanking": "CLASIFICACIÓN FINAL",
-      "toolLoopKept": {
-        "title": "Mismo modelo durante el uso de herramientas",
-        "text": "Los resultados de las herramientas de este turno van al modelo elegido en la primera ronda: {{model}}."
+      "toolLoop": {
+        "task": "Huella de la tarea",
+        "kept": "El paso permanece en {{model}}.",
+        "releasedNoMemory": "No hay ningún modelo recordado para la tarea (nada guardado o sin uso durante más de 1 hora): enrutado de nuevo.",
+        "releasedNotEligible": "{{model}} no puede atender (eliminado o excluido por privacidad, resiliencia, límites o el tope de precio): enrutado de nuevo.",
+        "releasedNoAnchor": "Falta el mensaje del usuario que abre la tarea: no se recuerda nada.",
+        "fallback": "{{pinned}} falló; respondió {{served}}, que conserva la tarea.",
+        "failedError": "{{model}} devolvió un error.",
+        "failedBudget": "{{model}} ha superado su presupuesto."
       },
       "noRankingData": "No hay datos de clasificación (el registro puede estar corrupto o ser de una versión anterior)",
       "policyScores": "PUNTUACIONES DE POLÍTICA",
@@ -1974,8 +1980,8 @@
         "moderationFallbackHint": "Cuando un proveedor rechaza una solicitud por motivos de política de contenido (con un error o una marca de rechazo en su respuesta), se prueba otro modelo de este router en un proveedor distinto (como máximo dos). Desactivado: el cliente recibe el rechazo original. El prompt rechazado se envía al modelo sustituto.",
         "moderationFallbackToggle": "Cambiar de modelo ante un rechazo de moderación",
         "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
-        "keepModelInToolLoopHint": "Cuando el modelo usa una herramienta (por ejemplo, una búsqueda en la web), el cliente la ejecuta y envía el resultado como una nueva solicitud, por lo que una sola respuesta puede requerir varias rondas. Activado: cada ronda se envía al modelo elegido en la primera, sin volver a enrutar, de modo que la respuesta no cambia de modelo a mitad y es más rápida. Si ese modelo ya no está disponible, el enrutamiento vuelve a elegir. Desactivado: cada ronda se enruta de nuevo y puede responder un modelo diferente.",
-        "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada ronda",
+        "keepModelInToolLoopHint": "Los pasos con herramientas de una tarea permanecen en un solo modelo, en todos los protocolos, conservando su caché de prompt. Desactivado: cada paso se enruta de nuevo.",
+        "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada paso con herramientas de una tarea",
         "allowCacheRewrites": "Permitir reescribir la parte en caché de la conversación",
         "allowCacheRewritesHint": "Los optimizadores y el compactador pueden reescribir la parte de la conversación que ya se envió a un proveedor con caché de prompts. Reescribirla rompe la caché, así que la siguiente petición paga precio completo por esa parte. Desactivado: esa parte nunca se reescribe. Requiere el permiso de optimizadores.",
         "allowCacheRewritesToggle": "Permitir reescribir la parte en caché",

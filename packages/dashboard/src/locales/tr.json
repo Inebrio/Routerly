@@ -579,9 +579,15 @@
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
       "excludedByLimits": "LIMITS TARAFINDA HARIC TUTULDU",
       "finalRanking": "NİHAİ SIRALAMA",
-      "toolLoopKept": {
-        "title": "Araç kullanımı sırasında aynı model",
-        "text": "Bu turdaki araç sonuçları ilk turda seçilen modele gider: {{model}}."
+      "toolLoop": {
+        "task": "Görev parmak izi",
+        "kept": "Adım {{model}} modelinde kalır.",
+        "releasedNoMemory": "Görev için hatırlanan model yok (hiçbir şey kaydedilmedi veya 1 saatten uzun süredir kullanılmadı): yeniden yönlendirildi.",
+        "releasedNotEligible": "{{model}} hizmet veremiyor (kaldırıldı veya gizlilik, dayanıklılık, sınırlar ya da fiyat tavanı nedeniyle dışlandı): yeniden yönlendirildi.",
+        "releasedNoAnchor": "Görevi açan kullanıcı iletisi eksik: hiçbir şey hatırlanmaz.",
+        "fallback": "{{pinned}} başarısız oldu; {{served}} yanıtladı ve görevi sürdürüyor.",
+        "failedError": "{{model}} bir hata döndürdü.",
+        "failedBudget": "{{model}} bütçesini aştı."
       },
       "noRankingData": "Sıralama verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
       "policyScores": "POLİTİKA PUANLARI",
@@ -1974,8 +1980,8 @@
         "moderationFallbackHint": "Bir sağlayıcı bir isteği içerik politikası nedeniyle reddettiğinde (bir hatayla veya yanıtta bir ret işaretiyle), bu router'ın farklı bir sağlayıcıdaki başka bir modeli denenir (en fazla iki). Kapalı: istemci orijinal reddi alır. Reddedilen istem yedek modele gönderilir.",
         "moderationFallbackToggle": "Moderasyon reddinde model değiştir",
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
-        "keepModelInToolLoopHint": "Model bir aracı kullandığında (örneğin bir web araması), istemci aracı çalıştırır ve sonucu yeni bir istek olarak gönderir; bu nedenle bir yanıt birkaç tur sürebilir. Açık: her tur, ilk turda seçilen modele gider, tekrar yönlendirme yapılmaz; böylece yanıt yarıda model değiştirmez ve daha hızlı olur. Eğer o model artık kullanılamıyorsa, yönlendirme tekrar seçer. Kapalı: her tur tekrar yönlendirilir ve farklı bir model yanıtlayabilir.",
-        "keepModelInToolLoopToggle": "Her turda aynı modeli kullan",
+        "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
+        "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
         "allowCacheRewrites": "Konuşmanın önbelleğe alınmış bölümünün yeniden yazılmasına izin ver",
         "allowCacheRewritesHint": "Optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcıya zaten gönderilmiş konuşma bölümünü yeniden yazabilir. Yeniden yazma önbelleği bozar, bu yüzden sonraki istek o bölüm için tam fiyat öder. Kapalı: bu bölüm hiçbir zaman yeniden yazılmaz. Optimize edici izni gerekir.",
         "allowCacheRewritesToggle": "Önbelleğe alınmış bölümün yeniden yazılmasına izin ver",
