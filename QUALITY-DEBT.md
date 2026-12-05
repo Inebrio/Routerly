@@ -610,7 +610,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - **Optimizer skip reasons are English on translated pages**: the preview and the trace show the service's own sentence (`optimizers/*` `explain`); only the two cache codes (`prompt-cache`, `no-new-messages`) are translated. Good looks like: a code per skip reason. Evidence: ROUT-1068 preview screenshot, Italian page. Status: open.
 - **Sent-prefix memory is per process** (`modules/optimizers/sentPrefixStore.ts`): lost on restart and not shared between instances, like `routingMemoryStore`. After a restart `tail-only` steps rewrite the history again (same bytes with unchanged settings) and `moves-prefix` stay skipped. Status: open.
 - **Savings on a protected request count only the new messages**: the reduction already applied to the replayed prefix is not recounted (`optimizers/core.ts`), so `report savings` is a lower bound there. Status: open.
-- **The compactor is not covered by prompt cache protection** beyond remembering what it sent: a later turn can compact the replayed prefix again, although `allowCacheRewrites: false` names the compactor too (`modules/compactor`). The compactor side belongs to the parent item ROUT-1051, outside ROUT-1068. Status: open.
+- **The compactor is not covered by prompt cache protection** beyond remembering what it sent: a later turn can compact the replayed prefix again, although `inhibitCacheRewrites: true` names the compactor too (`modules/compactor`). The compactor side belongs to the parent item ROUT-1051, outside ROUT-1068. Status: open.
 - **Config seeding no longer notifies write listeners** (`modules/config/loader.ts`, `persistConfig`): fixed here after a deadlock on a fresh `ROUTERLY_HOME` (the `headroom` listener awaited its own read). A listener that needs the defaults must read them. Status: fixed.
 
 ## Added by ROUT-1002 (exhaustion of the candidates, 03/12/2026)
@@ -648,4 +648,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Pagination total in right-to-left — the total sat against the page count («216» for «2» and «16»): `components/Pagination.tsx`. Status: fixed in ROUT-1064 (the total is a `bdi` with `marginInlineStart`).
 - Usage asks for the routers without the permission — `UsagePage` calls `getRouters()` for any caller: a custom role without `router:read` and `report:read` gets a failing `403` behind the «no permission» page (models are already guarded with `can('model:read')`). Seen on ROUT-1064. Status: open.
 - Usage cards in Italian — `common.savings.tokenSub` / `in` / `out` keep «in» and «out» in `it.json`, so the Tokens card reads «414.4k in · 39.0k out · 243.1k da cache». Status: open.
+
+## Added by ROUT-1149 (router inhibit switches, 05/12/2026)
+- Deprecated aliases — `allowCacheRewrites` / `allowCostlierModels` are still taken and returned by the router API (`modules/api/router-switches.ts`, `LegacyRouterSwitches` in shared), still sent by `routerly router edit --allow-*` and still read by the dashboard General tab. Good looks like: dashboard (ROUT-1071) and CLI/MCP (ROUT-1070) on `inhibit*`, then aliases removed in 0.7.0 (API, shared type, startup migration kept). Status: open.
+- Router switches on other kinds — the API accepts `inhibitCostlierModels` on a passthrough or orchestrator router, where nothing applies it, while `quotaPriority` and `quotaLastResort` refuse `true` there. Evidence: `promotionGuardApplies` (kind `router` only), `parseRouterSwitches`. Status: open (pre-existing since ROUT-1065).
 

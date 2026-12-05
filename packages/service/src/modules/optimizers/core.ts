@@ -34,7 +34,7 @@ export function restoreInPlace(req: ChatCompletionRequest, snapshot: ChatComplet
  * snapshot back in place and continues to the next step; it never short-circuits.
  *
  * Prompt cache (ROUT-1068): when the request can reach a provider with prompt
- * cache and the router does not allow cache rewrites, the messages already sent
+ * cache and the router inhibits cache rewrites, the messages already sent
  * go out as they were, the steps work on the new ones alone, and `moves-prefix`
  * steps are skipped.
  *
@@ -82,7 +82,7 @@ function applyProcessor(registry: OptimizerRegistry): Processor<ProxyContext> {
       const mode: OptimizerCacheMode = steps.some((s) => s.enabled)
         ? optimizerCacheMode(
             await requestHasPromptCache(ctx.router, ctx.token, ctx.request.model),
-            ctx.router.allowCacheRewrites,
+            ctx.router.inhibitCacheRewrites,
           )
         : 'none'
       const held: HeldPrefix | undefined = mode === 'protected' ? holdSentPrefix(ctx) : undefined

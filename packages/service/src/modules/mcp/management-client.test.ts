@@ -131,7 +131,10 @@ describe('get_router_config', () => {
     expect(res.isError).toBe(false)
     const config = JSON.parse(res.text)
     for (const key of ['models', 'policies', 'effectiveRouting', 'optimizers', 'compactor', 'callConfig', 'routingModelId']) expect(config).toHaveProperty(key)
-    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true })
+    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true, inhibitCacheRewrites: false, inhibitCostlierModels: false })
+    // ROUT-1149: the deprecated aliases of the API do not reach MCP clients.
+    expect(config).not.toHaveProperty('allowCacheRewrites')
+    expect(config).not.toHaveProperty('allowCostlierModels')
     expect(res.text).not.toContain('sk-rt-plaintext-router-secret')
   })
 

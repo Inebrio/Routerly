@@ -131,7 +131,7 @@ export async function runPreview(input: PreviewInput): Promise<PreviewResult> {
   const estimatedTokensBefore = tokensOf(req.messages ?? [])
   const perStep: PreviewStepResult[] = []
   // The sample is a conversation never sent before: all of it is new, so only the gate applies.
-  const cacheMode = optimizerCacheMode(await requestHasPromptCache(router, undefined, input.model), router.allowCacheRewrites)
+  const cacheMode = optimizerCacheMode(await requestHasPromptCache(router, undefined, input.model), router.inhibitCacheRewrites)
 
   for (const step of steps) {
     const before = tokensOf(req.messages ?? [])

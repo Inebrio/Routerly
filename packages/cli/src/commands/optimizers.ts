@@ -74,8 +74,8 @@ function cacheCell(safety: OptimizerCacheSafety | undefined): string {
 
 /** What prompt cache does to a previewed pipeline, or nothing to say. */
 const CACHE_MODE_LINE: Partial<Record<OptimizerCacheMode, string>> = {
-  protected: 'protected: steps that move the prefix are skipped (allow them with `routerly router edit <router> --allow-cache-rewrites`)',
-  rewrite: 'rewrites allowed: the cached prefix may be lost',
+  protected: 'protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --allow-cache-rewrites`)',
+  rewrite: 'rewrites not inhibited: the cached prefix may be lost',
 };
 
 // ─── Helper: resolve router by name or ID ────────────────────────────────────
@@ -113,9 +113,10 @@ Examples:
   routerly optimizers list
   routerly optimizers list --json
 
-Prompt cache: on a model with prompt cache, steps that move the prefix are
-skipped unless the router allows cache rewrites; the others work on the new
-messages only and leave what was already sent as it was.
+Prompt cache: on a model with prompt cache, a router that inhibits cache
+rewrites skips the steps that move the prefix; the others then work on the new
+messages only and leave what was already sent as it was. By default nothing is
+inhibited and every step works on the whole conversation.
 `)
     .action(async (opts: { json?: boolean }) => {
       try {

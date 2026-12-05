@@ -715,7 +715,7 @@ Examples:
         const entries = promotionGuardEntries(rec.trace);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
         if (entries.length === 0) {
-          console.log(chalk.yellow('No price ceiling entry on this call (nothing was left out, the router allows costlier models, or trace not available).'));
+          console.log(chalk.yellow('No price ceiling entry on this call (nothing was left out, the router does not inhibit costlier models, or trace not available).'));
           return;
         }
         for (const line of promotionGuardLines(entries)) console.log(line);
