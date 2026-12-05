@@ -5,6 +5,8 @@ import { resilienceKeys } from './keys.js';
 export interface ResilienceExclusion {
   modelId: string;
   level: ResilienceLevel;
+  /** `cooldown`: a rate limit or quota window; `lockout`: a model locked after repeated faults. */
+  reason: 'cooldown' | 'lockout';
   until?: number;
 }
 
@@ -67,8 +69,10 @@ export function filterAvailable(candidates: CandidateModel[], store: ResilienceS
     const timed = blockers.find(([, key]) => hasTimedBlock(entryFor(store, key), now));
     if (timed) {
       const [level, key] = timed;
-      const until = untilFor(entryFor(store, key));
-      excluded.push({ modelId: candidate.model.id, level, ...(until !== undefined ? { until } : {}) });
+      const entry = entryFor(store, key);
+      const until = untilFor(entry);
+      const reason = (entry?.cooldownUntil ?? 0) > now ? 'cooldown' : 'lockout';
+      excluded.push({ modelId: candidate.model.id, level, reason, ...(until !== undefined ? { until } : {}) });
       excludedCandidates.set(candidate.model.id, candidate);
       continue;
     }

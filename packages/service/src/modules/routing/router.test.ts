@@ -951,6 +951,19 @@ describe('routeRequest', () => {
       expect(result.models.map(m => m.model)).toEqual(['m2'])
     })
 
+    it('reports the cooldown exclusions of the request to the caller, for the exhaustion decision (ROUT-1002)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+    })
+
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)

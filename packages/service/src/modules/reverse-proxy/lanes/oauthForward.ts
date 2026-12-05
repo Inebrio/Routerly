@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
-import { protocolError, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
+import { protocolError, retryAfterHeaders, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
@@ -38,8 +38,6 @@ export interface PassthroughOptions {
   /** Who the usage record and the model health report belong to (`usageAttribution(ctx)`): never read from the request. */
   attribution: UsageAttribution;
   scrub?: PassthroughScrub | undefined;
-  /** More candidates remain: a non-2xx answer is returned (nothing sent to the client) so the caller can fall back. */
-  deferFailure?: boolean;
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig | undefined;
   /** The request's trace: the forward is reported to it and the call returns once the response is complete. */
@@ -178,8 +176,8 @@ export function buildOAuthForwardHeaders(
   return out;
 }
 
-/** A non-2xx upstream answer, drained so it can be recorded and, when another candidate remains, skipped. */
-export interface UpstreamFailure { status: number; body: unknown; message: string }
+/** A non-2xx upstream answer, drained so it can be recorded and skipped. The caller (the lane) decides what the client gets: nothing is sent here (ROUT-1002). */
+export interface UpstreamFailure { status: number; body: unknown; message: string; headers?: Record<string, string> }
 
 const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
 
@@ -200,7 +198,8 @@ async function drainFailure(upstream: Response, model?: { provider: string; conn
   }
   const inner = (body as { error?: { message?: unknown } } | null)?.error?.message;
   const detail = typeof inner === 'string' ? inner : text.trim().slice(0, 500);
-  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}` };
+  const headers = retryAfterHeaders(upstream.headers);
+  return { status: upstream.status, body, text, message: `Upstream returned ${upstream.status}${detail ? `: ${detail}` : ''}`, ...(headers ? { headers } : {}) };
 }
 
 /**
@@ -211,7 +210,7 @@ export async function forwardAnthropicOAuth(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, deferFailure = false, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -242,8 +241,7 @@ export async function forwardAnthropicOAuth(
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -283,11 +281,7 @@ export async function forwardAnthropicOAuth(
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   upstream.headers.forEach((value, key) => {
@@ -325,7 +319,7 @@ export async function forwardAnthropicApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, deferFailure = false, callSettings, trace }: PassthroughOptions,
+  { attribution, scrub, callSettings, trace }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -363,8 +357,7 @@ export async function forwardAnthropicApiKey(
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
     emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
-    if (deferFailure) return failure;
-    return reply.code(502).send(failure.body);
+    return failure;
   }
 
   request.log.info(
@@ -392,17 +385,13 @@ export async function forwardAnthropicApiKey(
     }).catch(() => {});
   };
 
-  // A non-2xx answer is small: drain it so usage carries the reason and, when another candidate
-  // remains, the caller can fall back instead of the client receiving this error.
+  // A non-2xx answer is small: drain it so usage carries the reason; the lane tries the next
+  // candidate or decides the answer of the exhausted request.
   if (!upstream.ok && model.provider !== 'anthropic-web') {
     const failure = await drainFailure(upstream, model);
     failureBody = failure.body;
     record(ZERO_USAGE, failure.message);
-    if (deferFailure) return failure;
-    upstream.headers.forEach((value, key) => {
-      if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
-    });
-    return reply.code(failure.status).send(failure.text);
+    return failure;
   }
 
   // anthropic-web talks to claude.ai, a website: its Cloudflare headers and cookies are not
