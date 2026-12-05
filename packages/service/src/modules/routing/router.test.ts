@@ -1306,6 +1306,37 @@ describe('decision policy trace (ROUT-894)', () => {
   })
 })
 
+describe('returned trace of the llm and decision policies (shared emitDecision) carries no prompt text (ROUT-1118)', () => {
+  const CANARY = 'PROMPT-CANARY-1118'
+  const policyEmitting = (type: 'llm' | 'decision') => async (input: any) => {
+    input.emit?.({ panel: 'request', message: 'model:request', details: { callType: 'routing', model: 'judge' }, content: { system: `guide for ${CANARY}`, messages: [{ role: 'user', content: CANARY }] } })
+    input.emit?.({ panel: 'router-response', message: `${type}-policy:attempt`, details: { model: 'judge', outcome: 'ok' } })
+    return { routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.5 }] }
+  }
+
+  it('llm policy: entries reach the returned trace without content, the live stream keeps the whole entry', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const emit = vi.fn()
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]), undefined, emit)
+    expect(result.trace.map(e => e.message)).toEqual(expect.arrayContaining(['model:request', 'llm-policy:attempt']))
+    expect(result.trace.some(e => 'content' in e)).toBe(false)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+    // The live stream is gated by publishTrace (router opt-in), not here: it still receives the text.
+    expect(emit.mock.calls.find((c: any) => c[0].message === 'model:request')?.[0].content).toBeDefined()
+  })
+
+  it('without a live emit (route_preview) the returned trace still has no prompt text', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const result = await routeRequest({ ...request, messages: [{ role: 'user', content: CANARY }] }, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]))
+    expect(result.trace.some(e => e.message === 'llm-policy:attempt')).toBe(true)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+  })
+})
+
 describe('yielding excludes (ROUT-895)', () => {
   it('applies a yielding exclude while a candidate survives, and says so', async () => {
     mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])

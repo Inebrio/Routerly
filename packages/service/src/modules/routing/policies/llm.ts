@@ -242,7 +242,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     throw new Error('llm policy: routingModelId not configured');
   }
   const routingModelId: string = models.model;
-  const chain = [routingModelId, ...models.fallbackModelIds.filter((id, i, all) => id !== routingModelId && all.indexOf(id) === i)];
+  const chain = [routingModelId, ...models.fallbackModelIds];
   const candidateIds = new Set(candidates.map(c => c.model.id as string));
 
   // Calcola gli snapshot dei consumi correnti per i candidati che hanno limiti configurati

@@ -211,6 +211,12 @@ describe('llmRoutingModels', () => {
     expect(llmRoutingModels({ fallbackModelIds: [] }, { fallbackRoutingModelIds: ['f'] }).fallbackModelIds).toEqual([])
   })
 
+  it('never lists the main model among its reserves and lists each reserve once, so what is exposed is what runs', () => {
+    expect(llmRoutingModels({ routingModelId: 'm', fallbackModelIds: ['m', 'f', 'f', 'g'] }, undefined).fallbackModelIds).toEqual(['f', 'g'])
+    // Profile-bound case seen on the box: the router's reserve is the policy's main model.
+    expect(llmRoutingModels({ routingModelId: 'res-ok' }, { routingModelId: 'r', fallbackRoutingModelIds: ['res-ok'] }).fallbackModelIds).toEqual([])
+  })
+
   it('reads timeoutMs only when it is a number', () => {
     expect(llmRoutingModels({ timeoutMs: 2000 }, undefined).timeoutMs).toBe(2000)
     expect(llmRoutingModels({ timeoutMs: '2000' }, undefined).timeoutMs).toBeUndefined()

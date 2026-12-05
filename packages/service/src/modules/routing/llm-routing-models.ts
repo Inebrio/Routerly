@@ -27,9 +27,11 @@ export function llmRoutingModels(
 ): LlmRoutingModels {
   const ownModel = typeof config?.routingModelId === 'string' && config.routingModelId !== '' ? config.routingModelId : undefined;
   const model = ownModel ?? (router?.routingModelId || undefined);
-  const fallbackModelIds = Array.isArray(config?.fallbackModelIds)
+  const declared = Array.isArray(config?.fallbackModelIds)
     ? (config.fallbackModelIds as unknown[]).filter((id): id is string => typeof id === 'string' && id !== '')
     : (router?.fallbackRoutingModelIds ?? []);
+  // The main model is never its own reserve and a reserve is tried once: the list the policy runs is the list exposed.
+  const fallbackModelIds = declared.filter((id, i) => id !== model && declared.indexOf(id) === i);
   const timeoutMs = typeof config?.timeoutMs === 'number' ? config.timeoutMs : undefined;
   return { model, fallbackModelIds, timeoutMs, source: ownModel !== undefined ? 'policy' : 'router' };
 }

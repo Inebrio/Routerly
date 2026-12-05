@@ -434,8 +434,15 @@ export async function scoreCandidates(
 
   // The decision and llm policies' own entries (calls, outcome, abstention reason, attempts of the reserves) also go in the
   // returned trace, so route preview and simulation show them, not only the live stream of a real request (ROUT-1118).
+  // The returned trace never passes through publishTrace, the only place the content opt-in is applied: the text of
+  // the routing calls (system prompt, candidate guide, the user's messages) is dropped here, while the live stream
+  // gets the whole entry and keeps honouring the router's opt-in.
   const decisionEntries: TraceEntry[] = [];
-  const emitDecision = (entry: TraceEntry): void => { decisionEntries.push(entry); emit?.(entry); };
+  const emitDecision = (entry: TraceEntry): void => {
+    const { content: _content, ...metadata } = entry;
+    decisionEntries.push(metadata);
+    emit?.(entry);
+  };
 
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
