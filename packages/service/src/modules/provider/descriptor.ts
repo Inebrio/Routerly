@@ -11,9 +11,10 @@ export interface CompatProfile {
   schemaDropKeywords?: string[];
   /**
    * The provider wants the earlier assistant turns' reasoning back in `field` (ROUT-704): it is restored
-   * from what the gateway remembered. If a turn still lacks it, the request has tools and the provider
-   * rejects that (`disableWith` set), `disableWith` is merged in and the client's `clientFields` are
-   * removed, whatever the client asked for (ROUT-1057, ROUT-673).
+   * from what the gateway remembered. If a turn with tool calls still lacks it, the request has tools and
+   * the provider rejects that (`disableWith` set), `disableWith` is merged in and the client's
+   * `clientFields` are removed, whatever the client asked for (ROUT-1057). A plain text turn without it
+   * is accepted (DeepSeek, real calls of ROUT-673) and changes nothing.
    */
   reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
   /**

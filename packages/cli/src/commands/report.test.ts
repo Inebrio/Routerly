@@ -975,7 +975,7 @@ describe('report timeline', () => {
     expect(lines).toEqual([
       'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
       'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
-      '[Cheap] Thinking off (deepseek/m): an earlier assistant turn came back without its reasoning, thinking turned off for this call',
+      '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
     ]);
   });
 
@@ -1159,7 +1159,7 @@ describe('report call-config (ROUT-841)', () => {
     ] });
     const { out } = await run('call-config', 'abc');
     const text = stripAnsi(out.join('\n'));
-    expect(text).toContain('Thinking off (ds-e2e): an earlier assistant turn came back without its reasoning');
+    expect(text).toContain('Thinking off (ds-e2e): a tool-call turn came back without its reasoning');
     expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
     expect(text).not.toContain('No call configuration decision');
   });

@@ -54,7 +54,7 @@ export function disableThinking<T extends Record<string, unknown>>(body: T, pb: 
 }
 
 /**
- * True when the provider refused the request because an earlier assistant turn carries no
+ * True when the provider refused the request because an assistant turn with tool calls carries no
  * reasoning (DeepSeek: "The reasoning_content in the thinking mode must be passed back to the API").
  * Matched on the HTTP 400 and the message, so any other 400 is not retried.
  */
@@ -93,11 +93,10 @@ export function normalizeRequestDetailed(request: ChatCompletionRequest, profile
     const restored = restoreReasoning(out.messages, pb.field);
     if (restored !== out.messages) set({ messages: restored });
   }
-  // ROUT-1057, ROUT-673: with tools, the provider wants the reasoning of every earlier assistant turn
-  // back, plain text turns included (DeepSeek thinking mode guide); a turn written by another model has
-  // none. The reasoning mode is then turned off for this call, whatever the client asked for.
+  // ROUT-1057: a tool-call turn without its reasoning is refused by the provider, whatever the client
+  // asked for; the reasoning mode is then turned off for this call (the client's own choice included).
   if (pb?.disableWith && Array.isArray(r.tools) && r.tools.length
-    && out.messages.some((m: any) => m.role === 'assistant' && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
+    && out.messages.some((m: any) => m.role === 'assistant' && Array.isArray(m.tool_calls) && m.tool_calls.length > 0 && typeof m[pb.field] !== 'string')) { // eslint-disable-line @typescript-eslint/no-explicit-any
     out = disableThinking(out, pb);
     thinkingDisabled = true;
   }

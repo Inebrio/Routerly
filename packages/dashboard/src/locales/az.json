@@ -721,7 +721,7 @@
       "compat": {
         "title": "Əsaslandırma söndürülüb",
         "reason": {
-          "missing_reasoning": "Köməkçinin əvvəlki növbəsinin geri göndəriləcək əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
+          "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
           "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
         }
       },

@@ -721,7 +721,7 @@
       "compat": {
         "title": "Rozumowanie wyłączone",
         "reason": {
-          "missing_reasoning": "Wcześniejsza tura asystenta nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
+          "missing_reasoning": "Wcześniejsza tura z wywołaniami narzędzi nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
           "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania."
         }
       },

@@ -721,7 +721,7 @@
       "compat": {
         "title": "Raciocínio desativado",
         "reason": {
-          "missing_reasoning": "Um turno anterior do assistente não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
+          "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
           "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
         }
       },

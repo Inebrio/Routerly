@@ -721,7 +721,7 @@
       "compat": {
         "title": "Razonamiento desactivado",
         "reason": {
-          "missing_reasoning": "Un turno anterior del asistente no tiene razonamiento que devolver, así que el modo de razonamiento está desactivado en esta llamada.",
+          "missing_reasoning": "Un turno anterior con llamadas a herramientas no tiene razonamiento que devolver, así que el modo de razonamiento está desactivado en esta llamada.",
           "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado."
         }
       },

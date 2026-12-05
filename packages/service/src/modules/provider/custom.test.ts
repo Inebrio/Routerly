@@ -565,8 +565,9 @@ describe('CustomAdapter.messages — compat (ROUT-1057)', () => {
     expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: 'deepseek/deepseek-chat' })
   })
 
-  // ROUT-673: with tools, a plain text turn written by another model (Claude) has no reasoning either.
-  it('a plain text turn from another model, with tools and effort, is sent with thinking off on the first call', async () => {
+  // ROUT-673: DeepSeek accepts a plain text turn without reasoning_content (real calls of 05/12), so a
+  // text turn written by another model (Claude) leaves the client's reasoning choice as it is.
+  it('a plain text turn from another model, with tools and effort, keeps the client effort on the first call', async () => {
     mockCreate.mockReset()
     mockCreate.mockResolvedValue(ok)
     const onCompat = vi.fn()
@@ -582,9 +583,9 @@ describe('CustomAdapter.messages — compat (ROUT-1057)', () => {
     const result = await new CustomAdapter().messages(textTurn, makeModel(), { onCompat } as any)
     expect((result.content[0] as any).text).toBe('done')
     expect(mockCreate).toHaveBeenCalledTimes(1)
-    expect(mockCreate.mock.calls[0]![0].thinking).toEqual({ type: 'disabled' })
-    expect(mockCreate.mock.calls[0]![0]).not.toHaveProperty('reasoning_effort')
-    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: 'deepseek/deepseek-chat' })
+    expect(mockCreate.mock.calls[0]![0]).not.toHaveProperty('thinking')
+    expect(mockCreate.mock.calls[0]![0]).toMatchObject({ output_config: { effort: 'medium' } })
+    expect(onCompat).not.toHaveBeenCalled()
   })
 
   it('a 400 about reasoning_content is retried once with thinking off', async () => {
