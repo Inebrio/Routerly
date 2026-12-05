@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "هر ساعت UTC یک بار وقتی توکن‌های مدل‌های سهمیه‌ای از آستانه بگذرند اعلان می‌دهد.",
         "quotaAlertToggle": "اعلان بالای آستانه",
         "quotaAlertTokens": "توکن در ساعت",
-        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱.",
-        "quotaAlertTokensPlaceholder": "توکن در ساعت"
+        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "هزینه / ۱ هزار",
         "cost": "هزینه (دلار)",
         "bestCostPerformance": "بهترین نسبت هزینه به عملکرد",
-        "deleted": "deleted"
+        "deleted": "حذف‌شده"
       },
       "recentCalls": {
         "title": "فراخوانی‌های اخیر",
@@ -3629,7 +3628,7 @@
         "off": "خاموش"
       },
       "table": {
-        "hour": "ساعت",
+        "hour": "ساعت (UTC)",
         "router": "مسیریاب",
         "token": "توکن",
         "noToken": "بدون توکن",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} ردیف",
       "rowCount_other": "{{count}} ردیف",
       "unclassified": "{{count}} فراخوانی از مدل یا اتصال حذف‌شده استفاده کرد: در جمع‌ها نیست.",
-      "unclassified_other": "{{count}} فراخوانی از مدل یا اتصال حذف‌شده استفاده کردند: در جمع‌ها نیستند."
+      "unclassified_other": "{{count}} فراخوانی از مدل یا اتصال حذف‌شده استفاده کردند: در جمع‌ها نیستند.",
+      "cards": {
+        "callsSub": "روی مدل‌های سهمیه‌ای، در این بازه",
+        "cacheWriteSub": "بخشی از توکن‌های ورودی"
+      },
+      "chart": {
+        "titleHour": "توکن در ساعت (UTC)",
+        "titleDay": "توکن در روز (UTC)",
+        "unknown": "فراخوانی‌های بدون شمارش توکن: {{count}}. در نمودار نیستند؛ جای خالی یعنی چیزی اندازه‌گیری نشده است."
+      },
+      "onlyUnclassified": "مصرف نامشخص است. فراخوانی‌هایی که از مدل یا اتصال حذف‌شده استفاده کرده‌اند: {{count}}."
     },
     "record": {
       "back": "بازگشت",

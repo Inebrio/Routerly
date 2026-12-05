@@ -2695,6 +2695,13 @@ Another value of `period`, or a `from` / `to` that is not a date, is `400 valida
     }
   ],
   "totals": { "calls": 12, "inputTokens": 84000, "cachedInputTokens": 61000, "cacheCreationInputTokens": 4000, "outputTokens": 9100, "unknownTokenCalls": 0 },
+  "series": {
+    "bucket": "hour",
+    "points": [
+      { "bucket": "2026-12-05T09", "calls": 0, "inputTokens": 0, "outputTokens": 0, "unknownTokenCalls": 0, "unclassifiedCalls": 0 },
+      { "bucket": "2026-12-05T10", "calls": 12, "inputTokens": 84000, "outputTokens": 9100, "unknownTokenCalls": 0, "unclassifiedCalls": 0 }
+    ]
+  },
   "unclassifiedCalls": 0,
   "alerts": [
     {
@@ -2715,7 +2722,10 @@ Another value of `period`, or a `from` / `to` that is not a date, is `400 valida
 | Field | Description |
 |-------|-------------|
 | `rows` | Most recent hour first. `tokenId` is `null` for calls that carry no router token |
+| `rows[].routerDeleted` / `rows[].tokenDeleted` | `true`, present only then: no router has that `routerId` any more, or no router and no experiment holds that token |
 | `totals` | Sum of the rows |
+| `series.bucket` | `hour` when the range drawn is two days or less, `day` otherwise. The range starts with the window, or with the first usage record the caller can see (after the router and token filters) if that is later, and ends now or at `to` |
+| `series.points` | Oldest first, at most the last 60. `bucket` is `YYYY-MM-DDTHH` or `YYYY-MM-DD` in UTC. A bucket with no call is `0`; `inputTokens` and `outputTokens` are `null` when the bucket has calls and none of them was measured. Empty when the window has no quota call and no unclassified one |
 | `unknownTokenCalls` | Calls whose provider reported no token counts, including calls that failed or timed out after reaching the provider without any usage in their record. They are in `calls` and in no token sum: when it equals `calls` the consumption is unknown, not `0` |
 | `unclassifiedCalls` | Calls whose model or connection no longer exists, so it is not known whether they drew on a quota. They are in no row and no total |
 | `alerts` | The current UTC hour of every visible router that has [`quotaConsumptionAlert`](#update-router) configured, whatever `period` was asked. `tokens` is `inputTokens + outputTokens` of the hour, `null` when the hour has calls and none of them was measured |

@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Известява веднъж на час по UTC, когато токените на моделите с квота надхвърлят прага.",
         "quotaAlertToggle": "Известие над прага",
         "quotaAlertTokens": "Токени на час",
-        "quotaAlertTokensInvalid": "Въведете цяло число токени на час, поне 1.",
-        "quotaAlertTokensPlaceholder": "Токени на час"
+        "quotaAlertTokensInvalid": "Въведете цяло число токени на час, поне 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Разход / 1K",
         "cost": "Разход (USD)",
         "bestCostPerformance": "Най-добро съотношение цена/производителност",
-        "deleted": "deleted"
+        "deleted": "изтрит"
       },
       "recentCalls": {
         "title": "Скорошни заявки",
@@ -3629,7 +3628,7 @@
         "off": "Изключено"
       },
       "table": {
-        "hour": "Час",
+        "hour": "Час (UTC)",
         "router": "Рутер",
         "token": "Токен",
         "noToken": "Без токен",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} ред",
       "rowCount_other": "{{count}} реда",
       "unclassified": "{{count}} извикване е използвало изтрит модел или връзка: не е в сумите.",
-      "unclassified_other": "{{count}} извиквания са използвали изтрит модел или връзка: не са в сумите."
+      "unclassified_other": "{{count}} извиквания са използвали изтрит модел или връзка: не са в сумите.",
+      "cards": {
+        "callsSub": "По модели с квота, за този период",
+        "cacheWriteSub": "Част от входните токени"
+      },
+      "chart": {
+        "titleHour": "Токени на час (UTC)",
+        "titleDay": "Токени на ден (UTC)",
+        "unknown": "Извиквания без отчетени токени: {{count}}. Не са в графиката; празнина означава, че нищо не е измерено."
+      },
+      "onlyUnclassified": "Потреблението е неизвестно. Извиквания с изтрит модел или връзка: {{count}}."
     },
     "record": {
       "back": "Назад",

@@ -1240,6 +1240,18 @@ describe('report quota-consumption (ROUT-1062)', () => {
     expect(text).toContain('my-proj: off (threshold 1,000 tokens per hour)');
   });
 
+  it('names a removed router or token as deleted, and calls of removed models alone are unknown, not "no calls" (ROUT-1064)', async () => {
+    mockWithRouters({ ...body, alerts: [], rows: [{ ...row, routerId: 'gone-router', tokenId: 'gone-tk', routerDeleted: true, tokenDeleted: true }] });
+    const listed = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(listed).toContain('gone-router (deleted)');
+    expect(listed).toContain('gone-tk (deleted)');
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 3, alerts: [] });
+    const unknown = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(unknown).toContain('Consumption on quota models unknown for period: daily');
+    expect(unknown).not.toContain('No calls on quota models');
+    expect(unknown).toContain('3 calls of a deleted model or connection cannot be classified');
+  });
+
   it('the report group also answers to `usage`', () => {
     expect(makeReportCommand().aliases()).toContain('usage');
   });

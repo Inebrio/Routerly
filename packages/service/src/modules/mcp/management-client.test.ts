@@ -374,6 +374,8 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
     const res = await call(name, READ, { routerId: 'support' })
     expect(res.isError).toBe(false)
     expect(JSON.parse(res.text)).toMatchObject({ totals: { calls: 1, inputTokens: 900, outputTokens: 100 }, rows: [{ routerId: 'support' }] })
+    // The series over time travels with the same body (ROUT-1064).
+    expect(JSON.parse(res.text).series.points.at(-1)).toMatchObject({ calls: 1, inputTokens: 900, outputTokens: 100 })
     expect(JSON.parse((await call(name, READ)).text).totals.calls).toBe(2)
   })
 

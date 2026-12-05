@@ -298,6 +298,26 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     expect(mockUpdateRouter).not.toHaveBeenCalled();
   });
 
+  it('names the threshold field and puts the refusal under it; Advanced settings reopens on a new save (ROUT-1064)', async () => {
+    renderTab();
+    await openAdvanced();
+    expect(screen.getByText('Tokens per hour', { selector: 'label' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '0');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    const field = screen.getByLabelText('Tokens per hour');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Enter a whole number of tokens per hour, at least 1.');
+    expect(screen.getAllByText('Enter a whole number of tokens per hour, at least 1.')).toHaveLength(1);
+    // A value that is not a threshold is refused also with the alert off: the saved alert is never dropped by it.
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    await openAdvanced();
+    expect(screen.queryByLabelText('Tokens per hour')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByLabelText('Tokens per hour')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '1');
+    expect(screen.getByLabelText('Tokens per hour')).not.toHaveAttribute('aria-invalid');
+  });
+
   it('pre-fills the saved alert; switching it off keeps the threshold, clearing it removes the alert (ROUT-1062)', async () => {
     const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
     await openAdvanced();
@@ -322,6 +342,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await openAdvanced();
     expect(screen.getByRole('switch', { name: /Notify above the threshold/i })).toBeDisabled();
     expect(screen.getByLabelText('Tokens per hour')).toBeDisabled();
+    // Every switch of the tab reads as locked, the ones in Advanced settings included (ROUT-1064).
+    for (const sw of screen.getAllByRole('switch')) expect(sw).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Priority router for the quota/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
   });
 

@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "कोटा मॉडल पर टोकन सीमा पार करने पर हर UTC घंटे में एक बार सूचित करता है।",
         "quotaAlertToggle": "सीमा से ऊपर सूचित करें",
         "quotaAlertTokens": "प्रति घंटे टोकन",
-        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।",
-        "quotaAlertTokensPlaceholder": "प्रति घंटे टोकन"
+        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।"
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "लागत / 1K",
         "cost": "लागत (USD)",
         "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
-        "deleted": "deleted"
+        "deleted": "हटाया गया"
       },
       "recentCalls": {
         "title": "हाल के कॉल",
@@ -3629,7 +3628,7 @@
         "off": "बंद"
       },
       "table": {
-        "hour": "घंटा",
+        "hour": "घंटा (UTC)",
         "router": "राउटर",
         "token": "टोकन",
         "noToken": "कोई टोकन नहीं",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} पंक्ति",
       "rowCount_other": "{{count}} पंक्तियाँ",
       "unclassified": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।",
-      "unclassified_other": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।"
+      "unclassified_other": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।",
+      "cards": {
+        "callsSub": "कोटा मॉडलों पर, इस अवधि में",
+        "cacheWriteSub": "इनपुट टोकन का हिस्सा"
+      },
+      "chart": {
+        "titleHour": "प्रति घंटा टोकन (UTC)",
+        "titleDay": "प्रति दिन टोकन (UTC)",
+        "unknown": "बिना टोकन गिनती वाली कॉल: {{count}}। ये चार्ट में नहीं हैं; खाली जगह का अर्थ है कि कुछ नहीं मापा गया।"
+      },
+      "onlyUnclassified": "खपत अज्ञात है। हटाए गए मॉडल या कनेक्शन का उपयोग करने वाली कॉल: {{count}}।"
     },
     "record": {
       "back": "वापस",

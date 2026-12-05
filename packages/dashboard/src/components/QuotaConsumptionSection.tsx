@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { QuotaAlertState, QuotaConsumptionResponse, TokenTotals } from '@routerly/shared';
+import type { QuotaAlertState, QuotaAlertStatus, QuotaConsumptionResponse, QuotaConsumptionSeries, TokenTotals } from '@routerly/shared';
 import { getQuotaConsumption, type Router } from '../api';
 import { Pagination } from './Pagination';
+import { StatCard, TokensCard, TOKEN_IN_COLOR, TOKEN_OUT_COLOR, compactTokens } from './savings';
+import { TimeSeriesChart } from './charts';
 import { tokenLabel } from '../utils/tokenLabel';
+import { formatTokens } from '../utils/traceUtils';
 
 /** Rows shown per page, like the model ranking above it. */
 const ROWS_PER_PAGE = 10;
@@ -14,6 +17,9 @@ const STATE_BADGE: Record<QuotaAlertState, string> = {
   unknown: 'badge-warning',
   off: 'badge-neutral',
 };
+
+/** Start of a UTC bucket of the series (`YYYY-MM-DDTHH` or `YYYY-MM-DD`). */
+const bucketStart = (bucket: string): Date => new Date(bucket.length > 10 ? `${bucket}:00:00Z` : `${bucket}T00:00:00Z`);
 
 export interface QuotaConsumptionSectionProps {
   /** The window of the page, already resolved (a recent preset re-read on every fetch). */
@@ -28,9 +34,9 @@ export interface QuotaConsumptionSectionProps {
 }
 
 /**
- * Token consumption on quota models (ROUT-1062): the hourly rows of GET /api/usage/quota-consumption and the
- * state of each router's alert in the current UTC hour. A read error is shown as an error, never as zeros;
- * calls without a token count are shown as "n/a", never added as 0.
+ * Token consumption on quota models (ROUT-1062, ROUT-1064): GET /api/usage/quota-consumption as the totals of
+ * the window, the state of each router's alert in the current UTC hour, the tokens over time and the hourly
+ * rows. Nothing is computed here: unknown stays unknown, a read error is never shown as zeros.
  */
 export function QuotaConsumptionSection({ resolveWindow, routerIds, tokenIds, routers, refreshKey, pollInterval }: QuotaConsumptionSectionProps) {
   const { t } = useTranslation();
@@ -51,96 +57,161 @@ export function QuotaConsumptionSection({ resolveWindow, routerIds, tokenIds, ro
 
   useEffect(() => { setPage(1); }, [refreshKey]);
 
-  const routerNames = useMemo(() => new Map(routers.map(r => [r.id, r.name])), [routers]);
-  const tokenNames = useMemo(() => new Map(routers.flatMap(r => (r.tokens ?? []).map(tk => [tk.id, tokenLabel(tk)] as const))), [routers]);
+  const routerById = useMemo(() => new Map(routers.map(r => [r.id, r])), [routers]);
 
+  return (
+    <section data-testid="quota-consumption" style={{ marginBottom: 24 }}>
+      <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 4px' }}>
+        {t('usage.quota.title')}
+      </h3>
+      {error ? (
+        <div className="form-error" role="alert" style={{ marginTop: 8 }}>{t('usage.quota.loadFailed', { error })}</div>
+      ) : !data ? (
+        <div className="loading-center"><div className="spinner" role="status" aria-label={t('usage.quota.title')} /></div>
+      ) : (
+        <>
+          <p className="field-hint" style={{ margin: '0 0 12px' }}>{t('usage.quota.hint')}</p>
+          {data.totals.calls > 0 && <PeriodCards totals={data.totals} />}
+          {data.alerts.length > 0 && (
+            <div className="stats-grid" style={{ marginBottom: 16 }}>
+              {data.alerts.map(a => <AlertCard key={a.routerId} alert={a} router={routerById.get(a.routerId)} />)}
+            </div>
+          )}
+          {data.totals.calls > 0 ? (
+            <>
+              {data.series.points.length > 0 && <ConsumptionChart series={data.series} unknownCalls={data.totals.unknownTokenCalls} />}
+              <ConsumptionTable rows={data.rows} routers={routers} page={page} onPage={setPage} />
+              {data.unclassifiedCalls > 0 && (
+                <p className="field-hint" style={{ margin: '8px 0 0' }}>{t('usage.quota.unclassified', { count: data.unclassifiedCalls })}</p>
+              )}
+            </>
+          ) : (
+            // Calls that cannot be classified may have drawn on a quota: «no calls» would not be true.
+            <p className="field-hint" style={{ margin: '0 0 12px' }}>
+              {data.unclassifiedCalls > 0 ? t('usage.quota.onlyUnclassified', { count: data.unclassifiedCalls }) : t('usage.quota.empty')}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Totals of the window: the Tokens card of the page, over the quota calls only. */
+function PeriodCards({ totals }: { totals: TokenTotals }) {
+  const { t } = useTranslation();
+  const unmeasured = totals.unknownTokenCalls >= totals.calls;
+  return (
+    <div className="stats-grid" style={{ marginBottom: 16 }} data-testid="quota-totals">
+      <StatCard label={t('usage.page.table.calls')} value={totals.calls.toLocaleString()} sub={t('usage.quota.cards.callsSub')} />
+      <TokensCard inputTokens={totals.inputTokens} outputTokens={totals.outputTokens} cachedTokens={totals.cachedInputTokens} unknownCalls={totals.unknownTokenCalls} />
+      <StatCard label={t('usage.quota.table.cacheWrite')}
+        value={unmeasured ? t('usage.record.sections.tokensUnknown') : compactTokens(totals.cacheCreationInputTokens)}
+        sub={t('usage.quota.cards.cacheWriteSub')} />
+    </div>
+  );
+}
+
+/** The current UTC hour against a router's threshold; the card opens the router settings where it is set. */
+function AlertCard({ alert, router }: { alert: QuotaAlertStatus; router: Router | undefined }) {
+  const { t } = useTranslation();
+  const missing = alert.unknownTokenCalls + alert.unclassifiedCalls;
+  return (
+    <StatCard
+      testId={`quota-alert-${alert.routerId}`}
+      {...(router ? { to: `/dashboard/routers/${router.id}/general` } : {})}
+      label={router?.name ?? alert.routerId}
+      value={alert.tokens === null ? t('usage.record.sections.tokensUnknown') : alert.tokens.toLocaleString()}
+      extra={<div style={{ margin: '4px 0' }}><span className={`badge ${STATE_BADGE[alert.state]}`}>{t(`usage.quota.state.${alert.state}`)}</span></div>}
+      sub={t('usage.quota.alertThreshold', { tokens: alert.tokensPerHour.toLocaleString() })}
+      {...(missing > 0 ? { sub2: t('usage.quota.alertUnknownCalls', { count: missing }) } : {})}
+    />
+  );
+}
+
+/** Input and output tokens of the series the service computed; a gap is a stretch where nothing was measured. */
+function ConsumptionChart({ series, unknownCalls }: { series: QuotaConsumptionSeries; unknownCalls: number }) {
+  const { t, i18n } = useTranslation();
+  const severalDays = new Set(series.points.map(p => p.bucket.slice(0, 10))).size > 1;
+  const when = new Intl.DateTimeFormat(i18n.language, {
+    timeZone: 'UTC',
+    ...(series.bucket === 'day' || severalDays ? { day: 'numeric', month: 'short' } : {}),
+    ...(series.bucket === 'hour' ? { hour: '2-digit', minute: '2-digit' } : {}),
+  });
+  const format = (bucket: string) => when.format(bucketStart(bucket));
+  return (
+    <div className="chart-card" style={{ marginBottom: 16 }} data-testid="quota-chart">
+      <h3>{series.bucket === 'hour' ? t('usage.quota.chart.titleHour') : t('usage.quota.chart.titleDay')}</h3>
+      <TimeSeriesChart
+        data={series.points.map(p => ({ bucket: p.bucket, inputTokens: p.inputTokens, outputTokens: p.outputTokens }))}
+        xKey="bucket"
+        series={[
+          { key: 'inputTokens', label: t('common.savings.input'), color: TOKEN_IN_COLOR },
+          { key: 'outputTokens', label: t('common.savings.output'), color: TOKEN_OUT_COLOR },
+        ]}
+        formatValue={formatTokens}
+        formatAxis={compactTokens}
+        formatTick={format}
+        formatLabel={format}
+      />
+      {unknownCalls > 0 && <p className="field-hint" style={{ margin: '8px 0 0' }}>{t('usage.quota.chart.unknown', { count: unknownCalls })}</p>}
+    </div>
+  );
+}
+
+/** One row per UTC hour, router and token, as the service returns them. */
+function ConsumptionTable({ rows, routers, page, onPage }: {
+  rows: QuotaConsumptionResponse['rows']; routers: Router[]; page: number; onPage: (page: number) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const routerNames = new Map(routers.map(r => [r.id, r.name]));
+  const tokenNames = new Map(routers.flatMap(r => (r.tokens ?? []).map(tk => [tk.id, tokenLabel(tk)] as const)));
+  const hour = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' });
   const na = t('usage.record.sections.tokensUnknown');
   // Same reading as the model ranking: n/a when no call of the row was measured, "+N n/a" when only some were.
   const tokens = (n: number, v: Pick<TokenTotals, 'calls' | 'unknownTokenCalls'>) =>
     v.unknownTokenCalls === 0 ? n.toLocaleString() : v.unknownTokenCalls >= v.calls ? na : `${n.toLocaleString()} (+${v.unknownTokenCalls} ${na})`;
+  // Same badge as a deleted model in the ranking. Only the service can tell that something no longer exists.
+  const gone = (deleted: true | undefined) => deleted && <span className="badge badge-neutral" style={{ marginLeft: 6 }}>{t('usage.page.table.deleted')}</span>;
 
-  const heading = (
-    <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 4px' }}>
-      {t('usage.quota.title')}
-    </h3>
-  );
-
-  if (error) {
-    return (
-      <section data-testid="quota-consumption" style={{ marginBottom: 24 }}>
-        {heading}
-        <div className="form-error" role="alert" style={{ marginTop: 8 }}>{t('usage.quota.loadFailed', { error })}</div>
-      </section>
-    );
-  }
-  if (!data) return null;
-
-  const pages = Math.max(1, Math.ceil(data.rows.length / ROWS_PER_PAGE));
+  const pages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
   const current = Math.min(page, pages);
-  const visible = data.rows.slice((current - 1) * ROWS_PER_PAGE, current * ROWS_PER_PAGE);
+  const visible = rows.slice((current - 1) * ROWS_PER_PAGE, current * ROWS_PER_PAGE);
 
   return (
-    <section data-testid="quota-consumption" style={{ marginBottom: 24 }}>
-      {heading}
-      <p className="field-hint" style={{ margin: '0 0 12px' }}>{t('usage.quota.hint')}</p>
-
-      {data.alerts.length > 0 && (
-        <div className="stats-grid" style={{ marginBottom: 16 }}>
-          {data.alerts.map(a => (
-            <div className="stat-card" key={a.routerId} data-testid={`quota-alert-${a.routerId}`}>
-              <div className="stat-label">{routerNames.get(a.routerId) ?? a.routerId}</div>
-              <div className="stat-value">{a.tokens === null ? na : a.tokens.toLocaleString()}</div>
-              <div style={{ margin: '4px 0' }}><span className={`badge ${STATE_BADGE[a.state]}`}>{t(`usage.quota.state.${a.state}`)}</span></div>
-              <div className="stat-sub">{t('usage.quota.alertThreshold', { tokens: a.tokensPerHour.toLocaleString() })}</div>
-              {a.unknownTokenCalls + a.unclassifiedCalls > 0 && (
-                <div className="stat-sub">{t('usage.quota.alertUnknownCalls', { count: a.unknownTokenCalls + a.unclassifiedCalls })}</div>
-              )}
-            </div>
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{t('usage.quota.table.hour')}</th>
+            <th>{t('usage.quota.table.router')}</th>
+            <th>{t('usage.quota.table.token')}</th>
+            <th style={{ textAlign: 'right' }}>{t('usage.page.table.calls')}</th>
+            <th style={{ textAlign: 'right' }}>{t('usage.page.table.inputTokens')}</th>
+            <th style={{ textAlign: 'right' }}>{t('usage.quota.table.cacheRead')}</th>
+            <th style={{ textAlign: 'right' }}>{t('usage.quota.table.cacheWrite')}</th>
+            <th style={{ textAlign: 'right' }}>{t('usage.page.table.outputTokens')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map(r => (
+            <tr key={`${r.hour}|${r.routerId}|${r.tokenId ?? ''}`}>
+              <td style={{ whiteSpace: 'nowrap' }}>{hour.format(new Date(r.hour))}</td>
+              <td>{routerNames.get(r.routerId) ?? <span className="mono">{r.routerId}</span>}{gone(r.routerDeleted)}</td>
+              <td style={{ color: r.tokenId ? undefined : 'var(--text-muted)' }}>
+                {r.tokenId ? (tokenNames.get(r.tokenId) ?? <span className="mono">{r.tokenId}</span>) : t('usage.quota.table.noToken')}
+                {gone(r.tokenDeleted)}
+              </td>
+              <td style={{ textAlign: 'right' }}>{r.calls}</td>
+              <td style={{ textAlign: 'right' }}>{tokens(r.inputTokens, r)}</td>
+              <td style={{ textAlign: 'right' }}>{tokens(r.cachedInputTokens, r)}</td>
+              <td style={{ textAlign: 'right' }}>{tokens(r.cacheCreationInputTokens, r)}</td>
+              <td style={{ textAlign: 'right' }}>{tokens(r.outputTokens, r)}</td>
+            </tr>
           ))}
-        </div>
-      )}
-
-      {data.rows.length === 0 ? (
-        <p className="field-hint" style={{ margin: '0 0 12px' }}>{t('usage.quota.empty')}</p>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t('usage.quota.table.hour')}</th>
-                <th>{t('usage.quota.table.router')}</th>
-                <th>{t('usage.quota.table.token')}</th>
-                <th style={{ textAlign: 'right' }}>{t('usage.page.table.calls')}</th>
-                <th style={{ textAlign: 'right' }}>{t('usage.page.table.inputTokens')}</th>
-                <th style={{ textAlign: 'right' }}>{t('usage.quota.table.cacheRead')}</th>
-                <th style={{ textAlign: 'right' }}>{t('usage.quota.table.cacheWrite')}</th>
-                <th style={{ textAlign: 'right' }}>{t('usage.page.table.outputTokens')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map(r => (
-                <tr key={`${r.hour}|${r.routerId}|${r.tokenId ?? ''}`}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{new Date(r.hour).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</td>
-                  <td>{routerNames.get(r.routerId) ?? r.routerId}</td>
-                  <td style={{ color: r.tokenId ? undefined : 'var(--text-muted)' }}>
-                    {r.tokenId ? (tokenNames.get(r.tokenId) ?? r.tokenId) : t('usage.quota.table.noToken')}
-                  </td>
-                  <td style={{ textAlign: 'right' }}>{r.calls}</td>
-                  <td style={{ textAlign: 'right' }}>{tokens(r.inputTokens, r)}</td>
-                  <td style={{ textAlign: 'right' }}>{tokens(r.cachedInputTokens, r)}</td>
-                  <td style={{ textAlign: 'right' }}>{tokens(r.cacheCreationInputTokens, r)}</td>
-                  <td style={{ textAlign: 'right' }}>{tokens(r.outputTokens, r)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Pagination page={current} totalPages={pages} onPage={setPage} total={t('usage.quota.rowCount', { count: data.rows.length })} />
-        </div>
-      )}
-
-      {data.unclassifiedCalls > 0 && (
-        <p className="field-hint" style={{ margin: '8px 0 0' }}>{t('usage.quota.unclassified', { count: data.unclassifiedCalls })}</p>
-      )}
-    </section>
+        </tbody>
+      </table>
+      <Pagination page={current} totalPages={pages} onPage={onPage} total={t('usage.quota.rowCount', { count: rows.length })} />
+    </div>
   );
 }

@@ -78,7 +78,7 @@ import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimize
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
-import { computeSavings, computeSeries } from '../usage/savings.js';
+import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
@@ -3189,7 +3189,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const spanMs = filtered.length > 0
           ? Date.parse(filtered[filtered.length - 1]!.timestamp) - Date.parse(filtered[0]!.timestamp)
           : 0;
-        series = computeSeries(filtered, allModels, computed, spanMs <= 2 * 86_400_000 ? 'hour' : 'day');
+        series = computeSeries(filtered, allModels, computed, seriesBucket(spanMs));
       }
     }
 
@@ -3246,12 +3246,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { period, from, to, routerId, routerIds, tokenIds } = query.data;
     const routerIdSet = csvSet(routerIds);
     try {
-      const [records, instances, connections, routers] = await Promise.all([
-        scopedUsage(req), readConfig('instances'), readConfig('connections'), readConfig('routers'),
+      const [records, instances, connections, routers, experiments] = await Promise.all([
+        scopedUsage(req), readConfig('instances'), readConfig('connections'), readConfig('routers'), readConfig('experiments'),
       ]);
       return reply.send(quotaConsumption({
         records, instances, connections,
-        routers,
+        routers, experiments,
         visibleRouter: id => inRouterScope(req, id) && (!routerId || id === routerId) && (!routerIdSet || routerIdSet.has(id)),
         window: periodWindow(period, from, to),
         tokenIds: csvSet(tokenIds),

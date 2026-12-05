@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Memaklumkan sekali setiap jam UTC apabila token pada model kuota melebihi ambang.",
         "quotaAlertToggle": "Maklumkan melebihi ambang",
         "quotaAlertTokens": "Token sejam",
-        "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1.",
-        "quotaAlertTokensPlaceholder": "Token sejam"
+        "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Biaya / 1K",
         "cost": "Biaya (USD)",
         "bestCostPerformance": "Biaya-kinerja terbaik",
-        "deleted": "deleted"
+        "deleted": "dipadam"
       },
       "recentCalls": {
         "title": "Panggilan terbaru",
@@ -3629,7 +3628,7 @@
         "off": "Mati"
       },
       "table": {
-        "hour": "Jam",
+        "hour": "Jam (UTC)",
         "router": "Penghala",
         "token": "Token",
         "noToken": "Tiada token",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} baris",
       "rowCount_other": "{{count}} baris",
       "unclassified": "{{count}} panggilan menggunakan model atau sambungan yang dipadam: tiada dalam jumlah.",
-      "unclassified_other": "{{count}} panggilan menggunakan model atau sambungan yang dipadam: tiada dalam jumlah."
+      "unclassified_other": "{{count}} panggilan menggunakan model atau sambungan yang dipadam: tiada dalam jumlah.",
+      "cards": {
+        "callsSub": "Pada model berkuota, julat ini",
+        "cacheWriteSub": "Sebahagian daripada token input"
+      },
+      "chart": {
+        "titleHour": "Token sejam (UTC)",
+        "titleDay": "Token sehari (UTC)",
+        "unknown": "Panggilan tanpa kiraan token: {{count}}. Tiada dalam carta; jurang bermaksud tiada apa-apa diukur."
+      },
+      "onlyUnclassified": "Penggunaan tidak diketahui. Panggilan yang menggunakan model atau sambungan yang dipadam: {{count}}."
     },
     "record": {
       "back": "Kembali",

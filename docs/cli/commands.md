@@ -3678,7 +3678,7 @@ routerly report quota-consumption [options]
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 | `--json` | The response of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption) |
 
-Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
+Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A removed router or token is marked `(deleted)`. A window with only calls of deleted models or connections says that the consumption is unknown. The series over time of the response is shown by `--json`. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
 
 ```bash
 routerly usage quota-consumption

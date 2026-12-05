@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
         "quotaAlertToggle": "Notify above the threshold",
         "quotaAlertTokens": "Tokens per hour",
-        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1.",
-        "quotaAlertTokensPlaceholder": "Tokens per hour"
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
       }
     },
     "orchestrator": {
@@ -3629,7 +3628,7 @@
         "off": "Off"
       },
       "table": {
-        "hour": "Hour",
+        "hour": "Hour (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "No token",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} row",
       "rowCount_other": "{{count}} rows",
       "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
-      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums."
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
+      "cards": {
+        "callsSub": "On quota models, this window",
+        "cacheWriteSub": "Part of the input tokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per hour (UTC)",
+        "titleDay": "Tokens per day (UTC)",
+        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
+      },
+      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
     },
     "record": {
       "back": "Back",

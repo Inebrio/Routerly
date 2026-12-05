@@ -17,7 +17,8 @@ export function Pagination({ page, totalPages, onPage, total }: PaginationProps)
       <button type="button" className="btn btn-sm btn-secondary" disabled={page <= 1} onClick={() => onPage(Math.max(1, page - 1))}>{t('common.pagination.previous')}</button>
       <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
         {t('common.pagination.pageOf', { page, totalPages })}
-        {total && <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>{total}</span>}
+        {/* Isolated: in right-to-left the digits of the total would join those of the page count. */}
+        {total && <bdi style={{ color: 'var(--text-muted)', marginInlineStart: 8 }}>{total}</bdi>}
       </span>
       <button type="button" className="btn btn-sm btn-secondary" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>{t('common.pagination.next')}</button>
     </div>

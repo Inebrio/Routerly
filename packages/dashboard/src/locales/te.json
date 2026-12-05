@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "కోటా మోడళ్లపై టోకెన్లు పరిమితి దాటినప్పుడు ప్రతి UTC గంటకు ఒకసారి తెలియజేస్తుంది.",
         "quotaAlertToggle": "పరిమితి పైన తెలియజేయి",
         "quotaAlertTokens": "గంటకు టోకెన్లు",
-        "quotaAlertTokensInvalid": "గంటకు టోకెన్ల పూర్ణ సంఖ్య ఇవ్వండి, కనీసం 1.",
-        "quotaAlertTokensPlaceholder": "గంటకు టోకెన్లు"
+        "quotaAlertTokensInvalid": "గంటకు టోకెన్ల పూర్ణ సంఖ్య ఇవ్వండి, కనీసం 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "ధర / 1K",
         "cost": "ధర (USD)",
         "bestCostPerformance": "ఉత్తమ ధర-పనితీరు",
-        "deleted": "deleted"
+        "deleted": "తొలగించబడింది"
       },
       "recentCalls": {
         "title": "ఇటీవల కాల్‌లు",
@@ -3629,7 +3628,7 @@
         "off": "ఆఫ్"
       },
       "table": {
-        "hour": "గంట",
+        "hour": "గంట (UTC)",
         "router": "రౌటర్",
         "token": "టోకెన్",
         "noToken": "టోకెన్ లేదు",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} వరుస",
       "rowCount_other": "{{count}} వరుసలు",
       "unclassified": "{{count}} కాల్ తొలగించిన మోడల్ లేదా కనెక్షన్ వాడింది: మొత్తాలలో లేదు.",
-      "unclassified_other": "{{count}} కాల్స్ తొలగించిన మోడల్ లేదా కనెక్షన్ వాడాయి: మొత్తాలలో లేవు."
+      "unclassified_other": "{{count}} కాల్స్ తొలగించిన మోడల్ లేదా కనెక్షన్ వాడాయి: మొత్తాలలో లేవు.",
+      "cards": {
+        "callsSub": "కోటా మోడళ్లపై, ఈ వ్యవధిలో",
+        "cacheWriteSub": "ఇన్‌పుట్ టోకెన్లలో భాగం"
+      },
+      "chart": {
+        "titleHour": "గంటకు టోకెన్లు (UTC)",
+        "titleDay": "రోజుకు టోకెన్లు (UTC)",
+        "unknown": "టోకెన్ లెక్క లేని కాల్స్: {{count}}. అవి చార్ట్‌లో లేవు; ఖాళీ అంటే ఏమీ కొలవలేదని అర్థం."
+      },
+      "onlyUnclassified": "వినియోగం తెలియదు. తొలగించిన మోడల్ లేదా కనెక్షన్‌ను వాడిన కాల్స్: {{count}}."
     },
     "record": {
       "back": "వెనుకకు",

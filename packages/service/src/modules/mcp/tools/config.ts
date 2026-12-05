@@ -79,7 +79,7 @@ export const listConnectionsTool: McpToolEntry = {
 export const getQuotaConsumptionTool: McpToolEntry = {
   name: 'get_quota_consumption',
   description:
-    "Tokens consumed on quota models (subscriptions, quota-based connections) per UTC hour, router and router token (input, cache read, cache write, output), totals, calls that cannot be classified, and the state of each router's hourly token alert in the current hour: off, ok, high or unknown (missing data, never read as zero). Requires the 'report:read' permission.",
+    "Tokens consumed on quota models (subscriptions, quota-based connections) per UTC hour, router and router token (input, cache read, cache write, output), totals, the same tokens over time in UTC hours or days (series: empty buckets are zero, buckets where nothing was measured are null), calls that cannot be classified, and the state of each router's hourly token alert in the current hour: off, ok, high or unknown (missing data, never read as zero). Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {

@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "מודיעה פעם אחת בכל שעת UTC כשהטוקנים במודלי מכסה עוברים את הסף.",
         "quotaAlertToggle": "להודיע מעל הסף",
         "quotaAlertTokens": "טוקנים לשעה",
-        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1.",
-        "quotaAlertTokensPlaceholder": "טוקנים לשעה"
+        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "עלות / 1K",
         "cost": "עלות (USD)",
         "bestCostPerformance": "יחס עלות-ביצועים הטוב ביותר",
-        "deleted": "deleted"
+        "deleted": "נמחק"
       },
       "recentCalls": {
         "title": "קריאות אחרונות",
@@ -3629,7 +3628,7 @@
         "off": "כבוי"
       },
       "table": {
-        "hour": "שעה",
+        "hour": "שעה (UTC)",
         "router": "נתב",
         "token": "טוקן",
         "noToken": "ללא טוקן",
@@ -3639,7 +3638,17 @@
       "rowCount": "שורה {{count}}",
       "rowCount_other": "{{count}} שורות",
       "unclassified": "קריאה {{count}} השתמשה במודל או חיבור שנמחקו: לא בסכומים.",
-      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים."
+      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים.",
+      "cards": {
+        "callsSub": "במודלים עם מכסה, בטווח זה",
+        "cacheWriteSub": "חלק מאסימוני הקלט"
+      },
+      "chart": {
+        "titleHour": "אסימונים לשעה (UTC)",
+        "titleDay": "אסימונים ליום (UTC)",
+        "unknown": "קריאות ללא ספירת אסימונים: {{count}}. הן אינן בתרשים; פער פירושו שדבר לא נמדד."
+      },
+      "onlyUnclassified": "הצריכה אינה ידועה. קריאות שהשתמשו במודל או בחיבור שנמחקו: {{count}}."
     },
     "record": {
       "back": "חזרה",

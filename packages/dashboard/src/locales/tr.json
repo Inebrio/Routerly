@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Kotalı modellerdeki tokenler eşiği aştığında UTC saati başına bir kez bildirir.",
         "quotaAlertToggle": "Eşiğin üstünde bildir",
         "quotaAlertTokens": "Saat başına token",
-        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1.",
-        "quotaAlertTokensPlaceholder": "Saat başına token"
+        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Maliyet / 1K",
         "cost": "Maliyet (USD)",
         "bestCostPerformance": "En iyi maliyet-performans",
-        "deleted": "deleted"
+        "deleted": "silindi"
       },
       "recentCalls": {
         "title": "Son çağrılar",
@@ -3629,7 +3628,7 @@
         "off": "Kapalı"
       },
       "table": {
-        "hour": "Saat",
+        "hour": "Saat (UTC)",
         "router": "Yönlendirici",
         "token": "Token",
         "noToken": "Token yok",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} satır",
       "rowCount_other": "{{count}} satır",
       "unclassified": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
-      "unclassified_other": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok."
+      "unclassified_other": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
+      "cards": {
+        "callsSub": "Kota modellerinde, bu aralıkta",
+        "cacheWriteSub": "Giriş tokenlerinin bir parçası"
+      },
+      "chart": {
+        "titleHour": "Saatlik tokenler (UTC)",
+        "titleDay": "Günlük tokenler (UTC)",
+        "unknown": "Token sayımı olmayan çağrılar: {{count}}. Grafikte yer almazlar; boşluk hiçbir şeyin ölçülmediği anlamına gelir."
+      },
+      "onlyUnclassified": "Tüketim bilinmiyor. Silinmiş bir model veya bağlantı kullanan çağrılar: {{count}}."
     },
     "record": {
       "back": "Geri",

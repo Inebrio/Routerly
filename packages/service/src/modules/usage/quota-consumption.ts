@@ -4,10 +4,12 @@
  * modelId → instance → connection → `isQuotaModel`, so a change of `quotaBased` reclassifies the history.
  */
 import type {
-  ModelInstance, ProviderConnection, QuotaAlertStatus, QuotaConsumptionResponse, QuotaConsumptionRow, RouterConfig, TokenTotals, UsageRecord,
+  ExperimentConfig, ModelInstance, ProviderConnection, QuotaAlertStatus, QuotaConsumptionResponse, QuotaConsumptionRow, QuotaConsumptionSeries, RouterConfig,
+  TokenTotals, UsageRecord,
 } from '@routerly/shared';
 import { isQuotaModel } from '@routerly/shared';
 import { startOfPeriod } from '../budget/budget.js';
+import { bucketKey, seriesBucket, SERIES_MAX_POINTS } from './savings.js';
 import { addTokens, emptyTokenTotals, namesConfiguredModel } from './timeline.js';
 
 export const HOUR_MS = 3_600_000;
@@ -86,6 +88,64 @@ export function quotaConsumptionRows(records: UsageRecord[]): QuotaConsumptionRo
     b.hour.localeCompare(a.hour) || a.routerId.localeCompare(b.routerId) || (a.tokenId ?? '').localeCompare(b.tokenId ?? ''));
 }
 
+/** True when there are calls and none of them has a token count: the sum is not a measure. */
+const nothingMeasured = (totals: TokenTotals, unclassifiedCalls: number): boolean =>
+  totals.calls + unclassifiedCalls > 0 && totals.calls === totals.unknownTokenCalls;
+
+/**
+ * The same calls as the rows, over time. Unlike the savings series, a bucket with no call is a true zero of
+ * quota consumption and is filled, from `start` to `end`; a bucket where nothing was measured stays null.
+ */
+export function quotaConsumptionSeries(records: ClassifiedRecords, start: Date, end: Date): QuotaConsumptionSeries {
+  const bucket = seriesBucket(end.getTime() - start.getTime());
+  if (records.quota.length + records.unclassified.length === 0) return { bucket, points: [] };
+  const step = bucket === 'hour' ? HOUR_MS : 24 * HOUR_MS;
+  const floor = (ms: number) => ms - (ms % step);
+  const last = floor(end.getTime());
+  const first = Math.max(floor(start.getTime()), last - (SERIES_MAX_POINTS - 1) * step);
+  const buckets = new Map<string, { totals: TokenTotals; unclassified: number }>();
+  for (let at = first; at <= last; at += step) {
+    buckets.set(bucketKey(new Date(at).toISOString(), bucket), { totals: emptyTokenTotals(), unclassified: 0 });
+  }
+  const of = (r: UsageRecord) => buckets.get(bucketKey(new Date(r.timestamp).toISOString(), bucket));
+  for (const r of records.quota) {
+    const b = of(r);
+    if (b) addTokens(b.totals, r);
+  }
+  for (const r of records.unclassified) {
+    const b = of(r);
+    if (b) b.unclassified++;
+  }
+  return {
+    bucket,
+    points: [...buckets].map(([key, { totals, unclassified }]) => {
+      const gap = nothingMeasured(totals, unclassified);
+      return {
+        bucket: key,
+        calls: totals.calls,
+        inputTokens: gap ? null : totals.inputTokens,
+        outputTokens: gap ? null : totals.outputTokens,
+        unknownTokenCalls: totals.unknownTokenCalls,
+        unclassifiedCalls: unclassified,
+      };
+    }),
+  };
+}
+
+/**
+ * Says which rows name a router or a token that no longer exists. A client cannot: it sees only the routers
+ * and tokens it may read, and a call made with an experiment token is recorded on a variant router.
+ */
+function markDeleted(rows: QuotaConsumptionRow[], routers: RouterConfig[], experiments: ExperimentConfig[]): QuotaConsumptionRow[] {
+  const routerIds = new Set(routers.map(r => r.id));
+  const tokenIds = new Set([...routers, ...experiments].flatMap(holder => (holder.tokens ?? []).map(t => t.id)));
+  return rows.map(row => ({
+    ...row,
+    ...(routerIds.has(row.routerId) ? {} : { routerDeleted: true as const }),
+    ...(row.tokenId === null || tokenIds.has(row.tokenId) ? {} : { tokenDeleted: true as const }),
+  }));
+}
+
 export type RouterWithAlert = RouterConfig & Required<Pick<RouterConfig, 'quotaConsumptionAlert'>>;
 
 /** Routers of kind `router` that have an alert configured, enabled or not. */
@@ -104,7 +164,6 @@ export function quotaAlertStatus(router: RouterWithAlert, hour: Date, records: C
   const unclassifiedCalls = records.unclassified.filter(inHour).length;
   // Prompt cache reads and writes are already part of the input: not added twice.
   const measured = totals.inputTokens + totals.outputTokens;
-  const nothingMeasured = totals.calls + unclassifiedCalls > 0 && totals.calls === totals.unknownTokenCalls;
   const { tokensPerHour } = router.quotaConsumptionAlert;
   const enabled = router.quotaConsumptionAlert.enabled === true;
   return {
@@ -113,7 +172,7 @@ export function quotaAlertStatus(router: RouterWithAlert, hour: Date, records: C
     tokensPerHour,
     hour: hour.toISOString(),
     calls: totals.calls,
-    tokens: nothingMeasured ? null : measured,
+    tokens: nothingMeasured(totals, unclassifiedCalls) ? null : measured,
     unknownTokenCalls: totals.unknownTokenCalls,
     unclassifiedCalls,
     state: !enabled ? 'off'
@@ -126,6 +185,8 @@ export function quotaAlertStatus(router: RouterWithAlert, hour: Date, records: C
 export interface QuotaConsumptionInput extends QuotaConfig {
   /** Records of the routers the caller may reach. */
   records: UsageRecord[];
+  /** Only read to tell whether a token still exists. */
+  experiments: ExperimentConfig[];
   /** Routers asked for (and reachable): rows, totals and alerts show only these. */
   visibleRouter: (routerId: string) => boolean;
   window: { since: Date; until: Date };
@@ -137,17 +198,25 @@ export interface QuotaConsumptionInput extends QuotaConfig {
 /** Body of GET /api/usage/quota-consumption. */
 export function quotaConsumption(input: QuotaConsumptionInput): QuotaConsumptionResponse {
   const { window, tokenIds, visibleRouter, now } = input;
-  const all = classifyQuotaRecords(input.records.filter(r => visibleRouter(r.routerId)), input);
+  const visible = input.records.filter(r => visibleRouter(r.routerId));
+  const all = classifyQuotaRecords(visible, input);
+  const ofToken = (r: UsageRecord) => !tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId));
   const asked = (r: UsageRecord) => {
     const at = new Date(r.timestamp);
-    return at >= window.since && at <= window.until && (!tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId)));
+    return at >= window.since && at <= window.until && ofToken(r);
   };
   const quota = all.quota.filter(asked);
+  const unclassified = all.unclassified.filter(asked);
+  // The series starts with the window, but never before the history the caller can see: no invented zeros.
+  const firstSeen = visible.reduce((min, r) => (ofToken(r) ? Math.min(min, Date.parse(r.timestamp)) : min), now.getTime());
+  const start = new Date(Math.max(window.since.getTime(), firstSeen));
+  const end = new Date(Math.min(window.until.getTime(), now.getTime()));
   const hour = hourOf(now);
   return {
-    rows: quotaConsumptionRows(quota),
+    rows: markDeleted(quotaConsumptionRows(quota), input.routers, input.experiments),
     totals: tokenTotals(quota),
-    unclassifiedCalls: all.unclassified.filter(asked).length,
+    series: quotaConsumptionSeries({ quota, unclassified }, start, end),
+    unclassifiedCalls: unclassified.length,
     alerts: routersWithAlert(input.routers).filter(r => visibleRouter(r.id)).map(r => quotaAlertStatus(r, hour, all)),
   };
 }

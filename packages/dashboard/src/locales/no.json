@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Varsler én gang per UTC-time når tokens på kvotemodeller går over terskelen.",
         "quotaAlertToggle": "Varsle over terskelen",
         "quotaAlertTokens": "Tokens per time",
-        "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1.",
-        "quotaAlertTokensPlaceholder": "Tokens per time"
+        "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Kostnad / 1K",
         "cost": "Kostnad (USD)",
         "bestCostPerformance": "Beste kostnads-ytelse",
-        "deleted": "deleted"
+        "deleted": "slettet"
       },
       "recentCalls": {
         "title": "Nylige anrop",
@@ -3629,7 +3628,7 @@
         "off": "Av"
       },
       "table": {
-        "hour": "Time",
+        "hour": "Time (UTC)",
         "router": "Ruter",
         "token": "Token",
         "noToken": "Ingen token",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} rad",
       "rowCount_other": "{{count}} rader",
       "unclassified": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
-      "unclassified_other": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene."
+      "unclassified_other": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
+      "cards": {
+        "callsSub": "På kvotemodeller, i dette tidsrommet",
+        "cacheWriteSub": "Del av inndatatokenene"
+      },
+      "chart": {
+        "titleHour": "Tokener per time (UTC)",
+        "titleDay": "Tokener per dag (UTC)",
+        "unknown": "Kall uten tokentelling: {{count}}. De er ikke med i diagrammet; et hull betyr at ingenting ble målt."
+      },
+      "onlyUnclassified": "Forbruket er ukjent. Kall som brukte en slettet modell eller tilkobling: {{count}}."
     },
     "record": {
       "back": "Tilbake",

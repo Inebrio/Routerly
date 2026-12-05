@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Avisa una vez por hora UTC cuando los tokens en modelos de cuota superan el umbral.",
         "quotaAlertToggle": "Avisar por encima del umbral",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1.",
-        "quotaAlertTokensPlaceholder": "Tokens por hora"
+        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Coste / 1K",
         "cost": "Coste (USD)",
         "bestCostPerformance": "Mejor relación coste-rendimiento",
-        "deleted": "deleted"
+        "deleted": "eliminado"
       },
       "recentCalls": {
         "title": "Llamadas recientes",
@@ -3629,7 +3628,7 @@
         "off": "Desactivada"
       },
       "table": {
-        "hour": "Hora",
+        "hour": "Hora (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Sin token",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} fila",
       "rowCount_other": "{{count}} filas",
       "unclassified": "{{count}} llamada usó un modelo o una conexión eliminados: fuera de las sumas.",
-      "unclassified_other": "{{count}} llamadas usaron un modelo o una conexión eliminados: fuera de las sumas."
+      "unclassified_other": "{{count}} llamadas usaron un modelo o una conexión eliminados: fuera de las sumas.",
+      "cards": {
+        "callsSub": "En modelos con cuota, en este intervalo",
+        "cacheWriteSub": "Parte de los tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por día (UTC)",
+        "unknown": "Llamadas sin recuento de tokens: {{count}}. No están en el gráfico; un hueco significa que no se midió nada."
+      },
+      "onlyUnclassified": "Consumo desconocido. Llamadas que usaron un modelo o una conexión eliminados: {{count}}."
     },
     "record": {
       "back": "Volver",

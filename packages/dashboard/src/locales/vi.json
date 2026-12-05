@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "Thông báo một lần mỗi giờ UTC khi token trên mô hình hạn mức vượt ngưỡng.",
         "quotaAlertToggle": "Thông báo khi vượt ngưỡng",
         "quotaAlertTokens": "Token mỗi giờ",
-        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1.",
-        "quotaAlertTokensPlaceholder": "Token mỗi giờ"
+        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "Chi phí / 1K",
         "cost": "Chi phí (USD)",
         "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
-        "deleted": "deleted"
+        "deleted": "đã xóa"
       },
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
@@ -3629,7 +3628,7 @@
         "off": "Tắt"
       },
       "table": {
-        "hour": "Giờ",
+        "hour": "Giờ (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Không có token",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} dòng",
       "rowCount_other": "{{count}} dòng",
       "unclassified": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
-      "unclassified_other": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng."
+      "unclassified_other": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
+      "cards": {
+        "callsSub": "Trên các mô hình theo hạn ngạch, trong khoảng này",
+        "cacheWriteSub": "Một phần của token đầu vào"
+      },
+      "chart": {
+        "titleHour": "Token theo giờ (UTC)",
+        "titleDay": "Token theo ngày (UTC)",
+        "unknown": "Lượt gọi không có số token: {{count}}. Chúng không nằm trong biểu đồ; khoảng trống nghĩa là không đo được gì."
+      },
+      "onlyUnclassified": "Không rõ mức tiêu thụ. Lượt gọi dùng mô hình hoặc kết nối đã xóa: {{count}}."
     },
     "record": {
       "back": "Quay lại",

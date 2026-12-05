@@ -2027,8 +2027,7 @@
         "quotaAlertHint": "يُرسل إشعارًا مرة واحدة كل ساعة UTC عندما تتجاوز رموز نماذج الحصة الحد.",
         "quotaAlertToggle": "أرسل إشعارًا فوق الحد",
         "quotaAlertTokens": "رموز في الساعة",
-        "quotaAlertTokensInvalid": "أدخل عددًا صحيحًا من الرموز في الساعة، 1 على الأقل.",
-        "quotaAlertTokensPlaceholder": "رموز في الساعة"
+        "quotaAlertTokensInvalid": "أدخل عددًا صحيحًا من الرموز في الساعة، 1 على الأقل."
       }
     },
     "orchestrator": {
@@ -3598,7 +3597,7 @@
         "costPer1k": "التكلفة / 1000",
         "cost": "التكلفة (دولار)",
         "bestCostPerformance": "أفضل نسبة تكلفة إلى أداء",
-        "deleted": "deleted"
+        "deleted": "محذوف"
       },
       "recentCalls": {
         "title": "الطلبات الأخيرة",
@@ -3629,7 +3628,7 @@
         "off": "متوقف"
       },
       "table": {
-        "hour": "الساعة",
+        "hour": "الساعة (UTC)",
         "router": "الموجّه",
         "token": "الرمز",
         "noToken": "بلا رمز",
@@ -3639,7 +3638,17 @@
       "rowCount": "{{count}} صف",
       "rowCount_other": "{{count}} صفوف",
       "unclassified": "{{count}} استدعاء استخدم نموذجًا أو اتصالًا محذوفًا: خارج المجاميع.",
-      "unclassified_other": "{{count}} استدعاءات استخدمت نموذجًا أو اتصالًا محذوفًا: خارج المجاميع."
+      "unclassified_other": "{{count}} استدعاءات استخدمت نموذجًا أو اتصالًا محذوفًا: خارج المجاميع.",
+      "cards": {
+        "callsSub": "على نماذج الحصة، في هذه الفترة",
+        "cacheWriteSub": "جزء من رموز الإدخال"
+      },
+      "chart": {
+        "titleHour": "الرموز لكل ساعة (UTC)",
+        "titleDay": "الرموز لكل يوم (UTC)",
+        "unknown": "استدعاءات بلا عدد رموز: {{count}}. ليست في الرسم البياني؛ والفجوة تعني أنه لم يُقَس شيء."
+      },
+      "onlyUnclassified": "الاستهلاك غير معروف. استدعاءات استخدمت نموذجًا أو اتصالًا محذوفًا: {{count}}."
     },
     "record": {
       "back": "رجوع",

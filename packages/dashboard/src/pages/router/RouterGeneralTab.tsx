@@ -5,6 +5,7 @@ import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterK
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
+import { FormField } from '../../components/FormField';
 import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
@@ -34,6 +35,8 @@ export function RouterGeneralTab() {
 
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // Error of the alert threshold, shown under its field. `attempt` reopens Advanced settings on every refused save.
+  const [alertError, setAlertError] = useState({ shown: false, attempt: 0 });
   const { can } = useAuth();
   const canWrite = can('router:write');
   // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision.
@@ -104,10 +107,12 @@ export function RouterGeneralTab() {
     setErr('');
     // ROUT-1062: absent = keep the saved alert, null = remove it, an object replaces it.
     const alertTokens = parseAlertTokens(form.quotaAlertTokens);
-    if (form.quotaAlertEnabled && alertTokens === null) {
-      setErr(t('routers.general.form.quotaAlertTokensInvalid'));
+    // An empty field with the alert off removes it; anything else that is not a threshold is refused, never dropped.
+    if (alertTokens === null && (form.quotaAlertEnabled || form.quotaAlertTokens.trim() !== '')) {
+      setAlertError(e => ({ shown: true, attempt: e.attempt + 1 }));
       return;
     }
+    setAlertError(e => ({ ...e, shown: false }));
     const alertChanged = form.quotaAlertEnabled !== (router.quotaConsumptionAlert?.enabled === true)
       || form.quotaAlertTokens !== (router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
     const nextAlert = alertTokens !== null ? { tokensPerHour: alertTokens, enabled: form.quotaAlertEnabled } : null;
@@ -238,7 +243,7 @@ export function RouterGeneralTab() {
           </>
         )}
 
-        <AdvancedSettings>
+        <AdvancedSettings key={alertError.attempt} forceOpen={alertError.shown}>
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
               <div className="form-group">
@@ -303,6 +308,7 @@ export function RouterGeneralTab() {
                   </p>
                   <Toggle
                     checked={form.moderationFallback}
+                    disabled={!canWrite}
                     onChange={moderationFallback => setForm(f => ({ ...f, moderationFallback }))}
                     label={t('routers.general.form.moderationFallbackToggle')}
                   />
@@ -317,6 +323,7 @@ export function RouterGeneralTab() {
                   </p>
                   <Toggle
                     checked={form.quotaPriority}
+                    disabled={!canWrite}
                     onChange={quotaPriority => setForm(f => ({ ...f, quotaPriority }))}
                     label={t('routers.general.form.quotaPriorityToggle')}
                   />
@@ -324,30 +331,30 @@ export function RouterGeneralTab() {
               )}
 
               {(router.kind ?? 'router') === 'router' && (
-                <div className="form-group">
-                  <label className="form-label" htmlFor="quota-alert-tokens">{t('routers.general.form.quotaAlert')}</label>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-                    {t('routers.general.form.quotaAlertHint')}
-                  </p>
-                  <Toggle
-                    checked={form.quotaAlertEnabled}
-                    disabled={!canWrite}
-                    onChange={quotaAlertEnabled => setForm(f => ({ ...f, quotaAlertEnabled }))}
-                    label={t('routers.general.form.quotaAlertToggle')}
-                  />
-                  <input
-                    id="quota-alert-tokens"
-                    className="form-input"
-                    type="number"
-                    style={{ marginTop: 8 }}
-                    value={form.quotaAlertTokens}
-                    onChange={e => setForm(f => ({ ...f, quotaAlertTokens: e.target.value }))}
-                    min={1}
-                    step={1}
-                    placeholder={t('routers.general.form.quotaAlertTokensPlaceholder')}
-                    aria-label={t('routers.general.form.quotaAlertTokens')}
-                  />
-                </div>
+                <>
+                  <div className="form-group" style={{ marginBottom: 8 }}>
+                    <label className="form-label">{t('routers.general.form.quotaAlert')}</label>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                      {t('routers.general.form.quotaAlertHint')}
+                    </p>
+                    <Toggle
+                      checked={form.quotaAlertEnabled}
+                      disabled={!canWrite}
+                      onChange={quotaAlertEnabled => { setAlertError(e => ({ ...e, shown: false })); setForm(f => ({ ...f, quotaAlertEnabled })); }}
+                      label={t('routers.general.form.quotaAlertToggle')}
+                    />
+                  </div>
+                  <FormField label={t('routers.general.form.quotaAlertTokens')} error={alertError.shown ? t('routers.general.form.quotaAlertTokensInvalid') : undefined}>
+                    {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
+                    <input
+                      className="form-input"
+                      type="number"
+                      step="any"
+                      value={form.quotaAlertTokens}
+                      onChange={e => { const quotaAlertTokens = e.target.value; setAlertError(x => ({ ...x, shown: false })); setForm(f => ({ ...f, quotaAlertTokens })); }}
+                    />
+                  </FormField>
+                </>
               )}
 
               {channels.length > 0 && (

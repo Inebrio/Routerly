@@ -236,8 +236,14 @@ export function computeSavings(
   };
 }
 
+/** Longest series drawn: the most recent buckets are kept. */
+export const SERIES_MAX_POINTS = 60;
+
+/** Bucket of a series over a range of `spanMs`: two days or less reads as hours, anything longer as days. */
+export const seriesBucket = (spanMs: number): 'hour' | 'day' => (spanMs <= 2 * 86_400_000 ? 'hour' : 'day');
+
 /** Bucket key of a record: `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day. */
-const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
+export const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
   bucket === 'hour' ? timestamp.slice(0, 13) : timestamp.slice(0, 10);
 
 /**
@@ -310,7 +316,7 @@ export function computeSeries(
 
   const points = [...buckets.values()]
     .sort((a, b) => a.bucket.localeCompare(b.bucket))
-    .slice(-60)
+    .slice(-SERIES_MAX_POINTS)
     .map(p => ({
       ...p,
       cost: round(p.cost),
