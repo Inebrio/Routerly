@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Route, Shuffle, Plug } from 'lucide-react';
 import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';

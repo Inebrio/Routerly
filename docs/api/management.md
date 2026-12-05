@@ -1763,7 +1763,7 @@ characters. The first matching rule wins. Exceptions are never evaluated on
 | `targetModelId` | string | One of the router's real `models[].modelId`, never the pass-through entry |
 
 At most 50 rules, no unknown keys. `POST /api/routers` does not accept
-`exceptions`. `GET /api/routers` and `GET /api/routers/:id` return the field as
+`exceptions`. `GET /api/routers` returns the field as
 stored; the key is absent when there are no rules. Switching `kind` away from
 `passthrough` drops the rules, renaming a model updates `targetModelId` in the
 rules that point to it, and a `models` edit that drops a targeted model is a
@@ -2028,7 +2028,7 @@ Trace entries in the `response` panel: `rewrite:applied` (`{ version, backend, m
 
 ### Compactor (router field) {#compactor-router-field}
 
-A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. A saved block keeps its configuration while `enabled` is `false`: the router then runs as if it had no compactor. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` and `GET /api/routers/:id` return it as stored. See [Concepts: Compactor](../concepts/compactor.md).
+A router of kind `router` may carry an optional `compactor` block, accepted by both `POST /api/routers` and `PUT /api/routers/:id`. On `PUT`, omit it to keep the stored one, send `null` to clear it, or send an object to validate and replace it. A saved block keeps its configuration while `enabled` is `false`: the router then runs as if it had no compactor. Setting or clearing it requires `optimizers:manage` **in addition to** `router:write`; a caller without it gets `403` on any request whose body includes the field. `GET /api/routers` returns it as stored. See [Concepts: Compactor](../concepts/compactor.md).
 
 ```json
 {
