@@ -105,7 +105,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 9 built-in tools, 7 read and 2 write. A tool only appears in
+Routerly ships 10 built-in tools, 7 read and 3 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
