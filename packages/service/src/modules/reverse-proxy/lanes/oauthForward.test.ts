@@ -32,7 +32,7 @@ const testRouter: RouterConfig = {
   models: [{ modelId: 'claude-max' }],
 }
 
-const attribution = { routerId: 'proj-1' }
+const attribution = { routerId: 'proj-1', token: undefined }
 
 // ─── subscription-unsupported betas ───────────────────────────────────────────
 
@@ -716,8 +716,9 @@ describe.each([
   ['forwardAnthropicApiKey', forwardAnthropicApiKey, { ...oauthModel, provider: 'anthropic' } as ModelConfig],
 ] as const)('pass-through attribution: %s', (_name, forward, model) => {
   const owner = {
-    routerId: 'candidate-a', orchestratorId: 'orch', tokenId: 'tok-o', routedBy: 'exception' as const, endUserId: 'u-1', sessionId: 's-1',
-    tags: { team: 'x' }, experimentId: 'exp', experimentVariantId: 'var', guardrailTriggered: 'rule', piiRedacted: ['EMAIL'], optimizerStats: [],
+    routerId: 'candidate-a', orchestratorId: 'orch', routedBy: 'exception' as const, endUserId: 'u-1', sessionId: 's-1',
+    tags: { team: 'x' },
+    token: { id: 'tok-o', token: 'sk-o', createdAt: '', experiment: { id: 'exp', variantId: 'var' } }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'], optimizerStats: [],
   }
 
   it.each([
