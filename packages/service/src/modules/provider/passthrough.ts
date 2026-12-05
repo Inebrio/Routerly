@@ -6,6 +6,14 @@
 
 import type { CallSettings } from '@routerly/shared';
 
+/** A compat decision taken for one call, reported to the call trace (ROUT-1057). */
+export interface CompatEvent {
+  kind: 'thinking-disabled';
+  /** `missing_reasoning`: a tool-call turn had no reasoning; `upstream_400_retry`: the provider refused it and the call was retried. */
+  reason: 'missing_reasoning' | 'upstream_400_retry';
+  modelId: string;
+}
+
 /** Per-call options an adapter may honour. Adapters that ignore them stay valid. */
 export interface CallOptions {
   /** Client request headers to forward to the provider (already filtered). */
@@ -19,6 +27,10 @@ export interface CallOptions {
   callSettings?: CallSettings;
   /** Aborted when the caller no longer wants the answer (client gone); adapters cancel the upstream request. */
   signal?: AbortSignal;
+  /** Receives the compat decisions of this call (set by the caller, emitted by withCompat). */
+  onCompat?: (event: CompatEvent) => void;
+  /** Written by withCompat when the reasoning mode was turned off for this call: no effort is written back. */
+  thinkingDisabled?: boolean;
 }
 
 /**

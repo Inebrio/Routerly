@@ -66,6 +66,8 @@ const DEFAULTS: Record<string, unknown> = {
 
 // ─── File mapping ─────────────────────────────────────────────────────────────
 
+export type StoredValue<K extends keyof StoredTypeMap> = StoredTypeMap[K];
+
 type StoredTypeMap = {
   settings: Settings;
   models: ModelConfig[];
@@ -117,6 +119,22 @@ export async function readConfig<K extends keyof StoredTypeMap>(
   if (key === 'usage') {
     return (await readUsageNdjson()) as StoredTypeMap[K];
   }
+  const value = await readStored(key);
+  if (value !== null) return value;
+  // Genuine first run — file truly missing. Create it with defaults.
+  // Seeding is not a change: no write listener runs. A listener that reads the config it is
+  // refreshing from would otherwise wait on itself and stall every later write (ROUT-1068).
+  const defaultValue = DEFAULTS[key] as StoredTypeMap[K];
+  await persistConfig(key, defaultValue);
+  return defaultValue;
+}
+
+/**
+ * Reads and parses a config file without creating it. Returns `null` when the
+ * file does not exist; an empty file yields the default in memory. Callers that
+ * hold the file lock use this: it never writes, so it can never re-enter the queue.
+ */
+async function readStored<K extends keyof StoredTypeMap>(key: K): Promise<StoredTypeMap[K] | null> {
   const filePath = CONFIG_PATHS[key];
   try {
     let raw = await readFile(filePath, 'utf-8');
@@ -135,20 +153,59 @@ export async function readConfig<K extends keyof StoredTypeMap>(
     }
     return JSON.parse(trimmed) as StoredTypeMap[K];
   } catch (err: unknown) {
-    if (isNodeError(err) && err.code === 'ENOENT') {
-      // Genuine first run — file truly missing. Create it with defaults.
-      // Seeding is not a change: no write listener runs. A listener that reads the config it is
-      // refreshing from would otherwise wait on itself and stall every later write (ROUT-1068).
-      const defaultValue = DEFAULTS[key] as StoredTypeMap[K];
-      await persistConfig(key, defaultValue);
-      return defaultValue;
-    }
+    if (isNodeError(err) && err.code === 'ENOENT') return null;
     throw err;
   }
 }
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * In-process FIFO per file, taken before the file lock. Many concurrent writers
+ * of one file in this process queue here instead of all retrying the lock file,
+ * so a burst of saves cannot exhaust the lock's retries (ELOCKED). Cross-process
+ * exclusion is still the lock itself. A failed task does not block the queue.
+ */
+const fileQueues = new Map<string, Promise<void>>();
+
+function serialized<T>(filePath: string, task: () => Promise<T>): Promise<T> {
+  const previous = fileQueues.get(filePath) ?? Promise.resolve();
+  const run = previous.then(task, task);
+  const settled = run.then(() => undefined, () => undefined);
+  fileQueues.set(filePath, settled);
+  void settled.then(() => {
+    if (fileQueues.get(filePath) === settled) fileQueues.delete(filePath);
+  });
+  return run;
+}
+
+/** Creates the file with its default when it does not exist (the lock needs the file). */
+async function seedIfMissing<K extends keyof StoredTypeMap>(key: K, filePath: string): Promise<void> {
+  await mkdir(dirname(filePath), { recursive: true });
+  try {
+    await readFile(filePath);
+  } catch {
+    // Seed with the correct empty default, not '{}', so a crash between here
+    // and the rename never leaves a type-wrong placeholder on disk. Every
+    // config-tier file, not just SECRET_KEYS, is seeded 0600: the umask
+    // default (typically 0644) is what permission-guard flags as unsafe, and
+    // the "preserve existing mode" logic below would otherwise perpetuate
+    // that loose default forever from this very first write.
+    await writeFile(filePath, JSON.stringify(DEFAULTS[key], null, 2), { encoding: 'utf-8', mode: 0o600 });
+  }
+}
+
+/** Mode of the published file: secret tier always 0600, general tier keeps what is on disk. */
+async function publishMode(key: keyof StoredTypeMap, filePath: string): Promise<number | undefined> {
+  if ((SECRET_KEYS as readonly string[]).includes(key)) return 0o600;
+  try {
+    return (await stat(filePath)).mode & 0o777;
+  } catch {
+    // File doesn't exist yet — no mode to preserve, use the default.
+    return undefined;
+  }
 }
 
 // Monotonic temp-file suffix counter — pid + counter uniquely names each temp
@@ -162,6 +219,10 @@ let tmpCounter = 0;
  * over the target. rename() is atomic on POSIX, so a concurrent reader always
  * sees either the complete old file or the complete new one — never the empty,
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
+ *
+ * Full rewrites from a copy read earlier are a data-loss risk for routers and
+ * experiments: use `updateConfig` for any change made at runtime. `writeConfig`
+ * is for startup migrations and for files no request path rewrites.
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
   key: K,
@@ -183,65 +244,34 @@ async function persistConfig<K extends keyof StoredTypeMap>(
     throw new Error(`writeConfig does not support 'usage' — use rewriteUsageRecords (usageNdjson.ts)`);
   }
   const filePath = CONFIG_PATHS[key];
-
-  // Ensure parent dir exists
-  await mkdir(dirname(filePath), { recursive: true });
-
-  // Write initial file if missing (lockfile requires the file to exist)
-  try {
-    await readFile(filePath);
-  } catch {
-    // Seed with the correct empty default, not '{}', so a crash between here
-    // and the rename never leaves a type-wrong placeholder on disk. Every
-    // config-tier file, not just SECRET_KEYS, is seeded 0600: the umask
-    // default (typically 0644) is what permission-guard flags as unsafe, and
-    // the "preserve existing mode" logic below would otherwise perpetuate
-    // that loose default forever from this very first write.
-    await writeFile(filePath, JSON.stringify(DEFAULTS[key], null, 2), { encoding: 'utf-8', mode: 0o600 });
-  }
-
-  const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
-  let release: (() => Promise<void>) | undefined;
-  try {
-    // Budget bumped (5→10 retries, capped 500ms backoff) so transient lock
-    // contention on any config key rides out instead of throwing a dropped
-    // write; kept modest so a real deadlock still surfaces. Usage records no
-    // longer go through this path per-write (RTR-06: append-only NDJSON,
-    // usageNdjson.ts) — this write path is now only the occasional full
-    // rewrite (settings/projects/etc., plus usage's retention
-    // sweep via writeUsageNdjson's own identical lock).
-    release = await lockfile.lock(filePath, {
-      retries: { retries: 10, minTimeout: 50, maxTimeout: 500 },
-    });
-    // Atomic publish: full content to temp, then rename over the target.
-    // Secret-tier files (SECRET_KEYS) are always written 0600. General-tier
-    // files preserve whatever mode the existing target currently has — once
-    // an operator has explicitly chmod'd a file (via permission-guard's
-    // fixPermissions()), a later writeConfig() call (e.g. the audit-log
-    // write triggered by the fix action itself) must not silently regress it
-    // back to the umask default. A file that doesn't exist yet has no mode
-    // to preserve and falls back to whatever writeFile() naturally produces.
-    let mode: number | undefined;
-    if ((SECRET_KEYS as readonly string[]).includes(key)) {
-      mode = 0o600;
-    } else {
-      try {
-        mode = (await stat(filePath)).mode & 0o777;
-      } catch {
-        // File doesn't exist yet — no mode to preserve, use the default.
-      }
+  await serialized(filePath, async () => {
+    await seedIfMissing(key, filePath);
+    const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
+    let release: (() => Promise<void>) | undefined;
+    try {
+      // Budget bumped (5→10 retries, capped 500ms backoff) so transient lock
+      // contention on any config key rides out instead of throwing a dropped
+      // write; kept modest so a real deadlock still surfaces. Same-process
+      // writers wait in the queue above, so the retries only cover other processes.
+      release = await lockfile.lock(filePath, {
+        retries: { retries: 10, minTimeout: 50, maxTimeout: 500 },
+      });
+      // Atomic publish: full content to temp, then rename over the target.
+      // Secret-tier files are always 0600; general-tier files keep the mode the
+      // target already has (see publishMode).
+      const mode = await publishMode(key, filePath);
+      const writeOptions: { encoding: 'utf-8'; mode?: number } = { encoding: 'utf-8' };
+      if (mode !== undefined) writeOptions.mode = mode;
+      await writeFile(tmpPath, JSON.stringify(data, null, 2), writeOptions);
+      await rename(tmpPath, filePath);
+    } catch (err) {
+      // Best-effort cleanup of the temp file on failure (rename never ran).
+      await unlink(tmpPath).catch(() => {});
+      throw err;
+    } finally {
+      if (release) await release();
     }
-    const writeOptions: { encoding: 'utf-8'; mode?: number } = { encoding: 'utf-8' };
-    if (mode !== undefined) writeOptions.mode = mode;
-    await writeFile(tmpPath, JSON.stringify(data, null, 2), writeOptions);
-    await rename(tmpPath, filePath);
-  } catch (err) {
-    // Best-effort cleanup of the temp file on failure (rename never ran).
-    await unlink(tmpPath).catch(() => {});
-    throw err;
-  } finally {
-    if (release) await release();
-  }
+  });
 }
 
 /**
@@ -257,24 +287,20 @@ export class ConfigUpdateAbort extends Error {
 }
 
 /**
- * Atomically reads, mutates and writes back one config file under a single
- * hold of the same `proper-lockfile` lock `writeConfig` uses — closing the
- * read-modify-write race a bare `readConfig()` ... `writeConfig()` pair left
- * open (B2/EC4): two concurrent callers each captured their own stale
- * in-memory copy of the array, and whichever's write landed last silently
- * discarded the other's addition even though both requests had already been
- * told 201/200.
+ * Atomically reads, mutates and writes back one config file. The read happens
+ * under the same lock the write uses, and same-process callers of one file are
+ * queued (see `serialized`), so no caller mutates a copy that another write has
+ * already replaced — this is the only supported way to change routers.json,
+ * experiments.json and the other runtime files.
  *
  * `mutate` receives the freshest possible read (taken after the lock is
  * held, so no other writer can interleave) and returns the value to persist.
  * Returning the exact same reference it was given is a no-op: signals
- * "nothing changed" and skips the write entirely (mirrors the historical
- * conditional-write call sites this replaces).
+ * "nothing changed" and skips the write entirely.
  *
  * Retries are bumped from writeConfig's 10/50-500ms: the critical section is
- * now the read+validate+write, not just the write, so a burst of concurrent
- * callers holds the lock slightly longer each — a wider margin avoids
- * trading the data-loss bug for a wave of ELOCKED failures under load.
+ * the read+validate+write, so a wider margin avoids ELOCKED failures from other
+ * processes under load.
  */
 export async function updateConfig<K extends keyof StoredTypeMap>(
   key: K,
@@ -284,51 +310,33 @@ export async function updateConfig<K extends keyof StoredTypeMap>(
     throw new Error(`updateConfig does not support 'usage' — it is append-only NDJSON, see appendUsageRecords`);
   }
   const filePath = CONFIG_PATHS[key];
-  await mkdir(dirname(filePath), { recursive: true });
-  try {
-    await readFile(filePath);
-  } catch {
-    // Same seed-mode logic as writeConfig: no config-tier file is ever
-    // seeded at the umask default, even on its very first write.
-    await writeFile(filePath, JSON.stringify(DEFAULTS[key], null, 2), { encoding: 'utf-8', mode: 0o600 });
-  }
-
-  const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
-  let release: (() => Promise<void>) | undefined;
-  let written = false;
-  try {
-    release = await lockfile.lock(filePath, {
-      retries: { retries: 20, minTimeout: 50, maxTimeout: 1000 },
-    });
-    const current = await readConfig(key);
-    const next = await mutate(current);
-    if (next === current) return next; // no-op: mutator made no change, nothing to publish
-    // Same mode logic as writeConfig (see its comment): secret-tier files are
-    // always 0600; general-tier files preserve whatever mode is already on
-    // disk instead of silently regressing it to the umask default.
-    let mode: number | undefined;
-    if ((SECRET_KEYS as readonly string[]).includes(key)) {
-      mode = 0o600;
-    } else {
-      try {
-        mode = (await stat(filePath)).mode & 0o777;
-      } catch {
-        // File doesn't exist yet — no mode to preserve, use the default.
-      }
+  const outcome = await serialized(filePath, async (): Promise<{ next: StoredTypeMap[K]; written: boolean }> => {
+    await seedIfMissing(key, filePath);
+    const tmpPath = `${filePath}.tmp-${process.pid}-${tmpCounter++}`;
+    let release: (() => Promise<void>) | undefined;
+    try {
+      release = await lockfile.lock(filePath, {
+        retries: { retries: 20, minTimeout: 50, maxTimeout: 1000 },
+      });
+      // A file that vanished since seeding reads as its default in memory, never written back by a read.
+      const current = (await readStored(key)) ?? (DEFAULTS[key] as StoredTypeMap[K]);
+      const next = await mutate(current);
+      if (next === current) return { next, written: false }; // no-op: nothing to publish
+      const mode = await publishMode(key, filePath);
+      const writeOptions: { encoding: 'utf-8'; mode?: number } = { encoding: 'utf-8' };
+      if (mode !== undefined) writeOptions.mode = mode;
+      await writeFile(tmpPath, JSON.stringify(next, null, 2), writeOptions);
+      await rename(tmpPath, filePath);
+      return { next, written: true };
+    } catch (err) {
+      await unlink(tmpPath).catch(() => {});
+      throw err;
+    } finally {
+      if (release) await release();
     }
-    const writeOptions: { encoding: 'utf-8'; mode?: number } = { encoding: 'utf-8' };
-    if (mode !== undefined) writeOptions.mode = mode;
-    await writeFile(tmpPath, JSON.stringify(next, null, 2), writeOptions);
-    await rename(tmpPath, filePath);
-    written = true;
-    return next;
-  } catch (err) {
-    await unlink(tmpPath).catch(() => {});
-    throw err;
-  } finally {
-    if (release) await release();
-    if (written) await notifyWrite(key);
-  }
+  });
+  if (outcome.written) await notifyWrite(key);
+  return outcome.next;
 }
 
 /**

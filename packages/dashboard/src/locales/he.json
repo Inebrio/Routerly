@@ -573,6 +573,7 @@
       "cacheHit": "פגיעה במטמון",
       "ttlExtended": "TTL הוארך",
       "model": "מודל",
+      "resolvedModel": "נפתר ל",
       "similarity": "דמיון",
       "embedding": "הטמעה",
       "cacheMiss": "פספוס במטמון",
@@ -702,6 +703,13 @@
         "no_signal": "אף מדיניות אינה מבחינה בין המועמדים"
       },
       "providerError": "תשובת הספק",
+      "compat": {
+        "title": "החשיבה כבויה",
+        "reason": {
+          "missing_reasoning": "לתור קודם עם קריאות לכלים אין חשיבה להחזיר, ולכן מצב החשיבה כבוי לקריאה זו.",
+          "upstream_400_retry": "הספק דחה את הבקשה בגלל חשיבה חסרה: הקריאה נשלחה שוב פעם אחת עם מצב החשיבה כבוי."
+        }
+      },
       "quota": {
         "sourceMeasured": "נמדד על ידי Routerly",
         "demotesTitle": "מודלים שהועברו לאחרונה",
@@ -718,7 +726,15 @@
         "sourceDeclared": "מוצהר",
         "demoted": "הועבר לאחרון",
         "priority": "נתב עדיפות",
-        "sourceHeader": "כותרת הספק"
+        "sourceHeader": "כותרת הספק",
+        "lastResortTitle": "מודלים מבוססי מכסה בסוף",
+        "lastResortBy": "צורך מכסה: {{reason}}",
+        "lastResortLabel": "מודלים מבוססי מכסה בסוף",
+        "reason": {
+          "subscription": "מנוי",
+          "flag": "סומן כמבוסס מכסה",
+          "declared-window": "חלון מכסה שהוצהר"
+        }
       },
       "decisionPolicy": {
         "abstained": "לא פעל",
@@ -752,6 +768,17 @@
       "optimizerReason": {
         "prompt-cache": "דולג כדי לשמור על מטמון ההנחיות: השלב הזה משכתב את תחילת השיחה.",
         "no-new-messages": "אין הודעות חדשות: הכול כבר נשלח."
+      },
+      "promotionGuard": {
+        "title": "ללא שדרוג",
+        "requested": "המודל המבוקש",
+        "matched": "מודל של נתב זה",
+        "ceiling": "תקרת מחיר (ממוצע קלט ופלט)",
+        "perMillion": "{{price}} לכל 1M אסימונים",
+        "unknown": "המחיר לא ידוע",
+        "noCeiling": "למודל המבוקש אין מחיר: לא הוחרג אף מודל.",
+        "excluded": "הוחרגו כי הם יקרים יותר",
+        "keptUnknown": "נשארו, המחיר לא ידוע (לא ניתן להשוות)"
       }
     },
     "rankingAlgorithm": {
@@ -1964,7 +1991,10 @@
         "createPassthrough": "צור passthrough",
         "quotaPriorityHint": "נתב בעל עדיפות ממשיך להשתמש במודל המבוסס על מכסה גם מתחת לעתודה של \"$t(common.routingPolicies.labels.quota-reserve)\"; מתחת לעתודה, הנתבים האחרים מנסים קודם את מודלי ה-pay-per-use. הדבר רלוונטי רק כשהנתב משתמש במדיניות זו.",
         "quotaPriority": "עדיפות מכסה",
-        "quotaPriorityToggle": "עדיפות router עבור המכסה"
+        "quotaPriorityToggle": "עדיפות router עבור המכסה",
+        "quotaLastResort": "מודלים מבוססי מכסה בסוף",
+        "quotaLastResortHint": "מודל שצורך מכסה (מנוי או חלון מכסה שהוצהר) יופיע אחרי שאר המודלים של הנתב הזה. דבר לא מוסר: אם נשארים רק מודלים מבוססי מכסה, הם עדיין משרתים. מודל שהבקשה מציינת במפורש לא מועבר.",
+        "quotaLastResortToggle": "שלח מודלים מבוססי מכסה לסוף"
       }
     },
     "orchestrator": {
@@ -2011,6 +2041,7 @@
       "targetModels": {
         "heading": "מודלי יעד",
         "hint": "הגדר את מאגר המודלים שהמדיניות תסנן ותבחר מתוכו. פרומפטים אופציונליים מנחים את נתב ה-AI מתי לבחור בכל מודל.",
+        "orderHint": "הסדר אינו משנה את הציונים. מודלים עם ציון שווה נבדקים בסדר זה אחרי המודל שנבחר ראשון; בראוטר passthrough, מיקום רשומת ה-passthrough קובע את ברירת המחדל.",
         "endpointModel": "מודל נקודת קצה",
         "selectModel": "בחר מודל",
         "promptDefinition": "הגדרת פרומפט",
@@ -2610,6 +2641,13 @@
         "authorizeFirst": "אשרו באמצעות GitHub לפני השמירה.",
         "noAccess": "לחשבון זה אין גישה ל-GitHub Copilot.",
         "unreachable": "לא ניתן להגיע ל-GitHub. נסו שוב."
+      },
+      "quotaBased": {
+        "label": "מודלים מבוססי מכסה",
+        "hint": "כן: המודלים צורכים מכסה (תוכנית או מנוי). לא: תשלום לפי שימוש, גם אצל ספק מנוי. אוטומטי: נקבע על ידי הספק וחלונות המכסה שהוצהרו.",
+        "auto": "אוטומטי",
+        "yes": "כן",
+        "no": "לא"
       }
     },
     "tree": {

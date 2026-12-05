@@ -573,6 +573,7 @@
       "cacheHit": "TRÉFA V MEZIPAMĚTI",
       "ttlExtended": "TTL prodlouženo",
       "model": "Model",
+      "resolvedModel": "Přiřazeno k",
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",
@@ -702,6 +703,13 @@
         "no_signal": "žádná politika kandidáty nerozlišuje"
       },
       "providerError": "Odpověď poskytovatele",
+      "compat": {
+        "title": "Uvažování vypnuto",
+        "reason": {
+          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
+          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
+        }
+      },
       "quota": {
         "sourceMeasured": "Měřeno Routerly",
         "demotesTitle": "Modely posunuté na konec",
@@ -718,7 +726,15 @@
         "sourceDeclared": "Deklarováno",
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
-        "sourceHeader": "Hlavička poskytovatele"
+        "sourceHeader": "Hlavička poskytovatele",
+        "lastResortTitle": "Modely s kvótou až nakonec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakonec",
+        "reason": {
+          "subscription": "předplatné",
+          "flag": "označen jako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasáhla",
@@ -752,6 +768,17 @@
       "optimizerReason": {
         "prompt-cache": "Přeskočeno kvůli zachování mezipaměti promptu: tento krok přepisuje začátek konverzace.",
         "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno."
+      },
+      "promotionGuard": {
+        "title": "Bez povýšení",
+        "requested": "Požadovaný model",
+        "matched": "Model tohoto routeru",
+        "ceiling": "Cenový strop (průměr vstupu a výstupu)",
+        "perMillion": "{{price}} za 1M tokenů",
+        "unknown": "Cena neznámá",
+        "noCeiling": "Požadovaný model nemá cenu: žádný model nebyl vynechán.",
+        "excluded": "Vynechané, protože stojí víc",
+        "keptUnknown": "Ponechané, cena neznámá (nelze porovnat)"
       }
     },
     "rankingAlgorithm": {
@@ -1964,7 +1991,10 @@
         "createPassthrough": "Vytvořit passthrough",
         "quotaPriorityHint": "Prioritní router dál používá model s kvótou i pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use. Má význam jen tehdy, když router tuto politiku používá.",
         "quotaPriority": "Priorita kvót",
-        "quotaPriorityToggle": "Prioritní router pro kvótu"
+        "quotaPriorityToggle": "Prioritní router pro kvótu",
+        "quotaLastResort": "Modely s kvótou až nakonec",
+        "quotaLastResortHint": "Model, který čerpá kvótu (předplatné nebo deklarované okno kvóty), jde v tomto routeru za ostatní modely. Nic se neodstraňuje: zbydou-li jen modely s kvótou, stále obsluhují požadavky. Model, který požadavek výslovně pojmenuje, se nepřesouvá.",
+        "quotaLastResortToggle": "Posílat modely s kvótou až nakonec"
       }
     },
     "orchestrator": {
@@ -2011,6 +2041,7 @@
       "targetModels": {
         "heading": "Cílové modely",
         "hint": "Definuje pool modelů, ze kterých budou politiky filtrovat a vybírat. Volitelné prompty instruují AI router, kdy má vybrat každý model.",
+        "orderHint": "Pořadí nemění skóre. Modely se stejným skóre se po prvním zvoleném zkoušejí v tomto pořadí; u routeru passthrough určuje výchozí chování poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrat model",
         "promptDefinition": "Definice promptu",
@@ -2610,6 +2641,13 @@
         "authorizeFirst": "Před uložením se autorizujte přes GitHub.",
         "noAccess": "Tento účet nemá přístup ke GitHub Copilot.",
         "unreachable": "GitHub není dostupný. Zkuste to znovu."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Ano: modely čerpají kvótu (tarif nebo předplatné). Ne: platba podle použití, i u poskytovatele předplatného. Automaticky: rozhodne poskytovatel a deklarovaná okna kvóty.",
+        "auto": "Automaticky",
+        "yes": "Ano",
+        "no": "Ne"
       }
     },
     "tree": {

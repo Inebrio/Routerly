@@ -1,4 +1,4 @@
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { judgeSampling } from '../provider/judge-sampling.js';
 import { llmChat } from '../reverse-proxy/execute.js';
@@ -75,26 +75,29 @@ function scoreOf(rawStr: string): number | null {
 }
 
 /**
- * Folds one verdict into the experiment's per-variant tally.
- *
- * ponytail: read-modify-write on experiments.json. Two verdicts landing in the
- * same millisecond can lose one of the two counts, which costs an average a
- * fraction of a point. Per-experiment locking if that ever matters.
+ * Folds one verdict into the experiment's per-variant tally. The count is read
+ * and written under the file lock (updateConfig), so two verdicts never lose one another.
  */
 async function recordScore(experimentId: string, variantId: string, score: number): Promise<void> {
-  const experiments = await readConfig('experiments');
-  const experiment = experiments.find(e => e.id === experimentId);
-  if (!experiment) return;
-  const previous = experiment.judgeScores?.[variantId];
-  experiment.judgeScores = {
-    ...experiment.judgeScores,
-    [variantId]: {
-      count: (previous?.count ?? 0) + 1,
-      totalScore: (previous?.totalScore ?? 0) + score,
-      lastAt: new Date().toISOString(),
-    },
-  };
-  await writeConfig('experiments', experiments);
+  await updateConfig('experiments', (experiments) => {
+    const idx = experiments.findIndex(e => e.id === experimentId);
+    if (idx === -1) return experiments;
+    const experiment = experiments[idx]!;
+    const previous = experiment.judgeScores?.[variantId];
+    const next = [...experiments];
+    next[idx] = {
+      ...experiment,
+      judgeScores: {
+        ...experiment.judgeScores,
+        [variantId]: {
+          count: (previous?.count ?? 0) + 1,
+          totalScore: (previous?.totalScore ?? 0) + score,
+          lastAt: new Date().toISOString(),
+        },
+      },
+    };
+    return next;
+  });
 }
 
 /**

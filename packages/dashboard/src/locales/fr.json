@@ -573,6 +573,7 @@
       "cacheHit": "SUCCÈS EN CACHE",
       "ttlExtended": "TTL étendu",
       "model": "Modèle",
+      "resolvedModel": "Résolu en",
       "similarity": "Similitude",
       "embedding": "Incorporation",
       "cacheMiss": "ÉCHEC EN CACHE",
@@ -702,6 +703,13 @@
         "no_signal": "aucune policy ne distingue les candidats"
       },
       "providerError": "Réponse du fournisseur",
+      "compat": {
+        "title": "Raisonnement désactivé",
+        "reason": {
+          "missing_reasoning": "Un tour précédent avec appels d'outils n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
+          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé."
+        }
+      },
       "quota": {
         "sourceMeasured": "Mesuré par Routerly",
         "demotesTitle": "Modèles déplacés en dernier",
@@ -718,7 +726,15 @@
         "sourceDeclared": "Déclaré",
         "demoted": "déplacé en dernier",
         "priority": "Routeur prioritaire",
-        "sourceHeader": "En-tête du fournisseur"
+        "sourceHeader": "En-tête du fournisseur",
+        "lastResortTitle": "Modèles à quota en dernier",
+        "lastResortBy": "Consomme un quota : {{reason}}",
+        "lastResortLabel": "modèles à quota en dernier",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "marqué comme à quota",
+          "declared-window": "fenêtre de quota déclarée"
+        }
       },
       "decisionPolicy": {
         "abstained": "N'a pas agi",
@@ -752,6 +768,17 @@
       "optimizerReason": {
         "prompt-cache": "Ignorée pour conserver le cache de prompt : cette étape réécrit le début de la conversation.",
         "no-new-messages": "Aucun nouveau message : tout avait déjà été envoyé."
+      },
+      "promotionGuard": {
+        "title": "Pas de surclassement",
+        "requested": "Modèle demandé",
+        "matched": "Modèle de ce routeur",
+        "ceiling": "Plafond de prix (moyenne entrée et sortie)",
+        "perMillion": "{{price}} par 1M de tokens",
+        "unknown": "Prix inconnu",
+        "noCeiling": "Le modèle demandé n’a pas de prix : aucun modèle n’a été écarté.",
+        "excluded": "Écartés parce qu’ils coûtent plus cher",
+        "keptUnknown": "Conservés, prix inconnu (non comparables)"
       }
     },
     "rankingAlgorithm": {
@@ -1964,7 +1991,10 @@
         "createPassthrough": "Créer un passthrough",
         "quotaPriorityHint": "Un routeur prioritaire continue d'utiliser un modèle à quota même sous la réserve de la politique « $t(common.routingPolicies.labels.quota-reserve) » ; sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use. Cela ne compte que si le routeur utilise cette politique.",
         "quotaPriority": "Priorité du quota",
-        "quotaPriorityToggle": "Routeur prioritaire pour le quota"
+        "quotaPriorityToggle": "Routeur prioritaire pour le quota",
+        "quotaLastResort": "Modèles à quota en dernier",
+        "quotaLastResortHint": "Un modèle qui consomme un quota (un abonnement ou une fenêtre de quota déclarée) passe après les autres modèles de ce routeur. Rien n'est retiré : si seuls des modèles à quota restent, ils sont quand même servis. Un modèle que la requête nomme explicitement n'est pas déplacé.",
+        "quotaLastResortToggle": "Mettre les modèles à quota en dernier"
       }
     },
     "orchestrator": {
@@ -2011,6 +2041,7 @@
       "targetModels": {
         "heading": "Modèles cibles",
         "hint": "Définissez le pool de modèles que les politiques filtreront et sélectionneront. Les prompts optionnels instruisent le routeur IA quand sélectionner chaque modèle.",
+        "orderHint": "L'ordre ne modifie pas les scores. Les modèles à score égal sont essayés dans cet ordre après le premier choisi ; dans un routeur passthrough, la position de l'entrée passthrough définit le comportement par défaut.",
         "endpointModel": "Modèle du point de terminaison",
         "selectModel": "Sélectionner un modèle",
         "promptDefinition": "Définition du prompt",
@@ -2610,6 +2641,13 @@
         "authorizeFirst": "Autorisez avec GitHub avant d'enregistrer.",
         "noAccess": "Ce compte n'a pas accès à GitHub Copilot.",
         "unreachable": "GitHub est injoignable. Réessayez."
+      },
+      "quotaBased": {
+        "label": "Modèles à quota",
+        "hint": "Oui : les modèles consomment un quota (forfait ou abonnement). Non : à l'usage, même chez un fournisseur par abonnement. Automatique : décidé par le fournisseur et les fenêtres de quota déclarées.",
+        "auto": "Automatique",
+        "yes": "Oui",
+        "no": "Non"
       }
     },
     "tree": {
