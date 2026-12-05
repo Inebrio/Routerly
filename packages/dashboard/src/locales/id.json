@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} belum diunduh, jadi langkah ini dilewati pada setiap permintaan. Unduh atau pilih yang sudah ada.",
       "progressOf": "{{loaded}} dari {{total}} MB",
       "retry": "Coba lagi",
-      "startFailed": "Gagal memulai unduhan"
+      "startFailed": "Gagal memulai unduhan",
+      "cacheSafety": {
+        "tail-only": "Hanya pesan baru",
+        "moves-prefix": "Menggeser prefiks"
+      },
+      "cacheHint": "Pada model dengan cache prompt, langkah yang menggeser prefiks dilewati kecuali router mengizinkan penulisan ulang cache."
     },
     "routingPolicies": {
       "title": "Kebijakan routing",
@@ -568,14 +573,21 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL diperpanjang",
       "model": "Model",
+      "resolvedModel": "Diselesaikan ke",
       "similarity": "Kesamaan",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
-      "toolLoopKept": {
-        "title": "Model yang sama selama penggunaan tool",
-        "text": "Hasil tool pada giliran ini diteruskan ke model yang dipilih pada putaran pertama: {{model}}."
+      "toolLoop": {
+        "task": "Sidik tugas",
+        "kept": "Langkah tetap pada {{model}}.",
+        "releasedNoMemory": "Tidak ada model yang diingat untuk tugas ini (tidak ada yang disimpan, atau tidak dipakai lebih dari 1 jam): dirutekan ulang.",
+        "releasedNotEligible": "{{model}} tidak dapat melayani (dihapus, atau dikecualikan oleh privasi, ketahanan, batas, atau plafon harga): dirutekan ulang.",
+        "releasedNoAnchor": "Pesan pengguna yang membuka tugas tidak ada: tidak ada yang diingat.",
+        "fallback": "{{pinned}} gagal; {{served}} menjawab dan memegang tugas ini.",
+        "failedError": "{{model}} mengembalikan galat.",
+        "failedBudget": "{{model}} melebihi anggarannya."
       },
       "noRankingData": "Tidak ada data peringkat (record mungkin rusak atau dari versi lama)",
       "policyScores": "SKOR KEBIJAKAN",
@@ -668,6 +680,9 @@
         "skipped": "model keputusan tidak ditanya ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Permintaan dengan tool",
+        "toolCalls": "Panggilan dengan tool",
+        "toolErrorRate": "Tingkat error dengan tool",
         "window": "Jendela",
         "expected": "Perkiraan penggunaan",
         "used": "Terpakai",
@@ -695,9 +710,17 @@
         "unusable_answer": "jawaban tidak dapat digunakan",
         "few_candidates": "kurang dari dua kandidat, tidak ada yang perlu diputuskan",
         "too_many_candidates": "lebih dari {{max}} kandidat",
-        "no_signal": "tidak ada kebijakan yang membedakan kandidat"
+        "no_signal": "tidak ada kebijakan yang membedakan kandidat",
+        "cooldown": "model sedang jeda"
       },
       "providerError": "Jawaban penyedia",
+      "compat": {
+        "title": "Penalaran dimatikan",
+        "reason": {
+          "missing_reasoning": "Giliran sebelumnya dengan pemanggilan alat tidak punya penalaran untuk dikirim balik, jadi mode penalaran mati untuk panggilan ini.",
+          "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati."
+        }
+      },
       "quota": {
         "sourceMeasured": "Diukur oleh Routerly",
         "demotesTitle": "Model yang dipindahkan terakhir",
@@ -714,7 +737,15 @@
         "sourceDeclared": "Dideklarasikan",
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
-        "sourceHeader": "Header penyedia"
+        "sourceHeader": "Header penyedia",
+        "lastResortTitle": "Model berbasis kuota di urutan terakhir",
+        "lastResortBy": "Memakai kuota: {{reason}}",
+        "lastResortLabel": "model berbasis kuota di urutan terakhir",
+        "reason": {
+          "subscription": "langganan",
+          "flag": "ditandai sebagai berbasis kuota",
+          "declared-window": "jendela kuota yang dinyatakan"
+        }
       },
       "decisionPolicy": {
         "abstained": "Tidak bertindak",
@@ -734,6 +765,31 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "optimizerCache": {
+        "title": "Cache prompt",
+        "mode": {
+          "protected": "Prefiks dipertahankan",
+          "rewrite": "Penulisan ulang diizinkan"
+        },
+        "reused": "Pesan yang dikirim seperti sebelumnya",
+        "fresh": "Pesan baru",
+        "mayBeLost": "Router ini mengizinkan penulisan ulang cache: prefiks dalam cache bisa hilang."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Dilewati untuk menjaga cache prompt: langkah ini menulis ulang awal percakapan.",
+        "no-new-messages": "Tidak ada pesan baru: semuanya sudah dikirim."
+      },
+      "promotionGuard": {
+        "title": "Tanpa peningkatan",
+        "requested": "Model yang diminta",
+        "matched": "Model router ini",
+        "ceiling": "Batas harga (rata-rata masukan dan keluaran)",
+        "perMillion": "{{price}} per 1M token",
+        "unknown": "Harga tidak diketahui",
+        "noCeiling": "Model yang diminta tidak memiliki harga: tidak ada model yang dikecualikan.",
+        "excluded": "Dikecualikan karena lebih mahal",
+        "keptUnknown": "Dipertahankan, harga tidak diketahui (tidak dapat dibandingkan)"
       }
     },
     "rankingAlgorithm": {
@@ -972,7 +1028,17 @@
           "scope": "Cakupan",
           "description": "Deskripsi",
           "sourceModule": "Modul sumber",
-          "permission": "Izin"
+          "permission": "Izin",
+          "availableTo": "Tersedia untuk"
+        },
+        "forLabel": "Alat untuk",
+        "forPlaceholder": "Semua alat peran Anda",
+        "emptyToken": "Token ini tidak menyediakan alat apa pun.",
+        "tokenExpired": "Token ini sudah kedaluwarsa: tidak bisa lagi memakai alat apa pun.",
+        "loadFailed": "Gagal memuat alat token ini",
+        "access": {
+          "every-token": "Setiap token MCP",
+          "scoped-token": "Hanya token dengan izin tersebut dalam cakupannya"
         }
       },
       "connect": {
@@ -1050,6 +1116,8 @@
       "scopeCount_one": "{{count}} izin",
       "scopeCount_other": "{{count}} izin",
       "scopeAll": "Semua izin Anda",
+      "scopeAllReadOnly": "Semua izin Anda, hanya alat baca",
+      "legacyRouterTokens": "Juga dapat membuat token router (token yang dibuat sebelum perubahan)",
       "neverUsed": "Belum pernah digunakan",
       "noExpiry": "Tidak ada kadaluarsa",
       "expired": "Kadaluarsa",
@@ -1093,7 +1161,7 @@
         "scopeLabel": "Izin",
         "limitScope": "Batasi ke beberapa izin saya",
         "scopeHint": "Pilih setidaknya satu. Token tidak pernah bisa melakukan lebih dari Anda, dan kehilangan izin segera setelah Anda kehilangan izin itu.",
-        "scopeAllHint": "Token memiliki semua izin dari peran Anda, dan mengikuti saat peran berubah.",
+        "scopeMcpReadOnlyHint": "Tanpa pilihan, token hanya membaca. Agar dapat mengubah sesuatu, batasi token dan sertakan izin tulis.",
         "noPermissions": "Peran Anda tidak memiliki izin untuk diberikan ke token. Hubungi administrator.",
         "creatingButton": "Membuat…",
         "createButton": "Buat token",
@@ -1929,8 +1997,15 @@
         "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
         "moderationFallbackToggle": "Ganti model saat ditolak moderasi",
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
-        "keepModelInToolLoopHint": "Saat model menggunakan alat (misalnya pencarian web), klien menjalankan alat tersebut dan mengirim hasilnya kembali sebagai permintaan baru, sehingga satu jawaban bisa memerlukan beberapa putaran. Aktif: setiap putaran dikirim ke model yang dipilih pada putaran pertama, tanpa routing lagi, jadi jawabannya tidak berpindah model di tengah dan proses lebih cepat. Jika model tersebut tidak lagi tersedia, routing akan memilih lagi. Nonaktif: setiap putaran dirutekan lagi dan model yang berbeda mungkin menjawab.",
-        "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap putaran",
+        "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
+        "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
+        "allowCacheRewrites": "Izinkan penulisan ulang bagian percakapan yang di-cache",
+        "allowCacheRewritesHint": "Pengoptimal dan compactor boleh menulis ulang bagian percakapan yang sudah dikirim ke penyedia dengan prompt cache. Penulisan ulang merusak cache, sehingga permintaan berikutnya membayar harga penuh untuk bagian itu. Mati: bagian itu tidak pernah ditulis ulang. Memerlukan izin pengoptimal.",
+        "allowCacheRewritesToggle": "Izinkan penulisan ulang bagian yang di-cache",
+        "allowCacheRewritesNoPermission": "Anda memerlukan izin optimizers:manage untuk mengubah ini.",
+        "allowCostlierModels": "Izinkan model yang lebih mahal",
+        "allowCostlierModelsHint": "Router boleh melayani dengan model yang lebih mahal daripada yang diminta klien. Mati: tidak pernah melayani dengan model yang lebih mahal dari yang diminta.",
+        "allowCostlierModelsToggle": "Izinkan pelayanan dengan model yang lebih mahal",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan perubahan",
@@ -1939,7 +2014,10 @@
         "createPassthrough": "Buat passthrough",
         "quotaPriorityHint": "Router prioritas tetap menggunakan model berbasis kuota bahkan di bawah cadangan kebijakan „$t(common.routingPolicies.labels.quota-reserve)”; di bawah cadangan, router lain mencoba model pay-per-use terlebih dahulu. Ini hanya berlaku saat router menggunakan kebijakan tersebut.",
         "quotaPriority": "Prioritas kuota",
-        "quotaPriorityToggle": "Router prioritas untuk kuota"
+        "quotaPriorityToggle": "Router prioritas untuk kuota",
+        "quotaLastResort": "Model berbasis kuota di urutan terakhir",
+        "quotaLastResortHint": "Model yang memakai kuota (langganan atau jendela kuota yang dinyatakan) berada setelah model lain di router ini. Tidak ada yang dihapus: jika hanya model berkuota yang tersisa, tetap dilayani. Model yang secara eksplisit disebut permintaan tidak dipindahkan.",
+        "quotaLastResortToggle": "Kirim model berbasis kuota ke urutan terakhir"
       }
     },
     "orchestrator": {
@@ -1986,6 +2064,7 @@
       "targetModels": {
         "heading": "Model target",
         "hint": "Tentukan kumpulan model yang akan difilter dan dipilih oleh kebijakan. Prompt opsional menginstruksikan router AI tentang kapan memilih setiap model.",
+        "orderHint": "Urutan tidak mengubah skor. Model dengan skor sama dicoba dalam urutan ini setelah model pertama yang dipilih; pada router passthrough, posisi entri passthrough menentukan perilaku default.",
         "endpointModel": "Model endpoint",
         "selectModel": "Pilih model",
         "promptDefinition": "Definisi prompt",
@@ -2083,7 +2162,8 @@
           "rolledBack": "Perubahan yang dihasilkan langkah ini diputar kembali, jadi prompt mencapai langkah berikutnya tanpa sentuhan.",
           "skipped": "Langkah ini tidak berjalan: {{reason}}",
           "unchanged": "Langkah ini meninggalkan prompt tidak berubah."
-        }
+        },
+        "skipPromptCache": "akan menulis ulang awal percakapan dan cache prompt akan hilang"
       },
       "errors": {
         "assignFailed": "Gagal menetapkan profil optimizer",
@@ -2584,6 +2664,13 @@
         "authorizeFirst": "Otorisasi dengan GitHub sebelum menyimpan.",
         "noAccess": "Akun ini tidak memiliki akses ke GitHub Copilot.",
         "unreachable": "GitHub tidak dapat dihubungi. Coba lagi."
+      },
+      "quotaBased": {
+        "label": "Model berbasis kuota",
+        "hint": "Ya: model memakai kuota (paket atau langganan). Tidak: bayar per penggunaan, meski di penyedia langganan. Otomatis: ditentukan penyedia dan jendela kuota yang dinyatakan.",
+        "auto": "Otomatis",
+        "yes": "Ya",
+        "no": "Tidak"
       }
     },
     "tree": {
@@ -2950,6 +3037,7 @@
           "status": "Status",
           "circuit": "Sirkuit",
           "errorRate": "Tingkat kesalahan (5m)",
+          "toolErrorRate": "Tingkat error dengan tool (5 mnt)",
           "p95Latency": "Latensi P95 (1h)",
           "requests": "Permintaan (1h)",
           "lastSuccess": "Sukses terakhir",
@@ -4969,6 +5057,18 @@
       "testNeedsPassword": "Simpan, atau ketik ulang kata sandi bind, untuk menguji koneksi.",
       "groupsAttribute": "Atribut grup",
       "groupsAttributeHint": "Atribut pengguna yang mencantumkan grup. Kosongkan untuk memberOf. Diabaikan jika DN dasar grup diatur."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model sedang jeda",
+      "excludedTitle": "Dikecualikan selama jeda",
+      "until": "Sampai",
+      "level": "Cakupan",
+      "levels": {
+        "connection": "Koneksi",
+        "model": "Model"
+      }
     }
   }
 }

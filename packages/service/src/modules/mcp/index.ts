@@ -3,7 +3,6 @@ import { MCP_TOOLS } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
-import { startStdioServer } from './stdio.js'
 import {
   listModelsTool,
   getModelInstanceTool,
@@ -11,9 +10,12 @@ import {
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
 } from './tools/read.js'
-import { createRouterTokenTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, reorderRouterModelsTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -23,9 +25,16 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  getRouterConfigTool,
+  listProfilesTool,
+  getProfileTool,
   createRouterTokenTool,
   toggleModelTool,
+  reorderRouterModelsTool,
+  setRouterQuotaLastResortTool,
 ]
 
 /**
@@ -66,13 +75,6 @@ export const mcpModule: RouterlyModule = defineModule({
       if (container.has(tool.requires)) {
         registry.contribute({ id: tool.name, value: tool })
       }
-    }
-
-    // Opt-in local stdio transport. Off by default so normal HTTP boot never
-    // attaches stdin listeners. connect() resolves once the transport starts,
-    // not when the session ends, so this await does not block boot.
-    if (process.env['ROUTERLY_MCP_STDIO'] === '1') {
-      await startStdioServer(registry, container)
     }
   },
 })

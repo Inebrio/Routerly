@@ -5,9 +5,11 @@
  *   on jev-latest, 25/11/2026). Points are score / best score.
  * - 'intents' (ROUT-895): one 'choice' question asks which intent the request belongs to, or none. A confident intent
  *   excludes the candidates outside its models; the choice among the rest stays with the other policies.
- * Both abstain when they cannot judge (same point for all: the engine ignores them) and never throw.
+ * Both abstain when they cannot judge and never throw: an abstention scores nobody (empty routing, every candidate
+ * `unscored` with the reason code), so the trace shows no point and the engine counts the policy as abstained (ROUT-995).
  */
-import { CALL_POLICY_DEFAULT_TIMEOUT_MS, DECISION_POLICY_MIN_CONFIDENCE, type DecisionPolicyConfig, type RouterConfig } from '@routerly/shared';
+import { CALL_POLICY_DEFAULT_TIMEOUT_MS, DECISION_POLICY_MIN_CONFIDENCE, hasPrice, type DecisionPolicyConfig, type ModelConfig, type RouterConfig } from '@routerly/shared';
+import { isUsableTier } from '../../../lib/cost.js';
 import { decisionPolicyConfigSchema } from '../../api/ranking-decision.js';
 import { readConfig } from '../../config/loader.js';
 import { decideWithReserves, type DecisionAttempt } from '../../decision/reserves.js';
@@ -22,11 +24,24 @@ const INTENT_CRITERIA_MAX_CHARS = 600;
 /** Key of the 'none of the intents' option in the intent question. Intents are asked as i0, i1, ... */
 const NONE = 'none';
 
+/** The price as the config states it: absent is "not tracked", never 0; 0 is "free". Tiers only when `ratesFor` would use them. */
+function describePrice(model: ModelConfig): string {
+  if (!hasPrice(model)) return 'price not tracked';
+  const { inputPerMillion, outputPerMillion, pricingTiers } = model.cost;
+  const base = inputPerMillion === 0 && outputPerMillion === 0 ? 'free' : `input ${inputPerMillion} / output ${outputPerMillion} USD per 1M tokens`;
+  const tiers = (pricingTiers ?? []).filter(isUsableTier).sort((a, b) => a.above - b.above)
+    .map(t => `above ${t.above} tokens: ${t.inputPerMillion} / ${t.outputPerMillion}`);
+  return tiers.length ? `${base}, ${tiers.join(', ')}` : base;
+}
+
+/** What the deciding model knows of a candidate: facts already in the config plus the operator guidance. No credential or endpoint. */
 function describe({ model, prompt }: CandidateModel): string {
   const caps = (['vision', 'tools', 'thinking'] as const).filter(k => model.capabilities?.[k]) as string[];
   if (model.contextWindow) caps.push(`context ${model.contextWindow} tokens`);
   return [
     `${model.name || model.id}: ${prompt ? `operator guidance "${prompt.slice(0, GUIDANCE_MAX_CHARS)}"` : 'no operator guidance'}`,
+    `provider ${model.provider}`,
+    `price ${describePrice(model)}`,
     ...(caps.length ? [`capabilities: ${caps.join(', ')}`] : []),
   ].join('; ');
 }
@@ -55,7 +70,8 @@ type Abstention = {
 function abstain(input: PolicyInput, why: Abstention): PolicyOutput {
   const { evaluation, ...rest } = why;
   input.emit?.({ panel: 'router-response', message: 'decision-policy:result', details: { abstained: true, ...rest, ...evaluation } });
-  return { routing: input.candidates.map(c => ({ model: c.model?.id, point: 0.5 })) };
+  // No point: 0.5 would read as a vote in the trace. The reason code is what the trace shows for every candidate.
+  return { routing: [], unscored: input.candidates.flatMap(c => (c.model?.id ? [{ model: c.model.id, reason: why.reason }] : [])) };
 }
 
 /** The request as a deciding model reads it: the same state for both modes. */

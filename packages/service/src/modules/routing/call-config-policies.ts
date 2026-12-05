@@ -25,7 +25,7 @@ import {
   type TraceEntry,
 } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
-import { decideSafe, decisionTraceEntry } from '../decision/dispatch.js';
+import { decideSafe, decisionTraceEntry, recordDecisionOutcome } from '../decision/dispatch.js';
 import { checkDecisionLimits, trackDecisionCall } from '../decision/reserves.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isReasoningModel, REASONING_HEADROOM_TOKENS } from '../provider/judge-sampling.js';
@@ -35,6 +35,9 @@ import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirement
 import { weightedPolicyMean } from './ranking/index.js';
 import { trackUsage } from '../usage/tracker.js';
 import { requestDigest } from './request-content.js';
+import { getResilienceStore } from '../resilience/index.js';
+import { routingChain, timedBlock } from '../resilience/routing.js';
+import { emitResilienceBlocked } from '../resilience/trace.js';
 
 /**
  * Call-configuration policies (ROUT-841). Same model as the routing policies: an ordered list, positional
@@ -47,6 +50,8 @@ import { requestDigest } from './request-content.js';
 export interface CallPolicyAttempt {
   model: string;
   status: 'ok' | 'failed' | 'timeout' | 'skipped';
+  /** `cooldown`: the model was not called, its connection or instance is cooling down or locked out (ROUT-1086). */
+  code?: 'cooldown';
   reason?: string;
   latencyMs: number;
 }
@@ -284,6 +289,7 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
     }
     const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
     env.emit?.(decisionTraceEntry(model, outcome));
+    recordDecisionOutcome(model, outcome, env.router.id);
     // Recorded before the outcome is judged (also an aborted or unusable call was sent), and never awaited:
     // this runner races the attempt's deadline.
     void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId }, deps.track);
@@ -340,6 +346,9 @@ export async function decideCallConfig(
     limits: checkDecisionLimits,
     ...env.deps,
   };
+  const store = getResilienceStore();
+  // The resilience state is per connection and model: the catalogue is read once for the whole decision.
+  const catalog = store ? await deps.models() : [];
 
   const outcomes: CallPolicyOutcome[] = await Promise.all(
     weighted.map(async ({ policy, weight }): Promise<CallPolicyOutcome> => {
@@ -354,13 +363,31 @@ export async function decideCallConfig(
       const models = [policy.config?.model, ...(policy.config?.fallbackModelIds ?? [])];
       const attempts: CallPolicyAttempt[] = [];
       let lastError = '';
+      // Resilience (ROUT-1086): a model in cooldown or lockout is not called, the next reserve is tried at once; a model
+      // whose breaker is open goes last. Re-checked before each attempt. The budget is shared among the callable models only.
+      const chain = routingChain(store, models.map(id => ({ id })), x => catalog.find(m => m.id === x.id));
+      for (const { item, block } of chain.blocked) {
+        const blockedId = item.id ?? '';
+        emitResilienceBlocked(env.emit, blockedId, 'routing', block);
+        attempts.push({ model: blockedId, status: 'skipped', code: 'cooldown', latencyMs: 0 });
+        lastError = `${blockedId} cooling down`;
+      }
+      const queue = chain.callable;
       // `timeoutMs` is the policy's whole budget (the client never waits longer than with one model); each attempt gets
       // an equal share of what is left (at least 500 ms) and is aborted when it runs out, then the next model is tried.
-      for (let i = 0; i < models.length; i++) {
+      for (let i = 0; i < queue.length; i++) {
         const remaining = timeoutMs - (Date.now() - t0);
         if (remaining <= 0) break;
-        const modelId = models[i];
-        const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));
+        const modelId = queue[i]!.id;
+        const model = catalog.find(m => m.id === modelId);
+        const block = model ? timedBlock(store, model) : undefined;
+        if (model && block) {
+          emitResilienceBlocked(env.emit, modelId ?? '', 'routing', block);
+          attempts.push({ model: modelId ?? '', status: 'skipped', code: 'cooldown', latencyMs: 0 });
+          lastError = `${modelId} cooling down`;
+          continue;
+        }
+        const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (queue.length - i))));
         const a0 = Date.now();
         const controller = new AbortController();
         const limit = timeoutAfter(attemptMs);

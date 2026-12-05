@@ -40,6 +40,7 @@ Results are paginated at 20 models per page with the shared pager. The same tabl
 | **Context size** | Maximum context window tokens |
 | **Status** | `Healthy`, `Unavailable` -- based on recent error rate. Shows a neutral badge when no traffic has been recorded yet |
 | **Error rate (5m)** | Percentage of failed requests in the last 5 minutes |
+| **Tool error rate (5m)** | Percentage of failed requests that carried tools in the last 5 minutes, with the same status colour as the error rate. A dash when the model had no request with tools in that window (no data, not 0%) |
 | **P95 latency (5M)** | 95th-percentile response time in the last 5 minutes |
 | **Requests (1H)** | Total requests in the last hour |
 | **Last success** | Time of the most recent successful request |

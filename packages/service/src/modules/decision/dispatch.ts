@@ -1,6 +1,8 @@
 import { isDecisionModel, type ModelConfig, type TraceEntry } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
 import { chatDecide } from './chat.js';
+import { classifyUpstreamError } from '../resilience/classifier.js';
+import { handleProviderResult, upstreamResponseFromError } from '../reverse-proxy/execute.js';
 import { typesafeDecide } from './typesafe.js';
 import type { DecisionOptions, DecisionQuestion, DecisionResult, SafeDecision } from './types.js';
 
@@ -18,15 +20,34 @@ export function decide(model: ModelConfig, state: string, questions: Record<stri
   return vendor(model, state, questions, opts);
 }
 
-/** Never throws: a decision-model problem must never fail the client request. */
+/**
+ * Never throws: a decision-model problem must never fail the client request. A timeout is our own deadline (every
+ * caller passes one), so it carries no fault; any other failure is classified like a completion (ROUT-1086).
+ */
 export async function decideSafe(model: ModelConfig, state: string, questions: Record<string, DecisionQuestion>, opts?: DecisionOptions): Promise<SafeDecision> {
   const t0 = Date.now();
   try {
     return { ok: true, result: await decide(model, state, questions, opts) };
   } catch (err) {
     const timedOut = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
-    return { ok: false, error: err instanceof Error ? err.message : String(err), latencyMs: Date.now() - t0, timedOut };
+    const error = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      error,
+      latencyMs: Date.now() - t0,
+      timedOut,
+      ...(timedOut ? {} : { fault: classifyUpstreamError(err, upstreamResponseFromError(err)) }),
+    };
   }
+}
+
+/**
+ * Feeds the outcome of a decision call to the resilience store, through the same path as a completion (ROUT-1086):
+ * a success closes the connection breaker, a fault cools it down or trips it. Called by every decision feature.
+ */
+export function recordDecisionOutcome(model: ModelConfig, outcome: SafeDecision, routerId: string): void {
+  if (outcome.ok) handleProviderResult(model, true, undefined, routerId, undefined);
+  else if (outcome.fault) handleProviderResult(model, false, outcome.fault, routerId, undefined);
 }
 
 /** A network failure of the decision service ("fetch failed", ECONNREFUSED...), told apart from an error the service answered with. */

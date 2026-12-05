@@ -15,7 +15,7 @@ Every router has a context check, with or without a compactor. Before each attem
 
 - The window can hold the request: the attempt goes ahead.
 - The window cannot hold it and a later candidate exists: the attempt is skipped without calling the provider.
-- The window cannot hold it and this is the last candidate: the provider is called anyway, so the client gets the provider's own error.
+- The window cannot hold it and this is the last candidate: the provider is called anyway, so the client gets the provider's own error (unless an earlier candidate failed transiently or is in cooldown: then the answer is [retriable](../service/endpoints.md)).
 - The model has no known context window: it is never skipped.
 
 Turn it off per router with `contextCheck: false` (CLI: `--context-check off`).

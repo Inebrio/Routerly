@@ -281,4 +281,12 @@ describe('InMemoryResilienceStore', () => {
     vi.advanceTimersByTime(1_000);
     expect(s.tryProbe(k)).toBe(true); // expired: breaker is not wedged half-open
   });
+
+  it('a shorter retry-after from a later response never shortens a running cooldown (ROUT-1086)', () => {
+    const store = new InMemoryResilienceStore();
+    const key = { level: 'connection' as const, id: 'anthropic' };
+    store.record(key, { category: 'rate-limit', retryAfterMs: 60_000 });
+    store.record(key, { category: 'rate-limit', retryAfterMs: 5_000 });
+    expect(store.snapshot().entries[0]!.cooldownUntil).toBe(Date.now() + 60_000);
+  });
 });

@@ -90,6 +90,21 @@ describe('GET /api/routers - effectiveRouting (ROUT-685)', () => {
     expect(res.json()[0].effectiveRouting.unresolvedProfileId).toBe('gone')
   })
 
+  it('reports the llm models, reserves and time budget really used (ROUT-1118)', async () => {
+    const res = await list(readerWith([storedRouter({ routingModelId: 'router-m', fallbackRoutingModelIds: ['router-f'], policies: [{ type: 'llm', enabled: true, config: { timeoutMs: 2000 } }] })]))
+    expect(res.json()[0].effectiveRouting.llmRouting).toEqual({ model: 'router-m', fallbackModelIds: ['router-f'], timeoutMs: 2000, source: 'router' })
+  })
+
+  it('the policy model and reserves win over the router fields (ROUT-1118)', async () => {
+    const res = await list(readerWith([storedRouter({ routingModelId: 'router-m', fallbackRoutingModelIds: ['router-f'], policies: [{ type: 'llm', enabled: true, config: { routingModelId: 'policy-m', fallbackModelIds: [] } }] })]))
+    expect(res.json()[0].effectiveRouting.llmRouting).toEqual({ model: 'policy-m', fallbackModelIds: [], source: 'policy' })
+  })
+
+  it('has no llmRouting without an enabled llm policy', async () => {
+    const res = await list(readerWith([storedRouter({ routingModelId: 'router-m', policies: [{ type: 'llm', enabled: false }] })]))
+    expect(res.json()[0].effectiveRouting).not.toHaveProperty('llmRouting')
+  })
+
   it('orchestrators carry no effectiveRouting', async () => {
     const res = await list(readerWith([storedRouter({ kind: 'orchestrator', candidates: [] })]))
     expect(res.json()[0]).not.toHaveProperty('effectiveRouting')

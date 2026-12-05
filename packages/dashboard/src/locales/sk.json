@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} nie je stiahnutý, takže sa tento krok preskočí pri každom požiadavke. Stiahnite ho alebo si vyberte iný.",
       "progressOf": "{{loaded}} z {{total}} MB",
       "retry": "Skús znova",
-      "startFailed": "Nepodarilo sa začať sťahovanie"
+      "startFailed": "Nepodarilo sa začať sťahovanie",
+      "cacheSafety": {
+        "tail-only": "Len nové správy",
+        "moves-prefix": "Posúva prefix"
+      },
+      "cacheHint": "Pri modeloch s vyrovnávacou pamäťou promptu sa kroky, ktoré posúvajú prefix, preskočia, ak router nepovoľuje prepis vyrovnávacej pamäte."
     },
     "routingPolicies": {
       "title": "Politiky smerovaniia",
@@ -568,14 +573,21 @@
       "cacheHit": "ZÁZNAM V KEŠI",
       "ttlExtended": "TTL rozšírené",
       "model": "Model",
+      "resolvedModel": "Vyriešené na",
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
-      "toolLoopKept": {
-        "title": "Rovnaký model pri používaní nástrojov",
-        "text": "Výsledky nástrojov v tomto kole idú k modelu vybranému v prvom kole: {{model}}."
+      "toolLoop": {
+        "task": "Odtlačok úlohy",
+        "kept": "Krok zostáva na modeli {{model}}.",
+        "releasedNoMemory": "Pre úlohu nie je zapamätaný žiadny model (nič sa neuložilo alebo sa nepoužil viac ako 1 hodinu): smerované znova.",
+        "releasedNotEligible": "{{model}} nemôže obslúžiť (odstránený alebo vylúčený pre súkromie, odolnosť, limity či cenový strop): smerované znova.",
+        "releasedNoAnchor": "Chýba používateľská správa, ktorá otvára úlohu: nič sa nezapamätá.",
+        "fallback": "{{pinned}} zlyhal; odpovedal {{served}} a úloha mu zostáva.",
+        "failedError": "{{model}} vrátil chybu.",
+        "failedBudget": "{{model}} prekročil svoj rozpočet."
       },
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
       "policyScores": "SKÓRE POLITIKY",
@@ -668,6 +680,9 @@
         "skipped": "rozhodovací model nebol oslovený ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Požiadavka s nástrojmi",
+        "toolCalls": "Volania s nástrojmi",
+        "toolErrorRate": "Miera chýb s nástrojmi",
         "window": "Okno",
         "expected": "Očakávané použitie",
         "used": "Použité",
@@ -695,9 +710,17 @@
         "unusable_answer": "odpoveď sa nedala použiť",
         "few_candidates": "menej ako dvaja kandidáti, nie je čo rozhodovať",
         "too_many_candidates": "viac ako {{max}} kandidátov",
-        "no_signal": "žiadna politika kandidátov nerozlišuje"
+        "no_signal": "žiadna politika kandidátov nerozlišuje",
+        "cooldown": "model je v pauze"
       },
       "providerError": "Odpoveď poskytovateľa",
+      "compat": {
+        "title": "Uvažovanie vypnuté",
+        "reason": {
+          "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
+          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+        }
+      },
       "quota": {
         "sourceMeasured": "Merané Routerly",
         "demotesTitle": "Modely presunuté na koniec",
@@ -714,7 +737,15 @@
         "sourceDeclared": "Uvedené",
         "demoted": "presunuté na koniec",
         "priority": "Prioritný smerovač",
-        "sourceHeader": "Hlavička poskytovateľa"
+        "sourceHeader": "Hlavička poskytovateľa",
+        "lastResortTitle": "Modely s kvótou až nakoniec",
+        "lastResortBy": "Čerpá kvótu: {{reason}}",
+        "lastResortLabel": "modely s kvótou až nakoniec",
+        "reason": {
+          "subscription": "predplatné",
+          "flag": "označený ako s kvótou",
+          "declared-window": "deklarované okno kvóty"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nezasiahla",
@@ -734,6 +765,31 @@
         "routerResponse": "Odpoveď routera",
         "modelRequest": "Požiadavka na model",
         "modelResponse": "Odpoveď modelu"
+      },
+      "optimizerCache": {
+        "title": "Vyrovnávacia pamäť promptu",
+        "mode": {
+          "protected": "Prefix zachovaný",
+          "rewrite": "Prepis povolený"
+        },
+        "reused": "Správy odoslané ako predtým",
+        "fresh": "Nové správy",
+        "mayBeLost": "Tento router povoľuje prepis vyrovnávacej pamäte: uložený prefix sa môže stratiť."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Preskočené na zachovanie vyrovnávacej pamäte promptu: tento krok prepisuje začiatok konverzácie.",
+        "no-new-messages": "Žiadne nové správy: všetko už bolo odoslané."
+      },
+      "promotionGuard": {
+        "title": "Bez povýšenia",
+        "requested": "Požadovaný model",
+        "matched": "Model tohto routera",
+        "ceiling": "Cenový strop (priemer vstupu a výstupu)",
+        "perMillion": "{{price}} za 1M tokenov",
+        "unknown": "Cena neznáma",
+        "noCeiling": "Požadovaný model nemá cenu: žiadny model nebol vynechaný.",
+        "excluded": "Vynechané, pretože stoja viac",
+        "keptUnknown": "Ponechané, cena neznáma (nemožno porovnať)"
       }
     },
     "rankingAlgorithm": {
@@ -972,7 +1028,17 @@
           "scope": "Rozsah",
           "description": "Popis",
           "sourceModule": "Zdrojový modul",
-          "permission": "Oprávnenie"
+          "permission": "Oprávnenie",
+          "availableTo": "Dostupné pre"
+        },
+        "forLabel": "Nástroje pre",
+        "forPlaceholder": "Všetky nástroje vašej roly",
+        "emptyToken": "Tento token nesprístupňuje žiadny nástroj.",
+        "tokenExpired": "Platnosť tokenu vypršala: už nemôže používať žiadny nástroj.",
+        "loadFailed": "Nástroje tohto tokenu sa nepodarilo načítať",
+        "access": {
+          "every-token": "Každý token MCP",
+          "scoped-token": "Iba tokeny s oprávnením v rozsahu"
         }
       },
       "connect": {
@@ -1050,6 +1116,8 @@
       "scopeCount_one": "{{count}} oprávnenie",
       "scopeCount_other": "{{count}} oprávnení",
       "scopeAll": "Všetky vaše oprávnenia",
+      "scopeAllReadOnly": "Všetky vaše oprávnenia, iba nástroje na čítanie",
+      "legacyRouterTokens": "Môže tiež vytvárať tokeny routerov (token vytvorený pred zmenou)",
       "neverUsed": "Nikdy nepoužité",
       "noExpiry": "Bez expirácie",
       "expired": "Expirované",
@@ -1093,7 +1161,7 @@
         "scopeLabel": "Oprávnenia",
         "limitScope": "Obmedziť na niektoré z mojich oprávnení",
         "scopeHint": "Vyberte aspoň jedno. Token nikdy nemôže mať viac práv ako vy, a stratí oprávnenie hneď, ako ho stratíte vy.",
-        "scopeAllHint": "Token má všetky oprávnenia vašej roly a sleduje jej zmeny.",
+        "scopeMcpReadOnlyHint": "Bez výberu token iba číta. Ak má niečo meniť, obmedzte token a zahrňte oprávnenia na zápis.",
         "noPermissions": "Vaša rola nemá oprávnenia, ktoré by mohla tokenu udeliť. Požiadajte správcu.",
         "creatingButton": "Vytváram…",
         "createButton": "Vytvoriť token",
@@ -1929,8 +1997,15 @@
         "moderationFallbackHint": "Keď poskytovateľ odmietne požiadavku z dôvodu zásad obsahu (chybou alebo značkou odmietnutia v odpovedi), skúsi sa iný model tohto routera u iného poskytovateľa (najviac dva). Vypnuté: klient dostane pôvodné odmietnutie. Odmietnutý prompt sa odošle náhradnému modelu.",
         "moderationFallbackToggle": "Pri odmietnutí moderovaním prepnúť model",
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
-        "keepModelInToolLoopHint": "Keď model používa nástroj (napríklad webové vyhľadávanie), klient ho spustí a pošle výsledok späť ako novú požiadavku, takže odpoveď môže vyžadovať niekoľko kôl. Zapnuté: každé kolo ide modelu zvolenému v prvom kole bez opätovného smerovania, takže model sa počas odpovede nezmení a proces je rýchlejší. Ak už tento model nie je dostupný, smerovanie vyberie model znova. Vypnuté: každé kolo sa opäť smeruje a odpoveď môže poskytnúť iný model.",
-        "keepModelInToolLoopToggle": "Použiť rovnaký model pre každé kolo",
+        "keepModelInToolLoopHint": "Kroky s nástrojmi v rámci úlohy zostávajú na jednom modeli vo všetkých protokoloch a zachovávajú jeho vyrovnávaciu pamäť promptu. Vypnuté: každý krok sa smeruje znova.",
+        "keepModelInToolLoopToggle": "Použiť rovnaký model pre každý krok s nástrojom v úlohe",
+        "allowCacheRewrites": "Povoliť prepisovanie cachovanej časti konverzácie",
+        "allowCacheRewritesHint": "Optimalizátory a kompaktor môžu prepisovať časť konverzácie, ktorá už bola odoslaná poskytovateľovi s cachovaním promptu. Prepísanie cache zruší, takže ďalšia požiadavka zaplatí za túto časť plnú cenu. Vypnuté: táto časť sa nikdy neprepisuje. Vyžaduje oprávnenie optimalizátorov.",
+        "allowCacheRewritesToggle": "Povoliť prepisovanie cachovanej časti",
+        "allowCacheRewritesNoPermission": "Na zmenu potrebujete oprávnenie optimizers:manage.",
+        "allowCostlierModels": "Povoliť drahší model",
+        "allowCostlierModelsHint": "Router môže obslúžiť požiadavku drahším modelom, než aký klient žiadal. Vypnuté: nikdy neobslúži drahším modelom, než aký bol žiadaný.",
+        "allowCostlierModelsToggle": "Povoliť obsluhu drahším modelom",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -1939,7 +2014,10 @@
         "createPassthrough": "Vytvoriť passthrough",
         "quotaPriorityHint": "Prioritný smerovač ďalej používa kvótový model aj pod rezervou politiky „$t(common.routingPolicies.labels.quota-reserve)“; pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use. Má to význam, len keď smerovač túto politiku používa.",
         "quotaPriority": "Priorita kvóty",
-        "quotaPriorityToggle": "Prioritný smerovač pre kvótu"
+        "quotaPriorityToggle": "Prioritný smerovač pre kvótu",
+        "quotaLastResort": "Modely s kvótou až nakoniec",
+        "quotaLastResortHint": "Model, ktorý čerpá kvótu (predplatné alebo deklarované okno kvóty), ide v tomto routeri za ostatné modely. Nič sa neodstraňuje: ak zostanú len modely s kvótou, stále obsluhujú požiadavky. Model, ktorý požiadavka výslovne pomenuje, sa nepresúva.",
+        "quotaLastResortToggle": "Posielať modely s kvótou až nakoniec"
       }
     },
     "orchestrator": {
@@ -1986,6 +2064,7 @@
       "targetModels": {
         "heading": "Cieľové modely",
         "hint": "Definujte pool modelov, ktoré politiky budú filtrovať a vyberať. Voliteľné výzvy pokynujú AI smerováciemu modulu, kedy vybrať každý model.",
+        "orderHint": "Poradie nemení skóre. Modely s rovnakým skóre sa skúšajú v tomto poradí po prvom zvolenom; v routeri passthrough určuje predvolené správanie poloha položky passthrough.",
         "endpointModel": "Model koncového bodu",
         "selectModel": "Vybrať model",
         "promptDefinition": "Definícia výzvy",
@@ -2083,7 +2162,8 @@
           "rolledBack": "Zmena, ktorú tento krok vyrobil, bola vrátená späť, takže výzva dosiahla ďalší krok bez zmeny.",
           "skipped": "Tento krok nebeží: {{reason}}",
           "unchanged": "Tento krok nechal výzvu bez zmeny."
-        }
+        },
+        "skipPromptCache": "prepísal by začiatok konverzácie a vyrovnávacia pamäť promptu by sa stratila"
       },
       "errors": {
         "assignFailed": "Nepodarilo sa priradiť profil optimalizátora",
@@ -2584,6 +2664,13 @@
         "authorizeFirst": "Pred uložením sa autorizujte cez GitHub.",
         "noAccess": "Tento účet nemá prístup ku GitHub Copilot.",
         "unreachable": "GitHub nie je dostupný. Skúste to znova."
+      },
+      "quotaBased": {
+        "label": "Modely s kvótou",
+        "hint": "Áno: modely čerpajú kvótu (tarif alebo predplatné). Nie: platba podľa použitia, aj u poskytovateľa predplatného. Automaticky: rozhodne poskytovateľ a deklarované okná kvóty.",
+        "auto": "Automaticky",
+        "yes": "Áno",
+        "no": "Nie"
       }
     },
     "tree": {
@@ -2950,6 +3037,7 @@
           "status": "Stav",
           "circuit": "Obvod",
           "errorRate": "Chybovosť (5m)",
+          "toolErrorRate": "Miera chýb s nástrojmi (5 min)",
           "p95Latency": "P95 latencie (1h)",
           "requests": "Požiadavky (1h)",
           "lastSuccess": "Posledný úspech",
@@ -4969,6 +5057,18 @@
       "testNeedsPassword": "Ak chcete otestovať pripojenie, uložte alebo znova zadajte heslo pre bind.",
       "groupsAttribute": "Atribút skupín",
       "groupsAttributeHint": "Atribút používateľa so zoznamom skupín. Pre memberOf nechajte prázdne. Ignoruje sa, keď je nastavené základné DN skupín."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model v pauze",
+      "excludedTitle": "Vylúčené počas pauzy",
+      "until": "Do",
+      "level": "Úroveň",
+      "levels": {
+        "connection": "Pripojenie",
+        "model": "Model"
+      }
     }
   }
 }

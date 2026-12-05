@@ -5,6 +5,7 @@ import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { isOrchestratorCandidateAllowed, getOrchestratorCandidateLimitSnapshot, type LimitSnapshot } from '../budget/budget.js';
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js';
+import { exhaustionOf } from '../reverse-proxy/exhaustion.js';
 import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace } from './ranking/index.js';
 import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
@@ -232,19 +233,15 @@ export async function scoreOrchestratorCandidates(
 /**
  * Sets `ctx.result` to a routing-failure error in the calling lane's own wire shape (EC1) —
  * never a silent fallback to any direct model call, and never a bare throw reaching Fastify.
- * Mirrors the exhaustion shape each lane's own model-attempt loop already produces
- * (`anthropicAttempt`/`openaiAttempt`), scoped to "candidate routers" instead of "candidate
- * models" since that is what actually ran out here.
+ * The failures of every candidate router were recorded in the request's exhaustion log by the
+ * lanes that ran them, so the answer is the same decision a lane takes (ROUT-1002), scoped to
+ * "candidate routers" instead of "candidate models".
  */
 function setOrchestratorExhausted(ctx: ProxyContext): void {
-  if (ctx.protocol === 'anthropic') {
-    ctx.result = {
-      kind: 'block', status: 503,
-      body: { type: 'error', error: { type: 'overloaded_error', message: 'All orchestrator candidate routers are budget-exhausted or unavailable.' } },
-    };
-    return;
-  }
-  ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted.', type: 'server_error' } } };
+  const generic = ctx.protocol === 'anthropic'
+    ? 'All orchestrator candidate routers are budget-exhausted or unavailable.'
+    : 'All orchestrator candidate routers failed or are budget-exhausted.';
+  ctx.result = exhaustionOf(ctx).decide(ctx.protocol, generic);
 }
 
 /**
@@ -253,7 +250,7 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
  */
 const CANDIDATE_STATE_KEYS = [
   'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
-  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'phase',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'sentPrefix', 'phase',
 ] as const satisfies readonly (keyof ProxyContext)[];
 
 interface CandidateState {
@@ -378,6 +375,8 @@ export async function forwardToRouter(
   }, decision);
 
   ctx.orchestratorId = orchestrator.id;
+  // One log for the whole request: the candidate routers' lanes record into it through their views (ROUT-1002).
+  exhaustionOf(ctx);
 
   // Candidates whose prepare ended on a privacy refusal, out of those actually tried: when they are all of
   // them, exhaustion says so instead of the generic "failed or budget-exhausted".
