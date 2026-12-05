@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import type { RouterToken } from '@routerly/shared'
+import type { ProviderConnection, RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
-import { updateConfig } from '../../config/loader.js'
+import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
-import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+import { connectionView } from './connection-view.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
 /**
  * create_router_token: mint a new router token on an accessible router and
@@ -238,5 +239,50 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
     if (error) return errorResult(error)
 
     return jsonResult({ routerId: resolved.router.id, quotaLastResort: enabled })
+  },
+}
+
+/**
+ * set_connection_quota_cost: sets or clears a connection's `quotaCost` (ROUT-1061) through
+ * PATCH /api/connections/:id, so validation, permission and audit are the route's own.
+ */
+export const setConnectionQuotaCostTool: McpToolEntry = {
+  name: 'set_connection_quota_cost',
+  description:
+    "Set the equivalent price (USD per 1M tokens) the cheapest routing policy compares for the quota models of a provider connection, or remove it with clear: true (back to the public price of each model). Give both inputPerMillion and outputPerMillion; 0 and 0 makes the cheapest policy treat them as free. It never changes recorded costs or budgets. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      inputPerMillion: { type: 'number', minimum: 0 },
+      outputPerMillion: { type: 'number', minimum: 0 },
+      clear: { type: 'boolean' },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { connection, inputPerMillion, outputPerMillion, clear } = (input ?? {}) as {
+      connection?: unknown; inputPerMillion?: unknown; outputPerMillion?: unknown; clear?: unknown
+    }
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const priced = inputPerMillion !== undefined || outputPerMillion !== undefined
+    if (clear === true ? priced : !priced) {
+      return errorResult('Give inputPerMillion and outputPerMillion, or clear: true to remove the equivalent price. Nothing was changed.')
+    }
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quotaCost: clear === true ? null : { inputPerMillion, outputPerMillion } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
   },
 }

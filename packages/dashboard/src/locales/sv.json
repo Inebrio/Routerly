@@ -696,7 +696,12 @@
           "no_usable_window": "inget fönster att jämföra"
         },
         "score": "Poäng",
-        "confidence": "Konfidens"
+        "confidence": "Konfidens",
+        "comparedPrice": "Jämfört pris",
+        "priceFrom": "Priskälla",
+        "fromQuotaCost": "anslutningens motsvarande kostnad",
+        "fromModel": "modellens pris",
+        "fromProvider": "offentligt pris hos {{provider}}"
       },
       "decisionCode": {
         "no_model": "ingen beslutsmodell konfigurerad",
@@ -2670,6 +2675,18 @@
         "auto": "Automatiskt",
         "yes": "Ja",
         "no": "Nej"
+      },
+      "quotaCost": {
+        "title": "Motsvarande kostnad",
+        "hint": "Används endast av policyn billigast. Tomt: varje modells offentliga API-pris.",
+        "input": "Indata, USD per 1M tokens",
+        "output": "Utdata, USD per 1M tokens",
+        "placeholder": "listpris",
+        "errors": {
+          "both": "Ange båda priserna eller lämna båda tomma.",
+          "number": "Ange ett tal som är 0 eller större.",
+          "invalid": "Kontrollera motsvarande kostnad under avancerade inställningar."
+        }
       }
     },
     "tree": {

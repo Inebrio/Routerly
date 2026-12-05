@@ -696,7 +696,12 @@
           "no_usable_window": "no window to compare"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Price compared",
+        "priceFrom": "Price from",
+        "fromQuotaCost": "equivalent cost of the connection",
+        "fromModel": "model price",
+        "fromProvider": "public price at {{provider}}"
       },
       "decisionCode": {
         "no_model": "no decision model configured",
@@ -2670,6 +2675,18 @@
         "auto": "Automatic",
         "yes": "Yes",
         "no": "No"
+      },
+      "quotaCost": {
+        "title": "Equivalent cost",
+        "hint": "Used only by the cheapest policy. Empty: the public API price of each model.",
+        "input": "Input, USD per 1M tokens",
+        "output": "Output, USD per 1M tokens",
+        "placeholder": "list price",
+        "errors": {
+          "both": "Enter both prices, or leave both empty.",
+          "number": "Enter a number of 0 or more.",
+          "invalid": "Check the equivalent cost under advanced settings."
+        }
       }
     },
     "tree": {

@@ -696,7 +696,12 @@
           "no_usable_window": "intet vindue at sammenligne med"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Sammenlignet pris",
+        "priceFrom": "Priskilde",
+        "fromQuotaCost": "forbindelsens ækvivalente pris",
+        "fromModel": "modellens pris",
+        "fromProvider": "offentlig pris hos {{provider}}"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",
@@ -2670,6 +2675,18 @@
         "auto": "Automatisk",
         "yes": "Ja",
         "no": "Nej"
+      },
+      "quotaCost": {
+        "title": "Ækvivalent pris",
+        "hint": "Bruges kun af billigst-politikken. Tom: hver models offentlige API-pris.",
+        "input": "Input, USD pr. 1M tokens",
+        "output": "Output, USD pr. 1M tokens",
+        "placeholder": "listepris",
+        "errors": {
+          "both": "Angiv begge priser, eller lad begge stå tomme.",
+          "number": "Angiv et tal på 0 eller derover.",
+          "invalid": "Kontrollér den ækvivalente pris under avancerede indstillinger."
+        }
       }
     },
     "tree": {

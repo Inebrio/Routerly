@@ -304,6 +304,10 @@ export const connectionQuotaSchema = z.object({
   freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
 });
 
+const usdPerMillion = z.number().finite().min(0);
+/** Equivalent price of a quota connection, compared only by `cheapest` (ROUT-1061). Both prices, nothing else. */
+const quotaCostSchema = z.object({ inputPerMillion: usdPerMillion, outputPerMillion: usdPerMillion }).strict();
+
 const connectionSchema = z.object({
   providerId: z.string().refine(isKnownProvider, { message: 'Unknown providerId' }),
   // Names the upstream service behind a custom connection; free text, never dispatched on.
@@ -320,6 +324,8 @@ const connectionSchema = z.object({
   quota: connectionQuotaSchema.nullable().optional(),
   // Explicit quota flag (ROUT-1059): true = the models draw on a quota, false = pay-per-use. null clears it (absent = decided by the provider).
   quotaBased: z.boolean().nullable().optional(),
+  // Equivalent price compared by `cheapest` for the quota models (ROUT-1061). null clears it (absent = public list price of each model).
+  quotaCost: quotaCostSchema.nullable().optional(),
 });
 
 const connectionPatchSchema = connectionSchema.partial();
@@ -405,7 +411,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid connection', parsed.error));
 
     const connections = await readConfig('connections');
     const resolved = resolveConnectionLabel(
@@ -438,6 +444,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.privacy === null) delete connection.privacy;
     if (parsed.data.quota === null) delete connection.quota;
     if (parsed.data.quotaBased === null) delete connection.quotaBased;
+    if (parsed.data.quotaCost === null) delete connection.quotaCost;
     connections.push(connection);
     await writeConfig('connections', connections);
     if (input.authorizationId) consumeAuthorization(input.authorizationId);
@@ -449,7 +456,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/connections/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionPatchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid connection', parsed.error));
 
     const connections = await readConfig('connections');
     const index = connections.findIndex(c => c.id === req.params.id);
@@ -490,6 +497,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.privacy === null) delete updated.privacy;
     if (parsed.data.quota === null) delete updated.quota;
     if (parsed.data.quotaBased === null) delete updated.quotaBased;
+    if (parsed.data.quotaCost === null) delete updated.quotaCost;
     const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
     connections[index] = updated;
     await writeConfig('connections', connections);

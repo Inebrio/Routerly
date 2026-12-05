@@ -696,7 +696,12 @@
           "no_usable_window": "比較するウィンドウがありません"
         },
         "score": "スコア",
-        "confidence": "信頼度"
+        "confidence": "信頼度",
+        "comparedPrice": "比較した価格",
+        "priceFrom": "価格の出どころ",
+        "fromQuotaCost": "接続の換算コスト",
+        "fromModel": "モデルの価格",
+        "fromProvider": "{{provider}} の公開価格"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
@@ -2670,6 +2675,18 @@
         "auto": "自動",
         "yes": "はい",
         "no": "いいえ"
+      },
+      "quotaCost": {
+        "title": "換算コスト",
+        "hint": "最安値ポリシーだけが使用します。空欄の場合は各モデルの公開 API 価格です。",
+        "input": "入力（100 万トークンあたり USD）",
+        "output": "出力（100 万トークンあたり USD）",
+        "placeholder": "定価",
+        "errors": {
+          "both": "両方の価格を入力するか、両方とも空欄にしてください。",
+          "number": "0 以上の数値を入力してください。",
+          "invalid": "詳細設定の換算コストを確認してください。"
+        }
       }
     },
     "tree": {

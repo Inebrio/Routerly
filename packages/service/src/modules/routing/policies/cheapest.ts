@@ -1,5 +1,7 @@
-import type { PolicyFn } from './types.js';
+import type { PolicyFn, PolicyRoutingEntry } from './types.js';
 import { averagePricePerMillion } from '../../../lib/cost.js';
+import { readConfig } from '../../config/loader.js';
+import { resolveQuotaPrice, type QuotaPrice } from '../quota-price.js';
 
 /**
  * Policy: cheapest
@@ -22,11 +24,28 @@ import { averagePricePerMillion } from '../../../lib/cost.js';
  * Limite noto: un modello registrato con prezzo 0 perché il prezzo non è
  * pubblicato (alias virtuali, decision) resta indistinguibile da uno gratuito
  * finché lo schema non ammette un costo opzionale (QUALITY-DEBT).
+ *
+ * Quota models (ROUT-1061): their price is the one of `resolveQuotaPrice` (connection `quotaCost`, else the
+ * public pay-per-use price, never a 0 that only means "included in the plan"); the trace row says which in
+ * `detail.costFrom`. Pay-per-use models are compared on `model.cost`, as before.
  */
 const NEUTRAL = 0.5;
 
+const quotaDetail = (quota: QuotaPrice): Record<string, string | number> => quota.priceUnknown ? {} : {
+  costFrom: quota.costFrom,
+  pricePerMillion: quota.pricePerMillion,
+  ...(quota.priceProvider ? { priceProvider: quota.priceProvider } : {}),
+};
+
 export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
-  const costs = candidates.map(c => ({ id: c.model.id, avgCost: averagePricePerMillion(c.model.cost) }));
+  type Candidate = (typeof candidates)[number]['model'] & { connectionId?: string; upstreamModelId?: string };
+  const connections = candidates.some(c => (c.model as Candidate).connectionId) ? await readConfig('connections') : [];
+  const costs = candidates.map(c => {
+    const model = c.model as Candidate;
+    const quota = resolveQuotaPrice(model, connections.find(x => x.id === model.connectionId));
+    if (quota === null) return { id: model.id, avgCost: averagePricePerMillion(model.cost) };
+    return { id: model.id, avgCost: quota.priceUnknown ? null : quota.pricePerMillion, quota };
+  });
 
   // Reference minimo solo tra modelli a pagamento (costo > 0): con il minimo
   // globale un modello gratuito (es. Ollama) darebbe min === 0 → 0 a tutti.
@@ -40,12 +59,13 @@ export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
   // con un gap visibile e proporzionale (cheapest paid = 0.5, 2x più caro = 0.25...).
   const paidCeiling = hasFreeModel ? 0.5 : 1.0;
 
-  const routing = costs.map(({ id, avgCost }) => {
+  const routing = costs.map(({ id, avgCost, quota }): PolicyRoutingEntry => {
     if (avgCost === null) return { model: id, point: NEUTRAL, priceUnknown: true };
     return {
       model: id,
       point: avgCost === 0 ? 1.0 : paidCeiling * (minPaid / avgCost),
       avgCostPerMillion: avgCost,
+      ...(quota ? { detail: quotaDetail(quota) } : {}),
     };
   });
 

@@ -696,7 +696,12 @@
           "no_usable_window": "sem janela para comparar"
         },
         "score": "Pontuação",
-        "confidence": "Confiança"
+        "confidence": "Confiança",
+        "comparedPrice": "Preço comparado",
+        "priceFrom": "Origem do preço",
+        "fromQuotaCost": "custo equivalente da ligação",
+        "fromModel": "preço do modelo",
+        "fromProvider": "preço público em {{provider}}"
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
@@ -2670,6 +2675,18 @@
         "auto": "Automático",
         "yes": "Sim",
         "no": "Não"
+      },
+      "quotaCost": {
+        "title": "Custo equivalente",
+        "hint": "Usado apenas pela política de mais barato. Vazio: o preço público da API de cada modelo.",
+        "input": "Entrada, USD por 1M de tokens",
+        "output": "Saída, USD por 1M de tokens",
+        "placeholder": "preço de tabela",
+        "errors": {
+          "both": "Introduza os dois preços ou deixe ambos vazios.",
+          "number": "Introduza um número igual ou superior a 0.",
+          "invalid": "Verifique o custo equivalente nas definições avançadas."
+        }
       }
     },
     "tree": {

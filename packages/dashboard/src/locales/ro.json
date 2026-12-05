@@ -696,7 +696,12 @@
           "no_usable_window": "nicio fereastră pentru comparare"
         },
         "score": "Scor",
-        "confidence": "Încredere"
+        "confidence": "Încredere",
+        "comparedPrice": "Preț comparat",
+        "priceFrom": "Sursa prețului",
+        "fromQuotaCost": "costul echivalent al conexiunii",
+        "fromModel": "prețul modelului",
+        "fromProvider": "preț public la {{provider}}"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",
@@ -2670,6 +2675,18 @@
         "auto": "Automat",
         "yes": "Da",
         "no": "Nu"
+      },
+      "quotaCost": {
+        "title": "Cost echivalent",
+        "hint": "Folosit numai de politica celei mai ieftine. Gol: prețul public API al fiecărui model.",
+        "input": "Intrare, USD per 1M tokeni",
+        "output": "Ieșire, USD per 1M tokeni",
+        "placeholder": "preț de listă",
+        "errors": {
+          "both": "Introduceți ambele prețuri sau lăsați-le pe ambele goale.",
+          "number": "Introduceți un număr mai mare sau egal cu 0.",
+          "invalid": "Verificați costul echivalent în setările avansate."
+        }
       }
     },
     "tree": {

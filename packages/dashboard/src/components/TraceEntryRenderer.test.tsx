@@ -2046,3 +2046,25 @@ describe('TraceEntryRenderer — resilience (ROUT-1086)', () => {
     expect(screen.getByText(i18n.t('resilience.trace.levels.model'))).toBeTruthy();
   });
 });
+
+describe('policy:result:cheapest on quota models (ROUT-1061)', () => {
+  const row = (model: string, detail?: Record<string, unknown>) => ({ model, point: 0.5, contribution: 0.5, ...(detail ? { detail } : {}) });
+
+  it('shows the price compared and its origin in words, never the raw keys', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:cheapest', details: { type: 'cheapest', weight: 1, routing: [
+      row('a', { costFrom: 'quotaCost', pricePerMillion: 100 }),
+      row('b', { costFrom: 'model', pricePerMillion: 9, priceProvider: 'anthropic' }),
+      row('c', { costFrom: 'model', pricePerMillion: 2 }),
+      row('d'),
+    ] } }} />);
+    const rows = screen.getAllByTestId('policy-result-row').map(r => r.textContent ?? '');
+    expect(rows[0]).toContain('Price compared');
+    expect(rows[0]).toContain('$100');
+    expect(rows[0]).toContain('equivalent cost of the connection');
+    expect(rows[1]).toContain('public price at anthropic');
+    expect(rows[2]).toContain('model price');
+    expect(rows[3]).not.toContain('Price compared');
+    expect(rows.join()).not.toMatch(/costFrom|pricePerMillion|priceProvider/);
+  });
+});
+

@@ -696,7 +696,12 @@
           "no_usable_window": "nincs összehasonlítható ablak"
         },
         "score": "Pontszám",
-        "confidence": "Megbízhatóság"
+        "confidence": "Megbízhatóság",
+        "comparedPrice": "Összehasonlított ár",
+        "priceFrom": "Az ár forrása",
+        "fromQuotaCost": "a kapcsolat egyenértékű költsége",
+        "fromModel": "a modell ára",
+        "fromProvider": "{{provider}} nyilvános ára"
       },
       "decisionCode": {
         "no_model": "nincs beállított döntési modell",
@@ -2670,6 +2675,18 @@
         "auto": "Automatikus",
         "yes": "Igen",
         "no": "Nem"
+      },
+      "quotaCost": {
+        "title": "Egyenértékű költség",
+        "hint": "Csak a legolcsóbb szabályzat használja. Üresen: minden modell nyilvános API-ára.",
+        "input": "Bemenet, USD / 1M token",
+        "output": "Kimenet, USD / 1M token",
+        "placeholder": "listaár",
+        "errors": {
+          "both": "Adja meg mindkét árat, vagy hagyja üresen mindkettőt.",
+          "number": "Adjon meg 0 vagy nagyobb számot.",
+          "invalid": "Ellenőrizze az egyenértékű költséget a speciális beállításoknál."
+        }
       }
     },
     "tree": {

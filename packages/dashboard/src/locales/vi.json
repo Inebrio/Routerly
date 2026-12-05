@@ -696,7 +696,12 @@
           "no_usable_window": "không có cửa sổ để so sánh"
         },
         "score": "Điểm số",
-        "confidence": "Độ tin cậy"
+        "confidence": "Độ tin cậy",
+        "comparedPrice": "Giá đem so sánh",
+        "priceFrom": "Nguồn giá",
+        "fromQuotaCost": "chi phí quy đổi của kết nối",
+        "fromModel": "giá của mô hình",
+        "fromProvider": "giá công khai tại {{provider}}"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",
@@ -2670,6 +2675,18 @@
         "auto": "Tự động",
         "yes": "Có",
         "no": "Không"
+      },
+      "quotaCost": {
+        "title": "Chi phí quy đổi",
+        "hint": "Chỉ chính sách rẻ nhất sử dụng. Để trống: giá API công khai của từng mô hình.",
+        "input": "Đầu vào, USD cho 1M token",
+        "output": "Đầu ra, USD cho 1M token",
+        "placeholder": "giá niêm yết",
+        "errors": {
+          "both": "Nhập cả hai giá hoặc để trống cả hai.",
+          "number": "Nhập số từ 0 trở lên.",
+          "invalid": "Kiểm tra chi phí quy đổi trong cài đặt nâng cao."
+        }
       }
     },
     "tree": {

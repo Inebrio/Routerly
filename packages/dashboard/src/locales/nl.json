@@ -696,7 +696,12 @@
           "no_usable_window": "geen venster om mee te vergelijken"
         },
         "score": "Score",
-        "confidence": "Betrouwbaarheid"
+        "confidence": "Betrouwbaarheid",
+        "comparedPrice": "Vergeleken prijs",
+        "priceFrom": "Herkomst van de prijs",
+        "fromQuotaCost": "equivalente kosten van de verbinding",
+        "fromModel": "prijs van het model",
+        "fromProvider": "openbare prijs bij {{provider}}"
       },
       "decisionCode": {
         "no_model": "geen beslissingsmodel geconfigureerd",
@@ -2670,6 +2675,18 @@
         "auto": "Automatisch",
         "yes": "Ja",
         "no": "Nee"
+      },
+      "quotaCost": {
+        "title": "Equivalente kosten",
+        "hint": "Alleen gebruikt door het goedkoopste beleid. Leeg: de openbare API-prijs van elk model.",
+        "input": "Invoer, USD per 1M tokens",
+        "output": "Uitvoer, USD per 1M tokens",
+        "placeholder": "lijstprijs",
+        "errors": {
+          "both": "Vul beide prijzen in of laat beide leeg.",
+          "number": "Vul een getal van 0 of hoger in.",
+          "invalid": "Controleer de equivalente kosten bij de geavanceerde instellingen."
+        }
       }
     },
     "tree": {
