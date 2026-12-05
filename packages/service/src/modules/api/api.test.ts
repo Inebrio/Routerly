@@ -15569,7 +15569,7 @@ describe('Optimizers API', () => {
     const res = await app.inject({ method: 'GET', url: '/api/optimizers', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toEqual([{ id: 'session-dedup', klass: 'lossless', installed: true }])
+    expect(res.json()).toEqual([{ id: 'session-dedup', klass: 'lossless', cacheSafety: 'moves-prefix', installed: true }])
   })
 
   it('GET /api/optimizers returns 403 without optimizers:read', async () => {
@@ -15602,6 +15602,37 @@ describe('Optimizers API', () => {
     const body = res.json() as { estimatedTokensBefore: number; estimatedTokensAfter: number; perStep: unknown[] }
     expect(body.estimatedTokensAfter).toBeLessThan(body.estimatedTokensBefore)
     expect(body.perStep).toHaveLength(1)
+  })
+
+  it.each([
+    [false, 'protected', 'prompt-cache'],
+    [true, 'rewrite', undefined],
+  ])('POST /api/optimizers/preview on a model with prompt cache, allowCacheRewrites %s (ROUT-1068)', async (allow, cacheMode, skipCode) => {
+    installFakeRegistry()
+    authAs(adminUser)
+    const users = mockReadConfig.getMockImplementation()!
+    mockReadConfig.mockImplementation(async (t: any) => {
+      if (t === 'routers') return [{ ...router, allowCacheRewrites: allow }] as any
+      if (t === 'connections') return [{ id: 'c1', providerId: 'anthropic', label: 'a', credentials: {}, enabled: true }] as any
+      if (t === 'instances') return [{ id: 'anthropic/claude', connectionId: 'c1', upstreamModelId: 'anthropic/claude', cost: { inputPerMillion: 3, outputPerMillion: 15 }, contextWindow: 200000 }] as any
+      return users(t)
+    })
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/optimizers/preview',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({
+        routerId: 'p1', model: 'anthropic/claude',
+        sampleMessages: [{ role: 'user', content: 'first message here' }, { role: 'assistant', content: 'a reply' }],
+        steps: [{ id: 'session-dedup', enabled: true }],
+      }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as { cacheMode: string; perStep: Array<{ skipCode?: string; skipReason?: string; before: number; after: number }> }
+    expect(body.cacheMode).toBe(cacheMode)
+    expect(body.perStep[0]!.skipCode).toBe(skipCode)
+    expect(body.perStep[0]!.after < body.perStep[0]!.before).toBe(allow)
   })
 
   it('POST /api/optimizers/preview without steps runs the assigned profile, not the custom steps (ROUT-440)', async () => {

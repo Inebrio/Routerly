@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} belum dimuat turun, jadi langkah ini diabaikan pada setiap permintaan. Muat turun, atau pilih yang telah dimuat turun.",
       "progressOf": "{{loaded}} daripada {{total}} MB",
       "retry": "Cuba semula",
-      "startFailed": "Gagal memulakan muat turun"
+      "startFailed": "Gagal memulakan muat turun",
+      "cacheSafety": {
+        "tail-only": "Mesej baharu sahaja",
+        "moves-prefix": "Mengalihkan awalan"
+      },
+      "cacheHint": "Pada model dengan cache prom, langkah yang mengalihkan awalan dilangkau kecuali penghala membenarkan cache ditulis semula."
     },
     "routingPolicies": {
       "title": "Kebijakan routing",
@@ -755,6 +760,20 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "optimizerCache": {
+        "title": "Cache prom",
+        "mode": {
+          "protected": "Awalan dikekalkan",
+          "rewrite": "Penulisan semula dibenarkan"
+        },
+        "reused": "Mesej dihantar seperti sebelumnya",
+        "fresh": "Mesej baharu",
+        "mayBeLost": "Penghala ini membenarkan cache ditulis semula: awalan dalam cache mungkin hilang."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Dilangkau untuk mengekalkan cache prom: langkah ini menulis semula permulaan perbualan.",
+        "no-new-messages": "Tiada mesej baharu: semuanya sudah dihantar."
       },
       "promotionGuard": {
         "title": "Tiada naik taraf",
@@ -2126,7 +2145,8 @@
           "rolledBack": "Perubahan yang langkah ini hasilkan dikembalikan, jadi prompt mencapai langkah berikutnya tanpa berubah.",
           "skipped": "Langkah ini tidak berjalan: {{reason}}",
           "unchanged": "Langkah ini membiarkan prompt tidak berubah."
-        }
+        },
+        "skipPromptCache": "ia akan menulis semula permulaan perbualan dan cache prom akan hilang"
       },
       "errors": {
         "assignFailed": "Gagal menugaskan profil pengoptimal",

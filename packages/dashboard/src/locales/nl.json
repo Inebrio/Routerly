@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is niet gedownload, dus deze stap wordt overgeslagen bij elk verzoek. Download het, of kies er een die dat is.",
       "progressOf": "{{loaded}} van {{total}} MB",
       "retry": "Opnieuw proberen",
-      "startFailed": "Starten van de download mislukt"
+      "startFailed": "Starten van de download mislukt",
+      "cacheSafety": {
+        "tail-only": "Alleen nieuwe berichten",
+        "moves-prefix": "Verschuift het voorvoegsel"
+      },
+      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen, tenzij de router herschrijven van de cache toestaat."
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -755,6 +760,20 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "optimizerCache": {
+        "title": "Promptcache",
+        "mode": {
+          "protected": "Voorvoegsel behouden",
+          "rewrite": "Herschrijven toegestaan"
+        },
+        "reused": "Berichten verzonden zoals eerder",
+        "fresh": "Nieuwe berichten",
+        "mayBeLost": "Deze router staat herschrijven van de cache toe: het gecachete voorvoegsel kan verloren gaan."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Overgeslagen om de promptcache te behouden: deze stap herschrijft het begin van het gesprek.",
+        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden."
       },
       "promotionGuard": {
         "title": "Geen opwaardering",
@@ -2126,7 +2145,8 @@
           "rolledBack": "De wijziging die deze stap produceerde, werd teruggerold, dus de prompt bereikt de volgende stap ongewijzigd.",
           "skipped": "Deze stap is niet uitgevoerd: {{reason}}",
           "unchanged": "Deze stap liet de prompt ongewijzigd."
-        }
+        },
+        "skipPromptCache": "het zou het begin van het gesprek herschrijven en de promptcache zou verloren gaan"
       },
       "errors": {
         "assignFailed": "Kan optimizerprofiel niet toewijzen",

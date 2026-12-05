@@ -197,7 +197,12 @@
       "notDownloaded": "Ang {{label}} ay hindi na-download, kaya ang hakbang na ito ay nilalaktawan sa bawat kahilingan. I-download ito, o pumili ng isa na na-download na.",
       "progressOf": "{{loaded}} ng {{total}} MB",
       "retry": "Subukang muli",
-      "startFailed": "Nabigong simulan ang pag-download"
+      "startFailed": "Nabigong simulan ang pag-download",
+      "cacheSafety": {
+        "tail-only": "Mga bagong mensahe lang",
+        "moves-prefix": "Inililipat ang prefix"
+      },
+      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix maliban kung pinapayagan ng router ang muling pagsulat ng cache."
     },
     "routingPolicies": {
       "title": "Mga patakaran sa routing",
@@ -755,6 +760,20 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "optimizerCache": {
+        "title": "Cache ng prompt",
+        "mode": {
+          "protected": "Pinanatili ang prefix",
+          "rewrite": "Pinapayagan ang muling pagsulat"
+        },
+        "reused": "Mga mensaheng ipinadala gaya ng dati",
+        "fresh": "Mga bagong mensahe",
+        "mayBeLost": "Pinapayagan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Nilaktawan para mapanatili ang cache ng prompt: muling isinusulat ng hakbang na ito ang simula ng usapan.",
+        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat."
       },
       "promotionGuard": {
         "title": "Walang pag-angat",
@@ -2126,7 +2145,8 @@
           "rolledBack": "Ang pagbabagong ginawa ng hakbang na ito ay nabawi, kaya naabot ng prompt ang susunod na hakbang nang hindi nagalaw.",
           "skipped": "Hindi tumakbo ang hakbang na ito: {{reason}}",
           "unchanged": "Iniwan ng hakbang na ito ang prompt na hindi nagbago."
-        }
+        },
+        "skipPromptCache": "muli nitong isusulat ang simula ng usapan at mawawala ang cache ng prompt"
       },
       "errors": {
         "assignFailed": "Nabigong itakda ang optimizer profile",

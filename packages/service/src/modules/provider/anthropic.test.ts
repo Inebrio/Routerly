@@ -149,8 +149,10 @@ describe('AnthropicAdapter.chatCompletion', () => {
     }, makeModel())
 
     const callParams = mockCreate.mock.calls[0]![0]
-    const toolResult = callParams.messages.find((m: any) => m.role === 'user' && Array.isArray(m.content))
-    expect(toolResult.content[0].type).toBe('tool_result')
+    const toolResult = callParams.messages.find((m: any) => m.role === 'user' && m.content[0]?.type === 'tool_result')
+    expect(toolResult).toBeDefined()
+    // ROUT-1068: unmarked text goes out as a block too, so it keeps its bytes once the marker moves on.
+    expect(callParams.messages[0].content).toEqual([{ type: 'text', text: 'Call a tool' }])
   })
 
   it('handles image content parts (data URI)', async () => {

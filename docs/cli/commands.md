@@ -2185,6 +2185,9 @@ List the installed optimizer catalog (all 8 optimizer ids ship built-in;
 - **ID** - optimizer id
 - **Name** - display name
 - **Klass** - `lossless` / `recoverable` / `lossy`
+- **Prompt cache** - `new messages only` or `moves the prefix`: on a model with
+  prompt cache the second kind is skipped unless the router allows cache
+  rewrites (see [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache))
 - **Installed** - `yes` / `no`
 - **Threshold** - accepted range and unit, and the value used when the step
   leaves it unset. `-` when the optimizer takes no threshold
@@ -2193,25 +2196,25 @@ List the installed optimizer catalog (all 8 optimizer ids ship built-in;
 routerly optimizers list
 ```
 ```
-┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
-│ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ llmlingua-2   │ LLMLingua-2                    │ lossy       │ yes       │ 0.05-0.95 ratio, default 0.5 │
-└───────────────┴────────────────────────────────┴─────────────┴───────────┴──────────────────────────────┘
+┌───────────────┬────────────────────────────────┬─────────────┬───────────────────┬───────────┬──────────────────────────────┐
+│ ID            │ Name                           │ Klass       │ Prompt cache      │ Installed │ Threshold                    │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ session-dedup │ Session dedup                  │ lossless    │ moves the prefix  │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ ccr           │ Conversation context reduction │ recoverable │ moves the prefix  │ yes       │ 1-50 turns, default 3        │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ rtk           │ Redundant token killer         │ recoverable │ new messages only │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ headroom      │ Context headroom               │ lossless    │ moves the prefix  │ yes       │ 0-32768 tokens, default 1024 │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ json-table    │ JSON table                     │ recoverable │ new messages only │ yes       │ 2-500 rows, default 5        │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ relevance     │ Relevance filter               │ lossy       │ moves the prefix  │ yes       │ 0-1 ratio, default 0.1       │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ caveman       │ Caveman                        │ lossy       │ new messages only │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ llmlingua-2   │ LLMLingua-2                    │ lossy       │ new messages only │ yes       │ 0.05-0.95 ratio, default 0.5 │
+└───────────────┴────────────────────────────────┴─────────────┴───────────────────┴───────────┴──────────────────────────────┘
 ```
 
 `required` in the threshold column would mean an optimizer with no default,
@@ -2514,6 +2517,13 @@ routerly optimizers fixtures
 routerly optimizers preview Test --fixture support-chat-en
 routerly optimizers preview Test --fixture long-context-en --model ollama/qwen3:4b
 ```
+
+When a provider with prompt cache can serve the sample (the `--model`, or one
+of the router's candidates), a `Prompt cache:` line precedes the table:
+``protected: steps that move the prefix are skipped (allow them with `routerly router edit <router> --allow-cache-rewrites`)``
+or `rewrites allowed: the cached prefix may be lost`. The skipped steps say so in **Note**, and
+`--json` carries `cacheMode` and `perStep[].skipCode`. See
+[Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache).
 
 The per-step table lists every configured step in pipeline order, including
 disabled ones (`Saved: 0` for a disabled or no-op step). **Note** carries the

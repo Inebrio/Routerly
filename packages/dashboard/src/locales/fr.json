@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} n’est pas téléchargé, donc cette étape est ignorée à chaque requête. Téléchargez-le ou choisissez-en un.",
       "progressOf": "{{loaded}} sur {{total}} mo",
       "retry": "Réessayer",
-      "startFailed": "Échec du démarrage du téléchargement"
+      "startFailed": "Échec du démarrage du téléchargement",
+      "cacheSafety": {
+        "tail-only": "Nouveaux messages seulement",
+        "moves-prefix": "Déplace le préfixe"
+      },
+      "cacheHint": "Sur les modèles avec cache de prompt, les étapes qui déplacent le préfixe sont ignorées sauf si le routeur autorise la réécriture du cache."
     },
     "routingPolicies": {
       "title": "Politiques de routage",
@@ -755,6 +760,20 @@
         "routerResponse": "Réponse du routeur",
         "modelRequest": "Requête vers le modèle",
         "modelResponse": "Réponse du modèle"
+      },
+      "optimizerCache": {
+        "title": "Cache de prompt",
+        "mode": {
+          "protected": "Préfixe conservé",
+          "rewrite": "Réécriture autorisée"
+        },
+        "reused": "Messages envoyés comme avant",
+        "fresh": "Nouveaux messages",
+        "mayBeLost": "Ce routeur autorise la réécriture du cache : le préfixe en cache peut être perdu."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ignorée pour conserver le cache de prompt : cette étape réécrit le début de la conversation.",
+        "no-new-messages": "Aucun nouveau message : tout avait déjà été envoyé."
       },
       "promotionGuard": {
         "title": "Pas de surclassement",
@@ -2126,7 +2145,8 @@
           "rolledBack": "La modification que cette étape a produite a été annulée, donc le prompt a atteint l'étape suivante inchangée.",
           "skipped": "Cette étape n'a pas s'exécuter : {{reason}}",
           "unchanged": "Cette étape a laissé le prompt inchangé."
-        }
+        },
+        "skipPromptCache": "elle réécrirait le début de la conversation et le cache de prompt serait perdu"
       },
       "errors": {
         "assignFailed": "Impossible d'assigner le profil d'optimiseur",

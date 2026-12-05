@@ -331,6 +331,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPiiEvaluated = e.message === 'pii:evaluated';
   const isGuardrailInjected = e.message === 'guardrail:injected';
   const isOptimizerStep = e.message === 'optimizer:step';
+  const isOptimizerCache = e.message === 'optimizer:cache';
   const isCompactorCheck = e.message === 'compactor:check';
   const isCompactorStep = e.message === 'compactor:step';
   const isRewrite = e.message === 'rewrite:applied' || e.message === 'rewrite:skipped' || e.message === 'rewrite:fallback';
@@ -351,7 +352,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
-    || isOptimizerStep || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
+    || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
@@ -819,6 +820,22 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
         </Box>
 
+      ) : isOptimizerCache ? (
+        <Box
+          color={e.details?.mode === 'rewrite' ? '#fb923c' : '#38bdf8'}
+          title={t('common.trace.optimizerCache.title')}
+          badge={<Pill text={t(`common.trace.optimizerCache.mode.${e.details?.mode === 'rewrite' ? 'rewrite' : 'protected'}`)} color={e.details?.mode === 'rewrite' ? '#fb923c' : '#38bdf8'} />}
+        >
+          {e.details?.mode === 'rewrite' ? (
+            <div className="call-config-warning" role="note">{t('common.trace.optimizerCache.mayBeLost')}</div>
+          ) : (
+            <Facts items={[
+              [t('common.trace.optimizerCache.reused'), String(e.details?.reusedMessages ?? 0)],
+              [t('common.trace.optimizerCache.fresh'), String(e.details?.newMessages ?? 0)],
+            ]} />
+          )}
+        </Box>
+
       ) : isOptimizerStep ? (
         <Box
           color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
@@ -836,6 +853,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             ...(e.details?.ms != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })] as [string, React.ReactNode]] : []),
             ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
+          {(e.details?.reason === 'prompt-cache' || e.details?.reason === 'no-new-messages') && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t(`common.trace.optimizerReason.${String(e.details.reason)}`)}</div>
+          )}
         </Box>
 
       ) : isCompactorCheck ? (

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.",
       "progressOf": "{{loaded}} of {{total}} MB",
       "retry": "Retry",
-      "startFailed": "Failed to start the download"
+      "startFailed": "Failed to start the download",
+      "cacheSafety": {
+        "tail-only": "New messages only",
+        "moves-prefix": "Moves the prefix"
+      },
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -755,6 +760,20 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "optimizerCache": {
+        "title": "Prompt cache",
+        "mode": {
+          "protected": "Prefix kept",
+          "rewrite": "Rewrites allowed"
+        },
+        "reused": "Messages sent as before",
+        "fresh": "New messages",
+        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
+        "no-new-messages": "No new messages: everything had already been sent."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -2126,7 +2145,8 @@
           "rolledBack": "The change this step produced was rolled back, so the prompt reached the next step untouched.",
           "skipped": "This step did not run: {{reason}}",
           "unchanged": "This step left the prompt unchanged."
-        }
+        },
+        "skipPromptCache": "it would rewrite the start of the conversation and lose the prompt cache"
       },
       "errors": {
         "assignFailed": "Failed to assign optimizer profile",

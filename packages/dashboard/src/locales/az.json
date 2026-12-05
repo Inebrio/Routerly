@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} yüklənməyib, buna görə hər sorğuda bu addım ötürülür. Onu yükləyin və ya yüklənmiş birini seçin.",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "Yenidən cəhd et",
-      "startFailed": "Yükləmə başlaya bilmədi"
+      "startFailed": "Yükləmə başlaya bilmədi",
+      "cacheSafety": {
+        "tail-only": "Yalnız yeni mesajlar",
+        "moves-prefix": "Prefiksi dəyişir"
+      },
+      "cacheHint": "Prompt keşi olan modellərdə, router keşin yenidən yazılmasına icazə vermirsə, prefiksi dəyişən addımlar ötürülür."
     },
     "routingPolicies": {
       "title": "Yönləndirmə siyasətləri",
@@ -755,6 +760,20 @@
         "routerResponse": "Router cavabı",
         "modelRequest": "Model sorğusu",
         "modelResponse": "Model cavabı"
+      },
+      "optimizerCache": {
+        "title": "Prompt keşi",
+        "mode": {
+          "protected": "Prefiks saxlanıldı",
+          "rewrite": "Yenidən yazmağa icazə var"
+        },
+        "reused": "Əvvəlki kimi göndərilən mesajlar",
+        "fresh": "Yeni mesajlar",
+        "mayBeLost": "Bu router keşin yenidən yazılmasına icazə verir: keşdəki prefiks itə bilər."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Prompt keşini saxlamaq üçün ötürüldü: bu addım söhbətin əvvəlini yenidən yazır.",
+        "no-new-messages": "Yeni mesaj yoxdur: hər şey artıq göndərilib."
       },
       "promotionGuard": {
         "title": "Yüksəltmə yoxdur",
@@ -2126,7 +2145,8 @@
           "rolledBack": "Bu addımın istehsal etdiyi dəyişiklik geri qaytarıldı, buna görə sorğu növbəti addıma dəyişməz çatdı.",
           "skipped": "Bu addım işləmədi: {{reason}}",
           "unchanged": "Bu addım sorğunu dəyişməz qoydu."
-        }
+        },
+        "skipPromptCache": "söhbətin əvvəlini yenidən yazar və prompt keşi itərdi"
       },
       "errors": {
         "assignFailed": "Optimizator profilini təyin etmək alınmadı",

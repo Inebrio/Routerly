@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} ist nicht heruntergeladen, daher wird dieser Schritt bei jeder Anfrage übersprungen. Laden Sie ihn herunter oder wählen Sie einen, der es ist.",
       "progressOf": "{{loaded}} von {{total}} MB",
       "retry": "Erneut versuchen",
-      "startFailed": "Download konnte nicht gestartet werden"
+      "startFailed": "Download konnte nicht gestartet werden",
+      "cacheSafety": {
+        "tail-only": "Nur neue Nachrichten",
+        "moves-prefix": "Verschiebt das Präfix"
+      },
+      "cacheHint": "Bei Modellen mit Prompt-Cache werden Schritte, die das Präfix verschieben, übersprungen, sofern der Router das Umschreiben des Caches nicht erlaubt."
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -755,6 +760,20 @@
         "routerResponse": "Router-Antwort",
         "modelRequest": "Modell-Anfrage",
         "modelResponse": "Modell-Antwort"
+      },
+      "optimizerCache": {
+        "title": "Prompt-Zwischenspeicher",
+        "mode": {
+          "protected": "Präfix beibehalten",
+          "rewrite": "Umschreiben erlaubt"
+        },
+        "reused": "Wie zuvor gesendete Nachrichten",
+        "fresh": "Neue Nachrichten",
+        "mayBeLost": "Dieser Router erlaubt das Umschreiben des Caches: Das zwischengespeicherte Präfix kann verloren gehen."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Übersprungen, um den Prompt-Cache zu erhalten: Dieser Schritt schreibt den Anfang der Unterhaltung um.",
+        "no-new-messages": "Keine neuen Nachrichten: Alles wurde bereits gesendet."
       },
       "promotionGuard": {
         "title": "Kein Upgrade",
@@ -2126,7 +2145,8 @@
           "rolledBack": "Die von diesem Schritt erzeugte Änderung wurde zurückgenommen, sodass der Prompt den nächsten Schritt unverändert erreichte.",
           "skipped": "Dieser Schritt wurde nicht ausgeführt: {{reason}}",
           "unchanged": "Dieser Schritt hat den Prompt unverändert gelassen."
-        }
+        },
+        "skipPromptCache": "er würde den Anfang der Unterhaltung umschreiben und den Prompt-Cache verlieren"
       },
       "errors": {
         "assignFailed": "Zuweisen des Optimizer-Profils fehlgeschlagen",
