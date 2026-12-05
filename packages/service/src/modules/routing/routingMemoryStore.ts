@@ -49,9 +49,9 @@ export function getRoutingHistory(routerId: string, conversationId: string, coun
 // The memory is written after the round has been served (by the model that answered), so a failed
 // candidate is never remembered. It survives a restart: data/tool-loop.json, written atomically,
 // each entry expires one hour after its last use (sliding TTL).
-import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { writeFileAtomic } from '../../lib/atomic-file.js';
 import { foldTextContent } from '../../lib/message-identity.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { stripSystemReminders } from './request-content.js';
@@ -209,17 +209,7 @@ function persist(map: Map<string, RememberedRound>): Promise<void> {
     for (const [k] of oldest.slice(0, map.size - TOOL_LOOP_MAX_ENTRIES)) map.delete(k);
   }
   const body: ToolLoopFile = { version: 1, entries: Object.fromEntries(map) };
-  const next = writes.then(async () => {
-    const tmp = `${TOOL_LOOP_FILE}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
-    await mkdir(dirname(TOOL_LOOP_FILE), { recursive: true });
-    try {
-      await writeFile(tmp, JSON.stringify(body), { encoding: 'utf-8', mode: 0o600 });
-      await rename(tmp, TOOL_LOOP_FILE);
-    } catch (err) {
-      await unlink(tmp).catch(() => {});
-      throw err;
-    }
-  });
+  const next = writes.then(() => writeFileAtomic(TOOL_LOOP_FILE, JSON.stringify(body), 0o600));
   writes = next.catch(() => {});
   return next;
 }
