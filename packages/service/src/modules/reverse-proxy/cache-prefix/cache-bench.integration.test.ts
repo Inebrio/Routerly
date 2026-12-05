@@ -211,21 +211,24 @@ describe('cache bench --dry-run against the whole server and the provider mock',
     expect(await leftBehind()).toEqual([])
   }, 60_000)
 
-  it('marks a routed step failed, without leaking tokens, when the usage token may not read usage', async () => {
-    const out = await run(['--steps', 'one-model-off', '--reps', '1'], { ROUTERLY_BENCH_USAGE_TOKEN: tokens.bench! })
-    expect(out.steps.map((s) => s.status)).toEqual(['ok', 'failed'])
-    expect(out.steps[1]!.reason).toMatch(/403: Required permission: report:read/)
-    expect(out.steps[1]!.ratioToDirect).toBeNull()
-    expect(JSON.stringify(out)).not.toContain(tokens.bench)
-    expect(JSON.stringify(out)).not.toMatch(/sk-rt-[0-9a-f]{20}/)
-    expect(await validate(out)).toEqual({ status: 200, message: undefined })
+  it('stops before any session, without leaking tokens, when the usage token may not read usage', async () => {
+    const mocks = await mockServer.startMocks()
+    const stopped = await run(['--steps', 'one-model-off', '--mock-url', mocks.url], { ROUTERLY_BENCH_USAGE_TOKEN: tokens.bench! }).then(() => '', (e: Error) => e.message)
+    expect(stopped).toMatch(/403: Required permission: report:read/)
+    expect(stopped).not.toContain(tokens.bench)
+    expect(mocks.requests).toHaveLength(0)
     expect(await leftBehind()).toEqual([])
+    await mocks.close()
   }, 60_000)
 
   it('runs the inertia steps when a policy type is named, and fails the one the instance refuses', async () => {
     const out = await run(['--steps', 'models-2-inertia', '--inertia-policy', 'no-such-policy', '--reps', '1'])
-    expect(out.steps[1]).toMatchObject({ id: 'models-2-inertia', status: 'failed' })
+    expect(out.steps.map((s) => s.status)).toEqual(['ok', 'failed'])
+    expect(out.steps[1]).toMatchObject({ id: 'models-2-inertia', ratioToDirect: null })
     expect(out.steps[1]!.reason).toMatch(/400/)
+    expect(JSON.stringify(out)).not.toContain(tokens.bench)
+    expect(JSON.stringify(out)).not.toMatch(/sk-rt-[0-9a-f]{20}/)
+    expect(await validate(out)).toEqual({ status: 200, message: undefined })
     expect(await leftBehind()).toEqual([])
   }, 60_000)
 

@@ -29,6 +29,7 @@ npm run cache-bench -- --url http://test-instance:3000 --confirm-quota \
 - `--model-a`, `--model-b`, `--model-c` are Claude models of the instance (id, `connection/model` or upstream name). The client asks for model A; the two- and three-model steps add the others in order. Use the id with its connection when several connections carry the same model.
 - `--model-gemma` is the non-Claude model of the two alternation steps.
 - A step that lacks its models is `skipped`, with the reason.
+- Before the first session the bench configures a router, reads it back and reads its usage: a token that lacks a permission, or an instance older than this bench, stops it before any quota is used.
 - Direct runs sign in with `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or a login stored in `--claude-config-dir`. Every other `ANTHROPIC_*` and `CLAUDE*` variable of the shell is dropped. Use the same provider account as the instance's connection, or the two sides do not share a cache.
 - Routed runs use `ANTHROPIC_BASE_URL` (the `--url` address) and the token of the temporary router.
 - `--reps` sets the repetitions of each step (default 2).
@@ -55,7 +56,7 @@ Left to itself (`--cache-ttl client`) Claude Code chooses the cache lifetime fro
 | `ROUTERLY_BENCH_ADMIN_TOKEN` | `router:read`, `router:write`, `optimizers:read`, `optimizers:manage`, `model:read`, `settings:read`; in a dry run also `connections:manage` | configure each step, delete what was created |
 | `ROUTERLY_BENCH_USAGE_TOKEN` | `report:read` | read the usage records; defaults to the token above, which then needs `report:read` too |
 
-With the CLI: `routerly token create cache-bench --scope router:read,router:write,optimizers:read,optimizers:manage,model:read,settings:read,connections:manage,report:read --days 1`. The built-in `admin` and `operator` roles hold all of them; the `viewer` role does not, and its token is refused with `403` before anything is created. Tokens are read from the environment only and are never written to the output or the log.
+With the CLI: `routerly token create cache-bench --scope router:read,router:write,optimizers:read,optimizers:manage,model:read,settings:read,connections:manage,report:read --days 1`. The built-in `admin` and `operator` roles hold all of them; the `viewer` role does not, and a missing permission stops the bench with `403` before any session runs. Tokens are read from the environment only and are never written to the output or the log.
 
 ## Steps
 

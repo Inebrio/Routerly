@@ -15,7 +15,7 @@ import { CACHE_TTL_ENV, clientEnv, readSession, run, runTurn } from './client.mj
 import { assertAllowedHost, claudeProcesses, REFUSED_HOSTS } from './guard.mjs';
 import { buildLadder, DEFAULT_POLICIES, OFF, selectSteps, TASK } from './ladder.mjs';
 import { compare, effectsOf, summarize, summarizeByModel, summarizeRecords, warningsOf, WEIGHTS } from './metrics.mjs';
-import { cleanup, createApi, createMockModels, deleteRouter, findModel, waitForUsage } from './routerly.mjs';
+import { cleanup, createApi, createMockModels, deleteRouter, findModel, usageRecords, waitForUsage } from './routerly.mjs';
 
 export const SCHEMA_VERSION = 1;
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -183,6 +183,17 @@ async function runSession(ctx, plan, target, beforeTurn) {
     for (const m of all.slice(messages.length)) messages.push({ index: messages.length + 1, turn: turn + 1, ...m });
   }
   return messages;
+}
+
+/**
+ * One router configured, read back and its usage read, before any session: a token or an instance that cannot do
+ * the job stops the bench while no quota has been used.
+ */
+async function preflight(ctx, steps) {
+  if (!steps.some((s) => s.arm === 'routerly')) return;
+  const router = await createRouter(ctx, 'preflight', {}, [ctx.claude[0]]);
+  await usageRecords(ctx.usageApi, router.id, new Date().toISOString());
+  await deleteRouter(ctx.api, ctx.created, router.id);
 }
 
 /** One discarded session, so that what it writes to the cache is not charged to whoever comes first. */
@@ -381,6 +392,7 @@ export async function runBench(options, log = (line) => process.stderr.write(`${
     ctx.llmlinguaReady = Boolean(llmlingua?.runtimeUsable && llmlingua.checkpoints?.some((c) => c.isDefault && c.state === 'ready'));
     ladder = selectSteps(buildLadder({ effort: options.effort, policies, optimizers, inertiaPolicy: options.inertiaPolicy }), options.steps);
     await prepareModels(ctx);
+    await preflight(ctx, ladder);
     await warmUpLadder(ctx, ladder);
     for (const plan of ladder) {
       log(`${plan.id}: ${plan.factor}`);
