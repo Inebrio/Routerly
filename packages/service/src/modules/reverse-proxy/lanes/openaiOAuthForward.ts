@@ -6,6 +6,7 @@ import type {
 } from '@routerly/shared';
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
+import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
 import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { toolUsageFlags } from '../../routing/request-content.js';
@@ -237,6 +238,11 @@ export async function* streamOpenAIOAuthChunks(
   let outcome: 'success' | 'error' = 'error';
   let inputTokens = 0;
   let outputTokens = 0;
+  // The provider's own answer status (Responses `status`, or its `incomplete_details.reason`) and the number of
+  // function_call items, read from `response.completed` or `response.incomplete` (ROUT-1102). Absent until then.
+  let providerStop: string | undefined;
+  let truncatedFinish: StreamChoice['finish_reason'] = null;
+  let providerToolCalls: number | undefined;
   let errorMessage = 'openai-oauth stream ended without a result';
   let failure: unknown;
 
@@ -274,6 +280,7 @@ export async function* streamOpenAIOAuthChunks(
       body: JSON.stringify(buildCodexPayload(normalizeForModel(body as unknown as ChatCompletionRequest, model) as unknown as Record<string, unknown>, modelId, opts.callSettings?.applied)),
     });
 
+    recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
     log.info(
       { oauth: true, provider: 'openai-oauth', modelId: model.id, status: upstream.status, traceId: opts.traceId },
       'openai-oauth pass-through',
@@ -298,10 +305,20 @@ export async function* streamOpenAIOAuthChunks(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let data: any;
       try { data = JSON.parse(dataStr); } catch { return []; }
-      if (eventType === 'response.completed') {
+      // A truncated answer ends with response.incomplete: same usage and outcome reading (as responses-compat.ts).
+      if (eventType === 'response.completed' || eventType === 'response.incomplete') {
+        if (eventType === 'response.incomplete') {
+          truncatedFinish = data.response?.incomplete_details?.reason === 'content_filter' ? 'content_filter' : 'length';
+        }
         const usage = data.response?.usage ?? {};
         inputTokens = usage.input_tokens ?? 0;
         outputTokens = usage.output_tokens ?? 0;
+        // How the answer ended, as the provider said it (ROUT-1102): the incomplete reason, else the status.
+        const reason = data.response?.incomplete_details?.reason;
+        const status = data.response?.status;
+        if (typeof reason === 'string') providerStop = reason;
+        else if (typeof status === 'string') providerStop = status;
+        providerToolCalls = mapper.toolCalls();
         return [];
       }
       return mapper.handle(eventType, data);
@@ -332,7 +349,7 @@ export async function* streamOpenAIOAuthChunks(
       const flushed = scrubber.flush();
       if (flushed.length > 0) yield chunk({ content: flushed });
     }
-    yield chunk({}, mapper.sawTool() ? 'tool_calls' : 'stop', { prompt_tokens: inputTokens, completion_tokens: outputTokens });
+    yield chunk({}, truncatedFinish ?? (mapper.sawTool() ? 'tool_calls' : 'stop'), { prompt_tokens: inputTokens, completion_tokens: outputTokens });
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
@@ -353,6 +370,8 @@ export async function* streamOpenAIOAuthChunks(
         details: {
           modelId: model.id, inputTokens, outputTokens, latencyMs, totalCostUsd,
           tokensPerSec: latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0,
+          ...(providerStop !== undefined ? { stopReason: providerStop } : {}),
+          ...(providerToolCalls !== undefined ? { toolCalls: providerToolCalls } : {}),
         },
       });
     } else {
@@ -365,6 +384,8 @@ export async function* streamOpenAIOAuthChunks(
         ...(clientAborted ? { clientAborted: true as const } : {}),
         ...toolUsageFlags(body, outcome === 'error' ? classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)) : undefined),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
+        ...(providerStop !== undefined && outcome === 'success' ? { stopReason: providerStop } : {}),
+        ...(providerToolCalls !== undefined && outcome === 'success' ? { toolCalls: providerToolCalls } : {}),
       }).catch(() => {});
     }
   }

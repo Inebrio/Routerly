@@ -291,6 +291,11 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `latencyMs` | `number` | Forwarding start to last byte received |
 | `outcome` | `string` | `"success"`, `"error"`, or `"blocked"` |
 | `orchestratorId` | `string` | Set when the call was forwarded through an Orchestrator; `routerId`/`modelId` still identify the Router and model that actually executed it |
+| `billing` | `"subscription"` | Set when the connection is billed by subscription (`anthropic-oauth`, `openai-oauth`, `github-copilot`: `SUBSCRIPTION_PROVIDERS` in shared `quota-model.ts`). Absent on pay-per-use connections and on records written before 0.6.2 |
+| `quota` | `array` | Subscription connections only: the quota windows the provider reported in the headers of this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`). Absent when the call carried no quota header; records written before 0.6.2 have no field, which means not recorded |
+| `purpose` | `string` | Routing calls only: the kind of policy that made the call: `llm`, `semantic-intent`, `decision`, `call-config`, `ranking` |
+| `stopReason` | `string` | The stop value for the answer: the raw provider value on the verbatim Anthropic lane (`end_turn`, `tool_use`, `max_tokens`) and on the OpenAI OAuth lane (the Responses status `completed`, or the `incomplete_details.reason` such as `max_output_tokens` when the answer was cut), and on the SDK lanes the chat `finish_reason` the adapter produced from it (`stop`, `tool_calls`, `length`). Absent when the lane has none; never invented |
+| `toolCalls` | `number` | Tool calls in the answer. Absent when the lane does not get the count from the provider |
 | `tokenId` | `string` | Id of the token the call authenticated with (a router token or an experiment token); absent for calls with no token, such as the unauthenticated `/passthrough/:slug/*` lane |
 | `experimentId` / `experimentVariantId` | `string` | Set when the call was made with an experiment's token: the experiment and the variant it drew. Every record of that call carries them, whatever the lane and the outcome (also errors, blocks and the internal guardrail, routing and judge calls). See [Experiments](../concepts/experiments.md) |
 

@@ -161,6 +161,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
         latencyMs,
         outcome: 'success',
         callType: 'routing',
+        purpose: 'semantic-intent',
         requestType: 'embedding',
         token,
         ...(traceId !== undefined ? { traceId } : {}),

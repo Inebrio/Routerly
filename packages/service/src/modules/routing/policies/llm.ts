@@ -362,6 +362,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       routerId: routerId ?? '',
       router,
       callType: 'routing' as const,
+      purpose: 'llm' as const,
       ...(token !== undefined ? { token } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
       ...(emit !== undefined ? { emit } : {}),

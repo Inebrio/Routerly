@@ -749,9 +749,19 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
   compactor?: CompactorCallStat;
+  /** Subscription connection (ROUT-1102); absent on pay-per-use connections. */
+  billing?: 'subscription';
+  /** Quota windows the provider reported on this call (subscription connections only, when it sent them). */
+  quota?: UsageQuotaReading[];
+  /** Routing calls only: the kind of routing policy that made the call. */
+  purpose?: RoutingPurpose;
+  /** The provider's stop value for the answer, when the provider gave one. */
+  stopReason?: string;
+  /** Tool calls in the answer, when the provider gave the count. */
+  toolCalls?: number;
 }
 
-import type { QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
+import type { QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {

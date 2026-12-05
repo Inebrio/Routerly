@@ -1,9 +1,11 @@
-import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
+import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
+import { quotaReadSince } from '../budget/provider-quota.js';
 import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -68,6 +70,12 @@ export interface TrackUsageParams {
   routedBy?: 'exception';
   /** Call configuration applied to this call (tier, applied, skipped); absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Kind of routing policy that made a routing call (ROUT-1102). Stored only when `callType` is `routing`. */
+  purpose?: RoutingPurpose;
+  /** The provider's stop value for the answer, when the lane gets one from the provider (ROUT-1102). */
+  stopReason?: string;
+  /** Tool calls in the answer, when the lane gets the count from the provider (ROUT-1102). */
+  toolCalls?: number;
 }
 
 /**
@@ -75,6 +83,11 @@ export interface TrackUsageParams {
  */
 export async function trackUsage(params: TrackUsageParams): Promise<void> {
   const model = params.model;
+  // Subscription connections say so, and carry the quota the provider reported on this call (ROUT-1102).
+  // The window is the call itself: readings stamped after the call started and before it was recorded.
+  const billing = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) ? 'subscription' as const : undefined;
+  const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
+  const quota = billing && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
 
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
@@ -145,6 +158,11 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
+    ...(billing ? { billing } : {}),
+    ...(billing && quota.length > 0 ? { quota } : {}),
+    ...(params.purpose && params.callType === 'routing' ? { purpose: params.purpose } : {}),
+    ...(params.stopReason !== undefined ? { stopReason: params.stopReason } : {}),
+    ...(params.toolCalls !== undefined ? { toolCalls: params.toolCalls } : {}),
   };
 
   // A trace still open keeps growing (response guardrails, PII on the answer,

@@ -391,3 +391,69 @@ describe('trackUsage: model without a tracked price (ROUT-547)', () => {
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
   })
 })
+
+describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
+  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId }) as any
+
+  it('pay-per-use connection: no billing, no quota fields', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: { ...makeModel(), connectionId: 'c-metered' } as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBeUndefined()
+    expect(record.quota).toBeUndefined()
+  })
+
+  it('subscription connection with no quota header: billing present, quota absent', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-nohdr'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBe('subscription')
+    expect(record.quota).toBeUndefined()
+  })
+
+  it('subscription connection with quota headers read on this call: billing and the windows', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    mockGetTrace.mockReturnValue(null)
+    // The call started 50 ms ago and the headers arrived during it.
+    recordProviderQuota('c-quota', { 'anthropic-ratelimit-unified-5h-utilization': '0.25', 'anthropic-ratelimit-unified-5h-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-quota'), inputTokens: 1, outputTokens: 1, latencyMs: 50, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBe('subscription')
+    expect(record.quota).toHaveLength(1)
+    expect(record.quota![0]).toMatchObject({ window: 'unified-5h', unit: 'percent', limit: 100 })
+    expect(record.quota![0]!.used).toBeCloseTo(25)
+    expect(typeof record.quota![0]!.resetsAt).toBe('string')
+    expect(typeof record.quota![0]!.readAt).toBe('string')
+    clearProviderQuota()
+  })
+
+  it('a quota reading older than this call is not attributed to it', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    mockGetTrace.mockReturnValue(null)
+    recordProviderQuota('c-old', { 'anthropic-ratelimit-unified-7d-utilization': '0.5', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    await new Promise(r => setTimeout(r, 20))
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-old'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].billing).toBe('subscription')
+    expect(mockAppendUsageRecord.mock.calls[0]![0].quota).toBeUndefined()
+    clearProviderQuota()
+  })
+
+  it('routing purpose is stored on routing calls only', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'completion', purpose: 'llm' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].purpose).toBe('llm')
+    expect(mockAppendUsageRecord.mock.calls[1]![0].purpose).toBeUndefined()
+  })
+
+  it('stop reason and tool calls are stored when the lane gave them, absent otherwise', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', stopReason: 'tool_calls', toolCalls: 2 })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ stopReason: 'tool_calls', toolCalls: 2 })
+    expect(mockAppendUsageRecord.mock.calls[1]![0].stopReason).toBeUndefined()
+    expect(mockAppendUsageRecord.mock.calls[1]![0].toolCalls).toBeUndefined()
+  })
+})

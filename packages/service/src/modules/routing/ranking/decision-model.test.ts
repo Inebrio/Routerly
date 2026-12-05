@@ -48,7 +48,7 @@ describe('decision-model ranking', () => {
     expect(out.models.map(m => m.model)).toEqual(['b', 'c', 'a'])
     expect(out.scored.map(s => [s.model, s.score])).toEqual([['a', 0.2667], ['b', 0.7333], ['c', 0.5]])
     expect(out.decision).toMatchObject({ model: 'jev', defaultApplied: false, confidence: 0.9 })
-    expect(track).toHaveBeenCalledWith(expect.objectContaining({ callType: 'routing', inputTokens: 100, outputTokens: 5, outcome: 'success' }))
+    expect(track).toHaveBeenCalledWith(expect.objectContaining({ callType: 'routing', purpose: 'ranking', inputTokens: 100, outputTokens: 5, outcome: 'success' }))
   })
 
   it('model unreachable on every attempt: default ranking, trace says why, never throws', async () => {

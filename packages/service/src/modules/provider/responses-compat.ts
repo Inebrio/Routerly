@@ -748,7 +748,7 @@ export function createResponsesEventMapper(
   chunk: ChunkFactory,
   transformText: (text: string) => string,
   failureMessage: string,
-): { handle: (type: string, data: unknown) => StreamChunk[]; sawTool: () => boolean } {
+): { handle: (type: string, data: unknown) => StreamChunk[]; sawTool: () => boolean; toolCalls: () => number } {
   // Responses streams one item per output; `slotByItem` maps its id onto the
   // tool_call index OpenAI chunks are keyed by.
   const slotByItem = new Map<string, number>();
@@ -811,7 +811,7 @@ export function createResponsesEventMapper(
     }
   };
 
-  return { handle, sawTool: () => nextSlot > 0 };
+  return { handle, sawTool: () => nextSlot > 0, toolCalls: () => nextSlot };
 }
 
 /**

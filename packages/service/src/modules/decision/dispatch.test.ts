@@ -69,6 +69,14 @@ describe('decisionTraceEntry', () => {
     const ok = decisionTraceEntry(model, { ok: true, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } });
     expect(ok).toMatchObject({ message: 'decision:ok', details: { latencyMs: 90, inputTokens: 5 } });
   });
+
+  it('carries the purpose of the caller, decision when not given (ROUT-1102)', () => {
+    const ok = { ok: true as const, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } };
+    const bad = { ok: false as const, error: 'x', latencyMs: 1, timedOut: false };
+    expect(decisionTraceEntry(model, ok).details['purpose']).toBe('decision');
+    expect(decisionTraceEntry(model, ok, 'ranking').details['purpose']).toBe('ranking');
+    expect(decisionTraceEntry(model, bad, 'call-config').details['purpose']).toBe('call-config');
+  });
 });
 
 describe('decisionTraceEntry cost (ROUT-893)', () => {

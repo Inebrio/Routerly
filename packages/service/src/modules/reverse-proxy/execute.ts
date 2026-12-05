@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
   ChatCompletionRequest,
@@ -22,6 +23,7 @@ import type {
   RouterConfig,
   StreamChunk,
   CallType,
+  RoutingPurpose,
   MessagesRequest,
   MessagesResponse,
   CompactorCallStat,
@@ -63,7 +65,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy' | 'purpose'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -79,6 +81,7 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
     ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+    ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
   };
 }
 
@@ -120,6 +123,8 @@ export interface LLMCallContext {
   privacyExtra?: PrivacyRequirements;
   /** Set when a passthrough exception rule picked this model. */
   routedBy?: 'exception';
+  /** Kind of routing policy behind a routing call (ROUT-1102): written on its trace entries and its usage record. */
+  purpose?: RoutingPurpose;
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
   forwardHeaders?: Record<string, string>;
   /** True once the client has dropped its connection; lets a stream's usage record say it was cut (ROUT-563). */
@@ -544,6 +549,7 @@ export async function llmChat(
       ...(request.max_tokens != null ? { maxTokens: request.max_tokens } : {}),
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
     },
     // Prompt text: dropped by publishTrace unless the router opted in. Extra calls
     // (routing, guardrail, judge) carry their whole prompt; the main completion is
@@ -594,6 +600,7 @@ export async function llmChat(
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedTokens, cacheCreationTokens);
+    const outcome = chatOutcome(response);
 
     emit?.({
       panel: res,
@@ -601,6 +608,8 @@ export async function llmChat(
       details: {
         modelId: model.id,
         ...(isExtraCall ? { callType } : {}),
+        ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+        ...outcome,
         // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
         ...(response.usage === undefined
           ? { tokensUnknown: true }
@@ -638,6 +647,7 @@ export async function llmChat(
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
+      ...outcome,
     }).catch(() => {});
 
     handleProviderResult(model, true, undefined, routerId, log);
@@ -729,6 +739,7 @@ export async function llmStream(
       ...(request.max_tokens != null ? { maxTokens: request.max_tokens } : {}),
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
     },
   });
 
@@ -800,8 +811,10 @@ export async function llmStream(
     let outcome: 'success' | 'error' = 'success';
     let errorMessage: string | undefined;
     let moderationRefusal = false;
+    const streamOutcome = new StreamCallOutcome();
 
     function processChunk(chunk: StreamChunk): void {
+      streamOutcome.observe(chunk);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const u = (chunk as any).usage;
       if (u) {
@@ -894,6 +907,8 @@ export async function llmStream(
           message: 'model:success',
           details: {
             modelId: model.id,
+            ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+            ...streamOutcome.facts(),
             ...(tokensUnknown
               ? { tokensUnknown: true }
               : {
@@ -928,6 +943,7 @@ export async function llmStream(
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
         ...(traceId !== undefined ? { traceId } : {}),
+        ...(outcome === 'success' ? streamOutcome.facts() : {}),
       }).catch(() => {});
       if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
     }
@@ -991,12 +1007,15 @@ export async function llmMessages(
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+    const outcome = messagesOutcome(response);
 
     emit?.({
       panel: res,
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+        ...outcome,
         inputTokens,
         cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
         outputTokens,
@@ -1024,7 +1043,9 @@ export async function llmMessages(
       ttftMs: latencyMs,
       outcome: 'success',
       callType,
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
+      ...outcome,
     }).catch(() => {});
 
     // llmMessages never called handleProviderResult before Task 7 (no provider.degraded/.recovered
@@ -1052,6 +1073,7 @@ export async function llmMessages(
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
       callType,
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
     }).catch(() => {});
     throw err;
