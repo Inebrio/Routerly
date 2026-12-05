@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "runs over (tokens)",
+        "cacheRewrite": "cache rewrite",
         "thinkingStripped": "thinking stripped",
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Calls compacted",
           "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "summaryCost": "Summary cost",
+          "cacheRewrites": "Cache rewrites"
         },
         "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       },
@@ -2455,6 +2458,7 @@
         "always": "Policies run on every request."
       },
       "modeDefault": "Default: Only if needed.",
+      "cacheHint": "This router inhibits cache rewrites: on models with prompt cache the compactor runs only over {{value}}% of the context window.",
       "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Context window",
         "target": "Target",
         "tokens": "Tokens before → after",
+        "cacheRewrite": "Cache rewrite",
         "step": "Step",
         "noSteps": "No compaction step ran.",
         "summaryModel": "Summary model",

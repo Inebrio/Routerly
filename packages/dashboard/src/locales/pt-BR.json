@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "atua acima de (tokens)",
+        "cacheRewrite": "reescrita do cache",
         "thinkingStripped": "pensando removido",
         "summaryModel": "modelo de resumo",
         "summaryCost": "custo do resumo",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Chamadas compactadas",
           "tokensSaved": "Tokens economizados",
-          "summaryCost": "Custo do resumo"
+          "summaryCost": "Custo do resumo",
+          "cacheRewrites": "Reescritas do cache"
         },
         "hint": "Tokens removidos de requisições que não cabiam na janela do modelo. O custo do resumo é referente às chamadas de sumarização feitas pelo próprio compactador; resumos em cache não custam nada."
       },
@@ -2455,6 +2458,7 @@
         "always": "As políticas são executadas em toda requisição."
       },
       "modeDefault": "Padrão: Somente se necessário.",
+      "cacheHint": "Este roteador impede a reescrita do cache: nos modelos com cache de prompt o compactador só atua acima de {{value}}% da janela de contexto.",
       "targetHint": "Padrão {{value}}. A compactação para quando a requisição fica abaixo desta parte da janela.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Janela de contexto",
         "target": "Target",
         "tokens": "Tokens antes → depois",
+        "cacheRewrite": "Reescrita do cache",
         "step": "Step",
         "noSteps": "Nenhuma etapa de compactação executada.",
         "summaryModel": "Modelo de resumo",

@@ -117,8 +117,10 @@ function computeCompactorSavings(
 ): NonNullable<SavingsSummary['compactor']> {
   let calls = 0;
   let tokensSaved = 0;
+  let cacheRewrites = 0;
   for (const r of compared) {
     const c = r.compactor;
+    if (c?.cacheRewrite) cacheRewrites += 1;
     if (c?.outcome !== 'compacted' && c?.outcome !== 'target-missed') continue;
     calls += 1;
     tokensSaved += Math.max(0, c.tokensBefore - c.tokensAfter);
@@ -126,7 +128,7 @@ function computeCompactorSavings(
   const summaryCostUsd = records
     .filter(r => r.callType === 'compaction' && r.outcome === 'success')
     .reduce((sum, r) => sum + (r.cost ?? 0), 0);
-  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd) };
+  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd), cacheRewrites };
 }
 
 /**

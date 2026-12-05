@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "kjører over (tokener)",
+        "cacheRewrite": "omskriving av hurtigbuffer",
         "thinkingStripped": "tanke fjernet",
         "summaryModel": "sammendrag modell",
         "summaryCost": "sammendrag kostnad",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Forespørsler komprimert",
           "tokensSaved": "Tokens spart",
-          "summaryCost": "Sammendragskostnad"
+          "summaryCost": "Sammendragskostnad",
+          "cacheRewrites": "Omskrivinger av hurtigbuffer"
         },
         "hint": "Tokens fjernet fra forespørsler som ikke passet i modellens vindu. Sammendragskostnaden er hva komprimatorens egne oppsummeringskall kostet; en bufret oppsummering koster ingenting."
       },
@@ -2455,6 +2458,7 @@
         "always": "Retningslinjene kjøres på hver forespørsel."
       },
       "modeDefault": "Standard: Bare ved behov.",
+      "cacheHint": "Denne ruteren hindrer omskriving av hurtigbufferen: på modeller med promptbuffer kjører komprimeringen bare over {{value}} % av kontekstvinduet.",
       "targetHint": "Standard {{value}}. Kompakteringen stopper når forespørselen er under denne andelen av vinduet.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Kontekstvindu",
         "target": "Target",
         "tokens": "Tokens før → etter",
+        "cacheRewrite": "Omskriving av hurtigbuffer",
         "step": "Step",
         "noSteps": "Ingen komprimeringssteg ble utført.",
         "summaryModel": "Oppsummeringsmodell",

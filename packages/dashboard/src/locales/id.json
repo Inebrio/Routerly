@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "berjalan di atas (token)",
+        "cacheRewrite": "penulisan ulang cache",
         "thinkingStripped": "pemikiran dipotong",
         "summaryModel": "model ringkasan",
         "summaryCost": "biaya ringkasan",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Panggilan yang dikecilkan",
           "tokensSaved": "Token yang disimpan",
-          "summaryCost": "Biaya ringkasan"
+          "summaryCost": "Biaya ringkasan",
+          "cacheRewrites": "Penulisan ulang cache"
         },
         "hint": "Token yang dihapus dari permintaan yang tidak muat dalam jendela model. Biaya ringkasan adalah biaya panggilan ringkasan kompaktor sendiri; ringkasan yang di-cache tidak dikenai biaya."
       },
@@ -2455,6 +2458,7 @@
         "always": "Kebijakan dijalankan pada setiap permintaan."
       },
       "modeDefault": "Default: Hanya jika perlu.",
+      "cacheHint": "Router ini mencegah penulisan ulang cache: pada model dengan cache prompt, pemadat hanya berjalan di atas {{value}}% jendela konteks.",
       "targetHint": "Default {{value}}. Pemadatan berhenti setelah permintaan berada di bawah porsi jendela ini.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Jendela konteks",
         "target": "Target",
         "tokens": "Token sebelum → sesudah",
+        "cacheRewrite": "Penulisan ulang cache",
         "step": "Step",
         "noSteps": "Tidak ada langkah pemadatan yang dijalankan.",
         "summaryModel": "Model ringkasan",

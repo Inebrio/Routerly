@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "e fölött fut (token)",
+        "cacheRewrite": "gyorsítótár-átírás",
         "thinkingStripped": "gondolkodás eltávolítva",
         "summaryModel": "összefoglaló modell",
         "summaryCost": "összefoglaló költség",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Tömörített hívások",
           "tokensSaved": "Megspórolt tokenek",
-          "summaryCost": "Összegző költség"
+          "summaryCost": "Összegző költség",
+          "cacheRewrites": "Gyorsítótár-átírások"
         },
         "hint": "Azok a tokenek, amelyeket a modell ablakába nem férő kérésekből eltávolítottunk. Az összegző költség a tömörítő saját összefoglaló hívásainak díja; egy tárolt összefoglaló semmibe sem kerül."
       },
@@ -2455,6 +2458,7 @@
         "always": "A szabályzatok minden kérésnél futnak."
       },
       "modeDefault": "Alapértelmezés: csak ha szükséges.",
+      "cacheHint": "Ez az útválasztó tiltja a gyorsítótár átírását: a promptgyorsítótárral rendelkező modelleknél a tömörítő csak a kontextusablak {{value}}%-a fölött fut.",
       "targetHint": "Alapértelmezés: {{value}}. A tömörítés leáll, amint a kérés az ablaknak e hányada alá kerül.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Kontekstmennyiség",
         "target": "Target",
         "tokens": "Tokenek előtte → utána",
+        "cacheRewrite": "Gyorsítótár-átírás",
         "step": "Step",
         "noSteps": "Nem történt tömörítés.",
         "summaryModel": "Összefoglaló modell",

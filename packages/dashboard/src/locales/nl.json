@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "draait boven (tokens)",
+        "cacheRewrite": "cache herschreven",
         "thinkingStripped": "denkt gestript",
         "summaryModel": "samenvattingsmodel",
         "summaryCost": "samenvattingskosten",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Ingekrompen oproepen",
           "tokensSaved": "Tokens bespaard",
-          "summaryCost": "Samenvattingskosten"
+          "summaryCost": "Samenvattingskosten",
+          "cacheRewrites": "Cacheherschrijvingen"
         },
         "hint": "Tokens verwijderd uit verzoeken die niet in het modelvenster pasten. De samenvattingskosten zijn de kosten van de samenvattingsoproepen van de compactor zelf; een gecachte samenvatting kost niets."
       },
@@ -2455,6 +2458,7 @@
         "always": "Beleidsregels draaien bij elk verzoek."
       },
       "modeDefault": "Standaard: Alleen indien nodig.",
+      "cacheHint": "Deze router verhindert dat de cache wordt herschreven: bij modellen met promptcache draait de compactor pas boven {{value}}% van het contextvenster.",
       "targetHint": "Standaard {{value}}. Compactie stopt zodra het verzoek onder dit aandeel van het venster zit.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Contextvenster",
         "target": "Target",
         "tokens": "Tokens voor → na",
+        "cacheRewrite": "Cache herschreven",
         "step": "Step",
         "noSteps": "Er is geen compactiestap uitgevoerd.",
         "summaryModel": "Samenvattingsmodel",

@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "rulează peste (tokeni)",
+        "cacheRewrite": "rescriere cache",
         "thinkingStripped": "gândire redusă",
         "summaryModel": "model de rezumat",
         "summaryCost": "cost de rezumat",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Apeluri compactate",
           "tokensSaved": "Tokeni economisiți",
-          "summaryCost": "Cost sumar"
+          "summaryCost": "Cost sumar",
+          "cacheRewrites": "Rescrieri ale cache-ului"
         },
         "hint": "Tokeni eliminați din cereri care nu încăpeau în fereastra modelului. Costul sumar este cel al apelurilor de sumarizare proprii compactorului; un sumar în memorie cache nu costă nimic."
       },
@@ -2455,6 +2458,7 @@
         "always": "Politicile rulează la fiecare cerere."
       },
       "modeDefault": "Implicit: Doar dacă este nevoie.",
+      "cacheHint": "Acest router împiedică rescrierea cache-ului: la modelele cu cache de prompturi, compactorul rulează doar peste {{value}}% din fereastra de context.",
       "targetHint": "Implicit {{value}}. Compactarea se oprește când cererea scade sub această parte din fereastră.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Fereastra de context",
         "target": "Target",
         "tokens": "Tokeni înainte → după",
+        "cacheRewrite": "Rescriere a cache-ului",
         "step": "Step",
         "noSteps": "Nu a rulat nicio etapă de compactare.",
         "summaryModel": "Model rezumat",

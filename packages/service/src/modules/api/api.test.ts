@@ -3240,7 +3240,7 @@ describe('GET /api/usage', () => {
 
     it('always carries a compactor block, zeros when nothing was compacted', async () => {
       const b = await get('savings=1')
-      expect(b.savings.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0 })
+      expect(b.savings.compactor).toEqual({ calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 0 })
     })
 
     it('reports compactor calls, tokens saved and summary cost, apart from the optimizers', async () => {
@@ -3251,7 +3251,7 @@ describe('GET /api/usage', () => {
           { id: 'u3', timestamp: now, routerId: 'p1', modelId: 'cheap', inputTokens: 500, outputTokens: 50, cost: 0.0007, outcome: 'success', callType: 'compaction', latencyMs: 300 },
         ],
       })
-      expect(b.savings.compactor).toEqual({ calls: 1, tokensSaved: 4000, summaryCostUsd: 0.0007 })
+      expect(b.savings.compactor).toEqual({ calls: 1, tokensSaved: 4000, summaryCostUsd: 0.0007, cacheRewrites: 0 })
       expect(b.savings.comparedCalls).toBe(1) // the summary call is Routerly overhead, not client workload
       expect(b.savings.optimizers).toEqual([])
     })
@@ -8364,6 +8364,39 @@ describe('GET /api/usage/:id — router:promotion-guard entry', () => {
 
   it('is refused without report:read', async () => {
     expect((await read(['router:read'])).statusCode).toBe(403)
+  })
+})
+
+// ─── GET /api/usage — compactor cache rewrite (ROUT-1069) ────────────────────
+
+describe('GET /api/usage — compactor cache rewrite', () => {
+  const compactor = { modelId: 'a/m', contextWindow: 1000, target: 400, tokensBefore: 950, tokensAfter: 300, outcome: 'compacted', steps: [], promptCache: 'protected', cacheRewrite: true }
+  const record = { id: 'c1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'a/m', cost: 0, outcome: 'success', callType: 'completion', inputTokens: 1, outputTokens: 1, latencyMs: 1, compactor }
+
+  async function read(permissions: string[], url: string) {
+    const user = { id: 'cr-id', email: 'cr@example.com', passwordHash: 'h', roleId: 'cr', routerIds: ['p1'] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'cr-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'cr', name: 'CR', permissions }]
+      if (t === 'usage') return [record]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it('gives a reader with report:read the rewrite on the record and in the savings', async () => {
+    expect((await read(['report:read'], '/api/usage/c1')).json().compactor).toEqual(compactor)
+    const list = (await read(['report:read'], '/api/usage?period=all&savings=1')).json()
+    expect(list.records[0].compactor).toMatchObject({ cacheRewrite: true, promptCache: 'protected' })
+    expect(list.savings.compactor).toHaveProperty('cacheRewrites')
+  })
+
+  it.each([['/api/usage/c1'], ['/api/usage?period=all&savings=1']])('is refused without report:read (%s)', async (url) => {
+    expect((await read(['router:read'], url)).statusCode).toBe(403)
   })
 })
 

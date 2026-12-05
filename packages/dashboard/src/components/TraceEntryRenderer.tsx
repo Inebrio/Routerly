@@ -915,6 +915,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
               : e.details?.estimatedTokens != null ? [[t('common.trace.compactor.estimated'), String(e.details.estimatedTokens)] as [string, React.ReactNode]] : []),
             ...(e.details?.thinkingStripped ? [[t('common.trace.compactor.thinkingStripped'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
+            ...(e.details?.promptCache
+              ? [[t('common.trace.optimizerCache.title'), t(`common.trace.optimizerCache.mode.${e.details.promptCache === 'rewrite' ? 'rewrite' : 'protected'}`)] as [string, React.ReactNode]]
+              : []),
+            ...(e.details?.triggerTokens != null ? [[t('common.trace.compactor.triggerTokens'), String(e.details.triggerTokens)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reusedMessages ? [[t('common.trace.optimizerCache.reused'), String(e.details.reusedMessages)] as [string, React.ReactNode]] : []),
+            ...(e.details?.cacheRewrite ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
             ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
           {e.details?.summary && (

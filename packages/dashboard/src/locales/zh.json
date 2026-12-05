@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "触发阈值（令牌）",
+        "cacheRewrite": "缓存重写",
         "thinkingStripped": "思考内容已剥离",
         "summaryModel": "摘要模型",
         "summaryCost": "摘要成本",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "压缩调用次数",
           "tokensSaved": "节省的 tokens",
-          "summaryCost": "摘要成本"
+          "summaryCost": "摘要成本",
+          "cacheRewrites": "缓存重写次数"
         },
         "hint": "从不符合模型窗口的请求中删除的 tokens。摘要成本是压缩器自身摘要调用的费用；缓存摘要不计费。"
       },
@@ -2455,6 +2458,7 @@
         "always": "每个请求都运行策略。"
       },
       "modeDefault": "默认：仅在需要时。",
+      "cacheHint": "此路由器禁止重写缓存：对于支持提示缓存的模型，仅当超过上下文窗口的 {{value}}% 时才运行压缩器。",
       "targetHint": "默认 {{value}}。请求低于窗口的这一比例后，压缩即停止。",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "上下文窗口",
         "target": "Target",
         "tokens": "Token 前 → 后",
+        "cacheRewrite": "缓存重写",
         "step": "Step",
         "noSteps": "未运行任何压缩步骤。",
         "summaryModel": "摘要模型",

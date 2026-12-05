@@ -161,6 +161,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
               steps: compactorSteps.length,
               applied: compactorSteps.filter((e) => e.details.outcome === 'applied').length,
               savedTokens: Math.max(0, compactorBefore - compactorAfter),
+              ...(lastCheck.details.cacheRewrite === true ? { cacheRewrite: true } : {}),
             },
           }
         : {}),

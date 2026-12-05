@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
+import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
@@ -1802,7 +1802,16 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
   return cfg;
 }
 
-function printCompactor(cfg: CompactorConfig | undefined): void {
+/** What a compaction does to the prompt cache on this router (ROUT-1069). Undefined while mode is `never`. */
+function compactorCacheLine(cfg: CompactorConfig, inhibited: boolean): string | undefined {
+  if (cfg.mode === 'never') return undefined;
+  if (!inhibited) return 'rewrites allowed: a compaction drops the cached prefix (inhibit with router edit --no-allow-cache-rewrites)';
+  if (cfg.mode === 'if-needed') return 'rewrites inhibited: mode if-needed already waits for the context limit';
+  const percent = Math.max(cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
+  return `rewrites inhibited: on models with prompt cache, compacts only over ${percent}% of the context window`;
+}
+
+function printCompactor(cfg: CompactorConfig | undefined, inhibitCacheRewrites?: boolean): void {
   if (!cfg) {
     console.log('Compactor not configured (mode never, context check on)');
     return;
@@ -1811,7 +1820,9 @@ function printCompactor(cfg: CompactorConfig | undefined): void {
   console.log(`  ${label('State:')}${cfg.enabled ? chalk.green('on') : chalk.yellow('off (saved configuration kept, router runs without compactor)')}`);
   console.log(`  ${label('Mode:')}${cfg.mode}`);
   console.log(`  ${label('Context check:')}${cfg.contextCheck === false ? chalk.yellow('off') : 'on'}`);
-  console.log(`  ${label('Target:')}${cfg.targetPercent ?? 80}% of the context window`);
+  console.log(`  ${label('Target:')}${cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT}% of the context window`);
+  const cache = compactorCacheLine(cfg, inhibitCacheRewrites === true);
+  if (cache) console.log(`  ${label('Prompt cache:')}${cache}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
@@ -1861,7 +1872,7 @@ Examples:
           return;
         }
         console.log(chalk.bold(`\nCompactor — ${router.name}`));
-        printCompactor(router.compactor);
+        printCompactor(router.compactor, router.inhibitCacheRewrites);
         console.log('');
       } catch (err) {
         cliFail(`Error: ${(err as Error).message}`);

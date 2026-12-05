@@ -644,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "chạy khi vượt (token)",
+        "cacheRewrite": "ghi lại bộ nhớ đệm",
         "thinkingStripped": "đang suy nghĩ, đã loại bỏ",
         "summaryModel": "mô hình tóm tắt",
         "summaryCost": "chi phí tóm tắt",
@@ -1951,7 +1953,8 @@
         "columns": {
           "calls": "Cuộc gọi đã nén",
           "tokensSaved": "Token được tiết kiệm",
-          "summaryCost": "Chi phí tổng hợp"
+          "summaryCost": "Chi phí tổng hợp",
+          "cacheRewrites": "Số lần ghi lại bộ nhớ đệm"
         },
         "hint": "Các token bị loại bỏ khỏi yêu cầu không vừa cửa sổ mô hình. Chi phí tổng hợp là phí cho các cuộc gọi tóm tắt do bộ nén thực hiện; một tóm tắt đã lưu không tốn phí."
       },
@@ -2455,6 +2458,7 @@
         "always": "Chính sách chạy ở mọi yêu cầu."
       },
       "modeDefault": "Mặc định: Chỉ khi cần.",
+      "cacheHint": "Router này chặn việc ghi lại bộ nhớ đệm: với các mô hình có bộ nhớ đệm prompt, bộ nén chỉ chạy khi vượt {{value}}% cửa sổ ngữ cảnh.",
       "targetHint": "Mặc định {{value}}. Việc nén dừng khi yêu cầu nhỏ hơn tỷ lệ này của cửa sổ.",
       "policy": {
         "clear-tool-results": {
@@ -3728,6 +3732,7 @@
         "window": "Cửa sổ ngữ cảnh",
         "target": "Target",
         "tokens": "Token trước → sau",
+        "cacheRewrite": "Ghi lại bộ nhớ đệm",
         "step": "Step",
         "noSteps": "Không có bước nén nào được thực thi.",
         "summaryModel": "Mô hình tóm tắt",

@@ -588,6 +588,41 @@ describe('forwardAnthropicApiKey upstream failure', () => {
   })
 })
 
+describe('onAccepted: the lane hears of a 2xx before the client gets the answer (ROUT-1069)', () => {
+  const keyModel: ModelConfig = { ...oauthModel, id: 'anthropic/claude-haiku-4-5', provider: 'anthropic' }
+
+  async function run(forward: typeof forwardAnthropicOAuth, model: ModelConfig, status: number) {
+    const order: string[] = []
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(
+      new ReadableStream({ pull(c) { order.push('body'); c.enqueue(new TextEncoder().encode('{"type":"message"}')); c.close() } }, { highWaterMark: 0 }),
+      { status, headers: { 'content-type': 'application/json' } },
+    )))
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.post('/v1/messages', async (req, reply) => {
+      const sent = await forward(req, reply, model, { attribution, onAccepted: () => order.push('accepted') })
+      if (!reply.sent) return reply.code(299).send('not answered by the forwarder')
+      return sent
+    })
+    await app.ready()
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","messages":[]}' })
+    await app.close()
+    vi.unstubAllGlobals()
+    return order
+  }
+
+  for (const [name, forward, model] of [['OAuth', forwardAnthropicOAuth, oauthModel], ['API key', forwardAnthropicApiKey, keyModel]] as const) {
+    it(`${name}: called once, before the body is relayed`, async () => {
+      expect(await run(forward, model, 200)).toEqual(['accepted', 'body'])
+    })
+
+    it(`${name}: not called on a failure`, async () => {
+      expect(await run(forward, model, 500)).not.toContain('accepted')
+    })
+  }
+})
+
 describe('pass-through usage records of requests with tools (ROUT-1128)', () => {
   const tools = '[{"name":"f","input_schema":{"type":"object"}}]'
 
