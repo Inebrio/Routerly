@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
@@ -1483,6 +1483,63 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
   });
 });
 
+describe('TraceEntryRenderer — router:fallback (ROUT-1066)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'router:fallback', details });
+  const base = { strategy: 'next-best', model: 'anthropic/claude-sonnet', reason: 'HTTP 429' };
+  const box = (details: Record<string, unknown>) => {
+    const { container } = render(<TraceEntryRenderer entry={entry({ ...base, ...details })} />);
+    return container.textContent ?? '';
+  };
+  afterEach(() => cleanup());
+
+  it.each([
+    ['next', 'Try the next model'],
+    ['abort', 'Stop here'],
+    ['exhausted', 'No other model to try'],
+    ['retry', 'Retry the same model'],
+  ])('says in words what happens after the failure (%s), with no raw key', (action, words) => {
+    const text = box({ action });
+    expect(text).toContain(words);
+    expect(text).toContain('anthropic/claude-sonnet');
+    expect(text).toContain('HTTP 429');
+    expect(text).toContain('Next best model');
+    expect(text).not.toMatch(/router:fallback|quotaModel|next-best|common\.trace|profiles\.form/);
+  });
+
+  it('the quota badge appears only when the trace says the next model draws on a quota', () => {
+    expect(box({ action: 'next', quotaModel: true })).toContain('Fallback onto a quota model');
+    cleanup();
+    expect(box({ action: 'next', quotaModel: false })).not.toContain('quota');
+    cleanup();
+    expect(box({ action: 'next' })).not.toContain('quota');
+  });
+
+  it('a retry shows its number and wait; a reason with no detail reads «not specified»', () => {
+    const text = box({ action: 'retry', strategy: 'retry-after-cooldown', retry: 2, waitMs: 2000, reason: 'error' });
+    expect(text).toContain('Retry after cooldown');
+    expect(text).toContain('2000 ms');
+    expect(text).toContain('not specified');
+    expect(text).toMatch(/Retry number\s*2/);
+  });
+
+  it('values written by another version are shown as they are, never as a translation key', () => {
+    const text = box({ action: 'teleport', strategy: 'coin-toss' });
+    expect(text).toContain('teleport');
+    expect(text).toContain('coin-toss');
+    expect(text).not.toContain('common.trace');
+  });
+
+  it('is translated, quota badge included', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      const text = box({ action: 'next', quotaModel: true });
+      expect(text).toContain('Ripiego su modello a quota');
+      expect(text).toContain('Passa al modello successivo');
+      expect(text).toContain('Modello migliore successivo');
+    } finally { cleanup(); await i18n.changeLanguage('en'); }
+  });
+});
+
 describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
   it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
     render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
@@ -1492,6 +1549,14 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
     cleanup();
     render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
     expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+
+  it('names the model, and shows an unknown reason as it is rather than a key (ROUT-1066)', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'from_the_future' } }} />);
+    expect(container.textContent).toContain('deepseek/m');
+    expect(container.textContent).toContain('from_the_future');
+    expect(container.textContent).not.toContain('common.trace');
   });
 });
 

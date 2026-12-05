@@ -794,6 +794,23 @@
         "noCeiling": "Model yang diminta tidak memiliki harga: tidak ada model yang dikecualikan.",
         "excluded": "Dikecualikan karena lebih mahal",
         "keptUnknown": "Dipertahankan, harga tidak diketahui (tidak dapat dibandingkan)"
+      },
+      "fallback": {
+        "title": "Pengalihan cadangan",
+        "failedModel": "Model yang gagal",
+        "decision": "Langkah berikutnya",
+        "strategy": "Strategi",
+        "reason": "Alasan",
+        "retry": "Percobaan ulang ke",
+        "wait": "Jeda",
+        "unspecified": "tidak disebutkan",
+        "quota": "Dialihkan ke model berbasis kuota",
+        "action": {
+          "retry": "Coba ulang model yang sama",
+          "next": "Coba model berikutnya",
+          "abort": "Berhenti di sini",
+          "exhausted": "Tidak ada model lain untuk dicoba"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3740,7 +3757,8 @@
       "cost": "Cost",
       "gateway": "Gerbang",
       "anonymous": "Anonim",
-      "byUser": "Token pribadi"
+      "byUser": "Token pribadi",
+      "quotaFallback": "Dialihkan ke kuota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4148,7 +4166,7 @@
             "description": "Tunggu 2 detik dan coba ulang model yang sama, maksimal dua kali per permintaan, lalu lanjutkan ke model berikutnya. Model yang berada dalam cooldown menurut kebijakan „$t(common.routingPolicies.labels.health)” tidak dicoba ulang."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Batalkan",
             "description": "Berhenti pada kegagalan pertama dan kembalikan kesalahan penyedia."
           }
         }

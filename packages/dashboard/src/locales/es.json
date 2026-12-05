@@ -794,6 +794,23 @@
         "noCeiling": "El modelo solicitado no tiene precio: no se excluyó ningún modelo.",
         "excluded": "Excluidos porque cuestan más",
         "keptUnknown": "Conservados, precio desconocido (no comparables)"
+      },
+      "fallback": {
+        "title": "Cambio de respaldo",
+        "failedModel": "Modelo que falló",
+        "decision": "Siguiente paso",
+        "strategy": "Estrategia",
+        "reason": "Motivo",
+        "retry": "Número de reintento",
+        "wait": "Espera",
+        "unspecified": "no especificado",
+        "quota": "Cambio a un modelo con cuota",
+        "action": {
+          "retry": "Reintentar el mismo modelo",
+          "next": "Probar el siguiente modelo",
+          "abort": "Detenerse aquí",
+          "exhausted": "No hay otro modelo que probar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3740,7 +3757,8 @@
       "cost": "Cost",
       "gateway": "Pasarela",
       "anonymous": "Anónimo",
-      "byUser": "Token personal"
+      "byUser": "Token personal",
+      "quotaFallback": "Respaldo con cuota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4148,7 +4166,7 @@
             "description": "Esperar 2 segundos y reintentar el mismo modelo, como máximo dos veces por solicitud, luego pasar al siguiente modelo. No se reintentan los modelos que la política «$t(common.routingPolicies.labels.health)» ha puesto en enfriamiento."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interrumpir",
             "description": "Detenerse en el primer fallo y devolver el error del proveedor."
           }
         }

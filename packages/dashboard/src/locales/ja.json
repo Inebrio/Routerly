@@ -794,6 +794,23 @@
         "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
         "excluded": "より高価なため除外",
         "keptUnknown": "価格不明のため残したモデル（比較できません）"
+      },
+      "fallback": {
+        "title": "フォールバック処理",
+        "failedModel": "失敗したモデル",
+        "decision": "次の対応",
+        "strategy": "方式",
+        "reason": "理由",
+        "retry": "再試行回数",
+        "wait": "待機時間",
+        "unspecified": "指定なし",
+        "quota": "クォータモデルへのフォールバック",
+        "action": {
+          "retry": "同じモデルを再試行",
+          "next": "次のモデルを試行",
+          "abort": "ここで停止",
+          "exhausted": "試せるモデルは他にありません"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3740,7 +3757,8 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン"
+      "byUser": "個人トークン",
+      "quotaFallback": "クォータへのフォールバック"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4148,7 +4166,7 @@
             "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "最初の失敗で停止しプロバイダーエラーを返します。"
           }
         }

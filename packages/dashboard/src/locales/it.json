@@ -794,6 +794,23 @@
         "noCeiling": "Il modello richiesto non ha un prezzo: nessun modello è stato escluso.",
         "excluded": "Esclusi perché costano di più",
         "keptUnknown": "Mantenuti, prezzo non noto (non confrontabili)"
+      },
+      "fallback": {
+        "title": "Ripiego",
+        "failedModel": "Modello fallito",
+        "decision": "Passo successivo",
+        "strategy": "Strategia",
+        "reason": "Motivo",
+        "retry": "Tentativo",
+        "wait": "Attesa",
+        "unspecified": "non specificato",
+        "quota": "Ripiego su modello a quota",
+        "action": {
+          "retry": "Riprova lo stesso modello",
+          "next": "Passa al modello successivo",
+          "abort": "Si ferma qui",
+          "exhausted": "Nessun altro modello da provare"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3779,7 +3796,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonimo",
-      "byUser": "Token personale"
+      "byUser": "Token personale",
+      "quotaFallback": "Ripiego su quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4187,7 +4205,7 @@
             "description": "Attendi 2 secondi e riprova lo stesso modello, massimo due volte per richiesta, poi passa al modello successivo. I modelli messi in cooldown dalla policy «$t(common.routingPolicies.labels.health)» non vengono riprovati."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interrompi",
             "description": "Interrompi al primo fallimento e restituisci l'errore del provider."
           }
         }

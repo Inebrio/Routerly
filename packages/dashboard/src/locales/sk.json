@@ -794,6 +794,23 @@
         "noCeiling": "Požadovaný model nemá cenu: žiadny model nebol vynechaný.",
         "excluded": "Vynechané, pretože stoja viac",
         "keptUnknown": "Ponechané, cena neznáma (nemožno porovnať)"
+      },
+      "fallback": {
+        "title": "Náhradná voľba",
+        "failedModel": "Model, ktorý zlyhal",
+        "decision": "Ďalší krok",
+        "strategy": "Stratégia",
+        "reason": "Dôvod",
+        "retry": "Číslo opakovania",
+        "wait": "Čakanie",
+        "unspecified": "neuvedené",
+        "quota": "Prechod na model s kvótou",
+        "action": {
+          "retry": "Zopakovať ten istý model",
+          "next": "Skúsiť ďalší model",
+          "abort": "Tu skončiť",
+          "exhausted": "Žiadny ďalší model na vyskúšanie"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3740,7 +3757,8 @@
       "cost": "Cost",
       "gateway": "Brána",
       "anonymous": "Anonymný",
-      "byUser": "Osobný token"
+      "byUser": "Osobný token",
+      "quotaFallback": "Prechod na kvótu"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4148,7 +4166,7 @@
             "description": "Počkajte 2 sekundy a opakujte rovnaký model, najviac dvakrát na požiadavku, potom prejdite na ďalší model. Modely, ktoré politika „$t(common.routingPolicies.labels.health)“ dala do časového odstupu, sa neopakujú."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Prerušiť",
             "description": "Zastaví sa pri prvej chybe a vráti chybu poskytovateľa."
           }
         }

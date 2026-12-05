@@ -794,6 +794,23 @@
         "noCeiling": "Walang presyo ang hiniling na modelo: walang modelong inalis.",
         "excluded": "Inalis dahil mas mahal",
         "keptUnknown": "Pinanatili, hindi alam ang presyo (hindi maihahambing)"
+      },
+      "fallback": {
+        "title": "Paglipat sa reserba",
+        "failedModel": "Modelong pumalya",
+        "decision": "Susunod na hakbang",
+        "strategy": "Estratehiya",
+        "reason": "Dahilan",
+        "retry": "Bilang ng pag-ulit",
+        "wait": "Paghihintay",
+        "unspecified": "hindi tinukoy",
+        "quota": "Paglipat sa modelong may quota",
+        "action": {
+          "retry": "Subukang muli ang parehong modelo",
+          "next": "Subukan ang susunod na modelo",
+          "abort": "Huminto rito",
+          "exhausted": "Wala nang ibang modelong masusubukan"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3740,7 +3757,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
-      "byUser": "Personal na token"
+      "byUser": "Personal na token",
+      "quotaFallback": "Paglipat sa quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4148,7 +4166,7 @@
             "description": "Maghintay ng 2 segundo at subukang muli ang parehong modelo, hanggang dalawang beses sa bawat kahilingan, pagkatapos ay lumipat sa susunod na modelo. Ang mga modelong inilagay ng patakarang \"$t(common.routingPolicies.labels.health)\" sa cooldown ay hindi muling sinusubukan."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Itigil",
             "description": "Itigil sa unang pagkabigo at ibalik ang error ng provider."
           }
         }
