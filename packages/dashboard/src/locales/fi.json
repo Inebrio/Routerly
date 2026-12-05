@@ -696,7 +696,12 @@
           "no_usable_window": "ei vertailtavaa ikkunaa"
         },
         "score": "Pisteet",
-        "confidence": "Luottamus"
+        "confidence": "Luottamus",
+        "comparedPrice": "Verrattu hinta",
+        "priceFrom": "Hinnan lähde",
+        "fromQuotaCost": "yhteyden vastaava hinta",
+        "fromModel": "mallin hinta",
+        "fromProvider": "julkinen hinta: {{provider}}"
       },
       "decisionCode": {
         "no_model": "päätösmallia ei ole määritetty",
@@ -2670,6 +2675,18 @@
         "auto": "Automaattinen",
         "yes": "Kyllä",
         "no": "Ei"
+      },
+      "quotaCost": {
+        "title": "Vastaava hinta",
+        "hint": "Vain halvin-käytäntö käyttää tätä. Tyhjä: kunkin mallin julkinen API-hinta.",
+        "input": "Syöte, USD / 1M tokenia",
+        "output": "Tuloste, USD / 1M tokenia",
+        "placeholder": "listahinta",
+        "errors": {
+          "both": "Anna molemmat hinnat tai jätä molemmat tyhjiksi.",
+          "number": "Anna luku, joka on vähintään 0.",
+          "invalid": "Tarkista vastaava hinta lisäasetuksista."
+        }
       }
     },
     "tree": {

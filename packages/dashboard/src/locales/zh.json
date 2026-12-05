@@ -696,7 +696,12 @@
           "no_usable_window": "无可比较的窗口"
         },
         "score": "得分",
-        "confidence": "置信度"
+        "confidence": "置信度",
+        "comparedPrice": "比较所用价格",
+        "priceFrom": "价格来源",
+        "fromQuotaCost": "连接的等效成本",
+        "fromModel": "模型价格",
+        "fromProvider": "{{provider}} 的公开价格"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",
@@ -2670,6 +2675,18 @@
         "auto": "自动",
         "yes": "是",
         "no": "否"
+      },
+      "quotaCost": {
+        "title": "等效成本",
+        "hint": "仅供“最便宜策略”使用。留空：采用各模型的公开 API 价格。",
+        "input": "输入，每 100 万 token（USD）",
+        "output": "输出，每 100 万 token（USD）",
+        "placeholder": "标价",
+        "errors": {
+          "both": "请同时填写两个价格，或将两者都留空。",
+          "number": "请输入不小于 0 的数字。",
+          "invalid": "请检查高级设置中的等效成本。"
+        }
       }
     },
     "tree": {

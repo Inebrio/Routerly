@@ -563,6 +563,10 @@ Loads and tracks the provider's catalog models for a connection with `catalogSyn
 
 They also accept `quotaBased` (boolean): `true` makes the models of the connection quota models, `false` makes them pay-per-use even on a subscription provider; `null` on `PATCH` clears it back to automatic (decided by the provider and the declared windows). A non-boolean is `400`. Used by [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort).
 
+They also accept `quotaCost` (`{ "inputPerMillion": 15, "outputPerMillion": 75 }`, USD per 1M tokens): the [equivalent price](../concepts/routing.md#quota-cost) the `cheapest` policy compares for the quota models of the connection. Both numbers are required, `>= 0`, and no other key is accepted. On `PATCH` omit it to keep the stored value and send `null` to remove it (back to the public price of each model); on create `null` means none. It never changes recorded costs or budgets, and it is stored but unused on a pay-per-use connection. `GET /api/connections` returns it (`connections:read`); writing needs `connections:manage` (admin and operator; a viewer gets `403`).
+
+An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": "validation_failed", "message": "Invalid connection", "fields": [{ "path": "quotaCost.outputPerMillion", "message": "..." }] }` (until this release: `{ "error": { "formErrors", "fieldErrors" } }`).
+
 They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
 
 ### Catalog of a connection

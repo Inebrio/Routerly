@@ -696,7 +696,12 @@
           "no_usable_window": "karşılaştırılacak pencere yok"
         },
         "score": "Puan",
-        "confidence": "Güven"
+        "confidence": "Güven",
+        "comparedPrice": "Karşılaştırılan fiyat",
+        "priceFrom": "Fiyatın kaynağı",
+        "fromQuotaCost": "bağlantının eşdeğer maliyeti",
+        "fromModel": "model fiyatı",
+        "fromProvider": "{{provider}} herkese açık fiyatı"
       },
       "decisionCode": {
         "no_model": "yapılandırılmış karar modeli yok",
@@ -2670,6 +2675,18 @@
         "auto": "Otomatik",
         "yes": "Evet",
         "no": "Hayır"
+      },
+      "quotaCost": {
+        "title": "Eşdeğer maliyet",
+        "hint": "Yalnızca en ucuz ilkesi kullanır. Boş: her modelin herkese açık API fiyatı.",
+        "input": "Girdi, 1M token başına USD",
+        "output": "Çıktı, 1M token başına USD",
+        "placeholder": "liste fiyatı",
+        "errors": {
+          "both": "İki fiyatı da girin veya ikisini de boş bırakın.",
+          "number": "0 veya daha büyük bir sayı girin.",
+          "invalid": "Gelişmiş ayarlardaki eşdeğer maliyeti kontrol edin."
+        }
       }
     },
     "tree": {

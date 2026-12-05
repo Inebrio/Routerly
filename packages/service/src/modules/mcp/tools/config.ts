@@ -1,5 +1,7 @@
+import type { ProviderConnection } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
+import { connectionView } from './connection-view.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
 /** Read tools on the stored configuration. All of them go through the management API (management-client.ts). */
@@ -55,5 +57,20 @@ export const getProfileTool: McpToolEntry = {
     // "." and ".." survive encodeURIComponent and would walk the path.
     if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Profile not found: ${String(id)}`)
     return apiResult(await api.request('GET', `/api/profiles/${encodeURIComponent(id)}`))
+  },
+}
+
+export const listConnectionsTool: McpToolEntry = {
+  name: 'list_connections',
+  description:
+    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens compared by the cheapest policy; absent = the public price of each model). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  scope: 'read',
+  permission: 'connections:read',
+  requires: CONFIG_STORE,
+  async handler(_input, _authCtx, api) {
+    const res = await api.request('GET', '/api/connections')
+    if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
+    return jsonResult((res.body as ProviderConnection[]).map(connectionView))
   },
 }

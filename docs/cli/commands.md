@@ -198,6 +198,7 @@ routerly connections add --provider-id <id> [options]
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` policy compares for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
 | `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
@@ -234,6 +235,8 @@ credentials are preserved.
 |--------|-------------|
 | `--privacy <json\|@file>` | Replace the connection's [privacy claims](../concepts/privacy.md#claims) |
 | `--clear-privacy` | Remove them. Mutually exclusive with `--privacy` (exit 1) |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | Replace the [equivalent price](../concepts/routing.md#quota-cost). Both together, numbers `>= 0` (exit 1 otherwise, nothing sent) |
+| `--clear-quota-cost` | Remove it: `cheapest` uses the public price of each model again. Cannot be used with the two flags above |
 
 ```bash
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
@@ -242,7 +245,11 @@ routerly connections edit c1 --api-key sk-new
 routerly connections edit c1 --no-enabled   # ALL models of c1 leave routing; nothing is deleted; --enabled undoes it
 routerly connections edit c1 --privacy @privacy.json
 routerly connections edit c1 --clear-privacy
+routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
+routerly connections edit c1 --clear-quota-cost
 ```
+
+`connections show` prints «Equivalent price (cheapest)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
 
 ### `routerly connections sync`
 
@@ -3467,41 +3474,45 @@ your role holds its permission and its backing module is bootstrapped.
 routerly mcp tools
 ```
 ```
-┌──────────────────────────────┬───────┬────────────────────────┬───────────────┬─────────────┐
-│ Name                         │ Scope │ Module                 │ Permission    │ Tokens      │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ list_models                  │ read  │ catalog.registry       │ model:read    │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_model                    │ read  │ catalog.registry       │ model:read    │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ route_preview                │ read  │ routing.router         │ router:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_usage_summary            │ read  │ usage.tracker          │ report:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_budget_status            │ read  │ cost.budget            │ report:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_metrics_snapshot         │ read  │ observability.registry │ report:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_model_health             │ read  │ usage.tracker          │ report:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ list_routers                 │ read  │ config.store           │ router:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_router                   │ read  │ config.store           │ router:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_router_config            │ read  │ config.store           │ router:read   │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ list_profiles                │ read  │ config.store           │ profiles:read │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ get_profile                  │ read  │ config.store           │ profiles:read │ any         │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ create_router_token          │ write │ config.store           │ token:write   │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ toggle_model                 │ write │ config.store           │ router:write  │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ set_router_quota_last_resort │ write │ config.store           │ router:write  │ scoped only │
-├──────────────────────────────┼───────┼────────────────────────┼───────────────┼─────────────┤
-│ reorder_router_models        │ write │ config.store           │ router:write  │ scoped only │
-└──────────────────────────────┴───────┴────────────────────────┴───────────────┴─────────────┘
+┌──────────────────────────────┬───────┬────────────────────────┬────────────────────┬─────────────┐
+│ Name                         │ Scope │ Module                 │ Permission         │ Tokens      │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_models                  │ read  │ catalog.registry       │ model:read         │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model                    │ read  │ catalog.registry       │ model:read         │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ route_preview                │ read  │ routing.router         │ router:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_usage_summary            │ read  │ usage.tracker          │ report:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_budget_status            │ read  │ cost.budget            │ report:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_metrics_snapshot         │ read  │ observability.registry │ report:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model_health             │ read  │ usage.tracker          │ report:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_routers                 │ read  │ config.store           │ router:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router                   │ read  │ config.store           │ router:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router_config            │ read  │ config.store           │ router:read        │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_profiles                │ read  │ config.store           │ profiles:read      │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_profile                  │ read  │ config.store           │ profiles:read      │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_connections             │ read  │ config.store           │ connections:read   │ any         │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ create_router_token          │ write │ config.store           │ token:write        │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ toggle_model                 │ write │ config.store           │ router:write       │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_quota_last_resort │ write │ config.store           │ router:write       │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ reorder_router_models        │ write │ config.store           │ router:write       │ scoped only │
+├──────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_connection_quota_cost    │ write │ config.store           │ connections:manage │ scoped only │
+└──────────────────────────────┴───────┴────────────────────────┴────────────────────┴─────────────┘
 ```
 
 A role holding none of these permissions gets

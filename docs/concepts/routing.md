@@ -122,6 +122,27 @@ Selects the model with the lowest estimated cost for the current request. Estima
 
 **A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
 
+#### Quota models: the equivalent price {#quota-cost}
+
+A [quota model](#quota-models-last-quotalastresort) (a subscription such as `anthropic-oauth`) is included in a plan, so the catalog lists it at price 0. `cheapest` does not read that 0 as free: calling it spends a quota. For a quota model the price compared is, in order:
+
+| Order | Price | `costFrom` in the trace |
+|---|---|---|
+| 1 | The connection's `quotaCost` (`inputPerMillion`, `outputPerMillion`), when set. `0` and `0` means free, because you said so | `quotaCost` |
+| 2 | The price of the model, when above 0 (for example a quota-based connection of a pay-per-use provider) | `model` |
+| 3 | The public pay-per-use price of the same upstream model: `anthropic-oauth` reads `anthropic`, `openai-oauth` reads `openai`, from the catalog the service holds, then from the provider list shipped with it | `model`, with `priceProvider` |
+| 4 | None found (`github-copilot` has no pay-per-use twin): neutral score 0.5 and `priceUnknown: true` | absent |
+
+Every model of one connection gets the same `quotaCost`. Pay-per-use models, and connections with `quotaBased: false`, are compared on their own price as described above. The trace row of a quota model carries `detail.costFrom`, `detail.pricePerMillion` (the average compared) and `detail.priceProvider`.
+
+`quotaCost` is read **only** by `cheapest`. Recorded costs, budgets, usage, savings and the other policies still use the price of the model.
+
+Set it with the dashboard (connection form, **Advanced settings** under *Quota-based models*), `routerly connections add|edit --quota-cost-input 15 --quota-cost-output 75` (`--clear-quota-cost` removes it), `PATCH /api/connections/:id` or the MCP tool `set_connection_quota_cost`. All writes need `connections:manage`.
+
+:::note Upgrading
+Until this release `cheapest` treated subscription models as free, so they won on cost. They are now compared at the public price without any setting. To get the old ranking back for a connection, set its equivalent price to `0` and `0`.
+:::
+
 **Use when:** cost control is the primary concern.
 
 ### `health`
@@ -597,7 +618,7 @@ With it on, the quota models go after the other candidates, the same way as demo
 
 A connection can state the fact itself with `quotaBased` (`routerly connections edit <name> --quota-based | --no-quota-based | --clear-quota-based`, or the **Quota-based models** choice in the connection form): `true` makes its models quota models, `false` makes them pay-per-use even on a subscription provider. Absent means decided by the provider and the declared windows.
 
-This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers.
+This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers. A third one, the connection's [equivalent price](#quota-cost), tells `cheapest` how expensive its quota models are compared with the others.
 
 ### Moderation fallback
 

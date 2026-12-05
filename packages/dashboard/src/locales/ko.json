@@ -696,7 +696,12 @@
           "no_usable_window": "비교할 윈도우 없음"
         },
         "score": "점수",
-        "confidence": "신뢰도"
+        "confidence": "신뢰도",
+        "comparedPrice": "비교한 가격",
+        "priceFrom": "가격 출처",
+        "fromQuotaCost": "연결의 환산 비용",
+        "fromModel": "모델 가격",
+        "fromProvider": "{{provider}}의 공개 가격"
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",
@@ -2670,6 +2675,18 @@
         "auto": "자동",
         "yes": "예",
         "no": "아니요"
+      },
+      "quotaCost": {
+        "title": "환산 비용",
+        "hint": "가장 저렴한 정책에서만 사용합니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
+        "input": "입력, 토큰 100만 개당 USD",
+        "output": "출력, 토큰 100만 개당 USD",
+        "placeholder": "정가",
+        "errors": {
+          "both": "두 가격을 모두 입력하거나 모두 비워 두세요.",
+          "number": "0 이상의 숫자를 입력하세요.",
+          "invalid": "고급 설정에서 환산 비용을 확인하세요."
+        }
       }
     },
     "tree": {

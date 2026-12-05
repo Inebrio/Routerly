@@ -527,6 +527,71 @@ describe('connections --quota-based (ROUT-1059)', () => {
   });
 });
 
+describe('connections --quota-cost (ROUT-1061)', () => {
+  let out: string[]
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(console, 'error').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+    mockWithList([{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true }], () => ({ id: 'c1', label: 'Sub' }))
+  })
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const writes = () => mockApi.mock.calls.filter(c => c[0] !== 'GET')
+
+  it('add and edit send both prices as numbers, 0 included', async () => {
+    await run('add', '--provider-id', 'anthropic-oauth', '--api-key', 't', '--quota-cost-input', '15', '--quota-cost-output', '75.5')
+    expect(writes()[0]![2]).toMatchObject({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75.5 } })
+    mockApi.mockClear()
+    await run('edit', 'c1', '--quota-cost-input', '0', '--quota-cost-output', '0')
+    expect(writes()[0]![2]).toEqual({ quotaCost: { inputPerMillion: 0, outputPerMillion: 0 } })
+  })
+
+  it('--clear-quota-cost sends null; add without the flags sends no quotaCost', async () => {
+    await run('edit', 'c1', '--clear-quota-cost')
+    expect(writes()[0]![2]).toEqual({ quotaCost: null })
+    mockApi.mockClear()
+    await run('add', '--provider-id', 'openai', '--api-key', 'k')
+    expect(writes()[0]![2]).not.toHaveProperty('quotaCost')
+  })
+
+  it.each([
+    [['--quota-cost-input', '1'], 'must be given together'],
+    [['--quota-cost-input', '-1', '--quota-cost-output', '1'], '--quota-cost-input must be a number >= 0'],
+    [['--quota-cost-input', '1', '--quota-cost-output', 'abc'], '--quota-cost-output must be a number >= 0'],
+    [['--quota-cost-input', ' ', '--quota-cost-output', '1'], '--quota-cost-input must be a number >= 0'],
+  ])('refuses %j on add and edit without calling the API', async (flags, message) => {
+    await run('edit', 'c1', ...flags)
+    await run('add', '--provider-id', 'openai', '--api-key', 'k', ...flags)
+    expect(out.filter(l => l.includes(message))).toHaveLength(2)
+    expect(writes()).toEqual([])
+  })
+
+  it('--clear-quota-cost cannot be mixed with a price', async () => {
+    await run('edit', 'c1', '--clear-quota-cost', '--quota-cost-input', '1')
+    expect(out.join('\n')).toContain('cannot be used with')
+    expect(writes()).toEqual([])
+  })
+
+  it.each([
+    [{ providerId: 'anthropic-oauth' }, 'public list price of each model'],
+    [{ providerId: 'anthropic-oauth', quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } }, '$15 input / $75 output per 1M tokens'],
+    [{ providerId: 'openai' }, 'not used (pay-per-use connection'],
+    [{ providerId: 'openai', quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } }, '(not used: pay-per-use connection)'],
+  ])('show describes %j', async (over, text) => {
+    mockWithList([{ id: 'c1', label: 'Sub', enabled: true, ...over }], () => ({}))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain(text)
+  })
+
+  it('show --json carries quotaCost', async () => {
+    const quotaCost = { inputPerMillion: 15, outputPerMillion: 75 }
+    mockWithList([{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, quotaCost }], () => ({}))
+    await run('show', 'c1', '--json')
+    expect(JSON.parse(out.join('\n')).quotaCost).toEqual(quotaCost)
+  })
+})
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
