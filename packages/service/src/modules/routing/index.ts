@@ -3,6 +3,7 @@ import { defineModule, shortCircuit, type Processor, type RouterlyModule, type S
 import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
 import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
+import { exhaustionOf } from '../reverse-proxy/exhaustion.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { COSTLIER_EXCLUDED } from './promotion-guard.js'
@@ -132,7 +133,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         // passthrough router per validate-passthrough.ts) — score real models normally,
         // falling back to raw-forward only when none turn out eligible (AC9).
         try {
-          const { models, callDecision, fallbackStrategy, pinnedModel } = await routeRequest(
+          const { models, callDecision, fallbackStrategy, pinnedModel, resilienceExcluded } = await routeRequest(
             ctx.request,
             ctx.router,
             ctx.log,
@@ -147,6 +148,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           ctx.candidates = models
           setToolLoopPin(ctx, pinnedModel)
           if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
+          if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
           setCallDecision(ctx, callDecision)
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err)
@@ -162,7 +164,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // The trace routeRequest returns is for callers without an event bus (the MCP
       // read tool): here every entry already went out through ctx.emit.
       try {
-        const { models, callDecision, fallbackStrategy, pinnedModel } = await routeRequest(
+        const { models, callDecision, fallbackStrategy, pinnedModel, resilienceExcluded } = await routeRequest(
           ctx.request,
           ctx.router,
           ctx.log,
@@ -177,6 +179,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         ctx.candidates = models
         setToolLoopPin(ctx, pinnedModel)
         if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
+        if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
         setCallDecision(ctx, callDecision)
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)

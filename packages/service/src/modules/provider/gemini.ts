@@ -8,6 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 
 /**
@@ -99,11 +100,12 @@ export class GeminiAdapter implements ProviderAdapter {
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const client = this.getClient(model);
     const { stream: _stream, ...rest } = request;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response = await client.chat.completions.create({ ...rest, messages: withThoughtSignatures(rest.messages), model: this.getUpstreamModelId(model), stream: false } as any);
+    const response = await client.chat.completions.create({ ...rest, messages: withThoughtSignatures(rest.messages), model: this.getUpstreamModelId(model), stream: false } as any, opts?.signal ? { signal: opts.signal } : undefined);
     return response as unknown as ChatCompletionResponse;
   }
 

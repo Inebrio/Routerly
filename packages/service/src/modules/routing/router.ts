@@ -4,7 +4,7 @@ import { readConfig } from '../config/loader.js';
 import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
-import { filterAvailable } from '../resilience/filter.js';
+import { filterAvailable, type ResilienceExclusion } from '../resilience/filter.js';
 import type { CandidateModel } from './policies/types.js';
 import { contextPolicy } from './policies/context.js';
 import { cheapestPolicy } from './policies/cheapest.js';
@@ -49,6 +49,8 @@ export interface RouteResult {
   fallbackStrategy?: FallbackStrategyType;
   /** Present only when the resolved call configuration is enabled. */
   callDecision?: CallDecision;
+  /** Candidates the resilience pre-filter removed (cooldown or lockout) before scoring; read by the exhaustion decision. */
+  resilienceExcluded?: ResilienceExclusion[];
   /** Set when a tool-loop round was pinned to the model remembered for its turn (keepModelInToolLoop). */
   pinnedModel?: string;
 }
@@ -104,6 +106,8 @@ export interface ScoringResult {
   /** Prefix trace: promotion guard?, privacy?, resilience?, intake, policies, profile, per-policy results (matches routeRequest's returned trace before recap/result). */
   trace: TraceEntry[];
   bypass?: RouteResult;
+  /** Candidates the resilience pre-filter removed (see RouteResult.resilienceExcluded). */
+  resilienceExcluded: ResilienceExclusion[];
 }
 
 export async function scoreCandidates(
@@ -252,9 +256,11 @@ export async function scoreCandidates(
   // in cooldown o in lockout, prima ancora del controllo limiti. store è
   // opzionale (container-resolved un livello sopra): se assente, nessun filtro.
   let resilienceTraceEntry: TraceEntry | undefined;
+  let resilienceExcluded: ResilienceExclusion[] = [];
   if (store) {
     const { available, excluded } = filterAvailable(candidates, store);
     candidates = available;
+    resilienceExcluded = excluded;
     if (excluded.length > 0) {
       resilienceTraceEntry = te('router-request', 'resilience:excluded', { excluded });
       emit?.(resilienceTraceEntry);
@@ -398,6 +404,7 @@ export async function scoreCandidates(
       failedPolicies: [],
       trace: bypass.trace,
       bypass,
+      resilienceExcluded,
     };
   }
 
@@ -433,10 +440,17 @@ export async function scoreCandidates(
   const compactor = activeCompactor(router.compactor);
   const compactorActive = compactor !== undefined && compactor.mode !== 'never' && compactor.policies.some(p => p.enabled);
 
-  // The decision policy's own entries (calls, outcome, abstention reason) also go in the returned trace, so
-  // route preview and simulation show them, not only the live stream of a real request.
+  // The decision and llm policies' own entries (calls, outcome, abstention reason, attempts of the reserves) also go in the
+  // returned trace, so route preview and simulation show them, not only the live stream of a real request (ROUT-1118).
+  // The returned trace never passes through publishTrace, the only place the content opt-in is applied: the text of
+  // the routing calls (system prompt, candidate guide, the user's messages) is dropped here, while the live stream
+  // gets the whole entry and keeps honouring the router's opt-in.
   const decisionEntries: TraceEntry[] = [];
-  const emitDecision = (entry: TraceEntry): void => { decisionEntries.push(entry); emit?.(entry); };
+  const emitDecision = (entry: TraceEntry): void => {
+    const { content: _content, ...metadata } = entry;
+    decisionEntries.push(metadata);
+    emit?.(entry);
+  };
 
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
   const policyResults = await Promise.all(
@@ -447,7 +461,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
@@ -609,6 +623,7 @@ export async function scoreCandidates(
     excludeReasons,
     failedPolicies: failedPolicies.map(r => ({ type: r.type, error: r.error })),
     trace,
+    resilienceExcluded,
   };
 }
 
@@ -672,7 +687,7 @@ export async function routeRequest(
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
   const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra, loop);
-  if (sc.bypass) return withCallConfig(sc.bypass);
+  if (sc.bypass) return withCallConfig({ ...sc.bypass, resilienceExcluded: sc.resilienceExcluded });
   const { scoringCandidates, rankingAlgorithm, successfulResults, scoringIds, policyExcludes, demoteReasons, excludeReasons, failedPolicies, trace: preTrace } = sc;
 
   // The decision model (if any) is asked once, on the non-demoted group; the demoted are last-resort
@@ -786,6 +801,6 @@ export async function routeRequest(
 
   const trace: TraceEntry[] = [...preTrace, recapEntry, resultEntry];
 
-  return withCallConfig({ models: finalCandidates, trace });
+  return withCallConfig({ models: finalCandidates, trace, resilienceExcluded: sc.resilienceExcluded });
 }
 

@@ -11,6 +11,8 @@ import { resilienceKeys } from './keys.js';
 /** A cooldown or lockout still running on a model. `until` is the epoch ms it ends (the furthest active one). */
 export interface RoutingBlock {
   level: ResilienceLevel;
+  /** `cooldown`: a rate limit or quota window is running (retriable); `lockout`: only a model lockout is. */
+  reason: 'cooldown' | 'lockout';
   until: number;
 }
 
@@ -29,7 +31,9 @@ export function timedBlock(store: ResilienceStore | undefined, model: ModelConfi
     const entry = entryFor(store, level, keys[level].id);
     if (!entry) continue;
     const active = [entry.cooldownUntil, entry.lockoutUntil].filter((t): t is number => t !== undefined && t > now);
-    if (active.length > 0) return { level, until: Math.max(...active) };
+    if (active.length === 0) continue;
+    const reason = (entry.cooldownUntil ?? 0) > now ? 'cooldown' : 'lockout';
+    return { level, reason, until: Math.max(...active) };
   }
   return undefined;
 }

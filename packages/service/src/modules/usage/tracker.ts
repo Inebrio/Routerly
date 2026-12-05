@@ -54,6 +54,8 @@ export interface TrackUsageParams {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this call's request (ROUT-729) */
   compactor?: CompactorCallStat;
+  /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
+  routingReserve?: number;
   /**
    * The token the call authenticated with (required, `undefined` when there is none). The tracker
    * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
@@ -138,6 +140,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.compactor ? { compactor: params.compactor } : {}),
     ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
   };

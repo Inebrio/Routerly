@@ -77,6 +77,7 @@ function makeSuccessResponse(routing: { model: string; point: number }[]) {
 
 describe('llmPolicy', () => {
   it('throws when routingModelId is not configured', async () => {
+    mockModelsAndRouters([candidateA, candidateB, routingModel], [router])
     await expect(llmPolicy(makeInput({}))).rejects.toThrow('routingModelId not configured')
   })
 
@@ -1130,5 +1131,59 @@ describe('llmPolicy: resilience of the routing models (ROUT-1086)', () => {
 
     expect(mockLlmChat).toHaveBeenCalledTimes(1)
     expect((mockLlmChat.mock.calls[0]![0] as any).model).toBe('anthropic/haiku')
+  })
+
+  it('a skipped reserve is not a fallback: the main model served', async () => {
+    const store = new InMemoryResilienceStore()
+    store.record({ level: 'connection', id: 'conn-openai/mini' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    setResilienceStore(store)
+    mockLlmChat.mockResolvedValue(usableRouting as any)
+    const emit = vi.fn()
+
+    await llmPolicy(makeInput(reserveIds, { emit }))
+
+    expect(emit).not.toHaveBeenCalledWith(expect.objectContaining({ message: 'llm-policy:fallback' }))
+  })
+
+  it('a breaker-open main model: the reserve keeps its configured position and the trace says it served', async () => {
+    const store = new InMemoryResilienceStore()
+    for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-anthropic/haiku' }, { category: 'server' })
+    setResilienceStore(store)
+    mockLlmChat.mockResolvedValue(usableRouting as any)
+    const emit = vi.fn()
+
+    await llmPolicy(makeInput(reserveIds, { emit }))
+
+    expect((mockLlmChat.mock.calls[0]![2] as any).routingReserve).toBe(1)
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'llm-policy:fallback',
+      details: expect.objectContaining({ primary: 'anthropic/haiku', used: 'openai/mini' }),
+    }))
+  })
+
+  it('a cooldown that starts during the chain is checked again: the reserve on the same connection is not called', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockLlmChat.mockImplementationOnce(async () => {
+      store.record({ level: 'connection', id: 'conn-openai/mini' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+      throw new Error('429 Too Many Requests')
+    })
+    const emit = vi.fn()
+
+    await expect(llmPolicy(makeInput(reserveIds, { emit }))).rejects.toThrow('openai/mini (cooldown)')
+    expect(mockLlmChat).toHaveBeenCalledTimes(1)
+  })
+
+  it('the time budget is shared by the callable models only', async () => {
+    const store = new InMemoryResilienceStore()
+    store.record({ level: 'connection', id: 'conn-openai/mini' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    setResilienceStore(store)
+    mockLlmChat.mockResolvedValue(usableRouting as any)
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+
+    await llmPolicy(makeInput({ ...reserveIds, timeoutMs: 10_000 }))
+
+    expect(timeout.mock.calls[0]![0]).toBeGreaterThan(9_000)
+    timeout.mockRestore()
   })
 })

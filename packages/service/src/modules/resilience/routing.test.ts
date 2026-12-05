@@ -25,7 +25,7 @@ describe('timedBlock', () => {
   it('a running cooldown on the connection blocks, with its end', () => {
     const store = new InMemoryResilienceStore();
     store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', retryAfterMs: 60_000 });
-    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'connection', until: NOW + 60_000 });
+    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'connection', reason: 'cooldown', until: NOW + 60_000 });
   });
 
   it('an open breaker alone is not a timed block (it is demoted, not excluded)', () => {
@@ -37,7 +37,7 @@ describe('timedBlock', () => {
   it('a lockout on the model blocks that model only', () => {
     const store = new InMemoryResilienceStore();
     store.record({ level: 'model', id: 'm1' }, { category: 'model-not-found' });
-    expect(timedBlock(store, model('m1', 'c'))).toEqual({ level: 'model', until: NOW + 300_000 });
+    expect(timedBlock(store, model('m1', 'c'))).toEqual({ level: 'model', reason: 'lockout', until: NOW + 300_000 });
     expect(timedBlock(store, model('m2', 'c'))).toBeUndefined();
   });
 
@@ -46,7 +46,7 @@ describe('timedBlock', () => {
     store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', retryAfterMs: 1_000 });
     store.record({ level: 'model', id: 'm' }, { category: 'model-not-found' });
     vi.setSystemTime(NOW + 10_000);
-    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'model', until: NOW + 300_000 });
+    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'model', reason: 'lockout', until: NOW + 300_000 });
   });
 });
 

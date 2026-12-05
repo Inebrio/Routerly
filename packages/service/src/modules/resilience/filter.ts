@@ -6,6 +6,8 @@ import { timedBlock } from './routing.js';
 export interface ResilienceExclusion {
   modelId: string;
   level: ResilienceLevel;
+  /** `cooldown`: a rate limit or quota window; `lockout`: a model locked after repeated faults. */
+  reason: 'cooldown' | 'lockout';
   until?: number;
 }
 
@@ -45,7 +47,7 @@ export function filterAvailable(candidates: CandidateModel[], store: ResilienceS
     // candidate that stays excluded (it would wedge the breaker half-open).
     const timed = timedBlock(store, candidate.model);
     if (timed) {
-      excluded.push({ modelId: candidate.model.id, level: timed.level, until: timed.until });
+      excluded.push({ modelId: candidate.model.id, level: timed.level, reason: timed.reason, until: timed.until });
       excludedCandidates.set(candidate.model.id, candidate);
       continue;
     }

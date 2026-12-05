@@ -840,9 +840,10 @@ curl -s -X POST http://localhost:3000/api/profiles \
 ```
 
 ```json
-{ "error": { "formErrors": [], "fieldErrors": { "selector": [
-  "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy"
-] } } }
+{ "error": "validation_failed",
+  "message": "Invalid profile: selector: selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy",
+  "fields": [{ "path": "selector",
+    "message": "selector \"cheapest\" was removed: use \"argmax\" with the \"cheapest\" policy" }] }
 ```
 
 `lowest-latency` names the `performance` policy and `round-robin` the
@@ -851,7 +852,7 @@ curl -s -X POST http://localhost:3000/api/profiles \
 
 **Response `201`:** the created profile (`builtin: false`, `version: 1`).
 
-**Errors**: `400` invalid body · `403` insufficient permissions
+**Errors**: `400` invalid body (`validation_failed` with `fields[{ path, message }]`, on `POST`, `PATCH` and clone; an invalid `callConfig` alone is `invalid_call_config`) · `403` insufficient permissions
 
 ### Clone profile
 
@@ -1558,7 +1559,7 @@ cannot set it; the `PUT` response includes it): `routingProfile` and `optimizerP
 and disabled, with their settings), `policiesSource` (`profile` when a bound routing profile
 supplies them, `router` for the router's own or the default), `rankingAlgorithm`, and
 `unresolvedProfileId` / `unresolvedOptimizerProfileId` when the router points at a profile
-that no longer exists (the default policies then apply). It needs only `router:read`, not
+that no longer exists (the default policies then apply). `llmRouting` (`{ model, fallbackModelIds, timeoutMs?, source }`, ROUT-1118) is present when an enabled `llm` policy runs: the routing model, its reserves, the time budget and whether the policy (`policy`) or the router (`router`) names the model. It needs only `router:read`, not
 `profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
 have no `effectiveRouting`.
 
@@ -1622,6 +1623,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `models` | array | Target models in routing order: `{ modelId, prompt? }[]`. The list order is the order the router tries them. Each row keeps the fields the body does not manage (`enabled`, `limits`, `limitsMode`, `thresholds`) from the stored row with the same `modelId`, so a reorder or a prompt edit keeps them; a `prompt` that is absent is removed. Omitting `models` keeps the list. A model the list does not name is removed. |
 | `timeoutMs` | number | Per-attempt timeout in ms: first chunk with streaming, whole response without. `0` disables it |
 | `traceContent` | boolean | Trace content opt-in. Default `false`: traces record metadata only. Set to `true` to also store prompts and answers on the trace (`entry.content`) — they then reach the trace stream, the usage record and any integration exporting traces. |
+| `policies[].config.timeoutMs` (`llm`) | integer | Time budget of the `llm` routing policy, 500 to 120000 ms; absent = each model keeps its provider timeout. Any other value (not an integer, out of range, not a number) is a `400` `validation_failed` with `fields: [{ path: "policies[i].config.timeoutMs", ... }]`, on `POST` and `PUT /api/routers`. The routing profile routes (`POST` and `PATCH /api/profiles`) reject it with the same contract and paths. `routingModelId` and `fallbackModelIds` of the policy are read by the precedence in [routing concepts](../concepts/routing.md#llm): the policy's own, else the router's `routingModelId` / `fallbackRoutingModelIds`. Requires `router:write` (or `profiles:manage` on profiles), the same permissions as the rest of the policy config. |
 | `quotaPriority` | boolean | Default `false`. Priority router for the `quota-reserve` routing policy: it keeps using a quota-based model below the policy's `reservePercent`, while the other routers try the pay-per-use models first. Accepted by `POST` and `PUT /api/routers`; a non-boolean value is a `400` `validation_failed` with `fields: [{ path: "quotaPriority", ... }]`. Only routers of kind `router` run routing policies: `true` on a `passthrough` or `orchestrator` router is a `400` `validation_failed` (`false` is accepted), and a `PUT` that moves a router away from kind `router` drops the stored value. A `quota-reserve` policy `config.reservePercent` outside 0-100 or not an integer is a `400`. Requires `router:write`. |
 | `quotaLastResort` | boolean | Kind `router` only. Quota models (subscriptions, connections with `quotaBased: true`, declared non-rolling windows) go after the other candidates, as demoted models: never removed, and a model the request names explicitly is not moved. Absent on routers saved before ROUT-1059 = `false`; `POST /api/routers` writes `true` when the field is omitted. Accepted by `POST` and `PUT /api/routers` (`router:write`); a non-boolean is `400 validation_failed` (`fields: [{ path: "quotaLastResort" }]`), `true` on a passthrough or orchestrator router is `400` too. Trace: `router:quota-model` per model. See [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). |
 | `keepModelInToolLoop` | boolean | Default `false`. Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Used by routers of kind `router`. Changing it needs `router:write` (admin and operator among the built-in roles; a viewer gets `403`). Accepted by `PUT` only. Non-boolean: `400 validation_failed`. Every response (`GET`, `POST`, `PUT`) states it as `true` or `false`; a router stored without the field reads `false`. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). |

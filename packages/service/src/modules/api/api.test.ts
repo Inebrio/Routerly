@@ -16817,6 +16817,18 @@ describe('router quotaPriority and the quota-reserve policy config (ROUT-573)', 
     expect((await call('PUT', { quotaPriority: true }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })).statusCode).toBe(403)
   })
 
+  it('accepts an llm policy timeoutMs between 500 and 120000 and rejects any other value (ROUT-1118)', async () => {
+    const ok = await call('PUT', { policies: [{ type: 'llm', enabled: true, config: { timeoutMs: 2000 } }] })
+    expect(ok.statusCode).toBe(200)
+    for (const timeoutMs of [499, 120001, 2.5, 'x']) {
+      const bad = await call('PUT', { policies: [{ type: 'llm', enabled: true, config: { timeoutMs } }] })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json().error).toBe('validation_failed')
+      expect(bad.json().fields[0].path).toBe('policies[0].config.timeoutMs')
+    }
+  })
+
+
   it('accepts a quota-reserve policy and rejects a reservePercent outside 0-100 or not an integer', async () => {
     const ok = await call('PUT', { policies: [{ type: 'quota-reserve', enabled: true, config: { reservePercent: 20 } }] })
     expect(ok.statusCode).toBe(200)
