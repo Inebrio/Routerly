@@ -23,6 +23,7 @@ export const CONFIG_PATHS = {
   mcpOauth: join(base, 'config', 'mcp-oauth.json'),
   ssoProviders: join(base, 'config', 'sso-providers.json'),
   toolLoop: join(base, 'data', 'tool-loop.json'),
+  reasoningReplay: join(base, 'data', 'reasoning-replay.json'),
   usage: join(base, 'data', 'usage.ndjson'),
   activity: join(base, 'data', 'activity.ndjson'),
   usageLegacyJson: join(base, 'data', 'usage.json'),

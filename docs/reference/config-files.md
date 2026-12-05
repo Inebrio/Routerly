@@ -36,6 +36,7 @@ Everything lives under the installing user's home directory.
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
     ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
+    ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -69,6 +70,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── notifications.json
     ├── audit.json
     ├── tool-loop.json
+    ├── reasoning-replay.json
     └── update-announcement.json
 ```
 
@@ -316,6 +318,37 @@ The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](.
 | `model` | `string` | The model id that answered the round |
 | `call` | `object \| null` | Tier, source and settings of the call decision of the first round; `null` without a call configuration |
 | `ts` | `number` | Epoch milliseconds of the last use; older than one hour = expired |
+
+---
+
+## data/reasoning-replay.json
+
+Some providers (DeepSeek, MiniMax) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
+
+**It contains conversation text**: the reasoning the model wrote, which usually quotes the prompt, the files and the tool results. It is not encrypted. It is written with mode 0600; treat backups of `data/` accordingly.
+
+- Read once at start. Written about 5 seconds after a change, and when the service receives `SIGTERM` or `SIGINT`, through a temporary file and a rename. A process killed with `SIGKILL` (or a crash) loses at most the last seconds.
+- An entry expires 24 hours after it was written, and at most 2000 entries are kept (the oldest go first). Expired entries leave the file within about a minute.
+- With `traceContentRetentionHours: 0` (captured text is never stored) the file is not written: an existing one is removed at start, or within a minute of the change, and the reasoning is held in memory only. Text held while the setting was `0` is not written later. A `settings.json` that cannot be read counts as `0`.
+- A missing or damaged file means an empty store, never an error: the provider rules for a missing reasoning apply.
+- `routerly mcp serve` neither reads nor writes it.
+
+To erase it, stop the service and delete the file (while the service runs, it writes its memory again).
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "c:call_00_a1b2c3": { "reasoning": "The user wants the failing test fixed, so ...", "at": 1796468400000 }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| key | `string` | `c:<tool call id>` for a turn with tool calls; `t:<hash of the answer text>` otherwise |
+| `reasoning` | `string` | The reasoning text of that assistant turn |
+| `at` | `number` | Epoch milliseconds when it was written; older than 24 hours = expired |
 
 ---
 
