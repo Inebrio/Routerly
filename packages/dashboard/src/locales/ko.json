@@ -579,9 +579,15 @@
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
-      "toolLoopKept": {
-        "title": "도구 사용 중 같은 모델",
-        "text": "이번 턴의 도구 결과는 첫 라운드에서 선택된 모델로 보냅니다: {{model}}"
+      "toolLoop": {
+        "task": "작업 지문",
+        "kept": "이 단계는 {{model}}에 유지됩니다.",
+        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
+        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
+        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
+        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
+        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
       },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
@@ -1974,8 +1980,8 @@
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
-        "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
-        "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
+        "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
+        "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
         "allowCacheRewrites": "대화의 캐시된 부분을 다시 쓰는 것 허용",
         "allowCacheRewritesHint": "옵티마이저와 컴팩터는 프롬프트 캐시가 있는 제공자에게 이미 전송된 대화 부분을 다시 쓸 수 있습니다. 다시 쓰면 캐시가 깨져서 다음 요청은 그 부분에 대해 전체 요금을 냅니다. 끔: 그 부분은 절대 다시 쓰지 않습니다. 옵티마이저 권한이 필요합니다.",
         "allowCacheRewritesToggle": "캐시된 부분 다시 쓰기 허용",

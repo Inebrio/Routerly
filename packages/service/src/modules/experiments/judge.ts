@@ -113,7 +113,7 @@ async function recordScore(experimentId: string, variantId: string, score: numbe
  * cost shows up where the operator can see it.
  */
 export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
-  const routed = ctx.req?.experiment;
+  const routed = ctx.token?.experiment;
   if (!routed) return;
   if (ctx.result?.kind !== 'json') return;
 
@@ -151,7 +151,6 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
       routerId: ctx.router.id,
       router: ctx.router,
       callType: 'judge',
-      experiment: routed,
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.log ? { log: ctx.log } : {}),
     },

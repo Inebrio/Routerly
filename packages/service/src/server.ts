@@ -25,6 +25,7 @@ import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-secur
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
 import { routersNowPriceCapped } from './modules/routing/profiles/promotion-guard-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
+import { EXPERIMENT_ATTRIBUTION_MIGRATION_ID, migrateExperimentAttribution } from './modules/experiments/attribution-migration.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
 import { enforceStartupGuard } from './modules/config/permission-guard.js';
@@ -284,6 +285,12 @@ export async function startServer() {
   await runOnce('compactor-enabled-rout-926', async () => {
     const n = await migrateCompactorEnabled();
     if (n > 0) console.log(`[startup] compactor: ${n} saved router config(s) marked enabled, they keep running (routers.json backed up)`);
+  });
+
+  // ROUT-1121: usage of an experiment token written before the attribution fix gets its variant back, only when it is certain.
+  await runOnce(EXPERIMENT_ATTRIBUTION_MIGRATION_ID, async () => {
+    const { attributed, left, backup } = await migrateExperimentAttribution();
+    if (attributed > 0 || left > 0) console.log(`[startup] experiments: ${attributed} usage record(s) attributed to their variant, ${left} left as they were (variant not unique)${backup ? ` (usage.ndjson backed up: ${backup})` : ''}`);
   });
 
   if (isMcpStdio()) return;

@@ -66,6 +66,27 @@ const decisionAttemptText = (t: TFunction, a: any): string => {
 };
 
 /**
+ * keepModelInToolLoop (ROUT-1030, ROUT-1075): what happened to the model of the task on this tool step.
+ * Null for any other event, and for a note or reason with no words yet (shown with the generic facts).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function toolLoopText(t: TFunction, message: string, d: any): string | null {
+  if (message === 'router:result') {
+    return d?.note === 'tool_loop_model_kept' ? t('common.trace.toolLoop.kept', { model: String(d.final?.[0]?.model ?? '') }) : null;
+  }
+  if (message !== 'router:tool-loop') return null;
+  switch (`${d?.note}:${d?.reason}`) {
+    case 'released:no_memory': return t('common.trace.toolLoop.releasedNoMemory');
+    case 'released:not_eligible': return t('common.trace.toolLoop.releasedNotEligible', { model: String(d.model) });
+    case 'released:no_anchor': return t('common.trace.toolLoop.releasedNoAnchor');
+    case 'fallback:error': return t('common.trace.toolLoop.fallback', { pinned: String(d.pinned), served: String(d.served) });
+    case 'pinned_failed:error': return t('common.trace.toolLoop.failedError', { model: String(d.pinned) });
+    case 'pinned_failed:budget': return t('common.trace.toolLoop.failedBudget', { model: String(d.pinned) });
+    default: return null;
+  }
+}
+
+/**
  * TraceEntryRenderer
  *
  * Renders a single trace entry in a human-readable format.
@@ -327,14 +348,12 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
-  // keepModelInToolLoop (ROUT-1030): the round was served by the model of the turn's first round.
-  const isToolLoopKept = e.message === 'router:result' && e.details?.note === 'tool_loop_model_kept';
+  const toolLoop = toolLoopText(t, e.message, e.details);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy
-    || isToolLoopKept || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1013,11 +1032,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
-      ) : isToolLoopKept ? (
-        <Box color="#8b5cf6" title={t('common.trace.toolLoopKept.title')}>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop-kept">
-            {t('common.trace.toolLoopKept.text', { model: String(e.details?.final?.[0]?.model ?? '') })}
-          </div>
+      ) : toolLoop !== null ? (
+        <Box color="#8b5cf6" title={t('routers.general.form.keepModelInToolLoop')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop">{toolLoop}</div>
+          {e.details?.task && <Facts items={[[t('common.trace.toolLoop.task'), String(e.details.task)]]} />}
         </Box>
       ) : isCompat ? (
         <Box color="#f59e0b" title={t('common.trace.compat.title')}>

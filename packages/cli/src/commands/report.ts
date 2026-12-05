@@ -5,6 +5,7 @@ import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, reques
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
+import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
 
 /** Token sum of a model row: n/a when every call lacked a count, "+N n/a" when only some did (ROUT-663). */
@@ -558,6 +559,31 @@ Examples:
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);
         if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report tool-loop ── (ROUT-1075)
+  cmd.command('tool-loop <id>')
+    .description('Show what happened to the model of a task on one tool step: kept, released, fallback or failed, with the task fingerprint (needs report:read)')
+    .option('--json', 'Output the trace events as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report tool-loop 3f2b1c4d-...
+  routerly report tool-loop 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ trace?: ToolLoopTraceEntry[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const events = (rec.trace ?? []).filter(isToolLoopEvent);
+        if (opts.json) { console.log(JSON.stringify(events.map(e => ({ message: e.message, details: e.details, ...(e.router ? { router: e.router } : {}) })), null, 2)); return; }
+        if (events.length === 0) {
+          console.log(chalk.yellow('No tool loop event on this call (option off for its router, first step of a task, or trace not available).'));
+          return;
+        }
+        for (const e of events) console.log(toolLoopLine(e));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

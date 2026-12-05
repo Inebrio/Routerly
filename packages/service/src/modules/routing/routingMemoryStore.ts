@@ -139,6 +139,15 @@ export function toolLoopState(request: LoopRequest, routerId: string, tokenId: s
 }
 
 /**
+ * The short, shareable fingerprint of a task: the first 12 hex digits of the hash in its turn key.
+ * Trace events carry it so the steps of one task can be matched; it holds no router or token id
+ * and no conversation text.
+ */
+export function toolLoopTask(key: string): string {
+  return key.slice(key.lastIndexOf(':') + 1).slice(0, 12);
+}
+
+/**
  * Normalises what changes between rounds without changing the turn: reminders added by the
  * client, `cache_control` markers that move to the last blocks. Other content is kept as is.
  */
