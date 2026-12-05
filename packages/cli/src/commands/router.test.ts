@@ -2487,6 +2487,35 @@ describe('model reorder', () => {
     expect(lines.join('\n')).toContain('reordered');
   });
 
+  it('refuses an unknown or repeated id with nothing written (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'openai/gpt-3.5' }],
+    };
+    mockApi.mockResolvedValueOnce([router]);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    await expect(makeCmd().parseAsync(['node', 'router', 'model', 'reorder', 'my-api', 'openai/gpt-4,openai/typo,openai/gpt-4']))
+      .rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errors.join('\n')).toContain('openai/typo');
+    expect(errors.join('\n')).toContain('repeated: openai/gpt-4');
+  });
+
+  it('show numbers the target models in routing order (ROUT-1116)', async () => {
+    const router = {
+      ...baseRouter,
+      models: [{ modelId: 'openai/gpt-4' }, { modelId: 'anthropic/claude-opus-4-6' }],
+    };
+    mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    const text = lines.join('\n');
+    expect(text).toMatch(/1\. openai\/gpt-4/);
+    expect(text).toMatch(/2\. anthropic\/claude-opus-4-6/);
+  });
+
   it('accepts the pass-through entry anywhere in the order — first', async () => {
     const router = {
       ...baseRouter,
