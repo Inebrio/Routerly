@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { ChatCompletionResponse, Settings, StreamChunk } from '@routerly/shared';
 import { writeFileAtomic, writeFileAtomicSync } from '../../../lib/atomic-file.js';
+import { foldTextContent } from '../../../lib/message-identity.js';
 import { CONFIG_PATHS } from '../../../lib/paths.js';
 import { onProcessStop } from '../../../lib/process-stop.js';
 
@@ -38,7 +39,9 @@ type Msg = { role?: string; content?: unknown; tool_calls?: { id?: string }[]; [
 function keysOf(m: { content?: unknown; tool_calls?: { id?: string }[] }): string[] {
   const ids = (m.tool_calls ?? []).map(c => c.id).filter((id): id is string => !!id).map(id => `c:${id}`);
   if (ids.length) return ids;
-  return typeof m.content === 'string' && m.content ? [textKey(m.content)] : [];
+  // The text comes back as a string or as one bare text block (ROUT-673): both find the same entry.
+  const text = foldTextContent({ content: m.content }) as { content?: unknown };
+  return typeof text.content === 'string' && text.content ? [textKey(text.content)] : [];
 }
 
 export function rememberReasoning(message: { content?: unknown; tool_calls?: { id?: string }[] }, reasoning: string | undefined): void {
