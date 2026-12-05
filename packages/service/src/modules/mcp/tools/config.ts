@@ -67,7 +67,7 @@ export const getProfileTool: McpToolEntry = {
 export const listConnectionsTool: McpToolEntry = {
   name: 'list_connections',
   description:
-    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens compared by the cheapest policy; absent = the public price of each model). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
+    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',

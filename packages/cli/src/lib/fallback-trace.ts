@@ -18,8 +18,23 @@ export function fallbackTraceLine(details: unknown): string {
     + (d.quotaModel === true ? chalk.yellow(' - fallback onto a quota model') : '');
 }
 
+/** One line for a `router:quota-selected` trace entry (ROUT-1049): a quota model was chosen, and why. */
+export function quotaSelectedTraceLine(details: unknown): string {
+  const d = (details ?? {}) as { model?: unknown; reason?: unknown; cause?: unknown };
+  const quota: Record<string, string> = { subscription: 'subscription', flag: 'marked as quota-based', 'declared-window': 'declared quota window' };
+  const why: Record<string, string> = {
+    requested: 'the client named it',
+    'tool-loop': 'kept for the tool steps of the task',
+    'only-candidate': 'only model able to serve the request',
+    'no-alternative': 'no other model available ahead of it',
+    ranked: 'ranked first by the router, quota models last is off',
+  };
+  return chalk.yellow(`Quota model chosen: ${String(d.model ?? '-')}`)
+    + ` (${quota[String(d.reason)] ?? String(d.reason ?? '-')}), ${why[String(d.cause)] ?? String(d.cause ?? '-')}`;
+}
+
 /**
- * The fallback decisions and the reasoning turned off of one request, in trace order. Every record of
+ * The quota models chosen, the fallback decisions and the reasoning turned off of one request, in trace order. Every record of
  * a request carries the trace of the whole request, so the longest one is read and no line repeats.
  */
 export function requestTraceLines(events: TimelineEvent[]): string[] {
@@ -27,7 +42,8 @@ export function requestTraceLines(events: TimelineEvent[]): string[] {
   return trace.flatMap((e) => {
     const line = e.message === 'router:fallback' ? fallbackTraceLine(e.details)
       : e.message === 'compat:thinking-disabled' ? compatTraceLine(e.details)
-        : null;
+        : e.message === 'router:quota-selected' ? quotaSelectedTraceLine(e.details)
+          : null;
     // Under an Orchestrator the entry says which candidate Router it belongs to.
     return line === null ? [] : [`${e.router?.name ? `[${e.router.name}] ` : ''}${line}`];
   });

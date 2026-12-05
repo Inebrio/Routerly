@@ -751,6 +751,15 @@
           "subscription": "usajili",
           "flag": "imewekwa alama ya quota",
           "declared-window": "dirisha la quota lililotangazwa"
+        },
+        "chosenTitle": "Muundo wa quota umechaguliwa",
+        "chosenBecause": "Umechaguliwa kwa sababu: {{cause}}",
+        "cause": {
+          "requested": "mteja aliuomba kwa jina",
+          "tool-loop": "umebakizwa kwa hatua za zana za kazi",
+          "only-candidate": "muundo pekee unaoweza kuhudumia ombi",
+          "no-alternative": "hakuna muundo mwingine unaopatikana mbele yake",
+          "ranked": "umeshika nafasi ya kwanza kwenye router, “miundo ya quota mwisho” imezimwa"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Gharama sawa",
-        "hint": "Inatumiwa tu na sera ya bei nafuu zaidi. Tupu: bei ya umma ya API ya kila muundo.",
+        "hint": "Husomwa na sera ya bei nafuu zaidi na sera ya maamuzi. Tupu: bei ya umma ya API ya kila muundo.",
         "input": "Ingizo, USD kwa tokeni 1M",
         "output": "Tokeo, USD kwa tokeni 1M",
         "placeholder": "bei ya orodha",

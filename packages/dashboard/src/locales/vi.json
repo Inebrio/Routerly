@@ -751,6 +751,15 @@
           "subscription": "gói đăng ký",
           "flag": "đánh dấu là theo hạn ngạch",
           "declared-window": "cửa sổ hạn ngạch đã khai báo"
+        },
+        "chosenTitle": "Đã chọn mô hình theo hạn ngạch",
+        "chosenBecause": "Lý do chọn: {{cause}}",
+        "cause": {
+          "requested": "máy khách yêu cầu đúng tên",
+          "tool-loop": "giữ lại cho các bước dùng công cụ của tác vụ",
+          "only-candidate": "mô hình duy nhất phục vụ được yêu cầu",
+          "no-alternative": "không có mô hình nào khác khả dụng đứng trước",
+          "ranked": "được router xếp đầu, “mô hình theo hạn ngạch xếp cuối” đang tắt"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Chi phí quy đổi",
-        "hint": "Chỉ chính sách rẻ nhất sử dụng. Để trống: giá API công khai của từng mô hình.",
+        "hint": "Được chính sách rẻ nhất và chính sách quyết định đọc. Để trống: giá API công khai của từng mô hình.",
         "input": "Đầu vào, USD cho 1M token",
         "output": "Đầu ra, USD cho 1M token",
         "placeholder": "giá niêm yết",

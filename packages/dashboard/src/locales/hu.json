@@ -751,6 +751,15 @@
           "subscription": "előfizetés",
           "flag": "kvótásként jelölve",
           "declared-window": "megadott kvótaablak"
+        },
+        "chosenTitle": "Kvótás modell lett kiválasztva",
+        "chosenBecause": "A választás oka: {{cause}}",
+        "cause": {
+          "requested": "a kliens név szerint kérte",
+          "tool-loop": "a feladat eszközlépéseihez megtartva",
+          "only-candidate": "az egyetlen modell, amely ki tudja szolgálni a kérést",
+          "no-alternative": "nem volt előtte más elérhető modell",
+          "ranked": "a router első helyre sorolta, a „kvótás modellek a végére” ki van kapcsolva"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Egyenértékű költség",
-        "hint": "Csak a legolcsóbb szabályzat használja. Üresen: minden modell nyilvános API-ára.",
+        "hint": "A legolcsóbb és a döntési szabályzat olvassa. Üresen: minden modell nyilvános API-ára.",
         "input": "Bemenet, USD / 1M token",
         "output": "Kimenet, USD / 1M token",
         "placeholder": "listaár",

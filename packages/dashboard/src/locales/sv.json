@@ -751,6 +751,15 @@
           "subscription": "prenumeration",
           "flag": "markerad som kvotbaserad",
           "declared-window": "angivet kvotfönster"
+        },
+        "chosenTitle": "Kvotmodell vald",
+        "chosenBecause": "Vald eftersom: {{cause}}",
+        "cause": {
+          "requested": "klienten bad om den med namn",
+          "tool-loop": "behållen för uppgiftens verktygssteg",
+          "only-candidate": "den enda modell som kan hantera begäran",
+          "no-alternative": "ingen annan modell tillgänglig före den",
+          "ranked": "rankad först av routern, ”kvotmodeller sist” är av"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Motsvarande kostnad",
-        "hint": "Används endast av policyn billigast. Tomt: varje modells offentliga API-pris.",
+        "hint": "Läses av billigast-policyn och beslutspolicyn. Tomt: varje modells offentliga API-pris.",
         "input": "Indata, USD per 1M tokens",
         "output": "Utdata, USD per 1M tokens",
         "placeholder": "listpris",

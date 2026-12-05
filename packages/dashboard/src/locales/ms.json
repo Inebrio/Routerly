@@ -751,6 +751,15 @@
           "subscription": "langganan",
           "flag": "ditanda sebagai berasaskan kuota",
           "declared-window": "tetingkap kuota yang diisytiharkan"
+        },
+        "chosenTitle": "Model berasaskan kuota dipilih",
+        "chosenBecause": "Dipilih kerana: {{cause}}",
+        "cause": {
+          "requested": "klien memintanya dengan nama",
+          "tool-loop": "dikekalkan untuk langkah alat dalam tugas",
+          "only-candidate": "satu-satunya model yang mampu melayani permintaan",
+          "no-alternative": "tiada model lain tersedia di hadapannya",
+          "ranked": "kedudukan pertama oleh router, “model berasaskan kuota di hujung” dimatikan"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Kos setara",
-        "hint": "Hanya digunakan oleh kebijakan termurah. Kosong: harga API awam setiap model.",
+        "hint": "Dibaca oleh kebijakan termurah dan kebijakan keputusan. Kosong: harga API awam setiap model.",
         "input": "Input, USD bagi 1M token",
         "output": "Output, USD bagi 1M token",
         "placeholder": "harga senarai",

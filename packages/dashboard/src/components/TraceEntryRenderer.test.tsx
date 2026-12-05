@@ -1581,6 +1581,23 @@ describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
   });
 });
 
+describe('TraceEntryRenderer — quota model chosen (ROUT-1049)', () => {
+  it.each([
+    ['requested', 'the client named it'],
+    ['tool-loop', 'kept for the tool steps of the task'],
+    ['only-candidate', 'only model able to serve the request'],
+    ['no-alternative', 'no other model available ahead of it'],
+    ['ranked', 'ranked first by the router, “quota models last” is off'],
+  ])('shows the model, the quota it draws on and the cause %s', (cause, text) => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-selected', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription', cause } }} />);
+    expect(screen.getByText('Quota model chosen')).toBeTruthy();
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    expect(screen.getByText(`Chosen because: ${text}`)).toBeTruthy();
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — ranking decision (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
     <TraceEntryRenderer entry={{ message: 'router:recap', details: { rankingAlgorithm: 'decision-model', decision, final: [{ rank: 1, model: 'a', score: 1 }], policies: [] } }} />,

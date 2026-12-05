@@ -751,6 +751,15 @@
           "subscription": "Abo",
           "flag": "als Kontingentmodell markiert",
           "declared-window": "angegebenes Kontingentfenster"
+        },
+        "chosenTitle": "Kontingentmodell gewählt",
+        "chosenBecause": "Gewählt, weil: {{cause}}",
+        "cause": {
+          "requested": "der Client hat es namentlich angefordert",
+          "tool-loop": "für die Werkzeugschritte der Aufgabe beibehalten",
+          "only-candidate": "einziges Modell, das die Anfrage bedienen kann",
+          "no-alternative": "kein anderes Modell vor ihm verfügbar",
+          "ranked": "vom Router auf Platz eins gesetzt, „Kontingentmodelle zuletzt“ ist aus"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Äquivalente Kosten",
-        "hint": "Wird nur von der Günstigste-Richtlinie verwendet. Leer: der öffentliche API-Preis jedes Modells.",
+        "hint": "Wird von der Günstigste-Richtlinie und der Entscheidungsrichtlinie gelesen. Leer: der öffentliche API-Preis jedes Modells.",
         "input": "Eingabe, USD pro 1M Tokens",
         "output": "Ausgabe, USD pro 1M Tokens",
         "placeholder": "Listenpreis",

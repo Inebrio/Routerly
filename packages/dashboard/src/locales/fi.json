@@ -751,6 +751,15 @@
           "subscription": "tilaus",
           "flag": "merkitty kiintiöpohjaiseksi",
           "declared-window": "ilmoitettu kiintiöikkuna"
+        },
+        "chosenTitle": "Kiintiömalli valittu",
+        "chosenBecause": "Valinnan syy: {{cause}}",
+        "cause": {
+          "requested": "asiakas pyysi sitä nimeltä",
+          "tool-loop": "pidetty tehtävän työkaluvaiheita varten",
+          "only-candidate": "ainoa malli, joka pystyy palvelemaan pyynnön",
+          "no-alternative": "sen edellä ei ollut muuta mallia saatavilla",
+          "ranked": "reitittimen järjestyksessä ensimmäinen, ”kiintiömallit viimeisinä” on pois päältä"
         }
       },
       "decisionPolicy": {
@@ -2705,7 +2714,7 @@
       },
       "quotaCost": {
         "title": "Vastaava hinta",
-        "hint": "Vain halvin-käytäntö käyttää tätä. Tyhjä: kunkin mallin julkinen API-hinta.",
+        "hint": "Halvin-käytäntö ja päätöskäytäntö lukevat tätä. Tyhjä: kunkin mallin julkinen API-hinta.",
         "input": "Syöte, USD / 1M tokenia",
         "output": "Tuloste, USD / 1M tokenia",
         "placeholder": "listahinta",
