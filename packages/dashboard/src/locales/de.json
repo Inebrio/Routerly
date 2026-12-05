@@ -696,7 +696,12 @@
           "no_usable_window": "kein Fenster zum Vergleichen"
         },
         "score": "Bewertung",
-        "confidence": "Konfidenz"
+        "confidence": "Konfidenz",
+        "comparedPrice": "Verglichener Preis",
+        "priceFrom": "Herkunft des Preises",
+        "fromQuotaCost": "äquivalente Kosten der Verbindung",
+        "fromModel": "Preis des Modells",
+        "fromProvider": "öffentlicher Preis bei {{provider}}"
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",
@@ -790,6 +795,23 @@
         "noCeiling": "Das angeforderte Modell hat keinen Preis: Kein Modell wurde ausgeschlossen.",
         "excluded": "Ausgeschlossen, weil sie mehr kosten",
         "keptUnknown": "Beibehalten, Preis unbekannt (nicht vergleichbar)"
+      },
+      "fallback": {
+        "title": "Modellwechsel",
+        "failedModel": "Fehlgeschlagenes Modell",
+        "decision": "Nächster Schritt",
+        "strategy": "Strategie",
+        "reason": "Grund",
+        "retry": "Wiederholungsversuch Nr.",
+        "wait": "Wartezeit",
+        "unspecified": "nicht angegeben",
+        "quota": "Wechsel auf ein Kontingentmodell",
+        "action": {
+          "retry": "Dasselbe Modell erneut versuchen",
+          "next": "Nächstes Modell versuchen",
+          "abort": "Hier anhalten",
+          "exhausted": "Kein weiteres Modell verfügbar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
         "quotaThresholdReached": "Budget – Model Quota near Limit",
         "quotaExhausted": "Budget – Model Quota exhausted",
-        "quotaReset": "Budget – Modellkontingent zurückgesetzt"
+        "quotaReset": "Budget – Modellkontingent zurückgesetzt",
+        "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
         "quotaLastResort": "Kontingentmodelle zuletzt",
         "quotaLastResortHint": "Ein Modell, das ein Kontingent verbraucht (ein Abo oder ein angegebenes Kontingentfenster), kommt in diesem Router nach den anderen Modellen. Nichts wird entfernt: Sind nur noch Kontingentmodelle übrig, werden sie trotzdem bedient. Ein Modell, das die Anfrage ausdrücklich nennt, wird nicht verschoben.",
-        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden"
+        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden",
+        "quotaAlert": "Token-Warnung für Kontingentmodelle",
+        "quotaAlertHint": "Benachrichtigt einmal pro UTC-Stunde, wenn die Tokens auf Kontingentmodellen den Schwellenwert überschreiten.",
+        "quotaAlertToggle": "Über dem Schwellenwert benachrichtigen",
+        "quotaAlertTokens": "Tokens pro Stunde",
+        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automatisch",
         "yes": "Ja",
         "no": "Nein"
+      },
+      "quotaCost": {
+        "title": "Äquivalente Kosten",
+        "hint": "Wird nur von der Günstigste-Richtlinie verwendet. Leer: der öffentliche API-Preis jedes Modells.",
+        "input": "Eingabe, USD pro 1M Tokens",
+        "output": "Ausgabe, USD pro 1M Tokens",
+        "placeholder": "Listenpreis",
+        "errors": {
+          "both": "Beide Preise angeben oder beide leer lassen.",
+          "number": "Eine Zahl ab 0 eingeben.",
+          "invalid": "Prüfen Sie die äquivalenten Kosten in den erweiterten Einstellungen."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
-        "deleted": "deleted"
+        "deleted": "gelöscht"
       },
       "recentCalls": {
         "title": "Letzte Aufrufe",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} Datensätze insgesamt)"
       },
       "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
+    },
+    "quota": {
+      "title": "Verbrauch der Kontingentmodelle",
+      "hint": "Tokens auf Kontingentmodellen pro UTC-Stunde, Router und Token. Modell- und Aufruffilter gelten hier nicht.",
+      "loadFailed": "Kontingentverbrauch konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
+      "empty": "Keine Aufrufe auf Kontingentmodellen in diesem Zeitraum.",
+      "alertThreshold": "Diese Stunde, Schwelle {{tokens}}",
+      "alertUnknownCalls": "{{count}} Aufruf ohne Token-Zählung",
+      "alertUnknownCalls_other": "{{count}} Aufrufe ohne Token-Zählung",
+      "state": {
+        "ok": "Unter der Schwelle",
+        "high": "Über der Schwelle",
+        "unknown": "Unbekannt",
+        "off": "Aus"
+      },
+      "table": {
+        "hour": "Stunde (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Kein Token",
+        "cacheRead": "Cache gelesen",
+        "cacheWrite": "Cache geschrieben"
+      },
+      "rowCount": "{{count}} Zeile",
+      "rowCount_other": "{{count}} Zeilen",
+      "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "cards": {
+        "callsSub": "Auf Kontingentmodellen, in diesem Zeitraum",
+        "cacheWriteSub": "Teil der Eingabe-Token"
+      },
+      "chart": {
+        "titleHour": "Token pro Stunde (UTC)",
+        "titleDay": "Token pro Tag (UTC)",
+        "unknown": "Aufrufe ohne Token-Zählung: {{count}}. Sie fehlen im Diagramm; eine Lücke bedeutet, dass nichts gemessen wurde."
+      },
+      "onlyUnclassified": "Verbrauch unbekannt. Aufrufe mit gelöschtem Modell oder gelöschter Verbindung: {{count}}."
     },
     "record": {
       "back": "Zurück",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token"
+      "byUser": "Persönliches Token",
+      "quotaFallback": "Kontingent-Ausweichmodell"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abbrechen",
             "description": "Bei einem Fehler sofort abbrechen und den Anbieterfehler zurückgeben."
           }
         }

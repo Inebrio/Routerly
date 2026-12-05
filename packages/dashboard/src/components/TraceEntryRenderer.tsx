@@ -175,9 +175,34 @@ function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
   );
 }
 
+/**
+ * What the fallback loop decided after a failed model (`router:fallback`, ROUT-1066). Always open.
+ * The quota badge appears only when the trace says so: `false` and absent claim nothing.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function FallbackBox({ details: d }: { details: any }) {
+  const { t } = useTranslation();
+  const f = (k: string) => t(`common.trace.fallback.${k}`);
+  // A value written by another version has no words: it is shown as it is, never as a translation key.
+  const named = (key: string, id: unknown) => t(key, { defaultValue: String(id) });
+  const items: Array<[string, React.ReactNode]> = [];
+  if (d?.model) items.push([f('failedModel'), String(d.model)]);
+  if (d?.action) items.push([f('decision'), named(`common.trace.fallback.action.${String(d.action)}`, d.action)]);
+  if (d?.strategy) items.push([f('strategy'), named(`profiles.form.fallbackStrategy.options.${String(d.strategy)}.label`, d.strategy)]);
+  // The service writes an HTTP status or an error name, and the bare word `error` when it has neither.
+  if (d?.reason) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
+  if (d?.retry != null) items.push([f('retry'), String(d.retry)]);
+  if (d?.waitMs != null) items.push([f('wait'), `${String(d.waitMs)} ms`]);
+  return (
+    <Box color="#f59e0b" title={f('title')} badge={d?.quotaModel === true ? <Pill text={f('quota')} color="#f59e0b" /> : undefined}>
+      <Facts items={items} />
+    </Box>
+  );
+}
+
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate']);
+const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -200,6 +225,12 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
     if (detail.classCalls != null) items.push([d('toolCalls'), String(detail.classCalls)]);
     if (detail.classErrorRate != null) items.push([d('toolErrorRate'), PCT(detail.classErrorRate)]);
+  }
+  // Cheapest on a quota model (ROUT-1061): the equivalent price it compared and where it comes from.
+  if (detail.costFrom != null) {
+    if (detail.pricePerMillion != null) items.push([d('comparedPrice'), t('common.trace.promotionGuard.perMillion', { price: formatBudgetUsd(Number(detail.pricePerMillion)) })]);
+    items.push([d('priceFrom'), detail.costFrom === 'quotaCost' ? d('fromQuotaCost')
+      : detail.priceProvider != null ? t('common.trace.policyDetail.fromProvider', { provider: String(detail.priceProvider) }) : d('fromModel')]);
   }
   // Fields of other policies (quota-first, quota-reserve) have no label yet: shown under their own name, never dropped.
   for (const [k, v] of Object.entries(detail)) {
@@ -353,6 +384,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
   const isCompat = e.message === 'compat:thinking-disabled';
+  const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
@@ -363,7 +395,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1049,10 +1081,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
       ) : isCompat ? (
         <Box color="#f59e0b" title={t('common.trace.compat.title')}>
+          {e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t(`common.trace.compat.reason.${String(e.details?.reason)}`)}
+            {t(`common.trace.compat.reason.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
           </div>
         </Box>
+
+      ) : isFallback ? (
+        <FallbackBox details={e.details} />
 
       ) : isDemotes ? (
         <Box color="#f59e0b" title={t('common.trace.quota.demotesTitle')}>

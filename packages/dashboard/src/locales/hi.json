@@ -696,7 +696,12 @@
           "no_usable_window": "तुलना के लिए कोई विंडो नहीं"
         },
         "score": "स्कोर",
-        "confidence": "विश्वास"
+        "confidence": "विश्वास",
+        "comparedPrice": "तुलना की गई कीमत",
+        "priceFrom": "कीमत का स्रोत",
+        "fromQuotaCost": "कनेक्शन की समतुल्य लागत",
+        "fromModel": "मॉडल की कीमत",
+        "fromProvider": "{{provider}} की सार्वजनिक कीमत"
       },
       "decisionCode": {
         "no_model": "कोई निर्णय मॉडल कॉन्फ़िगर नहीं है",
@@ -790,6 +795,23 @@
         "noCeiling": "अनुरोधित मॉडल का कोई मूल्य नहीं है: कोई मॉडल बाहर नहीं किया गया।",
         "excluded": "अधिक महंगे होने के कारण बाहर किए गए",
         "keptUnknown": "रखे गए, मूल्य अज्ञात (तुलना संभव नहीं)"
+      },
+      "fallback": {
+        "title": "वैकल्पिक पर स्विच",
+        "failedModel": "विफल मॉडल",
+        "decision": "अगला कदम",
+        "strategy": "रणनीति",
+        "reason": "कारण",
+        "retry": "पुनः प्रयास संख्या",
+        "wait": "प्रतीक्षा",
+        "unspecified": "निर्दिष्ट नहीं",
+        "quota": "कोटा मॉडल पर स्विच",
+        "action": {
+          "retry": "उसी मॉडल से पुनः प्रयास",
+          "next": "अगला मॉडल आज़माएँ",
+          "abort": "यहीं रुकें",
+          "exhausted": "आज़माने के लिए कोई और मॉडल नहीं"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Quota के लिए प्राथमिक router",
         "quotaLastResort": "कोटा वाले मॉडल सबसे अंत में",
         "quotaLastResortHint": "जो मॉडल कोटा खर्च करता है (सदस्यता या घोषित कोटा विंडो), वह इस router के बाकी मॉडलों के बाद आता है। कुछ नहीं हटता: केवल कोटा वाले मॉडल बचें तो भी वे सेवा देते हैं। जिस मॉडल का अनुरोध स्पष्ट रूप से नाम लेता है, वह नहीं हटाया जाता।",
-        "quotaLastResortToggle": "कोटा वाले मॉडल अंत में भेजें"
+        "quotaLastResortToggle": "कोटा वाले मॉडल अंत में भेजें",
+        "quotaAlert": "कोटा मॉडल टोकन अलर्ट",
+        "quotaAlertHint": "कोटा मॉडल पर टोकन सीमा पार करने पर हर UTC घंटे में एक बार सूचित करता है।",
+        "quotaAlertToggle": "सीमा से ऊपर सूचित करें",
+        "quotaAlertTokens": "प्रति घंटे टोकन",
+        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।"
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "स्वचालित",
         "yes": "हाँ",
         "no": "नहीं"
+      },
+      "quotaCost": {
+        "title": "समतुल्य लागत",
+        "hint": "केवल सबसे सस्ता नीति इसका उपयोग करती है। खाली: हर मॉडल की सार्वजनिक API कीमत।",
+        "input": "इनपुट, USD प्रति 1M टोकन",
+        "output": "आउटपुट, USD प्रति 1M टोकन",
+        "placeholder": "सूची कीमत",
+        "errors": {
+          "both": "दोनों कीमतें दर्ज करें, या दोनों खाली छोड़ें।",
+          "number": "0 या उससे बड़ी संख्या दर्ज करें।",
+          "invalid": "उन्नत सेटिंग में समतुल्य लागत जाँचें।"
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "लागत / 1K",
         "cost": "लागत (USD)",
         "bestCostPerformance": "सर्वश्रेष्ठ लागत-प्रदर्शन",
-        "deleted": "deleted"
+        "deleted": "हटाया गया"
       },
       "recentCalls": {
         "title": "हाल के कॉल",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} कुल रिकॉर्ड)"
       },
       "mcpNote": "MCP कॉल में न टोकन होते हैं न लागत: कुल योग और चार्ट केवल मॉडल कॉल के हैं।"
+    },
+    "quota": {
+      "title": "कोटा मॉडल की खपत",
+      "hint": "कोटा मॉडल पर टोकन प्रति UTC घंटा, राउटर और टोकन। मॉडल और कॉल फ़िल्टर लागू नहीं होते।",
+      "loadFailed": "कोटा खपत पढ़ी नहीं जा सकी ({{error}}): मान अज्ञात हैं।",
+      "empty": "इस अवधि में कोटा मॉडल पर कोई कॉल नहीं।",
+      "alertThreshold": "यह घंटा, सीमा {{tokens}}",
+      "alertUnknownCalls": "टोकन गिनती के बिना {{count}} कॉल",
+      "alertUnknownCalls_other": "टोकन गिनती के बिना {{count}} कॉल",
+      "state": {
+        "ok": "सीमा से नीचे",
+        "high": "सीमा से ऊपर",
+        "unknown": "अज्ञात",
+        "off": "बंद"
+      },
+      "table": {
+        "hour": "घंटा (UTC)",
+        "router": "राउटर",
+        "token": "टोकन",
+        "noToken": "कोई टोकन नहीं",
+        "cacheRead": "कैश पढ़ा",
+        "cacheWrite": "कैश लिखा"
+      },
+      "rowCount": "{{count}} पंक्ति",
+      "rowCount_other": "{{count}} पंक्तियाँ",
+      "unclassified": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।",
+      "unclassified_other": "{{count}} कॉल ने हटाया गया मॉडल या कनेक्शन इस्तेमाल किया: योग में नहीं।",
+      "cards": {
+        "callsSub": "कोटा मॉडलों पर, इस अवधि में",
+        "cacheWriteSub": "इनपुट टोकन का हिस्सा"
+      },
+      "chart": {
+        "titleHour": "प्रति घंटा टोकन (UTC)",
+        "titleDay": "प्रति दिन टोकन (UTC)",
+        "unknown": "बिना टोकन गिनती वाली कॉल: {{count}}। ये चार्ट में नहीं हैं; खाली जगह का अर्थ है कि कुछ नहीं मापा गया।"
+      },
+      "onlyUnclassified": "खपत अज्ञात है। हटाए गए मॉडल या कनेक्शन का उपयोग करने वाली कॉल: {{count}}।"
     },
     "record": {
       "back": "वापस",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "गेटवे",
       "anonymous": "गुमनाम",
-      "byUser": "व्यक्तिगत टोकन"
+      "byUser": "व्यक्तिगत टोकन",
+      "quotaFallback": "कोटा पर स्विच"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "2 सेकंड प्रतीक्षा करें और एक ही मॉडल को अधिकतम दो बार प्रति अनुरोध पुनः प्रयास करें, फिर अगले मॉडल पर जाएं। \"$t(common.routingPolicies.labels.health)\" नीति द्वारा कूलडाउन पर रखे गए मॉडल को पुनः प्रयास नहीं किया जाता।"
           },
           "abort": {
-            "label": "Abort",
+            "label": "रद्द करें",
             "description": "पहली विफलता पर रुकें और प्रदाता त्रुटि लौटाएं।"
           }
         }

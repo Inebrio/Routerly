@@ -696,7 +696,12 @@
           "no_usable_window": "موازنہ کے لیے کوئی ونڈو نہیں"
         },
         "score": "اسکور",
-        "confidence": "اعتماد"
+        "confidence": "اعتماد",
+        "comparedPrice": "موازنہ شدہ قیمت",
+        "priceFrom": "قیمت کا ماخذ",
+        "fromQuotaCost": "کنکشن کی مساوی لاگت",
+        "fromModel": "ماڈل کی قیمت",
+        "fromProvider": "{{provider}} کی عوامی قیمت"
       },
       "decisionCode": {
         "no_model": "کوئی فیصلہ ساز ماڈل کنفیگر نہیں",
@@ -790,6 +795,23 @@
         "noCeiling": "مطلوبہ ماڈل کی کوئی قیمت نہیں: کوئی ماڈل خارج نہیں کیا گیا۔",
         "excluded": "زیادہ مہنگے ہونے کی وجہ سے خارج",
         "keptUnknown": "برقرار، قیمت نامعلوم (موازنہ ممکن نہیں)"
+      },
+      "fallback": {
+        "title": "متبادل پر منتقلی",
+        "failedModel": "ناکام ماڈل",
+        "decision": "اگلا قدم",
+        "strategy": "حکمتِ عملی",
+        "reason": "وجہ",
+        "retry": "دوبارہ کوشش کا نمبر",
+        "wait": "انتظار",
+        "unspecified": "درج نہیں",
+        "quota": "کوٹے والے ماڈل پر منتقلی",
+        "action": {
+          "retry": "اسی ماڈل سے دوبارہ کوشش",
+          "next": "اگلا ماڈل آزمائیں",
+          "abort": "یہیں رکیں",
+          "exhausted": "آزمانے کے لیے کوئی اور ماڈل نہیں"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "کوٹے کے لیے ترجیحی router",
         "quotaLastResort": "کوٹے پر مبنی ماڈلز آخر میں",
         "quotaLastResortHint": "جو ماڈل کوٹہ استعمال کرتا ہے (سبسکرپشن یا اعلان شدہ کوٹہ ونڈو)، وہ اس router کے باقی ماڈلز کے بعد آتا ہے۔ کچھ نہیں ہٹایا جاتا: صرف کوٹے والے ماڈلز بچیں تب بھی وہ خدمت دیتے ہیں۔ جس ماڈل کا درخواست واضح طور پر نام لے، وہ منتقل نہیں ہوتا۔",
-        "quotaLastResortToggle": "کوٹے پر مبنی ماڈلز آخر میں بھیجیں"
+        "quotaLastResortToggle": "کوٹے پر مبنی ماڈلز آخر میں بھیجیں",
+        "quotaAlert": "کوٹہ ماڈلز کا ٹوکن الرٹ",
+        "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
+        "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
+        "quotaAlertTokens": "فی گھنٹہ ٹوکن",
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔"
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "خودکار",
         "yes": "ہاں",
         "no": "نہیں"
+      },
+      "quotaCost": {
+        "title": "مساوی لاگت",
+        "hint": "صرف سب سے سستی پالیسی اسے استعمال کرتی ہے۔ خالی: ہر ماڈل کی عوامی API قیمت۔",
+        "input": "ان پٹ، USD فی 1M ٹوکن",
+        "output": "آؤٹ پٹ، USD فی 1M ٹوکن",
+        "placeholder": "فہرست قیمت",
+        "errors": {
+          "both": "دونوں قیمتیں درج کریں، یا دونوں خالی چھوڑیں۔",
+          "number": "0 یا اس سے بڑا عدد درج کریں۔",
+          "invalid": "اعلیٰ ترتیبات میں مساوی لاگت چیک کریں۔"
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "لاگت / 1K",
         "cost": "لاگت (USD)",
         "bestCostPerformance": "بہترین لاگت کارکردگی",
-        "deleted": "deleted"
+        "deleted": "حذف شدہ"
       },
       "recentCalls": {
         "title": "حالیہ کالیں",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} کل ریکارڈز)"
       },
       "mcpNote": "MCP کالز کے نہ ٹوکن ہوتے ہیں نہ لاگت: مجموعے اور چارٹ صرف ماڈل کالز کے ہیں۔"
+    },
+    "quota": {
+      "title": "کوٹہ ماڈلز کا استعمال",
+      "hint": "کوٹہ ماڈلز پر ٹوکن فی UTC گھنٹہ، راؤٹر اور ٹوکن۔ ماڈل اور کال فلٹر لاگو نہیں ہوتے۔",
+      "loadFailed": "کوٹہ استعمال پڑھا نہیں جا سکا ({{error}}): قدریں نامعلوم ہیں۔",
+      "empty": "اس مدت میں کوٹہ ماڈلز پر کوئی کال نہیں۔",
+      "alertThreshold": "یہ گھنٹہ، حد {{tokens}}",
+      "alertUnknownCalls": "ٹوکن گنتی کے بغیر {{count}} کال",
+      "alertUnknownCalls_other": "ٹوکن گنتی کے بغیر {{count}} کالز",
+      "state": {
+        "ok": "حد سے نیچے",
+        "high": "حد سے اوپر",
+        "unknown": "نامعلوم",
+        "off": "بند"
+      },
+      "table": {
+        "hour": "گھنٹہ (UTC)",
+        "router": "راؤٹر",
+        "token": "ٹوکن",
+        "noToken": "کوئی ٹوکن نہیں",
+        "cacheRead": "کیش پڑھا",
+        "cacheWrite": "کیش لکھا"
+      },
+      "rowCount": "{{count}} قطار",
+      "rowCount_other": "{{count}} قطاریں",
+      "unclassified": "{{count}} کال نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔",
+      "unclassified_other": "{{count}} کالز نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔",
+      "cards": {
+        "callsSub": "کوٹا ماڈلز پر، اس مدت میں",
+        "cacheWriteSub": "ان پٹ ٹوکنز کا حصہ"
+      },
+      "chart": {
+        "titleHour": "فی گھنٹہ ٹوکن (UTC)",
+        "titleDay": "فی دن ٹوکن (UTC)",
+        "unknown": "ٹوکن گنتی کے بغیر کالیں: {{count}}۔ یہ چارٹ میں نہیں ہیں؛ خالی جگہ کا مطلب ہے کہ کچھ ناپا نہیں گیا۔"
+      },
+      "onlyUnclassified": "استعمال نامعلوم ہے۔ حذف شدہ ماڈل یا کنکشن استعمال کرنے والی کالیں: {{count}}۔"
     },
     "record": {
       "back": "واپس",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "گیٹ وے",
       "anonymous": "گمنام",
-      "byUser": "ذاتی ٹوکن"
+      "byUser": "ذاتی ٹوکن",
+      "quotaFallback": "کوٹے پر منتقلی"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "2 سیکنڈ انتظار کریں اور ایک ہی ماڈل کو زیادہ سے زیادہ دو بار درخواست میں دوبارہ کوشش کریں، پھر اگلے ماڈل پر جائیں۔ \"$t(common.routingPolicies.labels.health)\" پالیسی جن ماڈلز کو کول ڈاؤن پر رکھا ہے ان کی دوبارہ کوشش نہیں کی جاتی۔"
           },
           "abort": {
-            "label": "Abort",
+            "label": "منسوخ کریں",
             "description": "پہلی ناکامی پر رکیں اور فراہم کنندہ کی خرابی واپس کریں۔"
           }
         }

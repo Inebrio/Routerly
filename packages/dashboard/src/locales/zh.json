@@ -696,7 +696,12 @@
           "no_usable_window": "无可比较的窗口"
         },
         "score": "得分",
-        "confidence": "置信度"
+        "confidence": "置信度",
+        "comparedPrice": "比较所用价格",
+        "priceFrom": "价格来源",
+        "fromQuotaCost": "连接的等效成本",
+        "fromModel": "模型价格",
+        "fromProvider": "{{provider}} 的公开价格"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",
@@ -790,6 +795,23 @@
         "noCeiling": "请求的模型没有价格：未排除任何模型。",
         "excluded": "因价格更高而排除",
         "keptUnknown": "已保留，价格未知（无法比较）"
+      },
+      "fallback": {
+        "title": "回退处理",
+        "failedModel": "失败的模型",
+        "decision": "下一步",
+        "strategy": "策略",
+        "reason": "原因",
+        "retry": "重试序号",
+        "wait": "等待时间",
+        "unspecified": "未注明",
+        "quota": "回退到配额模型",
+        "action": {
+          "retry": "重试同一模型",
+          "next": "尝试下一个模型",
+          "abort": "在此停止",
+          "exhausted": "没有其他可尝试的模型"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "预算 - 配额消耗过高"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "配额优先路由",
         "quotaLastResort": "配额模型置后",
         "quotaLastResortHint": "消耗配额（订阅或已声明的配额窗口）的模型会排在此路由器其他模型之后。不会删除任何模型：如果只剩配额模型，仍会提供服务。请求明确指定的模型不会被移动。",
-        "quotaLastResortToggle": "将配额模型置后"
+        "quotaLastResortToggle": "将配额模型置后",
+        "quotaAlert": "配额模型令牌提醒",
+        "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
+        "quotaAlertToggle": "超过阈值时通知",
+        "quotaAlertTokens": "每小时令牌数",
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。"
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "自动",
         "yes": "是",
         "no": "否"
+      },
+      "quotaCost": {
+        "title": "等效成本",
+        "hint": "仅供“最便宜策略”使用。留空：采用各模型的公开 API 价格。",
+        "input": "输入，每 100 万 token（USD）",
+        "output": "输出，每 100 万 token（USD）",
+        "placeholder": "标价",
+        "errors": {
+          "both": "请同时填写两个价格，或将两者都留空。",
+          "number": "请输入不小于 0 的数字。",
+          "invalid": "请检查高级设置中的等效成本。"
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "成本 / 1K",
         "cost": "成本(美元)",
         "bestCostPerformance": "最佳成本效益",
-        "deleted": "deleted"
+        "deleted": "已删除"
       },
       "recentCalls": {
         "title": "最近调用",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} 总记录)"
       },
       "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
+    },
+    "quota": {
+      "title": "配额模型消耗",
+      "hint": "按 UTC 小时、路由器和令牌统计配额模型的令牌。模型和调用筛选不适用。",
+      "loadFailed": "无法读取配额消耗（{{error}}）：数值未知。",
+      "empty": "此时间段内没有配额模型调用。",
+      "alertThreshold": "本小时，阈值 {{tokens}}",
+      "alertUnknownCalls": "{{count}} 次调用没有令牌计数",
+      "alertUnknownCalls_other": "{{count}} 次调用没有令牌计数",
+      "state": {
+        "ok": "低于阈值",
+        "high": "超过阈值",
+        "unknown": "未知",
+        "off": "关闭"
+      },
+      "table": {
+        "hour": "小时（UTC）",
+        "router": "路由器",
+        "token": "令牌",
+        "noToken": "无令牌",
+        "cacheRead": "缓存读取",
+        "cacheWrite": "缓存写入"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "cards": {
+        "callsSub": "配额模型，本时间范围",
+        "cacheWriteSub": "输入令牌的一部分"
+      },
+      "chart": {
+        "titleHour": "每小时令牌数（UTC）",
+        "titleDay": "每日令牌数（UTC）",
+        "unknown": "没有令牌计数的调用：{{count}}。它们不在图表中；空缺表示未测得任何数据。"
+      },
+      "onlyUnclassified": "消耗量未知。使用了已删除模型或连接的调用：{{count}}。"
     },
     "record": {
       "back": "返回",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "网关",
       "anonymous": "匿名",
-      "byUser": "个人令牌"
+      "byUser": "个人令牌",
+      "quotaFallback": "配额回退"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "等待2秒后重试相同模型，每次请求最多重试两次，然后转到下一个模型。被「$t(common.routingPolicies.labels.health)」策略置于冷却的模型不重试。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "遇到第一次失败即停止并返回提供者错误。"
           }
         }

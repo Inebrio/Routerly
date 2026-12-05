@@ -196,3 +196,56 @@ describe('knownCost (ROUT-778)', () => {
     expect(knownCost([{ cost: 0 }])).toBe(0);
   });
 });
+
+describe('quotaFallback (ROUT-1066)', () => {
+  const entry = (message: string, details: Record<string, unknown> = {}, router?: { id: string; name: string }) =>
+    ({ panel: 'router-response', message, details, ...(router ? { router } : {}) });
+  const fallback = (action: string, quotaModel?: boolean, router?: { id: string; name: string }) =>
+    entry('router:fallback', { action, model: 'm1', reason: 'HTTP 500', ...(quotaModel === undefined ? {} : { quotaModel }) }, router);
+  const call = (trace: ReturnType<typeof entry>[] | undefined, final: Partial<UsageRecord> = {}) => groupTimeline([
+    rec({ traceId: 'q', outcome: 'error', cost: 0, timestamp: '2026-01-01T10:00:01.000Z' }),
+    rec({ traceId: 'q', modelId: 'm2', timestamp: '2026-01-01T10:00:02.000Z', ...(trace ? { trace } : {}), ...final }),
+  ], [])[0]!;
+
+  it('true when the last decision moved to a quota model that answered', () => {
+    expect(call([fallback('next', true)]).quotaFallback).toBe(true);
+    expect(call([fallback('next', false), fallback('next', true)]).quotaFallback).toBe(true);
+  });
+
+  it('a retry on the same quota model keeps the flag', () => {
+    expect(call([fallback('next', true), entry('router:fallback', { action: 'retry', model: 'm2' })]).quotaFallback).toBe(true);
+  });
+
+  it('a budget check that lets the next model through keeps the flag', () => {
+    expect(call([fallback('next', true), entry('budget:checked', { model: 'm2', allowed: true })]).quotaFallback).toBe(true);
+  });
+
+  it.each([
+    ['the answer is not from a quota model', [fallback('next', false)]],
+    ['the entry predates the quota flag', [fallback('next')]],
+    ['a later fallback left the quota model', [fallback('next', true), fallback('next', false)]],
+    ['the loop was exhausted after it', [fallback('next', true), fallback('exhausted')]],
+    ['the strategy aborted', [fallback('abort')]],
+    ['no fallback at all', [entry('model:success')]],
+    ['the next model was skipped for budget by the executor', [fallback('next', true), entry('model:skipped', { reason: 'budget_exhausted' })]],
+    ['the next model was dropped by the budget pre-check', [fallback('next', true), entry('budget:checked', { model: 'm2', allowed: false })]],
+    ['another candidate router of an orchestrator was tried after it', [
+      fallback('next', true, { id: 'a', name: 'A' }), entry('budget:checked', { model: 'm3', allowed: true }, { id: 'b', name: 'B' }),
+    ]],
+  ])('absent, never false, when %s', (_name, trace) => {
+    expect(call(trace)).not.toHaveProperty('quotaFallback');
+  });
+
+  it('absent without a trace, and when the request did not succeed', () => {
+    expect(call(undefined)).not.toHaveProperty('quotaFallback');
+    expect(call([fallback('next', true)], { outcome: 'error' })).not.toHaveProperty('quotaFallback');
+  });
+
+  it('read from the answering call, not from a judge call of the same request', () => {
+    const [g] = groupTimeline([
+      rec({ traceId: 'j', callType: 'guardrail', trace: [fallback('next', true)] }),
+      rec({ traceId: 'j', trace: [entry('model:success')] }),
+    ], []);
+    expect(g).not.toHaveProperty('quotaFallback');
+  });
+});

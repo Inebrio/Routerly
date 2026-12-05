@@ -7,6 +7,7 @@ import type { LegacySsoConfig } from './sso.js';
 import type { RequestType } from './usage.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
+import type { QuotaConsumptionAlert } from './quota-consumption.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
@@ -114,6 +115,17 @@ export interface ProviderConnection {
    * by `quotaModelReason` (subscription providers, declared non-rolling windows). Read only through it.
    */
   quotaBased?: boolean;
+  /**
+   * Equivalent price of this connection's quota models, compared ONLY by the `cheapest` policy (ROUT-1061).
+   * Absent = the public pay-per-use price of each model. Never used for costs, budgets or savings.
+   */
+  quotaCost?: QuotaCost;
+}
+
+/** An equivalent price in USD per 1M tokens (see `ProviderConnection.quotaCost`). */
+export interface QuotaCost {
+  inputPerMillion: number;
+  outputPerMillion: number;
 }
 
 /** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
@@ -1542,6 +1554,12 @@ export interface RouterConfig {
    */
   quotaLastResort?: boolean;
   /**
+   * Hourly token alert on the quota models of this router (ROUT-1062): when input + output tokens of one
+   * UTC hour exceed `tokensPerHour`, the `budget.quota_consumption_high` event is emitted once for that hour.
+   * Absent = no alert; nothing sets it by default. Kind `router` only.
+   */
+  quotaConsumptionAlert?: QuotaConsumptionAlert;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
@@ -2143,6 +2161,7 @@ export const NOTIFICATION_EVENTS = [
   'budget.quota_threshold_reached',
   'budget.quota_exhausted',
   'budget.quota_reset',
+  'budget.quota_consumption_high',
   'system.startup',
   'system.shutdown',
   'system.update_available',
@@ -2419,6 +2438,8 @@ export interface UsageByModelEntry {
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens: number;
+  /** Input tokens written to the prompt cache, part of `inputTokens` (ROUT-1062). */
+  cacheCreationInputTokens?: number;
   /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */

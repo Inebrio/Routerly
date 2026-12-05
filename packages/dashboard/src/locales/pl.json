@@ -696,7 +696,12 @@
           "no_usable_window": "brak okna do porównania"
         },
         "score": "Wynik",
-        "confidence": "Pewność"
+        "confidence": "Pewność",
+        "comparedPrice": "Porównywana cena",
+        "priceFrom": "Źródło ceny",
+        "fromQuotaCost": "koszt zastępczy połączenia",
+        "fromModel": "cena modelu",
+        "fromProvider": "publiczna cena u {{provider}}"
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",
@@ -790,6 +795,23 @@
         "noCeiling": "Żądany model nie ma ceny: żaden model nie został pominięty.",
         "excluded": "Pominięte, bo kosztują więcej",
         "keptUnknown": "Zachowane, cena nieznana (nie można porównać)"
+      },
+      "fallback": {
+        "title": "Przełączenie awaryjne",
+        "failedModel": "Model, który zawiódł",
+        "decision": "Następny krok",
+        "strategy": "Strategia",
+        "reason": "Powód",
+        "retry": "Numer ponowienia",
+        "wait": "Oczekiwanie",
+        "unspecified": "nie podano",
+        "quota": "Przełączenie na model z limitem",
+        "action": {
+          "retry": "Ponów ten sam model",
+          "next": "Spróbuj następnego modelu",
+          "abort": "Zatrzymaj tutaj",
+          "exhausted": "Brak innego modelu do wypróbowania"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Priorytet router dla kwot",
         "quotaLastResort": "Modele z limitem na końcu",
         "quotaLastResortHint": "Model, który zużywa limit (subskrypcja lub zadeklarowane okno limitu), trafia za inne modele tego routera. Nic nie jest usuwane: jeśli zostaną tylko modele z limitem, nadal będą obsługiwać ruch. Model wyraźnie wskazany w żądaniu nie jest przenoszony.",
-        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu"
+        "quotaLastResortToggle": "Wysyłaj modele z limitem na końcu",
+        "quotaAlert": "Alert tokenów modeli z limitem",
+        "quotaAlertHint": "Powiadamia raz na godzinę UTC, gdy tokeny modeli z limitem przekroczą próg.",
+        "quotaAlertToggle": "Powiadamiaj powyżej progu",
+        "quotaAlertTokens": "Tokeny na godzinę",
+        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automatycznie",
         "yes": "Tak",
         "no": "Nie"
+      },
+      "quotaCost": {
+        "title": "Koszt zastępczy",
+        "hint": "Używany tylko przez politykę najtańszego. Puste: publiczna cena API każdego modelu.",
+        "input": "Wejście, USD za 1M tokenów",
+        "output": "Wyjście, USD za 1M tokenów",
+        "placeholder": "cena katalogowa",
+        "errors": {
+          "both": "Podaj obie ceny albo zostaw obie puste.",
+          "number": "Podaj liczbę nie mniejszą niż 0.",
+          "invalid": "Sprawdź koszt zastępczy w ustawieniach zaawansowanych."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Koszt / 1K",
         "cost": "Koszt (USD)",
         "bestCostPerformance": "Najlepszy stosunek kosztu do wydajności",
-        "deleted": "deleted"
+        "deleted": "usunięty"
       },
       "recentCalls": {
         "title": "Ostatnie połączenia",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} rekordy razem)"
       },
       "mcpNote": "Wywołania MCP nie mają tokenów ani kosztu: sumy i wykresy obejmują tylko wywołania modeli."
+    },
+    "quota": {
+      "title": "Zużycie modeli z limitem",
+      "hint": "Tokeny modeli z limitem według godziny UTC, routera i tokenu. Filtry modelu i wywołań nie mają tu zastosowania.",
+      "loadFailed": "Nie udało się odczytać zużycia limitu ({{error}}): wartości są nieznane.",
+      "empty": "Brak wywołań modeli z limitem w tym okresie.",
+      "alertThreshold": "Ta godzina, próg {{tokens}}",
+      "alertUnknownCalls": "{{count}} wywołanie bez liczby tokenów",
+      "alertUnknownCalls_other": "{{count}} wywołań bez liczby tokenów",
+      "state": {
+        "ok": "Poniżej progu",
+        "high": "Powyżej progu",
+        "unknown": "Nieznany",
+        "off": "Wyłączony"
+      },
+      "table": {
+        "hour": "Godzina (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Brak tokenu",
+        "cacheRead": "Odczyt z cache",
+        "cacheWrite": "Zapis do cache"
+      },
+      "rowCount": "{{count}} wiersz",
+      "rowCount_other": "{{count}} wierszy",
+      "unclassified": "{{count}} wywołanie użyło usuniętego modelu lub połączenia: poza sumami.",
+      "unclassified_other": "{{count}} wywołań użyło usuniętego modelu lub połączenia: poza sumami.",
+      "cards": {
+        "callsSub": "Na modelach z limitem, w tym okresie",
+        "cacheWriteSub": "Część tokenów wejściowych"
+      },
+      "chart": {
+        "titleHour": "Tokeny na godzinę (UTC)",
+        "titleDay": "Tokeny na dzień (UTC)",
+        "unknown": "Wywołania bez liczby tokenów: {{count}}. Nie ma ich na wykresie; luka oznacza, że nic nie zmierzono."
+      },
+      "onlyUnclassified": "Zużycie nieznane. Wywołania, które użyły usuniętego modelu lub połączenia: {{count}}."
     },
     "record": {
       "back": "Powrót",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Brama",
       "anonymous": "Anonimowy",
-      "byUser": "Token osobisty"
+      "byUser": "Token osobisty",
+      "quotaFallback": "Przełączenie na limit"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Odczekaj 2 sekundy i spróbuj ponownie ten sam model, maksymalnie dwa razy na żądanie, następnie przejdź do kolejnego modelu. Modele objęte polityką „$t(common.routingPolicies.labels.health)” w okresie odczekiwania nie są powtarzane."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Przerwij",
             "description": "Zatrzymaj się przy pierwszym błędzie i zwróć błąd dostawcy."
           }
         }

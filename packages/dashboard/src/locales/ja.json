@@ -696,7 +696,12 @@
           "no_usable_window": "比較するウィンドウがありません"
         },
         "score": "スコア",
-        "confidence": "信頼度"
+        "confidence": "信頼度",
+        "comparedPrice": "比較した価格",
+        "priceFrom": "価格の出どころ",
+        "fromQuotaCost": "接続の換算コスト",
+        "fromModel": "モデルの価格",
+        "fromProvider": "{{provider}} の公開価格"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
@@ -790,6 +795,23 @@
         "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
         "excluded": "より高価なため除外",
         "keptUnknown": "価格不明のため残したモデル（比較できません）"
+      },
+      "fallback": {
+        "title": "フォールバック処理",
+        "failedModel": "失敗したモデル",
+        "decision": "次の対応",
+        "strategy": "方式",
+        "reason": "理由",
+        "retry": "再試行回数",
+        "wait": "待機時間",
+        "unspecified": "指定なし",
+        "quota": "クォータモデルへのフォールバック",
+        "action": {
+          "retry": "同じモデルを再試行",
+          "next": "次のモデルを試行",
+          "abort": "ここで停止",
+          "exhausted": "試せるモデルは他にありません"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "クォータの優先 router",
         "quotaLastResort": "クォータ対象のモデルを最後に",
         "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
-        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る"
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る",
+        "quotaAlert": "クォータモデルのトークンアラート",
+        "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
+        "quotaAlertToggle": "しきい値を超えたら通知",
+        "quotaAlertTokens": "1 時間あたりのトークン",
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。"
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "自動",
         "yes": "はい",
         "no": "いいえ"
+      },
+      "quotaCost": {
+        "title": "換算コスト",
+        "hint": "最安値ポリシーだけが使用します。空欄の場合は各モデルの公開 API 価格です。",
+        "input": "入力（100 万トークンあたり USD）",
+        "output": "出力（100 万トークンあたり USD）",
+        "placeholder": "定価",
+        "errors": {
+          "both": "両方の価格を入力するか、両方とも空欄にしてください。",
+          "number": "0 以上の数値を入力してください。",
+          "invalid": "詳細設定の換算コストを確認してください。"
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "コスト / 1K",
         "cost": "コスト(USD)",
         "bestCostPerformance": "最高のコスト性能",
-        "deleted": "deleted"
+        "deleted": "削除済み"
       },
       "recentCalls": {
         "title": "最近の呼び出し",
@@ -3594,6 +3634,43 @@
         "totalRecords": "(合計{{count}}レコード)"
       },
       "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
+    },
+    "quota": {
+      "title": "クォータモデルの消費",
+      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
+      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
+      "empty": "この期間にクォータモデルへの呼び出しはありません。",
+      "alertThreshold": "この時間、しきい値 {{tokens}}",
+      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
+      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
+      "state": {
+        "ok": "しきい値未満",
+        "high": "しきい値超過",
+        "unknown": "不明",
+        "off": "オフ"
+      },
+      "table": {
+        "hour": "時間 (UTC)",
+        "router": "ルーター",
+        "token": "トークン",
+        "noToken": "トークンなし",
+        "cacheRead": "キャッシュ読み取り",
+        "cacheWrite": "キャッシュ書き込み"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "cards": {
+        "callsSub": "この期間のクォータモデル",
+        "cacheWriteSub": "入力トークンの一部"
+      },
+      "chart": {
+        "titleHour": "1 時間ごとのトークン (UTC)",
+        "titleDay": "1 日ごとのトークン (UTC)",
+        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
+      },
+      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
     },
     "record": {
       "back": "戻る",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン"
+      "byUser": "個人トークン",
+      "quotaFallback": "クォータへのフォールバック"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "最初の失敗で停止しプロバイダーエラーを返します。"
           }
         }

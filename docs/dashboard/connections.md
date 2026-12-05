@@ -202,6 +202,10 @@ capabilities are set on the model, see [Models](models.md).
 
 For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.
 
+## Equivalent cost for the cheapest policy (connection form)
+
+On a connection whose models draw on a quota (a subscription provider, **Quota-based models** set to *Yes*, or a declared non-rolling window) the form shows **Advanced settings** under *Quota-based models*, with **Equivalent cost**: input and output price in USD per 1M tokens, compared only by the [`cheapest` policy](../concepts/routing.md#quota-cost). Empty fields mean the public API price of each model. Fill both or neither; `0` and `0` makes `cheapest` treat the models as free. The section is closed by default and open when a value is stored. It never changes recorded costs or budgets. Without `connections:manage` it is open and read-only. The call detail and the Playground trace show the price compared and where it comes from on the `cheapest` policy row. CLI: `routerly connections edit <id> --quota-cost-input <usd> --quota-cost-output <usd>`.
+
 ## Real quota (connection form)
 
 Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Below it, on a saved connection, "Current readings" lists each window with used / limit, remaining, reset, source and a *stale* marker (what Routerly uses right now, after the three sources). Sources and expiry: [real-quota sources](../reference/quota-sources.md).

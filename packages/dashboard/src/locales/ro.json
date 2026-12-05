@@ -696,7 +696,12 @@
           "no_usable_window": "nicio fereastră pentru comparare"
         },
         "score": "Scor",
-        "confidence": "Încredere"
+        "confidence": "Încredere",
+        "comparedPrice": "Preț comparat",
+        "priceFrom": "Sursa prețului",
+        "fromQuotaCost": "costul echivalent al conexiunii",
+        "fromModel": "prețul modelului",
+        "fromProvider": "preț public la {{provider}}"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",
@@ -790,6 +795,23 @@
         "noCeiling": "Modelul solicitat nu are preț: niciun model nu a fost exclus.",
         "excluded": "Excluse pentru că costă mai mult",
         "keptUnknown": "Păstrate, preț necunoscut (nu pot fi comparate)"
+      },
+      "fallback": {
+        "title": "Comutare de rezervă",
+        "failedModel": "Modelul care a eșuat",
+        "decision": "Pasul următor",
+        "strategy": "Strategie",
+        "reason": "Motiv",
+        "retry": "Numărul reîncercării",
+        "wait": "Așteptare",
+        "unspecified": "nespecificat",
+        "quota": "Comutare la un model bazat pe cotă",
+        "action": {
+          "retry": "Reîncearcă același model",
+          "next": "Încearcă modelul următor",
+          "abort": "Oprire aici",
+          "exhausted": "Nu mai există alt model de încercat"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Buget – Consum ridicat din cotă"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Router cu prioritate pentru cotă",
         "quotaLastResort": "Modelele cu cotă la final",
         "quotaLastResortHint": "Un model care consumă o cotă (un abonament sau o fereastră de cotă declarată) trece după celelalte modele ale acestui router. Nimic nu se elimină: dacă rămân doar modele cu cotă, ele servesc în continuare. Un model numit explicit de cerere nu este mutat.",
-        "quotaLastResortToggle": "Trimite modelele cu cotă la final"
+        "quotaLastResortToggle": "Trimite modelele cu cotă la final",
+        "quotaAlert": "Alertă de tokeni pe modele cu cotă",
+        "quotaAlertHint": "Notifică o dată pe oră UTC când tokenii pe modelele cu cotă depășesc pragul.",
+        "quotaAlertToggle": "Notifică peste prag",
+        "quotaAlertTokens": "Tokeni pe oră",
+        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automat",
         "yes": "Da",
         "no": "Nu"
+      },
+      "quotaCost": {
+        "title": "Cost echivalent",
+        "hint": "Folosit numai de politica celei mai ieftine. Gol: prețul public API al fiecărui model.",
+        "input": "Intrare, USD per 1M tokeni",
+        "output": "Ieșire, USD per 1M tokeni",
+        "placeholder": "preț de listă",
+        "errors": {
+          "both": "Introduceți ambele prețuri sau lăsați-le pe ambele goale.",
+          "number": "Introduceți un număr mai mare sau egal cu 0.",
+          "invalid": "Verificați costul echivalent în setările avansate."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Cost / 1K",
         "cost": "Cost (USD)",
         "bestCostPerformance": "Cea mai bună performanță cost",
-        "deleted": "deleted"
+        "deleted": "șters"
       },
       "recentCalls": {
         "title": "Apeluri recente",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} înregistrări totale)"
       },
       "mcpNote": "Apelurile MCP nu au tokeni și nici cost: totalurile și graficele includ doar apelurile către modele."
+    },
+    "quota": {
+      "title": "Consumul modelelor cu cotă",
+      "hint": "Tokeni pe modele cu cotă pe oră UTC, router și token. Filtrele de model și apel nu se aplică.",
+      "loadFailed": "Consumul de cotă nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
+      "empty": "Niciun apel la modele cu cotă în această perioadă.",
+      "alertThreshold": "Ora aceasta, prag {{tokens}}",
+      "alertUnknownCalls": "{{count}} apel fără număr de tokeni",
+      "alertUnknownCalls_other": "{{count}} apeluri fără număr de tokeni",
+      "state": {
+        "ok": "Sub prag",
+        "high": "Peste prag",
+        "unknown": "Necunoscut",
+        "off": "Oprit"
+      },
+      "table": {
+        "hour": "Oră (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Fără token",
+        "cacheRead": "Cache citit",
+        "cacheWrite": "Cache scris"
+      },
+      "rowCount": "{{count}} rând",
+      "rowCount_other": "{{count}} rânduri",
+      "unclassified": "{{count}} apel a folosit un model sau o conexiune șterse: nu este în sume.",
+      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume.",
+      "cards": {
+        "callsSub": "Pe modelele cu cotă, în acest interval",
+        "cacheWriteSub": "Parte din tokenurile de intrare"
+      },
+      "chart": {
+        "titleHour": "Tokenuri pe oră (UTC)",
+        "titleDay": "Tokenuri pe zi (UTC)",
+        "unknown": "Apeluri fără numărare de tokenuri: {{count}}. Nu apar în grafic; un gol înseamnă că nu s-a măsurat nimic."
+      },
+      "onlyUnclassified": "Consum necunoscut. Apeluri care au folosit un model sau o conexiune șterse: {{count}}."
     },
     "record": {
       "back": "Înapoi",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Poartă",
       "anonymous": "Anonim",
-      "byUser": "Token personal"
+      "byUser": "Token personal",
+      "quotaFallback": "Comutare pe cotă"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Așteptați 2 secunde și încercați din nou același model, cel mult de două ori pe cerere, apoi treceți la următorul model. Modelele puse pe cooldown de politica „$t(common.routingPolicies.labels.health)” nu sunt retestate."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abandonează",
             "description": "Oprește la prima eroare și returnează eroarea furnizorului."
           }
         }

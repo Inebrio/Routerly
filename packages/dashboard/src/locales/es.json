@@ -696,7 +696,12 @@
           "no_usable_window": "no hay ventana para comparar"
         },
         "score": "Puntuación",
-        "confidence": "Confianza"
+        "confidence": "Confianza",
+        "comparedPrice": "Precio comparado",
+        "priceFrom": "Origen del precio",
+        "fromQuotaCost": "coste equivalente de la conexión",
+        "fromModel": "precio del modelo",
+        "fromProvider": "precio público en {{provider}}"
       },
       "decisionCode": {
         "no_model": "ningún modelo de decisión configurado",
@@ -790,6 +795,23 @@
         "noCeiling": "El modelo solicitado no tiene precio: no se excluyó ningún modelo.",
         "excluded": "Excluidos porque cuestan más",
         "keptUnknown": "Conservados, precio desconocido (no comparables)"
+      },
+      "fallback": {
+        "title": "Cambio de respaldo",
+        "failedModel": "Modelo que falló",
+        "decision": "Siguiente paso",
+        "strategy": "Estrategia",
+        "reason": "Motivo",
+        "retry": "Número de reintento",
+        "wait": "Espera",
+        "unspecified": "no especificado",
+        "quota": "Cambio a un modelo con cuota",
+        "action": {
+          "retry": "Reintentar el mismo modelo",
+          "next": "Probar el siguiente modelo",
+          "abort": "Detenerse aquí",
+          "exhausted": "No hay otro modelo que probar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "Sistema – Permisos de archivo inseguros",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado"
       },
       "removeChannelTooltip": "Eliminar canal",
       "removeChannelConfirm": "¿Eliminar canal?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "router de prioridad para la cuota",
         "quotaLastResort": "Modelos con cuota al final",
         "quotaLastResortHint": "Un modelo que consume una cuota (una suscripción o una ventana de cuota declarada) pasa detrás de los demás modelos de este router. No se elimina: si solo quedan modelos con cuota, se siguen sirviendo. Un modelo que la petición nombra explícitamente no se mueve.",
-        "quotaLastResortToggle": "Enviar los modelos con cuota al final"
+        "quotaLastResortToggle": "Enviar los modelos con cuota al final",
+        "quotaAlert": "Alerta de tokens en cuota",
+        "quotaAlertHint": "Avisa una vez por hora UTC cuando los tokens en modelos de cuota superan el umbral.",
+        "quotaAlertToggle": "Avisar por encima del umbral",
+        "quotaAlertTokens": "Tokens por hora",
+        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automático",
         "yes": "Sí",
         "no": "No"
+      },
+      "quotaCost": {
+        "title": "Coste equivalente",
+        "hint": "Solo lo usa la política de menor costo. Vacío: el precio público de la API de cada modelo.",
+        "input": "Entrada, USD por 1M de tokens",
+        "output": "Salida, USD por 1M de tokens",
+        "placeholder": "precio de lista",
+        "errors": {
+          "both": "Introduce ambos precios o deja ambos vacíos.",
+          "number": "Introduce un número igual o mayor que 0.",
+          "invalid": "Revisa el coste equivalente en los ajustes avanzados."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Coste / 1K",
         "cost": "Coste (USD)",
         "bestCostPerformance": "Mejor relación coste-rendimiento",
-        "deleted": "deleted"
+        "deleted": "eliminado"
       },
       "recentCalls": {
         "title": "Llamadas recientes",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} registros en total)"
       },
       "mcpNote": "Las llamadas MCP no tienen tokens ni coste: los totales y gráficos solo incluyen las llamadas a modelos."
+    },
+    "quota": {
+      "title": "Consumo de modelos de cuota",
+      "hint": "Tokens en modelos de cuota por hora UTC, router y token. Los filtros de modelo y llamada no se aplican.",
+      "loadFailed": "No se pudo leer el consumo de cuota ({{error}}): los valores son desconocidos.",
+      "empty": "No hay llamadas a modelos de cuota en este periodo.",
+      "alertThreshold": "Esta hora, umbral {{tokens}}",
+      "alertUnknownCalls": "{{count}} llamada sin recuento de tokens",
+      "alertUnknownCalls_other": "{{count}} llamadas sin recuento de tokens",
+      "state": {
+        "ok": "Bajo el umbral",
+        "high": "Sobre el umbral",
+        "unknown": "Desconocido",
+        "off": "Desactivada"
+      },
+      "table": {
+        "hour": "Hora (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Sin token",
+        "cacheRead": "Caché leída",
+        "cacheWrite": "Caché escrita"
+      },
+      "rowCount": "{{count}} fila",
+      "rowCount_other": "{{count}} filas",
+      "unclassified": "{{count}} llamada usó un modelo o una conexión eliminados: fuera de las sumas.",
+      "unclassified_other": "{{count}} llamadas usaron un modelo o una conexión eliminados: fuera de las sumas.",
+      "cards": {
+        "callsSub": "En modelos con cuota, en este intervalo",
+        "cacheWriteSub": "Parte de los tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por día (UTC)",
+        "unknown": "Llamadas sin recuento de tokens: {{count}}. No están en el gráfico; un hueco significa que no se midió nada."
+      },
+      "onlyUnclassified": "Consumo desconocido. Llamadas que usaron un modelo o una conexión eliminados: {{count}}."
     },
     "record": {
       "back": "Volver",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Pasarela",
       "anonymous": "Anónimo",
-      "byUser": "Token personal"
+      "byUser": "Token personal",
+      "quotaFallback": "Respaldo con cuota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Esperar 2 segundos y reintentar el mismo modelo, como máximo dos veces por solicitud, luego pasar al siguiente modelo. No se reintentan los modelos que la política «$t(common.routingPolicies.labels.health)» ha puesto en enfriamiento."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interrumpir",
             "description": "Detenerse en el primer fallo y devolver el error del proveedor."
           }
         }

@@ -696,7 +696,12 @@
           "no_usable_window": "তুলনা করার জন্য কোনো উইন্ডো নেই"
         },
         "score": "স্কোর",
-        "confidence": "আত্মবিশ্বাস"
+        "confidence": "আত্মবিশ্বাস",
+        "comparedPrice": "তুলনা করা মূল্য",
+        "priceFrom": "মূল্যের উৎস",
+        "fromQuotaCost": "সংযোগের সমতুল্য খরচ",
+        "fromModel": "মডেলের মূল্য",
+        "fromProvider": "{{provider}}-এর প্রকাশিত মূল্য"
       },
       "decisionCode": {
         "no_model": "কোনো সিদ্ধান্ত মডেল কনফিগার করা নেই",
@@ -790,6 +795,23 @@
         "noCeiling": "অনুরোধ করা মডেলের কোনো মূল্য নেই: কোনো মডেল বাদ দেওয়া হয়নি।",
         "excluded": "বেশি দামি বলে বাদ দেওয়া হয়েছে",
         "keptUnknown": "রাখা হয়েছে, মূল্য অজানা (তুলনা করা যায় না)"
+      },
+      "fallback": {
+        "title": "বিকল্পে স্থানান্তর",
+        "failedModel": "ব্যর্থ মডেল",
+        "decision": "পরবর্তী ধাপ",
+        "strategy": "কৌশল",
+        "reason": "কারণ",
+        "retry": "পুনঃচেষ্টার নম্বর",
+        "wait": "অপেক্ষা",
+        "unspecified": "উল্লেখ নেই",
+        "quota": "কোটা মডেলে স্থানান্তর",
+        "action": {
+          "retry": "একই মডেল আবার চেষ্টা",
+          "next": "পরবর্তী মডেল চেষ্টা",
+          "abort": "এখানেই থামা",
+          "exhausted": "চেষ্টা করার মতো আর কোনো মডেল নেই"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "কোয়াটা-এর জন্য priority router",
         "quotaLastResort": "কোটাভিত্তিক মডেল শেষে",
         "quotaLastResortHint": "যে মডেল কোটা খরচ করে (সাবস্ক্রিপশন বা ঘোষিত কোটা উইন্ডো), সে এই রাউটারের অন্য মডেলগুলোর পরে যায়। কিছুই মুছে যায় না: শুধু কোটা মডেল বাকি থাকলেও সেগুলো সেবা দেয়। অনুরোধে সরাসরি নাম দেওয়া মডেল সরানো হয় না।",
-        "quotaLastResortToggle": "কোটাভিত্তিক মডেল শেষে পাঠান"
+        "quotaLastResortToggle": "কোটাভিত্তিক মডেল শেষে পাঠান",
+        "quotaAlert": "কোটা মডেলের টোকেন সতর্কতা",
+        "quotaAlertHint": "কোটা মডেলের টোকেন সীমা ছাড়ালে প্রতি UTC ঘণ্টায় একবার জানায়।",
+        "quotaAlertToggle": "সীমার ওপরে জানান",
+        "quotaAlertTokens": "প্রতি ঘণ্টায় টোকেন",
+        "quotaAlertTokensInvalid": "প্রতি ঘণ্টায় টোকেনের একটি পূর্ণ সংখ্যা দিন, অন্তত 1।"
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "স্বয়ংক্রিয়",
         "yes": "হ্যাঁ",
         "no": "না"
+      },
+      "quotaCost": {
+        "title": "সমতুল্য খরচ",
+        "hint": "শুধুমাত্র সবচেয়ে সস্তা নীতি এটি ব্যবহার করে। খালি: প্রতিটি মডেলের প্রকাশিত API মূল্য।",
+        "input": "ইনপুট, প্রতি 1M টোকেনে USD",
+        "output": "আউটপুট, প্রতি 1M টোকেনে USD",
+        "placeholder": "তালিকা মূল্য",
+        "errors": {
+          "both": "দুটি মূল্যই দিন, অথবা দুটিই খালি রাখুন।",
+          "number": "0 বা তার বেশি একটি সংখ্যা দিন।",
+          "invalid": "উন্নত সেটিংসে সমতুল্য খরচ যাচাই করুন।"
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "খরচ / 1K",
         "cost": "খরচ (USD)",
         "bestCostPerformance": "সেরা খরচ-কর্মক্ষমতা",
-        "deleted": "deleted"
+        "deleted": "মুছে ফেলা"
       },
       "recentCalls": {
         "title": "সম্প্রতি কল",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} মোট রেকর্ড)"
       },
       "mcpNote": "MCP কলের কোনো টোকেন বা খরচ নেই: মোট হিসাব ও চার্ট শুধু মডেল কল নিয়ে।"
+    },
+    "quota": {
+      "title": "কোটা মডেলের ব্যবহার",
+      "hint": "কোটা মডেলের টোকেন UTC ঘণ্টা, রাউটার ও টোকেন অনুযায়ী। মডেল ও কল ফিল্টার প্রযোজ্য নয়।",
+      "loadFailed": "কোটা ব্যবহার পড়া যায়নি ({{error}}): মানগুলো অজানা।",
+      "empty": "এই সময়ে কোটা মডেলে কোনো কল নেই।",
+      "alertThreshold": "এই ঘণ্টা, সীমা {{tokens}}",
+      "alertUnknownCalls": "টোকেন গণনা ছাড়া {{count}}টি কল",
+      "alertUnknownCalls_other": "টোকেন গণনা ছাড়া {{count}}টি কল",
+      "state": {
+        "ok": "সীমার নিচে",
+        "high": "সীমার ওপরে",
+        "unknown": "অজানা",
+        "off": "বন্ধ"
+      },
+      "table": {
+        "hour": "ঘণ্টা (UTC)",
+        "router": "রাউটার",
+        "token": "টোকেন",
+        "noToken": "কোনো টোকেন নেই",
+        "cacheRead": "ক্যাশ পড়া",
+        "cacheWrite": "ক্যাশ লেখা"
+      },
+      "rowCount": "{{count}}টি সারি",
+      "rowCount_other": "{{count}}টি সারি",
+      "unclassified": "{{count}}টি কল মুছে ফেলা মডেল বা সংযোগ ব্যবহার করেছে: যোগফলে নেই।",
+      "unclassified_other": "{{count}}টি কল মুছে ফেলা মডেল বা সংযোগ ব্যবহার করেছে: যোগফলে নেই।",
+      "cards": {
+        "callsSub": "কোটা মডেলে, এই সময়সীমায়",
+        "cacheWriteSub": "ইনপুট টোকেনের অংশ"
+      },
+      "chart": {
+        "titleHour": "প্রতি ঘণ্টায় টোকেন (UTC)",
+        "titleDay": "প্রতি দিনে টোকেন (UTC)",
+        "unknown": "টোকেন গণনা ছাড়া কল: {{count}}। এগুলো চার্টে নেই; ফাঁক মানে কিছুই মাপা হয়নি।"
+      },
+      "onlyUnclassified": "ব্যবহার অজানা। মুছে ফেলা মডেল বা সংযোগ ব্যবহার করা কল: {{count}}।"
     },
     "record": {
       "back": "ফিরুন",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "গেটওয়ে",
       "anonymous": "অজানা",
-      "byUser": "ব্যক্তিগত টোকেন"
+      "byUser": "ব্যক্তিগত টোকেন",
+      "quotaFallback": "কোটায় স্থানান্তর"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "২ সেকেন্ড অপেক্ষা করুন এবং একই মডেল সর্বোচ্চ দুবার চেষ্টা করুন, তারপর পরবর্তী মডেল যান। \"$t(common.routingPolicies.labels.health)\" নীতি কুলডাউনে রাখা মডেলগুলো পুনরায় চেষ্টা করা হয় না।"
           },
           "abort": {
-            "label": "Abort",
+            "label": "বাতিল",
             "description": "প্রথম ব্যর্থতায় থামুন এবং প্রদানকারীর ত্রুটি ফেরত দিন।"
           }
         }

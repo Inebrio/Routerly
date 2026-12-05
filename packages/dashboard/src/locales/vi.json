@@ -696,7 +696,12 @@
           "no_usable_window": "không có cửa sổ để so sánh"
         },
         "score": "Điểm số",
-        "confidence": "Độ tin cậy"
+        "confidence": "Độ tin cậy",
+        "comparedPrice": "Giá đem so sánh",
+        "priceFrom": "Nguồn giá",
+        "fromQuotaCost": "chi phí quy đổi của kết nối",
+        "fromModel": "giá của mô hình",
+        "fromProvider": "giá công khai tại {{provider}}"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",
@@ -790,6 +795,23 @@
         "noCeiling": "Mô hình được yêu cầu không có giá: không mô hình nào bị loại.",
         "excluded": "Bị loại vì đắt hơn",
         "keptUnknown": "Được giữ lại, không rõ giá (không so sánh được)"
+      },
+      "fallback": {
+        "title": "Chuyển sang dự phòng",
+        "failedModel": "Mô hình bị lỗi",
+        "decision": "Bước tiếp theo",
+        "strategy": "Chiến lược",
+        "reason": "Lý do",
+        "retry": "Lần thử lại",
+        "wait": "Thời gian chờ",
+        "unspecified": "không nêu rõ",
+        "quota": "Chuyển sang mô hình theo hạn ngạch",
+        "action": {
+          "retry": "Thử lại cùng mô hình",
+          "next": "Thử mô hình tiếp theo",
+          "abort": "Dừng tại đây",
+          "exhausted": "Không còn mô hình nào khác để thử"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao"
       },
       "removeChannelTooltip": "Xóa kênh",
       "removeChannelConfirm": "Xóa kênh?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Router ưu tiên cho hạn ngạch",
         "quotaLastResort": "Mô hình hạn ngạch xếp cuối",
         "quotaLastResortHint": "Mô hình tiêu hao hạn ngạch (gói đăng ký hoặc cửa sổ hạn ngạch đã khai báo) sẽ đứng sau các mô hình khác của router này. Không xóa gì: nếu chỉ còn mô hình hạn ngạch, chúng vẫn phục vụ. Mô hình mà yêu cầu nêu rõ tên sẽ không bị chuyển.",
-        "quotaLastResortToggle": "Gửi mô hình theo hạn ngạch xuống cuối"
+        "quotaLastResortToggle": "Gửi mô hình theo hạn ngạch xuống cuối",
+        "quotaAlert": "Cảnh báo token mô hình hạn mức",
+        "quotaAlertHint": "Thông báo một lần mỗi giờ UTC khi token trên mô hình hạn mức vượt ngưỡng.",
+        "quotaAlertToggle": "Thông báo khi vượt ngưỡng",
+        "quotaAlertTokens": "Token mỗi giờ",
+        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Tự động",
         "yes": "Có",
         "no": "Không"
+      },
+      "quotaCost": {
+        "title": "Chi phí quy đổi",
+        "hint": "Chỉ chính sách rẻ nhất sử dụng. Để trống: giá API công khai của từng mô hình.",
+        "input": "Đầu vào, USD cho 1M token",
+        "output": "Đầu ra, USD cho 1M token",
+        "placeholder": "giá niêm yết",
+        "errors": {
+          "both": "Nhập cả hai giá hoặc để trống cả hai.",
+          "number": "Nhập số từ 0 trở lên.",
+          "invalid": "Kiểm tra chi phí quy đổi trong cài đặt nâng cao."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Chi phí / 1K",
         "cost": "Chi phí (USD)",
         "bestCostPerformance": "Hiệu suất chi phí tốt nhất",
-        "deleted": "deleted"
+        "deleted": "đã xóa"
       },
       "recentCalls": {
         "title": "Cuộc gọi gần đây",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} bản ghi tổng cộng)"
       },
       "mcpNote": "Lệnh gọi MCP không có token hay chi phí: tổng số và biểu đồ chỉ tính các lệnh gọi mô hình."
+    },
+    "quota": {
+      "title": "Mức dùng mô hình hạn mức",
+      "hint": "Token trên mô hình hạn mức theo giờ UTC, router và token. Bộ lọc mô hình và lệnh gọi không áp dụng.",
+      "loadFailed": "Không đọc được mức dùng hạn mức ({{error}}): giá trị không xác định.",
+      "empty": "Không có lệnh gọi mô hình hạn mức trong khoảng này.",
+      "alertThreshold": "Giờ này, ngưỡng {{tokens}}",
+      "alertUnknownCalls": "{{count}} lệnh gọi không có số token",
+      "alertUnknownCalls_other": "{{count}} lệnh gọi không có số token",
+      "state": {
+        "ok": "Dưới ngưỡng",
+        "high": "Vượt ngưỡng",
+        "unknown": "Không xác định",
+        "off": "Tắt"
+      },
+      "table": {
+        "hour": "Giờ (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Không có token",
+        "cacheRead": "Đọc bộ đệm",
+        "cacheWrite": "Ghi bộ đệm"
+      },
+      "rowCount": "{{count}} dòng",
+      "rowCount_other": "{{count}} dòng",
+      "unclassified": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
+      "unclassified_other": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
+      "cards": {
+        "callsSub": "Trên các mô hình theo hạn ngạch, trong khoảng này",
+        "cacheWriteSub": "Một phần của token đầu vào"
+      },
+      "chart": {
+        "titleHour": "Token theo giờ (UTC)",
+        "titleDay": "Token theo ngày (UTC)",
+        "unknown": "Lượt gọi không có số token: {{count}}. Chúng không nằm trong biểu đồ; khoảng trống nghĩa là không đo được gì."
+      },
+      "onlyUnclassified": "Không rõ mức tiêu thụ. Lượt gọi dùng mô hình hoặc kết nối đã xóa: {{count}}."
     },
     "record": {
       "back": "Quay lại",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Cổng",
       "anonymous": "Ẩn danh",
-      "byUser": "Token cá nhân"
+      "byUser": "Token cá nhân",
+      "quotaFallback": "Dự phòng theo hạn ngạch"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Chờ 2 giây và thử lại cùng mô hình, tối đa hai lần cho mỗi yêu cầu, sau đó chuyển sang mô hình tiếp theo. Các mô hình bị chính sách «$t(common.routingPolicies.labels.health)» đặt ở trạng thái chờ không được thử lại."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Hủy bỏ",
             "description": "Dừng ngay khi gặp lỗi đầu tiên và trả về lỗi từ nhà cung cấp."
           }
         }

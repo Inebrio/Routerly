@@ -696,7 +696,12 @@
           "no_usable_window": "sem janela para comparar"
         },
         "score": "Pontuação",
-        "confidence": "Confiança"
+        "confidence": "Confiança",
+        "comparedPrice": "Preço comparado",
+        "priceFrom": "Origem do preço",
+        "fromQuotaCost": "custo equivalente da ligação",
+        "fromModel": "preço do modelo",
+        "fromProvider": "preço público em {{provider}}"
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
@@ -790,6 +795,23 @@
         "noCeiling": "O modelo solicitado não tem preço: nenhum modelo foi excluído.",
         "excluded": "Excluídos porque custam mais",
         "keptUnknown": "Mantidos, preço desconhecido (não comparáveis)"
+      },
+      "fallback": {
+        "title": "Recurso alternativo",
+        "failedModel": "Modelo que falhou",
+        "decision": "Passo seguinte",
+        "strategy": "Estratégia",
+        "reason": "Motivo",
+        "retry": "Número da nova tentativa",
+        "wait": "Espera",
+        "unspecified": "não indicado",
+        "quota": "Recurso a um modelo com quota",
+        "action": {
+          "retry": "Repetir o mesmo modelo",
+          "next": "Experimentar o modelo seguinte",
+          "abort": "Parar aqui",
+          "exhausted": "Não há outro modelo para experimentar"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "Sistema – Permissões de ficheiro inseguras",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Orçamento – Consumo de quota elevado"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Priority router para a quota",
         "quotaLastResort": "Modelos com quota por último",
         "quotaLastResortHint": "Um modelo que consome uma quota (uma subscrição ou uma janela de quota declarada) fica depois dos outros modelos deste router. Nada é removido: se restarem apenas modelos com quota, continuam a ser servidos. Um modelo que o pedido nomeia explicitamente não é movido.",
-        "quotaLastResortToggle": "Enviar modelos com quota por último"
+        "quotaLastResortToggle": "Enviar modelos com quota por último",
+        "quotaAlert": "Alerta de tokens em quota",
+        "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de quota ultrapassam o limite.",
+        "quotaAlertToggle": "Notificar acima do limite",
+        "quotaAlertTokens": "Tokens por hora",
+        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automático",
         "yes": "Sim",
         "no": "Não"
+      },
+      "quotaCost": {
+        "title": "Custo equivalente",
+        "hint": "Usado apenas pela política de mais barato. Vazio: o preço público da API de cada modelo.",
+        "input": "Entrada, USD por 1M de tokens",
+        "output": "Saída, USD por 1M de tokens",
+        "placeholder": "preço de tabela",
+        "errors": {
+          "both": "Introduza os dois preços ou deixe ambos vazios.",
+          "number": "Introduza um número igual ou superior a 0.",
+          "invalid": "Verifique o custo equivalente nas definições avançadas."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Custo / 1K",
         "cost": "Custo (USD)",
         "bestCostPerformance": "Melhor relação custo-desempenho",
-        "deleted": "deleted"
+        "deleted": "eliminado"
       },
       "recentCalls": {
         "title": "Chamadas recentes",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} registos totais)"
       },
       "mcpNote": "As chamadas MCP não têm tokens nem custo: os totais e gráficos incluem apenas chamadas a modelos."
+    },
+    "quota": {
+      "title": "Consumo de modelos de quota",
+      "hint": "Tokens em modelos de quota por hora UTC, router e token. Os filtros de modelo e chamada não se aplicam.",
+      "loadFailed": "Não foi possível ler o consumo de quota ({{error}}): os valores são desconhecidos.",
+      "empty": "Sem chamadas a modelos de quota neste período.",
+      "alertThreshold": "Esta hora, limite {{tokens}}",
+      "alertUnknownCalls": "{{count}} chamada sem contagem de tokens",
+      "alertUnknownCalls_other": "{{count}} chamadas sem contagem de tokens",
+      "state": {
+        "ok": "Abaixo do limite",
+        "high": "Acima do limite",
+        "unknown": "Desconhecido",
+        "off": "Desligado"
+      },
+      "table": {
+        "hour": "Hora (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Sem token",
+        "cacheRead": "Cache lida",
+        "cacheWrite": "Cache escrita"
+      },
+      "rowCount": "{{count}} linha",
+      "rowCount_other": "{{count}} linhas",
+      "unclassified": "{{count}} chamada usou um modelo ou ligação eliminados: fora das somas.",
+      "unclassified_other": "{{count}} chamadas usaram um modelo ou ligação eliminados: fora das somas.",
+      "cards": {
+        "callsSub": "Em modelos com quota, neste intervalo",
+        "cacheWriteSub": "Parte dos tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por dia (UTC)",
+        "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
+      },
+      "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma ligação eliminados: {{count}}."
     },
     "record": {
       "back": "Voltar",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anónimo",
-      "byUser": "Token pessoal"
+      "byUser": "Token pessoal",
+      "quotaFallback": "Recurso a quota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Aguarde 2 segundos e tente o mesmo modelo, no máximo duas vezes por pedido, depois passe para o próximo modelo. Modelos que a política «$t(common.routingPolicies.labels.health)» colocou em cooldown não são tentados novamente."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interromper",
             "description": "Pare na primeira falha e devolva o erro do fornecedor."
           }
         }

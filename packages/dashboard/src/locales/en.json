@@ -696,7 +696,12 @@
           "no_usable_window": "no window to compare"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Price compared",
+        "priceFrom": "Price from",
+        "fromQuotaCost": "equivalent cost of the connection",
+        "fromModel": "model price",
+        "fromProvider": "public price at {{provider}}"
       },
       "decisionCode": {
         "no_model": "no decision model configured",
@@ -790,6 +795,23 @@
         "noCeiling": "The requested model has no price: no model was left out.",
         "excluded": "Left out because they cost more",
         "keptUnknown": "Kept, price unknown (cannot be compared)"
+      },
+      "fallback": {
+        "title": "Fallback",
+        "failedModel": "Failed model",
+        "decision": "Next step",
+        "strategy": "Strategy",
+        "reason": "Reason",
+        "retry": "Retry number",
+        "wait": "Wait",
+        "unspecified": "not specified",
+        "quota": "Fallback onto a quota model",
+        "action": {
+          "retry": "Retry the same model",
+          "next": "Try the next model",
+          "abort": "Stop here",
+          "exhausted": "No other model to try"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Quota consumption high"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Priority router for the quota",
         "quotaLastResort": "Quota models last",
         "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
-        "quotaLastResortToggle": "Send quota-based models last"
+        "quotaLastResortToggle": "Send quota-based models last",
+        "quotaAlert": "Quota token alert",
+        "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
+        "quotaAlertToggle": "Notify above the threshold",
+        "quotaAlertTokens": "Tokens per hour",
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automatic",
         "yes": "Yes",
         "no": "No"
+      },
+      "quotaCost": {
+        "title": "Equivalent cost",
+        "hint": "Used only by the cheapest policy. Empty: the public API price of each model.",
+        "input": "Input, USD per 1M tokens",
+        "output": "Output, USD per 1M tokens",
+        "placeholder": "list price",
+        "errors": {
+          "both": "Enter both prices, or leave both empty.",
+          "number": "Enter a number of 0 or more.",
+          "invalid": "Check the equivalent cost under advanced settings."
+        }
       }
     },
     "tree": {
@@ -3595,6 +3635,43 @@
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
     },
+    "quota": {
+      "title": "Quota model consumption",
+      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
+      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls on quota models in this window.",
+      "alertThreshold": "This hour, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} call without a token count",
+      "alertUnknownCalls_other": "{{count}} calls without a token count",
+      "state": {
+        "ok": "Under threshold",
+        "high": "Over threshold",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "table": {
+        "hour": "Hour (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "No token",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "rowCount": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
+      "cards": {
+        "callsSub": "On quota models, this window",
+        "cacheWriteSub": "Part of the input tokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per hour (UTC)",
+        "titleDay": "Tokens per day (UTC)",
+        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
+      },
+      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
+    },
     "record": {
       "back": "Back",
       "title": "Call detail",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonymous",
-      "byUser": "Personal token"
+      "byUser": "Personal token",
+      "quotaFallback": "Quota fallback"
     },
     "event": {
       "attemptN": "Attempt {{n}}",

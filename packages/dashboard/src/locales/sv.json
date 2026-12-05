@@ -696,7 +696,12 @@
           "no_usable_window": "inget fönster att jämföra"
         },
         "score": "Poäng",
-        "confidence": "Konfidens"
+        "confidence": "Konfidens",
+        "comparedPrice": "Jämfört pris",
+        "priceFrom": "Priskälla",
+        "fromQuotaCost": "anslutningens motsvarande kostnad",
+        "fromModel": "modellens pris",
+        "fromProvider": "offentligt pris hos {{provider}}"
       },
       "decisionCode": {
         "no_model": "ingen beslutsmodell konfigurerad",
@@ -790,6 +795,23 @@
         "noCeiling": "Den begärda modellen saknar pris: ingen modell uteslöts.",
         "excluded": "Uteslutna eftersom de kostar mer",
         "keptUnknown": "Behållna, okänt pris (kan inte jämföras)"
+      },
+      "fallback": {
+        "title": "Reservbyte",
+        "failedModel": "Modell som misslyckades",
+        "decision": "Nästa steg",
+        "strategy": "Strategi",
+        "reason": "Orsak",
+        "retry": "Nytt försök nummer",
+        "wait": "Väntan",
+        "unspecified": "inte angivet",
+        "quota": "Byte till en kvotmodell",
+        "action": {
+          "retry": "Försök igen med samma modell",
+          "next": "Prova nästa modell",
+          "abort": "Stanna här",
+          "exhausted": "Ingen annan modell att prova"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1315,7 +1337,8 @@
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -2017,7 +2040,12 @@
         "quotaPriorityToggle": "Prioriterad router för kvoten",
         "quotaLastResort": "Kvotmodeller sist",
         "quotaLastResortHint": "En modell som förbrukar en kvot (en prenumeration eller ett angivet kvotfönster) hamnar efter de andra modellerna i den här routern. Inget tas bort: finns bara kvotmodeller kvar används de ändå. En modell som förfrågan uttryckligen anger flyttas inte.",
-        "quotaLastResortToggle": "Skicka kvotmodeller sist"
+        "quotaLastResortToggle": "Skicka kvotmodeller sist",
+        "quotaAlert": "Tokenvarning för kvotmodeller",
+        "quotaAlertHint": "Meddelar en gång per UTC-timme när tokens på kvotmodeller överstiger tröskeln.",
+        "quotaAlertToggle": "Meddela över tröskeln",
+        "quotaAlertTokens": "Tokens per timme",
+        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1."
       }
     },
     "orchestrator": {
@@ -2671,6 +2699,18 @@
         "auto": "Automatiskt",
         "yes": "Ja",
         "no": "Nej"
+      },
+      "quotaCost": {
+        "title": "Motsvarande kostnad",
+        "hint": "Används endast av policyn billigast. Tomt: varje modells offentliga API-pris.",
+        "input": "Indata, USD per 1M tokens",
+        "output": "Utdata, USD per 1M tokens",
+        "placeholder": "listpris",
+        "errors": {
+          "both": "Ange båda priserna eller lämna båda tomma.",
+          "number": "Ange ett tal som är 0 eller större.",
+          "invalid": "Kontrollera motsvarande kostnad under avancerade inställningar."
+        }
       }
     },
     "tree": {
@@ -3579,7 +3619,7 @@
         "costPer1k": "Kostnad / 1K",
         "cost": "Kostnad (USD)",
         "bestCostPerformance": "Bästa kostnadsprestanda",
-        "deleted": "deleted"
+        "deleted": "borttagen"
       },
       "recentCalls": {
         "title": "Senaste samtal",
@@ -3594,6 +3634,43 @@
         "totalRecords": "({{count}} totalt records)"
       },
       "mcpNote": "MCP-anrop har varken tokens eller kostnad: summor och diagram omfattar bara modellanrop."
+    },
+    "quota": {
+      "title": "Förbrukning av kvotmodeller",
+      "hint": "Tokens på kvotmodeller per UTC-timme, router och token. Modell- och anropsfilter gäller inte.",
+      "loadFailed": "Kvotförbrukningen kunde inte läsas ({{error}}): värdena är okända.",
+      "empty": "Inga anrop till kvotmodeller under perioden.",
+      "alertThreshold": "Den här timmen, tröskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} anrop utan tokenräkning",
+      "alertUnknownCalls_other": "{{count}} anrop utan tokenräkning",
+      "state": {
+        "ok": "Under tröskeln",
+        "high": "Över tröskeln",
+        "unknown": "Okänt",
+        "off": "Av"
+      },
+      "table": {
+        "hour": "Timme (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache läst",
+        "cacheWrite": "Cache skriven"
+      },
+      "rowCount": "{{count}} rad",
+      "rowCount_other": "{{count}} rader",
+      "unclassified": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
+      "unclassified_other": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
+      "cards": {
+        "callsSub": "På kvotmodeller, under denna period",
+        "cacheWriteSub": "Del av indatatokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per timme (UTC)",
+        "titleDay": "Tokens per dag (UTC)",
+        "unknown": "Anrop utan tokenräkning: {{count}}. De finns inte i diagrammet; en lucka betyder att inget mättes."
+      },
+      "onlyUnclassified": "Förbrukningen är okänd. Anrop som använde en borttagen modell eller anslutning: {{count}}."
     },
     "record": {
       "back": "Tillbaka",
@@ -3694,7 +3771,8 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token"
+      "byUser": "Personligt token",
+      "quotaFallback": "Byte till kvot"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4102,7 +4180,7 @@
             "description": "Vänta 2 sekunder och försök samma modell igen, högst två gånger per begäran, gå sedan vidare till nästa modell. Modeller som policyn „$t(common.routingPolicies.labels.health)“ har satt i nedkylning försöks inte igen."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Avbryt",
             "description": "Stoppa vid första fel och returnera leverantörsfel."
           }
         }

@@ -178,6 +178,24 @@ export const quotaReserveConfigSchema = z.object({
   reservePercent: z.number().int().min(0).max(100).optional(),
 });
 
+/** Router field `quotaConsumptionAlert` (ROUT-1062). `enabled` is stored explicitly, false when absent. */
+export const quotaConsumptionAlertSchema = z.strictObject({
+  tokensPerHour: z.number().int().min(1),
+  enabled: z.boolean().default(false),
+});
+
+const dateQuery = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'expected a date');
+
+/** Query of `GET /api/usage/quota-consumption` (ROUT-1062): the periods of /api/usage. */
+export const quotaConsumptionQuerySchema = z.object({
+  period: z.enum(['daily', 'weekly', 'monthly', 'all', 'custom']).default('daily'),
+  from: dateQuery.optional(),
+  to: dateQuery.optional(),
+  routerId: z.string().optional(),
+  routerIds: z.string().optional(),
+  tokenIds: z.string().optional(),
+});
+
 /** `llm` routing policy: the whole time budget of the policy (ROUT-1118); the models live in `routingModelId` / `fallbackModelIds`. */
 export const llmPolicyConfigSchema = z.object({
   timeoutMs: z.number().int().min(LLM_ROUTING_TIMEOUT_MIN_MS).max(LLM_ROUTING_TIMEOUT_MAX_MS).optional(),
