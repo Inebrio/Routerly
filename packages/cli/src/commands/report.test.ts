@@ -1114,3 +1114,55 @@ describe('report promotion-guard (ROUT-1067)', () => {
     expect(stripAnsi((await run('promotion-guard', 'abc')).err.join('\n'))).toContain('report:read');
   });
 });
+
+describe('report tool-loop (ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const trace = [
+    { message: 'router:intake', details: {} },
+    { message: 'router:result', details: { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/a' }] } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_memory', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'not_eligible', model: 'openai/b', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_anchor' } },
+    { message: 'router:tool-loop', details: { note: 'fallback', pinned: 'openai/a', served: 'openai/c', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'budget', task }, router: { id: 'r', name: 'Child' } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'brand_new' } },
+  ];
+
+  it('prints one line per event with the model and the task fingerprint', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(out.map(stripAnsi)).toEqual([
+      `task ${task}  kept: the step stays on openai/a`,
+      `task ${task}  released: no model remembered (nothing saved, or unused for over 1 hour), routed again`,
+      `task ${task}  released: openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling), routed again`,
+      'released: the user message that opens the task is missing, nothing is remembered',
+      `task ${task}  fallback: openai/a failed, openai/c answered and keeps the task`,
+      `[Child] task ${task}  failed: openai/a is over its budget`,
+      `task ${task}  failed: openai/a returned an error`,
+      'released brand_new',
+    ]);
+  });
+
+  it('--json returns the tool loop events only', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc', '--json');
+    const events = JSON.parse(out.join('\n'));
+    expect(events).toHaveLength(8);
+    expect(events[0]).toEqual({ message: 'router:result', details: trace[1]!.details });
+  });
+
+  it('explains why a call has no event', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:result', details: { note: 'single_candidate_bypass' } }] });
+    const { out } = await run('tool-loop', 'abc');
+    expect(stripAnsi(out.join('\n'))).toContain('No tool loop event on this call (option off for its router, first step of a task, or trace not available).');
+  });
+
+  it('shows the refusal of a caller without report:read and exits 1', async () => {
+    mockApi.mockRejectedValue(new Error('Forbidden: report:read required'));
+    const { err } = await run('tool-loop', 'abc');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+});

@@ -422,6 +422,9 @@ export function RouterOptimizerTab() {
                 {t('routers.optimizer.preview.pipeline', { name: previewProfileName ?? (preview.pipeline.kind === 'profile' ? preview.pipeline.label : preview.pipeline.kind === 'none' ? t('routers.optimizer.profileSelect.none') : t('routers.optimizer.mode.custom')) })}
               </div>
             )}
+            {preview.cacheMode === 'rewrite' && (
+              <div className="call-config-warning" role="note" style={{ margin: '12px 16px' }}>{t('common.trace.optimizerCache.mayBeLost')}</div>
+            )}
             <div style={{ display: 'flex', gap: 24, padding: '12px 16px', background: 'var(--surface-active)', flexWrap: 'wrap' }}>
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('routers.optimizer.preview.before')}</div>
@@ -452,6 +455,8 @@ export function RouterOptimizerTab() {
                   {preview.perStep.map((s, i) => {
                     const open = openStep === i;
                     const previous = i === 0 ? previewInput : preview.perStep[i - 1]!.messages;
+                    // The service sends a code for the cache skip, so it reads in the user's language.
+                    const skipReason = s.skipCode === 'prompt-cache' ? t('routers.optimizer.preview.skipPromptCache') : s.skipReason;
                     return (
                       <React.Fragment key={`${s.id}-${i}`}>
                         <tr style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }} onClick={() => setOpenStep(open ? null : i)}>
@@ -475,9 +480,9 @@ export function RouterOptimizerTab() {
                             )}
                             {/* Saved 0 reads the same whether a step found nothing or never
                                 ran. This line is the difference. */}
-                            {s.skipReason && (
+                            {skipReason && (
                               <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2, paddingLeft: 20 }}>
-                                {t('routers.optimizer.preview.skippedNote', { reason: s.skipReason })}
+                                {t('routers.optimizer.preview.skippedNote', { reason: skipReason })}
                               </div>
                             )}
                           </td>
@@ -493,8 +498,8 @@ export function RouterOptimizerTab() {
                                 after={promptText(s.messages)}
                                 emptyLabel={s.rolledBack
                                   ? t('routers.optimizer.preview.diffEmpty.rolledBack')
-                                  : s.skipReason
-                                    ? t('routers.optimizer.preview.diffEmpty.skipped', { reason: s.skipReason })
+                                  : skipReason
+                                    ? t('routers.optimizer.preview.diffEmpty.skipped', { reason: skipReason })
                                     : t('routers.optimizer.preview.diffEmpty.unchanged')}
                               />
                             </td>

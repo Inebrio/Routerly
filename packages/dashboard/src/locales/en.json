@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.",
       "progressOf": "{{loaded}} of {{total}} MB",
       "retry": "Retry",
-      "startFailed": "Failed to start the download"
+      "startFailed": "Failed to start the download",
+      "cacheSafety": {
+        "tail-only": "New messages only",
+        "moves-prefix": "Moves the prefix"
+      },
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -574,9 +579,15 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
-      "toolLoopKept": {
-        "title": "Same model during tool use",
-        "text": "Tool results of this turn go to the model chosen at the first round: {{model}}."
+      "toolLoop": {
+        "task": "Task fingerprint",
+        "kept": "The step stays on {{model}}.",
+        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
+        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
+        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
+        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
+        "failedError": "{{model}} returned an error.",
+        "failedBudget": "{{model}} is over its budget."
       },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
@@ -749,6 +760,20 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "optimizerCache": {
+        "title": "Prompt cache",
+        "mode": {
+          "protected": "Prefix kept",
+          "rewrite": "Rewrites allowed"
+        },
+        "reused": "Messages sent as before",
+        "fresh": "New messages",
+        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
+        "no-new-messages": "No new messages: everything had already been sent."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -1955,8 +1980,8 @@
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "keepModelInToolLoop": "Same model during tool use",
-        "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
-        "keepModelInToolLoopToggle": "Keep the same model for every round",
+        "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
+        "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
         "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
         "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
         "allowCacheRewritesToggle": "Allow rewriting the cached part",
@@ -2120,7 +2145,8 @@
           "rolledBack": "The change this step produced was rolled back, so the prompt reached the next step untouched.",
           "skipped": "This step did not run: {{reason}}",
           "unchanged": "This step left the prompt unchanged."
-        }
+        },
+        "skipPromptCache": "it would rewrite the start of the conversation and lose the prompt cache"
       },
       "errors": {
         "assignFailed": "Failed to assign optimizer profile",

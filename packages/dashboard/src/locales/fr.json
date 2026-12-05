@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} n’est pas téléchargé, donc cette étape est ignorée à chaque requête. Téléchargez-le ou choisissez-en un.",
       "progressOf": "{{loaded}} sur {{total}} mo",
       "retry": "Réessayer",
-      "startFailed": "Échec du démarrage du téléchargement"
+      "startFailed": "Échec du démarrage du téléchargement",
+      "cacheSafety": {
+        "tail-only": "Nouveaux messages seulement",
+        "moves-prefix": "Déplace le préfixe"
+      },
+      "cacheHint": "Sur les modèles avec cache de prompt, les étapes qui déplacent le préfixe sont ignorées sauf si le routeur autorise la réécriture du cache."
     },
     "routingPolicies": {
       "title": "Politiques de routage",
@@ -574,9 +579,15 @@
       "cacheMiss": "ÉCHEC EN CACHE",
       "excludedByLimits": "EXCLU PAR LES LIMITES",
       "finalRanking": "CLASSEMENT FINAL",
-      "toolLoopKept": {
-        "title": "Même modèle pendant l'utilisation des outils",
-        "text": "Les résultats des outils de ce tour vont au modèle choisi au premier tour : {{model}}."
+      "toolLoop": {
+        "task": "Empreinte de la tâche",
+        "kept": "L'étape reste sur {{model}}.",
+        "releasedNoMemory": "Aucun modèle mémorisé pour la tâche (rien d'enregistré, ou inutilisé depuis plus d'1 heure) : routée de nouveau.",
+        "releasedNotEligible": "{{model}} ne peut pas répondre (supprimé, ou exclu par la confidentialité, la résilience, les limites ou le plafond de prix) : routée de nouveau.",
+        "releasedNoAnchor": "Le message utilisateur qui ouvre la tâche est absent : rien n'est mémorisé.",
+        "fallback": "{{pinned}} a échoué ; {{served}} a répondu et conserve la tâche.",
+        "failedError": "{{model}} a renvoyé une erreur.",
+        "failedBudget": "{{model}} a dépassé son budget."
       },
       "noRankingData": "Aucune donnée de classement (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
       "policyScores": "SCORES DE POLITIQUE",
@@ -749,6 +760,20 @@
         "routerResponse": "Réponse du routeur",
         "modelRequest": "Requête vers le modèle",
         "modelResponse": "Réponse du modèle"
+      },
+      "optimizerCache": {
+        "title": "Cache de prompt",
+        "mode": {
+          "protected": "Préfixe conservé",
+          "rewrite": "Réécriture autorisée"
+        },
+        "reused": "Messages envoyés comme avant",
+        "fresh": "Nouveaux messages",
+        "mayBeLost": "Ce routeur autorise la réécriture du cache : le préfixe en cache peut être perdu."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ignorée pour conserver le cache de prompt : cette étape réécrit le début de la conversation.",
+        "no-new-messages": "Aucun nouveau message : tout avait déjà été envoyé."
       },
       "promotionGuard": {
         "title": "Pas de surclassement",
@@ -1955,8 +1980,8 @@
         "moderationFallbackHint": "Lorsqu'un fournisseur refuse une requête pour des raisons de politique de contenu (par une erreur ou un marqueur de refus dans sa réponse), un autre modèle de ce routeur chez un fournisseur différent est essayé (deux au maximum). Désactivé : le client reçoit le refus d'origine. Le prompt refusé est envoyé au modèle de remplacement.",
         "moderationFallbackToggle": "Changer de modèle en cas de refus de modération",
         "keepModelInToolLoop": "Même modèle pendant l'utilisation d'un outil",
-        "keepModelInToolLoopHint": "Quand le modèle utilise un outil (par exemple une recherche web), le client lance l'outil et renvoie le résultat comme une nouvelle requête, donc une réponse peut nécessiter plusieurs tours. Activé : chaque tour est envoyé au modèle choisi lors du premier tour, sans nouveau routage, de sorte que la réponse ne change pas de modèle en cours et que c'est plus rapide. Si ce modèle n'est plus disponible, le routage choisit à nouveau. Désactivé : chaque tour est routé de nouveau et un modèle différent peut répondre.",
-        "keepModelInToolLoopToggle": "Garder le même modèle pour chaque tour",
+        "keepModelInToolLoopHint": "Les étapes avec outils d'une tâche restent sur un seul modèle, sur tous les protocoles, ce qui conserve son cache de prompt. Désactivé : chaque étape est routée de nouveau.",
+        "keepModelInToolLoopToggle": "Garder le même modèle pour chaque étape avec outil d'une tâche",
         "allowCacheRewrites": "Autoriser la réécriture de la partie de conversation en cache",
         "allowCacheRewritesHint": "Les optimiseurs et le compacteur peuvent réécrire la partie de la conversation déjà envoyée à un fournisseur avec cache de prompt. La réécriture casse le cache, si bien que la requête suivante paie plein tarif pour cette partie. Désactivé : cette partie n'est jamais réécrite. Nécessite l'autorisation des optimiseurs.",
         "allowCacheRewritesToggle": "Autoriser la réécriture de la partie en cache",
@@ -2120,7 +2145,8 @@
           "rolledBack": "La modification que cette étape a produite a été annulée, donc le prompt a atteint l'étape suivante inchangée.",
           "skipped": "Cette étape n'a pas s'exécuter : {{reason}}",
           "unchanged": "Cette étape a laissé le prompt inchangé."
-        }
+        },
+        "skipPromptCache": "elle réécrirait le début de la conversation et le cache de prompt serait perdu"
       },
       "errors": {
         "assignFailed": "Impossible d'assigner le profil d'optimiseur",

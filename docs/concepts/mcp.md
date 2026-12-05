@@ -88,7 +88,7 @@ dashboard permission it needs, and the caller's role decides:
   missing. Filtering and enforcement are independent, so an under-permissioned
   client can never reach a handler.
 
-An admin sees all 9 tools; a viewer sees only the read tools its role covers.
+An admin sees all 11 tools; a viewer sees only the read tools its role covers.
 See [Dashboard: Users & Roles](../dashboard/users-and-roles.md) for the
 permission catalogue.
 
@@ -105,7 +105,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 9 built-in tools, 7 read and 2 write. A tool only appears in
+Routerly ships 11 built-in tools, 8 read and 3 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -116,11 +116,12 @@ on that instance.
 |------|------------|------|
 | `list_models` | `model:read` | Lists the models configured on the gateway (id, provider, context window, `enabled`, `status`: `enabled`, `disabled`, `new` or `unavailable`). No secrets. |
 | `get_model` | `model:read` | Gets one configured model by id. No secrets. |
-| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. When `model` names a model of a router that does not allow costlier models, costlier candidates are left out as on a real request and the trace has [`router:promotion-guard`](./routing.md#no-promotion-beyond-the-requested-model). Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" \| "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. |
+| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. When `model` names a model of a router that does not allow costlier models, costlier candidates are left out as on a real request and the trace has [`router:promotion-guard`](./routing.md#no-promotion-beyond-the-requested-model). Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" \| "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, the result also has `optimizerCache`: `mode` (`none`, `protected` or `rewrite`, see [Prompt cache](./optimizers.md#prompt-cache)) and `steps` (`id`, `cacheSafety`, `skipped`). |
 | `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
 | `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `quotaLastResort`, `allowCacheRewrites` and `allowCostlierModels`; the last two are read-only here). |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites` and `allowCostlierModels`; the switches are read-only here). |
+| `get_router` | `router:read` | Gets one reachable router (`routerId`: id or name, optional with a single router): id, name, kind, model count, models (`modelId`, `enabled`), `quotaLastResort`, `keepModelInToolLoop`, `allowCacheRewrites`, `allowCostlierModels`. `keepModelInToolLoop`: [keep the same model for every tool step of a task](./routing.md#same-model-during-tool-use-keepmodelintoolloop), on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Read-only: it is changed with the API, the CLI or the dashboard. No tokens, prompts or policy settings. Admin, operator and viewer hold `router:read`; a role without it does not see the tool and a call is refused. |
 
 ### Write tools
 

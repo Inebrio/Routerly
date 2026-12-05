@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} belum diunduh, jadi langkah ini dilewati pada setiap permintaan. Unduh atau pilih yang sudah ada.",
       "progressOf": "{{loaded}} dari {{total}} MB",
       "retry": "Coba lagi",
-      "startFailed": "Gagal memulai unduhan"
+      "startFailed": "Gagal memulai unduhan",
+      "cacheSafety": {
+        "tail-only": "Hanya pesan baru",
+        "moves-prefix": "Menggeser prefiks"
+      },
+      "cacheHint": "Pada model dengan cache prompt, langkah yang menggeser prefiks dilewati kecuali router mengizinkan penulisan ulang cache."
     },
     "routingPolicies": {
       "title": "Kebijakan routing",
@@ -574,9 +579,15 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "DIKECUALIKAN OLEH BATAS",
       "finalRanking": "PERINGKAT AKHIR",
-      "toolLoopKept": {
-        "title": "Model yang sama selama penggunaan tool",
-        "text": "Hasil tool pada giliran ini diteruskan ke model yang dipilih pada putaran pertama: {{model}}."
+      "toolLoop": {
+        "task": "Sidik tugas",
+        "kept": "Langkah tetap pada {{model}}.",
+        "releasedNoMemory": "Tidak ada model yang diingat untuk tugas ini (tidak ada yang disimpan, atau tidak dipakai lebih dari 1 jam): dirutekan ulang.",
+        "releasedNotEligible": "{{model}} tidak dapat melayani (dihapus, atau dikecualikan oleh privasi, ketahanan, batas, atau plafon harga): dirutekan ulang.",
+        "releasedNoAnchor": "Pesan pengguna yang membuka tugas tidak ada: tidak ada yang diingat.",
+        "fallback": "{{pinned}} gagal; {{served}} menjawab dan memegang tugas ini.",
+        "failedError": "{{model}} mengembalikan galat.",
+        "failedBudget": "{{model}} melebihi anggarannya."
       },
       "noRankingData": "Tidak ada data peringkat (record mungkin rusak atau dari versi lama)",
       "policyScores": "SKOR KEBIJAKAN",
@@ -749,6 +760,20 @@
         "routerResponse": "Respons router",
         "modelRequest": "Permintaan ke model",
         "modelResponse": "Respons model"
+      },
+      "optimizerCache": {
+        "title": "Cache prompt",
+        "mode": {
+          "protected": "Prefiks dipertahankan",
+          "rewrite": "Penulisan ulang diizinkan"
+        },
+        "reused": "Pesan yang dikirim seperti sebelumnya",
+        "fresh": "Pesan baru",
+        "mayBeLost": "Router ini mengizinkan penulisan ulang cache: prefiks dalam cache bisa hilang."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Dilewati untuk menjaga cache prompt: langkah ini menulis ulang awal percakapan.",
+        "no-new-messages": "Tidak ada pesan baru: semuanya sudah dikirim."
       },
       "promotionGuard": {
         "title": "Tanpa peningkatan",
@@ -1955,8 +1980,8 @@
         "moderationFallbackHint": "Saat penyedia menolak permintaan karena kebijakan konten (dengan galat atau penanda penolakan dalam jawabannya), model lain dari router ini pada penyedia berbeda akan dicoba (paling banyak dua). Mati: klien menerima penolakan asli. Prompt yang ditolak dikirim ke model pengganti.",
         "moderationFallbackToggle": "Ganti model saat ditolak moderasi",
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
-        "keepModelInToolLoopHint": "Saat model menggunakan alat (misalnya pencarian web), klien menjalankan alat tersebut dan mengirim hasilnya kembali sebagai permintaan baru, sehingga satu jawaban bisa memerlukan beberapa putaran. Aktif: setiap putaran dikirim ke model yang dipilih pada putaran pertama, tanpa routing lagi, jadi jawabannya tidak berpindah model di tengah dan proses lebih cepat. Jika model tersebut tidak lagi tersedia, routing akan memilih lagi. Nonaktif: setiap putaran dirutekan lagi dan model yang berbeda mungkin menjawab.",
-        "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap putaran",
+        "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
+        "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
         "allowCacheRewrites": "Izinkan penulisan ulang bagian percakapan yang di-cache",
         "allowCacheRewritesHint": "Pengoptimal dan compactor boleh menulis ulang bagian percakapan yang sudah dikirim ke penyedia dengan prompt cache. Penulisan ulang merusak cache, sehingga permintaan berikutnya membayar harga penuh untuk bagian itu. Mati: bagian itu tidak pernah ditulis ulang. Memerlukan izin pengoptimal.",
         "allowCacheRewritesToggle": "Izinkan penulisan ulang bagian yang di-cache",
@@ -2120,7 +2145,8 @@
           "rolledBack": "Perubahan yang dihasilkan langkah ini diputar kembali, jadi prompt mencapai langkah berikutnya tanpa sentuhan.",
           "skipped": "Langkah ini tidak berjalan: {{reason}}",
           "unchanged": "Langkah ini meninggalkan prompt tidak berubah."
-        }
+        },
+        "skipPromptCache": "akan menulis ulang awal percakapan dan cache prompt akan hilang"
       },
       "errors": {
         "assignFailed": "Gagal menetapkan profil optimizer",

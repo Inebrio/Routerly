@@ -155,6 +155,8 @@ export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
 
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
   OptimizerId,
   OptimizerEstimate,
   OptimizerResult,
@@ -170,6 +172,8 @@ export type {
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,

@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is niet gedownload, dus deze stap wordt overgeslagen bij elk verzoek. Download het, of kies er een die dat is.",
       "progressOf": "{{loaded}} van {{total}} MB",
       "retry": "Opnieuw proberen",
-      "startFailed": "Starten van de download mislukt"
+      "startFailed": "Starten van de download mislukt",
+      "cacheSafety": {
+        "tail-only": "Alleen nieuwe berichten",
+        "moves-prefix": "Verschuift het voorvoegsel"
+      },
+      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen, tenzij de router herschrijven van de cache toestaat."
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -574,9 +579,15 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
-      "toolLoopKept": {
-        "title": "Zelfde model tijdens gebruik van tools",
-        "text": "Toolresultaten van deze beurt gaan naar het model dat in de eerste ronde is gekozen: {{model}}."
+      "toolLoop": {
+        "task": "Vingerafdruk van de taak",
+        "kept": "De stap blijft bij {{model}}.",
+        "releasedNoMemory": "Geen model onthouden voor de taak (niets opgeslagen, of meer dan 1 uur ongebruikt): opnieuw gerouteerd.",
+        "releasedNotEligible": "{{model}} kan niet bedienen (verwijderd, of uitgesloten door privacy, veerkracht, limieten of het prijsplafond): opnieuw gerouteerd.",
+        "releasedNoAnchor": "Het gebruikersbericht dat de taak opent ontbreekt: er wordt niets onthouden.",
+        "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
+        "failedError": "{{model}} gaf een fout terug.",
+        "failedBudget": "{{model}} heeft zijn budget overschreden."
       },
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
       "policyScores": "BELEIDSSCORES",
@@ -749,6 +760,20 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "optimizerCache": {
+        "title": "Promptcache",
+        "mode": {
+          "protected": "Voorvoegsel behouden",
+          "rewrite": "Herschrijven toegestaan"
+        },
+        "reused": "Berichten verzonden zoals eerder",
+        "fresh": "Nieuwe berichten",
+        "mayBeLost": "Deze router staat herschrijven van de cache toe: het gecachete voorvoegsel kan verloren gaan."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Overgeslagen om de promptcache te behouden: deze stap herschrijft het begin van het gesprek.",
+        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden."
       },
       "promotionGuard": {
         "title": "Geen opwaardering",
@@ -1955,8 +1980,8 @@
         "moderationFallbackHint": "Wanneer een provider een verzoek weigert vanwege het contentbeleid (met een fout of een weigeringsmarkering in het antwoord), wordt een ander model van deze router bij een andere provider geprobeerd (maximaal twee). Uit: de client ontvangt de oorspronkelijke weigering. De geweigerde prompt wordt naar het vervangende model gestuurd.",
         "moderationFallbackToggle": "Ander model gebruiken bij moderatieweigering",
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
-        "keepModelInToolLoopHint": "Wanneer het model een tool gebruikt (bijvoorbeeld een webzoekopdracht), voert de client die uit en stuurt het resultaat terug als een nieuw verzoek, waardoor één antwoord meerdere rondes kan duren. Aan: elke ronde wordt naar het in de eerste ronde gekozen model gestuurd, zonder opnieuw te routeren, zodat het antwoord niet halverwege van model wisselt en sneller is. Als dat model niet langer beschikbaar is, kiest routering opnieuw. Uit: elke ronde wordt opnieuw gerouteerd en een ander model kan antwoorden.",
-        "keepModelInToolLoopToggle": "Bij elke ronde hetzelfde model gebruiken",
+        "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
+        "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
         "allowCacheRewrites": "Toestaan dat het gecachte deel van het gesprek wordt herschreven",
         "allowCacheRewritesHint": "Optimizers en de compactor mogen het deel van het gesprek herschrijven dat al met prompt-cache naar een provider is gestuurd. Herschrijven breekt de cache, dus het volgende verzoek betaalt voor dat deel de volle prijs. Uit: dat deel wordt nooit herschreven. Vereist de optimizers-rechten.",
         "allowCacheRewritesToggle": "Herschrijven van het gecachte deel toestaan",
@@ -2120,7 +2145,8 @@
           "rolledBack": "De wijziging die deze stap produceerde, werd teruggerold, dus de prompt bereikt de volgende stap ongewijzigd.",
           "skipped": "Deze stap is niet uitgevoerd: {{reason}}",
           "unchanged": "Deze stap liet de prompt ongewijzigd."
-        }
+        },
+        "skipPromptCache": "het zou het begin van het gesprek herschrijven en de promptcache zou verloren gaan"
       },
       "errors": {
         "assignFailed": "Kan optimizerprofiel niet toewijzen",

@@ -1896,19 +1896,77 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
   });
 });
 
-describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)', () => {
-  it('says the turn kept the first round model, in a sentence instead of the raw note and list', () => {
-    const { container } = render(
-      <TraceEntryRenderer entry={{
-        message: 'router:result',
-        panel: 'router-response',
-        details: { note: 'tool_loop_model_kept', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] },
-      }} />
-    );
-    const line = screen.getByTestId('trace-tool-loop-kept');
-    expect(line.textContent).toContain('openai/c');
-    expect(line.textContent).not.toContain('openai/a');
+describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the task kept its model, in a sentence with the fingerprint instead of the raw note and list', () => {
+    const { container } = show('router:result', { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe('The step stays on openai/c.');
+    expect(container.textContent).toContain('Same model during tool use');
+    expect(container.textContent).toContain(`Task fingerprint ${task}`);
+    expect(container.textContent).not.toContain('openai/a');
     expect(container.textContent).not.toContain('tool_loop_model_kept');
+    cleanup();
+  });
+
+  it.each([
+    [{ note: 'released', reason: 'no_memory', task }, 'No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.'],
+    [{ note: 'released', reason: 'not_eligible', model: 'openai/b', task }, 'openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.'],
+    [{ note: 'released', reason: 'no_anchor' }, 'The user message that opens the task is missing: nothing is remembered.'],
+    [{ note: 'fallback', reason: 'error', pinned: 'openai/a', served: 'openai/c', task }, 'openai/a failed; openai/c answered and keeps the task.'],
+    [{ note: 'pinned_failed', reason: 'error', pinned: 'openai/a', task }, 'openai/a returned an error.'],
+    [{ note: 'pinned_failed', reason: 'budget', pinned: 'openai/a', task }, 'openai/a is over its budget.'],
+  ])('router:tool-loop %j reads as a sentence, without the event name or raw keys', (details, sentence) => {
+    const { container } = show('router:tool-loop', details);
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/router:tool-loop|no_memory|not_eligible|no_anchor|pinned_failed/);
+    expect(container.textContent?.includes('Task fingerprint')).toBe('task' in details);
+    cleanup();
+  });
+
+  it('a note or reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:tool-loop', { note: 'released', reason: 'brand_new' });
+    expect(screen.queryByTestId('trace-tool-loop')).toBeNull();
+    expect(container.textContent).toContain('router:tool-loop');
+    expect(container.textContent).toContain('brand_new');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — prompt cache (ROUT-1068)', () => {
+  const draw = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+
+  it('shows how many messages went out as before', () => {
+    draw('optimizer:cache', { mode: 'protected', reusedMessages: 6, newMessages: 2 });
+    expect(screen.getByText('Prefix kept')).toBeTruthy();
+    expect(screen.getByText('6')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    cleanup();
+  });
+
+  it('warns that the cache may be lost when rewrites are allowed', () => {
+    draw('optimizer:cache', { mode: 'rewrite' });
+    expect(screen.getByText('Rewrites allowed')).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toMatch(/cached prefix may be lost/i);
+    cleanup();
+  });
+
+  it.each([
+    ['prompt-cache', /rewrites the start of the conversation/i],
+    ['no-new-messages', /everything had already been sent/i],
+  ])('explains a step skipped for %s', (reason, text) => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'skipped', reason });
+    expect(screen.getByText(reason)).toBeTruthy();
+    expect(screen.getByText(text)).toBeTruthy();
+    cleanup();
+  });
+
+  it('states the cache risk once, in the cache box, not again on every applied step', () => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'applied', cacheMayBeLost: true });
+    expect(screen.queryByRole('note')).toBeNull();
     cleanup();
   });
 });
