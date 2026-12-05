@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
         "quotaAlertToggle": "Melden boven de drempel",
         "quotaAlertTokens": "Tokens per uur",
-        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
-        "quotaAlertTokensPlaceholder": "Tokens per uur"
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
         "bestCostPerformance": "Beste kosteneffectiviteit",
-        "deleted": "deleted"
+        "deleted": "verwijderd"
       },
       "recentCalls": {
         "title": "Recente oproepen",
@@ -3646,7 +3645,7 @@
         "off": "Uit"
       },
       "table": {
-        "hour": "Uur",
+        "hour": "Uur (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Geen token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} rij",
       "rowCount_other": "{{count}} rijen",
       "unclassified": "{{count}} aanroep gebruikte een verwijderd model of verbinding: niet in de totalen.",
-      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen."
+      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen.",
+      "cards": {
+        "callsSub": "Op quotummodellen, in deze periode",
+        "cacheWriteSub": "Deel van de invoertokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per uur (UTC)",
+        "titleDay": "Tokens per dag (UTC)",
+        "unknown": "Aanroepen zonder tokentelling: {{count}}. Ze staan niet in de grafiek; een gat betekent dat niets is gemeten."
+      },
+      "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
     },
     "record": {
       "back": "Terug",

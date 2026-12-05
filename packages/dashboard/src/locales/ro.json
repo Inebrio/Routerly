@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Notifică o dată pe oră UTC când tokenii pe modelele cu cotă depășesc pragul.",
         "quotaAlertToggle": "Notifică peste prag",
         "quotaAlertTokens": "Tokeni pe oră",
-        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
-        "quotaAlertTokensPlaceholder": "Tokeni pe oră"
+        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Cost / 1K",
         "cost": "Cost (USD)",
         "bestCostPerformance": "Cea mai bună performanță cost",
-        "deleted": "deleted"
+        "deleted": "șters"
       },
       "recentCalls": {
         "title": "Apeluri recente",
@@ -3646,7 +3645,7 @@
         "off": "Oprit"
       },
       "table": {
-        "hour": "Oră",
+        "hour": "Oră (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Fără token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} rând",
       "rowCount_other": "{{count}} rânduri",
       "unclassified": "{{count}} apel a folosit un model sau o conexiune șterse: nu este în sume.",
-      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume."
+      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume.",
+      "cards": {
+        "callsSub": "Pe modelele cu cotă, în acest interval",
+        "cacheWriteSub": "Parte din tokenurile de intrare"
+      },
+      "chart": {
+        "titleHour": "Tokenuri pe oră (UTC)",
+        "titleDay": "Tokenuri pe zi (UTC)",
+        "unknown": "Apeluri fără numărare de tokenuri: {{count}}. Nu apar în grafic; un gol înseamnă că nu s-a măsurat nimic."
+      },
+      "onlyUnclassified": "Consum necunoscut. Apeluri care au folosit un model sau o conexiune șterse: {{count}}."
     },
     "record": {
       "back": "Înapoi",

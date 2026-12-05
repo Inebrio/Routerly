@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Ilmoittaa kerran UTC-tunnissa, kun kiintiömallien tokenit ylittävät rajan.",
         "quotaAlertToggle": "Ilmoita rajan ylittyessä",
         "quotaAlertTokens": "Tokeneita tunnissa",
-        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
-        "quotaAlertTokensPlaceholder": "Tokeneita tunnissa"
+        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Kustannus / 1K",
         "cost": "Kustannus (USD)",
         "bestCostPerformance": "Paras hinta-suorituskyky",
-        "deleted": "deleted"
+        "deleted": "poistettu"
       },
       "recentCalls": {
         "title": "Viimeisimmät kutsut",
@@ -3646,7 +3645,7 @@
         "off": "Pois"
       },
       "table": {
-        "hour": "Tunti",
+        "hour": "Tunti (UTC)",
         "router": "Reititin",
         "token": "Token",
         "noToken": "Ei tokenia",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} rivi",
       "rowCount_other": "{{count}} riviä",
       "unclassified": "{{count}} kutsu käytti poistettua mallia tai yhteyttä: ei summissa.",
-      "unclassified_other": "{{count}} kutsua käytti poistettua mallia tai yhteyttä: ei summissa."
+      "unclassified_other": "{{count}} kutsua käytti poistettua mallia tai yhteyttä: ei summissa.",
+      "cards": {
+        "callsSub": "Kiintiömalleissa tällä aikavälillä",
+        "cacheWriteSub": "Osa syötetokeneista"
+      },
+      "chart": {
+        "titleHour": "Tokenit tunneittain (UTC)",
+        "titleDay": "Tokenit päivittäin (UTC)",
+        "unknown": "Kutsut ilman tokenlaskentaa: {{count}}. Ne eivät ole kaaviossa; aukko tarkoittaa, ettei mitään mitattu."
+      },
+      "onlyUnclassified": "Kulutus tuntematon. Kutsut, jotka käyttivät poistettua mallia tai yhteyttä: {{count}}."
     },
     "record": {
       "back": "Takaisin",

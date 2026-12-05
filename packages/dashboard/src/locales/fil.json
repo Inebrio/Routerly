@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
         "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
         "quotaAlertTokens": "Token bawat oras",
-        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
-        "quotaAlertTokensPlaceholder": "Token bawat oras"
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Gastos / 1K",
         "cost": "Gastos (USD)",
         "bestCostPerformance": "Pinakamahusay na cost-performance",
-        "deleted": "deleted"
+        "deleted": "binura"
       },
       "recentCalls": {
         "title": "Mga kamakailang tawag",
@@ -3646,7 +3645,7 @@
         "off": "Naka-off"
       },
       "table": {
-        "hour": "Oras",
+        "hour": "Oras (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Walang token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} hilera",
       "rowCount_other": "{{count}} hilera",
       "unclassified": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
-      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan."
+      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "cards": {
+        "callsSub": "Sa mga modelong may quota, sa saklaw na ito",
+        "cacheWriteSub": "Bahagi ng mga input token"
+      },
+      "chart": {
+        "titleHour": "Mga token bawat oras (UTC)",
+        "titleDay": "Mga token bawat araw (UTC)",
+        "unknown": "Mga tawag na walang bilang ng token: {{count}}. Wala ang mga ito sa tsart; ang puwang ay nangangahulugang walang nasukat."
+      },
+      "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
     },
     "record": {
       "back": "Bumalik",

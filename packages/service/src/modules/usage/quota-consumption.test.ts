@@ -126,6 +126,7 @@ describe('quotaAlertStatus', () => {
 describe('quotaConsumption', () => {
   const input = {
     ...config,
+    experiments: [],
     routers: [alerted(100), router('r2', { quotaConsumptionAlert: { tokensPerHour: 5 } })],
     records: [rec({ tokenId: 't1', inputTokens: 200 }), rec({ tokenId: 't2' }), rec({ routerId: 'r2' }), rec({ modelId: 'gone/model', tokenId: 't1' })],
     visibleRouter: () => true,
@@ -143,10 +144,92 @@ describe('quotaConsumption', () => {
     expect(out.alerts.find(a => a.routerId === 'r2')).toMatchObject({ enabled: false, state: 'off' })
   })
 
+  it('marks the routers and tokens that no longer exist, an experiment token and an unseen router token included (ROUT-1064)', () => {
+    const out = quotaConsumption({
+      ...input,
+      routers: [router('r1', { tokens: [{ id: 't1' }] as never }), router('orch', { tokens: [{ id: 't-orch' }] as never })],
+      experiments: [{ id: 'e1', tokens: [{ id: 't-exp' }] }] as never,
+      records: [rec({ tokenId: 't1' }), rec({ tokenId: 't-orch' }), rec({ tokenId: 't-exp' }), rec({ tokenId: 't-gone' }), rec(), rec({ routerId: 'removed' })],
+      visibleRouter: id => id !== 'orch',
+    })
+    expect(Object.fromEntries(out.rows.map(r => [`${r.routerId}/${r.tokenId}`, [r.routerDeleted ?? false, r.tokenDeleted ?? false]]))).toEqual({
+      'r1/t1': [false, false], 'r1/t-orch': [false, false], 'r1/t-exp': [false, false], 'r1/t-gone': [false, true], 'r1/null': [false, false], 'removed/null': [true, false],
+    })
+  })
+
   it('a router the caller cannot see appears nowhere', () => {
     const out = quotaConsumption({ ...input, visibleRouter: id => id === 'r2' })
     expect(out.rows.map(r => r.routerId)).toEqual(['r2'])
     expect(out.alerts.map(a => a.routerId)).toEqual(['r2'])
     expect(out.unclassifiedCalls).toBe(0)
+  })
+})
+
+describe('quotaConsumption series (ROUT-1064)', () => {
+  const now = new Date('2026-03-01T10:30:00.000Z')
+  const series = (records: UsageRecord[], over: Partial<Parameters<typeof quotaConsumption>[0]> = {}) => quotaConsumption({
+    ...config, experiments: [], records, visibleRouter: () => true, tokenIds: null, now,
+    window: { since: new Date('2026-03-01T00:00:00.000Z'), until: new Date('2026-03-02T00:00:00.000Z') }, ...over,
+  }).series
+  const old = rec({ timestamp: '2026-02-01T00:00:00.000Z', modelId: 'pay/gpt' })
+
+  it('one UTC hour per point from the window start to now: hours with no call are zero', () => {
+    const out = series([old, rec({ timestamp: '2026-03-01T08:59:59.999Z' }), rec({ tokenId: 't1' })])
+    expect(out.bucket).toBe('hour')
+    expect(out.points.map(p => p.bucket)).toEqual(Array.from({ length: 11 }, (_, h) => `2026-03-01T${String(h).padStart(2, '0')}`))
+    expect(out.points[8]).toEqual({ bucket: '2026-03-01T08', calls: 1, inputTokens: 80, outputTokens: 20, unknownTokenCalls: 0, unclassifiedCalls: 0 })
+    expect(out.points[9]).toEqual({ bucket: '2026-03-01T09', calls: 0, inputTokens: 0, outputTokens: 0, unknownTokenCalls: 0, unclassifiedCalls: 0 })
+    expect(out.points[10]).toMatchObject({ calls: 1, inputTokens: 80 })
+  })
+
+  it('does not start before the first record the caller can see', () => {
+    expect(series([rec({ timestamp: '2026-03-01T09:10:00.000Z' })]).points.map(p => p.bucket)).toEqual(['2026-03-01T09', '2026-03-01T10'])
+    expect(series([rec({ routerId: 'r2', timestamp: '2026-03-01T01:00:00.000Z' }), rec({ timestamp: '2026-03-01T10:10:00.000Z' })], { visibleRouter: id => id === 'r1' }).points).toHaveLength(1)
+  })
+
+  it('just after midnight UTC there is one hour', () => {
+    const out = series([old, rec({ timestamp: '2026-03-01T00:01:00.000Z' })], { now: new Date('2026-03-01T00:05:00.000Z') })
+    expect(out.points.map(p => p.bucket)).toEqual(['2026-03-01T00'])
+  })
+
+  it('a bucket where nothing was measured is a gap, a partly measured one keeps the sum and says what it leaves out', () => {
+    const out = series([
+      rec({ timestamp: '2026-03-01T07:00:00.000Z', outcome: 'error', inputTokens: 0, outputTokens: 0 }),
+      rec({ timestamp: '2026-03-01T08:00:00.000Z', modelId: 'gone/model' }),
+      rec({ timestamp: '2026-03-01T09:00:00.000Z' }),
+      rec({ timestamp: '2026-03-01T09:30:00.000Z', tokensUnknown: true, inputTokens: 0, outputTokens: 0 }),
+    ])
+    expect(out.points).toEqual([
+      { bucket: '2026-03-01T07', calls: 1, inputTokens: null, outputTokens: null, unknownTokenCalls: 1, unclassifiedCalls: 0 },
+      { bucket: '2026-03-01T08', calls: 0, inputTokens: null, outputTokens: null, unknownTokenCalls: 0, unclassifiedCalls: 1 },
+      { bucket: '2026-03-01T09', calls: 2, inputTokens: 80, outputTokens: 20, unknownTokenCalls: 1, unclassifiedCalls: 0 },
+      { bucket: '2026-03-01T10', calls: 0, inputTokens: 0, outputTokens: 0, unknownTokenCalls: 0, unclassifiedCalls: 0 },
+    ])
+  })
+
+  it('no quota call and nothing unclassified in the window: no points; only unclassified: points', () => {
+    expect(series([old, rec({ modelId: 'pay/gpt' })]).points).toEqual([])
+    expect(series([]).points).toEqual([])
+    expect(series([rec({ modelId: 'gone/model' })]).points).toMatchObject([{ calls: 0, inputTokens: null, unclassifiedCalls: 1 }])
+  })
+
+  it('over two days it reads in days, never more than the last 60', () => {
+    const all = { since: new Date(0), until: new Date('2026-03-02T00:00:00.000Z') }
+    const week = series([rec({ timestamp: '2026-02-25T12:00:00.000Z' }), rec()], { window: all })
+    expect(week.bucket).toBe('day')
+    expect(week.points.map(p => [p.bucket, p.calls])).toEqual([['2026-02-25', 1], ['2026-02-26', 0], ['2026-02-27', 0], ['2026-02-28', 0], ['2026-03-01', 1]])
+    const long = series([rec({ timestamp: '2025-01-01T12:00:00.000Z' }), rec()], { window: all })
+    expect(long.points).toHaveLength(60)
+    expect(long.points.at(-1)!.bucket).toBe('2026-03-01')
+  })
+
+  it('a past custom range ends where it ends', () => {
+    const out = series([rec({ timestamp: '2026-02-20T05:00:00.000Z' })], { window: { since: new Date('2026-02-20T04:00:00.000Z'), until: new Date('2026-02-20T06:30:00.000Z') } })
+    expect(out.points.map(p => [p.bucket, p.calls])).toEqual([['2026-02-20T05', 1], ['2026-02-20T06', 0]])
+  })
+
+  it('the token filter narrows the series like the rows', () => {
+    const out = series([rec({ tokenId: 't1' }), rec({ tokenId: 't2' }), rec({ tokenId: 't2' })], { tokenIds: new Set(['t2']) })
+    expect(out.points.reduce((n, p) => n + p.calls, 0)).toBe(2)
   })
 })

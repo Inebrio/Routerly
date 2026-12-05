@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "UTC-óránként egyszer értesít, ha a kvótás modellek tokenjei túllépik a küszöböt.",
         "quotaAlertToggle": "Értesítés a küszöb felett",
         "quotaAlertTokens": "Token óránként",
-        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et.",
-        "quotaAlertTokensPlaceholder": "Token óránként"
+        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Költség / 1K",
         "cost": "Költség (USD)",
         "bestCostPerformance": "Legjobb költség-teljesítmény",
-        "deleted": "deleted"
+        "deleted": "törölve"
       },
       "recentCalls": {
         "title": "Közelmúlt hívások",
@@ -3646,7 +3645,7 @@
         "off": "Ki"
       },
       "table": {
-        "hour": "Óra",
+        "hour": "Óra (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Nincs token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} sor",
       "rowCount_other": "{{count}} sor",
       "unclassified": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincs az összegekben.",
-      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben."
+      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben.",
+      "cards": {
+        "callsSub": "Kvótás modelleken, ebben az időszakban",
+        "cacheWriteSub": "A bemeneti tokenek része"
+      },
+      "chart": {
+        "titleHour": "Tokenek óránként (UTC)",
+        "titleDay": "Tokenek naponta (UTC)",
+        "unknown": "Tokenszám nélküli hívások: {{count}}. Nem szerepelnek a diagramon; a hézag azt jelenti, hogy semmit sem mértek."
+      },
+      "onlyUnclassified": "A fogyasztás ismeretlen. Törölt modellt vagy kapcsolatot használó hívások: {{count}}."
     },
     "record": {
       "back": "Vissza",

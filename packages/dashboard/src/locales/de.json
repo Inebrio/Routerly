@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Benachrichtigt einmal pro UTC-Stunde, wenn die Tokens auf Kontingentmodellen den Schwellenwert überschreiten.",
         "quotaAlertToggle": "Über dem Schwellenwert benachrichtigen",
         "quotaAlertTokens": "Tokens pro Stunde",
-        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1.",
-        "quotaAlertTokensPlaceholder": "Tokens pro Stunde"
+        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
-        "deleted": "deleted"
+        "deleted": "gelöscht"
       },
       "recentCalls": {
         "title": "Letzte Aufrufe",
@@ -3646,7 +3645,7 @@
         "off": "Aus"
       },
       "table": {
-        "hour": "Stunde",
+        "hour": "Stunde (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Kein Token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} Zeile",
       "rowCount_other": "{{count}} Zeilen",
       "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
-      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen."
+      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "cards": {
+        "callsSub": "Auf Kontingentmodellen, in diesem Zeitraum",
+        "cacheWriteSub": "Teil der Eingabe-Token"
+      },
+      "chart": {
+        "titleHour": "Token pro Stunde (UTC)",
+        "titleDay": "Token pro Tag (UTC)",
+        "unknown": "Aufrufe ohne Token-Zählung: {{count}}. Sie fehlen im Diagramm; eine Lücke bedeutet, dass nichts gemessen wurde."
+      },
+      "onlyUnclassified": "Verbrauch unbekannt. Aufrufe mit gelöschtem Modell oder gelöschter Verbindung: {{count}}."
     },
     "record": {
       "back": "Zurück",

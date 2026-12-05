@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Huarifu mara moja kila saa ya UTC tokeni za modeli za mgawo zinapozidi kiwango.",
         "quotaAlertToggle": "Arifu juu ya kiwango",
         "quotaAlertTokens": "Tokeni kwa saa",
-        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1.",
-        "quotaAlertTokensPlaceholder": "Tokeni kwa saa"
+        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Gharama / 1K",
         "cost": "Gharama (USD)",
         "bestCostPerformance": "Utendaji wa bei ya nzuri",
-        "deleted": "deleted"
+        "deleted": "imefutwa"
       },
       "recentCalls": {
         "title": "Simu za karibuni",
@@ -3646,7 +3645,7 @@
         "off": "Imezimwa"
       },
       "table": {
-        "hour": "Saa",
+        "hour": "Saa (UTC)",
         "router": "Kipanga njia",
         "token": "Tokeni",
         "noToken": "Hakuna tokeni",
@@ -3656,7 +3655,17 @@
       "rowCount": "Safu {{count}}",
       "rowCount_other": "Safu {{count}}",
       "unclassified": "Simu {{count}} ilitumia modeli au muunganisho uliofutwa: haimo kwenye jumla.",
-      "unclassified_other": "Simu {{count}} zilitumia modeli au muunganisho uliofutwa: hazimo kwenye jumla."
+      "unclassified_other": "Simu {{count}} zilitumia modeli au muunganisho uliofutwa: hazimo kwenye jumla.",
+      "cards": {
+        "callsSub": "Kwenye modeli zenye mgao, katika kipindi hiki",
+        "cacheWriteSub": "Sehemu ya tokeni za ingizo"
+      },
+      "chart": {
+        "titleHour": "Tokeni kwa saa (UTC)",
+        "titleDay": "Tokeni kwa siku (UTC)",
+        "unknown": "Miito isiyo na hesabu ya tokeni: {{count}}. Haimo kwenye chati; pengo linamaanisha hakuna kilichopimwa."
+      },
+      "onlyUnclassified": "Matumizi hayajulikani. Miito iliyotumia modeli au muunganisho uliofutwa: {{count}}."
     },
     "record": {
       "back": "Kurudi",

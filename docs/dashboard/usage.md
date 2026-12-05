@@ -132,6 +132,19 @@ The standalone Timeline page was merged into the [Calls list](#calls). `/dashboa
 
 ---
 
+## Quota model consumption {#quota-consumption}
+
+Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router and token filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.
+
+- **Totals of the window**: **Calls**, **Tokens** (input, output and the part read from the prompt cache) and **Cache write**.
+- **Alerts**: one card per router with a [quota token alert](routers.md#general-tab): tokens of the current UTC hour, state (**Under threshold**, **Over threshold**, **Unknown**, **Off**) and threshold. The card opens the router's General tab.
+- **Chart**: input and output tokens per hour when the range drawn is two days or less, per day otherwise; at most the last 60 hours or days. It starts with the window, or with the first call you can see if that is later. An hour or day without quota calls is zero; where nothing could be measured the line has a gap.
+- **Table**: one row per hour, router and router token, newest first, ten rows per page. A router or token that has since been removed carries a **deleted** badge.
+
+What is not known is never shown as zero: a value with no measured call reads **n/a**, a partial one says how many calls it leaves out, and a window with only calls of deleted models or connections says that the consumption is unknown. A window with no quota call says so, without totals or chart. If the figures cannot be read, the section shows the error and no number.
+
+---
+
 ## Calls {#calls}
 
 **Calls** is the one list of what went through your routers, newest first. Each row is a client request: the routing call, guardrail and judge calls, every upstream attempt (fallbacks included), plus MCP tool calls and proxied routes that are not model calls. It needs `report:read`.

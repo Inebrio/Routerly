@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "कोटा मॉडेलवरील टोकन मर्यादा ओलांडल्यावर प्रत्येक UTC तासात एकदा सूचित करते.",
         "quotaAlertToggle": "मर्यादेवर सूचित करा",
         "quotaAlertTokens": "प्रति तास टोकन",
-        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1.",
-        "quotaAlertTokensPlaceholder": "प्रति तास टोकन"
+        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "खर्च / 1K",
         "cost": "खर्च (USD)",
         "bestCostPerformance": "सर्वोत्तम खर्च-कार्यक्षमता",
-        "deleted": "deleted"
+        "deleted": "हटवलेले"
       },
       "recentCalls": {
         "title": "अलीकडील कॉल्स",
@@ -3646,7 +3645,7 @@
         "off": "बंद"
       },
       "table": {
-        "hour": "तास",
+        "hour": "तास (UTC)",
         "router": "राउटर",
         "token": "टोकन",
         "noToken": "टोकन नाही",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} ओळ",
       "rowCount_other": "{{count}} ओळी",
       "unclassified": "{{count}} कॉलने हटवलेले मॉडेल किंवा कनेक्शन वापरले: बेरजेत नाही.",
-      "unclassified_other": "{{count}} कॉलनी हटवलेले मॉडेल किंवा कनेक्शन वापरले: बेरजेत नाहीत."
+      "unclassified_other": "{{count}} कॉलनी हटवलेले मॉडेल किंवा कनेक्शन वापरले: बेरजेत नाहीत.",
+      "cards": {
+        "callsSub": "कोटा मॉडेलवर, या कालावधीत",
+        "cacheWriteSub": "इनपुट टोकनचा भाग"
+      },
+      "chart": {
+        "titleHour": "दर तासाचे टोकन (UTC)",
+        "titleDay": "दर दिवसाचे टोकन (UTC)",
+        "unknown": "टोकन मोजणी नसलेले कॉल: {{count}}. ते आलेखात नाहीत; रिकामी जागा म्हणजे काहीही मोजले गेले नाही."
+      },
+      "onlyUnclassified": "वापर अज्ञात आहे. हटवलेले मॉडेल किंवा कनेक्शन वापरणारे कॉल: {{count}}."
     },
     "record": {
       "back": "Back",

@@ -2083,8 +2083,7 @@
         "quotaAlertHint": "Notifica una volta per ora UTC quando i token sui modelli a quota superano la soglia.",
         "quotaAlertToggle": "Notifica sopra la soglia",
         "quotaAlertTokens": "Token per ora",
-        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1.",
-        "quotaAlertTokensPlaceholder": "Token per ora"
+        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1."
       }
     },
     "orchestrator": {
@@ -3685,7 +3684,7 @@
         "off": "Spento"
       },
       "table": {
-        "hour": "Ora",
+        "hour": "Ora (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Nessun token",
@@ -3695,7 +3694,17 @@
       "rowCount": "{{count}} riga",
       "rowCount_other": "{{count}} righe",
       "unclassified": "{{count}} chiamata ha usato un modello o una connessione eliminati: non è nelle somme.",
-      "unclassified_other": "{{count}} chiamate hanno usato un modello o una connessione eliminati: non sono nelle somme."
+      "unclassified_other": "{{count}} chiamate hanno usato un modello o una connessione eliminati: non sono nelle somme.",
+      "cards": {
+        "callsSub": "Sui modelli a quota, in questo intervallo",
+        "cacheWriteSub": "Parte dei token in ingresso"
+      },
+      "chart": {
+        "titleHour": "Token per ora (UTC)",
+        "titleDay": "Token per giorno (UTC)",
+        "unknown": "Chiamate senza conteggio dei token: {{count}}. Non sono nel grafico; un buco significa che nulla è stato misurato."
+      },
+      "onlyUnclassified": "Consumo sconosciuto. Chiamate che hanno usato un modello o una connessione eliminati: {{count}}."
     },
     "record": {
       "back": "Indietro",

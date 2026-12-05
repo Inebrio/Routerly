@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "ક્વોટા મોડેલ પર ટોકન મર્યાદા વટાવે ત્યારે દરેક UTC કલાકે એક વાર જાણ કરે છે.",
         "quotaAlertToggle": "મર્યાદાથી ઉપર જાણ કરો",
         "quotaAlertTokens": "કલાક દીઠ ટોકન",
-        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1.",
-        "quotaAlertTokensPlaceholder": "કલાક દીઠ ટોકન"
+        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "ખર્ચ / 1K",
         "cost": "ખર્ચ (USD)",
         "bestCostPerformance": "સર્વોત્તમ ખર્ચ-કર્મક્ષમતા",
-        "deleted": "deleted"
+        "deleted": "કાઢી નાખેલ"
       },
       "recentCalls": {
         "title": "તાજેતમ કૉલ્સ",
@@ -3646,7 +3645,7 @@
         "off": "બંધ"
       },
       "table": {
-        "hour": "કલાક",
+        "hour": "કલાક (UTC)",
         "router": "રાઉટર",
         "token": "ટોકન",
         "noToken": "કોઈ ટોકન નથી",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} પંક્તિ",
       "rowCount_other": "{{count}} પંક્તિઓ",
       "unclassified": "{{count}} કૉલે કાઢી નાખેલું મોડેલ અથવા જોડાણ વાપર્યું: સરવાળામાં નથી.",
-      "unclassified_other": "{{count}} કૉલે કાઢી નાખેલું મોડેલ અથવા જોડાણ વાપર્યું: સરવાળામાં નથી."
+      "unclassified_other": "{{count}} કૉલે કાઢી નાખેલું મોડેલ અથવા જોડાણ વાપર્યું: સરવાળામાં નથી.",
+      "cards": {
+        "callsSub": "ક્વોટા મોડલ પર, આ સમયગાળામાં",
+        "cacheWriteSub": "ઇનપુટ ટોકનનો ભાગ"
+      },
+      "chart": {
+        "titleHour": "કલાક દીઠ ટોકન (UTC)",
+        "titleDay": "દિવસ દીઠ ટોકન (UTC)",
+        "unknown": "ટોકન ગણતરી વિનાના કૉલ: {{count}}. તે ચાર્ટમાં નથી; ખાલી જગ્યાનો અર્થ છે કે કંઈ માપવામાં આવ્યું નથી."
+      },
+      "onlyUnclassified": "વપરાશ અજ્ઞાત છે. કાઢી નાખેલા મોડલ અથવા કનેક્શનનો ઉપયોગ કરનારા કૉલ: {{count}}."
     },
     "record": {
       "back": "પાછલું",

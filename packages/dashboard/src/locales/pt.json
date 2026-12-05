@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de quota ultrapassam o limite.",
         "quotaAlertToggle": "Notificar acima do limite",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1.",
-        "quotaAlertTokensPlaceholder": "Tokens por hora"
+        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Custo / 1K",
         "cost": "Custo (USD)",
         "bestCostPerformance": "Melhor relação custo-desempenho",
-        "deleted": "deleted"
+        "deleted": "eliminado"
       },
       "recentCalls": {
         "title": "Chamadas recentes",
@@ -3646,7 +3645,7 @@
         "off": "Desligado"
       },
       "table": {
-        "hour": "Hora",
+        "hour": "Hora (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Sem token",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} linha",
       "rowCount_other": "{{count}} linhas",
       "unclassified": "{{count}} chamada usou um modelo ou ligação eliminados: fora das somas.",
-      "unclassified_other": "{{count}} chamadas usaram um modelo ou ligação eliminados: fora das somas."
+      "unclassified_other": "{{count}} chamadas usaram um modelo ou ligação eliminados: fora das somas.",
+      "cards": {
+        "callsSub": "Em modelos com quota, neste intervalo",
+        "cacheWriteSub": "Parte dos tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por dia (UTC)",
+        "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
+      },
+      "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma ligação eliminados: {{count}}."
     },
     "record": {
       "back": "Voltar",

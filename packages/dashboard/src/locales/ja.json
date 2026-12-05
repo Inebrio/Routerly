@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
         "quotaAlertToggle": "しきい値を超えたら通知",
         "quotaAlertTokens": "1 時間あたりのトークン",
-        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
-        "quotaAlertTokensPlaceholder": "1 時間あたりのトークン"
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。"
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "コスト / 1K",
         "cost": "コスト(USD)",
         "bestCostPerformance": "最高のコスト性能",
-        "deleted": "deleted"
+        "deleted": "削除済み"
       },
       "recentCalls": {
         "title": "最近の呼び出し",
@@ -3646,7 +3645,7 @@
         "off": "オフ"
       },
       "table": {
-        "hour": "時間",
+        "hour": "時間 (UTC)",
         "router": "ルーター",
         "token": "トークン",
         "noToken": "トークンなし",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} 行",
       "rowCount_other": "{{count}} 行",
       "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
-      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。"
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "cards": {
+        "callsSub": "この期間のクォータモデル",
+        "cacheWriteSub": "入力トークンの一部"
+      },
+      "chart": {
+        "titleHour": "1 時間ごとのトークン (UTC)",
+        "titleDay": "1 日ごとのトークン (UTC)",
+        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
+      },
+      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
     },
     "record": {
       "back": "戻る",

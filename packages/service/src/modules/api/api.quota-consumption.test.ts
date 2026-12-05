@@ -67,6 +67,17 @@ describe('GET /api/usage/quota-consumption', () => {
     expect(body.alerts).toEqual([expect.objectContaining({ routerId: 'support', enabled: true, tokensPerHour: 100, tokens: 220, calls: 2, state: 'high' })])
   })
 
+  it('draws the same calls over time, within the router scope of the caller (ROUT-1064)', async () => {
+    const sum = (body: { series: { points: Array<{ calls: number; unclassifiedCalls: number }> } }) =>
+      body.series.points.reduce((acc, p) => ({ calls: acc.calls + p.calls, unclassified: acc.unclassified + p.unclassifiedCalls }), { calls: 0, unclassified: 0 })
+    const all = (await get('viewer')).json()
+    expect(all.series.bucket).toBe('hour')
+    expect(sum(all)).toEqual({ calls: 3, unclassified: 1 })
+    expect(sum((await get('scoped')).json())).toEqual({ calls: 1, unclassified: 1 })
+    expect((await get('scoped', '?routerId=support')).json().series.points).toEqual([])
+    expect((await get('viewer', '?tokenIds=t2')).json().series.points.at(-1)).toMatchObject({ calls: 1, inputTokens: 100, outputTokens: 10 })
+  })
+
   it('403 without report:read', async () => {
     const res = await get('blind')
     expect(res.statusCode).toBe(403)

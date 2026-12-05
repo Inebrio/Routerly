@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
         "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
         "quotaAlertTokens": "فی گھنٹہ ٹوکن",
-        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔",
-        "quotaAlertTokensPlaceholder": "فی گھنٹہ ٹوکن"
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔"
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "لاگت / 1K",
         "cost": "لاگت (USD)",
         "bestCostPerformance": "بہترین لاگت کارکردگی",
-        "deleted": "deleted"
+        "deleted": "حذف شدہ"
       },
       "recentCalls": {
         "title": "حالیہ کالیں",
@@ -3646,7 +3645,7 @@
         "off": "بند"
       },
       "table": {
-        "hour": "گھنٹہ",
+        "hour": "گھنٹہ (UTC)",
         "router": "راؤٹر",
         "token": "ٹوکن",
         "noToken": "کوئی ٹوکن نہیں",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} قطار",
       "rowCount_other": "{{count}} قطاریں",
       "unclassified": "{{count}} کال نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔",
-      "unclassified_other": "{{count}} کالز نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔"
+      "unclassified_other": "{{count}} کالز نے حذف شدہ ماڈل یا کنکشن استعمال کیا: مجموعوں میں نہیں۔",
+      "cards": {
+        "callsSub": "کوٹا ماڈلز پر، اس مدت میں",
+        "cacheWriteSub": "ان پٹ ٹوکنز کا حصہ"
+      },
+      "chart": {
+        "titleHour": "فی گھنٹہ ٹوکن (UTC)",
+        "titleDay": "فی دن ٹوکن (UTC)",
+        "unknown": "ٹوکن گنتی کے بغیر کالیں: {{count}}۔ یہ چارٹ میں نہیں ہیں؛ خالی جگہ کا مطلب ہے کہ کچھ ناپا نہیں گیا۔"
+      },
+      "onlyUnclassified": "استعمال نامعلوم ہے۔ حذف شدہ ماڈل یا کنکشن استعمال کرنے والی کالیں: {{count}}۔"
     },
     "record": {
       "back": "واپس",

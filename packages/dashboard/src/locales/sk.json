@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Upozorní raz za hodinu UTC, keď tokeny kvótových modelov prekročia prah.",
         "quotaAlertToggle": "Upozorniť nad prahom",
         "quotaAlertTokens": "Tokeny za hodinu",
-        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1.",
-        "quotaAlertTokensPlaceholder": "Tokeny za hodinu"
+        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Náklady / 1K",
         "cost": "Náklady (USD)",
         "bestCostPerformance": "Najlepšia cena výkonu",
-        "deleted": "deleted"
+        "deleted": "odstránené"
       },
       "recentCalls": {
         "title": "Nedávne volania",
@@ -3646,7 +3645,7 @@
         "off": "Vypnuté"
       },
       "table": {
-        "hour": "Hodina",
+        "hour": "Hodina (UTC)",
         "router": "Router",
         "token": "Token",
         "noToken": "Bez tokenu",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} riadok",
       "rowCount_other": "{{count}} riadkov",
       "unclassified": "{{count}} volanie použilo zmazaný model alebo pripojenie: nie je v súčtoch.",
-      "unclassified_other": "{{count}} volaní použilo zmazaný model alebo pripojenie: nie sú v súčtoch."
+      "unclassified_other": "{{count}} volaní použilo zmazaný model alebo pripojenie: nie sú v súčtoch.",
+      "cards": {
+        "callsSub": "Na modeloch s kvótou, v tomto období",
+        "cacheWriteSub": "Súčasť vstupných tokenov"
+      },
+      "chart": {
+        "titleHour": "Tokeny za hodinu (UTC)",
+        "titleDay": "Tokeny za deň (UTC)",
+        "unknown": "Volania bez počtu tokenov: {{count}}. V grafe nie sú; medzera znamená, že nič nebolo zmerané."
+      },
+      "onlyUnclassified": "Spotreba neznáma. Volania, ktoré použili odstránený model alebo pripojenie: {{count}}."
     },
     "record": {
       "back": "Späť",

@@ -39,6 +39,10 @@ export interface QuotaConsumptionRow extends TokenTotals {
   routerId: string;
   /** Null for calls made without a router token. */
   tokenId: string | null;
+  /** Present when no router with `routerId` is configured any more. Decided over all routers, not only the caller's. */
+  routerDeleted?: true;
+  /** Present when no router and no experiment holds the token `tokenId` any more. */
+  tokenDeleted?: true;
 }
 
 /** State of the alert of one router in the current UTC hour. */
@@ -57,11 +61,36 @@ export interface QuotaAlertStatus {
   state: QuotaAlertState;
 }
 
+/** One UTC bucket of the consumption over time. */
+export interface QuotaConsumptionPoint {
+  /** `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day, UTC: the keys of the savings series. */
+  bucket: string;
+  /** Calls of the bucket on quota models. A bucket with no call at all is a true zero. */
+  calls: number;
+  /** Null when the bucket has calls and none of them was measured: a gap, never zero. */
+  inputTokens: number | null;
+  outputTokens: number | null;
+  /** Calls of the bucket whose provider reported no token count. */
+  unknownTokenCalls: number;
+  /** Calls of the bucket whose model or connection no longer exists. */
+  unclassifiedCalls: number;
+}
+
+/** The consumption of the window over time, oldest bucket first, at most the last 60. */
+export interface QuotaConsumptionSeries {
+  /** `hour` when the range drawn is two days or less, `day` otherwise. */
+  bucket: 'hour' | 'day';
+  /** Empty when the window has neither a quota call nor an unclassified one. */
+  points: QuotaConsumptionPoint[];
+}
+
 /** Body of `GET /api/usage/quota-consumption`. */
 export interface QuotaConsumptionResponse {
   /** Most recent hour first. Every call type, routing calls included. */
   rows: QuotaConsumptionRow[];
   totals: TokenTotals;
+  /** The same calls over time, empty buckets filled. */
+  series: QuotaConsumptionSeries;
   /** Calls of the window whose model or connection no longer exists: not in the sums. */
   unclassifiedCalls: number;
   /** The routers the caller can see that have an alert configured. */

@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "Notifie une fois par heure UTC lorsque les jetons des modèles à quota dépassent le seuil.",
         "quotaAlertToggle": "Notifier au-dessus du seuil",
         "quotaAlertTokens": "Jetons par heure",
-        "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1.",
-        "quotaAlertTokensPlaceholder": "Jetons par heure"
+        "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1."
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "Coût / 1K",
         "cost": "Coût (USD)",
         "bestCostPerformance": "Meilleur coût-performance",
-        "deleted": "deleted"
+        "deleted": "supprimé"
       },
       "recentCalls": {
         "title": "Appels récents",
@@ -3646,7 +3645,7 @@
         "off": "Désactivée"
       },
       "table": {
-        "hour": "Heure",
+        "hour": "Heure (UTC)",
         "router": "Routeur",
         "token": "Jeton",
         "noToken": "Aucun jeton",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} ligne",
       "rowCount_other": "{{count}} lignes",
       "unclassified": "{{count}} appel a utilisé un modèle ou une connexion supprimés : hors des totaux.",
-      "unclassified_other": "{{count}} appels ont utilisé un modèle ou une connexion supprimés : hors des totaux."
+      "unclassified_other": "{{count}} appels ont utilisé un modèle ou une connexion supprimés : hors des totaux.",
+      "cards": {
+        "callsSub": "Sur les modèles à quota, sur cette période",
+        "cacheWriteSub": "Partie des tokens en entrée"
+      },
+      "chart": {
+        "titleHour": "Tokens par heure (UTC)",
+        "titleDay": "Tokens par jour (UTC)",
+        "unknown": "Appels sans décompte de tokens : {{count}}. Ils ne figurent pas dans le graphique ; un trou signifie que rien n’a été mesuré."
+      },
+      "onlyUnclassified": "Consommation inconnue. Appels ayant utilisé un modèle ou une connexion supprimés : {{count}}."
     },
     "record": {
       "back": "Retour",

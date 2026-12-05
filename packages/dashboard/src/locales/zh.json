@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
         "quotaAlertToggle": "超过阈值时通知",
         "quotaAlertTokens": "每小时令牌数",
-        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
-        "quotaAlertTokensPlaceholder": "每小时令牌数"
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。"
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "成本 / 1K",
         "cost": "成本(美元)",
         "bestCostPerformance": "最佳成本效益",
-        "deleted": "deleted"
+        "deleted": "已删除"
       },
       "recentCalls": {
         "title": "最近调用",
@@ -3646,7 +3645,7 @@
         "off": "关闭"
       },
       "table": {
-        "hour": "小时",
+        "hour": "小时（UTC）",
         "router": "路由器",
         "token": "令牌",
         "noToken": "无令牌",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}} 行",
       "rowCount_other": "{{count}} 行",
       "unclassified": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
-      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。"
+      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "cards": {
+        "callsSub": "配额模型，本时间范围",
+        "cacheWriteSub": "输入令牌的一部分"
+      },
+      "chart": {
+        "titleHour": "每小时令牌数（UTC）",
+        "titleDay": "每日令牌数（UTC）",
+        "unknown": "没有令牌计数的调用：{{count}}。它们不在图表中；空缺表示未测得任何数据。"
+      },
+      "onlyUnclassified": "消耗量未知。使用了已删除模型或连接的调用：{{count}}。"
     },
     "record": {
       "back": "返回",

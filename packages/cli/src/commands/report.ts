@@ -416,15 +416,19 @@ The alert of a router is set with \`routerly router edit <router> --quota-alert 
         const names = data.rows.length > 0 || data.alerts.length > 0 ? await routerNames() : new Map<string, string>();
         const name = (id: string) => names.get(id) ?? id;
         if (data.rows.length === 0) {
-          console.log(chalk.yellow(`No calls on quota models for period: ${opts.period}`));
-          printEmptyHints(opts.period, opts.router);
+          // Calls that cannot be classified may have drawn on a quota: «no calls» would not be true.
+          console.log(chalk.yellow(data.unclassifiedCalls > 0
+            ? `Consumption on quota models unknown for period: ${opts.period}`
+            : `No calls on quota models for period: ${opts.period}`));
+          if (data.unclassifiedCalls === 0) printEmptyHints(opts.period, opts.router);
         } else {
           console.log(chalk.bold(`\nTokens on quota models — ${opts.period.toUpperCase()}\n`));
           const table = new Table({
             head: ['Hour (UTC)', 'Router', 'Token', 'Calls', 'Input tokens', 'Cache read', 'Cache write', 'Output tokens'].map(h => chalk.cyan(h)),
           });
           for (const row of data.rows) {
-            table.push([row.hour.slice(0, 16).replace('T', ' '), name(row.routerId), row.tokenId ?? '-', row.calls, ...quotaTokenCells(row)]);
+            const gone = (id: string, deleted?: true) => (deleted ? `${id} (deleted)` : id);
+            table.push([row.hour.slice(0, 16).replace('T', ' '), gone(name(row.routerId), row.routerDeleted), row.tokenId ? gone(row.tokenId, row.tokenDeleted) : '-', row.calls, ...quotaTokenCells(row)]);
           }
           table.push([chalk.bold('Total'), '', '', data.totals.calls, ...quotaTokenCells(data.totals)]);
           console.log(table.toString());

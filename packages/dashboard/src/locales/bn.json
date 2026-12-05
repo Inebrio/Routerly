@@ -2044,8 +2044,7 @@
         "quotaAlertHint": "কোটা মডেলের টোকেন সীমা ছাড়ালে প্রতি UTC ঘণ্টায় একবার জানায়।",
         "quotaAlertToggle": "সীমার ওপরে জানান",
         "quotaAlertTokens": "প্রতি ঘণ্টায় টোকেন",
-        "quotaAlertTokensInvalid": "প্রতি ঘণ্টায় টোকেনের একটি পূর্ণ সংখ্যা দিন, অন্তত 1।",
-        "quotaAlertTokensPlaceholder": "প্রতি ঘণ্টায় টোকেন"
+        "quotaAlertTokensInvalid": "প্রতি ঘণ্টায় টোকেনের একটি পূর্ণ সংখ্যা দিন, অন্তত 1।"
       }
     },
     "orchestrator": {
@@ -3615,7 +3614,7 @@
         "costPer1k": "খরচ / 1K",
         "cost": "খরচ (USD)",
         "bestCostPerformance": "সেরা খরচ-কর্মক্ষমতা",
-        "deleted": "deleted"
+        "deleted": "মুছে ফেলা"
       },
       "recentCalls": {
         "title": "সম্প্রতি কল",
@@ -3646,7 +3645,7 @@
         "off": "বন্ধ"
       },
       "table": {
-        "hour": "ঘণ্টা",
+        "hour": "ঘণ্টা (UTC)",
         "router": "রাউটার",
         "token": "টোকেন",
         "noToken": "কোনো টোকেন নেই",
@@ -3656,7 +3655,17 @@
       "rowCount": "{{count}}টি সারি",
       "rowCount_other": "{{count}}টি সারি",
       "unclassified": "{{count}}টি কল মুছে ফেলা মডেল বা সংযোগ ব্যবহার করেছে: যোগফলে নেই।",
-      "unclassified_other": "{{count}}টি কল মুছে ফেলা মডেল বা সংযোগ ব্যবহার করেছে: যোগফলে নেই।"
+      "unclassified_other": "{{count}}টি কল মুছে ফেলা মডেল বা সংযোগ ব্যবহার করেছে: যোগফলে নেই।",
+      "cards": {
+        "callsSub": "কোটা মডেলে, এই সময়সীমায়",
+        "cacheWriteSub": "ইনপুট টোকেনের অংশ"
+      },
+      "chart": {
+        "titleHour": "প্রতি ঘণ্টায় টোকেন (UTC)",
+        "titleDay": "প্রতি দিনে টোকেন (UTC)",
+        "unknown": "টোকেন গণনা ছাড়া কল: {{count}}। এগুলো চার্টে নেই; ফাঁক মানে কিছুই মাপা হয়নি।"
+      },
+      "onlyUnclassified": "ব্যবহার অজানা। মুছে ফেলা মডেল বা সংযোগ ব্যবহার করা কল: {{count}}।"
     },
     "record": {
       "back": "ফিরুন",
