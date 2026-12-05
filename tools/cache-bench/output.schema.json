@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Routerly cache bench result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generatedAt", "mode", "client", "requestedModel", "repetitions", "gapSeconds", "cacheTtl", "weights", "rungs", "leftovers"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "generatedAt": {"type": "string"},
+    "mode": {"enum": ["dry-run", "real"]},
+    "client": {"type": "string", "description": "Version line of the client that ran the task."},
+    "requestedModel": {"type": "string"},
+    "repetitions": {"type": "integer", "minimum": 1},
+    "cacheTtl": {"enum": ["5m", "1h", "client"], "description": "Cache lifetime asked by every run."},
+    "gapSeconds": {"type": "integer", "minimum": 0},
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "cacheWrite", "cacheRead", "output"],
+      "properties": {"input": {"type": "number"}, "cacheWrite": {"type": "number"}, "cacheRead": {"type": "number"}, "output": {"type": "number"}}
+    },
+    "leftovers": {"type": "array", "items": {"type": "string"}, "description": "Objects of the instance the bench created and could not delete."},
+    "rungs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "factor", "via", "shape", "reference", "status", "config", "claude", "routerly", "ratioToDirect"],
+        "properties": {
+          "id": {"type": "string"},
+          "factor": {"type": "string"},
+          "via": {"enum": ["direct", "routerly"]},
+          "shape": {"enum": ["task", "conversation"]},
+          "reference": {"type": "string", "description": "Id of the direct rung this one is compared with."},
+          "status": {"enum": ["ok", "skipped", "failed"]},
+          "reason": {"type": "string", "description": "Why the rung was skipped or failed."},
+          "config": {"type": ["object", "null"], "description": "Router settings as the instance reads them back; null for a direct rung."},
+          "claude": {
+            "description": "Counters of the Claude Code session log.",
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["calls", "totals", "perMessage", "costEquivalent", "byModel", "messages"],
+                "properties": {
+                  "calls": {"type": "integer", "minimum": 0},
+                  "totals": {"$ref": "#/definitions/counters"},
+                  "perMessage": {"$ref": "#/definitions/counters"},
+                  "costEquivalent": {"type": "number", "minimum": 0},
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rep",
+                        "turn",
+                        "id",
+                        "model",
+                        "contextTokens",
+                        "inputTokens",
+                        "cacheWriteTokens",
+                        "cacheWrite5mTokens",
+                        "cacheWrite1hTokens",
+                        "cacheReadTokens",
+                        "outputTokens"
+                      ],
+                      "properties": {
+                        "rep": {"type": "integer", "minimum": 1},
+                        "turn": {"type": "integer", "minimum": 1},
+                        "id": {"type": "string"},
+                        "model": {"type": "string"},
+                        "contextTokens": {"type": "integer", "minimum": 0},
+                        "inputTokens": {"type": "integer", "minimum": 0},
+                        "cacheWriteTokens": {"type": "integer", "minimum": 0},
+                        "cacheWrite5mTokens": {"type": "integer", "minimum": 0},
+                        "cacheWrite1hTokens": {"type": "integer", "minimum": 0},
+                        "cacheReadTokens": {"type": "integer", "minimum": 0},
+                        "outputTokens": {"type": "integer", "minimum": 0}
+                      }
+                    }
+                  },
+                  "byModel": {"type": "object", "description": "The same counters for each model that answered.", "additionalProperties": {"$ref": "#/definitions/summary"}}
+                }
+              }
+            ]
+          },
+          "routerly": {
+            "description": "Counters of Routerly's usage records of the router of this rung.",
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["calls", "totals", "perMessage", "costEquivalent", "errors", "models", "effects", "internal"],
+                "properties": {
+                  "calls": {"type": "integer", "minimum": 0, "description": "Successful calls that answered the client."},
+                  "totals": {"$ref": "#/definitions/counters"},
+                  "perMessage": {"$ref": "#/definitions/counters"},
+                  "costEquivalent": {"type": "number", "minimum": 0},
+                  "errors": {"type": "integer", "minimum": 0},
+                  "models": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+                  "internal": {"description": "Calls Routerly made on its own (routing model, guardrail, summary).", "$ref": "#/definitions/summary"},
+                  "effects": {
+                    "type": "object",
+                    "description": "What the settings of the rung actually did on the calls that answered the client; an optimizer absent here changed nothing.",
+                    "additionalProperties": false,
+                    "required": ["callConfig", "optimizers", "compactor"],
+                    "properties": {
+                      "callConfig": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["tier", "applied", "skipped", "calls"],
+                          "properties": {"tier": {"type": "string"}, "applied": {"type": "object"}, "skipped": {"type": "array"}, "calls": {"type": "integer", "minimum": 0}}
+                        }
+                      },
+                      "optimizers": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["calls", "rolledBack", "tokensBefore", "tokensAfter"],
+                          "properties": {
+                            "calls": {"type": "integer", "minimum": 0},
+                            "rolledBack": {"type": "integer", "minimum": 0},
+                            "tokensBefore": {"type": "integer", "minimum": 0},
+                            "tokensAfter": {"type": "integer", "minimum": 0}
+                          }
+                        }
+                      },
+                      "compactor": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["calls", "outcomes", "tokensBefore", "tokensAfter"],
+                        "properties": {
+                          "calls": {"type": "integer", "minimum": 0},
+                          "outcomes": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+                          "tokensBefore": {"type": "integer", "minimum": 0},
+                          "tokensAfter": {"type": "integer", "minimum": 0}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "ratioToDirect": {
+            "description": "This rung divided by its reference, from the session logs; a value is null when the reference counted nothing.",
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["calls", "cacheWrite", "cacheRead", "costEquivalent"],
+                "properties": {
+                  "calls": {"type": ["number", "null"]},
+                  "cacheWrite": {"type": ["number", "null"]},
+                  "cacheRead": {"type": ["number", "null"]},
+                  "costEquivalent": {"type": ["number", "null"]}
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contextTokens", "inputTokens", "cacheWriteTokens", "cacheReadTokens", "outputTokens"],
+      "properties": {
+        "contextTokens": {"type": "number", "minimum": 0},
+        "inputTokens": {"type": "number", "minimum": 0},
+        "cacheWriteTokens": {"type": "number", "minimum": 0},
+        "cacheReadTokens": {"type": "number", "minimum": 0},
+        "outputTokens": {"type": "number", "minimum": 0}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calls", "totals", "perMessage", "costEquivalent"],
+      "properties": {
+        "calls": {"type": "integer", "minimum": 0},
+        "totals": {"$ref": "#/definitions/counters"},
+        "perMessage": {"$ref": "#/definitions/counters"},
+        "costEquivalent": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}
