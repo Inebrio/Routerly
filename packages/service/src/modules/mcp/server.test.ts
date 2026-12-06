@@ -19,7 +19,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../core/tokens.js'
-import { mcpAuthContext, noDispatch, TEST_MCP_TOKEN } from '../../test-support/mcp-auth.js'
+import { mcpAuthContext, routersDispatch, TEST_MCP_TOKEN } from '../../test-support/mcp-auth.js'
 import { mcpModule } from './index.js'
 import { buildMcpServer } from './server.js'
 
@@ -77,7 +77,7 @@ async function waitForSend(sent: any[], timeoutMs = 1000) {
 
 async function request(permissions: Permission[], method: string, params: unknown = {}) {
   const { registry } = await fullRegistry()
-  const server = buildMcpServer(registry, noDispatch)
+  const server = buildMcpServer(registry, routersDispatch)
   const { transport, sent } = makeFakeTransport()
   await server.connect(transport)
   transport.onmessage(
@@ -194,7 +194,7 @@ describe('buildMcpServer tools/call', () => {
 
   it('returns a JSON-RPC error (not a result) when the auth context is missing', async () => {
     const { registry } = await fullRegistry()
-    const server = buildMcpServer(registry, noDispatch)
+    const server = buildMcpServer(registry, routersDispatch)
     const { transport, sent } = makeFakeTransport()
     await server.connect(transport)
     // No authInfo on the second argument: toAuthContext must throw an McpError,
@@ -282,7 +282,7 @@ describe('buildMcpServer write-tool audit', () => {
 
   it('refuses a write tool to an unscoped token, says how to fix it and audits why', async () => {
     const { registry } = await fullRegistry()
-    const server = buildMcpServer(registry, noDispatch)
+    const server = buildMcpServer(registry, routersDispatch)
     const { transport, sent } = makeFakeTransport()
     await server.connect(transport)
     transport.onmessage(

@@ -14,6 +14,7 @@ import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
+import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
@@ -402,9 +403,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const next = saved.find(p => p.id === req.params.id)!;
     audit(req, 'router:profiles:update', 'success', { id: req.params.id, ...body });
-    return reply.send({
-      ...next,
-      tokens: next.tokens?.map(t => ({ ...t, token: undefined })) || [],
-    });
+    // Same shape as every other router answer (ROUT-1112): switches, effectiveRouting and routingWarnings included.
+    return reply.send(await toRouterResponse(next, saved, await routerResponseContext(req)));
   });
 };

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { ModelConfig, RouterConfig } from '@routerly/shared'
+import type { McpManagementApi, ModelConfig, RouterConfig } from '@routerly/shared'
 
 vi.mock('../../config/loader.js', () => ({
   readConfig: vi.fn(),
@@ -661,6 +661,9 @@ describe('metricsSnapshotTool', () => {
   })
 })
 
+/** The management API as list_routers sees it: GET /api/routers answers `body` (ROUT-1112: the warnings come from there). */
+const routersApi = (body: unknown = [], status = 200): McpManagementApi => ({ request: async () => ({ status, body }) })
+
 describe('listRoutersTool', () => {
   beforeEach(() => mockReadConfig.mockReset())
 
@@ -678,7 +681,7 @@ describe('listRoutersTool', () => {
       { id: 'proj-2', name: 'Beta', models: [] },
     ] as never)
 
-    const res = await listRoutersTool.handler({}, authCtx, noApi)
+    const res = await listRoutersTool.handler({}, authCtx, routersApi())
     const parsed = JSON.parse(res.content[0]!.text)
 
     expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false }])
@@ -694,7 +697,7 @@ describe('listRoutersTool', () => {
         { id: 'proj-2', name: 'Beta', models: [], inhibitCostlierModels: true },
       ] as never,
     })
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
     expect(parsed).toEqual([
       { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: true, inhibitCostlierModels: false },
       { id: 'proj-2', name: 'Beta', modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: true },
@@ -709,12 +712,36 @@ describe('listRoutersTool', () => {
       ],
     })
 
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
 
     expect(parsed).toEqual([
       { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false },
       { id: 'proj-2', name: 'Beta', modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false },
     ])
+  })
+
+  const warning = { code: 'targets_single_subscription', providerId: 'custom', connectionId: 'sub-a', targetModelIds: ['openai/gpt-4o'], suggestedModelIds: [] }
+
+  it('adds routingWarnings from the API answer, [] included, and leaves an orchestrator without the field (ROUT-1112)', async () => {
+    const ctx = mcpAuthContext({
+      routers: [router, { id: 'proj-2', name: 'Beta', models: [] }, { id: 'orch', name: 'Orch', kind: 'orchestrator', models: [] }] as never,
+    })
+    const api = routersApi([
+      { id: 'proj-1', routingWarnings: [warning] },
+      { id: 'proj-2', routingWarnings: [] },
+      { id: 'orch' },
+    ])
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, api)).content[0]!.text)
+    expect(parsed[0].routingWarnings).toEqual([warning])
+    expect(parsed[1].routingWarnings).toEqual([])
+    expect(parsed[2]).not.toHaveProperty('routingWarnings')
+  })
+
+  it('passes an API refusal on as an error', async () => {
+    const ctx = mcpAuthContext({ routers: [router] })
+    const refused = await listRoutersTool.handler({}, ctx, routersApi({ error: 'Forbidden', message: 'Required permission: router:read' }, 403))
+    expect(refused.isError).toBe(true)
+    expect(refused.content[0]!.text).toContain('403')
   })
 })
 
