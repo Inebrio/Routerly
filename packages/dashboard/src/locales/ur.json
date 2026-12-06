@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} کالیں بغیر قیمت کے شامل نہیں",
       "tokensUnknown_one": "{{count}} کال بغیر ٹوکن شمار کے شامل نہیں",
       "tokensUnknown_other": "{{count}} کالز بغیر ٹوکن شمار کے شامل نہیں",
+      "cacheLine": "کیشے: {{read}} پڑھے گئے · {{written}} لکھے گئے · {{uncached}} کیشے سے باہر",
+      "cacheUnknown_one": "کیشے ڈیٹا کے بغیر {{count}} کال",
+      "cacheUnknown_other": "کیشے ڈیٹا کے بغیر {{count}} کالز",
       "unknownCost": "ان کالوں کے لیے کوئی قیمت معلوم نہیں",
       "savedVsAlways": "{{value}} بچایا ({{percent}}%) بمقابلہ ہمیشہ {{model}}",
       "tokens": "ٹوکنز",
@@ -202,7 +205,7 @@
         "tail-only": "صرف نئے پیغامات",
         "moves-prefix": "سابقہ کھسکاتا ہے"
       },
-      "cacheHint": "پرامپٹ کیش والے ماڈلز پر، جب تک راؤٹر کیش دوبارہ لکھنے کی اجازت نہ دے، سابقہ کھسکانے والے مراحل چھوڑ دیے جاتے ہیں۔"
+      "cacheHint": "پرامپٹ کیش والے ماڈلز پر، جب راؤٹر کیش کو دوبارہ لکھنے سے روکتا ہے تو سابقہ کھسکانے والے مراحل چھوڑ دیے جاتے ہیں۔"
     },
     "routingPolicies": {
       "title": "روٹنگ پالیسیز",
@@ -212,6 +215,9 @@
       "removeIntent": "مقصد ہٹائیں",
       "removeExample": "مثال ہٹائیں",
       "routingModels": "روٹنگ ماڈلز",
+      "llmReservesHint": "پہلا ماڈل مرکزی ہے۔ باقی ریزرو ہیں، جو مرکزی ماڈل کے ناکام ہونے، ناقابلِ استعمال جواب دینے یا بہت سست ہونے پر ترتیب سے آزمائے جاتے ہیں۔",
+      "llmInherited": "ماڈل اور ریزرو راؤٹر سے آتے ہیں۔ اس پالیسی پر مقرر کرنے کے لیے فہرست یہاں بدلیں۔",
+      "llmTimeoutRange": "500 اور 120000 کے درمیان ملی سیکنڈ کی مکمل تعداد درج کریں۔",
       "embeddingModels": "ایمبیڈنگ ماڈلز",
       "maxCompletionTokens": "زیادہ سے زیادہ مکمل ٹوکنز",
       "maxPromptChars": "زیادہ سے زیادہ پروموٹ حروف",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "رکنیت OAuth ٹوکن",
         "authFilePathLabel": "Auth فائل کا راستہ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (ڈیفالٹ)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "اپنی Claude Pro/Max رکنیت استعمال کریں۔",
         "anthropicRunCommandStep": "یہ کمانڈ چلائیں اور اسے پرنٹ ٹوکن کاپی کریں:",
         "anthropicPasteTokenStep": "ٹوکن کو نیچے <em>رکنیت OAuth ٹوکن</em> فیلڈ میں پیسٹ کریں۔",
         "termsNote": "جب یہ ختم ہو تو دوبارہ بنائیں۔ گیٹ وے کے ذریعے رکنیت کا استعمال فراہم کنندہ کی خدمات کے خلاف ہو سکتا ہے۔",
         "openaiTitle": "Codex ایپ کے ذریعے اپنی ChatGPT Plus/Pro رکنیت استعمال کریں۔",
         "openaiLoginStep": "اپنے ChatGPT Plus/Pro اکاؤنٹ کے ساتھ Codex ڈیسک ٹاپ ایپ میں لاگ ان کریں۔",
-        "openaiAutoRefreshStep": "Routerly <code>~/.codex/auth.json</code> سے آپ کا رسائی ٹوکن پڑھتا ہے اور خود بخود تازہ کرتا ہے۔ کوئی دستی کاپی/پیسٹ درکار نہیں۔",
-        "openaiAuthFilePathStep": "<em>Auth فائل کا راستہ</em> فیلڈ کو خالی چھوڑیں ڈیفالٹ استعمال کرنے کے لیے، یا اگر آپ کی Codex ایپ auth کو کہیں اور ذخیرہ کرتا ہے تو حسب ضرورت راستہ درج کریں۔",
+        "openaiAutoRefreshStep": "کنکشنز پیج سے اپنا اکاؤنٹ جوڑیں: Routerly لاگ اِن کو اپنی ڈیٹا ڈائریکٹری میں رکھتا ہے اور خودکار طور پر تازہ کرتا ہے۔ یا راستے کے ذریعے Codex <code>auth.json</code> درآمد کریں۔",
+        "openaiAuthFilePathStep": "درآمد کرنے کے لیے Routerly ہوسٹ پر موجود Codex لاگ اِن فائل کا <em>auth فائل کا راستہ</em> درج کریں۔",
         "openaiTermsNote": "گیٹ وے کے ذریعے رکنیت کا استعمال فراہم کنندہ کی خدمات کے خلاف ہو سکتا ہے۔",
         "tokenWhitespace": "ٹوکن کے اندر خالی جگہ یا لائن بریک ہے۔ انہیں ہٹا کر پورا ٹوکن دوبارہ پیسٹ کریں۔"
       },
@@ -558,7 +564,25 @@
         "model": "ماڈل",
         "steps": "مراحل",
         "saved": "بچت",
-        "checks": "جانچ"
+        "checks": "جانچ",
+        "rules": "قواعد",
+        "triggered": "متحرک",
+        "injected": "داخل کردہ",
+        "blockedBy": "روکنے والا",
+        "request": "درخواست",
+        "response": "جواب",
+        "status": {
+          "blocked": "روک دیا گیا",
+          "error": "خرابی",
+          "incomplete": "نامکمل",
+          "ok": "OK"
+        },
+        "unknown": "نامعلوم",
+        "turn": "باری #{{n}}",
+        "attempts": "کوششیں: {{n}}",
+        "applied": "لاگو",
+        "rolledBack": "واپس لیا گیا",
+        "skipped": "چھوڑ دیا"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -573,22 +597,11 @@
       "cacheHit": "کیچ ہٹ",
       "ttlExtended": "TTL میں اضافہ",
       "model": "ماڈل",
-      "resolvedModel": "حل شدہ بطور",
       "similarity": "مماثلت",
       "embedding": "ایمبیڈنگ",
       "cacheMiss": "کیچ مس",
       "excludedByLimits": "حدود کے ذریعے خارج",
       "finalRanking": "حتمی درجہ بندی",
-      "toolLoop": {
-        "task": "کام کا فنگر پرنٹ",
-        "kept": "مرحلہ {{model}} پر ہی رہتا ہے۔",
-        "releasedNoMemory": "اس کام کے لیے کوئی ماڈل یاد نہیں (کچھ محفوظ نہیں ہوا، یا 1 گھنٹے سے زیادہ استعمال نہیں ہوا): دوبارہ روٹ کیا گیا۔",
-        "releasedNotEligible": "{{model}} خدمت نہیں دے سکتا (ہٹا دیا گیا، یا رازداری، لچک، حدود یا قیمت کی حد کی وجہ سے خارج): دوبارہ روٹ کیا گیا۔",
-        "releasedNoAnchor": "کام شروع کرنے والا صارف کا پیغام موجود نہیں: کچھ یاد نہیں رکھا جاتا۔",
-        "fallback": "{{pinned}} ناکام رہا؛ {{served}} نے جواب دیا اور کام اسی کے پاس رہتا ہے۔",
-        "failedError": "{{model}} نے خرابی واپس کی۔",
-        "failedBudget": "{{model}} اپنے بجٹ سے تجاوز کر گیا ہے۔"
-      },
       "noRankingData": "کوئی درجہ بندی کا ڈیٹا نہیں (ریکارڈ خراب ہو سکتا ہے یا پرانے ورژن سے)",
       "policyScores": "پالیسی اسکور",
       "weight": "وزن {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "قابو پایا گیا متن",
       "compactor": {
         "check": "کمپیکٹر چیک",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "کمپیکٹر {{id}}",
+        "model": "ماڈل",
+        "window": "ونڈو",
+        "target": "ہدف",
+        "estimated": "تخمینہ",
         "triggerTokens": "اس سے اوپر چلتا ہے (ٹوکن)",
         "cacheRewrite": "کیش کی دوبارہ تحریر",
         "thinkingStripped": "سوچنا ہٹایا گیا",
         "summaryModel": "خلاصہ ماڈل",
         "summaryCost": "خلاصہ قیمت",
-        "cached": "cached"
+        "cached": "کیش شدہ"
       },
       "piiMasked": "PII ماسک شدہ (قابلِ واپسی)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "پیغامات",
         "maxTokens": "زیادہ سے زیادہ ٹوکن",
         "temperature": "درجہ حرارت",
-        "cachedTokens": "کیش شدہ ٹوکن",
         "inputCost": "ان پٹ لاگت",
         "outputCost": "آؤٹ پٹ لاگت",
         "inputPerMillion": "ان پٹ قیمت فی ملین",
@@ -721,13 +733,6 @@
         "cooldown": "ماڈل وقفے میں ہے"
       },
       "providerError": "فراہم کنندہ کا جواب",
-      "compat": {
-        "title": "استدلال بند کیا گیا",
-        "reason": {
-          "missing_reasoning": "ٹول کالز والے پچھلے مرحلے کا استدلال واپس بھیجنے کے لیے موجود نہیں، اس لیے اس کال کے لیے استدلال موڈ بند ہے۔",
-          "upstream_400_retry": "استدلال نہ ہونے کی وجہ سے فراہم کنندہ نے درخواست مسترد کی: استدلال موڈ بند کر کے کال ایک بار دوبارہ کی گئی۔"
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly کی طرف سے ماپا گیا",
         "demotesTitle": "آخری پر منتقل ہونے والے ماڈلز",
@@ -776,11 +781,50 @@
           "no_candidate": "شناخت شدہ نیت کا کوئی بھی ماڈل اس روٹر پر فعال نہیں۔"
         }
       },
+      "llmPolicy": {
+        "decidedBy": "فیصلہ کرنے والا",
+        "unavailable": "کسی روٹنگ ماڈل نے قابلِ استعمال جواب نہیں دیا: پالیسی نے کارروائی نہیں کی۔"
+      },
       "panel": {
         "routerRequest": "راؤٹر کی درخواست",
         "routerResponse": "راؤٹر کا جواب",
         "modelRequest": "ماڈل کی درخواست",
         "modelResponse": "ماڈل کا جواب"
+      },
+      "auxiliary": {
+        "title": "ضمنی درخواست",
+        "byHeader": "کلائنٹ نے اسے درخواست کی قسم کے ہیڈر میں ظاہر کیا۔",
+        "bySignature": "اس کے سسٹم پرامپٹ کے آغاز سے پہچانی گئی۔",
+        "semanticSkipped": "نہیں چلی: ضمنی درخواست کا متن کسی ماڈل کو نہیں بھیجا جاتا۔"
+      },
+      "resolvedModel": "حل شدہ بطور",
+      "toolLoop": {
+        "task": "کام کا فنگر پرنٹ",
+        "kept": "مرحلہ {{model}} پر ہی رہتا ہے۔",
+        "releasedNoMemory": "اس کام کے لیے کوئی ماڈل یاد نہیں (کچھ محفوظ نہیں ہوا، یا 1 گھنٹے سے زیادہ استعمال نہیں ہوا): دوبارہ روٹ کیا گیا۔",
+        "releasedNotEligible": "{{model}} خدمت نہیں دے سکتا (ہٹا دیا گیا، یا رازداری، لچک، حدود یا قیمت کی حد کی وجہ سے خارج): دوبارہ روٹ کیا گیا۔",
+        "releasedNoAnchor": "کام شروع کرنے والا صارف کا پیغام موجود نہیں: کچھ یاد نہیں رکھا جاتا۔",
+        "fallback": "{{pinned}} ناکام رہا؛ {{served}} نے جواب دیا اور کام اسی کے پاس رہتا ہے۔",
+        "failedError": "{{model}} نے خرابی واپس کی۔",
+        "failedBudget": "{{model}} اپنے بجٹ سے تجاوز کر گیا ہے۔"
+      },
+      "compat": {
+        "title": "استدلال بند کیا گیا",
+        "reason": {
+          "missing_reasoning": "ٹول کالز والے پچھلے مرحلے کا استدلال واپس بھیجنے کے لیے موجود نہیں، اس لیے اس کال کے لیے استدلال موڈ بند ہے۔",
+          "upstream_400_retry": "استدلال نہ ہونے کی وجہ سے فراہم کنندہ نے درخواست مسترد کی: استدلال موڈ بند کر کے کال ایک بار دوبارہ کی گئی۔"
+        },
+        "effort": {
+          "title": "کوشش ایڈجسٹ کی گئی",
+          "requested": "مطلوبہ کوشش",
+          "sent": "بھیجی گئی کوشش",
+          "none": "طلب نہیں کی گئی",
+          "removed": "کوئی نہیں (فیلڈ ہٹا دی گئی)"
+        },
+        "effortReason": {
+          "tools_unsupported": "ماڈل ٹولز والی درخواست میں استدلال کی کوشش قبول نہیں کرتا۔",
+          "upstream_400_retry": "فراہم کنندہ نے استدلال کی کوشش کے ساتھ ٹولز مسترد کر دیے: کال ایک بار کوشش none کے ساتھ دہرائی گئی۔"
+        }
       },
       "optimizerCache": {
         "title": "پرامپٹ کیش",
@@ -790,11 +834,16 @@
         },
         "reused": "پہلے کی طرح بھیجے گئے پیغامات",
         "fresh": "نئے پیغامات",
-        "mayBeLost": "یہ راؤٹر کیش دوبارہ لکھنے کی اجازت دیتا ہے: محفوظ سابقہ ضائع ہو سکتا ہے۔"
+        "mayBeLost": "یہ راؤٹر کیش کو دوبارہ لکھنے سے نہیں روکتا: کیش شدہ سابقہ ضائع ہو سکتا ہے۔"
       },
       "optimizerReason": {
         "prompt-cache": "پرامپٹ کیش بچانے کے لیے چھوڑا گیا: یہ مرحلہ گفتگو کا آغاز دوبارہ لکھتا ہے۔",
-        "no-new-messages": "کوئی نیا پیغام نہیں: سب کچھ پہلے ہی بھیجا جا چکا تھا۔"
+        "no-new-messages": "کوئی نیا پیغام نہیں: سب کچھ پہلے ہی بھیجا جا چکا تھا۔",
+        "disabled": "مرحلہ بند ہے۔",
+        "not-registered": "یہ آپٹیمائزر اس ورژن میں دستیاب نہیں۔",
+        "unsupported-request": "اس درخواست میں ایسا کچھ نہیں جس پر مرحلہ کام کر سکے۔",
+        "safety-gate": "نتیجے نے بہت زیادہ ہٹا دیا، اس لیے اصل برقرار رکھا گیا۔",
+        "invalid-result": "نتیجہ درست نہیں تھا، اس لیے اصل برقرار رکھا گیا۔"
       },
       "promotionGuard": {
         "title": "کوئی ترقی نہیں",
@@ -823,6 +872,37 @@
           "abort": "یہیں رکیں",
           "exhausted": "آزمانے کے لیے کوئی اور ماڈل نہیں"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "لاگو",
+        "unchanged": "کوئی تبدیلی نہیں",
+        "skipped": "چھوڑ دیا",
+        "rolled-back": "واپس لیا گیا"
+      },
+      "compactorOutcome": {
+        "fits": "سما جاتا ہے",
+        "compacted": "کمپیکٹ کیا گیا",
+        "target-missed": "ہدف پورا نہ ہوا",
+        "unchecked": "جانچ نہیں ہوئی",
+        "disabled": "جانچ بند",
+        "noop": "کوئی فرق نہیں",
+        "skipped-class": "درجے کی وجہ سے چھوڑا گیا",
+        "failed": "ناکام",
+        "applied": "لاگو",
+        "skipped": "چھوڑ دیا"
+      },
+      "compactorReason": {
+        "last-candidate": "اس کے بعد کوئی امیدوار باقی نہیں، اس لیے درخواست جوں کی توں بھیجی جاتی ہے۔",
+        "exceeds-context-window": "درخواست اس ماڈل کی کانٹیکسٹ ونڈو میں نہیں سماتی، اس لیے اگلا امیدوار آزمایا جاتا ہے۔",
+        "no-context-window": "اس ماڈل کی کانٹیکسٹ ونڈو ظاہر نہیں کی گئی۔",
+        "over-window": "کمپیکشن کے بعد بھی کانٹیکسٹ ونڈو سے زیادہ ہے۔",
+        "disabled": "پالیسی بند ہے۔",
+        "not-implemented": "یہ پالیسی اس ورژن میں دستیاب نہیں۔",
+        "no-gain": "نتیجہ مختصر نہیں تھا، اس لیے رد کر دیا گیا۔",
+        "summary-model-not-configured": "کوئی خلاصہ ماڈل منتخب نہیں۔",
+        "summary-timeout": "خلاصہ ماڈل نے وقت پر جواب نہیں دیا۔",
+        "empty-summary": "خلاصہ ماڈل نے خالی خلاصہ لوٹایا۔",
+        "no-valid-splice": "خلاصہ گفتگو میں شامل نہیں کیا جا سکا۔"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +992,11 @@
       "output-tokens": "فی منٹ آؤٹ پٹ ٹوکن",
       "input-tokens": "فی منٹ ان پٹ ٹوکن",
       "unified-7d": "ہفتہ وار (7 دن)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "کیش کے تحفظ کے لیے پرامپٹ کیش والے ماڈلز پر چھوڑے گئے مراحل: {{count}}۔",
+      "unavailable": "کیش تحفظ کی حالت دستیاب نہیں۔",
+      "settingsLink": "راؤٹر کی کیش ترتیبات"
     }
   },
   "profile": {
@@ -2034,13 +2119,6 @@
         "keepModelInToolLoop": "ٹول استعمال کے دوران ایک ہی ماڈل",
         "keepModelInToolLoopHint": "کسی کام کے ٹول مراحل تمام پروٹوکولز پر ایک ہی ماڈل پر رہتے ہیں، جس سے اس کا پرامپٹ کیش برقرار رہتا ہے۔ بند: ہر مرحلہ دوبارہ روٹ ہوتا ہے۔",
         "keepModelInToolLoopToggle": "کام کے ہر ٹول مرحلے کے لیے ایک ہی ماڈل رکھیں",
-        "allowCacheRewrites": "گفتگو کے کیش شدہ حصے کو دوبارہ لکھنے کی اجازت دیں",
-        "allowCacheRewritesHint": "آپٹیمائزرز اور کمپیکٹر گفتگو کے اس حصے کو دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی بھیجا جا چکا ہے۔ دوبارہ لکھنے سے کیش ٹوٹ جاتا ہے، اس لیے اگلی درخواست اس حصے کی پوری قیمت دیتی ہے۔ بند: یہ حصہ کبھی دوبارہ نہیں لکھا جاتا۔ آپٹیمائزر کی اجازت درکار ہے۔",
-        "allowCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے کی اجازت دیں",
-        "allowCacheRewritesNoPermission": "اسے بدلنے کے لیے optimizers:manage کی اجازت درکار ہے۔",
-        "allowCostlierModels": "مہنگے ماڈل کی اجازت دیں",
-        "allowCostlierModelsHint": "روٹر کلائنٹ کے مانگے گئے ماڈل سے مہنگا ماڈل فراہم کر سکتا ہے۔ بند: مانگے گئے ماڈل سے مہنگا ماڈل کبھی فراہم نہیں کرتا۔",
-        "allowCostlierModelsToggle": "مہنگے ماڈل کی فراہمی کی اجازت دیں",
         "notificationChannels": "اطلاع رسانی چینلز",
         "notificationChannelsHint": "اس روٹر کے واقعات کو ان چینلز پر بھی بھیجیں، اس کے علاوہ وہ چینلز جو عالمی طور پر میچ کرتے ہیں۔",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -2057,7 +2135,14 @@
         "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
         "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
         "quotaAlertTokens": "فی گھنٹہ ٹوکن",
-        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔"
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔",
+        "inhibitCacheRewrites": "گفتگو کا کیش شدہ حصہ",
+        "inhibitCacheRewritesHint": "چالو: آپٹیمائزرز اور کمپیکٹر پہلے بھیجے گئے مواد کو بغیر تبدیلی کے رکھتے ہیں۔ بند: آپٹیمائزرز اور کمپیکٹر وہ مواد دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی مل چکا ہے؛ ضائع شدہ کیش کی قیمت پورے کانٹیکسٹ پر ان پٹ قیمت کے 1.25 گنا پر دوبارہ ادا ہوتی ہے۔",
+        "inhibitCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے سے روکیں",
+        "inhibitCacheRewritesNoPermission": "اسے تبدیل کرنے کے لیے اجازت «{{permission}}» درکار ہے۔",
+        "inhibitCostlierModels": "مہنگے ماڈلز",
+        "inhibitCostlierModelsHint": "چالو: کلائنٹ کے مانگے ہوئے ماڈل سے مہنگے ماڈلز، متبادل سمیت، خارج کر دیے جاتے ہیں۔",
+        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں"
       }
     },
     "orchestrator": {
@@ -2635,7 +2720,19 @@
       "oauth": {
         "unknown": "نامعلوم",
         "accountExpires": "اکاؤنٹ: {{account}} — ختم ہوتا ہے {{expires}}",
-        "unknownError": "نامعلوم خرابی"
+        "unknownError": "نامعلوم خرابی",
+        "connectTitle": "اپنا OpenAI اکاؤنٹ جوڑیں",
+        "connectDesc": "اُس ChatGPT اکاؤنٹ سے سائن اِن کریں جس کی سبسکرپشن Routerly کو استعمال کرنی چاہیے۔ اسناد Routerly کی ڈیٹا ڈائریکٹری میں محفوظ ہوتی ہیں اور خودکار طور پر تازہ کی جاتی ہیں۔ استعمال ChatGPT سبسکرپشن کے کوٹے سے شمار ہوتا ہے، OpenAI API سے نہیں۔",
+        "connectButton": "اکاؤنٹ جوڑیں",
+        "reconnectButton": "اکاؤنٹ دوبارہ جوڑیں",
+        "openUrl": "یہ صفحہ کھولیں اور کوڈ درج کریں:",
+        "waiting": "اجازت کا انتظار ہے…",
+        "connected": "اکاؤنٹ جُڑ گیا۔",
+        "cancelLogin": "منسوخ کریں",
+        "retry": "دوبارہ کوشش کریں",
+        "failed": "لاگ اِن {{status}}",
+        "importTitle": "موجودہ Codex auth.json درآمد کریں (اعلیٰ)",
+        "importDesc": "Routerly ہوسٹ پر پہلے سے موجود Codex لاگ اِن فائل استعمال کریں۔ فائل اسی جگہ پڑھی اور اپ ڈیٹ کی جاتی ہے، اس لیے Routerly پروسیس کو اسے پڑھنے اور لکھنے کے قابل ہونا چاہیے؛ Routerly اس میں موجود ٹوکن تازہ کرتا ہے، جس سے وہی فائل استعمال کرنے والی Codex ایپ سائن آؤٹ ہو سکتی ہے۔"
       },
       "errors": {
         "notFound": "کنکشن نہیں ملا",
@@ -3585,7 +3682,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "کوئی بھی سیشن",
         "endUserPlaceholder": "کوئی بھی اختتامی صارف",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "ضمنی درخواستیں",
+        "workOnly": "صرف کام",
+        "accessoryOnly": "صرف ضمنی",
+        "cacheSwitch": "ماڈل کی تبدیلی",
+        "cacheSwitchOn": "صرف ماڈل کی تبدیلیاں"
       },
       "caller": {
         "all": "تمام",
@@ -3616,7 +3718,9 @@
         "routerCallsHint": "Routerly کی طرف سے روٹنگ طے کرنے کے لیے کیے گئے ماڈل کال، نہ کہ روٹ کی گئی درخواستیں",
         "guardrailCalls": "حفاظت کالیں",
         "blockedCalls": "حجب شدہ کالیں",
-        "errors": "خرابیاں"
+        "errors": "خرابیاں",
+        "cacheSwitch": "ماڈل کی تبدیلیاں",
+        "cacheSwitchRewritten": "کیش میں دوبارہ لکھے گئے {{tokens}} ٹوکن"
       },
       "table": {
         "rank": "درجہ",
@@ -3647,6 +3751,87 @@
         "totalRecords": "({{count}} کل ریکارڈز)"
       },
       "mcpNote": "MCP کالز کے نہ ٹوکن ہوتے ہیں نہ لاگت: مجموعے اور چارٹ صرف ماڈل کالز کے ہیں۔"
+    },
+    "record": {
+      "back": "واپس",
+      "title": "کال کی تفصیل",
+      "notFoundTitle": "ریکارڈ نہیں ملا",
+      "notFoundBody": "استعمال ریکارڈ {{id}} لوڈ نہیں کیا جا سکا۔",
+      "errors": {
+        "loadFailed": "ریکارڈ لوڈ کرنے میں ناکام"
+      },
+      "sections": {
+        "tokensUnknown": "دستیاب نہیں",
+        "traceLog": "نشان لاگ",
+        "compactor": "Compactor",
+        "cacheSwitch": "ماڈل کی تبدیلی",
+        "details": "تفصیلات"
+      },
+      "fields": {
+        "recordId": "ریکارڈ ID",
+        "router": "روٹر",
+        "token": "ٹوکن",
+        "model": "ماڈل",
+        "callType": "کال کی قسم",
+        "requestType": "درخواست کی قسم",
+        "inputTokens": "ان پٹ ٹوکنز",
+        "cacheRead": "کیشے سے پڑھے گئے ٹوکن",
+        "cacheWrite": "کیشے میں لکھے گئے ٹوکن",
+        "uncachedInput": "کیشے سے باہر ان پٹ ٹوکن",
+        "outputTokens": "آؤٹ پٹ ٹوکنز",
+        "totalTokens": "کل ٹوکنز",
+        "costUsd": "لاگت (USD)",
+        "costUnknown": "نامعلوم",
+        "latency": "لیٹنسی",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "نتیجہ",
+        "timestamp": "ٹائم سٹیمپ",
+        "guardrailTriggered": "حفاظت متحرک",
+        "blockedBy": "کے ذریعے حجب شدہ",
+        "piiRedacted": "PII ردعمل",
+        "sessionId": "سیشن آئی ڈی",
+        "endUser": "اختتامی صارف",
+        "tags": "Tags",
+        "auxiliary": "ضمنی درخواست"
+      },
+      "errorMessage": "خرابی کا پیغام",
+      "eventCount": "{{count}} واقعہ",
+      "eventCount_other": "{{count}} واقعات",
+      "noTrace": "کوئی نشان دستیاب نہیں۔ نشان کا ڈیٹا نئی کالوں کے لیے ہی حاصل کیا جاتا ہے۔",
+      "compactor": {
+        "outcome": "نتیجہ",
+        "model": "ماڈل",
+        "window": "سیاق و سباق کی ونڈو",
+        "target": "ہدف",
+        "tokens": "ٹوکینز پہلے → بعد",
+        "cacheRewrite": "کیش کی دوبارہ تحریر",
+        "step": "مرحلہ",
+        "noSteps": "کوئی کمپیکشن قدم نہیں چلایا گیا۔",
+        "summaryModel": "خلاصہ ماڈل",
+        "summaryCost": "خلاصہ لاگت",
+        "summaryCached": "کیش شدہ"
+      },
+      "cacheSwitch": {
+        "from": "پچھلا ماڈل",
+        "context": "پہلے کیش شدہ سیاق",
+        "rewritten": "دوبارہ لکھے گئے ٹوکن",
+        "cost": "تبدیلی کی لاگت",
+        "reason": "وجہ",
+        "reasonModelChange": "کیش کی مدت کے اندر گفتگو دوسرے ماڈل پر گئی۔",
+        "unknown": "دستیاب نہیں"
+      },
+      "noPermission": "آپ کو کالز دیکھنے کی اجازت نہیں ہے۔"
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "درجہ بند",
+        "title": "عنوان",
+        "summary": "خلاصہ",
+        "other": "دیگر"
+      },
+      "badge": "ضمنی: {{kind}}",
+      "badgeHint": "معمولی کام جو کوڈنگ کلائنٹ آپ کے کام کے ساتھ بھیجتا ہے"
     },
     "quota": {
       "title": "کوٹہ ماڈلز کا استعمال",
@@ -3685,64 +3870,97 @@
       },
       "onlyUnclassified": "استعمال نامعلوم ہے۔ حذف شدہ ماڈل یا کنکشن استعمال کرنے والی کالیں: {{count}}۔"
     },
-    "record": {
-      "back": "واپس",
-      "title": "کال کی تفصیل",
-      "notFoundTitle": "ریکارڈ نہیں ملا",
-      "notFoundBody": "استعمال ریکارڈ {{id}} لوڈ نہیں کیا جا سکا۔",
-      "errors": {
-        "loadFailed": "ریکارڈ لوڈ کرنے میں ناکام"
+    "summary": {
+      "title": "کال کا خلاصہ",
+      "rows": {
+        "request": "درخواست",
+        "decision": "فیصلہ",
+        "response": "جواب",
+        "cost": "لاگت اور بچت",
+        "parent": "کا حصہ"
       },
-      "sections": {
-        "identity": "شناخت",
-        "tokensUnknown": "دستیاب نہیں",
-        "tokensAndCost": "ٹوکنز اور لاگت",
-        "performanceAndOutcome": "کارکردگی اور نتیجہ",
-        "traceLog": "نشان لاگ",
-        "compactor": "Compactor"
+      "notRecorded": "درج نہیں",
+      "askedFor": "مانگا گیا",
+      "askedNone": "کوئی ماڈل نہیں مانگا گیا",
+      "auto": "روٹر نے ماڈل منتخب کیا",
+      "messages": "پیغامات",
+      "tools": "ٹولز",
+      "maxOutput": "زیادہ سے زیادہ آؤٹ پٹ",
+      "thinking": "استدلال",
+      "inputProvider": "ان پٹ ٹوکنز (فراہم کنندہ نے گنے)",
+      "fromCache": "جن میں سے کیش سے",
+      "estimateBefore": "optimizers سے پہلے Routerly کا اندازہ",
+      "estimateAfterOptimizers": "optimizers کے بعد Routerly کا اندازہ",
+      "estimateAfterCompactor": "compactor کے بعد Routerly کا اندازہ",
+      "served": "فراہم کیا گیا",
+      "differs": "مانگے گئے ماڈل ({{model}}) سے مختلف",
+      "reason": {
+        "exception": "ایک استثنائی اصول نے کال یہاں بھیجی",
+        "client_model_required": "کلائنٹ نے یہ ماڈل بتایا اور روٹر اسے لازمی کرتا ہے",
+        "tool_loop_model_kept": "جاری ٹول لوپ کا ماڈل برقرار رکھا گیا",
+        "single_candidate": "واحد ماڈل جو جواب دے سکتا تھا",
+        "experiment": "ایک تجربے نے منتخب کیا",
+        "orchestrator": "ایک آرکسٹریٹر نے منتخب کیا",
+        "ranking_decision_model": "فیصلہ ساز ماڈل نے منتخب کیا",
+        "policy": "پالیسی {{policy}} نے فیصلہ کیا",
+        "tie": "پالیسیوں میں برابری، روٹر نے حل کی",
+        "selector": "ماڈل سلیکٹر نے منتخب کیا",
+        "fallback_after_error": "پچھلے ماڈل کی خرابی کے بعد متبادل",
+        "not_recorded": "فیصلہ درج نہیں (کال روٹنگ ٹریس سے پہلے لکھی گئی)"
       },
-      "fields": {
-        "recordId": "ریکارڈ ID",
-        "router": "روٹر",
-        "token": "ٹوکن",
-        "model": "ماڈل",
-        "callType": "کال کی قسم",
-        "requestType": "درخواست کی قسم",
-        "inputTokens": "ان پٹ ٹوکنز",
-        "outputTokens": "آؤٹ پٹ ٹوکنز",
-        "totalTokens": "کل ٹوکنز",
-        "costUsd": "لاگت (USD)",
-        "costUnknown": "نامعلوم",
-        "latency": "لیٹنسی",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "نتیجہ",
-        "timestamp": "ٹائم سٹیمپ",
-        "guardrailTriggered": "حفاظت متحرک",
-        "blockedBy": "کے ذریعے حجب شدہ",
-        "piiRedacted": "PII ردعمل",
-        "sessionId": "سیشن آئی ڈی",
-        "endUser": "اختتامی صارف",
-        "tags": "Tags",
-        "routedBy": "روٹ کرنے والا"
+      "attempts": "کوششیں",
+      "tie": "برابر ماڈلز",
+      "applied": "کال کی ترتیبات",
+      "toolCalls": "ٹول کالز",
+      "stopReason": "رکنے کی وجہ",
+      "providerTime": "فراہم کنندہ کا وقت",
+      "routingTime": "روٹنگ کا وقت (مجموعہ)",
+      "subscription": "سبسکرپشن: کوٹے سے ادائیگی، فی کال کوئی قیمت نہیں",
+      "costUnknown": "لاگت دستیاب نہیں",
+      "routingCost": "روٹنگ {{cost}}",
+      "quotaAfter": "کال کے بعد کوٹہ (پورا اکاؤنٹ)",
+      "resets": "{{at}} ری سیٹ ہوگا",
+      "optimizersSaved": "optimizers کی بچت (اندازہ)",
+      "optimizersCost": "optimizers کی لاگت کی بچت (اندازہ)",
+      "tokens": "ٹوکنز",
+      "compactorSaved": "compactor کی بچت (اندازہ)",
+      "compactorWindow": "compactor کی ونڈو",
+      "compactorWindowOf": "{{model}}، {{window}} ٹوکنز",
+      "compactorSummaryCost": "compactor کے خلاصے کی لاگت",
+      "cacheRead": "کیش سے پڑھا گیا",
+      "cacheSaved": "کیش کی بچت (اندازہ)",
+      "comparisonTitle": "مانگے گئے ماڈل سے موازنہ",
+      "comparison": "وہی ٹوکنز {{model}} کی قیمت پر (اندازہ): {{cost}}، {{delta}} ({{percent}}%)",
+      "cheaper": "کم",
+      "dearer": "زیادہ",
+      "gap": {
+        "auto": "روٹر نے ماڈل منتخب کیا، موازنے کو کچھ نہیں",
+        "same_model": "مانگے گئے ماڈل نے جواب دیا",
+        "subscription": "سبسکرپشن کالز کی موازنے کے لیے کوئی قیمت نہیں",
+        "cost_unknown": "اس کال کی لاگت نامعلوم ہے",
+        "tokens_unknown": "فراہم کنندہ نے ٹوکن کی گنتی نہیں دی",
+        "not_answered": "کال کو جواب نہیں ملا",
+        "requested_model_unknown": "مانگا گیا ماڈل کیٹلاگ میں نہیں",
+        "requested_model_unpriced": "مانگے گئے ماڈل کی کوئی قیمت نہیں",
+        "not_comparable": "دونوں ماڈل قابلِ موازنہ نہیں"
       },
-      "errorMessage": "خرابی کا پیغام",
-      "eventCount": "{{count}} واقعہ",
-      "eventCount_other": "{{count}} واقعات",
-      "noTrace": "کوئی نشان دستیاب نہیں۔ نشان کا ڈیٹا نئی کالوں کے لیے ہی حاصل کیا جاتا ہے۔",
-      "routedByException": "Passthrough استثنا",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "سیاق و سباق کی ونڈو",
-        "target": "Target",
-        "tokens": "ٹوکینز پہلے → بعد",
-        "cacheRewrite": "کیش کی دوبارہ تحریر",
-        "step": "Step",
-        "noSteps": "کوئی کمپیکشن قدم نہیں چلایا گیا۔",
-        "summaryModel": "خلاصہ ماڈل",
-        "summaryCost": "خلاصہ لاگت",
-        "summaryCached": "cached"
+      "ownCall": "وہ کال جو Routerly نے خود کلائنٹ کی درخواست کے لیے کی۔",
+      "openRequest": "درخواست کھولیں",
+      "routingCalls": {
+        "purpose": "روٹنگ کال",
+        "tokens": "ٹوکنز اندر / باہر",
+        "cost": "لاگت"
+      },
+      "stopReasons": {
+        "stop": "مکمل",
+        "end_turn": "مکمل",
+        "tool_calls": "ٹولز کال کیے",
+        "tool_use": "ٹولز کال کیے",
+        "max_tokens": "آؤٹ پٹ کی حد تک پہنچا",
+        "length": "آؤٹ پٹ کی حد تک پہنچا",
+        "content_filter": "مواد کے فلٹر نے روکا",
+        "refusal": "مسترد",
+        "stop_sequence": "اسٹاپ سیکوئنس تک پہنچا"
       }
     }
   },
@@ -3786,6 +4004,8 @@
       "gateway": "گیٹ وے",
       "anonymous": "گمنام",
       "byUser": "ذاتی ٹوکن",
+      "cacheSwitch": "ماڈل کی تبدیلی",
+      "cacheSwitchHint": "اس کال نے گفتگو کو دوسرے ماڈل پر منتقل کیا: {{model}} پر کیش شدہ سیاق دوبارہ لکھا گیا۔",
       "quotaFallback": "کوٹے پر منتقلی"
     },
     "event": {
@@ -4327,7 +4547,8 @@
     "reason": {
       "client_kept": "کلائنٹ کی قدر برقرار رکھی گئی",
       "unsupported": "ماڈل اس کی حمایت نہیں کرتا",
-      "invalid": "غلط قدر"
+      "invalid": "غلط قدر",
+      "tools_unsupported": "ماڈل ٹولز کے ساتھ effort قبول نہیں کرتا"
     },
     "trace": {
       "title": "کال کی ترتیب",
@@ -4347,7 +4568,8 @@
       "no": "نہیں",
       "policyStatus": {
         "failed": "ناکام",
-        "timeout": "وقت ختم ہو گیا"
+        "timeout": "وقت ختم ہو گیا",
+        "skipped": "چھوڑ دی گئی (ضمنی درخواست)"
       },
       "policyWeight": "وزن {{weight}}",
       "fallback": "کوئی پالیسی جواب نہیں دی: ان پٹ ٹوکن کا درجہ استعمال کیا گیا۔",

@@ -203,6 +203,31 @@ describe('routing module', () => {
     })
   })
 
+  describe('conversation cache (ROUT-1108)', () => {
+    it('reads the conversation as the client sent it: history rewritten in request.preprocess does not lose it', async () => {
+      const { settleConversationTurn, resetConversationCache } = await import('./conversationCache.js')
+      resetConversationCache()
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress')
+      const prepared = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
+      /** One request through ingress, an optimizer that rewrites the first input, and the routing memory step. */
+      const turn = async (messages: unknown[], rewritten: string) => {
+        const request: any = { model: 'x', messages }
+        const ctx = baseCtx({ router: { id: 'r1108', policies: [] } as any, request, original: request })
+        for (const p of ingress) await p.run(ctx)
+        request.messages = [{ role: 'user', content: rewritten }, ...request.messages.slice(1)]
+        await prepared.run(ctx)
+        return ctx.conversationTurn
+      }
+      const one = await turn([{ role: 'user', content: 'q-1108' }], 'q-1108 squeezed once')
+      settleConversationTurn(one!, { model: 'm1', cacheTokens: 100, compacted: false })
+      const two = await turn([{ role: 'user', content: 'q-1108' }, { role: 'assistant', content: 'a' }, { role: 'user', content: 'next' }], 'q-1108 squeezed differently')
+      expect(two!.prior).toEqual({ model: 'm1', contextTokens: 100 })
+      resetConversationCache()
+    })
+  })
+
   describe('routing.memory processor', () => {
     it('remembers the model that answered each round of a turn, on both lanes (ROUT-764, ROUT-1030, ROUT-1074)', async () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')

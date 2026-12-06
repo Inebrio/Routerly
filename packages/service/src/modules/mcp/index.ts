@@ -8,14 +8,16 @@ import {
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
   modelHealthTool,
   listRoutersTool,
   getRouterTool,
 } from './tools/read.js'
-import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
-import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool } from './tools/config.js'
+import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
+import { listRequestsTool, getRequestTool } from './tools/requests.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -23,6 +25,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
   modelHealthTool,
@@ -33,6 +36,8 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   getProfileTool,
   listConnectionsTool,
   getQuotaConsumptionTool,
+  listRequestsTool,
+  getRequestTool,
   createRouterTokenTool,
   toggleModelTool,
   reorderRouterModelsTool,
@@ -41,6 +46,8 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRouterQuotaConsumptionAlertTool,
   getRouterCacheSettingsTool,
   setRouterCacheSettingsTool,
+  getRouterRoutingTool,
+  setRoutingModelsTool,
 ]
 
 /**

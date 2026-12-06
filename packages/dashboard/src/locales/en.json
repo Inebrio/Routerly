@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} calls without a price not included",
       "tokensUnknown_one": "{{count}} call without a token count not included",
       "tokensUnknown_other": "{{count}} calls without a token count not included",
+      "cacheLine": "Cache: {{read}} read · {{written}} written · {{uncached}} not cached",
+      "cacheUnknown_one": "{{count}} call without cache data",
+      "cacheUnknown_other": "{{count}} calls without cache data",
       "unknownCost": "No price known for these calls",
       "savedVsAlways": "{{value}} saved ({{percent}}%) vs always {{model}}",
       "tokens": "Tokens",
@@ -202,7 +205,7 @@
         "tail-only": "New messages only",
         "moves-prefix": "Moves the prefix"
       },
-      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped when the router inhibits cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -212,6 +215,9 @@
       "removeIntent": "Remove intent",
       "removeExample": "Remove example",
       "routingModels": "Routing models",
+      "llmReservesHint": "The first model is the main one. The others are reserves, tried in order if the main one fails, answers something unusable or is too slow.",
+      "llmInherited": "Model and reserves come from the router. Change the list here to set them on this policy.",
+      "llmTimeoutRange": "Enter a whole number of milliseconds between 500 and 120000.",
       "embeddingModels": "Embedding models",
       "maxCompletionTokens": "Max completion tokens",
       "maxPromptChars": "Max prompt chars",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "Subscription OAuth token",
         "authFilePathLabel": "Auth file path",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (default)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Use your Claude Pro/Max subscription.",
         "anthropicRunCommandStep": "Run this command and copy the token it prints:",
         "anthropicPasteTokenStep": "Paste the token into the <em>$t(common.connectionFields.subscriptionProvider.oauthTokenLabel)</em> field below.",
         "termsNote": "Regenerate when it expires. Subscription use via a gateway may be against the provider's terms.",
         "openaiTitle": "Use your ChatGPT Plus/Pro subscription via the Codex app.",
         "openaiLoginStep": "Log in to the Codex desktop app with your ChatGPT Plus/Pro account.",
-        "openaiAutoRefreshStep": "Routerly reads your access token from <code>~/.codex/auth.json</code> and refreshes it automatically. No manual copy/paste needed.",
-        "openaiAuthFilePathStep": "Leave the <em>$t(common.connectionFields.subscriptionProvider.authFilePathLabel)</em> field blank to use the default, or enter a custom path if your Codex app stores auth elsewhere.",
+        "openaiAutoRefreshStep": "Connect your account from the connections page: Routerly stores the login in its data directory and refreshes it automatically. Alternatively import a Codex <code>auth.json</code> by its path.",
+        "openaiAuthFilePathStep": "Enter the <em>auth file path</em> of an existing Codex login file on the Routerly host to import it.",
         "openaiTermsNote": "Subscription use via a gateway may be against the provider's terms.",
         "tokenWhitespace": "The token has spaces or line breaks inside. Paste the token again without them."
       },
@@ -558,7 +564,25 @@
         "model": "model",
         "steps": "steps",
         "saved": "saved",
-        "checks": "checks"
+        "checks": "checks",
+        "rules": "rules",
+        "triggered": "triggered",
+        "skipped": "skipped",
+        "injected": "injected",
+        "blockedBy": "blocked by",
+        "request": "request",
+        "response": "response",
+        "applied": "applied",
+        "rolledBack": "rolled back",
+        "turn": "TURN #{{n}}",
+        "attempts": "attempts: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blocked",
+          "error": "Error",
+          "incomplete": "Incomplete"
+        },
+        "unknown": "unknown"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -573,22 +597,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL extended",
       "model": "Model",
-      "resolvedModel": "Resolved to",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
-      "toolLoop": {
-        "task": "Task fingerprint",
-        "kept": "The step stays on {{model}}.",
-        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
-        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
-        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
-        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
-        "failedError": "{{model}} returned an error.",
-        "failedBudget": "{{model}} is over its budget."
-      },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
       "weight": "weight {{value}}",
@@ -665,7 +678,6 @@
         "messages": "Messages",
         "maxTokens": "Max tokens",
         "temperature": "Temperature",
-        "cachedTokens": "Cached tokens",
         "inputCost": "Input cost",
         "outputCost": "Output cost",
         "inputPerMillion": "Input price per million",
@@ -721,13 +733,6 @@
         "cooldown": "the model is cooling down"
       },
       "providerError": "Provider answer",
-      "compat": {
-        "title": "Reasoning turned off",
-        "reason": {
-          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
-          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
-        }
-      },
       "quota": {
         "sourceMeasured": "Measured by Routerly",
         "demotesTitle": "Models moved last",
@@ -776,11 +781,50 @@
           "no_candidate": "No model of the recognised intent is active on this router."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Decided by",
+        "unavailable": "No routing model gave a usable answer: the policy did not act."
+      },
       "panel": {
         "routerRequest": "Router request",
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "auxiliary": {
+        "title": "Accessory request",
+        "byHeader": "The client declared it with its request class header.",
+        "bySignature": "Recognised by the opening of its system prompt.",
+        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model."
+      },
+      "resolvedModel": "Resolved to",
+      "toolLoop": {
+        "task": "Task fingerprint",
+        "kept": "The step stays on {{model}}.",
+        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
+        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
+        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
+        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
+        "failedError": "{{model}} returned an error.",
+        "failedBudget": "{{model}} is over its budget."
+      },
+      "compat": {
+        "title": "Reasoning turned off",
+        "reason": {
+          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+        },
+        "effort": {
+          "title": "Effort adjusted",
+          "requested": "Effort asked",
+          "sent": "Effort sent",
+          "none": "none asked",
+          "removed": "none (field removed)"
+        },
+        "effortReason": {
+          "tools_unsupported": "The model takes no reasoning effort in a request with tools.",
+          "upstream_400_retry": "The provider refused function tools with a reasoning effort: the call was retried once with effort none."
+        }
       },
       "optimizerCache": {
         "title": "Prompt cache",
@@ -790,11 +834,16 @@
         },
         "reused": "Messages sent as before",
         "fresh": "New messages",
-        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+        "mayBeLost": "This router does not inhibit cache rewrites: the cached prefix may be lost."
       },
       "optimizerReason": {
         "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
-        "no-new-messages": "No new messages: everything had already been sent."
+        "no-new-messages": "No new messages: everything had already been sent.",
+        "disabled": "Step turned off.",
+        "not-registered": "This optimizer is not available in this version.",
+        "unsupported-request": "This request has nothing the step can work on.",
+        "safety-gate": "The result removed too much, so the original was kept.",
+        "invalid-result": "The result was not valid, so the original was kept."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -823,6 +872,37 @@
           "abort": "Stop here",
           "exhausted": "No other model to try"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Applied",
+        "unchanged": "Unchanged",
+        "skipped": "Skipped",
+        "rolled-back": "Rolled back"
+      },
+      "compactorOutcome": {
+        "fits": "Fits",
+        "compacted": "Compacted",
+        "target-missed": "Target missed",
+        "skipped": "Skipped",
+        "unchecked": "Not checked",
+        "disabled": "Check off",
+        "applied": "Applied",
+        "noop": "No change",
+        "skipped-class": "Skipped by class",
+        "failed": "Failed"
+      },
+      "compactorReason": {
+        "last-candidate": "No candidate is left after this one, so the request is sent as it is.",
+        "exceeds-context-window": "The request does not fit the context window of this model, so the next candidate is tried.",
+        "no-context-window": "The context window of this model is not declared.",
+        "over-window": "Still over the context window after compaction.",
+        "disabled": "Policy turned off.",
+        "not-implemented": "This policy is not available in this version.",
+        "no-gain": "The result was not shorter, so it was discarded.",
+        "summary-model-not-configured": "No summary model is chosen.",
+        "summary-timeout": "The summary model did not answer in time.",
+        "empty-summary": "The summary model returned an empty summary.",
+        "no-valid-splice": "The summary could not be placed in the conversation."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +992,11 @@
       "output-tokens": "Output tokens per minute",
       "input-tokens": "Input tokens per minute",
       "unified-7d": "Weekly (7 days)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
+      "unavailable": "Cache protection status unavailable.",
+      "settingsLink": "Router cache settings"
     }
   },
   "profile": {
@@ -2034,13 +2119,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
-        "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
-        "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
-        "allowCacheRewritesToggle": "Allow rewriting the cached part",
-        "allowCacheRewritesNoPermission": "You need the optimizers:manage permission to change this.",
-        "allowCostlierModels": "Allow a costlier model",
-        "allowCostlierModelsHint": "The router may serve a more expensive model than the one the client asked for. Off: it never serves a costlier model than the one asked for.",
-        "allowCostlierModelsToggle": "Allow serving a costlier model",
+        "inhibitCacheRewrites": "Cached part of the conversation",
+        "inhibitCacheRewritesHint": "On: optimizers and the compactor leave what was already sent unchanged. Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
+        "inhibitCacheRewritesToggle": "Inhibit rewriting the cached part",
+        "inhibitCacheRewritesNoPermission": "To change this you need the permission «{{permission}}».",
+        "inhibitCostlierModels": "Costlier models",
+        "inhibitCostlierModelsHint": "On: models costlier than the one the client asked for are left out, fallbacks included.",
+        "inhibitCostlierModelsToggle": "Inhibit serving a costlier model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save changes",
@@ -2635,7 +2720,19 @@
       "oauth": {
         "unknown": "unknown",
         "accountExpires": "Account: {{account}} — expires {{expires}}",
-        "unknownError": "Unknown error"
+        "unknownError": "Unknown error",
+        "connectTitle": "Connect your OpenAI account",
+        "connectDesc": "Sign in with the ChatGPT account whose subscription Routerly should use. Credentials are stored in the Routerly data directory and refreshed automatically. Usage counts against the ChatGPT subscription quota, not the OpenAI API.",
+        "connectButton": "Connect account",
+        "reconnectButton": "Reconnect account",
+        "openUrl": "Open this page and enter the code:",
+        "waiting": "Waiting for authorization…",
+        "connected": "Account connected.",
+        "cancelLogin": "Cancel",
+        "retry": "Try again",
+        "failed": "Login {{status}}",
+        "importTitle": "Import an existing Codex auth.json (advanced)",
+        "importDesc": "Use a Codex login file already present on the Routerly host. The file is read and refreshed in place, so it must be readable and writable by the Routerly process; Routerly refreshes the token it contains, which can sign out the Codex app using the same file."
       },
       "errors": {
         "notFound": "Connection not found",
@@ -3585,7 +3682,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Any session",
         "endUserPlaceholder": "Any end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Accessory requests",
+        "workOnly": "Work only",
+        "accessoryOnly": "Accessory only",
+        "cacheSwitch": "Model change",
+        "cacheSwitchOn": "Model changes only"
       },
       "caller": {
         "all": "All",
@@ -3616,7 +3718,9 @@
         "routerCallsHint": "Calls to models that Routerly makes to decide routing, not the routed requests",
         "guardrailCalls": "Guardrail calls",
         "blockedCalls": "Blocked calls",
-        "errors": "Errors"
+        "errors": "Errors",
+        "cacheSwitch": "Model changes",
+        "cacheSwitchRewritten": "{{tokens}} tokens rewritten in cache"
       },
       "table": {
         "rank": "Rank",
@@ -3647,6 +3751,87 @@
         "totalRecords": "({{count}} total records)"
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
+    },
+    "record": {
+      "back": "Back",
+      "title": "Call detail",
+      "notFoundTitle": "Record not found",
+      "notFoundBody": "Usage record {{id}} could not be loaded.",
+      "errors": {
+        "loadFailed": "Failed to load record"
+      },
+      "sections": {
+        "tokensUnknown": "n/a",
+        "traceLog": "Trace log",
+        "compactor": "Compactor",
+        "cacheSwitch": "Model change",
+        "details": "Details"
+      },
+      "fields": {
+        "recordId": "Record ID",
+        "router": "Router",
+        "token": "Token",
+        "model": "Model",
+        "callType": "Call type",
+        "requestType": "Request type",
+        "inputTokens": "Input tokens",
+        "cacheRead": "Cache read tokens",
+        "cacheWrite": "Cache write tokens",
+        "uncachedInput": "Input tokens not cached",
+        "outputTokens": "Output tokens",
+        "totalTokens": "Total tokens",
+        "costUsd": "Cost (USD)",
+        "costUnknown": "Unknown",
+        "latency": "Latency",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Outcome",
+        "timestamp": "Timestamp",
+        "guardrailTriggered": "Guardrail triggered",
+        "blockedBy": "Blocked by",
+        "piiRedacted": "PII redacted",
+        "sessionId": "Session ID",
+        "endUser": "End user",
+        "tags": "Tags",
+        "auxiliary": "Accessory request"
+      },
+      "errorMessage": "Error message",
+      "eventCount": "{{count}} event",
+      "eventCount_other": "{{count}} events",
+      "noTrace": "No trace available. Trace data is captured for new calls only.",
+      "compactor": {
+        "outcome": "Outcome",
+        "model": "Model",
+        "window": "Context window",
+        "target": "Target",
+        "tokens": "Tokens before → after",
+        "cacheRewrite": "Cache rewrite",
+        "step": "Step",
+        "noSteps": "No compaction step ran.",
+        "summaryModel": "Summary model",
+        "summaryCost": "Summary cost",
+        "summaryCached": "cached"
+      },
+      "cacheSwitch": {
+        "from": "Previous model",
+        "context": "Cached context before",
+        "rewritten": "Tokens rewritten",
+        "cost": "Cost of the change",
+        "reason": "Reason",
+        "reasonModelChange": "The conversation moved to another model within the cache lifetime.",
+        "unknown": "n/a"
+      },
+      "noPermission": "You don't have permission to view calls."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classifier",
+        "title": "Title",
+        "summary": "Summary",
+        "other": "Other"
+      },
+      "badge": "Accessory: {{kind}}",
+      "badgeHint": "Housekeeping a coding client sends next to your work"
     },
     "quota": {
       "title": "Quota model consumption",
@@ -3685,64 +3870,97 @@
       },
       "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
     },
-    "record": {
-      "back": "Back",
-      "title": "Call detail",
-      "notFoundTitle": "Record not found",
-      "notFoundBody": "Usage record {{id}} could not be loaded.",
-      "errors": {
-        "loadFailed": "Failed to load record"
+    "summary": {
+      "title": "Call summary",
+      "rows": {
+        "request": "Request",
+        "decision": "Decision",
+        "response": "Response",
+        "cost": "Cost and savings",
+        "parent": "Part of"
       },
-      "sections": {
-        "identity": "Identity",
-        "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokens & cost",
-        "performanceAndOutcome": "Performance & outcome",
-        "traceLog": "Trace log",
-        "compactor": "Compactor"
+      "notRecorded": "not recorded",
+      "askedFor": "Asked for",
+      "askedNone": "No model requested",
+      "auto": "the router chose the model",
+      "messages": "Messages",
+      "tools": "Tools",
+      "maxOutput": "Max output",
+      "thinking": "Thinking",
+      "inputProvider": "Input tokens (counted by the provider)",
+      "fromCache": "of which from cache",
+      "estimateBefore": "Routerly estimate before optimizers",
+      "estimateAfterOptimizers": "Routerly estimate after optimizers",
+      "estimateAfterCompactor": "Routerly estimate after compactor",
+      "served": "Served",
+      "differs": "Different from the model requested ({{model}})",
+      "reason": {
+        "exception": "an exception rule sent the call here",
+        "client_model_required": "the client named this model and the router requires it",
+        "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "single_candidate": "the only model that could answer",
+        "experiment": "chosen by an experiment",
+        "orchestrator": "chosen by an orchestrator",
+        "ranking_decision_model": "chosen by the decision model",
+        "policy": "decided by the {{policy}} policy",
+        "tie": "tie between policies, broken by the router",
+        "selector": "chosen by the model selector",
+        "fallback_after_error": "fallback after an error from the previous model",
+        "not_recorded": "decision not recorded (call written before routing traces)"
       },
-      "fields": {
-        "recordId": "Record ID",
-        "router": "Router",
-        "token": "Token",
-        "model": "Model",
-        "callType": "Call type",
-        "requestType": "Request type",
-        "inputTokens": "Input tokens",
-        "outputTokens": "Output tokens",
-        "totalTokens": "Total tokens",
-        "costUsd": "Cost (USD)",
-        "costUnknown": "Unknown",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Outcome",
-        "timestamp": "Timestamp",
-        "guardrailTriggered": "Guardrail triggered",
-        "blockedBy": "Blocked by",
-        "piiRedacted": "PII redacted",
-        "sessionId": "Session ID",
-        "endUser": "End user",
-        "tags": "Tags",
-        "routedBy": "Routed by"
+      "attempts": "Attempts",
+      "tie": "Tied models",
+      "applied": "Call settings",
+      "toolCalls": "Tool calls",
+      "stopReason": "Stop reason",
+      "providerTime": "Provider time",
+      "routingTime": "Routing time (sum)",
+      "subscription": "Subscription: paid by quota, no price per call",
+      "costUnknown": "Cost not available",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota after the call (whole account)",
+      "resets": "resets {{at}}",
+      "optimizersSaved": "Optimizers saved (estimate)",
+      "optimizersCost": "Optimizers saved in cost (estimate)",
+      "tokens": "tokens",
+      "compactorSaved": "Compactor saved (estimate)",
+      "compactorWindow": "Compactor window",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Compactor summary cost",
+      "cacheRead": "Read from cache",
+      "cacheSaved": "Cache saved (estimate)",
+      "comparisonTitle": "Compared with the requested model",
+      "comparison": "Same tokens at the price of {{model}} (estimate): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "less",
+      "dearer": "more",
+      "gap": {
+        "auto": "the router chose the model, nothing to compare",
+        "same_model": "the requested model served the call",
+        "subscription": "subscription calls have no price to compare",
+        "cost_unknown": "the cost of this call is unknown",
+        "tokens_unknown": "the provider gave no token counts",
+        "not_answered": "the call got no answer",
+        "requested_model_unknown": "the requested model is not in the catalog",
+        "requested_model_unpriced": "the requested model has no price",
+        "not_comparable": "the two models are not comparable"
       },
-      "errorMessage": "Error message",
-      "eventCount": "{{count}} event",
-      "eventCount_other": "{{count}} events",
-      "noTrace": "No trace available. Trace data is captured for new calls only.",
-      "routedByException": "Passthrough exception",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Context window",
-        "target": "Target",
-        "tokens": "Tokens before → after",
-        "cacheRewrite": "Cache rewrite",
-        "step": "Step",
-        "noSteps": "No compaction step ran.",
-        "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
-        "summaryCached": "cached"
+      "ownCall": "A call made by Routerly itself for a client request.",
+      "openRequest": "Open the request",
+      "routingCalls": {
+        "purpose": "Routing call",
+        "tokens": "Tokens in / out",
+        "cost": "Cost"
+      },
+      "stopReasons": {
+        "stop": "Finished",
+        "end_turn": "Finished",
+        "tool_calls": "Called tools",
+        "tool_use": "Called tools",
+        "max_tokens": "Hit the output limit",
+        "length": "Hit the output limit",
+        "content_filter": "Stopped by a content filter",
+        "refusal": "Refused",
+        "stop_sequence": "Reached a stop sequence"
       }
     }
   },
@@ -3786,6 +4004,8 @@
       "gateway": "Gateway",
       "anonymous": "Anonymous",
       "byUser": "Personal token",
+      "cacheSwitch": "Model change",
+      "cacheSwitchHint": "This call moved the conversation to another model: the context cached on {{model}} was written again.",
       "quotaFallback": "Quota fallback"
     },
     "event": {
@@ -4327,7 +4547,8 @@
     "reason": {
       "client_kept": "client value kept",
       "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "invalid": "invalid value",
+      "tools_unsupported": "the model takes no effort with tools"
     },
     "trace": {
       "title": "CALL CONFIGURATION",
@@ -4347,7 +4568,8 @@
       "no": "no",
       "policyStatus": {
         "failed": "failed",
-        "timeout": "timed out"
+        "timeout": "timed out",
+        "skipped": "skipped (accessory request)"
       },
       "policyWeight": "weight {{weight}}",
       "fallback": "No policy answered: the input-token tier was used.",

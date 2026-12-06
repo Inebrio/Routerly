@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} kutsua ilman hintaa, ei laskettu mukaan",
       "tokensUnknown_one": "{{count}} kutsua ilman token-määrää ei ole mukana",
       "tokensUnknown_other": "{{count}} kutsua ilman token-määrää ei ole mukana",
+      "cacheLine": "Välimuisti: {{read}} luettu · {{written}} kirjoitettu · {{uncached}} ulkopuolella",
+      "cacheUnknown_one": "{{count}} kutsu ilman välimuistitietoja",
+      "cacheUnknown_other": "{{count}} kutsua ilman välimuistitietoja",
       "unknownCost": "Näiden kutsujen hintaa ei tunneta",
       "savedVsAlways": "{{value}} säästetty ({{percent}} %) vs. aina {{model}}",
       "tokens": "Tokenit",
@@ -202,7 +205,7 @@
         "tail-only": "Vain uudet viestit",
         "moves-prefix": "Siirtää etuliitettä"
       },
-      "cacheHint": "Kehotevälimuistia käyttävillä malleilla etuliitettä siirtävät vaiheet ohitetaan, ellei reititin salli välimuistin uudelleenkirjoitusta."
+      "cacheHint": "Kehotevälimuistia käyttävissä malleissa alkuosaa siirtävät vaiheet ohitetaan, kun reititin estää välimuistin uudelleenkirjoituksen."
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -212,6 +215,9 @@
       "removeIntent": "Poista aikomus",
       "removeExample": "Poista esimerkki",
       "routingModels": "Reititysmallit",
+      "llmReservesHint": "Ensimmäinen malli on pääasiallinen. Muut ovat varamalleja, joita kokeillaan järjestyksessä, jos päämalli epäonnistuu, vastaa käyttökelvottomasti tai on liian hidas.",
+      "llmInherited": "Malli ja varamallit tulevat reitittimeltä. Muuta luetteloa tässä asettaaksesi ne tälle käytännölle.",
+      "llmTimeoutRange": "Anna kokonaisluku millisekunteina väliltä 500–120000.",
       "embeddingModels": "Upotusmallit",
       "maxCompletionTokens": "Enimmäismäärä täydennystokeneita",
       "maxPromptChars": "Enimmäismäärä kehotteen merkkejä",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "Tilauksen OAuth-token",
         "authFilePathLabel": "Tunnistetiedoston polku",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (oletus)",
+        "authFilePathPlaceholder": "/polku/auth.json",
         "anthropicTitle": "Käytä Claude Pro/Max-tilaustasi.",
         "anthropicRunCommandStep": "Suorita tämä komento ja kopioi sen tulostama token:",
         "anthropicPasteTokenStep": "Liitä token alla olevaan <em>tilauksen OAuth-token</em> -kenttään.",
         "termsNote": "Uusi, kun se vanhenee. Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja.",
         "openaiTitle": "Käytä ChatGPT Plus/Pro -tilaustasi Codex-sovelluksen kautta.",
         "openaiLoginStep": "Kirjaudu Codex-työpöytäsovellukseen ChatGPT Plus/Pro -tilillä.",
-        "openaiAutoRefreshStep": "Routerly lukee käyttöoikeustokenisi tiedostosta <code>~/.codex/auth.json</code> ja päivittää sen automaattisesti. Manuaalista kopiointia ei tarvita.",
-        "openaiAuthFilePathStep": "Jätä <em>tunnistetiedoston polku</em> -kenttä tyhjäksi käyttääksesi oletusta, tai anna mukautettu polku, jos Codex-sovelluksesi tallentaa tunnistetiedot muualle.",
+        "openaiAutoRefreshStep": "Yhdistä tilisi yhteydet-sivulta: Routerly tallentaa kirjautumisen datahakemistoonsa ja uusii sen automaattisesti. Tai tuo Codexin <code>auth.json</code> polun kautta.",
+        "openaiAuthFilePathStep": "Syötä Routerly-isännällä olevan olemassa olevan Codex-kirjautumistiedoston <em>tunnistetiedoston polku</em> tuodaksesi sen.",
         "openaiTermsNote": "Tilauksen käyttö yhdyskäytävän kautta voi rikkoa palveluntarjoajan käyttöehtoja.",
         "tokenWhitespace": "Tokenissa on välilyöntejä tai rivinvaihtoja sen sisällä. Liitä koko token uudelleen ilman niitä."
       },
@@ -558,7 +564,25 @@
         "model": "malli",
         "steps": "vaiheet",
         "saved": "säästetty",
-        "checks": "tarkistukset"
+        "checks": "tarkistukset",
+        "rules": "säännöt",
+        "triggered": "lauenneet",
+        "injected": "lisätyt",
+        "blockedBy": "estäjä",
+        "request": "pyyntö",
+        "response": "vastaus",
+        "status": {
+          "blocked": "Estetty",
+          "error": "Virhe",
+          "incomplete": "Keskeneräinen",
+          "ok": "OK"
+        },
+        "unknown": "tuntematon",
+        "turn": "VUORO #{{n}}",
+        "attempts": "yritykset: {{n}}",
+        "applied": "käytetty",
+        "rolledBack": "peruttu",
+        "skipped": "ohitettu"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -573,22 +597,11 @@
       "cacheHit": "VÄLIMUISTIOSUMA",
       "ttlExtended": "TTL pidennetty",
       "model": "Malli",
-      "resolvedModel": "Ratkaistu malliin",
       "similarity": "Samankaltaisuus",
       "embedding": "Upotus",
       "cacheMiss": "VÄLIMUISTIHUTI",
       "excludedByLimits": "SULJETTU POIS RAJOJEN VUOKSI",
       "finalRanking": "LOPULLINEN SIJOITUS",
-      "toolLoop": {
-        "task": "Tehtävän sormenjälki",
-        "kept": "Vaihe pysyy mallissa {{model}}.",
-        "releasedNoMemory": "Tehtävälle ei ole muistettua mallia (mitään ei tallennettu tai ei käytetty yli 1 tuntiin): reititetty uudelleen.",
-        "releasedNotEligible": "{{model}} ei voi palvella (poistettu tai suljettu pois yksityisyyden, vikasietoisuuden, rajojen tai hintakaton vuoksi): reititetty uudelleen.",
-        "releasedNoAnchor": "Tehtävän avaava käyttäjän viesti puuttuu: mitään ei muisteta.",
-        "fallback": "{{pinned}} epäonnistui; {{served}} vastasi ja pitää tehtävän.",
-        "failedError": "{{model}} palautti virheen.",
-        "failedBudget": "{{model}} on ylittänyt budjettinsa."
-      },
       "noRankingData": "Ei sijoitustietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
       "policyScores": "KÄYTÄNTÖPISTEET",
       "weight": "paino {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "Kaapattu teksti",
       "compactor": {
         "check": "KOMPAKTORIN TARKISTUS",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "TIIVISTIN {{id}}",
+        "model": "malli",
+        "window": "ikkuna",
+        "target": "tavoite",
+        "estimated": "arvio",
         "triggerTokens": "käynnistyy yli (tokenia)",
         "cacheRewrite": "välimuistin uudelleenkirjoitus",
         "thinkingStripped": "ajattelu supistettu",
         "summaryModel": "yhteenvetomalli",
         "summaryCost": "yhteenvetokustannus",
-        "cached": "cached"
+        "cached": "välimuistissa"
       },
       "piiMasked": "PII MASKOITU (palautettavissa)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "Viestit",
         "maxTokens": "Enimmäistokenit",
         "temperature": "Lämpötila",
-        "cachedTokens": "Välimuistissa olevat tokenit",
         "inputCost": "Syötteen kustannus",
         "outputCost": "Tulosteen kustannus",
         "inputPerMillion": "Syötteen hinta miljoonalta",
@@ -721,13 +733,6 @@
         "cooldown": "malli on tauolla"
       },
       "providerError": "Palveluntarjoajan vastaus",
-      "compat": {
-        "title": "Päättely pois päältä",
-        "reason": {
-          "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
-          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly mittaama",
         "demotesTitle": "Mallit siirretty viimeiseksi",
@@ -776,11 +781,50 @@
           "no_candidate": "Yksikään tunnistetun intention malli ei ole aktiivinen tässä reitittimessä."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Päättäjä",
+        "unavailable": "Mikään reititysmalli ei antanut käyttökelpoista vastausta: käytäntö ei toiminut."
+      },
       "panel": {
         "routerRequest": "Reitittimen pyyntö",
         "routerResponse": "Reitittimen vastaus",
         "modelRequest": "Mallin pyyntö",
         "modelResponse": "Mallin vastaus"
+      },
+      "auxiliary": {
+        "title": "Apupyyntö",
+        "byHeader": "Asiakas ilmoitti sen pyyntöluokan otsakkeella.",
+        "bySignature": "Tunnistettu järjestelmäkehotteen alusta.",
+        "semanticSkipped": "Ei suoritettu: apupyynnön tekstiä ei lähetetä millekään mallille."
+      },
+      "resolvedModel": "Ratkaistu malliin",
+      "toolLoop": {
+        "task": "Tehtävän sormenjälki",
+        "kept": "Vaihe pysyy mallissa {{model}}.",
+        "releasedNoMemory": "Tehtävälle ei ole muistettua mallia (mitään ei tallennettu tai ei käytetty yli 1 tuntiin): reititetty uudelleen.",
+        "releasedNotEligible": "{{model}} ei voi palvella (poistettu tai suljettu pois yksityisyyden, vikasietoisuuden, rajojen tai hintakaton vuoksi): reititetty uudelleen.",
+        "releasedNoAnchor": "Tehtävän avaava käyttäjän viesti puuttuu: mitään ei muisteta.",
+        "fallback": "{{pinned}} epäonnistui; {{served}} vastasi ja pitää tehtävän.",
+        "failedError": "{{model}} palautti virheen.",
+        "failedBudget": "{{model}} on ylittänyt budjettinsa."
+      },
+      "compat": {
+        "title": "Päättely pois päältä",
+        "reason": {
+          "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+        },
+        "effort": {
+          "title": "Vaivannäkö säädetty",
+          "requested": "Pyydetty vaivannäkö",
+          "sent": "Lähetetty vaivannäkö",
+          "none": "ei pyydetty",
+          "removed": "ei (kenttä poistettu)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Malli ei hyväksy päättelyn vaivannäköä pyynnössä, jossa on työkaluja.",
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi työkalut päättelyn vaivannäön kanssa: kutsu toistettiin kerran vaivannäöllä none."
+        }
       },
       "optimizerCache": {
         "title": "Kehotevälimuisti",
@@ -790,11 +834,16 @@
         },
         "reused": "Entisellään lähetetyt viestit",
         "fresh": "Uudet viestit",
-        "mayBeLost": "Tämä reititin sallii välimuistin uudelleenkirjoituksen: välimuistissa oleva etuliite voi kadota."
+        "mayBeLost": "Tämä reititin ei estä välimuistin uudelleenkirjoitusta: välimuistissa oleva alkuosa voi kadota."
       },
       "optimizerReason": {
         "prompt-cache": "Ohitettu kehotevälimuistin säilyttämiseksi: tämä vaihe kirjoittaa keskustelun alun uudelleen.",
-        "no-new-messages": "Ei uusia viestejä: kaikki oli jo lähetetty."
+        "no-new-messages": "Ei uusia viestejä: kaikki oli jo lähetetty.",
+        "disabled": "Vaihe pois käytöstä.",
+        "not-registered": "Tämä optimoija ei ole saatavilla tässä versiossa.",
+        "unsupported-request": "Tässä pyynnössä ei ole mitään, mitä vaihe voisi käsitellä.",
+        "safety-gate": "Tulos poisti liikaa, joten alkuperäinen säilytettiin.",
+        "invalid-result": "Tulos ei ollut kelvollinen, joten alkuperäinen säilytettiin."
       },
       "promotionGuard": {
         "title": "Ei korotusta",
@@ -823,6 +872,37 @@
           "abort": "Pysähdy tähän",
           "exhausted": "Ei muuta kokeiltavaa mallia"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Käytetty",
+        "unchanged": "Ennallaan",
+        "skipped": "Ohitettu",
+        "rolled-back": "Peruttu"
+      },
+      "compactorOutcome": {
+        "fits": "Mahtuu",
+        "compacted": "Tiivistetty",
+        "target-missed": "Tavoitetta ei saavutettu",
+        "unchecked": "Ei tarkistettu",
+        "disabled": "Tarkistus pois",
+        "noop": "Ei muutosta",
+        "skipped-class": "Ohitettu luokan vuoksi",
+        "failed": "Epäonnistui",
+        "applied": "Käytetty",
+        "skipped": "Ohitettu"
+      },
+      "compactorReason": {
+        "last-candidate": "Tämän jälkeen ei ole ehdokkaita, joten pyyntö lähetetään sellaisenaan.",
+        "exceeds-context-window": "Pyyntö ei mahdu tämän mallin konteksti-ikkunaan, joten kokeillaan seuraavaa ehdokasta.",
+        "no-context-window": "Tämän mallin konteksti-ikkunaa ei ole ilmoitettu.",
+        "over-window": "Edelleen konteksti-ikkunan yli tiivistyksen jälkeen.",
+        "disabled": "Käytäntö pois käytöstä.",
+        "not-implemented": "Tämä käytäntö ei ole saatavilla tässä versiossa.",
+        "no-gain": "Tulos ei lyhentynyt, joten se hylättiin.",
+        "summary-model-not-configured": "Tiivistelmämallia ei ole valittu.",
+        "summary-timeout": "Tiivistelmämalli ei vastannut ajoissa.",
+        "empty-summary": "Tiivistelmämalli palautti tyhjän tiivistelmän.",
+        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +992,11 @@
       "output-tokens": "Tulostetokenia minuutissa",
       "input-tokens": "Syötetokenia minuutissa",
       "unified-7d": "Viikoittainen (7 päivää)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Välimuistin suojaamiseksi ohitetut vaiheet kehotevälimuistia käyttävissä malleissa: {{count}}.",
+      "unavailable": "Välimuistin suojauksen tila ei ole saatavilla.",
+      "settingsLink": "Reitittimen välimuistiasetukset"
     }
   },
   "profile": {
@@ -2034,13 +2119,6 @@
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
-        "allowCacheRewrites": "Salli välimuistissa olevan keskustelun osan uudelleenkirjoitus",
-        "allowCacheRewritesHint": "Optimoijat ja kompaktori voivat kirjoittaa uudelleen keskustelun osan, joka on jo lähetetty palveluntarjoajalle promptivälimuistilla. Uudelleenkirjoitus rikkoo välimuistin, joten seuraava pyyntö maksaa tuosta osasta täyden hinnan. Pois: tätä osaa ei koskaan kirjoiteta uudelleen. Vaatii optimoijien oikeuden.",
-        "allowCacheRewritesToggle": "Salli välimuistissa olevan osan uudelleenkirjoitus",
-        "allowCacheRewritesNoPermission": "Tämän muuttamiseen tarvitset oikeuden optimizers:manage.",
-        "allowCostlierModels": "Salli kalliimman mallin käyttö",
-        "allowCostlierModelsHint": "Reititin voi vastata kalliimmalla mallilla kuin asiakas pyysi. Pois: se ei koskaan vastaa kalliimmalla mallilla kuin pyydetyllä.",
-        "allowCostlierModelsToggle": "Salli kalliimman mallin käyttö vastauksessa",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
@@ -2057,7 +2135,14 @@
         "quotaAlertHint": "Ilmoittaa kerran UTC-tunnissa, kun kiintiömallien tokenit ylittävät rajan.",
         "quotaAlertToggle": "Ilmoita rajan ylittyessä",
         "quotaAlertTokens": "Tokeneita tunnissa",
-        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1."
+        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
+        "inhibitCacheRewrites": "Keskustelun välimuistissa oleva osa",
+        "inhibitCacheRewritesHint": "Päällä: optimoijat ja tiivistin jättävät jo lähetetyn ennalleen. Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
+        "inhibitCacheRewritesToggle": "Estä välimuistissa olevan osan uudelleenkirjoitus",
+        "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
+        "inhibitCostlierModels": "Kalliimmat mallit",
+        "inhibitCostlierModelsHint": "Päällä: asiakkaan pyytämää kalliimmat mallit jätetään pois, myös varamallit.",
+        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen"
       }
     },
     "orchestrator": {
@@ -2635,7 +2720,19 @@
       "oauth": {
         "unknown": "tuntematon",
         "accountExpires": "Tili: {{account}} — vanhenee {{expires}}",
-        "unknownError": "Tuntematon virhe"
+        "unknownError": "Tuntematon virhe",
+        "connectTitle": "Yhdistä OpenAI-tilisi",
+        "connectDesc": "Kirjaudu sisään ChatGPT-tilillä, jonka tilausta Routerlyn tulee käyttää. Tunnistetiedot tallennetaan Routerlyn datahakemistoon ja ne uusitaan automaattisesti. Käyttö lasketaan ChatGPT-tilauksen kiintiöstä, ei OpenAI API:sta.",
+        "connectButton": "Yhdistä tili",
+        "reconnectButton": "Yhdistä tili uudelleen",
+        "openUrl": "Avaa tämä sivu ja syötä koodi:",
+        "waiting": "Odotetaan valtuutusta…",
+        "connected": "Tili yhdistetty.",
+        "cancelLogin": "Peruuta",
+        "retry": "Yritä uudelleen",
+        "failed": "Kirjautuminen {{status}}",
+        "importTitle": "Tuo olemassa oleva Codexin auth.json (edistynyt)",
+        "importDesc": "Käytä Codex-kirjautumistiedostoa, joka on jo Routerly-isännällä. Tiedosto luetaan ja päivitetään paikan päällä, joten Routerly-prosessin on voitava lukea ja kirjoittaa se. Routerly uusii sen sisältämän tokenin, mikä voi kirjata ulos saman tiedoston käyttävän Codex-sovelluksen."
       },
       "errors": {
         "notFound": "Yhteyttä ei löytynyt",
@@ -3585,7 +3682,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Mikä tahansa istunto",
         "endUserPlaceholder": "Mikä tahansa loppukäyttäjä",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Apupyynnöt",
+        "workOnly": "Vain työ",
+        "accessoryOnly": "Vain apupyynnöt",
+        "cacheSwitch": "Mallinvaihto",
+        "cacheSwitchOn": "Vain mallinvaihdot"
       },
       "caller": {
         "all": "Kaikki",
@@ -3616,7 +3718,9 @@
         "routerCallsHint": "Mallikutsut, joilla Routerly päättää reitityksen, ei reititettyjä pyyntöjä",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
-        "errors": "Virheet"
+        "errors": "Virheet",
+        "cacheSwitch": "Mallinvaihdot",
+        "cacheSwitchRewritten": "{{tokens}} tokenia kirjoitettiin välimuistiin uudelleen"
       },
       "table": {
         "rank": "Sija",
@@ -3647,6 +3751,87 @@
         "totalRecords": "(yhteensä {{count}} tietuetta)"
       },
       "mcpNote": "MCP-kutsuilla ei ole tokeneita eikä hintaa: summat ja kaaviot kattavat vain mallikutsut."
+    },
+    "record": {
+      "back": "Takaisin",
+      "title": "Kutsun tiedot",
+      "notFoundTitle": "Tietuetta ei löytynyt",
+      "notFoundBody": "Käyttötietuetta {{id}} ei voitu latata.",
+      "errors": {
+        "loadFailed": "Tietueen lataaminen epäonnistui"
+      },
+      "sections": {
+        "tokensUnknown": "ei tietoa",
+        "traceLog": "Jäljitysloki",
+        "compactor": "Compactor",
+        "cacheSwitch": "Mallinvaihto",
+        "details": "Tiedot"
+      },
+      "fields": {
+        "recordId": "Tietueen ID",
+        "router": "Reititin",
+        "token": "Token",
+        "model": "Malli",
+        "callType": "Kutsun tyyppi",
+        "requestType": "Pyynnön tyyppi",
+        "inputTokens": "Syötetokenit",
+        "cacheRead": "Välimuistista luetut tokenit",
+        "cacheWrite": "Välimuistiin kirjoitetut tokenit",
+        "uncachedInput": "Syötetokenit välimuistin ulkopuolella",
+        "outputTokens": "Tulostetokenit",
+        "totalTokens": "Tokenit yhteensä",
+        "costUsd": "Kustannus (USD)",
+        "costUnknown": "Tuntematon",
+        "latency": "Vasteaika",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Tulos",
+        "timestamp": "Aikaleima",
+        "guardrailTriggered": "Suojakaide laukesi",
+        "blockedBy": "Esti",
+        "piiRedacted": "PII peitetty",
+        "sessionId": "Istunnon tunnus",
+        "endUser": "Loppukäyttäjä",
+        "tags": "Tags",
+        "auxiliary": "Apupyyntö"
+      },
+      "errorMessage": "Virheviesti",
+      "eventCount": "{{count}} tapahtuma",
+      "eventCount_other": "{{count}} tapahtumaa",
+      "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
+      "compactor": {
+        "outcome": "Tulos",
+        "model": "Malli",
+        "window": "Kontekstin ikkuna",
+        "target": "Tavoite",
+        "tokens": "Tokenit ennen → jälkeen",
+        "cacheRewrite": "Välimuistin uudelleenkirjoitus",
+        "step": "Vaihe",
+        "noSteps": "Tiivistyksen vaiheita ei suoritettu.",
+        "summaryModel": "Yhteenvetomalli",
+        "summaryCost": "Yhteenvetokustannus",
+        "summaryCached": "välimuistissa"
+      },
+      "cacheSwitch": {
+        "from": "Edellinen malli",
+        "context": "Aiemmin välimuistissa ollut konteksti",
+        "rewritten": "Uudelleen kirjoitetut tokenit",
+        "cost": "Vaihdon kustannus",
+        "reason": "Syy",
+        "reasonModelChange": "Keskustelu siirtyi toiseen malliin välimuistin voimassaoloaikana.",
+        "unknown": "ei saatavilla"
+      },
+      "noPermission": "Sinulla ei ole oikeutta nähdä kutsuja."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Luokittelija",
+        "title": "Otsikko",
+        "summary": "Yhteenveto",
+        "other": "Muu"
+      },
+      "badge": "Apupyyntö: {{kind}}",
+      "badgeHint": "Ylläpitotehtäviä, joita koodausasiakas lähettää työsi ohella"
     },
     "quota": {
       "title": "Kiintiömallien kulutus",
@@ -3685,64 +3870,97 @@
       },
       "onlyUnclassified": "Kulutus tuntematon. Kutsut, jotka käyttivät poistettua mallia tai yhteyttä: {{count}}."
     },
-    "record": {
-      "back": "Takaisin",
-      "title": "Kutsun tiedot",
-      "notFoundTitle": "Tietuetta ei löytynyt",
-      "notFoundBody": "Käyttötietuetta {{id}} ei voitu latata.",
-      "errors": {
-        "loadFailed": "Tietueen lataaminen epäonnistui"
+    "summary": {
+      "title": "Kutsun yhteenveto",
+      "rows": {
+        "request": "Pyyntö",
+        "decision": "Päätös",
+        "response": "Vastaus",
+        "cost": "Kustannus ja säästö",
+        "parent": "Osa kohdetta"
       },
-      "sections": {
-        "identity": "Tunnistetiedot",
-        "tokensUnknown": "ei tietoa",
-        "tokensAndCost": "Tokenit ja kustannus",
-        "performanceAndOutcome": "Suorituskyky ja tulos",
-        "traceLog": "Jäljitysloki",
-        "compactor": "Compactor"
+      "notRecorded": "ei tallennettu",
+      "askedFor": "Pyydetty",
+      "askedNone": "Mallia ei pyydetty",
+      "auto": "reititin valitsi mallin",
+      "messages": "Viestit",
+      "tools": "Työkalut",
+      "maxOutput": "Maksimituloste",
+      "thinking": "Päättely",
+      "inputProvider": "Syöttötokenit (palveluntarjoajan laskemat)",
+      "fromCache": "josta välimuistista",
+      "estimateBefore": "Routerlyn arvio ennen optimizereita",
+      "estimateAfterOptimizers": "Routerlyn arvio optimizerien jälkeen",
+      "estimateAfterCompactor": "Routerlyn arvio compactorin jälkeen",
+      "served": "Palveltu",
+      "differs": "Eri kuin pyydetty malli ({{model}})",
+      "reason": {
+        "exception": "poikkeussääntö ohjasi kutsun tänne",
+        "client_model_required": "asiakas nimesi tämän mallin ja reititin vaatii sen",
+        "tool_loop_model_kept": "säilytettiin käynnissä olevan työkaluluupin malli",
+        "single_candidate": "ainoa malli, joka pystyi vastaamaan",
+        "experiment": "kokeilun valitsema",
+        "orchestrator": "orkestraattorin valitsema",
+        "ranking_decision_model": "päätösmallin valitsema",
+        "policy": "päättänyt käytäntö {{policy}}",
+        "tie": "käytäntöjen tasapeli, reitittimen ratkaisema",
+        "selector": "mallinvalitsimen valitsema",
+        "fallback_after_error": "varamalli edellisen mallin virheen jälkeen",
+        "not_recorded": "päätöstä ei tallennettu (kutsu kirjoitettu ennen reitityslokeja)"
       },
-      "fields": {
-        "recordId": "Tietueen ID",
-        "router": "Reititin",
-        "token": "Token",
-        "model": "Malli",
-        "callType": "Kutsun tyyppi",
-        "requestType": "Pyynnön tyyppi",
-        "inputTokens": "Syötetokenit",
-        "outputTokens": "Tulostetokenit",
-        "totalTokens": "Tokenit yhteensä",
-        "costUsd": "Kustannus (USD)",
-        "costUnknown": "Tuntematon",
-        "latency": "Vasteaika",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Tulos",
-        "timestamp": "Aikaleima",
-        "guardrailTriggered": "Suojakaide laukesi",
-        "blockedBy": "Esti",
-        "piiRedacted": "PII peitetty",
-        "sessionId": "Istunnon tunnus",
-        "endUser": "Loppukäyttäjä",
-        "tags": "Tags",
-        "routedBy": "Reitittänyt"
+      "attempts": "Yritykset",
+      "tie": "Tasapelimallit",
+      "applied": "Kutsun asetukset",
+      "toolCalls": "Työkalukutsut",
+      "stopReason": "Pysähtymisen syy",
+      "providerTime": "Palveluntarjoajan aika",
+      "routingTime": "Reitityksen aika (summa)",
+      "subscription": "Tilaus: maksetaan kiintiöllä, ei hintaa kutsua kohti",
+      "costUnknown": "Kustannus ei saatavilla",
+      "routingCost": "reititys {{cost}}",
+      "quotaAfter": "Kiintiö kutsun jälkeen (koko tili)",
+      "resets": "nollautuu {{at}}",
+      "optimizersSaved": "Optimizerien säästämä (arvio)",
+      "optimizersCost": "Optimizerien säästämä kustannus (arvio)",
+      "tokens": "tokenia",
+      "compactorSaved": "Compactorin säästämä (arvio)",
+      "compactorWindow": "Compactorin ikkuna",
+      "compactorWindowOf": "{{model}}, {{window}} tokenia",
+      "compactorSummaryCost": "Compactorin tiivistelmän kustannus",
+      "cacheRead": "Luettu välimuistista",
+      "cacheSaved": "Välimuistin säästämä (arvio)",
+      "comparisonTitle": "Vertailu pyydettyyn malliin",
+      "comparison": "Samat tokenit mallin {{model}} hinnalla (arvio): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "vähemmän",
+      "dearer": "enemmän",
+      "gap": {
+        "auto": "reititin valitsi mallin, ei vertailtavaa",
+        "same_model": "pyydetty malli vastasi",
+        "subscription": "tilauskutsuilla ei ole vertailtavaa hintaa",
+        "cost_unknown": "tämän kutsun kustannus on tuntematon",
+        "tokens_unknown": "palveluntarjoaja ei antanut tokenmääriä",
+        "not_answered": "kutsu ei saanut vastausta",
+        "requested_model_unknown": "pyydettyä mallia ei ole luettelossa",
+        "requested_model_unpriced": "pyydetyllä mallilla ei ole hintaa",
+        "not_comparable": "mallit eivät ole vertailukelpoisia"
       },
-      "errorMessage": "Virheviesti",
-      "eventCount": "{{count}} tapahtuma",
-      "eventCount_other": "{{count}} tapahtumaa",
-      "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
-      "routedByException": "Passthrough-poikkeus",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Kontekstin ikkuna",
-        "target": "Target",
-        "tokens": "Tokenit ennen → jälkeen",
-        "cacheRewrite": "Välimuistin uudelleenkirjoitus",
-        "step": "Step",
-        "noSteps": "Tiivistyksen vaiheita ei suoritettu.",
-        "summaryModel": "Yhteenvetomalli",
-        "summaryCost": "Yhteenvetokustannus",
-        "summaryCached": "cached"
+      "ownCall": "Routerlyn itse tekemä kutsu asiakkaan pyynnölle.",
+      "openRequest": "Avaa pyyntö",
+      "routingCalls": {
+        "purpose": "Reitityskutsu",
+        "tokens": "Tokenit sisään / ulos",
+        "cost": "Kustannus"
+      },
+      "stopReasons": {
+        "stop": "Valmis",
+        "end_turn": "Valmis",
+        "tool_calls": "Kutsui työkaluja",
+        "tool_use": "Kutsui työkaluja",
+        "max_tokens": "Saavutti tulostusrajan",
+        "length": "Saavutti tulostusrajan",
+        "content_filter": "Sisältösuodatin pysäytti",
+        "refusal": "Hylätty",
+        "stop_sequence": "Saavutti pysäytysjonon"
       }
     }
   },
@@ -3786,6 +4004,8 @@
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
       "byUser": "Henkilökohtainen token",
+      "cacheSwitch": "Mallinvaihto",
+      "cacheSwitchHint": "Tämä kutsu siirsi keskustelun toiseen malliin: mallin {{model}} välimuistiin tallennettu konteksti kirjoitettiin uudelleen.",
       "quotaFallback": "Siirtymä kiintiöön"
     },
     "event": {
@@ -4327,7 +4547,8 @@
     "reason": {
       "client_kept": "asiakkaan arvo säilytettiin",
       "unsupported": "malli ei tue",
-      "invalid": "virheellinen arvo"
+      "invalid": "virheellinen arvo",
+      "tools_unsupported": "malli ei hyväksy effort-arvoa työkalujen kanssa"
     },
     "trace": {
       "title": "PUHELUN ASETUKSET",
@@ -4347,7 +4568,8 @@
       "no": "ei",
       "policyStatus": {
         "failed": "epäonnistui",
-        "timeout": "aikaraja ylittyi"
+        "timeout": "aikaraja ylittyi",
+        "skipped": "ohitettu (apupyyntö)"
       },
       "policyWeight": "paino {{weight}}",
       "fallback": "Yksikään käytäntö ei vastannut: käytettiin syöttötoken-tasoa.",

@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} 次调用未计入价格",
       "tokensUnknown_one": "{{count}} 次无 token 数的调用未计入",
       "tokensUnknown_other": "{{count}} 次无 token 数的调用未计入",
+      "cacheLine": "缓存：读取 {{read}} · 写入 {{written}} · 未缓存 {{uncached}}",
+      "cacheUnknown_one": "{{count}} 次调用无缓存数据",
+      "cacheUnknown_other": "{{count}} 次调用无缓存数据",
       "unknownCost": "这些调用的价格未知",
       "savedVsAlways": "{{value}} 节省 ({{percent}}%) vs 始终 {{model}}",
       "tokens": "令牌",
@@ -202,7 +205,7 @@
         "tail-only": "仅处理新消息",
         "moves-prefix": "会改变前缀"
       },
-      "cacheHint": "对于支持提示缓存的模型，除非路由器允许重写缓存，否则会跳过改变前缀的步骤。"
+      "cacheHint": "对于支持提示缓存的模型，当路由器禁止重写缓存时，会跳过移动前缀的步骤。"
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -212,6 +215,9 @@
       "removeIntent": "删除意图",
       "removeExample": "删除示例",
       "routingModels": "路由模型",
+      "llmReservesHint": "第一个模型是主模型，其余为备用模型。主模型失败、返回无法使用的结果或太慢时，会按顺序尝试备用模型。",
+      "llmInherited": "模型和备用模型继承自路由器。在此更改列表，即可在此策略上单独设置。",
+      "llmTimeoutRange": "请输入 500 到 120000 之间的整数毫秒。",
       "embeddingModels": "嵌入模型",
       "maxCompletionTokens": "最大完成令牌",
       "maxPromptChars": "最大提示字符",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "订阅OAuth令牌",
         "authFilePathLabel": "认证文件路径",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
-        "authFilePathPlaceholder": "~/.codex/auth.json (默认)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "使用您的Claude Pro/Max订阅。",
         "anthropicRunCommandStep": "运行此命令并复制它打印的令牌:",
         "anthropicPasteTokenStep": "将令牌粘贴到下面的 <em>订阅OAuth令牌</em> 字段。",
         "termsNote": "当过期时重新生成。通过网关使用订阅可能违反提供商的服务条款。",
         "openaiTitle": "通过Codex应用使用您的ChatGPT Plus/Pro订阅。",
         "openaiLoginStep": "使用您的ChatGPT Plus/Pro账户登录Codex桌面应用。",
-        "openaiAutoRefreshStep": "Routerly从 <code>~/.codex/auth.json</code> 读取您的访问令牌并自动刷新。无需手动复制/粘贴。",
-        "openaiAuthFilePathStep": "将 <em>认证文件路径</em> 字段留空以使用默认值，或输入自定义路径(如果您的Codex应用在其他地方存储认证)。",
+        "openaiAutoRefreshStep": "在“连接”页面连接您的账户：Routerly 将登录信息保存在其数据目录中并自动刷新。或者通过路径导入 Codex 的 <code>auth.json</code>。",
+        "openaiAuthFilePathStep": "输入 Routerly 主机上现有 Codex 登录文件的<em>认证文件路径</em>以导入它。",
         "openaiTermsNote": "通过网关使用订阅可能违反提供商的服务条款。",
         "tokenWhitespace": "令牌内部含有空格或换行。请去掉这些内容后重新粘贴完整令牌。"
       },
@@ -558,7 +564,25 @@
         "model": "模型",
         "steps": "步骤",
         "saved": "节省",
-        "checks": "检查"
+        "checks": "检查",
+        "rules": "规则",
+        "triggered": "已触发",
+        "injected": "已注入",
+        "blockedBy": "拦截规则",
+        "request": "请求",
+        "response": "响应",
+        "status": {
+          "blocked": "已拦截",
+          "error": "错误",
+          "incomplete": "未完成",
+          "ok": "OK"
+        },
+        "unknown": "未知",
+        "turn": "轮次 #{{n}}",
+        "attempts": "尝试次数: {{n}}",
+        "applied": "已应用",
+        "rolledBack": "已回滚",
+        "skipped": "已跳过"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -573,22 +597,11 @@
       "cacheHit": "缓存命中",
       "ttlExtended": "TTL延长",
       "model": "模型",
-      "resolvedModel": "解析为",
       "similarity": "相似性",
       "embedding": "嵌入",
       "cacheMiss": "缓存未命中",
       "excludedByLimits": "被限制排除",
       "finalRanking": "最终排名",
-      "toolLoop": {
-        "task": "任务指纹",
-        "kept": "该步骤继续使用 {{model}}。",
-        "releasedNoMemory": "该任务没有记住的模型（未保存，或超过 1 小时未使用）：已重新路由。",
-        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性、限额或价格上限被排除）：已重新路由。",
-        "releasedNoAnchor": "缺少开启任务的用户消息：不会记住任何内容。",
-        "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
-        "failedError": "{{model}} 返回了错误。",
-        "failedBudget": "{{model}} 已超出预算。"
-      },
       "noRankingData": "无排名数据(记录可能损坏或来自较早版本)",
       "policyScores": "策略分数",
       "weight": "权重 {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "捕获的文本",
       "compactor": {
         "check": "压缩器检查",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "压缩器 {{id}}",
+        "model": "模型",
+        "window": "窗口",
+        "target": "目标",
+        "estimated": "估计",
         "triggerTokens": "触发阈值（令牌）",
         "cacheRewrite": "缓存重写",
         "thinkingStripped": "思考内容已剥离",
         "summaryModel": "摘要模型",
         "summaryCost": "摘要成本",
-        "cached": "cached"
+        "cached": "已缓存"
       },
       "piiMasked": "PII 已脱敏（可逆）",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "消息",
         "maxTokens": "最大令牌数",
         "temperature": "温度",
-        "cachedTokens": "缓存令牌",
         "inputCost": "输入成本",
         "outputCost": "输出成本",
         "inputPerMillion": "每百万输入价格",
@@ -721,13 +733,6 @@
         "cooldown": "模型冷却中"
       },
       "providerError": "提供商的回答",
-      "compat": {
-        "title": "已关闭推理",
-        "reason": {
-          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
-          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
-        }
-      },
       "quota": {
         "sourceMeasured": "由 Routerly 测量",
         "demotesTitle": "移至末尾的模型",
@@ -776,11 +781,50 @@
           "no_candidate": "此路由器上没有已识别意图的活跃模型。"
         }
       },
+      "llmPolicy": {
+        "decidedBy": "决策模型",
+        "unavailable": "没有路由模型给出可用的答案：该策略未生效。"
+      },
       "panel": {
         "routerRequest": "路由器请求",
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "auxiliary": {
+        "title": "辅助请求",
+        "byHeader": "由客户端通过请求类别标头声明。",
+        "bySignature": "根据其系统提示词的开头识别。",
+        "semanticSkipped": "未运行：辅助请求的文本不会发送给任何模型。"
+      },
+      "resolvedModel": "解析为",
+      "toolLoop": {
+        "task": "任务指纹",
+        "kept": "该步骤继续使用 {{model}}。",
+        "releasedNoMemory": "该任务没有记住的模型（未保存，或超过 1 小时未使用）：已重新路由。",
+        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性、限额或价格上限被排除）：已重新路由。",
+        "releasedNoAnchor": "缺少开启任务的用户消息：不会记住任何内容。",
+        "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
+        "failedError": "{{model}} 返回了错误。",
+        "failedBudget": "{{model}} 已超出预算。"
+      },
+      "compat": {
+        "title": "已关闭推理",
+        "reason": {
+          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+        },
+        "effort": {
+          "title": "已调整推理强度",
+          "requested": "请求的强度",
+          "sent": "发送的强度",
+          "none": "未请求",
+          "removed": "无（已移除字段）"
+        },
+        "effortReason": {
+          "tools_unsupported": "该模型在带工具的请求中不接受推理强度。",
+          "upstream_400_retry": "提供方拒绝了带推理强度的工具：已用强度 none 重试一次。"
+        }
       },
       "optimizerCache": {
         "title": "提示缓存",
@@ -790,11 +834,16 @@
         },
         "reused": "按原样重发的消息",
         "fresh": "新消息",
-        "mayBeLost": "此路由器允许重写缓存：已缓存的前缀可能丢失。"
+        "mayBeLost": "此路由器未禁止重写缓存：已缓存的前缀可能丢失。"
       },
       "optimizerReason": {
         "prompt-cache": "为保留提示缓存而跳过：此步骤会重写对话开头。",
-        "no-new-messages": "没有新消息：所有内容都已发送过。"
+        "no-new-messages": "没有新消息：所有内容都已发送过。",
+        "disabled": "步骤已关闭。",
+        "not-registered": "此版本中没有该优化器。",
+        "unsupported-request": "此请求中没有该步骤可处理的内容。",
+        "safety-gate": "结果删除过多，因此保留原文。",
+        "invalid-result": "结果无效，因此保留原文。"
       },
       "promotionGuard": {
         "title": "不升级",
@@ -823,6 +872,37 @@
           "abort": "在此停止",
           "exhausted": "没有其他可尝试的模型"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "已应用",
+        "unchanged": "未更改",
+        "skipped": "已跳过",
+        "rolled-back": "已回滚"
+      },
+      "compactorOutcome": {
+        "fits": "可容纳",
+        "compacted": "已压缩",
+        "target-missed": "未达到目标",
+        "unchecked": "未检查",
+        "disabled": "检查已关闭",
+        "noop": "无变化",
+        "skipped-class": "因类别跳过",
+        "failed": "失败",
+        "applied": "已应用",
+        "skipped": "已跳过"
+      },
+      "compactorReason": {
+        "last-candidate": "此候选之后没有其他候选，因此请求原样发送。",
+        "exceeds-context-window": "请求超出此模型的上下文窗口，因此尝试下一个候选。",
+        "no-context-window": "此模型未声明上下文窗口。",
+        "over-window": "压缩后仍超出上下文窗口。",
+        "disabled": "策略已关闭。",
+        "not-implemented": "此版本中没有该策略。",
+        "no-gain": "结果并未变短，因此已丢弃。",
+        "summary-model-not-configured": "未选择摘要模型。",
+        "summary-timeout": "摘要模型未及时响应。",
+        "empty-summary": "摘要模型返回了空摘要。",
+        "no-valid-splice": "无法将摘要插入对话。"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +992,11 @@
       "output-tokens": "每分钟输出令牌数",
       "input-tokens": "每分钟输入令牌数",
       "unified-7d": "每周（7 天）"
+    },
+    "cacheProtection": {
+      "skippedSteps": "为保护缓存，在支持提示缓存的模型上跳过的步骤数：{{count}}。",
+      "unavailable": "无法获取缓存保护状态。",
+      "settingsLink": "路由器缓存设置"
     }
   },
   "profile": {
@@ -2034,13 +2119,6 @@
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
-        "allowCacheRewrites": "允许改写对话中已缓存的部分",
-        "allowCacheRewritesHint": "优化器和压缩器可以改写已发送给带提示缓存的提供商的那部分对话。改写会使缓存失效，因此下一次请求会为该部分支付全价。关闭：该部分永远不会被改写。需要优化器权限。",
-        "allowCacheRewritesToggle": "允许改写已缓存部分",
-        "allowCacheRewritesNoPermission": "更改此项需要 optimizers:manage 权限。",
-        "allowCostlierModels": "允许使用更贵的模型",
-        "allowCostlierModelsHint": "路由器可以用比客户端所请求的模型更贵的模型来响应。关闭：从不用比所请求模型更贵的模型响应。",
-        "allowCostlierModelsToggle": "允许用更贵的模型响应",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -2057,7 +2135,14 @@
         "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
         "quotaAlertToggle": "超过阈值时通知",
         "quotaAlertTokens": "每小时令牌数",
-        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。"
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
+        "inhibitCacheRewrites": "对话中已缓存的部分",
+        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
+        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
+        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
+        "inhibitCostlierModels": "更昂贵的模型",
+        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
+        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务"
       }
     },
     "orchestrator": {
@@ -2635,7 +2720,19 @@
       "oauth": {
         "unknown": "未知",
         "accountExpires": "账户: {{account}} - 过期 {{expires}}",
-        "unknownError": "未知错误"
+        "unknownError": "未知错误",
+        "connectTitle": "连接您的 OpenAI 账户",
+        "connectDesc": "使用 Routerly 应使用其订阅的 ChatGPT 账户登录。凭据保存在 Routerly 数据目录中并自动刷新。用量从 ChatGPT 订阅配额中扣除，而非 OpenAI API。",
+        "connectButton": "连接账户",
+        "reconnectButton": "重新连接账户",
+        "openUrl": "打开此页面并输入代码：",
+        "waiting": "等待授权…",
+        "connected": "账户已连接。",
+        "cancelLogin": "取消",
+        "retry": "重试",
+        "failed": "登录{{status}}",
+        "importTitle": "导入现有的 Codex auth.json（高级）",
+        "importDesc": "使用 Routerly 主机上已有的 Codex 登录文件。文件会就地读取和更新，因此 Routerly 进程必须能读写该文件；Routerly 会刷新其中的令牌，这可能使使用同一文件的 Codex 应用退出登录。"
       },
       "errors": {
         "notFound": "未找到连接",
@@ -3585,7 +3682,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "任意会话",
         "endUserPlaceholder": "任意终端用户",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "辅助请求",
+        "workOnly": "仅工作请求",
+        "accessoryOnly": "仅辅助请求",
+        "cacheSwitch": "模型切换",
+        "cacheSwitchOn": "仅模型切换"
       },
       "caller": {
         "all": "全部",
@@ -3616,7 +3718,9 @@
         "routerCallsHint": "Routerly 为决定路由而调用的模型，不是被路由的请求",
         "guardrailCalls": "防护栏调用",
         "blockedCalls": "已阻止调用",
-        "errors": "错误"
+        "errors": "错误",
+        "cacheSwitch": "模型切换",
+        "cacheSwitchRewritten": "缓存中重新写入的 {{tokens}} 个令牌"
       },
       "table": {
         "rank": "排名",
@@ -3647,6 +3751,87 @@
         "totalRecords": "({{count}} 总记录)"
       },
       "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
+    },
+    "record": {
+      "back": "返回",
+      "title": "调用详情",
+      "notFoundTitle": "未找到记录",
+      "notFoundBody": "无法加载使用记录 {{id}}。",
+      "errors": {
+        "loadFailed": "未能加载记录"
+      },
+      "sections": {
+        "tokensUnknown": "不适用",
+        "traceLog": "跟踪日志",
+        "compactor": "Compactor",
+        "cacheSwitch": "模型切换",
+        "details": "详情"
+      },
+      "fields": {
+        "recordId": "记录ID",
+        "router": "路由器",
+        "token": "令牌",
+        "model": "模型",
+        "callType": "调用类型",
+        "requestType": "请求类型",
+        "inputTokens": "输入令牌",
+        "cacheRead": "缓存读取令牌",
+        "cacheWrite": "缓存写入令牌",
+        "uncachedInput": "未缓存的输入令牌",
+        "outputTokens": "输出令牌",
+        "totalTokens": "总令牌",
+        "costUsd": "成本(美元)",
+        "costUnknown": "未知",
+        "latency": "延迟",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "结果",
+        "timestamp": "时间戳",
+        "guardrailTriggered": "防护栏已触发",
+        "blockedBy": "被...阻止",
+        "piiRedacted": "个人身份信息已编辑",
+        "sessionId": "会话 ID",
+        "endUser": "终端用户",
+        "tags": "Tags",
+        "auxiliary": "辅助请求"
+      },
+      "errorMessage": "错误消息",
+      "eventCount": "{{count}} 个事件",
+      "eventCount_other": "{{count}} 个事件",
+      "noTrace": "无可用跟踪。跟踪数据仅为新调用捕获。",
+      "compactor": {
+        "outcome": "结果",
+        "model": "模型",
+        "window": "上下文窗口",
+        "target": "目标",
+        "tokens": "Token 前 → 后",
+        "cacheRewrite": "缓存重写",
+        "step": "步骤",
+        "noSteps": "未运行任何压缩步骤。",
+        "summaryModel": "摘要模型",
+        "summaryCost": "摘要成本",
+        "summaryCached": "已缓存"
+      },
+      "cacheSwitch": {
+        "from": "上一个模型",
+        "context": "切换前缓存的上下文",
+        "rewritten": "重新写入的令牌",
+        "cost": "切换成本",
+        "reason": "原因",
+        "reasonModelChange": "会话在缓存有效期内切换到了另一个模型。",
+        "unknown": "不可用"
+      },
+      "noPermission": "您无权查看调用。"
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分类器",
+        "title": "标题",
+        "summary": "摘要",
+        "other": "其他"
+      },
+      "badge": "辅助：{{kind}}",
+      "badgeHint": "编程客户端在您的工作之外发送的辅助性任务"
     },
     "quota": {
       "title": "配额模型消耗",
@@ -3685,64 +3870,97 @@
       },
       "onlyUnclassified": "消耗量未知。使用了已删除模型或连接的调用：{{count}}。"
     },
-    "record": {
-      "back": "返回",
-      "title": "调用详情",
-      "notFoundTitle": "未找到记录",
-      "notFoundBody": "无法加载使用记录 {{id}}。",
-      "errors": {
-        "loadFailed": "未能加载记录"
+    "summary": {
+      "title": "调用摘要",
+      "rows": {
+        "request": "请求",
+        "decision": "决策",
+        "response": "响应",
+        "cost": "成本与节省",
+        "parent": "所属"
       },
-      "sections": {
-        "identity": "标识",
-        "tokensUnknown": "不适用",
-        "tokensAndCost": "令牌和成本",
-        "performanceAndOutcome": "性能和结果",
-        "traceLog": "跟踪日志",
-        "compactor": "Compactor"
+      "notRecorded": "未记录",
+      "askedFor": "请求的模型",
+      "askedNone": "未指定模型",
+      "auto": "由路由器选择模型",
+      "messages": "消息",
+      "tools": "工具",
+      "maxOutput": "最大输出",
+      "thinking": "推理",
+      "inputProvider": "输入令牌(由提供商统计)",
+      "fromCache": "其中来自缓存",
+      "estimateBefore": "优化器之前的 Routerly 估算",
+      "estimateAfterOptimizers": "优化器之后的 Routerly 估算",
+      "estimateAfterCompactor": "压缩器之后的 Routerly 估算",
+      "served": "已服务",
+      "differs": "与请求的模型({{model}})不同",
+      "reason": {
+        "exception": "例外规则把调用发到了这里",
+        "client_model_required": "客户端指定了此模型,路由器要求使用",
+        "tool_loop_model_kept": "保留了进行中的工具循环所用的模型",
+        "single_candidate": "唯一能够应答的模型",
+        "experiment": "由实验选择",
+        "orchestrator": "由编排器选择",
+        "ranking_decision_model": "由决策模型选择",
+        "policy": "由 {{policy}} 策略决定",
+        "tie": "策略之间持平,由路由器裁定",
+        "selector": "由模型选择器选择",
+        "fallback_after_error": "上一个模型出错后的备用",
+        "not_recorded": "决策未记录(调用写入于路由跟踪之前)"
       },
-      "fields": {
-        "recordId": "记录ID",
-        "router": "路由器",
-        "token": "令牌",
-        "model": "模型",
-        "callType": "调用类型",
-        "requestType": "请求类型",
-        "inputTokens": "输入令牌",
-        "outputTokens": "输出令牌",
-        "totalTokens": "总令牌",
-        "costUsd": "成本(美元)",
-        "costUnknown": "未知",
-        "latency": "延迟",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "结果",
-        "timestamp": "时间戳",
-        "guardrailTriggered": "防护栏已触发",
-        "blockedBy": "被...阻止",
-        "piiRedacted": "个人身份信息已编辑",
-        "sessionId": "会话 ID",
-        "endUser": "终端用户",
-        "tags": "Tags",
-        "routedBy": "路由方式"
+      "attempts": "尝试次数",
+      "tie": "并列的模型",
+      "applied": "调用设置",
+      "toolCalls": "工具调用",
+      "stopReason": "停止原因",
+      "providerTime": "提供商耗时",
+      "routingTime": "路由耗时(合计)",
+      "subscription": "订阅:按配额付费,无单次调用价格",
+      "costUnknown": "成本不可用",
+      "routingCost": "路由 {{cost}}",
+      "quotaAfter": "调用后的配额(整个账户)",
+      "resets": "{{at}} 重置",
+      "optimizersSaved": "优化器节省(估算)",
+      "optimizersCost": "优化器节省的成本(估算)",
+      "tokens": "令牌",
+      "compactorSaved": "压缩器节省(估算)",
+      "compactorWindow": "压缩器窗口",
+      "compactorWindowOf": "{{model}},{{window}} 令牌",
+      "compactorSummaryCost": "压缩器摘要成本",
+      "cacheRead": "从缓存读取",
+      "cacheSaved": "缓存节省(估算)",
+      "comparisonTitle": "与请求的模型比较",
+      "comparison": "相同令牌按 {{model}} 的价格(估算):{{cost}},{{delta}}({{percent}}%)",
+      "cheaper": "更少",
+      "dearer": "更多",
+      "gap": {
+        "auto": "由路由器选择模型,无可比较",
+        "same_model": "由请求的模型应答",
+        "subscription": "订阅调用没有可比较的价格",
+        "cost_unknown": "此调用的成本未知",
+        "tokens_unknown": "提供商未给出令牌数",
+        "not_answered": "调用未得到应答",
+        "requested_model_unknown": "请求的模型不在目录中",
+        "requested_model_unpriced": "请求的模型没有价格",
+        "not_comparable": "两个模型不可比较"
       },
-      "errorMessage": "错误消息",
-      "eventCount": "{{count}} 个事件",
-      "eventCount_other": "{{count}} 个事件",
-      "noTrace": "无可用跟踪。跟踪数据仅为新调用捕获。",
-      "routedByException": "Passthrough 例外",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "上下文窗口",
-        "target": "Target",
-        "tokens": "Token 前 → 后",
-        "cacheRewrite": "缓存重写",
-        "step": "Step",
-        "noSteps": "未运行任何压缩步骤。",
-        "summaryModel": "摘要模型",
-        "summaryCost": "摘要成本",
-        "summaryCached": "cached"
+      "ownCall": "Routerly 自身为客户端请求发起的调用。",
+      "openRequest": "打开请求",
+      "routingCalls": {
+        "purpose": "路由调用",
+        "tokens": "令牌 入 / 出",
+        "cost": "成本"
+      },
+      "stopReasons": {
+        "stop": "已完成",
+        "end_turn": "已完成",
+        "tool_calls": "调用了工具",
+        "tool_use": "调用了工具",
+        "max_tokens": "达到输出上限",
+        "length": "达到输出上限",
+        "content_filter": "被内容过滤器停止",
+        "refusal": "已拒绝",
+        "stop_sequence": "达到停止序列"
       }
     }
   },
@@ -3786,6 +4004,8 @@
       "gateway": "网关",
       "anonymous": "匿名",
       "byUser": "个人令牌",
+      "cacheSwitch": "模型切换",
+      "cacheSwitchHint": "此次调用将会话切换到了另一个模型：{{model}} 上缓存的上下文被重新写入。",
       "quotaFallback": "配额回退"
     },
     "event": {
@@ -4327,7 +4547,8 @@
     "reason": {
       "client_kept": "保留客户端值",
       "unsupported": "模型不支持",
-      "invalid": "无效值"
+      "invalid": "无效值",
+      "tools_unsupported": "该模型在使用工具时不接受 effort"
     },
     "trace": {
       "title": "调用配置",
@@ -4347,7 +4568,8 @@
       "no": "否",
       "policyStatus": {
         "failed": "失败",
-        "timeout": "超时"
+        "timeout": "超时",
+        "skipped": "已跳过（辅助请求）"
       },
       "policyWeight": "权重 {{weight}}",
       "fallback": "没有策略给出答案：使用了基于输入令牌的层级。",

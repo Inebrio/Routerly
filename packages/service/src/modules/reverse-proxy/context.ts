@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
 import type { ToolLoopState } from '../routing/routingMemoryStore.js'
 import type {
+  AuxiliaryKind,
   ChatCompletionRequest,
   CompactorCallStat,
   Message,
@@ -15,6 +16,7 @@ import type { PlaceholderMap } from '../pii/reversible.js'
 import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { ConversationTurn } from '../routing/conversationCache.js'
 import type { ExhaustionLog } from './exhaustion.js'
 import type { RequestToken } from '../auth/request-token.js'
 import type { PendingSentPrefix } from '../optimizers/cache-prefix.js'
@@ -47,6 +49,9 @@ export interface ProxyContext {
   /** Token the request authenticated with, with its experiment attribution when it has one (ROUT-1121). */
   token?: RequestToken
 
+  /** Turn of this client request (`turnTaskId`), computed once from the request as received; every usage record of a client call carries it. */
+  taskId?: string
+
   // trace
   traceId: string
   /**
@@ -66,6 +71,8 @@ export interface ProxyContext {
   /** Phase currently being walked, stamped by runProxy so emitters need not repeat it. */
   phase?: string
   conversationId?: string
+  /** Set at ingress on an accessory request (ROUT-1110); absent = work. */
+  auxiliary?: AuxiliaryKind
 
   // request views
   original: unknown                 // raw parsed client body, verbatim
@@ -98,6 +105,8 @@ export interface ProxyContext {
   skipAttempt?: string | undefined
   /** Pristine `messages` of the request, cloned by `compactor.apply` before its first rewrite and restored before every later attempt. */
   compactorSnapshot?: { messages: Message[] }
+  /** Conversation the request belongs to, read at routing time (ROUT-1108); the usage record of the answered call settles it. */
+  conversationTurn?: ConversationTurn
   /** What `compactor.apply` did to the current attempt (the last attempt's wins); threaded into the usage record. Unset when it did not compact. */
   compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */

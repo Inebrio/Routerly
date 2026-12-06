@@ -16,6 +16,7 @@
 import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
+AuxiliaryKind,
   ChatCompletionRequest,
   ChatCompletionResponse,
   ModelConfig,
@@ -36,6 +37,7 @@ import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLim
 import { recordProviderQuota } from '../budget/provider-quota.js';
 import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
 import type { RequestToken } from '../auth/request-token.js';
+import { readCacheUsage, type CacheUsage } from '../../lib/cache-usage.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
@@ -52,6 +54,7 @@ import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
+import type { ConversationTurn } from '../routing/conversationCache.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
 import { toolUsageFlags } from '../routing/request-content.js';
@@ -65,7 +68,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy' | 'purpose'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'taskId' | 'auxiliary' | 'routingReserve' | 'routedBy' | 'purpose'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -78,7 +81,10 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
     ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
     ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+    ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
     ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
+    ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
     ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
@@ -97,6 +103,10 @@ export interface LLMCallContext {
   token?: RequestToken;
   callType: CallType;
   traceId?: string;
+  /** Turn of the client request; set on client calls only and stored on their usage record. */
+  taskId?: string;
+  /** Kind of the accessory request this call belongs to (ROUT-1110); only for calls made without a `traceId`. */
+  auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
   /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */
@@ -117,6 +127,8 @@ export interface LLMCallContext {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this attempt's request */
   compactor?: CompactorCallStat;
+  /** Conversation the request belongs to (ROUT-1108): settled by the usage record of the answered call. */
+  conversationTurn?: ConversationTurn;
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
   /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */
@@ -170,11 +182,11 @@ function callOptions(ctx: LLMCallContext, connectionId: string | undefined, sign
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
     onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
-    // Compat decisions of the provider profile (ROUT-1057) land in this call's trace, on the request panel.
-    onCompat: (e) => ctx.emit?.({
+    // Compat decisions of the provider profile (ROUT-1057, ROUT-1127) land in this call's trace, on the request panel.
+    onCompat: ({ kind, ...details }) => ctx.emit?.({
       panel: getPanels(ctx.callType).req,
-      message: 'compat:thinking-disabled',
-      details: { modelId: e.modelId, reason: e.reason },
+      message: `compat:${kind}`,
+      details,
     }),
   };
 }
@@ -587,12 +599,13 @@ export async function llmChat(
 
     const inputTokens = response.usage?.prompt_tokens ?? 0;
     const outputTokens = response.usage?.completion_tokens ?? 0;
-    const cachedTokens = response.usage?.prompt_tokens_details?.cached_tokens ?? 0;
+    // Only what the provider reported: an absent cache field stays absent (ROUT-1135).
+    const cache = readCacheUsage(response.usage);
+    const cachedTokens = cache.cachedInputTokens ?? 0;
     const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
     // Calculate costs
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const cacheCreationTokens = (response.usage as any)?.prompt_tokens_details?.cache_creation_tokens ?? 0;
+    const cacheCreationTokens = cache.cacheCreationInputTokens ?? 0;
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
     // ponytail: input/output splits below are display-only for the trace panel; the
     // authoritative total is calculateCost (single cost implementation, cache-creation aware).
@@ -613,7 +626,7 @@ export async function llmChat(
         // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
         ...(response.usage === undefined
           ? { tokensUnknown: true }
-          : { inputTokens, cachedInputTokens: cachedTokens, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
+          : { inputTokens, ...cache, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
         latencyMs,
         ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
         inputPerMillion: rates?.inputPerMillion,
@@ -630,8 +643,6 @@ export async function llmChat(
         : {}),
     });
 
-    const cachedInputTokens = cachedTokens;
-    const cacheCreationInputTokens = cacheCreationTokens;
     await trackUsage({
       ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
@@ -640,8 +651,7 @@ export async function llmChat(
       inputTokens,
       outputTokens,
       ...(response.usage === undefined ? { tokensUnknown: true } : {}),
-      ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
-      ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
+      ...cache,
       latencyMs,
       ttftMs: latencyMs,     // non-streaming: tutta la latenza ≡ TTFT
       outcome: 'success',
@@ -802,8 +812,7 @@ export async function llmStream(
   async function* makeGenerator(): AsyncGenerator<StreamChunk> {
     let inputTokens = 0;
     let outputTokens = 0;
-    let cachedInputTokens = 0;
-    let cacheCreationInputTokens = 0;
+    let cache: CacheUsage = {};
     let thinkingAccum = '';
     let thinkingEmitted = false;
     let contentAccum = '';
@@ -821,8 +830,7 @@ export async function llmStream(
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
-        cachedInputTokens = u.prompt_tokens_details?.cached_tokens ?? cachedInputTokens;
-        cacheCreationInputTokens = u.prompt_tokens_details?.cache_creation_tokens ?? cacheCreationInputTokens;
+        cache = { ...cache, ...readCacheUsage(u) };
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const delta = (chunk as any)?.choices?.[0]?.delta as any;
@@ -896,11 +904,11 @@ export async function llmStream(
         const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
         // Calculate costs
-        const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
+        const plainInput = inputTokens - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0);
         const rates = model.cost && ratesFor(model.cost, inputTokens);
         const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
         const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
 
         emit?.({
           panel: res,
@@ -913,7 +921,7 @@ export async function llmStream(
               ? { tokensUnknown: true }
               : {
                   inputTokens,
-                  cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+                  ...cache,
                   outputTokens,
                   tokensPerSec,
                   inputCostUsd,
@@ -936,7 +944,7 @@ export async function llmStream(
         ...callerUsageFields(ctx),
         routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
-        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
+        ...cache,
         outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
@@ -996,10 +1004,12 @@ export async function llmMessages(
     const response = await adapter.messages(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
     const latencyMs = Date.now() - t0;
 
-    const inputTokens = response.usage.input_tokens;
+    const cache = readCacheUsage(response.usage);
+    const cachedInputTokens = cache.cachedInputTokens ?? 0;
+    const cacheCreationInputTokens = cache.cacheCreationInputTokens ?? 0;
+    // The Anthropic shape reports the input outside the cache: the record counts all of it.
+    const inputTokens = response.usage.input_tokens + cachedInputTokens + cacheCreationInputTokens;
     const outputTokens = response.usage.output_tokens;
-    const cachedInputTokens = response.usage.cache_read_input_tokens ?? 0;
-    const cacheCreationInputTokens = response.usage.cache_creation_input_tokens ?? 0;
     const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
@@ -1017,7 +1027,7 @@ export async function llmMessages(
         ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
         ...outcome,
         inputTokens,
-        cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+        ...cache,
         outputTokens,
         latencyMs,
         ttftMs: latencyMs,
@@ -1037,8 +1047,7 @@ export async function llmMessages(
       model,
       inputTokens,
       outputTokens,
-      ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
-      ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
+      ...cache,
       latencyMs,
       ttftMs: latencyMs,
       outcome: 'success',

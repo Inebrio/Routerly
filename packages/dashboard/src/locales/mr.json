@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} कॉल किंमतीशिवाय, समाविष्ट नाहीत",
       "tokensUnknown_one": "{{count}} टोकन संख्येशिवायचा कॉल समाविष्ट नाही",
       "tokensUnknown_other": "{{count}} टोकन संख्येशिवायचे कॉल समाविष्ट नाहीत",
+      "cacheLine": "कॅश: {{read}} वाचले · {{written}} लिहिले · {{uncached}} कॅशबाहेर",
+      "cacheUnknown_one": "कॅश माहिती नसलेला {{count}} कॉल",
+      "cacheUnknown_other": "कॅश माहिती नसलेले {{count}} कॉल",
       "unknownCost": "या कॉलसाठी किंमत ज्ञात नाही",
       "savedVsAlways": "{{value}} बचाया गया ({{percent}}%) हमेशा {{model}} के विरुद्ध",
       "tokens": "Tokens",
@@ -202,7 +205,7 @@
         "tail-only": "फक्त नवीन संदेश",
         "moves-prefix": "प्रीफिक्स हलवते"
       },
-      "cacheHint": "प्रॉम्प्ट कॅशे असलेल्या मॉडेलवर, राउटर कॅशे पुन्हा लिहिण्याची परवानगी देत नाही तोपर्यंत प्रीफिक्स हलवणारे टप्पे वगळले जातात."
+      "cacheHint": "प्रॉम्प्ट कॅशे असलेल्या मॉडेलवर, राउटर कॅशे पुन्हा लिहिण्यास प्रतिबंध करतो तेव्हा उपसर्ग सरकवणारे टप्पे वगळले जातात."
     },
     "routingPolicies": {
       "title": "रूटिंग नीतियां",
@@ -212,6 +215,9 @@
       "removeIntent": "इरादे को हटाएं",
       "removeExample": "उदाहरण हटाएं",
       "routingModels": "रूटिंग मॉडल",
+      "llmReservesHint": "पहिले मॉडेल मुख्य आहे. बाकीचे राखीव आहेत; मुख्य मॉडेल अयशस्वी झाले, वापरता न येणारे उत्तर दिले किंवा खूप हळू असेल तर ते क्रमाने वापरून पाहिले जातात.",
+      "llmInherited": "मॉडेल आणि राखीव राउटरकडून येतात. या धोरणावर सेट करण्यासाठी येथे यादी बदला.",
+      "llmTimeoutRange": "500 ते 120000 दरम्यान मिलिसेकंदांची पूर्ण संख्या टाका.",
       "embeddingModels": "एम्बेडिंग मॉडल",
       "maxCompletionTokens": "अधिकतम समापन टोकन",
       "maxPromptChars": "अधिकतम प्रॉम्प्ट वर्ण",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "सदस्यता OAuth टोकन",
         "authFilePathLabel": "प्रमाणीकरण फाइल पथ",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (डिफॉल्ट)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "आपली Claude Pro/Max सदस्यता वापरा।",
         "anthropicRunCommandStep": "हे आदेश चलवा आणि ते प्रिंट करत असलेले टोकन कॉपी करा:",
         "anthropicPasteTokenStep": "टोकन खाली <em>सदस्यता OAuth टोकन</em> फील्डमध्ये पेस्ट करा।",
         "termsNote": "हे समाप्त झाल्यावर पुनरुत्पादित करा। प्रदाता वर्जनद्वारे गेटवे द्वारे सदस्यता वापर विरुद्ध असू शकते।",
         "openaiTitle": "Codex अ‍ॅपद्वारे आपली ChatGPT Plus/Pro सदस्यता वापरा।",
         "openaiLoginStep": "Codex डेस्कटॉप अ‍ॅपमध्ये आपल्या ChatGPT Plus/Pro खात्याने लॉग इन करा।",
-        "openaiAutoRefreshStep": "Routerly आपल्या प्रवेश टोकन <code>~/.codex/auth.json</code> वरून वाचते आणि स्वयंचलितपणे ताज्या करतो। कोणतीही हाताने कॉपी/पेस्ट आवश्यक नाही।",
-        "openaiAuthFilePathStep": "डिफॉल्ट वापरण्यासाठी <em>प्रमाणीकरण फाइल पथ</em> फील्ड रिक्त सोडा, किंवा आपल्या Codex अ‍ॅपने प्रमाणीकरण इतरत्र संचयित केल्यास कस्टम पथ प्रविष्ट करा।",
+        "openaiAutoRefreshStep": "कनेक्शन्स पानावरून तुमचे खाते जोडा: Routerly लॉगिन त्याच्या डेटा डिरेक्टरीत जतन करते आणि आपोआप नूतनीकरण करते. किंवा मार्गाद्वारे Codex <code>auth.json</code> आयात करा.",
+        "openaiAuthFilePathStep": "आयात करण्यासाठी Routerly होस्टवरील विद्यमान Codex लॉगिन फाइलचा <em>प्रमाणीकरण फाइल पथ</em> टाका.",
         "openaiTermsNote": "प्रदाता वर्जनद्वारे गेटवे द्वारे सदस्यता वापर विरुद्ध असू शकते।",
         "tokenWhitespace": "टोकनमध्ये आत स्पेस किंवा ओळ बदल आहे. ते काढून संपूर्ण टोकन पुन्हा पेस्ट करा."
       },
@@ -558,7 +564,25 @@
         "model": "मॉडेल",
         "steps": "पायऱ्या",
         "saved": "बचत",
-        "checks": "तपासण्या"
+        "checks": "तपासण्या",
+        "rules": "नियम",
+        "triggered": "सक्रिय झालेले",
+        "injected": "घातलेले",
+        "blockedBy": "रोखणारा",
+        "request": "विनंती",
+        "response": "प्रतिसाद",
+        "status": {
+          "blocked": "अडवले",
+          "error": "त्रुटी",
+          "incomplete": "अपूर्ण",
+          "ok": "OK"
+        },
+        "unknown": "अज्ञात",
+        "turn": "फेरी #{{n}}",
+        "attempts": "प्रयत्न: {{n}}",
+        "applied": "लागू",
+        "rolledBack": "मागे घेतले",
+        "skipped": "वगळले"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
@@ -573,22 +597,11 @@
       "cacheHit": "कॅश हिट",
       "ttlExtended": "TTL विस्तारित",
       "model": "Model",
-      "resolvedModel": "येथे सोडवले",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "कॅश मिस",
       "excludedByLimits": "मर्यादांद्वारे वगळले",
       "finalRanking": "अंतिम रँकिंग",
-      "toolLoop": {
-        "task": "कामाचा फिंगरप्रिंट",
-        "kept": "पायरी {{model}} वरच राहते.",
-        "releasedNoMemory": "या कामासाठी कोणतेही मॉडेल लक्षात ठेवलेले नाही (काही जतन नाही, किंवा 1 तासापेक्षा जास्त वापर नाही): पुन्हा रूट केले.",
-        "releasedNotEligible": "{{model}} सेवा देऊ शकत नाही (काढले, किंवा गोपनीयता, लवचिकता, मर्यादा किंवा किंमत मर्यादेमुळे वगळले): पुन्हा रूट केले.",
-        "releasedNoAnchor": "काम सुरू करणारा वापरकर्ता संदेश नाही: काहीही लक्षात ठेवले जात नाही.",
-        "fallback": "{{pinned}} अयशस्वी झाले; {{served}} ने उत्तर दिले आणि काम त्याच्याकडे राहते.",
-        "failedError": "{{model}} ने त्रुटी परत केली.",
-        "failedBudget": "{{model}} ने त्याचे बजेट ओलांडले आहे."
-      },
       "noRankingData": "कोणताही रँकिंग डेटा नाही (रेकॉर्ड दूषित असू शकतो किंवा पुरानी आवृत्तीपासून)",
       "policyScores": "धोरण स्कोर",
       "weight": "weight {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "कैद केलेला मजकूर",
       "compactor": {
         "check": "COMPACTOR तपासणी",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "कॉम्पॅक्टर {{id}}",
+        "model": "मॉडेल",
+        "window": "विंडो",
+        "target": "लक्ष्य",
+        "estimated": "अंदाजित",
         "triggerTokens": "याच्या वर चालते (टोकन)",
         "cacheRewrite": "कॅशे पुनर्लेखन",
         "thinkingStripped": "विचार प्रक्रिया कापण्यात आलेली",
         "summaryModel": "सारांश मॉडेल",
         "summaryCost": "सारांश खर्च",
-        "cached": "cached"
+        "cached": "कॅश्ड"
       },
       "piiMasked": "PII मास्क केले (परत करण्यायोग्य)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "संदेश",
         "maxTokens": "कमाल टोकन",
         "temperature": "तापमान",
-        "cachedTokens": "कॅश केलेले टोकन",
         "inputCost": "इनपुट खर्च",
         "outputCost": "आउटपुट खर्च",
         "inputPerMillion": "प्रति दशलक्ष इनपुट किंमत",
@@ -721,13 +733,6 @@
         "cooldown": "मॉडेल विश्रांतीत आहे"
       },
       "providerError": "प्रदात्याचे उत्तर",
-      "compat": {
-        "title": "तर्क बंद केला",
-        "reason": {
-          "missing_reasoning": "टूल कॉल असलेल्या मागील टर्नचा तर्क परत पाठवायला नाही, म्हणून या कॉलसाठी तर्क मोड बंद आहे.",
-          "upstream_400_retry": "तर्क नसल्यामुळे प्रदात्याने विनंती नाकारली: तर्क मोड बंद ठेवून कॉल एकदा पुन्हा केला."
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly द्वारे मोजले",
         "demotesTitle": "शेवटला हलवलेले मॉडेल्स",
@@ -776,11 +781,50 @@
           "no_candidate": "या राउटरवर ओळखलेल्या इंटेंटचे कोणतेही मॉडेल सक्रिय नाही."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "निर्णय घेतला",
+        "unavailable": "कोणत्याही राउटिंग मॉडेलने वापरण्यायोग्य उत्तर दिले नाही: धोरणाने कृती केली नाही."
+      },
       "panel": {
         "routerRequest": "राउटर विनंती",
         "routerResponse": "राउटर प्रतिसाद",
         "modelRequest": "मॉडेल विनंती",
         "modelResponse": "मॉडेल प्रतिसाद"
+      },
+      "auxiliary": {
+        "title": "सहाय्यक विनंती",
+        "byHeader": "क्लायंटने विनंती वर्ग हेडरमध्ये ही घोषित केली.",
+        "bySignature": "तिच्या सिस्टम प्रॉम्प्टच्या सुरुवातीवरून ओळखली.",
+        "semanticSkipped": "चालले नाही: सहाय्यक विनंतीचा मजकूर कोणत्याही मॉडेलला पाठवला जात नाही."
+      },
+      "resolvedModel": "येथे सोडवले",
+      "toolLoop": {
+        "task": "कामाचा फिंगरप्रिंट",
+        "kept": "पायरी {{model}} वरच राहते.",
+        "releasedNoMemory": "या कामासाठी कोणतेही मॉडेल लक्षात ठेवलेले नाही (काही जतन नाही, किंवा 1 तासापेक्षा जास्त वापर नाही): पुन्हा रूट केले.",
+        "releasedNotEligible": "{{model}} सेवा देऊ शकत नाही (काढले, किंवा गोपनीयता, लवचिकता, मर्यादा किंवा किंमत मर्यादेमुळे वगळले): पुन्हा रूट केले.",
+        "releasedNoAnchor": "काम सुरू करणारा वापरकर्ता संदेश नाही: काहीही लक्षात ठेवले जात नाही.",
+        "fallback": "{{pinned}} अयशस्वी झाले; {{served}} ने उत्तर दिले आणि काम त्याच्याकडे राहते.",
+        "failedError": "{{model}} ने त्रुटी परत केली.",
+        "failedBudget": "{{model}} ने त्याचे बजेट ओलांडले आहे."
+      },
+      "compat": {
+        "title": "तर्क बंद केला",
+        "reason": {
+          "missing_reasoning": "टूल कॉल असलेल्या मागील टर्नचा तर्क परत पाठवायला नाही, म्हणून या कॉलसाठी तर्क मोड बंद आहे.",
+          "upstream_400_retry": "तर्क नसल्यामुळे प्रदात्याने विनंती नाकारली: तर्क मोड बंद ठेवून कॉल एकदा पुन्हा केला."
+        },
+        "effort": {
+          "title": "प्रयत्न समायोजित केला",
+          "requested": "मागितलेला प्रयत्न",
+          "sent": "पाठवलेला प्रयत्न",
+          "none": "मागितला नाही",
+          "removed": "काहीही नाही (फील्ड काढले)"
+        },
+        "effortReason": {
+          "tools_unsupported": "टूल असलेल्या विनंतीत मॉडेल तर्क प्रयत्न स्वीकारत नाही.",
+          "upstream_400_retry": "प्रदात्याने तर्क प्रयत्नासह टूल नाकारले: कॉल प्रयत्न none सह एकदा पुन्हा केला."
+        }
       },
       "optimizerCache": {
         "title": "प्रॉम्प्ट कॅशे",
@@ -790,11 +834,16 @@
         },
         "reused": "पूर्वीप्रमाणे पाठवलेले संदेश",
         "fresh": "नवीन संदेश",
-        "mayBeLost": "हा राउटर कॅशे पुन्हा लिहिण्याची परवानगी देतो: कॅशे केलेले प्रीफिक्स गमावू शकते."
+        "mayBeLost": "हा राउटर कॅशे पुन्हा लिहिण्यास प्रतिबंध करत नाही: कॅशे केलेला उपसर्ग गमावू शकतो."
       },
       "optimizerReason": {
         "prompt-cache": "प्रॉम्प्ट कॅशे टिकवण्यासाठी वगळले: हा टप्पा संभाषणाची सुरुवात पुन्हा लिहितो.",
-        "no-new-messages": "नवीन संदेश नाहीत: सर्व काही आधीच पाठवले होते."
+        "no-new-messages": "नवीन संदेश नाहीत: सर्व काही आधीच पाठवले होते.",
+        "disabled": "टप्पा बंद आहे.",
+        "not-registered": "हा ऑप्टिमायझर या आवृत्तीत उपलब्ध नाही.",
+        "unsupported-request": "या विनंतीत टप्प्याला काम करण्यासारखे काही नाही.",
+        "safety-gate": "निकालाने खूप जास्त काढले, म्हणून मूळ ठेवले.",
+        "invalid-result": "निकाल वैध नव्हता, म्हणून मूळ ठेवले."
       },
       "promotionGuard": {
         "title": "बढती नाही",
@@ -823,6 +872,37 @@
           "abort": "येथेच थांबा",
           "exhausted": "वापरण्यासाठी दुसरे मॉडेल नाही"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "लागू",
+        "unchanged": "बदल नाही",
+        "skipped": "वगळले",
+        "rolled-back": "मागे घेतले"
+      },
+      "compactorOutcome": {
+        "fits": "मावते",
+        "compacted": "कॉम्पॅक्ट केले",
+        "target-missed": "लक्ष्य साध्य नाही",
+        "unchecked": "तपासले नाही",
+        "disabled": "तपासणी बंद",
+        "noop": "काही बदल नाही",
+        "skipped-class": "वर्गामुळे वगळले",
+        "failed": "अयशस्वी",
+        "applied": "लागू",
+        "skipped": "वगळले"
+      },
+      "compactorReason": {
+        "last-candidate": "यानंतर कोणताही उमेदवार उरत नाही, म्हणून विनंती आहे तशी पाठवली जाते.",
+        "exceeds-context-window": "विनंती या मॉडेलच्या कॉन्टेक्स्ट विंडोत मावत नाही, म्हणून पुढचा उमेदवार वापरला जातो.",
+        "no-context-window": "या मॉडेलची कॉन्टेक्स्ट विंडो जाहीर केलेली नाही.",
+        "over-window": "कॉम्पॅक्शननंतरही कॉन्टेक्स्ट विंडोपेक्षा जास्त आहे.",
+        "disabled": "धोरण बंद आहे.",
+        "not-implemented": "हे धोरण या आवृत्तीत उपलब्ध नाही.",
+        "no-gain": "निकाल लहान झाला नाही, म्हणून टाकून दिला.",
+        "summary-model-not-configured": "कोणतेही सारांश मॉडेल निवडलेले नाही.",
+        "summary-timeout": "सारांश मॉडेलने वेळेत उत्तर दिले नाही.",
+        "empty-summary": "सारांश मॉडेलने रिकामा सारांश परत केला.",
+        "no-valid-splice": "सारांश संभाषणात ठेवता आला नाही."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +992,11 @@
       "output-tokens": "प्रति मिनिट आउटपुट टोकन",
       "input-tokens": "प्रति मिनिट इनपुट टोकन",
       "unified-7d": "साप्ताहिक (7 दिवस)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "कॅशे वाचवण्यासाठी प्रॉम्प्ट कॅशे असलेल्या मॉडेलवर वगळलेले टप्पे: {{count}}.",
+      "unavailable": "कॅशे संरक्षणाची स्थिती उपलब्ध नाही.",
+      "settingsLink": "राउटरच्या कॅशे सेटिंग्ज"
     }
   },
   "profile": {
@@ -2034,13 +2119,6 @@
         "keepModelInToolLoop": "टूल वापरताना एकसारखे मॉडेल",
         "keepModelInToolLoopHint": "कामातील टूल पायऱ्या सर्व प्रोटोकॉलवर एकाच मॉडेलवर राहतात, त्यामुळे त्याचा प्रॉम्प्ट कॅश टिकतो. बंद: प्रत्येक पायरी पुन्हा रूट होते.",
         "keepModelInToolLoopToggle": "कामाच्या प्रत्येक टूल पायरीसाठी समान मॉडेल ठेवा",
-        "allowCacheRewrites": "संभाषणाचा कॅश केलेला भाग पुन्हा लिहिण्याची परवानगी द्या",
-        "allowCacheRewritesHint": "ऑप्टिमायझर आणि कंप्रेसर संभाषणाचा तो भाग पुन्हा लिहू शकतात जो प्रॉम्प्ट कॅश असलेल्या प्रदात्याला आधीच पाठवला आहे. पुन्हा लिहिल्याने कॅश तुटते, त्यामुळे पुढील विनंती त्या भागासाठी पूर्ण किंमत देते. बंद: तो भाग कधीच पुन्हा लिहिला जात नाही. ऑप्टिमायझरची परवानगी लागते.",
-        "allowCacheRewritesToggle": "कॅश केलेला भाग पुन्हा लिहिण्याची परवानगी द्या",
-        "allowCacheRewritesNoPermission": "हे बदलण्यासाठी optimizers:manage परवानगी लागते.",
-        "allowCostlierModels": "महागडे मॉडेल परवानगी द्या",
-        "allowCostlierModelsHint": "राउटर क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल देऊ शकतो. बंद: मागितलेल्यापेक्षा महागडे मॉडेल कधीच देत नाही.",
-        "allowCostlierModelsToggle": "महागडे मॉडेल देण्याची परवानगी द्या",
         "notificationChannels": "सूचना चॅनेल",
         "notificationChannelsHint": "या router च्या इव्हेंट्सना जागतिक चॅनेलशिवाय या चॅनेल्सना देखील पाठवा.",
         "saveChanges": "बदल सेव्ह करा",
@@ -2057,7 +2135,14 @@
         "quotaAlertHint": "कोटा मॉडेलवरील टोकन मर्यादा ओलांडल्यावर प्रत्येक UTC तासात एकदा सूचित करते.",
         "quotaAlertToggle": "मर्यादेवर सूचित करा",
         "quotaAlertTokens": "प्रति तास टोकन",
-        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1."
+        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1.",
+        "inhibitCacheRewrites": "संभाषणाचा कॅशे केलेला भाग",
+        "inhibitCacheRewritesHint": "चालू: ऑप्टिमायझर आणि कॉम्पॅक्टर आधी पाठवलेला भाग न बदलता ठेवतात. बंद: ऑप्टिमायझर आणि कॉम्पॅक्टर प्रॉम्प्ट कॅशे असलेल्या पुरवठादाराला आधीच मिळालेले पुन्हा लिहू शकतात; गमावलेल्या कॅशेसाठी संपूर्ण कॉन्टेक्स्टवर इनपुट किमतीच्या 1.25 पटीने पुन्हा पैसे द्यावे लागतात.",
+        "inhibitCacheRewritesToggle": "कॅशे केलेला भाग पुन्हा लिहिण्यास प्रतिबंध करा",
+        "inhibitCacheRewritesNoPermission": "हे बदलण्यासाठी «{{permission}}» परवानगी हवी.",
+        "inhibitCostlierModels": "महागडे मॉडेल",
+        "inhibitCostlierModelsHint": "चालू: क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल, फॉलबॅकसह, वगळले जातात.",
+        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा"
       }
     },
     "orchestrator": {
@@ -2635,7 +2720,19 @@
       "oauth": {
         "unknown": "unknown",
         "accountExpires": "खाते: {{account}} — समाप्त {{expires}}",
-        "unknownError": "अज्ञात त्रुटी"
+        "unknownError": "अज्ञात त्रुटी",
+        "connectTitle": "तुमचे OpenAI खाते जोडा",
+        "connectDesc": "ज्या ChatGPT खात्याचे सदस्यत्व Routerly ने वापरावे त्या खात्याने साइन इन करा. क्रेडेंशियल्स Routerly च्या डेटा डिरेक्टरीत जतन होतात आणि आपोआप नूतनीकरण होतात. वापर OpenAI API मधून नव्हे तर ChatGPT सदस्यत्वाच्या कोट्यातून मोजला जातो.",
+        "connectButton": "खाते जोडा",
+        "reconnectButton": "खाते पुन्हा जोडा",
+        "openUrl": "हे पान उघडा आणि कोड टाका:",
+        "waiting": "परवानगीची प्रतीक्षा…",
+        "connected": "खाते जोडले गेले.",
+        "cancelLogin": "रद्द करा",
+        "retry": "पुन्हा प्रयत्न करा",
+        "failed": "लॉगिन {{status}}",
+        "importTitle": "विद्यमान Codex auth.json आयात करा (प्रगत)",
+        "importDesc": "Routerly होस्टवर आधीच असलेली Codex लॉगिन फाइल वापरा. फाइल जागेवरच वाचली आणि अद्ययावत केली जाते, त्यामुळे Routerly प्रक्रियेला ती वाचता व लिहिता आली पाहिजे; Routerly त्यातील टोकन नूतनीकरण करते, ज्यामुळे तीच फाइल वापरणारे Codex अॅप साइन आउट होऊ शकते."
       },
       "errors": {
         "notFound": "कनेक्शन आढळले नाही",
@@ -3585,7 +3682,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "कोणतेही सत्र",
         "endUserPlaceholder": "कोणताही अंतिम वापरकर्ता",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "सहाय्यक विनंत्या",
+        "workOnly": "फक्त काम",
+        "accessoryOnly": "फक्त सहाय्यक",
+        "cacheSwitch": "मॉडेल बदल",
+        "cacheSwitchOn": "फक्त मॉडेल बदल"
       },
       "caller": {
         "all": "All",
@@ -3616,7 +3718,9 @@
         "routerCallsHint": "Routerly रूटिंग ठरवण्यासाठी करत असलेले मॉडेल कॉल, रूट झालेल्या विनंत्या नव्हे",
         "guardrailCalls": "गार्डरेल कॉल्स",
         "blockedCalls": "अवरोधित कॉल्स",
-        "errors": "Errors"
+        "errors": "Errors",
+        "cacheSwitch": "मॉडेल बदल",
+        "cacheSwitchRewritten": "कॅशमध्ये पुन्हा लिहिलेले {{tokens}} टोकन"
       },
       "table": {
         "rank": "Rank",
@@ -3647,6 +3751,87 @@
         "totalRecords": "({{count}} एकूण रेकॉर्ड्स)"
       },
       "mcpNote": "MCP कॉलना टोकन किंवा खर्च नसतो: एकूण आकडे आणि तक्ते फक्त मॉडेल कॉलचे आहेत."
+    },
+    "record": {
+      "back": "Back",
+      "title": "कॉल तपशील",
+      "notFoundTitle": "रेकॉर्ड आढळले नाही",
+      "notFoundBody": "वापर रेकॉर्ड {{id}} लोड केले जाऊ शकले नाही।",
+      "errors": {
+        "loadFailed": "रेकॉर्ड लोड करणे अयशस्वी"
+      },
+      "sections": {
+        "tokensUnknown": "उपलब्ध नाही",
+        "traceLog": "ट्रेस लॉग",
+        "compactor": "Compactor",
+        "cacheSwitch": "मॉडेल बदल",
+        "details": "तपशील"
+      },
+      "fields": {
+        "recordId": "रेकॉर्ड ID",
+        "router": "Router",
+        "token": "Token",
+        "model": "Model",
+        "callType": "कॉल प्रकार",
+        "requestType": "विनंती प्रकार",
+        "inputTokens": "इनपुट टोकन्स",
+        "cacheRead": "कॅशमधून वाचलेले टोकन",
+        "cacheWrite": "कॅशमध्ये लिहिलेले टोकन",
+        "uncachedInput": "कॅशबाहेरील इनपुट टोकन",
+        "outputTokens": "आउटपुट टोकन्स",
+        "totalTokens": "एकूण टोकन्स",
+        "costUsd": "खर्च (USD)",
+        "costUnknown": "Unknown",
+        "latency": "Latency",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Outcome",
+        "timestamp": "Timestamp",
+        "guardrailTriggered": "गार्डरेल ट्रिगर केले गेले",
+        "blockedBy": "ब्लॉक केले गेले",
+        "piiRedacted": "PII रिडॅक्ट केले गेले",
+        "sessionId": "सत्र आयडी",
+        "endUser": "अंतिम वापरकर्ता",
+        "tags": "Tags",
+        "auxiliary": "सहाय्यक विनंती"
+      },
+      "errorMessage": "त्रुटी संदेश",
+      "eventCount": "{{count}} event",
+      "eventCount_other": "{{count}} events",
+      "noTrace": "कोणतेही ट्रेस उपलब्ध नाही. ट्रेस डेटा फक्त नवीन कॉल्ससाठी कॅप्चर केला जातो।",
+      "compactor": {
+        "outcome": "परिणाम",
+        "model": "मॉडेल",
+        "window": "संदर्भ विंडो",
+        "target": "लक्ष्य",
+        "tokens": "आधीचे → नंतरचे टोकन्स",
+        "cacheRewrite": "कॅशे पुनर्लेखन",
+        "step": "टप्पा",
+        "noSteps": "कोणताही संकुचितरण टप्पा चालू झाला नाही.",
+        "summaryModel": "सारांश मॉडेल",
+        "summaryCost": "सारांश किंमत",
+        "summaryCached": "कॅश्ड"
+      },
+      "cacheSwitch": {
+        "from": "मागील मॉडेल",
+        "context": "आधी कॅश केलेला संदर्भ",
+        "rewritten": "पुन्हा लिहिलेले टोकन",
+        "cost": "बदलाचा खर्च",
+        "reason": "कारण",
+        "reasonModelChange": "कॅशच्या आयुष्यात संभाषण दुसऱ्या मॉडेलवर गेले.",
+        "unknown": "उपलब्ध नाही"
+      },
+      "noPermission": "कॉल पाहण्याची तुम्हाला परवानगी नाही."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "वर्गीकारक",
+        "title": "शीर्षक",
+        "summary": "सारांश",
+        "other": "इतर"
+      },
+      "badge": "सहाय्यक: {{kind}}",
+      "badgeHint": "कोडिंग क्लायंट तुमच्या कामासोबत पाठवतो ती किरकोळ कामे"
     },
     "quota": {
       "title": "कोटा मॉडेलचा वापर",
@@ -3685,64 +3870,97 @@
       },
       "onlyUnclassified": "वापर अज्ञात आहे. हटवलेले मॉडेल किंवा कनेक्शन वापरणारे कॉल: {{count}}."
     },
-    "record": {
-      "back": "Back",
-      "title": "कॉल तपशील",
-      "notFoundTitle": "रेकॉर्ड आढळले नाही",
-      "notFoundBody": "वापर रेकॉर्ड {{id}} लोड केले जाऊ शकले नाही।",
-      "errors": {
-        "loadFailed": "रेकॉर्ड लोड करणे अयशस्वी"
+    "summary": {
+      "title": "कॉलचा सारांश",
+      "rows": {
+        "request": "विनंती",
+        "decision": "निर्णय",
+        "response": "प्रतिसाद",
+        "cost": "खर्च आणि बचत",
+        "parent": "याचा भाग"
       },
-      "sections": {
-        "identity": "Identity",
-        "tokensUnknown": "उपलब्ध नाही",
-        "tokensAndCost": "टोकन्स आणि खर्च",
-        "performanceAndOutcome": "कार्यक्षमता आणि परिणाम",
-        "traceLog": "ट्रेस लॉग",
-        "compactor": "Compactor"
+      "notRecorded": "नोंदवलेले नाही",
+      "askedFor": "मागितलेले",
+      "askedNone": "कोणताही मॉडेल मागितला नाही",
+      "auto": "राउटरने मॉडेल निवडला",
+      "messages": "संदेश",
+      "tools": "टूल्स",
+      "maxOutput": "कमाल आउटपुट",
+      "thinking": "तर्क",
+      "inputProvider": "इनपुट टोकन (प्रदात्याने मोजलेले)",
+      "fromCache": "त्यापैकी कॅशमधून",
+      "estimateBefore": "optimizers आधी Routerly चा अंदाज",
+      "estimateAfterOptimizers": "optimizers नंतर Routerly चा अंदाज",
+      "estimateAfterCompactor": "compactor नंतर Routerly चा अंदाज",
+      "served": "सेवा दिली",
+      "differs": "मागितलेल्या मॉडेलपेक्षा ({{model}}) वेगळा",
+      "reason": {
+        "exception": "अपवाद नियमाने कॉल येथे पाठवला",
+        "client_model_required": "क्लायंटने हा मॉडेल सांगितला आणि राउटर तो आवश्यक करतो",
+        "tool_loop_model_kept": "चालू टूल लूपचा मॉडेल कायम ठेवला",
+        "single_candidate": "उत्तर देऊ शकणारा एकमेव मॉडेल",
+        "experiment": "प्रयोगाने निवडला",
+        "orchestrator": "ऑर्केस्ट्रेटरने निवडला",
+        "ranking_decision_model": "निर्णय मॉडेलने निवडला",
+        "policy": "{{policy}} धोरणाने ठरवले",
+        "tie": "धोरणांमध्ये बरोबरी, राउटरने सोडवली",
+        "selector": "मॉडेल निवडकर्त्याने निवडला",
+        "fallback_after_error": "मागील मॉडेलच्या त्रुटीनंतर पर्याय",
+        "not_recorded": "निर्णय नोंदवलेला नाही (रूटिंग ट्रेसपूर्वी लिहिलेला कॉल)"
       },
-      "fields": {
-        "recordId": "रेकॉर्ड ID",
-        "router": "Router",
-        "token": "Token",
-        "model": "Model",
-        "callType": "कॉल प्रकार",
-        "requestType": "विनंती प्रकार",
-        "inputTokens": "इनपुट टोकन्स",
-        "outputTokens": "आउटपुट टोकन्स",
-        "totalTokens": "एकूण टोकन्स",
-        "costUsd": "खर्च (USD)",
-        "costUnknown": "Unknown",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Outcome",
-        "timestamp": "Timestamp",
-        "guardrailTriggered": "गार्डरेल ट्रिगर केले गेले",
-        "blockedBy": "ब्लॉक केले गेले",
-        "piiRedacted": "PII रिडॅक्ट केले गेले",
-        "sessionId": "सत्र आयडी",
-        "endUser": "अंतिम वापरकर्ता",
-        "tags": "Tags",
-        "routedBy": "रूट केले"
+      "attempts": "प्रयत्न",
+      "tie": "बरोबरीचे मॉडेल",
+      "applied": "कॉलची सेटिंग्ज",
+      "toolCalls": "टूल कॉल",
+      "stopReason": "थांबण्याचे कारण",
+      "providerTime": "प्रदात्याचा वेळ",
+      "routingTime": "रूटिंग वेळ (बेरीज)",
+      "subscription": "सदस्यता: कोट्यातून पैसे, प्रति कॉल किंमत नाही",
+      "costUnknown": "खर्च उपलब्ध नाही",
+      "routingCost": "रूटिंग {{cost}}",
+      "quotaAfter": "कॉलनंतर कोटा (संपूर्ण खाते)",
+      "resets": "{{at}} रीसेट होईल",
+      "optimizersSaved": "optimizers ची बचत (अंदाज)",
+      "optimizersCost": "optimizers ने वाचवलेला खर्च (अंदाज)",
+      "tokens": "टोकन",
+      "compactorSaved": "compactor ची बचत (अंदाज)",
+      "compactorWindow": "compactor ची विंडो",
+      "compactorWindowOf": "{{model}}, {{window}} टोकन",
+      "compactorSummaryCost": "compactor सारांशाचा खर्च",
+      "cacheRead": "कॅशमधून वाचले",
+      "cacheSaved": "कॅशची बचत (अंदाज)",
+      "comparisonTitle": "मागितलेल्या मॉडेलशी तुलना",
+      "comparison": "तेच टोकन {{model}} च्या किमतीत (अंदाज): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "कमी",
+      "dearer": "जास्त",
+      "gap": {
+        "auto": "राउटरने मॉडेल निवडला, तुलना करण्यासारखे काही नाही",
+        "same_model": "मागितलेल्या मॉडेलने उत्तर दिले",
+        "subscription": "सदस्यता कॉलसाठी तुलना करण्यासारखी किंमत नाही",
+        "cost_unknown": "या कॉलचा खर्च अज्ञात आहे",
+        "tokens_unknown": "प्रदात्याने टोकन संख्या दिली नाही",
+        "not_answered": "कॉलला उत्तर मिळाले नाही",
+        "requested_model_unknown": "मागितलेला मॉडेल कॅटलॉगमध्ये नाही",
+        "requested_model_unpriced": "मागितलेल्या मॉडेलची किंमत नाही",
+        "not_comparable": "दोन्ही मॉडेल तुलनायोग्य नाहीत"
       },
-      "errorMessage": "त्रुटी संदेश",
-      "eventCount": "{{count}} event",
-      "eventCount_other": "{{count}} events",
-      "noTrace": "कोणतेही ट्रेस उपलब्ध नाही. ट्रेस डेटा फक्त नवीन कॉल्ससाठी कॅप्चर केला जातो।",
-      "routedByException": "Passthrough अपवाद",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "संदर्भ विंडो",
-        "target": "Target",
-        "tokens": "आधीचे → नंतरचे टोकन्स",
-        "cacheRewrite": "कॅशे पुनर्लेखन",
-        "step": "Step",
-        "noSteps": "कोणताही संकुचितरण टप्पा चालू झाला नाही.",
-        "summaryModel": "सारांश मॉडेल",
-        "summaryCost": "सारांश किंमत",
-        "summaryCached": "cached"
+      "ownCall": "क्लायंटच्या विनंतीसाठी Routerly ने स्वतः केलेला कॉल.",
+      "openRequest": "विनंती उघडा",
+      "routingCalls": {
+        "purpose": "रूटिंग कॉल",
+        "tokens": "टोकन आत / बाहेर",
+        "cost": "खर्च"
+      },
+      "stopReasons": {
+        "stop": "पूर्ण झाले",
+        "end_turn": "पूर्ण झाले",
+        "tool_calls": "टूल्स कॉल केले",
+        "tool_use": "टूल्स कॉल केले",
+        "max_tokens": "आउटपुट मर्यादा गाठली",
+        "length": "आउटपुट मर्यादा गाठली",
+        "content_filter": "कंटेंट फिल्टरने थांबवले",
+        "refusal": "नाकारले",
+        "stop_sequence": "थांबवण्याचा क्रम गाठला"
       }
     }
   },
@@ -3786,6 +4004,8 @@
       "gateway": "गेटवे",
       "anonymous": "अनामिक",
       "byUser": "वैयक्तिक टोकन",
+      "cacheSwitch": "मॉडेल बदल",
+      "cacheSwitchHint": "या कॉलने संभाषण दुसऱ्या मॉडेलवर हलवले: {{model}} वर कॅश केलेला संदर्भ पुन्हा लिहिला गेला.",
       "quotaFallback": "कोटाकडे वळण"
     },
     "event": {
@@ -4327,7 +4547,8 @@
     "reason": {
       "client_kept": "क्लायंटचे मूल्य ठेवले",
       "unsupported": "मॉडेलद्वारे समर्थित नाही",
-      "invalid": "अवैध मूल्य"
+      "invalid": "अवैध मूल्य",
+      "tools_unsupported": "मॉडेल टूल्ससोबत effort स्वीकारत नाही"
     },
     "trace": {
       "title": "कॉल कॉन्फिगरेशन",
@@ -4347,7 +4568,8 @@
       "no": "नाही",
       "policyStatus": {
         "failed": "अपयशी",
-        "timeout": "काळबाह्य"
+        "timeout": "काळबाह्य",
+        "skipped": "वगळले (सहाय्यक विनंती)"
       },
       "policyWeight": "वजन {{weight}}",
       "fallback": "कोणतेही धोरणाने उत्तर दिले नाही: इनपुट-टोकन स्तर वापरला गेला.",

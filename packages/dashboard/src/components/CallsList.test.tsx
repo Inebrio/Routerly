@@ -49,6 +49,49 @@ beforeEach(() => {
 });
 
 describe('CallsList', () => {
+  it('marks an accessory request, finished or in progress, and asks the service for the filter (ROUT-1110)', async () => {
+    const data = makeData();
+    (data.groups[0] as Record<string, unknown>).auxiliary = 'classifier';
+    data.inFlight = [{ traceId: 'live', timestamp: '2024-06-02T10:00:00Z', elapsedMs: 1, attempts: 0, stage: 'router:intake', auxiliary: 'title' }];
+    vi.mocked(getTimeline).mockResolvedValue(data as never);
+    renderPage({ auxiliary: 'only' });
+    await waitFor(() => expect(screen.getAllByTestId('auxiliary-badge').map(b => b.textContent)).toEqual(['Accessory: Title', 'Accessory: Classifier']));
+    expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ auxiliary: 'only' });
+  });
+
+  it('labels a routing call made by a reserve model with its number (ROUT-1120)', async () => {
+    const groups = [{
+      id: 'tr8', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',
+      outcome: 'success', attempts: 0, fallback: false, correlated: true, cost: 0.001,
+      events: [ev({ id: 'rt1', kind: 'routing', modelId: 'deepseek/flash', routingReserve: 2, recordId: 'rec8' }), ev({ id: 'rt0', kind: 'routing', modelId: 'anthropic/haiku', recordId: 'rec7' })],
+    }];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage();
+    const badges = await screen.findAllByTestId('event-routing-reserve');
+    expect(badges.map(b => b.textContent)).toEqual(['reserve 2']);
+  });
+
+  it('marks a call that moved its conversation to another model and asks the list for those only (ROUT-1108)', async () => {
+    const groups = [{
+      id: 'tr9', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',
+      outcome: 'success', attempts: 1, fallback: false, correlated: true, cost: 0.01,
+      events: [ev({ id: 'c1', final: true, modelId: 'anthropic/claude', recordId: 'rec9', cacheSwitch: { fromModel: 'openai/gpt-4o', contextTokens: 4000, rewrittenTokens: 4000, cost: 0.01, reason: 'model_change' } })],
+    }];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage({ cacheSwitch: true });
+    const badge = await screen.findByTestId('event-cache-switch');
+    expect(badge.textContent).toBe('Model change');
+    expect(badge.getAttribute('title')).toContain('openai/gpt-4o');
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ cacheSwitch: 'true' });
+  });
+
+  it('does not add the cache switch filter unless asked', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('timeline-group')).toHaveLength(2));
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).not.toHaveProperty('cacheSwitch');
+  });
+
   it('renders groups with router name, fallback and not-correlated markers, null cost as an em dash', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();

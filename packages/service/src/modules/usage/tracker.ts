@@ -1,14 +1,15 @@
-import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
 import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
-import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, getTraceAuxiliary, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import { quotaReadSince } from '../budget/provider-quota.js';
 import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
+import { cacheSwitchOf, settleConversationTurn, type ConversationTurn } from '../routing/conversationCache.js';
 
 export interface TrackUsageParams {
   routerId: string;
@@ -20,10 +21,12 @@ export interface TrackUsageParams {
   /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
   tokensUnknown?: boolean;
   outputTokens: number;
-  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
+  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate). Pass it only when the provider reported it, 0 included. */
   cachedInputTokens?: number;
-  /** Input tokens written to prompt cache — Anthropic only (billed at cacheWritePerMillion rate) */
+  /** Input tokens written to prompt cache (billed at cacheWritePerMillion rate). Same presence rule. */
   cacheCreationInputTokens?: number;
+  /** Turn of a client call (`turnTaskId`); absent on internal calls. */
+  taskId?: string;
   latencyMs: number;
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
@@ -40,6 +43,8 @@ export interface TrackUsageParams {
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to; only needed on calls without a `traceId`, where the trace cannot tell. */
+  auxiliary?: AuxiliaryKind;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
   /** Session identifier — groups related calls for cost attribution */
@@ -70,6 +75,8 @@ export interface TrackUsageParams {
   routedBy?: 'exception';
   /** Call configuration applied to this call (tier, applied, skipped); absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Conversation the call belongs to, read at routing time (ROUT-1108): remembers the model that cached its context and flags a cache miss caused by a model change. */
+  conversationTurn?: ConversationTurn;
   /** Kind of routing policy that made a routing call (ROUT-1102). Stored only when `callType` is `routing`. */
   purpose?: RoutingPurpose;
   /** The provider's stop value for the answer, when the lane gets one from the provider (ROUT-1102). */
@@ -117,6 +124,30 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.cacheCreationInputTokens,
     );
 
+  // Read before any await: the mark lives on the trace buffer (ROUT-1110).
+  const auxiliary = params.auxiliary ?? (params.traceId ? getTraceAuxiliary(params.traceId) : undefined);
+  // Conversation cache (ROUT-1108): a compacted history is forgotten, not remembered. Only an answered call counts.
+  const turn = params.conversationTurn;
+  // A compactor that ran and changed nothing left the history, and its cache, as they were.
+  const compacted = params.compactor?.steps.some(s => s.outcome === 'applied') === true;
+  const answered = params.outcome === 'success' && model !== undefined;
+  const cacheSwitch = turn && answered && !compacted
+    ? cacheSwitchOf(turn, {
+      model,
+      inputTokens: params.inputTokens,
+      cachedInputTokens: params.cachedInputTokens ?? 0,
+      cacheCreationInputTokens: params.cacheCreationInputTokens ?? 0,
+      tokensUnknown: params.tokensUnknown === true,
+    })
+    : undefined;
+  if (turn && answered) {
+    settleConversationTurn(turn, {
+      model: model.id,
+      cacheTokens: params.tokensUnknown ? 0 : (params.cachedInputTokens ?? 0) + (params.cacheCreationInputTokens ?? 0),
+      compacted,
+    });
+  }
+
   const record: UsageRecord = {
     id: uuidv4(),
     timestamp: new Date().toISOString(),
@@ -125,8 +156,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
     ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
-    ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
-    ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.cachedInputTokens !== undefined && !params.tokensUnknown ? { cachedInputTokens: params.cachedInputTokens } : {}),
+    ...(params.cacheCreationInputTokens !== undefined && !params.tokensUnknown ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.taskId ? { taskId: params.taskId } : {}),
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
@@ -155,9 +187,11 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.compactor ? { compactor: params.compactor } : {}),
     ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(auxiliary ? { auxiliary } : {}),
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
+    ...(cacheSwitch ? { cacheSwitch } : {}),
     ...(billing ? { billing } : {}),
     ...(billing && quota.length > 0 ? { quota } : {}),
     ...(params.purpose && params.callType === 'routing' ? { purpose: params.purpose } : {}),

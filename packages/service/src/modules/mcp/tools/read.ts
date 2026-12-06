@@ -1,3 +1,5 @@
+import { cacheTotals } from '@routerly/shared'
+import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import {
   CATALOG,
@@ -7,7 +9,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -22,6 +24,7 @@ import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
+import { buildCallSummary } from '../../usage/call-summary.js'
 import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
@@ -223,35 +226,75 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens and the input tokens served from the provider's prompt cache.",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' } },
+    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' }, auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] } },
     additionalProperties: false,
   },
   scope: 'read',
   permission: 'report:read',
   requires: USAGE_TRACKER,
   async handler(input, authCtx) {
-    const { routerId, windowHours = 24 } = (input ?? {}) as {
+    const { routerId, windowHours = 24, auxiliary } = (input ?? {}) as {
       routerId?: string
       windowHours?: number
+      auxiliary?: string
     }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    if (auxiliary !== undefined && !isAuxiliaryFilter(auxiliary)) {
+      return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_FILTERS.join(', ')}`)
+    }
 
     const since = Date.now() - windowHours * 3_600_000
     const records = await readUsageRecords({ sinceMs: since })
-    const scoped = records.filter((r) => r.routerId === resolved.router.id)
+    const inWindow = records.filter((r) => r.routerId === resolved.router.id)
+    const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
     return jsonResult({
       routerId: resolved.router.id,
       windowHours,
       count: scoped.length,
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
-      // Subset of inputTokens read from the provider's prompt cache (billed at the cache rate).
-      cachedInputTokens: scoped.reduce((s, r) => s + (r.cachedInputTokens ?? 0), 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      ...cacheTotals(scoped),
+      byAuxiliary: countAuxiliary(inWindow),
+      // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
+      cacheSwitch: cacheSwitchSummary(scoped),
+    })
+  },
+}
+
+/**
+ * get_call (ROUT-1103): the summary of one call, by record id or trace id. The same CallSummary as GET /api/usage/:id,
+ * with the essential record fields and no prompt, response or trace content. Limited to the token's routers: a call of
+ * another router is reported as not found.
+ */
+export const getCallTool: McpToolEntry = {
+  name: 'get_call',
+  description:
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx) {
+    const { id } = (input ?? {}) as { id?: string }
+    if (typeof id !== 'string' || id === '') return errorResult('id is required')
+    const reachable = new Set(authCtx.routers.map((r) => r.id))
+    const records = (await readUsageRecords()).filter((r) => reachable.has(r.routerId))
+    const record = records.find((r) => r.id === id) ?? records.find((r) => r.traceId === id)
+    if (!record) return errorResult(`Call not found: ${id}`)
+    const { id: recordId, timestamp, routerId, modelId, callType, outcome, traceId } = record
+    return jsonResult({
+      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}) },
+      summary: buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled()),
     })
   },
 }

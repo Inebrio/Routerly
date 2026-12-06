@@ -1,4 +1,4 @@
-import type { ModelConfig, RouterConfig } from '@routerly/shared';
+import type { AuxiliaryKind, ModelConfig, RouterConfig } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
@@ -10,7 +10,7 @@ import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
 import { deterministicSampling } from '../../provider/judge-sampling.js';
-import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
+import { stripSystemReminders, systemText, textOfContent, auxiliaryDigest } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 import { getResilienceStore } from '../../resilience/index.js';
 import { routingChain, timedBlock } from '../../resilience/routing.js';
@@ -81,13 +81,15 @@ function buildUserMessage(
   request: { messages?: { role: string; content: unknown }[]; system?: unknown },
   previousDecisions?: { model: string }[],
   maxChars?: number,
+  auxiliary?: AuxiliaryKind,
 ): string {
   const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
 
-  const systemContent = systemText(request) || undefined;
+  // An accessory request is described, never quoted: neither its system prompt nor its messages (ROUT-1110).
+  const systemContent = auxiliary ? undefined : systemText(request) || undefined;
 
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
-  let userContent = stripSystemReminders(textOfContent(lastUserMsg?.content));
+  let userContent = auxiliary ? auxiliaryDigest(request, auxiliary) : stripSystemReminders(textOfContent(lastUserMsg?.content));
 
   const history = previousDecisions && previousDecisions.length > 0
     ? `Previous routing decisions (most recent last):\n${previousDecisions
@@ -221,7 +223,7 @@ function clip(text: string): string {
   return text.length > 200 ? `${text.slice(0, 200)}…` : text;
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy, auxiliary }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -283,7 +285,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     previousDecisions = history.length > 0 ? history : undefined;
   }
 
-  const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars);
+  const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars, auxiliary);
   const systemPrompt = buildSystemPrompt(
     candidates.map(c => ({
       id: c.model.id as string,
@@ -449,7 +451,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       if (err instanceof BudgetExceededError) {
         log?.info({ modelId, reason: 'budget_exhausted' }, 'llm policy: skipping model');
         emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'budget exhausted' } });
-        record('skipped', undefined, 'budget_exhausted');
+        record('skipped', 'budget_exhausted');
       } else if (err instanceof PrivacyIneligibleError) {
         log?.info({ modelId, reason: 'privacy_ineligible' }, 'llm policy: skipping model');
         emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'privacy requirements not met' } });

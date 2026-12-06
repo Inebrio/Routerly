@@ -518,3 +518,235 @@ describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', 
     untouched()
   })
 })
+
+describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
+  const READ = 'get_router_routing'
+  const SET = 'set_routing_models'
+  const llm = (config: Record<string, unknown>, enabled = true) => ({ id: 'llm1', type: 'llm', enabled, config })
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'smart', name: 'smart', members: [], models: [{ modelId: 'openai/gpt-4o' }], tokens: [], routingModelId: 'openai/gpt-4o-mini', fallbackRoutingModelIds: ['old/reserve'], policies: [{ type: 'cheapest', enabled: true }, llm({ routingModelId: 'own/main' })] },
+      { id: 'off', name: 'off', members: [], models: [], tokens: [], policies: [llm({}, false)] },
+      { id: 'bound', name: 'bound', members: [], models: [], tokens: [], routingProfileId: 'balanced', policies: [llm({})] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    // The route checks that routing models are in the registry: these instances make the ids below real.
+    const instances = ['new/main', 'm/1', 'a/1', 'b/2'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
+    const read = (async (key: string) => key === 'routers' ? routers : key === 'instances' ? instances : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = (id: string) => routers.find((r) => r.id === id)!
+  const llmOf = (id: string) => ((stored(id).policies as Array<{ type: string; config: Record<string, unknown> }>).find((p) => p.type === 'llm')!).config
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s reads the effective routing with its source', async (name) => {
+    const res = await call(name, READ, { routerId: 'smart' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ routerId: 'smart', llmRouting: { model: 'own/main', fallbackModelIds: ['old/reserve'], source: 'policy' } })
+    expectNoSecrets(res.text)
+  })
+
+  it('shows a disabled llm policy as llmPolicy and no llmRouting', async () => {
+    const body = JSON.parse((await call('admin', READ, { routerId: 'off' })).text)
+    expect(body).not.toHaveProperty('llmRouting')
+    expect(body.llmPolicy).toMatchObject({ enabled: false, fallbackModelIds: [] })
+  })
+
+  it('the read is neither listed nor callable without router:read', async () => {
+    expect(await listed('blind')).not.toContain(READ)
+    expect((await call('blind', READ, { routerId: 'smart' })).text).toContain('router:read')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'smart', model: 'x/y' })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+
+  it.each(['admin-write', 'operator-write'])('%s with router:write sets model, reserves and timeout on the policy and audits', async (name) => {
+    expect(await listed(name)).toContain(SET)
+    const res = await call(name, SET, { routerId: 'smart', model: 'new/main', fallbackModelIds: ['a/1', 'b/2', 'a/1'], timeoutMs: 4000 })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'smart', enabled: true, model: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000, source: 'policy' })
+    expect(llmOf('smart')).toEqual({ routingModelId: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000 })
+    // The router default and the other policies stay as they were.
+    expect(stored('smart')).toMatchObject({ routingModelId: 'openai/gpt-4o-mini', fallbackRoutingModelIds: ['old/reserve'], policies: [{ type: 'cheapest' }, { type: 'llm' }] })
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('keeps what is not given, clears the reserves with [] and the timeout with null, and never switches the policy on', async () => {
+    await call('admin-write', SET, { routerId: 'off', model: 'm/1', timeoutMs: 2000 })
+    await call('admin-write', SET, { routerId: 'off', fallbackModelIds: [] })
+    expect(llmOf('off')).toEqual({ routingModelId: 'm/1', timeoutMs: 2000, fallbackModelIds: [] })
+    await call('admin-write', SET, { routerId: 'off', timeoutMs: null })
+    expect(llmOf('off')).toEqual({ routingModelId: 'm/1', fallbackModelIds: [] })
+    expect((stored('off').policies as Array<{ enabled: boolean }>)[0]!.enabled).toBe(false)
+  })
+
+  it.each([
+    [{ routerId: 'smart' }, 'Nothing was changed'],
+    [{ routerId: 'smart', model: '' }, 'model'],
+    [{ routerId: 'smart', fallbackModelIds: 'x' }, 'fallbackModelIds'],
+    [{ routerId: 'smart', timeoutMs: 100 }, 'between 500 and 120000'],
+    [{ routerId: 'support', model: 'x/y' }, 'no llm routing policy'],
+    [{ routerId: 'bound', model: 'x/y' }, 'routing profile balanced'],
+    [{ routerId: 'ghost', model: 'x/y' }, 'not accessible'],
+    [{ routerId: 'smart', model: 'unknown/model' }, 'not in the model registry'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
+describe('list_requests and get_request (ROUT-1097)', () => {
+  const iso = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 1, h, m)).toISOString()
+  const TRACE = [
+    { type: 'router:scores', scores: { 'openai/gpt-4o': 0.8, 'openai/gpt-4o-mini': 0.3 } },
+    { type: 'model:call', content: { messages: 'SECRET PROMPT TEXT' } },
+  ]
+  const rec = (id: string, over: Record<string, unknown> = {}) => ({
+    id, routerId: 'support', modelId: 'openai/gpt-4o', timestamp: iso(10), inputTokens: 100, outputTokens: 10, outcome: 'success',
+    cost: 0.01, latencyMs: 50, callType: 'completion', requestType: 'chat', ...over,
+  })
+  const usage = [
+    rec('a', { timestamp: iso(9), traceId: 't-a', trace: TRACE, cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, sessionId: 's1', endUserId: 'u1' }),
+    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1' }),
+    rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
+    rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
+    rec('d', { timestamp: iso(12) }),
+    rec('e', { timestamp: iso(13) }),
+  ]
+  const DAY = { from: '2026-12-01', to: '2026-12-01' }
+  const list = async (name: string, args: object = {}) => {
+    const res = await call(name, 'list_requests', { ...DAY, ...args })
+    return { ...res, body: res.isError ? null : JSON.parse(res.text) }
+  }
+  const ids = (b: { records: Array<{ id: string }> }) => b.records.map((r) => r.id)
+
+  beforeEach(() => {
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation((async (key: string) =>
+      key === 'usage' ? structuredClone(usage) : key === 'instances' ? [] : base(key as never)) as never)
+  })
+
+  it('lists newest first with the cache fields, unknown values as null and never a 0 cost', async () => {
+    const { body } = await list('viewer')
+    expect(ids(body)).toEqual(['e', 'd', 'c', 'b2', 'b', 'a'])
+    const byId = Object.fromEntries(body.records.map((r: { id: string }) => [r.id, r]))
+    expect(byId.a).toMatchObject({ cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, cost: 0.01, traceId: 't-a', uncachedInputTokens: 60 })
+    expect(byId.b).toMatchObject({ cost: null, cachedInputTokens: null, cacheCreationInputTokens: null, ttftMs: null, outcome: 'error' })
+    expect(byId.c.traceId).toBeNull()
+    expect(body.records[0]).not.toHaveProperty('trace')
+  })
+
+  it.each([
+    [{ routerId: 'research' }, ['c']],
+    [{ routerId: 'support', modelIds: ['openai/gpt-4o-mini'] }, ['b2', 'b']],
+    [{ tokenIds: ['rt1'] }, ['b']],
+    [{ callType: 'routing' }, ['b2']],
+    [{ requestType: 'embedding' }, ['c']],
+    [{ outcome: 'error' }, ['b']],
+    [{ sessionId: 's1' }, ['a']],
+    [{ endUserId: 'u1' }, ['a']],
+  ])('filters %j like the API', async (args, expected) => {
+    const { body } = await list('viewer', args)
+    expect(ids(body)).toEqual(expected)
+  })
+
+  it('reads an exact hour: a date-time without zone is UTC', async () => {
+    const { body } = await list('viewer', { from: '2026-12-01T10:00:00', to: '2026-12-01T10:59:59' })
+    expect(ids(body)).toEqual(['b2', 'b'])
+    expect(ids((await list('viewer', { from: '2026-12-01T10:00:00Z', to: '2026-12-01T10:30:30+00:00' })).body)).toEqual(['b'])
+  })
+
+  it('pages without a duplicate and returns an empty page past the end', async () => {
+    const seen: string[] = []
+    for (const page of [1, 2, 3]) seen.push(...ids((await list('viewer', { page, pageSize: 2 })).body))
+    expect(seen).toEqual(['e', 'd', 'c', 'b2', 'b', 'a'])
+    const past = (await list('viewer', { page: 4, pageSize: 2 })).body
+    expect(past.records).toEqual([])
+    expect(past.pagination).toMatchObject({ page: 4, totalPages: 3, totalRecords: 6 })
+  })
+
+  it('never shows a router the owner is not assigned to', async () => {
+    expect(ids((await list('assigned')).body)).toEqual(['c'])
+    const res = await list('assigned', { routerId: 'support' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('not found or not accessible')
+  })
+
+  it('refuses a malformed or inverted window', async () => {
+    expect((await list('viewer', { from: 'yesterday' })).text).toContain('from must be an ISO 8601')
+    expect((await list('viewer', { from: '2026-12-02', to: '2026-12-01' })).text).toContain('from must not be after to')
+  })
+
+  it.each(['admin', 'operator', 'viewer'])('%s lists and gets a request', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(['list_requests', 'get_request']))
+    expect((await call(name, 'get_request', { id: 'a' })).isError).toBe(false)
+  })
+
+  it.each(['list_requests', 'get_request'])('%s is neither listed nor callable without report:read', async (tool) => {
+    expect(await listed('blind')).not.toContain(tool)
+    expect((await call('blind', tool, { id: 'a' })).text).toContain('report:read')
+    expect(actions(`mcp:${tool}`)[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it('get_request by record id or traceId returns the trace with the router decision and all events of the request', async () => {
+    const one = JSON.parse((await call('viewer', 'get_request', { id: 'a' })).text)
+    expect(one.record.trace[0]).toMatchObject({ type: 'router:scores', scores: { 'openai/gpt-4o': 0.8 } })
+    expect(one).toMatchObject({ hasTrace: true, includeContent: false, contentReturned: false })
+    const byTrace = JSON.parse((await call('viewer', 'get_request', { id: 't-b' })).text)
+    expect(byTrace.record.id).toBe('b')
+    expect(byTrace.events.map((e: { recordId?: string }) => e.recordId).sort()).toEqual(['b', 'b2'])
+    expect(byTrace.record).toMatchObject({ cost: null })
+  })
+
+  it('declares a call without trace and answers a clear error for an unknown id', async () => {
+    const none = JSON.parse((await call('viewer', 'get_request', { id: 'c' })).text)
+    expect(none).toMatchObject({ hasTrace: false, record: { traceId: null } })
+    expect(none.note).toContain('No trace was captured')
+    const missing = await call('viewer', 'get_request', { id: 'nope' })
+    expect(missing).toMatchObject({ isError: true })
+    expect(missing.text).toContain('404')
+    expect((await call('viewer', 'get_request', { id: '..' })).isError).toBe(true)
+    expect((await call('assigned', 'get_request', { id: 'a' })).text).toContain('404')
+  })
+
+  it('leaves the captured text out by default, also for an admin, and writes no audit', async () => {
+    for (const args of [{ id: 'a' }, { id: 'a', includeContent: false }]) {
+      const res = await call('admin', 'get_request', args)
+      expect(res.text).not.toContain('SECRET PROMPT TEXT')
+    }
+    expect(actions('trace:content-view')).toEqual([])
+  })
+
+  it('a viewer asking for the text gets the trace without it and a reason', async () => {
+    const res = await call('viewer', 'get_request', { id: 'a', includeContent: true })
+    expect(res.text).not.toContain('SECRET PROMPT TEXT')
+    expect(JSON.parse(res.text)).toMatchObject({ includeContent: true, contentReturned: false, contentWithheld: "this token does not hold 'trace:read'" })
+    expect(actions('trace:content-view')).toEqual([])
+  })
+
+  it('an admin with includeContent sees the text and the view is audited; a token without trace:read does not', async () => {
+    const res = JSON.parse((await call('admin', 'get_request', { id: 'a', includeContent: true })).text)
+    expect(res.contentReturned).toBe(true)
+    expect(JSON.stringify(res.record.trace)).toContain('SECRET PROMPT TEXT')
+    expect(actions('trace:content-view')).toHaveLength(1)
+    // The timeline events never carry the text.
+    expect(JSON.stringify(res.events)).not.toContain('SECRET PROMPT TEXT')
+    const scoped = await call('admin-read', 'get_request', { id: 'a', includeContent: true })
+    expect(scoped.isError).toBe(true)
+    expect(scoped.text).toContain('report:read')
+  })
+})

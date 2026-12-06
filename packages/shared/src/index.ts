@@ -100,6 +100,7 @@ export type {
   ModelHealth,
   ToolRequestHealth,
   UsageByModelEntry,
+  CacheSwitchStat,
   UsageQuotaReading,
   RoutingPurpose,
   UpdateInfo,
@@ -187,6 +188,8 @@ export {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729)
+export { CALL_DECISION_REASONS } from './types/call-summary.js';
+export type { CallSummary, CallDecisionReason, CallSummaryGap, CallSummaryRoutingCall } from './types/call-summary.js';
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export {
@@ -220,7 +223,7 @@ export type {
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet, CLAUDE_CODE_ENV } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
@@ -274,10 +277,14 @@ export {
 export type { NotificationCategory, NotificationEventMeta } from './types/notifications.js';
 
 // Usage request types: what a call asked for, derived from its path (T60)
-export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
+export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
 } from './types/usage.js';
+
+// Prompt-cache accounting of usage records (ROUT-1135)
+export { hasCacheData, uncachedInputTokens, cacheTotals, mergeCacheTotals, emptyCacheTotals } from './types/cache-usage.js';
+export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
@@ -341,3 +348,4 @@ export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, sso
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
+export * from './llm-routing-models.js';

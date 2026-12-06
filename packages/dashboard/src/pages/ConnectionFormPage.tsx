@@ -14,6 +14,7 @@ import { useAuth } from '../AuthContext';
 import {
   ConnectionCredentialsFields, emptyCredentialValues, type CredentialValues, oauthTokenBlocksSave,
 } from '../components/ConnectionCredentialsFields';
+import { OpenAILoginPanel } from '../components/OpenAILoginPanel';
 import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
@@ -148,7 +149,7 @@ export function ConnectionFormPage() {
   async function handleTestOAuth() {
     setOauthTest({ status: 'testing' });
     try {
-      const res = await testOpenAIOAuth(values.apiKey || undefined);
+      const res = await testOpenAIOAuth(values.apiKey || undefined, values.apiKey ? undefined : id);
       if (res.ok) {
         const expStr = res.expiresAt ? new Date(res.expiresAt).toLocaleString() : t('connections.form.oauth.unknown');
         setOauthTest({ status: 'ok', msg: t('connections.form.oauth.accountExpires', { account: res.accountId, expires: expStr }) });
@@ -367,6 +368,13 @@ export function ConnectionFormPage() {
               </div>
             </div>
 
+            {providerId === 'openai-oauth' && (
+              <>
+                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={() => navigate('/dashboard/connections')} />
+                <h4 className="section-title" style={{ marginTop: 16 }}>{t('connections.form.oauth.importTitle')}</h4>
+                <p className="section-desc">{t('connections.form.oauth.importDesc')}</p>
+              </>
+            )}
             <ConnectionCredentialsFields
               provider={providerId}
               values={values}
@@ -434,7 +442,7 @@ export function ConnectionFormPage() {
           {err && <div className="form-error" role="alert" style={{ marginTop: 24 }}>{err}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             {canManage && <button type="submit" className="btn btn-primary" disabled={saving || oauthTokenBlocksSave(providerId, values.apiKey)
-              || (providerId === 'github-copilot' && !isEditing && !authorizationId)}>
+              || (providerId === 'github-copilot' && !isEditing && !authorizationId) || (providerId === 'openai-oauth' && !isEditing && !values.apiKey)}>
               {saving ? <span className="spinner" /> : <><Save size={14} /> {isEditing ? t('connections.form.save') : t('connections.form.create')}</>}
             </button>}
             <button type="button" className="btn btn-secondary" onClick={goBack}>

@@ -99,16 +99,37 @@ function outputThresholdsText(cc: CallConfig): string {
   return [mo !== undefined ? `medium from ${mo}` : '', ho !== undefined ? `high from ${ho}` : ''].filter(Boolean).join(', ') + ' output tokens requested by the client';
 }
 
+/** Why a configured setting was not sent, in words (same reasons as the dashboard). */
+export function skipReasonText(reason: string): string {
+  return ({
+    client_kept: 'client value kept',
+    unsupported: 'not supported by the model',
+    invalid: 'invalid value',
+    tools_unsupported: 'the model takes no effort in a request with tools',
+  } as Record<string, string>)[reason] ?? reason;
+}
+
 /** One cell "low: effort=low max-output-tokens=300", or "-" when no call configuration applied. */
 export function appliedCallConfigText(c: AppliedCallConfig | undefined): string {
   if (!c) return '-';
   const settings = settingsSummary(c.applied);
-  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}`;
+  const skipped = c.skipped?.length ? `; not sent: ${c.skipped.map(s => `${s.setting} (${skipReasonText(s.reason)})`).join(', ')}` : '';
+  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}${skipped}`;
 }
 
-/** One line for a `compat:thinking-disabled` trace entry (ROUT-1057): the provider's thinking was turned off, and why. */
-export function compatTraceLine(details: unknown): string {
-  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown };
+/**
+ * One line for a `compat:*` trace entry: the provider's thinking was turned off (ROUT-1057, `compat:thinking-disabled`),
+ * or the effort was changed because the model takes none with tools (ROUT-1127, `compat:effort-adjusted`), and why.
+ */
+export function compatTraceLine(details: unknown, message = 'compat:thinking-disabled'): string {
+  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown; requested?: unknown; sent?: unknown };
+  if (message === 'compat:effort-adjusted') {
+    const change = `${d.requested !== undefined ? `asked effort ${String(d.requested)}` : 'no effort asked'}, sent ${d.sent !== undefined ? String(d.sent) : 'none (field removed)'}`;
+    const why = d.reason === 'upstream_400_retry'
+      ? 'the provider refused function tools with a reasoning effort, retried once with effort none'
+      : 'the model takes no reasoning effort in a request with tools';
+    return `Effort adjusted${d.modelId ? ` (${String(d.modelId)})` : ''}: ${change}; ${why}`;
+  }
   const why = d.reason === 'upstream_400_retry'
     ? 'the provider refused the request about reasoning_content, retried once with thinking off'
     : 'a tool-call turn came back without its reasoning, thinking turned off for this call';

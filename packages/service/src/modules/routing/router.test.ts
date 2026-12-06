@@ -14,6 +14,7 @@ vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn(
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { openTrace, resetTraceStore, setTraceAuxiliary } from '../trace/store.js'
 import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
@@ -1380,6 +1381,22 @@ describe('yielding excludes (ROUT-895)', () => {
     const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
     expect(result.models.map(m => m.model)).toEqual(['m2'])
     expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
+  })
+})
+
+describe('routeRequest — accessory requests (ROUT-1110)', () => {
+  it('tells the policies the request is accessory, from the mark on its trace', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true as never)
+    mockLlmPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0 }] })
+    openTrace('t-aux')
+    setTraceAuxiliary('t-aux', 'title')
+    openTrace('t-work')
+    const router = makeRouter(['m1', 'm2'], [{ type: 'llm', enabled: true, config: { routingModelId: 'm1' } }])
+    await routeRequest(request, router, undefined, undefined, undefined, 't-aux')
+    await routeRequest(request, router, undefined, undefined, undefined, 't-work')
+    expect(mockLlmPolicy.mock.calls.map(c => c[0].auxiliary)).toEqual(['title', undefined])
+    resetTraceStore()
   })
 })
 

@@ -6,6 +6,7 @@ import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/
 import { trackUsage } from '../../usage/tracker.js';
 import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
+import { readCacheUsage } from '../../../lib/cache-usage.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
@@ -51,6 +52,8 @@ export interface PassthroughOptions {
   onAccepted?: (() => void) | undefined;
 }
 
+const cacheOf = (u: TappedUsage) => readCacheUsage({ cache_read_input_tokens: u.cachedInputTokens, cache_creation_input_tokens: u.cacheCreationInputTokens });
+
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
 function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, latencyMs: number, ok: boolean, errorMessage?: string): void {
   if (!trace?.emit) return;
@@ -64,7 +67,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     panel: 'response',
     message: 'model:success',
     details: {
-      modelId: model.id, inputTokens: u.inputTokens, cachedInputTokens: u.cachedInputTokens, outputTokens: u.outputTokens,
+      modelId: model.id, inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
@@ -188,7 +191,8 @@ export function buildOAuthForwardHeaders(
 /** A non-2xx upstream answer, drained so it can be recorded and skipped. The caller (the lane) decides what the client gets: nothing is sent here (ROUT-1002). */
 export interface UpstreamFailure { status: number; body: unknown; message: string; headers?: Record<string, string> }
 
-const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 };
+/** No answer was measured: no tokens, and no cache fields rather than an invented 0. */
+const ZERO_USAGE: TappedUsage = { inputTokens: 0, outputTokens: 0 };
 
 /** A fetch that rejected (DNS, refused, TLS): the same shape as an HTTP failure, so the loop can skip to the next candidate. */
 function networkFailure(err: unknown): UpstreamFailure {
@@ -277,8 +281,7 @@ export async function forwardAnthropicOAuth(
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
-      ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
-      ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
+      ...cacheOf(u),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
@@ -314,7 +317,7 @@ export async function forwardAnthropicOAuth(
     if (trace) await finished;
     return reply;
   }
-  record({ inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 });
+  record(ZERO_USAGE);
   return reply.send();
 }
 
@@ -389,8 +392,7 @@ export async function forwardAnthropicApiKey(
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
-      ...(u.cachedInputTokens > 0 ? { cachedInputTokens: u.cachedInputTokens } : {}),
-      ...(u.cacheCreationInputTokens > 0 ? { cacheCreationInputTokens: u.cacheCreationInputTokens } : {}),
+      ...cacheOf(u),
       latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
@@ -424,7 +426,7 @@ export async function forwardAnthropicApiKey(
 
   if (web && !upstream.ok && !(upstream.headers.get('content-type') ?? '').includes('json')) {
     const text = (await upstream.text().catch(() => '')).trim().slice(0, 200);
-    record({ inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 });
+    record(ZERO_USAGE);
     return reply.code(upstream.status).header('content-type', 'application/json')
       .send(protocolError('anthropic', upstream.status, text || `anthropic-web: upstream responded HTTP ${upstream.status}`));
   }
@@ -443,6 +445,6 @@ export async function forwardAnthropicApiKey(
     if (trace) await finished;
     return reply;
   }
-  record({ inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0 });
+  record(ZERO_USAGE);
   return reply.send();
 }

@@ -10,6 +10,7 @@ import { trackUsage } from '../usage/tracker.js';
 import type { RequestToken } from '../auth/request-token.js';
 import { evaluatePrivacy, isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { appendActivity } from '../usage/activity.js';
+import { turnTaskId } from '../routing/routingMemoryStore.js';
 
 /**
  * Transparent pass-through proxy.
@@ -144,6 +145,7 @@ function trackPassthroughCall(
   outcome: 'success' | 'error',
   errorMessage: string | undefined,
   token: RequestToken | undefined,
+  taskId?: string,
 ): void {
   const requestType = requestTypeFromPath(path);
   if (!requestType) {
@@ -169,6 +171,7 @@ function trackPassthroughCall(
     requestType,
     ...(errorMessage !== undefined ? { errorMessage } : {}),
     token,
+    ...(taskId ? { taskId } : {}),
   }).catch(() => {}); // ponytail: usage tracking never blocks the proxied response
 }
 
@@ -253,6 +256,7 @@ export async function passthroughHandler(
     else body = JSON.stringify(outgoing);
   }
 
+  const taskId = turnTaskId(router.id, callerToken?.id, request.body);
   const startedAt = Date.now();
   let upstream: Response;
   try {
@@ -264,7 +268,7 @@ export async function passthroughHandler(
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'pass-through upstream error');
     trackPassthroughCall(router.id, model, method, path, 502, Date.now() - startedAt, 'error',
-      err instanceof Error ? err.message : 'upstream request failed', callerToken);
+      err instanceof Error ? err.message : 'upstream request failed', callerToken, taskId);
     return reply.code(502).send({
       error: 'upstream_error',
       message: err instanceof Error ? err.message : 'upstream request failed',
@@ -295,7 +299,7 @@ export async function passthroughHandler(
   trackPassthroughCall(router.id, model, method, path, upstream.status, Date.now() - startedAt,
     upstream.status < 400 ? 'success' : 'error',
     upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`,
-    callerToken);
+    callerToken, taskId);
 
   reply.code(upstream.status);
   if (upstream.body) {

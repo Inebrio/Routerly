@@ -2191,7 +2191,7 @@ describe('ModelFormPage — openai-oauth test button', () => {
     await waitFor(() => expect(screen.getByText(/Account: acc-ok/)).toBeTruthy());
 
     // Typing in the input resets status
-    const pathInput = screen.getByPlaceholderText('~/.codex/auth.json (default)') as HTMLInputElement;
+    const pathInput = screen.getByPlaceholderText('/path/to/auth.json') as HTMLInputElement;
     await user.type(pathInput, 'x');
 
     await waitFor(() => {

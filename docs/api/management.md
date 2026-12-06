@@ -569,13 +569,25 @@ An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": 
 
 They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
 
+### OpenAI account login
+
+```
+POST   /api/oauth/openai/login            { "label"?, "connectionId"? }
+GET    /api/oauth/openai/login/:loginId
+DELETE /api/oauth/openai/login/:loginId
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`; admin and operator hold it, a viewer gets `403`).
+
+Device-code login for an `openai-oauth` connection. `POST` starts it and answers `{ loginId, status: "pending", verificationUrl, userCode, expiresAt, ... }`: the user opens `verificationUrl` on any device and enters `userCode`. `GET` reports the status (`pending`, `completed` with the `connectionId`, `denied`, `expired`, `cancelled`, `error`); `DELETE` cancels a pending login. Without `connectionId` a new connection is created on completion (named `label`); with it, that connection is re-authenticated. The credentials are stored encrypted in the Routerly data directory and refreshed automatically; they never appear in an answer, log or audit entry. `404` for an unknown `loginId` or a connection that is not `openai-oauth`. Audit `connection:oauth-login-start`, `connection:oauth-login`, `connection:oauth-login-cancel`. `POST /api/test/openai-oauth` also accepts `{ "connectionId" }` to test a connection's own credentials; that form refreshes the stored credentials, so it needs `connections:manage` on top of `model:read` (`403` otherwise).
+
 ### Catalog of a connection
 
 ```
 GET /api/connections/:id/catalog
 ```
 
-For `github-copilot` the entries are the chat models of the account's subscription (`GET /models` of its Copilot host), with catalog price and limits when the catalog knows the id, `pricing: null` otherwise. The import route uses the same list. Errors: `422 authorization_expired` (authorize the connection again), `502 github_unreachable`.
+For `github-copilot` the entries are the chat models of the account's subscription (`GET /models` of its Copilot host), with catalog price and limits when the catalog knows the id, `pricing: null` otherwise. For `openai-oauth` they are the models the ChatGPT account can use (read from the Codex backend with the connection's own login; usage counts against the subscription quota, so no per-token price is shown). The import route uses the same list. Errors: `422 authorization_expired` (connect the account again), `502 github_unreachable` for `github-copilot`, `502 account_unreachable` for `openai-oauth`.
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 
@@ -1010,8 +1022,8 @@ resolved from the in-memory registry populated at module bootstrap.
 
 `cacheSafety` says how the step treats a conversation already sent to a provider
 with prompt cache: `tail-only` runs on the new messages only, `moves-prefix`
-rewrites the start of the conversation and is skipped there unless the router
-allows cache rewrites, which it does unless `inhibitCacheRewrites` is set (see
+rewrites the start of the conversation and is skipped there when the router
+inhibits cache rewrites (`inhibitCacheRewrites`, off by default; see
 [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache)).
 
 Returns `[]` if the optimizer modules were not bootstrapped.
@@ -2444,8 +2456,8 @@ Query parameters:
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `from` | ISO date | Start of range |
-| `to` | ISO date | End of range |
+| `from` | ISO date or date-time | Start of range. A date-time without a zone (`2026-12-01T10:00:00`) is UTC; a bare date starts that day in the server's time zone |
+| `to` | ISO date or date-time | End of range, same rules; a bare date ends that day |
 | `router` | string | Filter by router slug |
 | `routerIds` | string | Comma-separated router IDs to filter by |
 | `model` | string | Filter by model ID |
@@ -2453,11 +2465,13 @@ Query parameters:
 | `tokenIds` | string | Comma-separated router token IDs to filter by. Matches the token the call authenticated with, so a router's traffic can be narrowed to one client. Records written before 0.4.0 carry no `tokenId` and are excluded whenever this filter is set |
 | `callType` | string | Who made the call: `completion` (the client), `routing`, `guardrail`, `judge`, or `compaction`. `completion` also matches legacy records with no `callType` field |
 | `requestType` | string | What was asked for, from the endpoint the client hit: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio`. `chat` also matches records written before 0.4.0, which had no `requestType` field |
+| `auxiliary` | string | [Accessory requests](../concepts/routing.md#accessory-requests): `all` (default), `only` (every accessory kind), `exclude` (work only), `classifier`, `title`, `summary`, `other`. Any other value answers `400` `{ error: "validation_failed", message, fields: [{ path: "auxiliary", message }] }` |
 | `outcome` | string | `success`, `error`, `budget_exceeded`, `timeout`, `blocked`. `error` matches records that are neither `success` nor `blocked` |
 | `limit` | number | Max records to return (default: 100) |
 | `offset` | number | Pagination offset |
 | `savings` | string | `1` adds the [savings block](#savings-block) to the response. Off by default: the computation is only paid for by the callers that show it |
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
+| `cacheSwitch` | string | `true` keeps only the calls that moved their conversation to another model while its prompt cache was warm (see [Model changes](#model-changes)). `summary.cacheSwitch` always counts the window, or the filtered set when the filter is on |
 
 `callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
@@ -2485,7 +2499,11 @@ All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` acce
     "latencyP95Ms": 2450,
     "ttftMedianMs": 210,
     "ttftP95Ms": 900,
-    "ttftSamples": 176
+    "ttftSamples": 176,
+    "cachedInputTokens": 90000,
+    "cacheCreationInputTokens": 12000,
+    "uncachedInputTokens": 40000,
+    "unknownCacheCalls": 24
   },
   "byModel": {
     "openai/gpt-5-mini": {
@@ -2498,6 +2516,7 @@ All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` acce
   },
   "byCallType": { "completion": 180, "routing": 8, "guardrail": 12 },
   "byRequestType": { "chat": 176, "embedding": 24 },
+  "byAuxiliary": { "classifier": 31, "title": 4 },
   "timeline": [],
   "records": [],
   "pagination": {}
@@ -2521,7 +2540,20 @@ The `summary` object breaks down calls and cost by sub-activity type:
 
 Calls whose provider reports no token counts (web providers: `anthropic-web`, `openai-web`) carry `tokensUnknown: true` on the record, with the two token fields at 0 only as a placeholder. `summary.unknownTokenCalls` and `byModel.<id>.unknownTokenCalls` count them; `byModel` token sums cover the other calls only. A client must show a model whose `unknownTokenCalls` equals `calls` as unknown (n/a), never as `0`, and say how many calls a partial sum leaves out (ROUT-663).
 
-`byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. Records written before these fields existed are counted as `completion` and `chat`.
+**Prompt cache.** `summary` and every `byModel` entry carry:
+
+| Field | Description |
+|-------|-------------|
+| `cachedInputTokens` | Input tokens read from the provider cache. `null` when no call reported reads |
+| `cacheCreationInputTokens` | Input tokens written to the cache. `null` when no call reported writes |
+| `uncachedInputTokens` | Input minus reads and writes, over the calls that reported cache data. `null` when none did |
+| `unknownCacheCalls` | Answered calls with no cache data: the three sums leave them out. Failed or blocked calls that sent no tokens are not counted |
+
+A client must show `null` as unknown, never as `0`. On a record, `cachedInputTokens` and `cacheCreationInputTokens` are present only when the provider reported them (`0` included), and `uncachedInputTokens` is added when at least one of them is. Records written earlier are returned unchanged. Which providers report what: [Prompt-cache accounting](../concepts/providers.md#cache-accounting).
+
+Records of client calls also carry `taskId`: a 16-character hash of the router, the caller token and the conversation up to the last user message with new input. All rounds of one tool loop share it and a new user message changes it. No text is stored. Two conversations of the same caller with exactly the same history up to that message share the value. It is absent on internal calls, on requests without a message history and on records written earlier.
+
+`byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. `byAuxiliary` counts the records of each accessory kind the same way, before the `auxiliary` filter; kinds with no record are absent, and an empty object means the window holds work only. A record of an accessory request (the client call and the model calls Routerly made for it) carries `auxiliary`: `classifier`, `title`, `summary` or `other`. The field is absent on work, including every record written before it existed. Records written before these fields existed are counted as `completion` and `chat`.
 
 Each `byModel` entry includes:
 
@@ -2643,6 +2675,32 @@ The cost figure is exact arithmetic on the observed token counts, but a differen
 :::
 
 The same block is rendered by [`routerly report savings`](../cli/commands.md#routerly-report-savings) and by the router's [Dashboard tab](../dashboard/routers.md#dashboard-tab).
+
+### Model changes
+
+Every response carries `summary.cacheSwitch` (ROUT-1108): the prompt-cache cost of model changes over the records it counts. Records that switched carry `cacheSwitch` too, and `GET /api/timeline` takes the same `cacheSwitch=true` filter and marks each event.
+
+```json
+{
+  "summary": {
+    "cacheSwitch": {
+      "uncachedInputTokens": 1500,
+      "switches": 2,
+      "rewrittenTokens": 300,
+      "unknownTokenSwitches": 1,
+      "cost": 0.0004,
+      "unpricedSwitches": 0
+    }
+  }
+}
+```
+
+- `uncachedInputTokens`: input tokens the answered calls did not read from cache, over calls whose token counts are known.
+- `switches`: calls that moved their conversation to another model.
+- `rewrittenTokens`: tokens those calls wrote again into cache, over the switches whose counts are known; `unknownTokenSwitches` counts the others.
+- `cost`: USD of the switches whose cost is known, `null` when none is. `unpricedSwitches` counts those with tokens known but no price.
+
+A record's `cacheSwitch` has `fromModel`, `contextTokens` (the context the previous model had cached), `rewrittenTokens` and `cost` (both `null` when unknown), and `reason: "model_change"`. `GET /api/usage?series=1` adds `cacheSwitchSeries`: the same summary per bucket. The permission is `report:read`, as for the rest of the usage endpoint.
 
 ### Savings series
 
@@ -2774,9 +2832,22 @@ The same data is available with [`routerly report quota-consumption`](../cli/com
 GET /api/usage/:id
 ```
 
-Requires `report:read`. Returns the full usage record.
+Requires `report:read`. Returns the full usage record, with `uncachedInputTokens` when the cache was measured (see [Query usage records](#usage)).
 
 `:id` is matched against the record id first, then against its `traceId`. That second lookup is what makes a notification carrying only a trace id link straight to the request that produced it.
+
+The response adds `summary` (ROUT-1103), computed by the service on every read from the record, its trace and the records with the same `traceId`; it is never stored, and it carries codes and numbers, not sentences. An unknown value is absent or `null`, never `0`. It has no prompt or response text, whoever reads it (`trace:read` changes only the `trace` entries). Records written before 0.6.2 return a summary with the unknown values empty.
+
+| Section | Content |
+|---|---|
+| `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, a different measure from `inputTokens`, never to be subtracted from it); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
+| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped` |
+| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs`, `ttftMs`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId` |
+| `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
+
+A record that is not a client call (`callType` routing, guardrail, judge, compaction, rewrite) has `purpose` and `parent` (`traceId`, `recordId`) instead of `request` and `decision`, and describes only that call. The same summary is returned by the MCP tool `get_call` and printed by `routerly report call`.
+
+The captured prompt and answer text of the trace leaves only for a holder of `trace:read`, and each view is audited (`trace:content-view`). `?includeContent=false` asks for the trace without the text even for such a caller: nothing is read from disk and nothing is audited. Absent or `true`, the behaviour is unchanged. The MCP tool [`get_request`](../concepts/mcp.md#read-tools) always sends it explicitly.
 
 **Errors**: `404` record not found · `403` missing `report:read`
 
@@ -2836,6 +2907,7 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `router:profile` | Once per routed request, when the routing profile is resolved | `{ profileId, selector, fallbackStrategy, rankingAlgorithm }` |
 | `router:fallback` | Each time a candidate fails and the profile's fallback strategy decides what to do | `{ strategy, action, model, reason, quotaModel?, retry?, waitMs? }`. `action` is `retry`, `next`, `abort` or `exhausted`; `reason` is an HTTP status or an error name, never a message. With `action: "next"`, `quotaModel` says whether the candidate next in line is a [quota model](../concepts/routing.md#quota-models-last-quotalastresort), by the same definition as quota models last. Under an Orchestrator the candidate Router writes the entry for its own models (it carries `router`); the move from one candidate Router to the next writes none. |
 | `compat:thinking-disabled` | A call had to turn off the reasoning mode of a [provider that needs the reasoning of earlier turns](../reference/provider-compatibility.md#3-reasoning--thinking) | `{ modelId, reason }`. `reason` is `missing_reasoning` (a tool-call turn had no reasoning to send back) or `upstream_400_retry` (the provider refused the request for it and the call was retried once). |
+| `compat:effort-adjusted` | A call with tools went to a model that takes no reasoning effort with tools ([OpenAI rules](../reference/provider-compatibility.md#openai)), or the provider refused the effort and the call was retried | `{ modelId, reason, requested?, sent? }`. `reason` is `tools_unsupported` (the effort was changed before sending) or `upstream_400_retry` (the provider answered 400 "Function tools with reasoning_effort" and the call was retried once with `none`). `requested` is the effort the client or router asked (absent when none was), `sent` the one sent (absent when the field was removed). |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `decision` (only with `decision-model`: model, confidence, latencyMs, attempts, `defaultApplied`, `reason`: `unavailable` | `uncertain` | `skipped`, `message`), `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, decision?, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
 | `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is `{ calls, costUsd }` for Routerly's own model calls (llm and decision models, `decision:ok` / `decision:error` included), kept out of the request's numbers; `costUsd` is `null` when one of those calls has no known cost (price not tracked, tokens not measured), and a failed decision call counts at 0. `costUsd` of the request is `null` as soon as one served call has no known price, never a partial sum (ROUT-986); without any completion call, `tokens` and `latencyMs` are absent for a passthrough or incomplete request, and `costUsd` is `null` there. A `decision:*` entry carries `totalCostUsd`, the cost of its `routing` usage record. Purely derived, so it never disagrees with the entries it summarises. |
@@ -2903,9 +2975,10 @@ Requires `report:read`. Newest request first. An unknown `kind` or `outcome` ans
 | `modelIds` | Comma-separated model ids: keep entries where one record used one of them |
 | `requestType` | `chat`, `completion`, `embedding`, ...: keep entries holding a record of this request type |
 | `tag[key]` | `?tag[customer]=acme`: keep entries holding a record with that tag |
+| `auxiliary` | Same values and the same `400` as on [`/api/usage`](#usage). An accessory entry and its records carry `auxiliary`, and so does an in-progress request |
 | `page`, `pageSize` | Default `1` and `50`; `pageSize` is capped at `200` |
 
-Response: `{ groups, inFlight, totals: { groups, requests, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. `inFlight` lists the requests still being served (`traceId`, `timestamp`, `elapsedMs`, `routerId`, `modelId`, `attempts`, `stage`, `routing`, caller ids; no cost or outcome yet), newest first, scoped like the entries. It is empty past page 1 and when `outcome`, `kind`, `requestType` or a tag is set. Watch the steps live on `GET /api/traces/stream`. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. `quotaFallback: true` (on the group) means the request succeeded and was answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) the fallback moved to. It is read from the trace of the answering call: the last `router:fallback` decision other than `retry` is `next` with `quotaModel: true`, and nothing after it passed that model over (a budget refusal, or another candidate Router of an Orchestrator). In every other case the field is absent, never `false`: absent also covers calls without a trace and calls recorded before the flag existed. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set. `totals.requests`, `totals.cost` and `totals.unpricedCalls` cover model traffic only: MCP tool calls and proxy routes are counted in `totals.groups`, `totals.events` and `eventsByKind`, never as requests or unpriced calls, because they have no tokens and no price.
+Response: `{ groups, inFlight, totals: { groups, requests, events, cost, unpricedCalls, eventsByKind }, pagination: { page, pageSize, totalRecords, totalPages } }`. `totals` covers every matching entry, not only the page. `inFlight` lists the requests still being served (`traceId`, `timestamp`, `elapsedMs`, `routerId`, `modelId`, `attempts`, `stage`, `routing`, caller ids; no cost or outcome yet), newest first, scoped like the entries. It is empty past page 1 and when `outcome`, `kind`, `requestType`, `auxiliary` (other than `all`) or a tag is set. Watch the steps live on `GET /api/traces/stream`. Each group carries `id`, `correlated`, `startedAt`, `endedAt`, `durationMs`, `outcome`, `attempts`, `fallback`, `cost` and the ordered `events`. `clientAborted: true` (on the group and on the event) means the client dropped the connection before a stream ended: the provider call still completed and is billed, so `outcome` and the cost stay what the provider did, and the client did not receive all of it. Only streamed completions can carry it. `quotaFallback: true` (on the group) means the request succeeded and was answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) the fallback moved to. It is read from the trace of the answering call: the last `router:fallback` decision other than `retry` is `next` with `quotaModel: true`, and nothing after it passed that model over (a budget refusal, or another candidate Router of an Orchestrator). In every other case the field is absent, never `false`: absent also covers calls without a trace and calls recorded before the flag existed. An event cost of `null` means unknown. Entry `cost` and `totals.cost` count successful events only, so `totals.cost` equals `summary.totalCost` of `/api/usage` for the same filters when no `kind` filter is set. `totals.requests`, `totals.cost` and `totals.unpricedCalls` cover model traffic only: MCP tool calls and proxy routes are counted in `totals.groups`, `totals.events` and `eventsByKind`, never as requests or unpriced calls, because they have no tokens and no price.
 
 ### Get a timeline entry
 
@@ -2913,7 +2986,7 @@ Response: `{ groups, inFlight, totals: { groups, requests, events, cost, unprice
 GET /api/timeline/:id
 ```
 
-Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). The entry has the same fields as in the list, `quotaFallback` included. Event `trace` entries are returned without their `content`; the [`router:fallback` and `compat:thinking-disabled` entries](#get-routing-trace) are among them.
+Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). The entry has the same fields as in the list, `quotaFallback` included. Event `trace` entries are returned without their `content`; the [`router:fallback`, `compat:thinking-disabled` and `compat:effort-adjusted` entries](#get-routing-trace) are among them.
 
 **Errors**: `404` `timeline_entry_not_found` · `403` missing `report:read`
 
@@ -3831,7 +3904,7 @@ All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) 
 | Metric | Type | Labels/Dimensions | Description |
 |--------|------|-------------------|-------------|
 | `routerly_requests_total` | Counter | `router`, `model` | Total request count |
-| `routerly_tokens_total` | Counter | `type` (input/output), `router`, `model` | Total tokens consumed |
+| `routerly_tokens_total` | Counter | `type` (`input`, `output`, `cached` = cache reads, `cache_write`), `router`, `model` | Total tokens. `cached` and `cache_write` are parts of `input` and appear only where the provider reported them |
 | `routerly_cost_usd_total` | Gauge | `router`, `model` | Estimated USD cost |
 | `routerly_request_duration_p50_ms` | Gauge | `router` | Median request latency |
 | `routerly_request_duration_p95_ms` | Gauge | `router` | 95th percentile latency |
