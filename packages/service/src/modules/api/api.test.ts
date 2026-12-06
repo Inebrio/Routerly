@@ -7592,6 +7592,112 @@ describe('PUT /api/models/:id — optional fields', () => {
     })
   })
 
+  describe('kind (ROUT-1106)', () => {
+    const conns = [
+      { id: 'c-oa', providerId: 'openai', label: 'OpenAI', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true },
+      { id: 'c-ts', providerId: 'typesafe', label: 'TypeSafe', credentials: {}, endpoint: 'https://typesafe.example', enabled: true },
+    ]
+    const seed = (instances: unknown[] = [], routers: unknown[] = []) => {
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'instances') return instances
+        if (t === 'connections') return conns
+        if (t === 'routers') return routers
+        return []
+      })
+      mockWriteConfig.mockResolvedValue(undefined)
+    }
+    const call = async (method: 'POST' | 'PUT', url: string, body: Record<string, unknown>) => {
+      const app = await buildApp()
+      const res = await app.inject({ method, url, headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(body) })
+      await app.close()
+      return { status: res.statusCode, body: JSON.parse(res.body) }
+    }
+    const post = (body: Record<string, unknown>) => call('POST', '/api/models', { provider: 'openai', connectionId: 'c-oa', ...body })
+    const stored = (id: string) => mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').at(-1)?.[1].find((i: { id: string }) => i.id === id)
+
+    it('creates an embedding and a decision model; responses carry kind and the flags are pinned', async () => {
+      setupAdminAuth(); seed()
+      const emb = await post({ id: 'emb', upstreamModelId: 'my-vectors', kind: 'embedding' })
+      expect(emb.status).toBe(201)
+      expect(emb.body.kind).toBe('embedding')
+      expect(stored('emb').capabilities).toEqual({ embedding: true })
+      expect(stored('emb').fieldOverrides).toEqual({ capabilities: true })
+      const dec = await post({ id: 'dec', kind: 'decision', capabilities: { json: true } })
+      expect(dec.status).toBe(201)
+      expect(dec.body.kind).toBe('decision')
+      expect(stored('dec').capabilities).toEqual({ json: true, decision: true })
+    })
+
+    it('an embedding id without kind is stored as embedding (not pinned); kind=chat keeps it chat with embedding:false', async () => {
+      setupAdminAuth(); seed()
+      const auto = await post({ id: 'text-embedding-3-small' })
+      expect(auto.body.kind).toBe('embedding')
+      expect(stored('text-embedding-3-small').capabilities).toEqual({ embedding: true })
+      expect(stored('text-embedding-3-small').fieldOverrides).toBeUndefined()
+      const chat = await post({ id: 'te-chat', upstreamModelId: 'text-embedding-3-small', kind: 'chat' })
+      expect(chat.body.kind).toBe('chat')
+      expect(stored('te-chat').capabilities).toEqual({ embedding: false })
+      expect(stored('te-chat').fieldOverrides?.capabilities).toBe(true)
+    })
+
+    it('kind pins capabilities even when the body manages its own fieldOverrides', async () => {
+      setupAdminAuth(); seed()
+      await post({ id: 'e2', kind: 'embedding', fieldOverrides: { contextWindow: true } })
+      expect(stored('e2').fieldOverrides).toEqual({ contextWindow: true, capabilities: true })
+    })
+
+    it('400 validation_failed on fields.kind: unknown value, conflict with capabilities, non-decision kind on TypeSafe', async () => {
+      setupAdminAuth(); seed()
+      const bad = await post({ id: 'x', kind: 'image' })
+      expect(bad.status).toBe(400)
+      expect(bad.body).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+      const conflict = await post({ id: 'x', kind: 'chat', capabilities: { embedding: true } })
+      expect(conflict.status).toBe(400)
+      expect(conflict.body).toMatchObject({ error: 'validation_failed', code: 'kind_conflict', fields: [{ path: 'kind' }] })
+      const ts = await call('POST', '/api/models', { id: 'x', provider: 'typesafe', connectionId: 'c-ts', kind: 'chat' })
+      expect(ts.status).toBe(400)
+      expect(ts.body).toMatchObject({ error: 'validation_failed', code: 'kind_not_supported', fields: [{ path: 'kind' }] })
+      expect((await call('POST', '/api/models', { id: 'y', provider: 'typesafe', connectionId: 'c-ts', kind: 'decision' })).status).toBe(201)
+      expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').map(c => c[1].map((i: { id: string }) => i.id)).flat()).not.toContain('x')
+    })
+
+    it('PUT changes the kind; on a model in use it saves and answers warnings with the usages', async () => {
+      setupAdminAuth()
+      const inst = { id: 'm1', connectionId: 'c-oa', upstreamModelId: 'gpt-4o', contextWindow: 0, capabilities: { tools: true } }
+      seed([inst], [{ id: 'r1', name: 'Main', models: [{ modelId: 'm1' }] }])
+      const res = await call('PUT', '/api/models/m1', { kind: 'embedding' })
+      expect(res.status).toBe(200)
+      expect(res.body.kind).toBe('embedding')
+      expect(stored('m1').capabilities).toEqual({ tools: true, embedding: true })
+      expect(res.body.warnings).toEqual([expect.objectContaining({ code: 'kind_changed_in_use', usages: [expect.objectContaining({ id: 'r1', type: 'router' })] })])
+      seed([{ ...inst, capabilities: { tools: true, embedding: true } }], [{ id: 'r1', name: 'Main', models: [{ modelId: 'm1' }] }])
+      const same = await call('PUT', '/api/models/m1', { kind: 'embedding' })
+      expect(same.body.warnings).toBeUndefined()
+    })
+
+    it('PUT without kind keeps the stored flags; GET lists kind', async () => {
+      setupAdminAuth()
+      seed([{ id: 'm1', connectionId: 'c-oa', upstreamModelId: 'text-embedding-3-small', contextWindow: 0, capabilities: { embedding: false } }])
+      const res = await call('PUT', '/api/models/m1', { contextWindow: 8000 })
+      expect(res.body.kind).toBe('chat')
+      expect(stored('m1').capabilities).toEqual({ embedding: false })
+      const app = await buildApp()
+      const list = JSON.parse((await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })).body)
+      await app.close()
+      expect(list[0].kind).toBe('chat')
+    })
+
+    it('403 without model:write, even with kind', async () => {
+      vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models', headers: { authorization: 'Bearer tok', 'content-type': 'application/json' }, payload: JSON.stringify({ id: 'z', provider: 'openai', kind: 'embedding' }) })
+      await app.close()
+      expect(res.statusCode).toBe(403)
+    })
+  })
+
   it('preserves existing upstreamModelId when body omits it', async () => {
     setupAdminAuth()
     seedGpt4({ upstreamModelId: 'openai/gpt-4' })

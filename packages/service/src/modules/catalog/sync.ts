@@ -1,4 +1,4 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
@@ -14,6 +14,8 @@ type CatalogModel = ProviderCatalog[string]['models'][number];
 
 /** Catalog-trackable values of one catalog entry (prices, context window, capabilities). */
 export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
+  // An embedding id the catalog does not flag is stored as embedding, so routing reads the flag (ROUT-1106).
+  const capabilities = classifyById(entry.capabilities !== undefined ? normalizeCapabilities(entry.capabilities) : undefined, entry.id);
   return {
     // A price the catalog does not publish stays absent: the model is "price not tracked", never 0 (ROUT-547).
     ...(entry.input !== undefined ? { inputPerMillion: entry.input } : {}),
@@ -30,7 +32,7 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
       })),
     } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
-    ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
+    ...(capabilities !== undefined ? { capabilities } : {}),
     ...(entry.stripParams?.length ? { stripParams: entry.stripParams } : {}),
     ...(capabilitySources(entry) ? { capabilitySources: capabilitySources(entry)! } : {}),
     ...(catalogLimits(entry).length ? { limits: catalogLimits(entry) } : {}),
@@ -83,6 +85,8 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     // Price tiers by input size (ROUT-975: MiniMax-M3 above 512k input tokens), listed so the tier is visible before import.
     ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
     local: provider === 'ollama',
+    // `kind` is the one answer (ROUT-1106); `embedding` and `decision` stay for older clients.
+    kind: modelKind(m),
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
   };

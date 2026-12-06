@@ -1002,6 +1002,58 @@ describe('PATCH /api/instances/:id', () => {
   })
 })
 
+// ─── kind on POST/PATCH /api/instances (ROUT-1106) ───────────────────────────
+
+describe('kind on /api/instances (ROUT-1106)', () => {
+  const seed = (instances: unknown[] = []) => {
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage', 'connections:read'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'openai', label: 'o', credentials: {}, enabled: true }, { id: 'cts', providerId: 'typesafe', label: 't', credentials: {}, enabled: true }]
+      if (type === 'instances') return instances
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+  }
+  const req = async (method: 'POST' | 'PATCH', url: string, payload: Record<string, unknown>) => {
+    const app = await buildApp()
+    const res = await app.inject({ method, url, headers: { authorization: 'Bearer t' }, payload })
+    await app.close()
+    return { status: res.statusCode, body: JSON.parse(res.body) }
+  }
+  const body = { connectionId: 'c1', upstreamModelId: 'my-vectors', cost: { inputPerMillion: 1, outputPerMillion: 0 }, contextWindow: 0 }
+
+  it('POST with kind stores the flag, pins it and answers kind; an embedding id without kind is embedding', async () => {
+    seed()
+    const r = await req('POST', '/api/instances', { ...body, kind: 'embedding' })
+    expect(r.status).toBe(200)
+    expect(r.body).toMatchObject({ kind: 'embedding', capabilities: { embedding: true }, fieldOverrides: { capabilities: true } })
+    const auto = await req('POST', '/api/instances', { ...body, upstreamModelId: 'text-embedding-3-small' })
+    expect(auto.body).toMatchObject({ kind: 'embedding', capabilities: { embedding: true } })
+    expect(auto.body.fieldOverrides).toBeUndefined()
+  })
+
+  it('PATCH with kind rewrites the flags; 400 on conflict and on TypeSafe with a non-decision kind', async () => {
+    seed([{ id: 'i1', connectionId: 'c1', upstreamModelId: 'gpt-4o', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 0, capabilities: { tools: true, embedding: true } }])
+    const r = await req('PATCH', '/api/instances/i1', { kind: 'chat' })
+    expect(r.status).toBe(200)
+    expect(r.body).toMatchObject({ kind: 'chat', capabilities: { tools: true }, fieldOverrides: { capabilities: true } })
+    const conflict = await req('PATCH', '/api/instances/i1', { kind: 'decision', capabilities: { embedding: true } })
+    expect(conflict.status).toBe(400)
+    expect(conflict.body).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+    const ts = await req('POST', '/api/instances', { ...body, connectionId: 'cts', kind: 'embedding' })
+    expect(ts.status).toBe(400)
+    expect(ts.body.code).toBe('kind_not_supported')
+  })
+
+  it('403 without connections:manage, kind or not', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/instances', headers: auth('model:write'), payload: { ...body, kind: 'chat' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+})
+
 // ─── DELETE /api/instances/:id ────────────────────────────────────────────────
 
 describe('DELETE /api/instances/:id', () => {
@@ -1543,6 +1595,32 @@ describe('catalog per connection: GET /api/connections/:id/catalog, POST /api/co
     const none = await post('/api/connections/c9/models/import', { models: ['gpt-a'] })
     expect(none.statusCode).toBe(422)
     expect(none.json().error).toBe('connection_without_catalog')
+  })
+
+  it('import with kind applies it to every selected model and pins it; without kind the catalog and the id decide (ROUT-1106)', async () => {
+    setup([])
+    vi.spyOn(catalogFetcher, 'get').mockResolvedValue({ openai: { endpoint: 'x', models: [
+      { id: 'gpt-a', input: 1, output: 2 }, { id: 'text-embedding-3-small', input: 0.02, output: 0 },
+    ] } } as any)
+    const listed = (await call('GET', '/api/connections/c1/catalog')).json()
+    expect(listed.map((e: any) => [e.id, e.kind])).toEqual([['gpt-a', 'chat'], ['text-embedding-3-small', 'embedding']])
+    expect((await post(URL, { models: ['gpt-a', 'text-embedding-3-small'] })).statusCode).toBe(200)
+    let written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+    expect(written.map((i: any) => [i.id, i.capabilities, i.fieldOverrides])).toEqual([
+      ['openai/gpt-a', undefined, undefined], ['openai/text-embedding-3-small', { embedding: true }, undefined]])
+    mockWriteConfig.mockClear()
+    expect((await post(URL, { models: ['gpt-a', 'text-embedding-3-small'], kind: 'decision' })).statusCode).toBe(200)
+    written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')![1]
+    expect(written.map((i: any) => [i.capabilities, i.fieldOverrides])).toEqual([
+      [{ decision: true }, { capabilities: true }], [{ decision: true }, { capabilities: true }]])
+  })
+
+  it('import with an unknown kind is 400 on fields.kind and writes nothing (ROUT-1106)', async () => {
+    setup([])
+    const bad = await post(URL, { models: ['gpt-a'], kind: 'image' })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('403 unless the user has both connections:manage and model:write', async () => {

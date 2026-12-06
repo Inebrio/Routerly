@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
+import { modelKind, suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -17,7 +17,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
@@ -397,9 +397,14 @@ const instanceSchema = z.object({
   limits: z.array(limitSchema).optional(),
   privacy: privacyMetadataSchema.nullable().optional(),
   capabilities: capabilitiesSchema.nullable().optional(),
+  /** chat | embedding | decision (ROUT-1106): validated and written as the capability flags by resolveModelKind. */
+  kind: z.unknown().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
+
+/** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
+const withKindField = (i: ModelInstance) => ({ ...i, kind: modelKind({ id: i.upstreamModelId || i.id, capabilities: i.capabilities }) });
 
 export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
@@ -672,11 +677,20 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // catalogSync on or off; the instance is built by the same helper as the sync.
   fastify.post<{ Params: { id: string }; Body: unknown }>('/api/connections/:id/models/import', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
-    const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
+    const parsed = z.object({
+      models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional(),
+      // One kind for every selected model (ROUT-1106); absent = what the catalog says.
+      kind: z.unknown().optional(),
+    }).strict().safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
     const res = await connectionCatalog(req.params.id);
     if ('status' in res) return reply.status(res.status).send(res.body);
     const { connection, models, fromCatalog } = res;
+    const kind = parsed.data.kind;
+    const withKind = (upstreamId: string, base: ModelInstance['capabilities']) =>
+      resolveModelKind({ kind, base, upstreamId, provider: connection.providerId, create: false });
+    const kindCheck = withKind('', undefined);
+    if ('error' in kindCheck) return reply.status(400).send(kindCheck.error);
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
@@ -691,12 +705,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
         const instance = instanceFromCatalogEntry(connection.id, id, entry, { enabled });
         if (!fromCatalog.has(upstreamModelId)) delete instance.source;
+        const kinded = withKind(upstreamModelId, instance.capabilities);
+        if (!('error' in kinded) && kinded.pin) {
+          if (kinded.capabilities) instance.capabilities = kinded.capabilities; else delete instance.capabilities;
+          instance.fieldOverrides = { ...instance.fieldOverrides, capabilities: true };
+        }
         next.push(instance);
         added.push(id);
       }
       return added.length ? next : instances;
     });
-    audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled });
+    audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
     return reply.send({ added, skipped });
   });
 
@@ -741,7 +760,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const instances = await readConfig('instances');
-    return reply.send(instances);
+    return reply.send(instances.map(withKindField));
   });
 
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
@@ -749,15 +768,24 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = instanceSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
+    const { capabilities, kind, ...data } = parsed.data;
+    const connection = (await readConfig('connections')).find(c => c.id === data.connectionId);
+    const kindRes = resolveModelKind({
+      kind, declared: capabilities, base: capabilities ? toStoredCapabilities(capabilities) : undefined,
+      upstreamId: data.upstreamModelId, provider: connection?.providerId, create: true,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
     const instances = await readConfig('instances');
-    const { capabilities, ...data } = parsed.data;
-    const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
-    const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
+    const stored = kindRes.capabilities;
+    const instance = {
+      id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
+      ...(kindRes.pin ? { fieldOverrides: { capabilities: true } } : {}),
+    } as ModelInstance;
     if (parsed.data.privacy === null) delete instance.privacy;
     instances.push(instance);
     await writeConfig('instances', instances);
-    audit(req, 'instance:create', 'success', { id: instance.id });
-    return reply.send(instance);
+    audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    return reply.send(withKindField(instance));
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
@@ -769,18 +797,23 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
-    // `capabilities: null` or `{}` clears them.
-    const { capabilities, ...data } = parsed.data;
+    // `capabilities: null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
+    const { capabilities, kind, ...data } = parsed.data;
     const updated = { ...instances[index]!, ...data } as ModelInstance;
     if (parsed.data.privacy === null) delete updated.privacy;
-    if (capabilities !== undefined) {
-      const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
-      if (stored) updated.capabilities = stored; else delete updated.capabilities;
-    }
+    const connection = (await readConfig('connections')).find(c => c.id === updated.connectionId);
+    const kindRes = resolveModelKind({
+      kind, declared: capabilities,
+      base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
+      upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
+    if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
     instances[index] = updated;
     await writeConfig('instances', instances);
-    audit(req, 'instance:update', 'success', { id: req.params.id });
-    return reply.send(updated);
+    audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    return reply.send(withKindField(updated));
   });
 
   fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {
