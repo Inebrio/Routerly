@@ -32,11 +32,13 @@ let store: Record<string, any>
 
 const roles = [
   { id: 'lead', name: 'lead', permissions: ['router:write', 'router:read', 'settings:write', 'settings:read', 'audit:read', 'profiles:manage', 'profiles:read'] },
+  { id: 'full', name: 'full', permissions: ['router:write', 'router:read', 'audit:read', 'trace:capture', 'optimizers:manage'] },
   { id: 'op', name: 'op', permissions: ['router:write', 'router:read', 'settings:write', 'settings:read'] },
   { id: 'view', name: 'view', permissions: ['audit:read', 'router:read'] },
 ]
 const users = [
   { id: 'lead', email: 'l@x', roleId: 'lead', routerIds: [] },
+  { id: 'full', email: 'f@x', roleId: 'full', routerIds: [] },
   { id: 'op', email: 'o@x', roleId: 'op', routerIds: [] },
   { id: 'view', email: 'v@x', roleId: 'view', routerIds: [] },
   { id: 'scoped', email: 's@x', roleId: 'lead', routerIds: ['r1'] },
@@ -82,10 +84,17 @@ describe('router config changes (ROUT-1204)', () => {
 
   it('a save without differences has no changes and no changeId', async () => {
     const a = await app('lead')
-    await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { name: 'one' } }) // settles the defaults the first save adds
     const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { name: 'one' } })
     expect(r.json().changeId).toBeUndefined()
     expect(store['audit'].at(-1).details.changes).toBeUndefined()
+  })
+
+  it('a dashboard-style save records only the field the user changed, not defaults or off switches', async () => {
+    const a = await app('full')
+    const off = { traceContent: false, moderationFallback: false, quotaPriority: false, quotaLastResort: false, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false }
+    const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { name: 'renamed', ...off } })
+    expect(r.statusCode).toBe(200)
+    expect(entry(r.json().changeId).details.changes).toEqual([{ field: 'name', before: 'one', after: 'renamed' }])
   })
 
   it('PATCH guardrails records the change', async () => {

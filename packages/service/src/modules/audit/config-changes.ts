@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { FastifyRequest } from 'fastify';
-import type { OptimizerProfile, RouterConfig, RoutingProfile, SecurityProfile, Settings } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, type OptimizerProfile, type RouterConfig, type RoutingProfile, type SecurityProfile, type Settings } from '@routerly/shared';
 import { logAudit } from './logger.js';
 
 /** One changed top-level field. `redacted` entries name the field and carry no values. */
@@ -45,6 +45,11 @@ export const SETTINGS_CHANGE_FIELDS: Record<keyof Settings, FieldClass> = {
 /** JSON round trip so a missing key and `undefined` compare equal; absent values become null. */
 const norm = (v: unknown): unknown => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 
+/** Value a missing field has in effect; routes write these on every save, so null -> default is not a change. */
+const ABSENT_AS: Record<string, unknown> = { autoRouting: true, timeoutMs: DEFAULT_ROUTER_TIMEOUT_MS };
+/** Missing, false and an empty list all mean "off": a form that sends `false` for an unset switch changed nothing. */
+const isOff = (v: unknown): boolean => v === null || v === false || (Array.isArray(v) && v.length === 0);
+
 /** Top-level diff of two objects, restricted by the allowlist. Empty when nothing recordable changed. */
 export function diffConfig(before: object, after: object, fields: Record<string, FieldClass>): FieldChange[] {
   const b = before as Record<string, unknown>;
@@ -55,7 +60,8 @@ export function diffConfig(before: object, after: object, fields: Record<string,
     if (cls === 'excluded') continue;
     const bv = norm(b[field]);
     const av = norm(a[field]);
-    if (isDeepStrictEqual(bv, av)) continue;
+    if (isDeepStrictEqual(bv, av) || (isOff(bv) && isOff(av) && !(field in ABSENT_AS))) continue;
+    if (field in ABSENT_AS && isDeepStrictEqual(bv ?? ABSENT_AS[field], av ?? ABSENT_AS[field])) continue;
     out.push(cls === 'name' ? { field, redacted: true } : { field, before: bv, after: av });
   }
   return out;

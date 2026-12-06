@@ -13,11 +13,19 @@ afterEach(() => vi.clearAllMocks());
 
 describe('diffConfig', () => {
   it('records only changed fields with before and after, absent as null', () => {
-    const changes = diffConfig({ name: 'a', timeoutMs: 1, policies: [{ t: 1 }] }, { name: 'b', timeoutMs: 1, policies: [{ t: 1 }], autoRouting: true }, ROUTER_CHANGE_FIELDS);
-    expect(changes).toEqual([{ field: 'name', before: 'a', after: 'b' }, { field: 'autoRouting', before: null, after: true }]);
+    const changes = diffConfig({ name: 'a', timeoutMs: 1, policies: [{ t: 1 }] }, { name: 'b', timeoutMs: 1, policies: [{ t: 1 }], autoRouting: false }, ROUTER_CHANGE_FIELDS);
+    expect(changes).toEqual([{ field: 'name', before: 'a', after: 'b' }, { field: 'autoRouting', before: null, after: false }]);
   });
   it('compares deeply and treats missing and undefined alike', () => {
     expect(diffConfig({ policies: [{ a: { b: 1 } }], x: undefined }, { policies: [{ a: { b: 1 } }] }, ROUTER_CHANGE_FIELDS)).toEqual([]);
+  });
+  it('does not record defaults and off values a save writes without the user changing them', () => {
+    const before = { name: 'a' };
+    const after = { name: 'b', autoRouting: true, timeoutMs: 30000, traceContent: false, quotaPriority: false, optimizers: [] };
+    expect(diffConfig(before, after, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'name', before: 'a', after: 'b' }]);
+    expect(diffConfig({ autoRouting: false }, { autoRouting: true }, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'autoRouting', before: false, after: true }]);
+    expect(diffConfig({}, { integrations: [] }, SETTINGS_CHANGE_FIELDS)).toEqual([]);
+    expect(diffConfig({ traceContent: true }, { traceContent: false }, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'traceContent', before: true, after: false }]);
   });
   it('never records tokens, members, ids or derived fields', () => {
     const changes = diffConfig({ tokens: [{ token: 'sk-rt-secret' }], id: '1' }, { tokens: [], id: '2', members: [{ x: 1 }], playgroundPresets: [1], effectiveRouting: {}, slug: 's' }, ROUTER_CHANGE_FIELDS);
