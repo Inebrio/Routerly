@@ -7,7 +7,7 @@ import type { BlockedReason } from '../utils/models';
 export interface Option {
   value: string;
   label: string;
-  /** Selected value that receives no traffic (ROUT-898): warned about, never offered. */
+  /** Value that receives no traffic (ROUT-898): warned about; listed as a disabled row, never selectable (ROUT-1035). */
   blocked?: BlockedReason;
 }
 
@@ -42,12 +42,13 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
   }, []);
 
   const selectedOptions: Option[] = value.map(v => options.find(o => o.value === v) || { value: v, label: v });
-  const unselectedOptions = options.filter(o => !o.blocked && !value.includes(o.value));
+  // Blocked options stay listed (ROUT-1035): visible and disabled with the reason, never added.
+  const unselectedOptions = options.filter(o => !value.includes(o.value));
 
   const toggleOption = (val: string) => {
     if (disabled) return;
     if (value.includes(val)) onChange(value.filter(v => v !== val));
-    else onChange([...value, val]);
+    else if (!options.find(o => o.value === val)?.blocked) onChange([...value, val]);
   };
 
   return (
@@ -130,21 +131,23 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
                 key={opt.value}
                 role="option"
                 aria-selected={false}
+                aria-disabled={opt.blocked ? true : undefined}
                 tabIndex={0}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOption(opt.value); } else if (e.key === 'Escape') setOpen(false); }}
-                style={{ padding: '10px 12px', cursor: 'pointer', fontSize: '0.85rem', borderBottom: '1px solid var(--border)' }}
+                style={{ padding: '10px 12px', cursor: opt.blocked ? 'not-allowed' : 'pointer', fontSize: '0.85rem', color: opt.blocked ? 'var(--text-muted)' : undefined, borderBottom: '1px solid var(--border)' }}
                 onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-surface)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 onClick={() => toggleOption(opt.value)}
               >
                 {opt.label}
+                {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} />}
               </div>
             ))
           )}
         </div>
       )}
     </div>
-      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} />)}
+      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} modelId={o.value} />)}
     </div>
   );
 }
