@@ -319,6 +319,25 @@ function bodyText(body: unknown): string | undefined {
  * the answer body as text with its full JSON below, anything else as JSON.
  * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
  */
+/** One captured text: collapsed by default (role, preview, length); open it for the full text in a scrollable area (ROUT-997). */
+function CollapsibleText({ label, text, style }: { label: string; text: string; style: React.CSSProperties }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = React.useState(false);
+  const preview = text.replace(/\s+/g, ' ').trim().slice(0, 150);
+  return (
+    <div style={style}>
+      <button type="button" data-captured-toggle aria-expanded={open} onClick={() => setOpen(o => !o)}
+        style={{ all: 'unset', cursor: 'pointer', display: 'flex', gap: 6, alignItems: 'baseline', width: '100%', boxSizing: 'border-box' }}>
+        <span aria-hidden="true" style={{ fontSize: '0.68rem' }}>{open ? '▾' : '▸'}</span>
+        <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{label}</span>
+        {!open && <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview}</span>}
+        <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{text.length} {t('common.trace.chars')}</span>
+      </button>
+      {open && <div tabIndex={0} style={{ maxHeight: 320, overflow: 'auto', marginTop: 4 }}>{text}</div>}
+    </div>
+  );
+}
+
 export function CapturedContent({ content }: { content: Record<string, unknown> }) {
   const { t } = useTranslation();
   const { messages, body, ...rest } = content;
@@ -334,17 +353,14 @@ export function CapturedContent({ content }: { content: Record<string, unknown> 
       {Array.isArray(messages) && messages.map((m, i) => {
         const msg = (m ?? {}) as { role?: unknown; content?: unknown };
         return (
-          <div key={i} style={box}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{String(msg.role ?? '?')}</div>
-            {messageText(msg.content)}
-          </div>
+          <CollapsibleText key={i} label={String(msg.role ?? '?')} text={messageText(msg.content) ?? ''} style={box} />
         );
       })}
-      {text !== undefined && <div style={box}>{text}</div>}
+      {text !== undefined && <CollapsibleText label={t('common.trace.capturedText')} text={text} style={box} />}
       {body !== undefined && (
-        <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
+        <CollapsibleText label={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
       )}
-      {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
+      {Object.keys(rest).length > 0 && <CollapsibleText label={t('common.trace.capturedText')} text={JSON.stringify(rest, null, 2)} style={box} />}
     </div>
   );
 }
