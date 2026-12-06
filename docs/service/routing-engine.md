@@ -439,6 +439,8 @@ non-streaming:
 | `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model demoted as unhealthy (health policy or open circuit breaker) or on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
 | `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
 
+A candidate whose connection or model enters a cooldown or lockout while the request is running is skipped without a call once another attempt was made (traced as `router:fallback`, reason `cooldown`). The first candidate is always tried.
+
 - Streaming requests fail over only before the first chunk is sent.
 - Every decision is traced as a `router:fallback` entry
   (`{ strategy, action, model, reason, quotaModel?, retry?, waitMs? }`, `action` one of
