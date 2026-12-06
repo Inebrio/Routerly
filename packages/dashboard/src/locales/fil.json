@@ -2232,6 +2232,17 @@
         "empty": "Walang embedding model para sa mga client.",
         "add": "Magdagdag ng embedding model",
         "remove": "Alisin ang embedding model"
+      },
+      "warnings": {
+        "title": "Tungkol sa naka-save na configuration",
+        "sharesLlm": "Ang modelong pumipili ng ruta ay gumagamit ng parehong subscription ng {{provider}} gaya ng ilang modelo ng router na ito. Kapag naubos ang subscription, sabay titigil ang pagpili at pagsagot.",
+        "sharesCall": "Ang modelo ng call configuration ay gumagamit ng parehong subscription ng {{provider}} gaya ng ilang modelo ng router na ito. Kapag naubos ang subscription, sabay titigil ang dalawa.",
+        "noReserveNone": "Ang modelong pumipili ng ruta ay nasa subscription ng {{provider}} at walang reserbang modelo. Kapag naubos ang subscription, titigil ang routing.",
+        "noReserveSame": "Ang modelong pumipili ng ruta ay nasa subscription ng {{provider}} at iisang koneksyon ang gamit ng lahat ng reserbang modelo nito. Kapag naubos ang subscription, titigil ang routing.",
+        "single": "Lahat ng modelo ng router na ito ay nasa iisang subscription ng {{provider}}. Kapag naubos ito, wala nang makakasagot.",
+        "models": "Mga modelo",
+        "suggested": "Reserbang maaari mong idagdag sa ibang provider",
+        "profile": "Ang policy ay galing sa nakatalagang profile: baguhin ito sa profile."
       }
     },
     "optimizer": {

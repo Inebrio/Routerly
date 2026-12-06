@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Added
 - **Configuration change log** (ROUT-1204, part of ROUT-1094): `router:update`, `router:profiles:update`, `profile:update` and `settings:update` audit entries now carry `details.changes` (`{field, before, after}` for the fields that changed only; secret settings as `{field, redacted:true}` without values; never router tokens or members), `details.via` (`session`, `api_token`, `mcp`) and `details.tokenId`. The write answers return `changeId` when something changed. New `GET /api/audit/:id` and the `withChanges` and `routerId` filters on `GET /api/audit` (`audit:read`: admin and read-only roles; operator gets 403; a user assigned to some routers sees changes only of those). Over 10000 entries the oldest `access_token:use` records are pruned first.
+- Dashboard shows the routing warnings of the API on the router's Routing tab (ROUT-1114): one warning notice per advice (routing model on the same subscription as the targets, no reserve for the routing model, all targets on one subscription), always visible, in plain words with the provider name and model ids, plus the reserve suggested on another provider; nothing is changed by itself. Updates from the save and profile-assignment responses; shown also to read-only users.
 - CLI shows the routing warnings of the API (ROUT-1113): `router show` and `router routing show` print them in yellow with model, provider and suggested reserve, `--json` carries `routingWarnings`, and the commands that save a router print them on stderr.
 
 ### Fixed

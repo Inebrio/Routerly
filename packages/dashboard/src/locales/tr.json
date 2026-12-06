@@ -2232,6 +2232,17 @@
         "empty": "İstemciler için embedding modeli yok.",
         "add": "Embedding modeli ekle",
         "remove": "Embedding modelini kaldır"
+      },
+      "warnings": {
+        "title": "Kayıtlı yapılandırma hakkında",
+        "sharesLlm": "Rotayı seçen model, bu yönlendiricinin bazı modelleriyle aynı {{provider}} aboneliğini kullanıyor. Abonelik bittiğinde seçim ve yanıtlar birlikte durur.",
+        "sharesCall": "Çağrı yapılandırmasının modeli, bu yönlendiricinin bazı modelleriyle aynı {{provider}} aboneliğini kullanıyor. Abonelik bittiğinde ikisi birlikte durur.",
+        "noReserveNone": "Rotayı seçen model bir {{provider}} aboneliğinde ve yedek modeli yok. Abonelik bittiğinde yönlendirme durur.",
+        "noReserveSame": "Rotayı seçen model bir {{provider}} aboneliğinde ve tüm yedek modelleri aynı bağlantıyı kullanıyor. Abonelik bittiğinde yönlendirme durur.",
+        "single": "Bu yönlendiricinin tüm modelleri tek bir {{provider}} aboneliğinde. Bittiğinde yanıt verecek bir şey kalmaz.",
+        "models": "Modeller",
+        "suggested": "Başka bir sağlayıcıda ekleyebileceğiniz yedek",
+        "profile": "Politika atanan profilden gelir: profilde değiştirin."
       }
     },
     "optimizer": {

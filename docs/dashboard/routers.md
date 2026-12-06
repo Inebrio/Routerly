@@ -82,6 +82,8 @@ Connect is the first tab of a router, ahead of Dashboard: it is the first step o
 
 ## Routing tab
 
+**Warnings about the saved configuration.** At the top of the tab, a warning box appears for each piece of advice the service derives from the saved router: the model that chooses the route runs on the same subscription as some of the router's models, it has no reserve on another connection, or all the router's models are on one subscription. Each box names the provider, lists the model ids and, when there is one, the reserve you could add on another provider. Nothing is changed for you. With a profile assigned, the policy is changed in the profile. The boxes follow the saved router and update after saving or assigning a profile; users who can only read the router see them too. The same advice is in `routerly router show` and in the API field `routingWarnings`.
+
 Configure which models this router can use and how to select between them.
 
 ![Router Routing tab with the Profile / Custom switch set to Custom, showing the inline policy editor and the target model list below it](../assets/screenshot-router-routing-profile.png)

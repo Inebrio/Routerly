@@ -2232,6 +2232,17 @@
         "empty": "Sem modelos de embedding para clientes.",
         "add": "Adicionar modelo de embedding",
         "remove": "Remover modelo de embedding"
+      },
+      "warnings": {
+        "title": "Sobre a configuração guardada",
+        "sharesLlm": "O modelo que escolhe a rota usa a mesma subscrição {{provider}} que alguns modelos deste router. Quando a subscrição se esgota, a escolha e as respostas falham em conjunto.",
+        "sharesCall": "O modelo da configuração da chamada usa a mesma subscrição {{provider}} que alguns modelos deste router. Quando a subscrição se esgota, ambos falham em conjunto.",
+        "noReserveNone": "O modelo que escolhe a rota está numa subscrição {{provider}} e não tem modelo de reserva. Quando a subscrição se esgota, o encaminhamento pára.",
+        "noReserveSame": "O modelo que escolhe a rota está numa subscrição {{provider}} e todos os seus modelos de reserva usam a mesma ligação. Quando a subscrição se esgota, o encaminhamento pára.",
+        "single": "Todos os modelos deste router estão numa única subscrição {{provider}}. Quando se esgota, não resta nada para responder.",
+        "models": "Modelos",
+        "suggested": "Reserva que pode adicionar noutro fornecedor",
+        "profile": "A política vem do perfil atribuído: altera-se no perfil."
       }
     },
     "optimizer": {

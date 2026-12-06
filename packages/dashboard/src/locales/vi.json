@@ -2232,6 +2232,17 @@
         "empty": "Không có model embedding cho máy khách.",
         "add": "Thêm model embedding",
         "remove": "Xóa model embedding"
+      },
+      "warnings": {
+        "title": "Về cấu hình đã lưu",
+        "sharesLlm": "Mô hình chọn tuyến dùng cùng gói đăng ký {{provider}} với một số mô hình của router này. Khi gói hết hạn mức, việc chọn và trả lời cùng ngừng.",
+        "sharesCall": "Mô hình của cấu hình cuộc gọi dùng cùng gói đăng ký {{provider}} với một số mô hình của router này. Khi gói hết hạn mức, cả hai cùng ngừng.",
+        "noReserveNone": "Mô hình chọn tuyến nằm trên gói đăng ký {{provider}} và không có mô hình dự phòng. Khi gói hết hạn mức, việc định tuyến dừng lại.",
+        "noReserveSame": "Mô hình chọn tuyến nằm trên gói đăng ký {{provider}} và mọi mô hình dự phòng đều dùng cùng kết nối. Khi gói hết hạn mức, việc định tuyến dừng lại.",
+        "single": "Mọi mô hình của router này nằm trên một gói đăng ký {{provider}}. Khi hết, không còn gì để trả lời.",
+        "models": "Mô hình",
+        "suggested": "Mô hình dự phòng có thể thêm ở nhà cung cấp khác",
+        "profile": "Chính sách đến từ hồ sơ được gán: hãy đổi trong hồ sơ."
       }
     },
     "optimizer": {

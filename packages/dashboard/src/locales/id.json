@@ -2232,6 +2232,17 @@
         "empty": "Tidak ada model embedding untuk klien.",
         "add": "Tambah model embedding",
         "remove": "Hapus model embedding"
+      },
+      "warnings": {
+        "title": "Tentang konfigurasi yang tersimpan",
+        "sharesLlm": "Model yang memilih rute memakai langganan {{provider}} yang sama dengan beberapa model router ini. Saat langganan habis, pemilihan dan jawaban berhenti bersamaan.",
+        "sharesCall": "Model konfigurasi panggilan memakai langganan {{provider}} yang sama dengan beberapa model router ini. Saat langganan habis, keduanya berhenti bersamaan.",
+        "noReserveNone": "Model yang memilih rute ada di langganan {{provider}} dan tidak punya model cadangan. Saat langganan habis, perutean berhenti.",
+        "noReserveSame": "Model yang memilih rute ada di langganan {{provider}} dan semua model cadangannya memakai koneksi yang sama. Saat langganan habis, perutean berhenti.",
+        "single": "Semua model router ini ada di satu langganan {{provider}}. Saat habis, tidak ada lagi yang bisa menjawab.",
+        "models": "Model",
+        "suggested": "Cadangan yang bisa ditambahkan di penyedia lain",
+        "profile": "Kebijakan berasal dari profil yang ditetapkan: ubah di profil."
       }
     },
     "optimizer": {

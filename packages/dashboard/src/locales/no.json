@@ -2232,6 +2232,17 @@
         "empty": "Ingen embedding-modeller for klienter.",
         "add": "Legg til embedding-modell",
         "remove": "Fjern embedding-modell"
+      },
+      "warnings": {
+        "title": "Om den lagrede konfigurasjonen",
+        "sharesLlm": "Modellen som velger rute, bruker samme {{provider}}-abonnement som noen av ruterens modeller. Når abonnementet er brukt opp, stopper valg og svar sammen.",
+        "sharesCall": "Modellen i kallkonfigurasjonen bruker samme {{provider}}-abonnement som noen av ruterens modeller. Når abonnementet er brukt opp, stopper begge sammen.",
+        "noReserveNone": "Modellen som velger rute, er på et {{provider}}-abonnement og har ingen reservemodell. Når abonnementet er brukt opp, stopper rutingen.",
+        "noReserveSame": "Modellen som velger rute, er på et {{provider}}-abonnement, og alle reservemodellene bruker samme tilkobling. Når abonnementet er brukt opp, stopper rutingen.",
+        "single": "Alle ruterens modeller er på ett {{provider}}-abonnement. Når det er brukt opp, er det ingenting igjen som kan svare.",
+        "models": "Modeller",
+        "suggested": "Reserve du kan legge til hos en annen leverandør",
+        "profile": "Policyen kommer fra den tildelte profilen: endre den i profilen."
       }
     },
     "optimizer": {

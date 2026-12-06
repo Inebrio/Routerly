@@ -2232,6 +2232,17 @@
         "empty": "No embedding models for clients.",
         "add": "Add embedding model",
         "remove": "Remove embedding model"
+      },
+      "warnings": {
+        "title": "About the saved configuration",
+        "sharesLlm": "The model that chooses the route runs on the same {{provider}} subscription as some of this router's models. When the subscription runs out, choosing and answering fail together.",
+        "sharesCall": "The model of the call configuration runs on the same {{provider}} subscription as some of this router's models. When the subscription runs out, both fail together.",
+        "noReserveNone": "The model that chooses the route is on a {{provider}} subscription and has no reserve model. When the subscription runs out, routing stops.",
+        "noReserveSame": "The model that chooses the route is on a {{provider}} subscription and all its reserve models use the same connection. When the subscription runs out, routing stops.",
+        "single": "All the models of this router are on one {{provider}} subscription. When it runs out, nothing is left to answer.",
+        "models": "Models",
+        "suggested": "Reserve you could add on another provider",
+        "profile": "The policy comes from the assigned profile: change it in the profile."
       }
     },
     "optimizer": {
