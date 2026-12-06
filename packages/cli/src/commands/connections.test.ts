@@ -232,6 +232,21 @@ describe('connections add', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('400'));
   });
 
+  it.each([
+    ['a missing file', 'The auth file does not exist on the host running Routerly'],
+    ['invalid JSON', 'The auth file is not valid JSON'],
+    ['an incomplete login', 'The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required)'],
+  ])('openai-oauth --api-key with %s exits 1 with the server message and adds nothing (ROUT-699)', async (_case, message) => {
+    mockApi.mockRejectedValueOnce(new ApiError(400, message));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai-oauth', '--api-key', '/tmp/x/auth.json']))
+      .rejects.toThrow('exit');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ credentials: expect.objectContaining({ apiKey: '/tmp/x/auth.json' }) }));
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('Connection added'));
+  });
+
   it('exits 1 with generic error message on non-ApiError failure', async () => {
     mockApi.mockRejectedValueOnce(new Error('network failure'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });

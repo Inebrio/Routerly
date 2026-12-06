@@ -57,7 +57,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -1271,6 +1271,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }),
         enabled: true,
       };
+      const badAuthFile = await authFileProblem(req.body.provider, connection.credentials, 'apiKey');
+      if (badAuthFile) return reply.status(400).send(badAuthFile);
       // A leftover conn-for-<id> (no instance with this id exists, checked above) is an orphan:
       // replace it so stale credentials never shadow the new ones and ids stay unique.
       const kept = connections.filter(c => c.id !== connectionId);
@@ -1447,6 +1449,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         vertexLocation: req.body.vertexLocation,
         vertexServiceAccountKey: req.body.vertexServiceAccountKey,
       });
+      const badAuthFile = await authFileProblem(provider, credentialUpdates, 'apiKey');
+      if (badAuthFile) return reply.status(400).send(badAuthFile);
       if (dedIdx === -1) {
         connections.push({
           id: newDedicatedId,
@@ -3956,6 +3960,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/test/openai-oauth ─────────────────────────────────────────────
   fastify.post<{ Body: { authFilePath?: string; connectionId?: string } }>('/api/test/openai-oauth', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
+    // Testing a stored connection refreshes (and may rotate) its credentials: a connection-management action.
+    if (req.body?.connectionId && !requirePerm(req, 'connections:manage', reply)) return;
     const { resolveOpenAICodexAuth, resolveCodexToken } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
     try {
       let auth: { accessToken: string; accountId: string };

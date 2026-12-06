@@ -232,7 +232,7 @@ routerly connections login-status <loginId> [--json]
 routerly connections login-cancel <loginId>
 ```
 
-Without `--no-wait` the command waits and exits 0 once the account is connected (1 if denied, expired or cancelled; Ctrl-C cancels the login). To import an existing Codex login file instead: `routerly connections add --provider-id openai-oauth --api-key /path/to/auth.json`.
+Without `--no-wait` the command waits and exits 0 once the account is connected (1 if denied, expired or cancelled; Ctrl-C cancels the login). To import an existing Codex login file instead: `routerly connections add --provider-id openai-oauth --api-key /path/to/auth.json`. The file is checked before the connection is saved: a missing or unreadable file, invalid JSON or a file without a ChatGPT login (access and refresh token) is refused with `auth_file_invalid` and exit 1, and nothing is saved; `connections update --api-key` checks a new path the same way.
 
 ### `routerly connections test` and the account models
 

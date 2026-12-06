@@ -185,15 +185,23 @@ export interface ConnectionCredentialFields {
  * `encryptConnectionCredentials` then encrypts the oauth/web plain fields; everything else
  * (apiKey, cloud fields) passes through untouched → stored as-is.
  */
-/** An imported auth.json that cannot be used is refused when saved, with the same actionable, path-free message. */
-async function authFileProblem(authFilePath: string): Promise<{ error: string; message: string } | null> {
+/** An imported auth.json that cannot be used is refused when saved, with the same actionable, path-free message.
+ *  Takes the mapped credentials, so the path is checked whichever input field carried it (apiKey or authFilePath). */
+export async function authFileProblem(
+  provider: string, credentials: Record<string, unknown>, field: string,
+): Promise<{ error: string; message: string; fields: { path: string; message: string }[] } | null> {
+  if (provider !== 'openai-oauth' || typeof credentials.authFilePath !== 'string') return null;
   try {
-    await checkCodexAuthFile(authFilePath);
+    await checkCodexAuthFile(credentials.authFilePath);
     return null;
   } catch (err) {
-    return { error: 'auth_file_invalid', message: (err as Error).message };
+    const message = (err as Error).message;
+    return { error: 'auth_file_invalid', message, fields: [{ path: field, message }] };
   }
 }
+
+/** The input field that carried the auth.json path (authFilePath wins over apiKey, as in buildConnectionCredentials). */
+const authFileField = (input: ConnectionCredentialFields) => input.authFilePath?.trim() ? 'credentials.authFilePath' : 'credentials.apiKey';
 
 export function buildConnectionCredentials(
   provider: string,
@@ -435,11 +443,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (badToken) return reply.status(400).send(badToken);
     const input = withAuthorization(req, parsed.data.providerId, parsed.data.credentials ?? {});
     if (!input) return reply.status(400).send(AUTHORIZATION_EXPIRED);
-    if (parsed.data.providerId === 'openai-oauth' && input.authFilePath?.trim()) {
-      const invalid = await authFileProblem(input.authFilePath.trim());
-      if (invalid) return reply.status(400).send(invalid);
-    }
     const credentials = buildConnectionCredentials(parsed.data.providerId, input);
+    // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
+    const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
+    if (invalid) return reply.status(400).send(invalid);
     // An anthropic-oauth connection without its token can never work: reject it at creation.
     // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
     if (parsed.data.providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
@@ -500,17 +507,14 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       ? withAuthorization(req, effectiveProviderId, parsed.data.credentials)
       : undefined;
     if (input === null) return reply.status(400).send(AUTHORIZATION_EXPIRED);
-    if (input && effectiveProviderId === 'openai-oauth' && input.authFilePath?.trim()) {
-      const invalid = await authFileProblem(input.authFilePath.trim());
-      if (invalid) return reply.status(400).send(invalid);
-    }
     if (input) {
+      const mapped = buildConnectionCredentials(effectiveProviderId, input);
+      // Only a newly supplied path is checked; the stored one is left as it is.
+      const invalid = await authFileProblem(effectiveProviderId, mapped, authFileField(input));
+      if (invalid) return reply.status(400).send(invalid);
       // Partial-preserving: merge only the mapped, non-empty fields onto the stored credentials so
       // patching one field never clobbers the others. Absent `credentials` leaves the record intact.
-      patchData.credentials = {
-        ...connections[index]!.credentials,
-        ...buildConnectionCredentials(effectiveProviderId, input),
-      };
+      patchData.credentials = { ...connections[index]!.credentials, ...mapped };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
     // A patch cannot leave a key-required connection without its key either.

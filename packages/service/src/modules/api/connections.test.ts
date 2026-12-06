@@ -1814,6 +1814,47 @@ describe('openai-oauth auth file on save (ROUT-699)', () => {
     expect(res.statusCode).toBe(201)
     expect(res.json().catalogSync).toBe(false)
   })
+
+  // CLI (--api-key) and dashboard send the path in credentials.apiKey: it is checked the same way.
+  describe('path sent as apiKey (CLI and dashboard form)', () => {
+    const files = async () => {
+      const { mkdtemp, writeFile } = await import('node:fs/promises')
+      const { tmpdir } = await import('node:os')
+      const { join } = await import('node:path')
+      const dir = await mkdtemp(join(tmpdir(), 'rout699-'))
+      const bad = join(dir, 'bad.json'); await writeFile(bad, '{oops')
+      const incomplete = join(dir, 'incomplete.json'); await writeFile(incomplete, JSON.stringify({ tokens: { access_token: 'h.e.s' } }))
+      return { missing: join(dir, 'missing.json'), bad, incomplete }
+    }
+
+    it.each([
+      ['missing', /does not exist on the host running Routerly/],
+      ['bad', /not valid JSON/],
+      ['incomplete', /refresh/i],
+    ] as const)('POST refuses a %s file', async (kind, message) => {
+      const f = await files()
+      const res = await create({ apiKey: f[kind] })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('auth_file_invalid')
+      expect(res.json().message).toMatch(message)
+      // Named on the field that carried the path, so the dashboard shows it under that field.
+      expect(res.json().fields).toEqual([{ path: 'credentials.apiKey', message: res.json().message }])
+    })
+
+    it('PATCH refuses a malformed file and leaves the stored connection untouched', async () => {
+      const f = await files()
+      const headers = auth('connections:manage')
+      const base = mockReadConfig.getMockImplementation()!
+      mockReadConfig.mockImplementation(async (type: string) =>
+        type === 'connections' ? [{ id: 'c1', providerId: 'openai-oauth', label: 'chatgpt', credentials: { authFilePath: '/ok/auth.json' }, enabled: true }] : base(type))
+      const app = await buildApp()
+      const res = await app.inject({ method: 'PATCH', url: '/api/connections/c1', headers, payload: { credentials: { apiKey: f.bad } } })
+      await app.close()
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('auth_file_invalid')
+      expect(mockWriteConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+    })
+  })
 })
 
 describe('connection quotaBased flag (ROUT-1059)', () => {
