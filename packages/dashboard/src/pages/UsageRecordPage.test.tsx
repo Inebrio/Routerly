@@ -342,8 +342,8 @@ describe('UsageRecordPage — TracePanel', () => {
       { message: 'msg1', panel: 'request' },
     ]}));
     renderPage();
-    await waitFor(() => expect(screen.getByText('blocked')).toBeTruthy());
-    expect(screen.getByText('2 attempts')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Blocked')).toBeTruthy());
+    expect(screen.getByText('attempts: 2')).toBeTruthy();
     expect(screen.getByText('no-secrets')).toBeTruthy();
     // The recap itself never appears in the log below
     expect(screen.getAllByTestId('trace-entry').length).toBe(1);
@@ -543,13 +543,17 @@ describe('UsageRecordPage — compactor block', () => {
     mockGetRecord.mockResolvedValue(makeRecord({
       compactor: {
         modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted',
-        steps: [{ id: 'dedupe', outcome: 'applied', tokensBefore: 9000, tokensAfter: 5000 }],
+        steps: [{ id: 'dedupe', outcome: 'applied', tokensBefore: 9000, tokensAfter: 5000 }, { id: 'condense', outcome: 'noop', tokensBefore: 5000, tokensAfter: 5000 }],
         summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false, inputTokens: 10, outputTokens: 5 },
       },
     }));
     renderPage();
     await waitFor(() => screen.getByTestId('compactor-block'));
-    expect(screen.getByText('compacted')).toBeTruthy();
+    // ROUT-1071: outcomes and policy names in words; an id with no catalog entry reads as it is.
+    expect(screen.getByText('Compacted')).toBeTruthy();
+    expect(screen.getByText('Applied')).toBeTruthy();
+    expect(screen.getByText('No change')).toBeTruthy();
+    expect(screen.getByText('Condense')).toBeTruthy();
     expect(screen.getByText('8,000')).toBeTruthy();
     expect(screen.getAllByText('9,000 → 5,000').length).toBe(2);
     expect(screen.getByText('dedupe')).toBeTruthy();

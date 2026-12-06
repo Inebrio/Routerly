@@ -202,7 +202,7 @@
         "tail-only": "ફક્ત નવા સંદેશા",
         "moves-prefix": "પ્રિફિક્સ ખસેડે છે"
       },
-      "cacheHint": "પ્રોમ્પ્ટ કેશ ધરાવતા મોડલ પર, રાઉટર કેશ ફરી લખવાની મંજૂરી ન આપે ત્યાં સુધી પ્રિફિક્સ ખસેડતાં પગલાં છોડી દેવાય છે."
+      "cacheHint": "પ્રોમ્પ્ટ કેશ ધરાવતા મોડલ પર, રાઉટર કેશ ફરી લખવાનું અટકાવે ત્યારે ઉપસર્ગ ખસેડતાં પગલાં છોડાય છે."
     },
     "routingPolicies": {
       "title": "રૂટિંગ નીતિઓ",
@@ -558,7 +558,25 @@
         "model": "મોડેલ",
         "steps": "પગલાં",
         "saved": "બચત",
-        "checks": "ચકાસણીઓ"
+        "checks": "ચકાસણીઓ",
+        "rules": "નિયમો",
+        "triggered": "સક્રિય થયેલા",
+        "injected": "ઉમેરેલા",
+        "blockedBy": "રોકનાર",
+        "request": "વિનંતી",
+        "response": "જવાબ",
+        "status": {
+          "blocked": "અવરોધિત",
+          "error": "ભૂલ",
+          "incomplete": "અધૂરું",
+          "ok": "OK"
+        },
+        "unknown": "અજ્ઞાત",
+        "turn": "વારો #{{n}}",
+        "attempts": "પ્રયાસો: {{n}}",
+        "applied": "લાગુ",
+        "rolledBack": "પાછું ખેંચ્યું",
+        "skipped": "છોડ્યું"
       },
       "systemPrompt": "સિસ્ટમ પ્રોમ્પ્ટ",
       "responseText": "પ્રતિક્રિયા ટેક્સ્ટ",
@@ -639,17 +657,17 @@
       "capturedText": "પકડી લેવાયેલ લખાણ",
       "compactor": {
         "check": "કોમ્પેક્ટર ચકાસણી",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "કોમ્પેક્ટર {{id}}",
+        "model": "મોડેલ",
+        "window": "વિન્ડો",
+        "target": "લક્ષ્ય",
+        "estimated": "અંદાજિત",
         "triggerTokens": "આથી ઉપર ચાલે છે (ટોકન)",
         "cacheRewrite": "કેશ પુનર્લેખન",
         "thinkingStripped": "વિચાર વિમુખિત કર્યું",
         "summaryModel": "સારાંશ મોડલ",
         "summaryCost": "સારાંશ કિંમત",
-        "cached": "cached"
+        "cached": "કેશ્ડ"
       },
       "piiMasked": "PII માસ્ક કરેલ (ઉલટાવી શકાય તેવું)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "પહેલાંની જેમ મોકલેલા સંદેશા",
         "fresh": "નવા સંદેશા",
-        "mayBeLost": "આ રાઉટર કેશ ફરી લખવાની મંજૂરી આપે છે: કેશ કરેલો પ્રિફિક્સ ગુમ થઈ શકે છે."
+        "mayBeLost": "આ રાઉટર કેશ ફરી લખવાનું અટકાવતું નથી: કેશ કરેલો ઉપસર્ગ ગુમાવી શકાય છે."
       },
       "optimizerReason": {
         "prompt-cache": "પ્રોમ્પ્ટ કેશ જાળવવા છોડ્યું: આ પગલું વાતચીતની શરૂઆત ફરી લખે છે.",
-        "no-new-messages": "કોઈ નવા સંદેશા નથી: બધું પહેલેથી મોકલાઈ ગયું હતું."
+        "no-new-messages": "કોઈ નવા સંદેશા નથી: બધું પહેલેથી મોકલાઈ ગયું હતું.",
+        "disabled": "પગલું બંધ છે.",
+        "not-registered": "આ ઑપ્ટિમાઇઝર આ આવૃત્તિમાં ઉપલબ્ધ નથી.",
+        "unsupported-request": "આ વિનંતીમાં પગલું કામ કરી શકે એવું કંઈ નથી.",
+        "safety-gate": "પરિણામે ઘણું વધારે કાઢ્યું, તેથી મૂળ રાખ્યું.",
+        "invalid-result": "પરિણામ માન્ય ન હતું, તેથી મૂળ રાખ્યું."
       },
       "promotionGuard": {
         "title": "કોઈ બઢતી નહીં",
@@ -823,6 +846,37 @@
           "abort": "અહીં અટકો",
           "exhausted": "અજમાવવા માટે બીજું કોઈ મોડલ નથી"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "લાગુ",
+        "unchanged": "યથાવત",
+        "skipped": "છોડ્યું",
+        "rolled-back": "પાછું ખેંચ્યું"
+      },
+      "compactorOutcome": {
+        "fits": "સમાય છે",
+        "compacted": "કોમ્પેક્ટ કર્યું",
+        "target-missed": "લક્ષ્ય ચૂકાયું",
+        "unchecked": "ચકાસ્યું નથી",
+        "disabled": "ચકાસણી બંધ",
+        "noop": "કોઈ ફેરફાર નથી",
+        "skipped-class": "વર્ગને કારણે છોડ્યું",
+        "failed": "નિષ્ફળ",
+        "applied": "લાગુ",
+        "skipped": "છોડ્યું"
+      },
+      "compactorReason": {
+        "last-candidate": "આ પછી કોઈ ઉમેદવાર બાકી નથી, તેથી વિનંતી જેમ છે તેમ મોકલાય છે.",
+        "exceeds-context-window": "વિનંતી આ મોડલની કન્ટેક્સ્ટ વિન્ડોમાં સમાતી નથી, તેથી આગળનો ઉમેદવાર અજમાવાય છે.",
+        "no-context-window": "આ મોડલની કન્ટેક્સ્ટ વિન્ડો જાહેર કરેલી નથી.",
+        "over-window": "કોમ્પેક્શન પછી પણ કન્ટેક્સ્ટ વિન્ડોથી વધુ છે.",
+        "disabled": "નીતિ બંધ છે.",
+        "not-implemented": "આ નીતિ આ આવૃત્તિમાં ઉપલબ્ધ નથી.",
+        "no-gain": "પરિણામ ટૂંકું ન થયું, તેથી કાઢી નાખ્યું.",
+        "summary-model-not-configured": "કોઈ સારાંશ મોડલ પસંદ કરેલું નથી.",
+        "summary-timeout": "સારાંશ મોડલે સમયસર જવાબ આપ્યો નહીં.",
+        "empty-summary": "સારાંશ મોડલે ખાલી સારાંશ પાછો આપ્યો.",
+        "no-valid-splice": "સારાંશ વાતચીતમાં મૂકી શકાયો નહીં."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "પ્રતિ મિનિટ આઉટપુટ ટોકન",
       "input-tokens": "પ્રતિ મિનિટ ઇનપુટ ટોકન",
       "unified-7d": "સાપ્તાહિક (7 દિવસ)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "કેશ બચાવવા પ્રોમ્પ્ટ કેશ ધરાવતા મોડલ પર છોડેલાં પગલાં: {{count}}.",
+      "unavailable": "કેશ સુરક્ષાની સ્થિતિ ઉપલબ્ધ નથી.",
+      "settingsLink": "રાઉટરની કેશ સેટિંગ્સ"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "ટૂલ ઉપયોગ દરમિયાન એક જ મોડલ",
         "keepModelInToolLoopHint": "કાર્યના ટૂલ પગલાં તમામ પ્રોટોકોલ પર એક જ મોડલ પર રહે છે, જેથી તેનું પ્રોમ્પ્ટ કેશ જળવાય છે. બંધ: દરેક પગલું ફરીથી રૂટ થાય છે.",
         "keepModelInToolLoopToggle": "કાર્યના દરેક ટૂલ પગલા માટે એક જ મોડલ રાખો",
-        "allowCacheRewrites": "વાતચીતના કેશ થયેલા ભાગને ફરીથી લખવાની મંજૂરી આપો",
-        "allowCacheRewritesHint": "ઓપ્ટિમાઇઝર અને કમ્પેક્ટર વાતચીતનો એ ભાગ ફરીથી લખી શકે છે જે પ્રોમ્પ્ટ કેશવાળા પ્રદાતાને પહેલેથી મોકલાઈ ગયો છે. ફરીથી લખવાથી કેશ તૂટે છે, તેથી આગલી વિનંતી તે ભાગ માટે પૂરી કિંમત ચૂકવે છે. બંધ: તે ભાગ ક્યારેય ફરીથી લખાતો નથી. ઓપ્ટિમાઇઝરની પરવાનગી જોઈએ.",
-        "allowCacheRewritesToggle": "કેશ થયેલો ભાગ ફરીથી લખવાની મંજૂરી આપો",
-        "allowCacheRewritesNoPermission": "આ બદલવા માટે optimizers:manage પરવાનગી જોઈએ.",
-        "allowCostlierModels": "મોંઘા મોડેલની મંજૂરી આપો",
-        "allowCostlierModelsHint": "રાઉટર ક્લાયંટે માગેલા મોડેલ કરતાં મોંઘું મોડેલ આપી શકે છે. બંધ: માગેલા કરતાં મોંઘું મોડેલ ક્યારેય આપતું નથી.",
-        "allowCostlierModelsToggle": "મોંઘું મોડેલ આપવાની મંજૂરી આપો",
         "notificationChannels": "સૂચના ચેનલો",
         "notificationChannelsHint": "આ રૂટરની ઘટનાઓનું આ ચેનલોને ગ્લોબલી મેળવનારા ચેનલ સિવાય પણ મોકલો.",
         "saveChanges": "પરિવર્તનો સાચવો",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "ક્વોટા મોડેલ પર ટોકન મર્યાદા વટાવે ત્યારે દરેક UTC કલાકે એક વાર જાણ કરે છે.",
         "quotaAlertToggle": "મર્યાદાથી ઉપર જાણ કરો",
         "quotaAlertTokens": "કલાક દીઠ ટોકન",
-        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1."
+        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1.",
+        "inhibitCacheRewrites": "વાતચીતનો કેશ કરેલો ભાગ",
+        "inhibitCacheRewritesHint": "બંધ: ઑપ્ટિમાઇઝર અને કોમ્પેક્ટર પ્રોમ્પ્ટ કેશ ધરાવતા પ્રદાતાને પહેલેથી મળેલું ફરી લખી શકે છે; ગુમાવેલા કેશ માટે આખા કન્ટેક્સ્ટ પર ઇનપુટ કિંમતના 1.25 ગણા દરે ફરી ચૂકવવું પડે છે.",
+        "inhibitCacheRewritesToggle": "કેશ કરેલો ભાગ ફરી લખવાનું અટકાવો",
+        "inhibitCacheRewritesNoPermission": "આ બદલવા માટે «{{permission}}» પરવાનગી જોઈએ.",
+        "inhibitCostlierModels": "મોંઘા મોડલ",
+        "inhibitCostlierModelsHint": "ચાલુ: ક્લાયન્ટે માંગેલા મોડલ કરતાં મોંઘા મોડલ, ફોલબેક સહિત, બાકાત રખાય છે.",
+        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "ટ્રેસ ઉપલબ્ધ નથી. ટ્રેસ ડેટા માત્ર નવી કૉલ્સ માટે કેપ્ચર કરવામાં આવે છે.",
       "routedByException": "Passthrough અપવાદ",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "પરિણામ",
+        "model": "મોડેલ",
         "window": "સંદર્ભ વિન્ડો",
-        "target": "Target",
+        "target": "લક્ષ્ય",
         "tokens": "ટોકન પહેલાં → પછી",
         "cacheRewrite": "કેશ પુનર્લેખન",
-        "step": "Step",
+        "step": "પગલું",
         "noSteps": "કોઈ સંકોચન સ્ટેપ ચલાયું નથી.",
         "summaryModel": "સારાંશ મોડલ",
         "summaryCost": "સારાંશ ખર્ચ",
-        "summaryCached": "cached"
+        "summaryCached": "કેશ્ડ"
       }
     }
   },

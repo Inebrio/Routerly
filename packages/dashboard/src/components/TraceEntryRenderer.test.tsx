@@ -361,12 +361,13 @@ describe('TraceEntryRenderer — optimizer:step', () => {
       <TraceEntryRenderer entry={{
         message: 'optimizer:step',
         panel: 'request',
-        details: { id: 'caveman', outcome: 'applied', klass: 'compression', tokensBefore: 900, tokensAfter: 600, saved: 300, ms: 12 },
+        details: { id: 'caveman', outcome: 'applied', klass: 'lossy', tokensBefore: 900, tokensAfter: 600, saved: 300, ms: 12 },
       }} />
     );
-    expect(screen.getByText('OPTIMIZER caveman')).toBeTruthy();
-    expect(screen.getByText('applied')).toBeTruthy();
-    expect(screen.getByText('compression')).toBeTruthy();
+    // ROUT-1071: catalog name, outcome and class in words, never the raw codes.
+    expect(screen.getByText('OPTIMIZER Caveman')).toBeTruthy();
+    expect(screen.getByText('Applied')).toBeTruthy();
+    expect(screen.getByText('Lossy')).toBeTruthy();
     expect(screen.getByText('900 → 600')).toBeTruthy();
     expect(screen.getByText('300 tok')).toBeTruthy();
   });
@@ -379,7 +380,7 @@ describe('TraceEntryRenderer — optimizer:step', () => {
         details: { id: 'caveman', outcome: 'rolled-back', reason: 'output longer than input' },
       }} />
     );
-    expect(screen.getByText('rolled-back')).toBeTruthy();
+    expect(screen.getByText('Rolled back')).toBeTruthy();
     expect(screen.getByText(/output longer than input/)).toBeTruthy();
   });
 });
@@ -1384,7 +1385,7 @@ describe('TraceEntryRenderer — compactor', () => {
       details: { outcome: 'compacted', modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, estimatedTokens: 9000, tokensBefore: 9000, tokensAfter: 5000, summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false } },
     }} />);
     expect(screen.getByText('COMPACTOR CHECK')).toBeTruthy();
-    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('Compacted')).toBeTruthy();
     expect(screen.getByText('9000 → 5000')).toBeTruthy();
     expect(screen.getByText('openai/mini')).toBeTruthy();
   });
@@ -1404,7 +1405,7 @@ describe('TraceEntryRenderer — compactor', () => {
       message: 'compactor:check', panel: 'request',
       details: { outcome: 'fits', modelId: 'm', estimatedTokens: 100 },
     }} />);
-    expect(screen.getByText('fits')).toBeTruthy();
+    expect(screen.getByText('Fits')).toBeTruthy();
     expect(screen.getByText('100')).toBeTruthy();
     expect(screen.queryByText('summary model')).toBeNull();
   });
@@ -1415,9 +1416,38 @@ describe('TraceEntryRenderer — compactor', () => {
       details: { id: 'summarize', outcome: 'failed', tokensBefore: 10, tokensAfter: 10, cached: true, reason: 'timeout' },
     }} />);
     expect(screen.getByText('COMPACTOR summarize')).toBeTruthy();
-    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('Failed')).toBeTruthy();
     expect(screen.getByText('timeout')).toBeTruthy();
     expect(screen.getByText('cached')).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — trace codes read in words (ROUT-1071)', () => {
+  const draw = (message: string, details: Record<string, unknown>) => render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+
+  it('names the compactor policy and translates a skipped check', () => {
+    const { unmount } = draw('compactor:step', { id: 'llm-summary', outcome: 'noop', tokensBefore: 10, tokensAfter: 10, reason: 'no-gain' });
+    expect(screen.getByText('COMPACTOR LLM summary')).toBeTruthy();
+    expect(screen.getByText('No change')).toBeTruthy();
+    expect(screen.getByText('The result was not shorter, so it was discarded.')).toBeTruthy();
+    expect(screen.queryByText('no-gain')).toBeNull();
+    unmount();
+    draw('compactor:check', { outcome: 'skipped', modelId: 'm', estimatedTokens: 9000, reason: 'exceeds-context-window' });
+    expect(screen.getByText('Skipped')).toBeTruthy();
+    expect(screen.getByText(/does not fit the context window of this model/)).toBeTruthy();
+    expect(screen.queryByText('exceeds-context-window')).toBeNull();
+  });
+
+  it('says nothing about a cache rewrite when the check carries none', () => {
+    draw('compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 950, promptCache: 'protected' });
+    expect(screen.queryByText('cache rewrite')).toBeNull();
+  });
+
+  it('shows an error message and values with no words as they are', () => {
+    draw('compactor:step', { id: 'newer-policy', outcome: 'brand-new', tokensBefore: 1, tokensAfter: 1, reason: 'Request failed: 500 common.trace' });
+    expect(screen.getByText('COMPACTOR newer-policy')).toBeTruthy();
+    expect(screen.getByText('brand-new')).toBeTruthy();
+    expect(screen.getByText('Request failed: 500 common.trace')).toBeTruthy();
   });
 });
 
@@ -2061,8 +2091,9 @@ describe('TraceEntryRenderer — prompt cache (ROUT-1068)', () => {
     ['no-new-messages', /everything had already been sent/i],
   ])('explains a step skipped for %s', (reason, text) => {
     draw('optimizer:step', { id: 'ccr', outcome: 'skipped', reason });
-    expect(screen.getByText(reason)).toBeTruthy();
-    expect(screen.getByText(text)).toBeTruthy();
+    // One sentence, no code next to it (ROUT-1071).
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getAllByText(text)).toHaveLength(1);
     cleanup();
   });
 

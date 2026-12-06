@@ -202,7 +202,7 @@
         "tail-only": "Vain uudet viestit",
         "moves-prefix": "Siirtää etuliitettä"
       },
-      "cacheHint": "Kehotevälimuistia käyttävillä malleilla etuliitettä siirtävät vaiheet ohitetaan, ellei reititin salli välimuistin uudelleenkirjoitusta."
+      "cacheHint": "Kehotevälimuistia käyttävissä malleissa alkuosaa siirtävät vaiheet ohitetaan, kun reititin estää välimuistin uudelleenkirjoituksen."
     },
     "routingPolicies": {
       "title": "Reitityskäytännöt",
@@ -558,7 +558,25 @@
         "model": "malli",
         "steps": "vaiheet",
         "saved": "säästetty",
-        "checks": "tarkistukset"
+        "checks": "tarkistukset",
+        "rules": "säännöt",
+        "triggered": "lauenneet",
+        "injected": "lisätyt",
+        "blockedBy": "estäjä",
+        "request": "pyyntö",
+        "response": "vastaus",
+        "status": {
+          "blocked": "Estetty",
+          "error": "Virhe",
+          "incomplete": "Keskeneräinen",
+          "ok": "OK"
+        },
+        "unknown": "tuntematon",
+        "turn": "VUORO #{{n}}",
+        "attempts": "yritykset: {{n}}",
+        "applied": "käytetty",
+        "rolledBack": "peruttu",
+        "skipped": "ohitettu"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -639,17 +657,17 @@
       "capturedText": "Kaapattu teksti",
       "compactor": {
         "check": "KOMPAKTORIN TARKISTUS",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "TIIVISTIN {{id}}",
+        "model": "malli",
+        "window": "ikkuna",
+        "target": "tavoite",
+        "estimated": "arvio",
         "triggerTokens": "käynnistyy yli (tokenia)",
         "cacheRewrite": "välimuistin uudelleenkirjoitus",
         "thinkingStripped": "ajattelu supistettu",
         "summaryModel": "yhteenvetomalli",
         "summaryCost": "yhteenvetokustannus",
-        "cached": "cached"
+        "cached": "välimuistissa"
       },
       "piiMasked": "PII MASKOITU (palautettavissa)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Entisellään lähetetyt viestit",
         "fresh": "Uudet viestit",
-        "mayBeLost": "Tämä reititin sallii välimuistin uudelleenkirjoituksen: välimuistissa oleva etuliite voi kadota."
+        "mayBeLost": "Tämä reititin ei estä välimuistin uudelleenkirjoitusta: välimuistissa oleva alkuosa voi kadota."
       },
       "optimizerReason": {
         "prompt-cache": "Ohitettu kehotevälimuistin säilyttämiseksi: tämä vaihe kirjoittaa keskustelun alun uudelleen.",
-        "no-new-messages": "Ei uusia viestejä: kaikki oli jo lähetetty."
+        "no-new-messages": "Ei uusia viestejä: kaikki oli jo lähetetty.",
+        "disabled": "Vaihe pois käytöstä.",
+        "not-registered": "Tämä optimoija ei ole saatavilla tässä versiossa.",
+        "unsupported-request": "Tässä pyynnössä ei ole mitään, mitä vaihe voisi käsitellä.",
+        "safety-gate": "Tulos poisti liikaa, joten alkuperäinen säilytettiin.",
+        "invalid-result": "Tulos ei ollut kelvollinen, joten alkuperäinen säilytettiin."
       },
       "promotionGuard": {
         "title": "Ei korotusta",
@@ -823,6 +846,37 @@
           "abort": "Pysähdy tähän",
           "exhausted": "Ei muuta kokeiltavaa mallia"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Käytetty",
+        "unchanged": "Ennallaan",
+        "skipped": "Ohitettu",
+        "rolled-back": "Peruttu"
+      },
+      "compactorOutcome": {
+        "fits": "Mahtuu",
+        "compacted": "Tiivistetty",
+        "target-missed": "Tavoitetta ei saavutettu",
+        "unchecked": "Ei tarkistettu",
+        "disabled": "Tarkistus pois",
+        "noop": "Ei muutosta",
+        "skipped-class": "Ohitettu luokan vuoksi",
+        "failed": "Epäonnistui",
+        "applied": "Käytetty",
+        "skipped": "Ohitettu"
+      },
+      "compactorReason": {
+        "last-candidate": "Tämän jälkeen ei ole ehdokkaita, joten pyyntö lähetetään sellaisenaan.",
+        "exceeds-context-window": "Pyyntö ei mahdu tämän mallin konteksti-ikkunaan, joten kokeillaan seuraavaa ehdokasta.",
+        "no-context-window": "Tämän mallin konteksti-ikkunaa ei ole ilmoitettu.",
+        "over-window": "Edelleen konteksti-ikkunan yli tiivistyksen jälkeen.",
+        "disabled": "Käytäntö pois käytöstä.",
+        "not-implemented": "Tämä käytäntö ei ole saatavilla tässä versiossa.",
+        "no-gain": "Tulos ei lyhentynyt, joten se hylättiin.",
+        "summary-model-not-configured": "Tiivistelmämallia ei ole valittu.",
+        "summary-timeout": "Tiivistelmämalli ei vastannut ajoissa.",
+        "empty-summary": "Tiivistelmämalli palautti tyhjän tiivistelmän.",
+        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Tulostetokenia minuutissa",
       "input-tokens": "Syötetokenia minuutissa",
       "unified-7d": "Viikoittainen (7 päivää)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Välimuistin suojaamiseksi ohitetut vaiheet kehotevälimuistia käyttävissä malleissa: {{count}}.",
+      "unavailable": "Välimuistin suojauksen tila ei ole saatavilla.",
+      "settingsLink": "Reitittimen välimuistiasetukset"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
-        "allowCacheRewrites": "Salli välimuistissa olevan keskustelun osan uudelleenkirjoitus",
-        "allowCacheRewritesHint": "Optimoijat ja kompaktori voivat kirjoittaa uudelleen keskustelun osan, joka on jo lähetetty palveluntarjoajalle promptivälimuistilla. Uudelleenkirjoitus rikkoo välimuistin, joten seuraava pyyntö maksaa tuosta osasta täyden hinnan. Pois: tätä osaa ei koskaan kirjoiteta uudelleen. Vaatii optimoijien oikeuden.",
-        "allowCacheRewritesToggle": "Salli välimuistissa olevan osan uudelleenkirjoitus",
-        "allowCacheRewritesNoPermission": "Tämän muuttamiseen tarvitset oikeuden optimizers:manage.",
-        "allowCostlierModels": "Salli kalliimman mallin käyttö",
-        "allowCostlierModelsHint": "Reititin voi vastata kalliimmalla mallilla kuin asiakas pyysi. Pois: se ei koskaan vastaa kalliimmalla mallilla kuin pyydetyllä.",
-        "allowCostlierModelsToggle": "Salli kalliimman mallin käyttö vastauksessa",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Ilmoittaa kerran UTC-tunnissa, kun kiintiömallien tokenit ylittävät rajan.",
         "quotaAlertToggle": "Ilmoita rajan ylittyessä",
         "quotaAlertTokens": "Tokeneita tunnissa",
-        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1."
+        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
+        "inhibitCacheRewrites": "Keskustelun välimuistissa oleva osa",
+        "inhibitCacheRewritesHint": "Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
+        "inhibitCacheRewritesToggle": "Estä välimuistissa olevan osan uudelleenkirjoitus",
+        "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
+        "inhibitCostlierModels": "Kalliimmat mallit",
+        "inhibitCostlierModelsHint": "Päällä: asiakkaan pyytämää kalliimmat mallit jätetään pois, myös varamallit.",
+        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
       "routedByException": "Passthrough-poikkeus",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Tulos",
+        "model": "Malli",
         "window": "Kontekstin ikkuna",
-        "target": "Target",
+        "target": "Tavoite",
         "tokens": "Tokenit ennen → jälkeen",
         "cacheRewrite": "Välimuistin uudelleenkirjoitus",
-        "step": "Step",
+        "step": "Vaihe",
         "noSteps": "Tiivistyksen vaiheita ei suoritettu.",
         "summaryModel": "Yhteenvetomalli",
         "summaryCost": "Yhteenvetokustannus",
-        "summaryCached": "cached"
+        "summaryCached": "välimuistissa"
       }
     }
   },

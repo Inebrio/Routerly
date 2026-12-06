@@ -1059,7 +1059,7 @@ describe('TestPage — debug sidebar trace entries rendered', () => {
 
     // Summary card rendered in debug sidebar for turn 1
     await waitFor(() => expect(screen.getAllByText('TURN #1').length).toBeGreaterThan(0));
-    expect(screen.getAllByText('ok').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('OK').length).toBeGreaterThan(0);
   });
 
   it('clicking the trace log summary expands the entries in debug', async () => {

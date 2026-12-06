@@ -202,7 +202,7 @@
         "tail-only": "Mga bagong mensahe lang",
         "moves-prefix": "Inililipat ang prefix"
       },
-      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix maliban kung pinapayagan ng router ang muling pagsulat ng cache."
+      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix kapag pinipigilan ng router ang muling pagsulat ng cache."
     },
     "routingPolicies": {
       "title": "Mga patakaran sa routing",
@@ -558,7 +558,25 @@
         "model": "modelo",
         "steps": "mga hakbang",
         "saved": "natipid",
-        "checks": "mga pagsusuri"
+        "checks": "mga pagsusuri",
+        "rules": "mga tuntunin",
+        "triggered": "na-trigger",
+        "injected": "isiningit",
+        "blockedBy": "hinarang ng",
+        "request": "kahilingan",
+        "response": "tugon",
+        "status": {
+          "blocked": "Hinarang",
+          "error": "Error",
+          "incomplete": "Hindi kumpleto",
+          "ok": "OK"
+        },
+        "unknown": "hindi alam",
+        "turn": "PAGKAKATAON #{{n}}",
+        "attempts": "mga pagsubok: {{n}}",
+        "applied": "inilapat",
+        "rolledBack": "ibinalik",
+        "skipped": "nilaktawan"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -640,16 +658,16 @@
       "compactor": {
         "check": "PAGSUSURI NG COMPACTOR",
         "step": "COMPACTOR {{id}}",
-        "model": "model",
+        "model": "modelo",
         "window": "window",
         "target": "target",
-        "estimated": "estimated",
+        "estimated": "tantiya",
         "triggerTokens": "tumatakbo kapag higit sa (token)",
         "cacheRewrite": "muling pagsulat ng cache",
         "thinkingStripped": "isipin na tinanggal",
         "summaryModel": "modelo ng buod",
         "summaryCost": "gastos sa buod",
-        "cached": "cached"
+        "cached": "naka-cache"
       },
       "piiMasked": "NAKA-MASK ANG PII (reversible)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Mga mensaheng ipinadala gaya ng dati",
         "fresh": "Mga bagong mensahe",
-        "mayBeLost": "Pinapayagan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
+        "mayBeLost": "Hindi pinipigilan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
       },
       "optimizerReason": {
         "prompt-cache": "Nilaktawan para mapanatili ang cache ng prompt: muling isinusulat ng hakbang na ito ang simula ng usapan.",
-        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat."
+        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat.",
+        "disabled": "Naka-off ang hakbang.",
+        "not-registered": "Hindi available ang optimizer na ito sa bersyong ito.",
+        "unsupported-request": "Walang magagawa ang hakbang sa kahilingang ito.",
+        "safety-gate": "Masyadong marami ang inalis ng resulta, kaya pinanatili ang orihinal.",
+        "invalid-result": "Hindi wasto ang resulta, kaya pinanatili ang orihinal."
       },
       "promotionGuard": {
         "title": "Walang pag-angat",
@@ -823,6 +846,37 @@
           "abort": "Huminto rito",
           "exhausted": "Wala nang ibang modelong masusubukan"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Inilapat",
+        "unchanged": "Walang pagbabago",
+        "skipped": "Nilaktawan",
+        "rolled-back": "Ibinalik"
+      },
+      "compactorOutcome": {
+        "fits": "Kasya",
+        "compacted": "Na-compact",
+        "target-missed": "Hindi naabot ang target",
+        "unchecked": "Hindi nasuri",
+        "disabled": "Naka-off ang pagsusuri",
+        "noop": "Walang binago",
+        "skipped-class": "Nilaktawan dahil sa klase",
+        "failed": "Nabigo",
+        "applied": "Inilapat",
+        "skipped": "Nilaktawan"
+      },
+      "compactorReason": {
+        "last-candidate": "Wala nang kandidato pagkatapos nito, kaya ipinapadala ang kahilingan nang ganito.",
+        "exceeds-context-window": "Hindi kasya ang kahilingan sa context window ng modelong ito, kaya susubukan ang susunod na kandidato.",
+        "no-context-window": "Hindi nakadeklara ang context window ng modelong ito.",
+        "over-window": "Lampas pa rin sa context window pagkatapos ng compaction.",
+        "disabled": "Naka-off ang patakaran.",
+        "not-implemented": "Hindi available ang patakarang ito sa bersyong ito.",
+        "no-gain": "Hindi umikli ang resulta, kaya itinapon ito.",
+        "summary-model-not-configured": "Walang napiling modelo ng buod.",
+        "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
+        "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
+        "no-valid-splice": "Hindi mailagay ang buod sa usapan."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Mga output token kada minuto",
       "input-tokens": "Mga input token kada minuto",
       "unified-7d": "Lingguhan (7 araw)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Mga nilaktawang hakbang sa mga modelong may prompt cache para protektahan ang cache: {{count}}.",
+      "unavailable": "Hindi makuha ang katayuan ng proteksyon ng cache.",
+      "settingsLink": "Mga setting ng cache ng router"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
-        "allowCacheRewrites": "Payagan ang muling pagsusulat ng naka-cache na bahagi ng usapan",
-        "allowCacheRewritesHint": "Maaaring muling isulat ng mga optimizer at ng compactor ang bahagi ng usapan na naipadala na sa provider na may prompt cache. Sinisira ng muling pagsusulat ang cache, kaya buong presyo ang babayaran ng susunod na request para sa bahaging iyon. Naka-off: hindi kailanman isinusulat muli ang bahaging iyon. Kailangan ang pahintulot sa optimizers.",
-        "allowCacheRewritesToggle": "Payagan ang muling pagsusulat ng naka-cache na bahagi",
-        "allowCacheRewritesNoPermission": "Kailangan mo ang pahintulot na optimizers:manage para baguhin ito.",
-        "allowCostlierModels": "Payagan ang mas mahal na modelo",
-        "allowCostlierModelsHint": "Maaaring maghatid ang router ng mas mahal na modelo kaysa hiniling ng client. Naka-off: hindi ito naghahatid ng mas mahal kaysa hiniling.",
-        "allowCostlierModelsToggle": "Payagan ang paghahatid ng mas mahal na modelo",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
         "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
         "quotaAlertTokens": "Token bawat oras",
-        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1."
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
+        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
+        "inhibitCacheRewritesHint": "Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
+        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
+        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
+        "inhibitCostlierModels": "Mas mahal na mga modelo",
+        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
       "routedByException": "Passthrough exception",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Context window",
+        "outcome": "Resulta",
+        "model": "Modelo",
+        "window": "Bintana ng konteksto",
         "target": "Target",
         "tokens": "Tokens bago → pagkatapos",
         "cacheRewrite": "Muling pagsulat ng cache",
-        "step": "Step",
+        "step": "Hakbang",
         "noSteps": "Walang compaction step na tumakbo.",
         "summaryModel": "Modelo ng summary",
         "summaryCost": "Gastos sa summary",
-        "summaryCached": "cached"
+        "summaryCached": "naka-cache"
       }
     }
   },

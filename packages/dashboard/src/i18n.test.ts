@@ -415,7 +415,7 @@ describe('ROUT-1068 prompt cache texts translated in every locale', () => {
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
     it(`${file}: no prompt cache text left in English`, () => {
       const loc = read(file);
-      expect(en).toHaveLength(12);
+      expect(en).toHaveLength(17);
       expect(en.filter(([k, v]) => loc[k] === v).map(([k]) => k)).toEqual([]);
     });
   }

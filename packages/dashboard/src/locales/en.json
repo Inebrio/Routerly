@@ -563,7 +563,25 @@
         "model": "model",
         "steps": "steps",
         "saved": "saved",
-        "checks": "checks"
+        "checks": "checks",
+        "rules": "rules",
+        "triggered": "triggered",
+        "skipped": "skipped",
+        "injected": "injected",
+        "blockedBy": "blocked by",
+        "request": "request",
+        "response": "response",
+        "applied": "applied",
+        "rolledBack": "rolled back",
+        "turn": "TURN #{{n}}",
+        "attempts": "attempts: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blocked",
+          "error": "Error",
+          "incomplete": "Incomplete"
+        },
+        "unknown": "unknown"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -799,7 +817,12 @@
       },
       "optimizerReason": {
         "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
-        "no-new-messages": "No new messages: everything had already been sent."
+        "no-new-messages": "No new messages: everything had already been sent.",
+        "disabled": "Step turned off.",
+        "not-registered": "This optimizer is not available in this version.",
+        "unsupported-request": "This request has nothing the step can work on.",
+        "safety-gate": "The result removed too much, so the original was kept.",
+        "invalid-result": "The result was not valid, so the original was kept."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -828,6 +851,37 @@
           "abort": "Stop here",
           "exhausted": "No other model to try"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Applied",
+        "unchanged": "Unchanged",
+        "skipped": "Skipped",
+        "rolled-back": "Rolled back"
+      },
+      "compactorOutcome": {
+        "fits": "Fits",
+        "compacted": "Compacted",
+        "target-missed": "Target missed",
+        "skipped": "Skipped",
+        "unchecked": "Not checked",
+        "disabled": "Check off",
+        "applied": "Applied",
+        "noop": "No change",
+        "skipped-class": "Skipped by class",
+        "failed": "Failed"
+      },
+      "compactorReason": {
+        "last-candidate": "No candidate is left after this one, so the request is sent as it is.",
+        "exceeds-context-window": "The request does not fit the context window of this model, so the next candidate is tried.",
+        "no-context-window": "The context window of this model is not declared.",
+        "over-window": "Still over the context window after compaction.",
+        "disabled": "Policy turned off.",
+        "not-implemented": "This policy is not available in this version.",
+        "no-gain": "The result was not shorter, so it was discarded.",
+        "summary-model-not-configured": "No summary model is chosen.",
+        "summary-timeout": "The summary model did not answer in time.",
+        "empty-summary": "The summary model returned an empty summary.",
+        "no-valid-splice": "The summary could not be placed in the conversation."
       }
     },
     "rankingAlgorithm": {

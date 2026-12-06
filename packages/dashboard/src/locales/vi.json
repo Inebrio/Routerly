@@ -202,7 +202,7 @@
         "tail-only": "Chỉ tin nhắn mới",
         "moves-prefix": "Làm dịch tiền tố"
       },
-      "cacheHint": "Với mô hình có bộ nhớ đệm prompt, các bước làm dịch tiền tố sẽ bị bỏ qua trừ khi router cho phép ghi lại bộ nhớ đệm."
+      "cacheHint": "Với mô hình có bộ nhớ đệm prompt, các bước làm dịch tiền tố bị bỏ qua khi router chặn ghi lại bộ nhớ đệm."
     },
     "routingPolicies": {
       "title": "Chính sách định tuyến",
@@ -558,7 +558,25 @@
         "model": "mô hình",
         "steps": "bước",
         "saved": "tiết kiệm",
-        "checks": "kiểm tra"
+        "checks": "kiểm tra",
+        "rules": "quy tắc",
+        "triggered": "đã kích hoạt",
+        "injected": "đã chèn",
+        "blockedBy": "bị chặn bởi",
+        "request": "yêu cầu",
+        "response": "phản hồi",
+        "status": {
+          "blocked": "Bị chặn",
+          "error": "Lỗi",
+          "incomplete": "Chưa hoàn tất",
+          "ok": "OK"
+        },
+        "unknown": "không rõ",
+        "turn": "LƯỢT #{{n}}",
+        "attempts": "số lần thử: {{n}}",
+        "applied": "đã áp dụng",
+        "rolledBack": "đã hoàn tác",
+        "skipped": "đã bỏ qua"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -639,17 +657,17 @@
       "capturedText": "Văn bản đã chụp",
       "compactor": {
         "check": "KIỂM TRA COMPACTOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "BỘ NÉN {{id}}",
+        "model": "mô hình",
+        "window": "cửa sổ",
+        "target": "mục tiêu",
+        "estimated": "ước tính",
         "triggerTokens": "chạy khi vượt (token)",
         "cacheRewrite": "ghi lại bộ nhớ đệm",
         "thinkingStripped": "đang suy nghĩ, đã loại bỏ",
         "summaryModel": "mô hình tóm tắt",
         "summaryCost": "chi phí tóm tắt",
-        "cached": "cached"
+        "cached": "đã cache"
       },
       "piiMasked": "PII ĐÃ ĐƯỢC CHE (có thể đảo ngược)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Tin nhắn gửi như trước",
         "fresh": "Tin nhắn mới",
-        "mayBeLost": "Router này cho phép ghi lại bộ nhớ đệm: tiền tố đã lưu đệm có thể bị mất."
+        "mayBeLost": "Router này không chặn việc ghi lại bộ nhớ đệm: tiền tố đã lưu đệm có thể bị mất."
       },
       "optimizerReason": {
         "prompt-cache": "Bỏ qua để giữ bộ nhớ đệm prompt: bước này viết lại phần đầu cuộc trò chuyện.",
-        "no-new-messages": "Không có tin nhắn mới: mọi thứ đã được gửi."
+        "no-new-messages": "Không có tin nhắn mới: mọi thứ đã được gửi.",
+        "disabled": "Bước đã tắt.",
+        "not-registered": "Bộ tối ưu này không có trong phiên bản này.",
+        "unsupported-request": "Yêu cầu này không có gì để bước đó xử lý.",
+        "safety-gate": "Kết quả xóa quá nhiều nên bản gốc được giữ lại.",
+        "invalid-result": "Kết quả không hợp lệ nên bản gốc được giữ lại."
       },
       "promotionGuard": {
         "title": "Không nâng cấp",
@@ -823,6 +846,37 @@
           "abort": "Dừng tại đây",
           "exhausted": "Không còn mô hình nào khác để thử"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Đã áp dụng",
+        "unchanged": "Không đổi",
+        "skipped": "Đã bỏ qua",
+        "rolled-back": "Đã hoàn tác"
+      },
+      "compactorOutcome": {
+        "fits": "Vừa đủ",
+        "compacted": "Đã nén",
+        "target-missed": "Không đạt mục tiêu",
+        "unchecked": "Chưa kiểm tra",
+        "disabled": "Đã tắt kiểm tra",
+        "noop": "Không thay đổi",
+        "skipped-class": "Bỏ qua do phân loại",
+        "failed": "Thất bại",
+        "applied": "Đã áp dụng",
+        "skipped": "Đã bỏ qua"
+      },
+      "compactorReason": {
+        "last-candidate": "Không còn ứng viên nào sau mô hình này nên yêu cầu được gửi nguyên trạng.",
+        "exceeds-context-window": "Yêu cầu không vừa cửa sổ ngữ cảnh của mô hình này nên thử ứng viên tiếp theo.",
+        "no-context-window": "Cửa sổ ngữ cảnh của mô hình này chưa được khai báo.",
+        "over-window": "Vẫn vượt cửa sổ ngữ cảnh sau khi nén.",
+        "disabled": "Chính sách đã tắt.",
+        "not-implemented": "Chính sách này không có trong phiên bản này.",
+        "no-gain": "Kết quả không ngắn hơn nên đã bị bỏ.",
+        "summary-model-not-configured": "Chưa chọn mô hình tóm tắt.",
+        "summary-timeout": "Mô hình tóm tắt không trả lời kịp.",
+        "empty-summary": "Mô hình tóm tắt trả về bản tóm tắt rỗng.",
+        "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Token đầu ra mỗi phút",
       "input-tokens": "Token đầu vào mỗi phút",
       "unified-7d": "Hằng tuần (7 ngày)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Số bước bị bỏ qua trên mô hình có bộ nhớ đệm prompt để bảo vệ bộ nhớ đệm: {{count}}.",
+      "unavailable": "Không lấy được trạng thái bảo vệ bộ nhớ đệm.",
+      "settingsLink": "Cài đặt bộ nhớ đệm của router"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
-        "allowCacheRewrites": "Cho phép viết lại phần hội thoại đã được lưu cache",
-        "allowCacheRewritesHint": "Bộ tối ưu hóa và bộ nén có thể viết lại phần hội thoại đã gửi tới nhà cung cấp có prompt cache. Việc viết lại làm hỏng cache, nên yêu cầu sau sẽ trả giá đầy đủ cho phần đó. Tắt: phần đó không bao giờ bị viết lại. Cần quyền của bộ tối ưu hóa.",
-        "allowCacheRewritesToggle": "Cho phép viết lại phần đã cache",
-        "allowCacheRewritesNoPermission": "Bạn cần quyền optimizers:manage để thay đổi mục này.",
-        "allowCostlierModels": "Cho phép mô hình đắt hơn",
-        "allowCostlierModelsHint": "Bộ định tuyến có thể phục vụ bằng mô hình đắt hơn mô hình client yêu cầu. Tắt: không bao giờ phục vụ bằng mô hình đắt hơn mô hình được yêu cầu.",
-        "allowCostlierModelsToggle": "Cho phép phục vụ bằng mô hình đắt hơn",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Thông báo một lần mỗi giờ UTC khi token trên mô hình hạn mức vượt ngưỡng.",
         "quotaAlertToggle": "Thông báo khi vượt ngưỡng",
         "quotaAlertTokens": "Token mỗi giờ",
-        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1."
+        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1.",
+        "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
+        "inhibitCacheRewritesHint": "Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
+        "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
+        "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
+        "inhibitCostlierModels": "Mô hình đắt hơn",
+        "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
+        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
       "routedByException": "Ngoại lệ passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Kết quả",
+        "model": "Mô hình",
         "window": "Cửa sổ ngữ cảnh",
-        "target": "Target",
+        "target": "Mục tiêu",
         "tokens": "Token trước → sau",
         "cacheRewrite": "Ghi lại bộ nhớ đệm",
-        "step": "Step",
+        "step": "Bước",
         "noSteps": "Không có bước nén nào được thực thi.",
         "summaryModel": "Mô hình tóm tắt",
         "summaryCost": "Chi phí tóm tắt",
-        "summaryCached": "cached"
+        "summaryCached": "đã cache"
       }
     }
   },

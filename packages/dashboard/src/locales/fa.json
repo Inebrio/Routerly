@@ -202,7 +202,7 @@
         "tail-only": "فقط پیام‌های جدید",
         "moves-prefix": "پیشوند را جابه‌جا می‌کند"
       },
-      "cacheHint": "در مدل‌های دارای حافظهٔ نهان پرامپت، گام‌هایی که پیشوند را جابه‌جا می‌کنند رد می‌شوند مگر اینکه روتر بازنویسی حافظهٔ نهان را مجاز کند."
+      "cacheHint": "در مدل‌های دارای کش پرامپت، وقتی مسیریاب از بازنویسی کش جلوگیری می‌کند گام‌هایی که پیشوند را جابه‌جا می‌کنند رد می‌شوند."
     },
     "routingPolicies": {
       "title": "سیاست‌های مسیریابی",
@@ -558,7 +558,25 @@
         "model": "مدل",
         "steps": "مراحل",
         "saved": "صرفه‌جویی",
-        "checks": "بررسی‌ها"
+        "checks": "بررسی‌ها",
+        "rules": "قاعده‌ها",
+        "triggered": "فعال‌شده",
+        "injected": "تزریق‌شده",
+        "blockedBy": "مسدودشده توسط",
+        "request": "درخواست",
+        "response": "پاسخ",
+        "status": {
+          "blocked": "مسدود شد",
+          "error": "خطا",
+          "incomplete": "ناتمام",
+          "ok": "OK"
+        },
+        "unknown": "ناشناخته",
+        "turn": "نوبت #{{n}}",
+        "attempts": "تلاش‌ها: {{n}}",
+        "applied": "اعمال شد",
+        "rolledBack": "برگردانده شد",
+        "skipped": "رد شد"
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
@@ -639,17 +657,17 @@
       "capturedText": "متن ضبط شده",
       "compactor": {
         "check": "بررسی COMPACTOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "فشرده‌ساز {{id}}",
+        "model": "مدل",
+        "window": "پنجره",
+        "target": "هدف",
+        "estimated": "برآوردی",
         "triggerTokens": "اجرا در بالای (توکن)",
         "cacheRewrite": "بازنویسی کش",
         "thinkingStripped": "تفکر بریده شده",
         "summaryModel": "مدل خلاصه‌سازی",
         "summaryCost": "هزینه خلاصه‌سازی",
-        "cached": "cached"
+        "cached": "کش‌شده"
       },
       "piiMasked": "PII پوشانده شد (برگشت‌پذیر)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "پیام‌های ارسال‌شده مانند قبل",
         "fresh": "پیام‌های جدید",
-        "mayBeLost": "این روتر بازنویسی حافظهٔ نهان را مجاز می‌کند: ممکن است پیشوند ذخیره‌شده از دست برود."
+        "mayBeLost": "این مسیریاب از بازنویسی کش جلوگیری نمی‌کند: پیشوند کش‌شده ممکن است از دست برود."
       },
       "optimizerReason": {
         "prompt-cache": "برای حفظ حافظهٔ نهان پرامپت رد شد: این گام ابتدای گفتگو را بازنویسی می‌کند.",
-        "no-new-messages": "پیام جدیدی نیست: همه‌چیز پیش‌تر ارسال شده بود."
+        "no-new-messages": "پیام جدیدی نیست: همه‌چیز پیش‌تر ارسال شده بود.",
+        "disabled": "گام خاموش است.",
+        "not-registered": "این بهینه‌ساز در این نسخه موجود نیست.",
+        "unsupported-request": "در این درخواست چیزی نیست که گام روی آن کار کند.",
+        "safety-gate": "نتیجه بیش از حد حذف کرد، پس اصل نگه داشته شد.",
+        "invalid-result": "نتیجه معتبر نبود، پس اصل نگه داشته شد."
       },
       "promotionGuard": {
         "title": "بدون ارتقا",
@@ -823,6 +846,37 @@
           "abort": "توقف در اینجا",
           "exhausted": "مدل دیگری برای امتحان نیست"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "اعمال شد",
+        "unchanged": "بدون تغییر",
+        "skipped": "رد شد",
+        "rolled-back": "برگردانده شد"
+      },
+      "compactorOutcome": {
+        "fits": "جا می‌شود",
+        "compacted": "فشرده شد",
+        "target-missed": "به هدف نرسید",
+        "unchecked": "بررسی نشد",
+        "disabled": "بررسی خاموش است",
+        "noop": "بدون تغییر",
+        "skipped-class": "به‌دلیل رده رد شد",
+        "failed": "ناموفق",
+        "applied": "اعمال شد",
+        "skipped": "رد شد"
+      },
+      "compactorReason": {
+        "last-candidate": "پس از این نامزدی نمی‌ماند، پس درخواست همان‌گونه فرستاده می‌شود.",
+        "exceeds-context-window": "درخواست در پنجرهٔ زمینهٔ این مدل جا نمی‌شود، پس نامزد بعدی امتحان می‌شود.",
+        "no-context-window": "پنجرهٔ زمینهٔ این مدل اعلام نشده است.",
+        "over-window": "پس از فشرده‌سازی هنوز از پنجرهٔ زمینه بیشتر است.",
+        "disabled": "سیاست خاموش است.",
+        "not-implemented": "این سیاست در این نسخه موجود نیست.",
+        "no-gain": "نتیجه کوتاه‌تر نشد، پس کنار گذاشته شد.",
+        "summary-model-not-configured": "هیچ مدل خلاصه‌سازی انتخاب نشده است.",
+        "summary-timeout": "مدل خلاصه‌سازی به‌موقع پاسخ نداد.",
+        "empty-summary": "مدل خلاصه‌سازی خلاصهٔ خالی برگرداند.",
+        "no-valid-splice": "خلاصه را نمی‌شد در گفتگو قرار داد."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "توکن خروجی در دقیقه",
       "input-tokens": "توکن ورودی در دقیقه",
       "unified-7d": "هفتگی (۷ روز)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "گام‌های ردشده در مدل‌های دارای کش پرامپت برای محافظت از کش: {{count}}.",
+      "unavailable": "وضعیت محافظت از کش در دسترس نیست.",
+      "settingsLink": "تنظیمات کش مسیریاب"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "همان مدل هنگام استفاده از ابزار",
         "keepModelInToolLoopHint": "گام‌های ابزار یک کار در همه پروتکل‌ها روی یک مدل می‌مانند و حافظه نهان پرامپت آن حفظ می‌شود. خاموش: هر گام دوباره مسیریابی می‌شود.",
         "keepModelInToolLoopToggle": "برای هر گام ابزار در یک کار از همان مدل استفاده شود",
-        "allowCacheRewrites": "اجازه بازنویسی بخش ذخیره‌شده‌ی گفتگو",
-        "allowCacheRewritesHint": "بهینه‌سازها و فشرده‌ساز می‌توانند بخشی از گفتگو را که قبلاً با کش پرامپت به یک ارائه‌دهنده ارسال شده بازنویسی کنند. بازنویسی کش را می‌شکند، بنابراین درخواست بعدی برای آن بخش قیمت کامل می‌پردازد. خاموش: آن بخش هرگز بازنویسی نمی‌شود. به مجوز بهینه‌سازها نیاز دارد.",
-        "allowCacheRewritesToggle": "اجازه بازنویسی بخش کش‌شده",
-        "allowCacheRewritesNoPermission": "برای تغییر این به مجوز optimizers:manage نیاز دارید.",
-        "allowCostlierModels": "اجازه مدل گران‌تر",
-        "allowCostlierModelsHint": "مسیریاب ممکن است مدلی گران‌تر از مدل درخواستی کلاینت ارائه دهد. خاموش: هرگز مدلی گران‌تر از مدل درخواستی ارائه نمی‌کند.",
-        "allowCostlierModelsToggle": "اجازه ارائه مدل گران‌تر",
         "notificationChannels": "کانال‌های اطلاع‌رسانی",
         "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "هر ساعت UTC یک بار وقتی توکن‌های مدل‌های سهمیه‌ای از آستانه بگذرند اعلان می‌دهد.",
         "quotaAlertToggle": "اعلان بالای آستانه",
         "quotaAlertTokens": "توکن در ساعت",
-        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱."
+        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱.",
+        "inhibitCacheRewrites": "بخش کش‌شدهٔ گفتگو",
+        "inhibitCacheRewritesHint": "خاموش: بهینه‌سازها و فشرده‌ساز می‌توانند آنچه را ارائه‌دهندهٔ دارای کش پرامپت قبلاً دریافت کرده بازنویسی کنند؛ کش ازدست‌رفته دوباره برای کل زمینه با ۱٫۲۵ برابر قیمت ورودی پرداخت می‌شود.",
+        "inhibitCacheRewritesToggle": "جلوگیری از بازنویسی بخش کش‌شده",
+        "inhibitCacheRewritesNoPermission": "برای تغییر این مورد مجوز «{{permission}}» لازم است.",
+        "inhibitCostlierModels": "مدل‌های گران‌تر",
+        "inhibitCostlierModelsHint": "روشن: مدل‌های گران‌تر از مدل درخواستی کلاینت، از جمله جایگزین‌ها، کنار گذاشته می‌شوند.",
+        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
       "routedByException": "استثنای passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "نتیجه",
+        "model": "مدل",
         "window": "پنجره زمینه",
-        "target": "Target",
+        "target": "هدف",
         "tokens": "توکن‌ها قبل → بعد",
         "cacheRewrite": "بازنویسی کش",
-        "step": "Step",
+        "step": "گام",
         "noSteps": "هیچ مرحله فشرده‌سازی اجرا نشد.",
         "summaryModel": "مدل خلاصه‌سازی",
         "summaryCost": "هزینه خلاصه‌سازی",
-        "summaryCached": "cached"
+        "summaryCached": "کش‌شده"
       }
     }
   },
