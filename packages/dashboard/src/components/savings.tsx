@@ -1,3 +1,4 @@
+import type { CacheTotals } from '@routerly/shared';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -243,11 +244,13 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cache, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
-  /** Part of the input that was served from the provider cache. */
+  /** Cache reads shown in the caption when `cache` is not given (quota consumption section). */
   cachedTokens?: number;
+  /** Prompt-cache reads, writes and input outside the cache over the window (ROUT-1135); a null value was not measured. */
+  cache?: CacheTotals;
   /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
   unknownCalls?: number;
   savings?: SavingsSummary;
@@ -267,6 +270,14 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
     compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
     unknownCalls > 0 ? t('common.savings.tokensUnknown', { count: unknownCalls }) : '',
   ].filter(Boolean).join(' · ');
+  const measured = cache && (cache.cachedInputTokens !== null || cache.cacheCreationInputTokens !== null);
+  const cacheValue = (n: number | null) => n === null ? t('usage.record.sections.tokensUnknown') : compactTokens(n);
+  const cacheText = !unmeasured && cache && (measured || cache.unknownCacheCalls > 0)
+    ? [
+      t('common.savings.cacheLine', { read: cacheValue(cache.cachedInputTokens), written: cacheValue(cache.cacheCreationInputTokens), uncached: cacheValue(cache.uncachedInputTokens) }),
+      ...(cache.unknownCacheCalls > 0 ? [t('common.savings.cacheUnknown', { count: cache.unknownCacheCalls })] : []),
+    ].join(' · ')
+    : '';
 
   return (
     <StatCard
@@ -282,9 +293,10 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
         ]} />
       )}
       sub={unmeasured ? cut
-        : cachedTokens > 0
+        : !cache && cachedTokens > 0
           ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
           : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
+      {...(cacheText ? { detail: cacheText } : {})}
       {...(unmeasured ? {} : cut
         ? { sub2: cut }
         : anchor && anchor.tokenDelta > 0
@@ -294,13 +306,15 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
   );
 }
 
-export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, valueColor, to, testId }: {
+export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentColor, valueColor, to, testId }: {
   icon?: React.ReactNode;
   label: string;
   value: React.ReactNode;
   /** Sits between the number and its caption: room for a bar that shows the number's shape. */
   extra?: React.ReactNode;
   sub: string;
+  /** A further breakdown of the number, under its caption. */
+  detail?: string;
   /** Second line, for a card whose number needs a counterweight to be read right. */
   sub2?: string;
   accentColor?: string;
@@ -320,6 +334,7 @@ export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, va
       <div className="stat-value" style={valueColor ? { color: valueColor } : undefined}>{value}</div>
       {extra}
       <div className="stat-sub">{sub}</div>
+      {detail && <div className="stat-sub">{detail}</div>}
       {sub2 && <div className="stat-sub">{sub2}</div>}
     </>
   );

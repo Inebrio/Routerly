@@ -62,7 +62,7 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     ctx.reply,
     ctx.log,
     ctx.token,
-    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
+    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit, ...(ctx.taskId ? { taskId: ctx.taskId } : {}) } : undefined,
     // The block result below skips response.postprocess, and the answer is already relayed when the
     // forward returns: remember the sent prefix once the provider accepted, before it reaches the client.
     () => recordSentPrefix(ctx),

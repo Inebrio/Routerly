@@ -4,7 +4,7 @@ import type { ProxyContext } from './context.js'
 /** The part of a usage record that says who the call belongs to: router, caller and what the request went through. */
 export type UsageAttribution = Pick<TrackUsageParams,
   | 'routerId' | 'token' | 'orchestratorId' | 'routedBy' | 'endUserId' | 'sessionId' | 'tags'
-  | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn'>
+  | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'taskId'>
 
 /** For runs that are not traffic (model test, conformance): no router, so no usage record is written. */
 export const UNTRACKED: UsageAttribution = { routerId: '', token: undefined }
@@ -36,5 +36,6 @@ export function usageAttribution(ctx: ProxyContext): UsageAttribution {
     ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
     ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
     ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
+    ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
   }
 }

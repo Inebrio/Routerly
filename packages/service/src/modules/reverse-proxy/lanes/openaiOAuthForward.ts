@@ -15,6 +15,7 @@ import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
 import { resolveOpenAIOAuthCredential, withRefreshLock } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
+import { readCacheUsage, promptTokensDetails, type CacheUsage } from '../../../lib/cache-usage.js';
 import { contentText, createResponsesEventMapper, toResponsesInput, toResponsesToolChoice, toResponsesTools } from '../../provider/responses-compat.js';
 import type { UsageAttribution } from '../attribution.js';
 
@@ -296,6 +297,7 @@ export async function* streamOpenAIOAuthChunks(
   let outcome: 'success' | 'error' = 'error';
   let inputTokens = 0;
   let outputTokens = 0;
+  let cache: CacheUsage = {};
   // The provider's own answer status (Responses `status`, or its `incomplete_details.reason`) and the number of
   // function_call items, read from `response.completed` or `response.incomplete` (ROUT-1102). Absent until then.
   let providerStop: string | undefined;
@@ -319,7 +321,7 @@ export async function* streamOpenAIOAuthChunks(
   const chunk = (
     delta: ChoiceDelta,
     finish: StreamChoice['finish_reason'] = null,
-    usage?: { prompt_tokens: number; completion_tokens: number },
+    usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number; cache_creation_tokens?: number } },
   ): StreamChunk => ({
     id: chatId,
     object: 'chat.completion.chunk',
@@ -371,6 +373,7 @@ export async function* streamOpenAIOAuthChunks(
         const usage = data.response?.usage ?? {};
         inputTokens = usage.input_tokens ?? 0;
         outputTokens = usage.output_tokens ?? 0;
+        cache = readCacheUsage(usage);
         // How the answer ended, as the provider said it (ROUT-1102): the incomplete reason, else the status.
         const reason = data.response?.incomplete_details?.reason;
         const status = data.response?.status;
@@ -407,7 +410,7 @@ export async function* streamOpenAIOAuthChunks(
       const flushed = scrubber.flush();
       if (flushed.length > 0) yield chunk({ content: flushed });
     }
-    yield chunk({}, truncatedFinish ?? (mapper.sawTool() ? 'tool_calls' : 'stop'), { prompt_tokens: inputTokens, completion_tokens: outputTokens });
+    yield chunk({}, truncatedFinish ?? (mapper.sawTool() ? 'tool_calls' : 'stop'), { prompt_tokens: inputTokens, completion_tokens: outputTokens, ...promptTokensDetails(cache) });
     outcome = 'success';
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
@@ -421,12 +424,12 @@ export async function* streamOpenAIOAuthChunks(
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
     handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.attribution.routerId, log);
     if (outcome === 'success') {
-      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, 0, 0);
+      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
       opts.emit?.({
         panel: 'response',
         message: 'model:success',
         details: {
-          modelId: model.id, inputTokens, outputTokens, latencyMs, totalCostUsd,
+          modelId: model.id, inputTokens, ...cache, outputTokens, latencyMs, totalCostUsd,
           tokensPerSec: latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0,
           ...(providerStop !== undefined ? { stopReason: providerStop } : {}),
           ...(providerToolCalls !== undefined ? { toolCalls: providerToolCalls } : {}),
@@ -437,7 +440,7 @@ export async function* streamOpenAIOAuthChunks(
     }
     if (opts.attribution.routerId) {
       void trackUsage({
-        ...opts.attribution, model, inputTokens, outputTokens,
+        ...opts.attribution, model, inputTokens, outputTokens, ...cache,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
         ...toolUsageFlags(body, outcome === 'error' ? classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)) : undefined),

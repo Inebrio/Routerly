@@ -2499,7 +2499,11 @@ All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` acce
     "latencyP95Ms": 2450,
     "ttftMedianMs": 210,
     "ttftP95Ms": 900,
-    "ttftSamples": 176
+    "ttftSamples": 176,
+    "cachedInputTokens": 90000,
+    "cacheCreationInputTokens": 12000,
+    "uncachedInputTokens": 40000,
+    "unknownCacheCalls": 24
   },
   "byModel": {
     "openai/gpt-5-mini": {
@@ -2535,6 +2539,19 @@ The `summary` object breaks down calls and cost by sub-activity type:
 `totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
 Calls whose provider reports no token counts (web providers: `anthropic-web`, `openai-web`) carry `tokensUnknown: true` on the record, with the two token fields at 0 only as a placeholder. `summary.unknownTokenCalls` and `byModel.<id>.unknownTokenCalls` count them; `byModel` token sums cover the other calls only. A client must show a model whose `unknownTokenCalls` equals `calls` as unknown (n/a), never as `0`, and say how many calls a partial sum leaves out (ROUT-663).
+
+**Prompt cache.** `summary` and every `byModel` entry carry:
+
+| Field | Description |
+|-------|-------------|
+| `cachedInputTokens` | Input tokens read from the provider cache. `null` when no call reported reads |
+| `cacheCreationInputTokens` | Input tokens written to the cache. `null` when no call reported writes |
+| `uncachedInputTokens` | Input minus reads and writes, over the calls that reported cache data. `null` when none did |
+| `unknownCacheCalls` | Answered calls with no cache data: the three sums leave them out. Failed or blocked calls that sent no tokens are not counted |
+
+A client must show `null` as unknown, never as `0`. On a record, `cachedInputTokens` and `cacheCreationInputTokens` are present only when the provider reported them (`0` included), and `uncachedInputTokens` is added when at least one of them is. Records written earlier are returned unchanged. Which providers report what: [Prompt-cache accounting](../concepts/providers.md#cache-accounting).
+
+Records of client calls also carry `taskId`: a 16-character hash of the router, the caller token and the conversation up to the last user message with new input. All rounds of one tool loop share it and a new user message changes it. No text is stored. Two conversations of the same caller with exactly the same history up to that message share the value. It is absent on internal calls, on requests without a message history and on records written earlier.
 
 `byCallType` and `byRequestType` count the records of each kind in the window. Both are counted **before** the `callType` and `requestType` filters are applied, so they stay stable while a type filter is active: a client can build its filter controls from them and still show every value available. The other filters (period, router, model, outcome, tags) do narrow them. `byAuxiliary` counts the records of each accessory kind the same way, before the `auxiliary` filter; kinds with no record are absent, and an empty object means the window holds work only. A record of an accessory request (the client call and the model calls Routerly made for it) carries `auxiliary`: `classifier`, `title`, `summary` or `other`. The field is absent on work, including every record written before it existed. Records written before these fields existed are counted as `completion` and `chat`.
 
@@ -2815,7 +2832,7 @@ The same data is available with [`routerly report quota-consumption`](../cli/com
 GET /api/usage/:id
 ```
 
-Requires `report:read`. Returns the full usage record.
+Requires `report:read`. Returns the full usage record, with `uncachedInputTokens` when the cache was measured (see [Query usage records](#usage)).
 
 `:id` is matched against the record id first, then against its `traceId`. That second lookup is what makes a notification carrying only a trace id link straight to the request that produced it.
 
@@ -3873,7 +3890,7 @@ All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) 
 | Metric | Type | Labels/Dimensions | Description |
 |--------|------|-------------------|-------------|
 | `routerly_requests_total` | Counter | `router`, `model` | Total request count |
-| `routerly_tokens_total` | Counter | `type` (input/output), `router`, `model` | Total tokens consumed |
+| `routerly_tokens_total` | Counter | `type` (`input`, `output`, `cached` = cache reads, `cache_write`), `router`, `model` | Total tokens. `cached` and `cache_write` are parts of `input` and appear only where the provider reported them |
 | `routerly_cost_usd_total` | Gauge | `router`, `model` | Estimated USD cost |
 | `routerly_request_duration_p50_ms` | Gauge | `router` | Median request latency |
 | `routerly_request_duration_p95_ms` | Gauge | `router` | 95th percentile latency |

@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type AuxiliaryKind, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
@@ -14,6 +14,11 @@ const fmtTokens = (n: number, m: { calls: number; unknownTokenCalls?: number }) 
   const u = m.unknownTokenCalls ?? 0;
   if (u === 0) return n.toLocaleString();
   return u >= m.calls ? 'n/a' : `${n.toLocaleString()} (+${u} n/a)`;
+};
+/** A cache sum (ROUT-1135): n/a when no call reported it, "+N n/a" when some calls carry no cache data. */
+const fmtCache = (n: number | null | undefined, unknownCalls = 0) => {
+  if (n == null) return 'n/a';
+  return unknownCalls > 0 ? `${n.toLocaleString()} (+${unknownCalls} n/a)` : n.toLocaleString();
 };
 /**
  * A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778).
@@ -37,7 +42,7 @@ async function resolveRouterId(nameOrId: string): Promise<string> {
   return router.id;
 }
 
-interface UsageByModel {
+interface UsageByModel extends Partial<CacheTotals> {
   calls: number;
   inputTokens: number;
   outputTokens: number;
@@ -73,7 +78,7 @@ interface CacheSwitchFigures {
 interface UsageResponse {
   /** Requests still being served (no tokens or cost yet). */
   inFlight?: InFlightRequest[];
-  summary: {
+  summary: Partial<CacheTotals> & {
     /** Null when no successful call has a known cost (ROUT-778). */
     totalCost: number | null;
     unpricedCalls?: number;
@@ -107,10 +112,11 @@ interface UsageResponse {
     modelId: string;
     inputTokens: number;
     outputTokens: number;
-    /** Input tokens served from the provider's prompt cache (subset of inputTokens). */
-    cachedInputTokens?: number;
     /** Provider reported no token counts: show n/a, not 0. */
     tokensUnknown?: true;
+    /** Cache reads and writes; absent = not measured (ROUT-1135). */
+    cachedInputTokens?: number;
+    cacheCreationInputTokens?: number;
     cost: number;
     latencyMs: number;
     outcome: string;
@@ -382,7 +388,7 @@ Examples:
 
         console.log(chalk.bold(`\nUsage report — ${opts.period.toUpperCase()}\n`));
         const table = new Table({
-          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Cached tokens', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Calls', 'Errors', 'Input tokens', 'Cache read', 'Cache write', 'Output tokens', 'Cost (USD)'].map(h => chalk.cyan(h)),
         });
 
         for (const [model, stats] of Object.entries(data.byModel)) {
@@ -391,8 +397,8 @@ Examples:
             stats.calls,
             stats.errors > 0 ? chalk.red(String(stats.errors)) : '0',
             fmtTokens(stats.inputTokens, stats),
-            // Part of the input tokens the provider served from its prompt cache, billed at the cache rate.
-            fmtTokens(stats.cachedInputTokens ?? 0, stats),
+            fmtCache(stats.cachedInputTokens, stats.unknownCacheCalls),
+            fmtCache(stats.cacheCreationInputTokens, stats.unknownCacheCalls),
             fmtTokens(stats.outputTokens, stats),
             fmtUsd(stats.cost, 6),
           ]);
@@ -406,6 +412,9 @@ Examples:
         if (s.unknownTokenCalls) {
           console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns or the cost total.`));
         }
+
+        const left = s.unknownCacheCalls ? ` (${s.unknownCacheCalls} call${s.unknownCacheCalls === 1 ? '' : 's'} without cache data not included)` : '';
+        console.log(chalk.gray(`Prompt cache — read: ${fmtCache(s.cachedInputTokens)}  |  written: ${fmtCache(s.cacheCreationInputTokens)}  |  input not cached: ${fmtCache(s.uncachedInputTokens)}${left}`));
 
         const breakdown: string[] = [];
         if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
@@ -556,7 +565,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cached', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cache read', 'Cache write', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -569,7 +578,7 @@ Examples:
           ].join('\n');
           table.push([
             new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, `-${auxiliaryMark(f.auxiliary)}`, '-',
-            '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+            '-', '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
           ]);
         }
 
@@ -586,8 +595,8 @@ Examples:
             // Same for callType: back then everything tracked was a completion.
             r.callType ?? 'completion',
             r.tokensUnknown ? 'n/a' : r.inputTokens,
-            // Subset of the input tokens read from the provider's prompt cache.
-            r.tokensUnknown ? 'n/a' : (r.cachedInputTokens ?? 0),
+            r.cachedInputTokens ?? 'n/a',
+            r.cacheCreationInputTokens ?? 'n/a',
             r.tokensUnknown ? 'n/a' : r.outputTokens,
             fmtUsd(r.cost, 6),
             `${r.latencyMs}ms`,

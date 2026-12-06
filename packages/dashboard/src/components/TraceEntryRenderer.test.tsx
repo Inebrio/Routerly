@@ -1477,7 +1477,7 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
     expect(screen.getAllByLabelText(/model:prompt|model:thinking/).every(el => el.textContent === long)).toBe(true);
     expect(screen.getByText('inject me')).toBeTruthy();
     expect(screen.getByText('Price per million'.replace('Price per million', 'Input price per million'))).toBeTruthy();
-    expect(screen.getByText('Cached tokens')).toBeTruthy();
+    expect(screen.getByText('Cache read tokens')).toBeTruthy();
     expect(screen.getByText('{"nested":true}')).toBeTruthy();
   });
 

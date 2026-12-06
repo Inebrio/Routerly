@@ -196,6 +196,19 @@ async function readLoopFile(): Promise<Map<string, RememberedRound>> {
   return map;
 }
 
+/**
+ * Id of the turn a client call belongs to (`UsageRecord.taskId`, ROUT-1135): the same
+ * key as the tool-loop pin, hashed and truncated, so no text can be read back from it.
+ * Undefined when the request carries no user turn (no message history).
+ */
+export function turnTaskId(routerId: string, tokenId: string | undefined, request: unknown): string | undefined {
+  const messages = (request as { messages?: unknown } | null | undefined)?.messages;
+  // Runs before validation: anything that is not a list of objects has no turn.
+  if (!Array.isArray(messages) || !messages.every(m => m !== null && typeof m === 'object')) return undefined;
+  const { key } = toolLoopState({ messages: messages as LoopMessage[] }, routerId, tokenId);
+  return key ? createHash('sha256').update(key).digest('hex').slice(0, 16) : undefined;
+}
+
 function loopMap(): Promise<Map<string, RememberedRound>> {
   loopStore ??= readLoopFile();
   return loopStore;
