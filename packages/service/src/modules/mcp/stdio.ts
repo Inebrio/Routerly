@@ -95,7 +95,7 @@ export async function startStdioServer(
     token: rawToken,
     clientId: resolved.context.user.id,
     scopes: resolved.context.permissions,
-    extra: { mcpContext: resolved.context },
+    extra: { mcpContext: { ...resolved.context, transport: 'stdio' as const } },
   }
 
   const server = buildMcpServer(registry, dispatch)

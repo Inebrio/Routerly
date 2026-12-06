@@ -344,7 +344,7 @@ export const budgetStatusTool: McpToolEntry = {
 export const modelHealthTool: McpToolEntry = {
   name: 'get_model_health',
   description:
-    "Operational status of each model over the last five minutes: status, error rate, p95 latency, requests last hour, circuit state, and the error rate of requests with tools (toolRequests, null when there were none). Usage is limited to the routers the token reaches; routerId narrows it to one router.",
+    "Operational status of each model over the last five minutes: status, error rate, p95 latency, requests last hour, circuit state, cooldownUntil, lockoutUntil, and the error rate of requests with tools (toolRequests, null when there were none). Returns { liveState, models, resilience }. liveState.available false (stdio transport: the gateway's in-memory state lives in another process) means circuitState, cooldownUntil and lockoutUntil are null, never 'closed'. resilience is the full breaker list of GET /api/resilience, returned only when the token holds 'resilience:read'; otherwise it says it is not permitted. Usage is limited to the routers the token reaches; routerId narrows it to one router. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY },
@@ -353,7 +353,7 @@ export const modelHealthTool: McpToolEntry = {
   scope: 'read',
   permission: 'report:read',
   requires: USAGE_TRACKER,
-  async handler(input, authCtx) {
+  async handler(input, authCtx, api) {
     const { routerId } = (input ?? {}) as { routerId?: string }
     let reachable: Set<string>
     if (routerId) {
@@ -366,7 +366,24 @@ export const modelHealthTool: McpToolEntry = {
     // health/observability: still account for disabled-connection models
     const [models, records] = await Promise.all([listEffectiveModelsIncludingDisabled(), readUsageRecords()])
     const scoped = records.filter((r) => reachable.has(r.routerId))
-    return jsonResult(computeModelHealth(models, scoped))
+    const health = computeModelHealth(models, scoped)
+    // The in-memory breaker state belongs to the gateway process: a stdio server holds an empty one, which must never read as "all closed" (ROUT-1098).
+    if (authCtx.transport === 'stdio') {
+      const reason = "stdio: separate process, the gateway's in-memory state (circuit, cooldown, lockout) is not reachable; use the HTTP transport"
+      return jsonResult({
+        liveState: { available: false, reason },
+        models: health.map((h) => ({ ...h, circuitState: null, cooldownUntil: null, lockoutUntil: null })),
+        resilience: { available: false, reason },
+      })
+    }
+    let resilience: Record<string, unknown>
+    if (!authCtx.permissions.includes('resilience:read')) {
+      resilience = { available: false, reason: "this token does not hold 'resilience:read'" }
+    } else {
+      const res = await api.request('GET', '/api/resilience')
+      resilience = res.status >= 400 ? { available: false, reason: `GET /api/resilience answered ${res.status}` } : { available: true, ...(res.body as object) }
+    }
+    return jsonResult({ liveState: { available: true }, models: health, resilience })
   },
 }
 

@@ -714,7 +714,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage(TEST_MCP_ROUTER.id, 'error', true),
     ] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    const [entry] = JSON.parse(res.content[0]!.text)
+    const [entry] = JSON.parse(res.content[0]!.text).models
     expect(entry.modelId).toBe('openai/gpt-4o')
     expect(entry.errorRate).toBeCloseTo(0.5)
     expect(entry.toolRequests).toEqual({ total: 1, errors: 1, errorRate: 1, status: 'unavailable' })
@@ -725,7 +725,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
     mockModels([model()])
     mockReadUsageRecords.mockResolvedValue([usage(TEST_MCP_ROUTER.id, 'success', false)] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    expect(JSON.parse(res.content[0]!.text)[0].toolRequests).toBeNull()
+    expect(JSON.parse(res.content[0]!.text).models[0].toolRequests).toBeNull()
   })
 
   it('counts only usage from the routers the token reaches', async () => {
@@ -735,9 +735,40 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage('other-router', 'error', false),
     ] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    const [entry] = JSON.parse(res.content[0]!.text)
+    const [entry] = JSON.parse(res.content[0]!.text).models
     expect(entry.requestsLastHour).toBe(0)
     expect(entry.toolRequests).toBeNull()
+  })
+
+  it('on http says the live state is available and withholds the breaker list without resilience:read (ROUT-1098)', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const out = JSON.parse((await modelHealthTool.handler({}, mcpAuthContext(), noApi)).content[0]!.text)
+    expect(out.liveState).toEqual({ available: true })
+    expect(out.resilience).toMatchObject({ available: false })
+    expect(out.resilience.reason).toContain('resilience:read')
+    expect(out.models[0].circuitState).toBe('closed')
+  })
+
+  it('returns the full breaker list from /api/resilience when the token holds resilience:read', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const api = { request: vi.fn().mockResolvedValue({ status: 200, body: { entries: [{ key: { level: 'model', id: 'x' }, state: 'open' }] } }) }
+    const ctx = mcpAuthContext({ permissions: ['report:read', 'resilience:read'] as never })
+    const out = JSON.parse((await modelHealthTool.handler({}, ctx, api as never)).content[0]!.text)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/resilience')
+    expect(out.resilience).toMatchObject({ available: true, entries: [{ state: 'open' }] })
+  })
+
+  it('on stdio declares the in-memory state unavailable and never reports circuits as closed', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const ctx = mcpAuthContext({ permissions: ['report:read', 'resilience:read'] as never, transport: 'stdio' })
+    const out = JSON.parse((await modelHealthTool.handler({}, ctx, noApi)).content[0]!.text)
+    expect(out.liveState.available).toBe(false)
+    expect(out.liveState.reason).toContain('stdio')
+    expect(out.resilience.available).toBe(false)
+    expect(out.models[0]).toMatchObject({ circuitState: null, cooldownUntil: null, lockoutUntil: null })
   })
 
   it('refuses a routerId the token cannot reach, like the other router-scoped tools', async () => {
