@@ -108,6 +108,13 @@ describe('ModelFallbackList with blocked models and load states (ROUT-898)', () 
     expect(screen.queryByTestId('model-list-notice')).toBeNull();
     expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();
   });
+  it('a blocked model stays out of the other rows options (ROUT-1035)', () => {
+    const opts = [{ value: 'a', label: 'a' }, { value: 'off', label: 'off', blocked: 'disabled' as const }];
+    render(<ModelFallbackList ids={['a']} onChange={vi.fn()} options={opts} ariaLabel="Models" />);
+    fireEvent.click(screen.getByRole('combobox'));
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('option')).toHaveTextContent('a');
+  });
   it('ids chosen elsewhere (taken) are not offered and do not count as an empty list', () => {
     render(<ModelFallbackList ids={[]} onChange={vi.fn()} options={[{ value: 'a', label: 'a' }]} taken={['a']} ariaLabel="Models" />);
     expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();

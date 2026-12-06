@@ -51,7 +51,7 @@ export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled,
         renderItem={({ id, i }) => (
           <div {...(rowIdPrefix ? { id: `${rowIdPrefix}-${i}` } : {})} className="model-fallback-row">
             <SearchableSelect
-              options={options.filter(o => o.value === id || (!ids.includes(o.value) && !taken.includes(o.value))).sort(byLabel)}
+              options={options.filter(o => o.value === id || (!o.blocked && !ids.includes(o.value) && !taken.includes(o.value))).sort(byLabel)}
               value={id}
               onChange={val => onChange(ids.map((x, j) => (j === i ? val : x)))}
               placeholder={t('common.routingPolicies.selectModel')}
