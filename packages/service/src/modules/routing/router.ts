@@ -17,6 +17,7 @@ import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { windowPacingPolicy } from './policies/window-pacing.js';
+import { inertiaPolicy } from './policies/inertia.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
@@ -87,6 +88,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'quota-first': quotaFirstPolicy,
   'quota-reserve': quotaReservePolicy,
   decision: decisionPolicy,
+  inertia: inertiaPolicy,
 };
 
 /**

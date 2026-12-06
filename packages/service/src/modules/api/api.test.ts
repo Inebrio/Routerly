@@ -15634,6 +15634,32 @@ describe('Optimizers API', () => {
     expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
+  it('PUT /api/routers validates the inertia config (ROUT-1201): 200 valid, 400 with the field path, 403 without router:write', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'inertia', enabled: true, ...(config === undefined ? {} : { config }) }] }),
+    })
+    expect((await put({ ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 })).statusCode).toBe(200)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const bad = await put({ ttlMinutes: 61, expectedCalls: 0.5, ttl: 1 })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: expect.arrayContaining([
+      expect.objectContaining({ path: 'policies[0].config.ttlMinutes' }),
+      expect.objectContaining({ path: 'policies[0].config.expectedCalls' }),
+      expect.objectContaining({ path: 'policies[0].config.ttl' }),
+    ]) })
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put({ ttlMinutes: 10 })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
     authAs(adminUser)
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
