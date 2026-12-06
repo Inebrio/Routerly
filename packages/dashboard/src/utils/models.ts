@@ -17,12 +17,17 @@ export const modelLabel = (m: Pick<Model, 'id'>): string => m.id;
 export type BlockedReason = Exclude<ModelStatus, 'enabled'> | 'missing' | 'wrong_kind';
 
 /**
- * Options of a model selector (id as label, provider as description): routable models of `pool` only.
- * `keep` are the current values: one that is not offered comes back `blocked` with the reason, judged on
- * the whole list `all`. With `all` undefined (loading or error) it is kept as it is, without judgment.
+ * Options of a model selector (id as label, provider as description): every model of `pool` — the routable
+ * ones plain, the others `blocked` with the reason (ROUT-1035), so a disabled connection explains itself
+ * instead of making the model disappear. `keep` are the current values: one that is not offered comes back
+ * `blocked` with the reason, judged on the whole list `all`. With `all` undefined (loading or error) it is
+ * kept as it is, without judgment.
  */
 export function toModelOptions(pool: Model[] | undefined, keep: string[] = [], all: Model[] | undefined = pool): SelectOption[] {
-  const options: SelectOption[] = (pool ?? []).filter(isModelRoutable).map(m => ({ value: m.id, label: modelLabel(m), description: m.provider }));
+  const options: SelectOption[] = (pool ?? []).map(m => {
+    const status = modelStatus(m);
+    return { value: m.id, label: modelLabel(m), description: m.provider, ...(status !== 'enabled' ? { blocked: status } : {}) };
+  });
   for (const id of new Set(keep)) {
     if (!id || options.some(o => o.value === id)) continue;
     if (!all) { options.push({ value: id, label: id }); continue; }
@@ -38,9 +43,10 @@ export const modelOptions = (models: Model[] | undefined, kind: ModelKind, keep:
   toModelOptions(models && modelsOfKind(models, kind), keep, models);
 
 /**
- * Options among the models of one router (`ids`, in the router's order): routable ones of `kind`, plus the
- * current values `keep` that are not offered, `blocked` with the reason. The passthrough sentinel is not a
- * model and stays. With the list not read, the ids come back without judgment.
+ * Options among the models of one router (`ids`, in the router's order): every id is offered in order — the
+ * routable ones of `kind` plain, the others `blocked` with the reason (ROUT-1035) — plus the passthrough
+ * sentinel, which is not a model and stays. `keep` are current values that are not offered, `blocked` with
+ * the reason. With the list not read, the ids come back without judgment.
  */
 export function routerModelOptions(models: Model[] | undefined, ids: string[], kind: ModelKind | 'any', keep: string[] = []): SelectOption[] {
   const plain = (id: string): SelectOption => ({ value: id, label: id });
@@ -48,10 +54,14 @@ export function routerModelOptions(models: Model[] | undefined, ids: string[], k
   const fits = (m: Model) => kind === 'any' || kindForSelectors(m) === kind;
   const offered = ids.flatMap(id => {
     if (id === PASSTHROUGH_MODEL_ID) return [plain(id)];
-    return toModelOptions(models.filter(m => m.id === id && fits(m)));
+    const m = models.find(x => x.id === id);
+    if (!m) return [{ value: id, label: id, blocked: 'missing' as const }];
+    if (!fits(m)) return [{ value: id, label: id, description: m.provider, blocked: 'wrong_kind' as const }];
+    return toModelOptions([m]);
   });
-  // A good model that is just not one of `ids` has no reason to show: it is left out.
-  const judged = keep.filter(id => id !== PASSTHROUGH_MODEL_ID && (ids.includes(id) || !models.some(m => m.id === id && fits(m) && isModelRoutable(m))));
+  // A good model that is just not one of `ids` has no reason to show: it is left out. Every id of the router
+  // is offered now (blocked ones with the reason), so a kept value needs judgment only outside the router.
+  const judged = keep.filter(id => id !== PASSTHROUGH_MODEL_ID && !ids.includes(id) && !models.some(m => m.id === id && fits(m) && isModelRoutable(m)));
   return [...offered, ...toModelOptions([], judged.filter(id => !offered.some(o => o.value === id)), models)];
 }
 
