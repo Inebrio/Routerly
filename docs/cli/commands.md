@@ -3693,6 +3693,9 @@ routerly report usage [options]
 | Option | Description |
 |--------|-------------|
 | `--period <period>` | `daily`, `weekly`, `monthly` (default: `monthly`) |
+| `--from <date>` / `--to <date>` | A custom window (ISO 8601, UTC when it has no zone); replaces `--period` |
+| `--group-by <group>` | One row per `hour`, `day`, `model`, `token` or `router` instead of the model table: calls, errors, input, output, cache read, median and p95 latency and cost. Hours and days are UTC. Calls without a router token are one row, `(no router token)`. Reads [`GET /api/usage/aggregate`](../api/management.md#usage-aggregate) |
+| `--compare` | With `--group-by`: adds the window just before this one (same length) and the difference in calls and cost (`Δ calls`, `Δ cost`). Needs a window with a start, so not `--period all`; the difference is `-` where a side is unknown |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
@@ -3703,6 +3706,13 @@ routerly report usage [options]
 | `--tag <key=value>` | Filter by tag |
 | `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/d` when unknown) |
 | `--json` | JSON output |
+
+```
+routerly report usage --period daily --group-by hour --compare   # today by UTC hour against the day before
+routerly report usage --period weekly --group-by token           # one row per router token (client)
+```
+
+A cost shown as `-` is unknown, never 0; lines under the table say how many calls have no token count, no price or no cache data. `--json` prints the response of the endpoint. `--group-by` needs the `report:read` permission, like the rest of the command.
 
 With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
 

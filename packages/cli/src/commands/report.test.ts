@@ -88,6 +88,31 @@ describe('report usage', () => {
     expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*n\/a\s*│\s*240/);
   });
 
+  it('groups with --group-by and --compare through /api/usage/aggregate (ROUT-1100)', async () => {
+    const f = { calls: 4, errors: 1, inputTokens: 100, outputTokens: 10, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 4, unknownTokenCalls: 1, latencyMedianMs: 120, latencyP95Ms: 300, cost: null, unpricedCalls: 2 };
+    const delta = { ...f, calls: 3, cost: null };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: 'a', to: 'b' }, compareWindow: { from: 'c', to: 'd' },
+      totals: { ...f, previous: { ...f, calls: 1 }, delta },
+      rows: [{ key: 't1', ...f, previous: { ...f, calls: 1 }, delta }, { key: null, ...f, previous: { ...f, calls: 0 }, delta }],
+    });
+    const { out } = await run('usage', '--period', 'daily', '--group-by', 'token', '--compare', '--token', 't1,t2');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringMatching(/^\/api\/usage\/aggregate\?.*groupBy=token.*compare=previous/));
+    expect(mockApi.mock.calls[0]![1]).toContain('tokenIds=t1%2Ct2');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/Router token\s*│\s*Calls/);
+    expect(text).toContain('(no router token)');
+    expect(text).toMatch(/\+3/);
+    expect(text).toContain('without a price');
+  });
+
+  it('refuses --compare without --group-by and an unknown group', async () => {
+    const { err } = await run('usage', '--compare');
+    expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');
+    expect((await run('usage', '--group-by', 'week')).err.join('\n')).toContain("unknown group 'week'");
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');

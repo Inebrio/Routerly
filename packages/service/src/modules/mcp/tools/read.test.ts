@@ -487,6 +487,8 @@ describe('usageSummaryTool', () => {
       byAuxiliary: {},
       count: 2,
       cost: 0.75,
+      unpricedCalls: 0,
+      unknownTokenCalls: 0,
       inputTokens: 150,
       cachedInputTokens: 64,
       outputTokens: 50,
@@ -522,6 +524,42 @@ describe('usageSummaryTool', () => {
 
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 1 })
     expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
+  it('keeps an unknown cost unknown instead of summing it as 0 (ROUT-1100)', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: null, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', inputTokens: 0, outputTokens: 0, tokensUnknown: true },
+    ] as never)
+    const out = JSON.parse((await usageSummaryTool.handler({}, authCtx, noApi)).content[0]!.text)
+    expect(out).toMatchObject({ count: 2, cost: null, unpricedCalls: 1, unknownTokenCalls: 1 })
+  })
+
+  it('without routerId reads every router the token reaches', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 1, outputTokens: 1 },
+      { routerId: 'other', timestamp: at, cost: 4, inputTokens: 1, outputTokens: 1 },
+    ] as never)
+    const two = { ...authCtx, routers: [authCtx.routers[0]!, { ...authCtx.routers[0]!, id: 'other', name: 'other' }] }
+    const out = JSON.parse((await usageSummaryTool.handler({}, two, noApi)).content[0]!.text)
+    expect(out).toMatchObject({ routerIds: ['proj-1', 'other'], count: 2, cost: 5 })
+    expect(JSON.parse((await usageSummaryTool.handler({ routerId: 'proj-1' }, two, noApi)).content[0]!.text)).toMatchObject({ routerId: 'proj-1', count: 1 })
+    expect((await usageSummaryTool.handler({ routerId: 'nope' }, two, noApi)).isError).toBe(true)
+  })
+
+  it('groupBy, tokenIds and compare are a view over GET /api/usage/aggregate with the same filters', async () => {
+    const request = vi.fn().mockResolvedValue({ status: 200, body: { groupBy: 'token', rows: [] } })
+    const out = await usageSummaryTool.handler({ groupBy: 'token', compare: 'previous', tokenIds: ['t1', 't2'], from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z' }, authCtx, { request } as never)
+    expect(JSON.parse(out.content[0]!.text)).toEqual({ groupBy: 'token', rows: [] })
+    expect(request).toHaveBeenCalledWith('GET', '/api/usage/aggregate', { query: expect.objectContaining({
+      groupBy: 'token', compare: 'previous', routerId: 'proj-1', tokenIds: 't1,t2', period: 'custom', from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z',
+    }) })
+    request.mockResolvedValue({ status: 403, body: { error: 'Forbidden', message: 'Required permission: report:read' } })
+    expect((await usageSummaryTool.handler({ groupBy: 'model' }, authCtx, { request } as never)).isError).toBe(true)
+    expect((await usageSummaryTool.handler({ groupBy: 'model', from: 'nope' }, authCtx, { request } as never)).isError).toBe(true)
+    expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
   it('defaults to a 24h window and leaks no secrets', async () => {

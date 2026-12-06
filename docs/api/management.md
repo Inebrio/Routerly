@@ -2754,6 +2754,24 @@ Every field is a total rather than an average, so a consumer can re-bucket or av
 
 The series is rendered by the dashboard [Overview](../dashboard/overview.md#what-routing-saved) and by [`routerly report savings --trend`](../cli/commands.md#routerly-report-savings).
 
+### Usage aggregate {#usage-aggregate}
+
+```
+GET /api/usage/aggregate?groupBy=model&period=daily&compare=previous
+```
+
+Usage grouped into rows, with the same filters and windows as [`GET /api/usage`](#query-usage-records) and the same sums. Requires `report:read` (admin, operator and viewer among the built-in roles; a custom role or a token without it gets `403`). A user scoped to specific routers reads only those routers.
+
+| Parameter | Description |
+|-----------|-------------|
+| `groupBy` | Required: `hour` and `day` (UTC), `model`, `token` (router token id; calls without a token are the row with `key: null`) or `router` (the row has `label`, the router name, while the router exists) |
+| `period`, `from`, `to` | The window, as in `GET /api/usage` (`period` default `monthly`; `from`/`to` imply `custom`) |
+| `compare` | `previous`: the window just before, as long as this one (an open end counts up to now). Not with `period=all` or no start (`400`) |
+| `compareFrom`, `compareTo` | An explicit comparison window; both or neither (`400`), not together with `compare` |
+| `routerId`, `routerIds`, `modelIds`, `tokenIds`, `callType`, `requestType`, `auxiliary`, `outcome`, `endUserId`, `sessionId`, `cacheSwitch`, `tag[key]` | The filters of `GET /api/usage`, one shared implementation |
+
+The response has `groupBy`, `window`, `compareWindow` (with `compare`), `totals` and `rows`. Each row and `totals` carry `calls`, `errors` (neither success nor guardrail block), `inputTokens`, `outputTokens`, `cachedInputTokens` and `cacheCreationInputTokens` (`null` when no call reported them, with `unknownCacheCalls`), `unknownTokenCalls` (calls without a provider token count, left out of the sums), `latencyMedianMs` and `latencyP95Ms` (`null` without a sample), `cost` (USD of the successful calls with a known price; `null` when none is known, never 0) and `unpricedCalls`. Tokens count every call as `byModel` of `GET /api/usage` does, cost the successful ones as `summary.totalCost` does, so the totals are the same numbers. With a comparison each row also has `previous` (the same figures in the other window, zeros when the group had no call there) and `delta` (current minus previous, `null` where either side is unknown). Rows of `hour` and `day` are chronological and the comparison lines up the hours of the two windows by position; the other groups are sorted by calls. An unreadable usage file is a `500 usage_read_failed`, never a window of zeros.
+
 ### Quota consumption {#quota-consumption}
 
 ```
