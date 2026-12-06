@@ -1180,7 +1180,7 @@ removed. Reorder it like any other entry with `model reorder`.
 
 #### `routerly router model list <router>`
 
-List the models configured in the router, with their type (`chat` or `embedding`) and routing guidance. Embedding models are for clients calling `/v1/embeddings` and are never used for chat. On a
+List the models configured in the router in their saved order (column `#`), with their type (`chat` or `embedding`) and routing guidance. Embedding models are for clients calling `/v1/embeddings` and are never used for chat. On a
 passthrough router, the pass-through entry is shown as `(pass-through)
 __passthrough__`.
 

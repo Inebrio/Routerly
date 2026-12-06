@@ -1517,6 +1517,28 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     ]);
   });
 
+  it('dragging a target row onto another swaps them with their prompts and saves that order (mouse)', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
+      policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
+    });
+    await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
+    const rows = within(screen.getByRole('list', { name: 'Target models' })).getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows[1]!);
+    fireEvent.drop(rows[1]!);
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+    ]);
+  });
+
   it('first row cannot move up and last row cannot move down', async () => {
     renderTab({
       ...mockRouter,

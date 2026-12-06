@@ -721,14 +721,14 @@ Examples:
         }
         const known = await modelsById();
         const table = new Table({
-          head: ['Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
+          head: ['#', 'Model ID', 'Type', 'Status', 'Prompt'].map(h => chalk.cyan(h)),
         });
-        for (const m of router.models) {
+        for (const [i, m] of router.models.entries()) {
           const prompt = m.prompt ? (m.prompt.length > 60 ? m.prompt.slice(0, 57) + '…' : m.prompt) : chalk.gray('—');
           const inst = known.get(m.modelId);
           const status = inst ? modelStatusText(inst) : chalk.gray('—');
           const type = !inst ? chalk.gray('—') : inst.capabilities?.embedding === true ? 'embedding' : 'chat';
-          table.push([formatModelId(m.modelId), type, inst && isModelRoutable(inst) ? status : chalk.yellow(status), prompt]);
+          table.push([String(i + 1), formatModelId(m.modelId), type, inst && isModelRoutable(inst) ? status : chalk.yellow(status), prompt]);
         }
         console.log(table.toString());
       } catch (err) {
