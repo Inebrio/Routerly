@@ -46,7 +46,7 @@ If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps othe
 
 ## Three recipes
 
-Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All thirteen are described in [Routing](docs/concepts/routing.md).
+Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All fifteen are described in [Routing](docs/concepts/routing.md).
 
 **Cost.** Cheapest model that is healthy.
 ```bash
