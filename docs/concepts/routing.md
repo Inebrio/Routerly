@@ -358,7 +358,7 @@ Classifies each incoming request by semantic intent using embeddings, then restr
 
 | Option | Default | Description |
 |---|---|---|
-| `embedding_provider` | _(required)_ | `openai` or `ollama` |
+| `embedding_provider` | _(required)_ | `openai` or `ollama`; at call time the dialect follows the registered embedding model's provider (for example `ollama/nomic-embed-text` uses Ollama `/api/embed`) |
 | `embedding_model` | _(required)_ | Model ID to use for embedding (must have the embedding capability) |
 | `absolute_threshold` | `0.60` | Minimum cosine similarity score to consider a match |
 | `ambiguity_threshold` | `0.08` | Minimum margin between top-2 scores to consider a match confident |

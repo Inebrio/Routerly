@@ -276,7 +276,7 @@ If the embedding call itself fails (e.g. provider is unavailable), the policy de
 
 | Config key | Default | Description |
 |------------|---------|-------------|
-| `embedding_provider` | _(required)_ | `openai` or `ollama` |
+| `embedding_provider` | _(required)_ | `openai` or `ollama`; at call time the dialect follows the registered embedding model's provider (for example `ollama/nomic-embed-text` uses Ollama `/api/embed`) |
 | `embedding_model` | _(required)_ | Embedding model ID. The model must have `capabilities.embedding = true` in `models.json`. Credentials (`apiKey`, `endpoint`) are resolved from the model registry automatically. |
 | `embedding_endpoint` | — | Custom base URL override (useful for self-hosted Ollama). If not provided, the endpoint is looked up from the model registry. |
 | `embedding_api_key` | — | API key override. If not provided, the key is looked up from the model registry. |
