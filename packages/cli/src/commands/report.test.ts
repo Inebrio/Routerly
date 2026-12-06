@@ -614,6 +614,20 @@ describe('report calls', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('--status is sent as the status filter and the HTTP column shows the status, n/a when unknown (ROUT-1098)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [
+      { ...usageFixture.records[0], outcome: 'error', errorStatus: 429 },
+      { ...usageFixture.records[0], outcome: 'error' },
+      { ...usageFixture.records[0], outcome: 'success' },
+    ] });
+    const { out } = await run('calls', '--status', '429,unknown');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('status=429%2Cunknown'));
+    const text = out.join('\n');
+    expect(text).toContain('HTTP');
+    expect(text).toContain('429');
+    expect(text).toContain('n/a');
+  });
+
   it('appends --token filter as tokenIds', async () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('calls', '--token', 'tok-1');

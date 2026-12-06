@@ -121,6 +121,8 @@ interface UsageResponse {
     cost: number;
     latencyMs: number;
     outcome: string;
+    /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+    errorStatus?: number;
     callType?: string;
     requestType?: string;
     /** Set when a passthrough exception rule picked the model. */
@@ -217,6 +219,10 @@ function parseTimelineKind(value: string): string {
 /** The fallback marker of a request; one answered by a quota model says so (ROUT-1066). */
 const fallbackLabel = (g: Pick<TimelineGroup, 'fallback' | 'quotaFallback'>): string | null =>
   g.quotaFallback ? 'quota fallback' : g.fallback ? 'fallback' : null;
+
+/** HTTP column of `report calls`: the status of a failed attempt, `n/a` when it failed without one, `-` otherwise (ROUT-1098). */
+const httpStatusCell = (r: { outcome: string; errorStatus?: number }): string | number =>
+  r.errorStatus ?? (r.outcome === 'success' || r.outcome === 'blocked' ? '-' : 'n/a');
 
 const colorOutcome = (outcome: string) =>
   outcome === 'success' ? chalk.green(outcome) : outcome === 'blocked' ? chalk.yellow(outcome) : chalk.red(outcome);
@@ -552,10 +558,11 @@ Examples:
     .option(...AUXILIARY_OPTION, parseAuxiliary)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--status <list>', 'Only failed calls with these HTTP statuses, comma-separated (e.g. 429,503); unknown = failed with no recorded status')
     .option('--from <iso>', 'Only calls from this instant, ISO 8601 (e.g. 2026-12-01T10:00:00Z; a date-time without zone is UTC)')
     .option('--to <iso>', 'Only calls up to this instant, ISO 8601')
     .option('--json', 'Output the records as JSON (includes callConfig)')
-    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; from?: string; to?: string; json?: boolean }) => {
+    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; status?: string; from?: string; to?: string; json?: boolean }) => {
       try {
         for (const [flag, value] of [['--from', opts.from], ['--to', opts.to]] as const) {
           if (value !== undefined && Number.isNaN(Date.parse(value))) throw new Error(`${flag} must be an ISO 8601 date or date-time, got: ${value}`);
@@ -568,6 +575,7 @@ Examples:
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);
         if (opts.caller) params.set('callType', opts.caller);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.status) params.set('status', opts.status);
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
@@ -577,7 +585,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cache read', 'Cache write', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cache read', 'Cache write', 'Out tokens', 'Cost', 'Latency', 'Call config', 'HTTP', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -590,7 +598,7 @@ Examples:
           ].join('\n');
           table.push([
             new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, `-${auxiliaryMark(f.auxiliary)}`, '-',
-            '-', '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+            '-', '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', '-', chalk.yellow('pending'),
           ]);
         }
 
@@ -614,6 +622,7 @@ Examples:
             `${r.latencyMs}ms`,
             // Same configuration the dashboard shows; '-' when no call configuration applied.
             appliedCallConfigText(r.callConfig),
+            httpStatusCell(r),
             outcome,
           ]);
         }
@@ -770,10 +779,11 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ summary?: CallSummary }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
         for (const line of callSummaryLines(rec.summary)) console.log(line);
+        if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
