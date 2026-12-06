@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokeni kwa saa",
         "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1.",
         "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
-        "inhibitCacheRewritesHint": "Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
+        "inhibitCacheRewritesHint": "Imewashwa: viboreshaji na kibanaji huacha bila kubadilisha kile ambacho tayari kimetumwa. Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
         "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
         "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
         "inhibitCostlierModels": "Miundo ya gharama zaidi",

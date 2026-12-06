@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens por hora",
         "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1.",
         "inhibitCacheRewrites": "Parte en caché de la conversación",
-        "inhibitCacheRewritesHint": "Desactivado: los optimizadores y el compactador pueden reescribir lo que un proveedor con caché de prompts ya recibió; una caché perdida se vuelve a pagar sobre todo el contexto a 1,25 veces el precio de entrada.",
+        "inhibitCacheRewritesHint": "Activado: los optimizadores y el compactador dejan sin cambios lo ya enviado. Desactivado: los optimizadores y el compactador pueden reescribir lo que un proveedor con caché de prompts ya recibió; una caché perdida se vuelve a pagar sobre todo el contexto a 1,25 veces el precio de entrada.",
         "inhibitCacheRewritesToggle": "Impedir la reescritura de la parte en caché",
         "inhibitCacheRewritesNoPermission": "Para cambiar esto necesitas el permiso «{{permission}}».",
         "inhibitCostlierModels": "Modelos más caros",

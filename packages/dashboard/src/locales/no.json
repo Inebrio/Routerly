@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens per time",
         "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1.",
         "inhibitCacheRewrites": "Hurtigbufret del av samtalen",
-        "inhibitCacheRewritesHint": "Av: optimaliseringer og komprimeringen kan skrive om det en leverandør med promptbuffer allerede har mottatt; en tapt buffer betales på nytt for hele konteksten til 1,25 ganger inndataprisen.",
+        "inhibitCacheRewritesHint": "På: optimaliseringer og komprimeringen lar det som allerede er sendt, være uendret. Av: optimaliseringer og komprimeringen kan skrive om det en leverandør med promptbuffer allerede har mottatt; en tapt buffer betales på nytt for hele konteksten til 1,25 ganger inndataprisen.",
         "inhibitCacheRewritesToggle": "Hindre omskriving av den bufrede delen",
         "inhibitCacheRewritesNoPermission": "For å endre dette kreves tillatelsen «{{permission}}».",
         "inhibitCostlierModels": "Dyrere modeller",

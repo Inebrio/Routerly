@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Token per jam",
         "quotaAlertTokensInvalid": "Masukkan bilangan bulat token per jam, minimal 1.",
         "inhibitCacheRewrites": "Bagian percakapan yang di-cache",
-        "inhibitCacheRewritesHint": "Nonaktif: pengoptimal dan pemadat boleh menulis ulang apa yang sudah diterima penyedia dengan cache prompt; cache yang hilang dibayar lagi atas seluruh konteks sebesar 1,25 kali harga input.",
+        "inhibitCacheRewritesHint": "Aktif: pengoptimal dan pemadat membiarkan yang sudah dikirim tanpa perubahan. Nonaktif: pengoptimal dan pemadat boleh menulis ulang apa yang sudah diterima penyedia dengan cache prompt; cache yang hilang dibayar lagi atas seluruh konteks sebesar 1,25 kali harga input.",
         "inhibitCacheRewritesToggle": "Cegah penulisan ulang bagian yang di-cache",
         "inhibitCacheRewritesNoPermission": "Untuk mengubahnya diperlukan izin «{{permission}}».",
         "inhibitCostlierModels": "Model yang lebih mahal",

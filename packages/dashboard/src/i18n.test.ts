@@ -420,3 +420,16 @@ describe('ROUT-1068 prompt cache texts translated in every locale', () => {
     });
   }
 });
+
+// ROUT-1051: the two router limits are twin rows. Both explain the switch from its on state, so the
+// text under a switch that is on never opens with what happens when it is off.
+describe('ROUT-1051 router limit hints open with the on state in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const opening = (hint: string) => hint.split(/[:：]/)[0]!.trim();
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    it(file, () => {
+      const form = JSON.parse(readFileSync(join(dir, file), 'utf-8')).routers.general.form;
+      expect(opening(form.inhibitCacheRewritesHint)).toBe(opening(form.inhibitCostlierModelsHint));
+    });
+  }
+});

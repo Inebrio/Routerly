@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Token sejam",
         "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1.",
         "inhibitCacheRewrites": "Bahagian perbualan yang dicache",
-        "inhibitCacheRewritesHint": "Mati: pengoptimum dan pemadat boleh menulis semula apa yang telah diterima oleh pembekal dengan cache prom; cache yang hilang dibayar semula untuk seluruh konteks pada 1.25 kali harga input.",
+        "inhibitCacheRewritesHint": "Hidup: pengoptimum dan pemadat membiarkan apa yang telah dihantar tanpa perubahan. Mati: pengoptimum dan pemadat boleh menulis semula apa yang telah diterima oleh pembekal dengan cache prom; cache yang hilang dibayar semula untuk seluruh konteks pada 1.25 kali harga input.",
         "inhibitCacheRewritesToggle": "Halang penulisan semula bahagian yang dicache",
         "inhibitCacheRewritesNoPermission": "Untuk mengubahnya kebenaran «{{permission}}» diperlukan.",
         "inhibitCostlierModels": "Model yang lebih mahal",

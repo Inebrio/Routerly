@@ -2094,7 +2094,7 @@
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
         "inhibitCacheRewrites": "Cached part of the conversation",
-        "inhibitCacheRewritesHint": "Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
+        "inhibitCacheRewritesHint": "On: optimizers and the compactor leave what was already sent unchanged. Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
         "inhibitCacheRewritesToggle": "Inhibit rewriting the cached part",
         "inhibitCacheRewritesNoPermission": "To change this you need the permission «{{permission}}».",
         "inhibitCostlierModels": "Costlier models",

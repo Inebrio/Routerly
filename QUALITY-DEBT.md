@@ -679,3 +679,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - `routerly report timeline <id>` prints the router and token ids, not their names. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/cli-report-timeline.txt`. Good looks like: names, as in the dashboard call detail. Status: open.
 - Router General tab in a right-to-left language: **Delete captured text** sits on the line of the trace content switch instead of under it. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/generale-limiti-ar-light.png`. Good looks like: its own line, as in left-to-right. Status: open.
 - Call detail on an Italian page: the **Esito** field of the performance block shows the raw `success`. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/detail-text-it.txt`. Good looks like: the translated outcome word. Status: open.
+
+## Seen during ROUT-1051 (end-to-end check of the cache protections, 06/12/2026)
+- `routerly auth login --alias <name>` is ignored without a word when it is the first saved account: the account is saved as `default` (`commands/auth.ts`, "First account ever"). Evidence: `/home/carlo/rtr/evidence/ROUT-1051/dev/surfaces.txt` (login with `--alias admin`). Good looks like: the given alias is used, or the output says why not. Status: open.

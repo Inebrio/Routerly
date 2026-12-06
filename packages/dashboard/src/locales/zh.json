@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "每小时令牌数",
         "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
         "inhibitCacheRewrites": "对话中已缓存的部分",
-        "inhibitCacheRewritesHint": "关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
+        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
         "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
         "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
         "inhibitCostlierModels": "更昂贵的模型",

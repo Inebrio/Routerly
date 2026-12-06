@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokeni pe oră",
         "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
         "inhibitCacheRewrites": "Partea conversației din cache",
-        "inhibitCacheRewritesHint": "Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
+        "inhibitCacheRewritesHint": "Pornit: optimizatorii și compactorul lasă neschimbat ceea ce a fost deja trimis. Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
         "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
         "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
         "inhibitCostlierModels": "Modele mai scumpe",

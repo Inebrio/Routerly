@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens per timme",
         "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1.",
         "inhibitCacheRewrites": "Cachad del av konversationen",
-        "inhibitCacheRewritesHint": "Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
+        "inhibitCacheRewritesHint": "På: optimerare och kompaktorn lämnar det som redan skickats oförändrat. Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
         "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
         "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
         "inhibitCostlierModels": "Dyrare modeller",

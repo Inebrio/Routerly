@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Saat başına token",
         "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1.",
         "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
-        "inhibitCacheRewritesHint": "Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
+        "inhibitCacheRewritesHint": "Açık: optimize ediciler ve sıkıştırıcı daha önce gönderilen içeriği değiştirmeden bırakır. Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
         "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
         "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
         "inhibitCostlierModels": "Daha pahalı modeller",
