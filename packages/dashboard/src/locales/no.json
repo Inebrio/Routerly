@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
           "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
+        },
+        "effort": {
+          "title": "Innsats justert",
+          "requested": "Forespurt innsats",
+          "sent": "Sendt innsats",
+          "none": "ingen forespurt",
+          "removed": "ingen (felt fjernet)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Modellen tar ikke imot resonneringsinnsats i en forespørsel med verktøy.",
+          "upstream_400_retry": "Leverandøren avviste verktøy med resonneringsinnsats: kallet ble gjentatt én gang med innsats none."
         }
       },
       "optimizerCache": {

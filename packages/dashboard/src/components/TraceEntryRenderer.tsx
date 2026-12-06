@@ -384,7 +384,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
-  const isCompat = e.message === 'compat:thinking-disabled';
+  const isEffortAdjusted = e.message === 'compat:effort-adjusted';
+  const isCompat = e.message === 'compat:thinking-disabled' || isEffortAdjusted;
   const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
   const isQuotaSelected = e.message === 'router:quota-selected';
@@ -1090,10 +1091,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.task && <Facts items={[[t('common.trace.toolLoop.task'), String(e.details.task)]]} />}
         </Box>
       ) : isCompat ? (
-        <Box color="#f59e0b" title={t('common.trace.compat.title')}>
-          {e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />}
+        <Box color="#f59e0b" title={t(isEffortAdjusted ? 'common.trace.compat.effort.title' : 'common.trace.compat.title')}>
+          {isEffortAdjusted ? (
+            <Facts items={[
+              ...(e.details?.modelId ? [[t('common.trace.model'), String(e.details.modelId)] as [string, string]] : []),
+              [t('common.trace.compat.effort.requested'), e.details?.requested != null ? String(e.details.requested) : t('common.trace.compat.effort.none')],
+              [t('common.trace.compat.effort.sent'), e.details?.sent != null ? String(e.details.sent) : t('common.trace.compat.effort.removed')],
+            ]} />
+          ) : (
+            e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />
+          )}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t(`common.trace.compat.reason.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
+            {t(`common.trace.compat.${isEffortAdjusted ? 'effortReason' : 'reason'}.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
           </div>
         </Box>
 

@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
           "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
+        },
+        "effort": {
+          "title": "Ansträngning justerad",
+          "requested": "Begärd ansträngning",
+          "sent": "Skickad ansträngning",
+          "none": "ingen begärd",
+          "removed": "ingen (fält borttaget)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Modellen tar inte emot resonemangsansträngning i en förfrågan med verktyg.",
+          "upstream_400_retry": "Leverantören avvisade verktyg med resonemangsansträngning: anropet upprepades en gång med ansträngning none."
         }
       },
       "optimizerCache": {

@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
           "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        },
+        "effort": {
+          "title": "노력 수준을 조정했습니다",
+          "requested": "요청된 노력 수준",
+          "sent": "전송된 노력 수준",
+          "none": "요청 없음",
+          "removed": "없음(필드 제거됨)"
+        },
+        "effortReason": {
+          "tools_unsupported": "이 모델은 도구가 포함된 요청에서 추론 노력 수준을 받지 않습니다.",
+          "upstream_400_retry": "제공자가 추론 노력 수준이 있는 도구를 거부하여, 노력 수준 none으로 한 번 다시 호출했습니다."
         }
       },
       "optimizerCache": {

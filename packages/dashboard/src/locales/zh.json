@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
           "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+        },
+        "effort": {
+          "title": "已调整推理强度",
+          "requested": "请求的强度",
+          "sent": "发送的强度",
+          "none": "未请求",
+          "removed": "无（已移除字段）"
+        },
+        "effortReason": {
+          "tools_unsupported": "该模型在带工具的请求中不接受推理强度。",
+          "upstream_400_retry": "提供方拒绝了带推理强度的工具：已用强度 none 重试一次。"
         }
       },
       "optimizerCache": {

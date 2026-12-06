@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Un turno precedente con chiamate a strumenti non ha un ragionamento da rimandare: per questa chiamata il ragionamento è disattivato.",
           "upstream_400_retry": "Il provider ha rifiutato la richiesta per ragionamento mancante: la chiamata è stata ripetuta una volta con il ragionamento disattivato."
+        },
+        "effort": {
+          "title": "Effort modificato",
+          "requested": "Effort richiesto",
+          "sent": "Effort inviato",
+          "none": "nessuno richiesto",
+          "removed": "nessuno (campo rimosso)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Il modello non accetta l'effort di ragionamento in una richiesta con strumenti.",
+          "upstream_400_retry": "Il provider ha rifiutato gli strumenti con un effort di ragionamento: la chiamata è stata ripetuta una volta con effort none."
         }
       },
       "optimizerCache": {

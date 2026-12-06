@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
           "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
+        },
+        "effort": {
+          "title": "Esforço ajustado",
+          "requested": "Esforço pedido",
+          "sent": "Esforço enviado",
+          "none": "nenhum pedido",
+          "removed": "nenhum (campo removido)"
+        },
+        "effortReason": {
+          "tools_unsupported": "O modelo não aceita esforço de raciocínio em uma requisição com ferramentas.",
+          "upstream_400_retry": "O provedor recusou as ferramentas com um esforço de raciocínio: a chamada foi repetida uma vez com esforço none."
         }
       },
       "optimizerCache": {

@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Wcześniejsza tura z wywołaniami narzędzi nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
           "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania."
+        },
+        "effort": {
+          "title": "Dostosowano wysiłek",
+          "requested": "Żądany wysiłek",
+          "sent": "Wysłany wysiłek",
+          "none": "brak żądania",
+          "removed": "brak (pole usunięte)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Model nie przyjmuje wysiłku rozumowania w żądaniu z narzędziami.",
+          "upstream_400_retry": "Dostawca odrzucił narzędzia z wysiłkiem rozumowania: wywołanie powtórzono raz z wysiłkiem none."
         }
       },
       "optimizerCache": {

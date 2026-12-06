@@ -1600,6 +1600,38 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
   });
 });
 
+describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
+
+  it('shows model, asked and sent effort and the reason for tools_unsupported', () => {
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'tools_unsupported', requested: 'high', sent: 'none' })} />);
+    expect(screen.getByText('Effort adjusted')).toBeTruthy();
+    expect(container.textContent).toContain('openai/gpt-6-luna');
+    expect(container.textContent).toContain('high');
+    expect(screen.getByText(/takes no reasoning effort in a request with tools/)).toBeTruthy();
+    expect(screen.queryByText('compat:effort-adjusted')).toBeNull();
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('names the upstream_400_retry reason and shows a removed field in words', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'upstream_400_retry', requested: 'medium' })} />);
+    expect(screen.getByText(/retried once with effort none/)).toBeTruthy();
+    expect(container.textContent).toContain('field removed');
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('shows an unknown reason as it is, and renders nothing compat for a call without the entry', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'from_the_future' })} />);
+    expect(container.textContent).toContain('from_the_future');
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'model:request', details: { modelId: 'a/b' } }} />);
+    expect(screen.queryByText('Effort adjusted')).toBeNull();
+    expect(screen.queryByText('Reasoning turned off')).toBeNull();
+  });
+});
+
 describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
   it('shows the model, its reason, and the demotion by quota models last', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
