@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}}가 다운로드되지 않아 매 요청 시 이 단계는 건너뜁니다. 다운로드하거나 하나를 선택하세요.",
       "progressOf": "{{total}} MB 중 {{loaded}} MB",
       "retry": "다시 시도",
-      "startFailed": "다운로드 시작 실패"
+      "startFailed": "다운로드 시작 실패",
+      "cacheSafety": {
+        "tail-only": "새 메시지만",
+        "moves-prefix": "접두부를 바꿈"
+      },
+      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 허용하지 않으면 접두부를 바꾸는 단계를 건너뜁니다."
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -541,7 +546,19 @@
         "pii": "개인정보",
         "optimizers": "최적화기",
         "routerOverhead": "라우터 오버헤드",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "토큰",
+        "cached": "캐시됨",
+        "latency": "지연 시간",
+        "ttft": "TTFT",
+        "speed": "속도",
+        "calls": "호출",
+        "cost": "비용",
+        "outcome": "결과",
+        "model": "모델",
+        "steps": "단계",
+        "saved": "절약",
+        "checks": "검사"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -556,14 +573,21 @@
       "cacheHit": "캐시 히트",
       "ttlExtended": "TTL 연장됨",
       "model": "모델",
+      "resolvedModel": "해석된 모델",
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
-      "toolLoopKept": {
-        "title": "도구 사용 중 같은 모델",
-        "text": "이번 턴의 도구 결과는 첫 라운드에서 선택된 모델로 보냅니다: {{model}}"
+      "toolLoop": {
+        "task": "작업 지문",
+        "kept": "이 단계는 {{model}}에 유지됩니다.",
+        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
+        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
+        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
+        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
+        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
       },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
@@ -620,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "실행 기준 초과(토큰)",
+        "cacheRewrite": "캐시 재작성",
         "thinkingStripped": "생각 제거됨",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
@@ -656,6 +682,9 @@
         "skipped": "결정 모델에 묻지 않았습니다 ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "도구 포함 요청",
+        "toolCalls": "도구 포함 호출",
+        "toolErrorRate": "도구 포함 요청 오류율",
         "window": "윈도우",
         "expected": "예상 사용량",
         "used": "사용됨",
@@ -669,22 +698,36 @@
           "no_usable_window": "비교할 윈도우 없음"
         },
         "score": "점수",
-        "confidence": "신뢰도"
+        "confidence": "신뢰도",
+        "comparedPrice": "비교한 가격",
+        "priceFrom": "가격 출처",
+        "fromQuotaCost": "연결의 환산 비용",
+        "fromModel": "모델 가격",
+        "fromProvider": "{{provider}}의 공개 가격"
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",
         "not_found": "모델을 찾을 수 없습니다",
         "not_decision_model": "이 모델은 의사결정 모델이 아닙니다",
         "privacy_ineligible": "개인정보 보호 요구 사항으로 제외됨",
+        "budget_exhausted": "예산 또는 한도 소진",
         "timeout": "시간 초과",
         "unreachable": "서비스에 연결할 수 없습니다",
         "upstream_error": "공급자가 오류로 응답했습니다",
         "unusable_answer": "응답을 사용할 수 없습니다",
         "few_candidates": "후보가 둘 미만이라 판정할 것이 없습니다",
         "too_many_candidates": "후보가 {{max}}개를 넘습니다",
-        "no_signal": "후보를 구별하는 정책이 없습니다"
+        "no_signal": "후보를 구별하는 정책이 없습니다",
+        "cooldown": "모델 대기 중"
       },
       "providerError": "공급자 응답",
+      "compat": {
+        "title": "추론 끔",
+        "reason": {
+          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        }
+      },
       "quota": {
         "sourceMeasured": "Routerly에서 측정됨",
         "demotesTitle": "마지막으로 이동된 모델들",
@@ -701,7 +744,24 @@
         "sourceDeclared": "선언됨",
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
-        "sourceHeader": "프로바이더 헤더"
+        "sourceHeader": "프로바이더 헤더",
+        "lastResortTitle": "쿼터 기반 모델을 맨 뒤로",
+        "lastResortBy": "쿼터를 소모: {{reason}}",
+        "lastResortLabel": "쿼터 기반 모델을 맨 뒤로",
+        "reason": {
+          "subscription": "구독",
+          "flag": "쿼터 기반으로 표시됨",
+          "declared-window": "신고된 쿼터 기간"
+        },
+        "chosenTitle": "쿼터 기반 모델이 선택됨",
+        "chosenBecause": "선택 이유: {{cause}}",
+        "cause": {
+          "requested": "클라이언트가 이름으로 요청함",
+          "tool-loop": "작업의 도구 단계를 위해 유지됨",
+          "only-candidate": "요청을 처리할 수 있는 유일한 모델",
+          "no-alternative": "앞에 둘 수 있는 다른 모델이 없음",
+          "ranked": "라우터 순위 1위이며 “쿼터 기반 모델을 맨 뒤로”가 꺼져 있음"
+        }
       },
       "decisionPolicy": {
         "abstained": "작동하지 않음",
@@ -721,6 +781,48 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "optimizerCache": {
+        "title": "프롬프트 캐시",
+        "mode": {
+          "protected": "접두부 유지",
+          "rewrite": "재작성 허용"
+        },
+        "reused": "이전과 동일하게 보낸 메시지",
+        "fresh": "새 메시지",
+        "mayBeLost": "이 라우터는 캐시 재작성을 허용합니다. 캐시된 접두부를 잃을 수 있습니다."
+      },
+      "optimizerReason": {
+        "prompt-cache": "프롬프트 캐시를 유지하기 위해 건너뜀: 이 단계는 대화의 시작 부분을 다시 씁니다.",
+        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다."
+      },
+      "promotionGuard": {
+        "title": "상위 모델 전환 없음",
+        "requested": "요청한 모델",
+        "matched": "이 라우터의 모델",
+        "ceiling": "가격 상한(입력과 출력의 평균)",
+        "perMillion": "토큰 100만 개당 {{price}}",
+        "unknown": "가격 알 수 없음",
+        "noCeiling": "요청한 모델에 가격이 없어 제외된 모델이 없습니다.",
+        "excluded": "더 비싸서 제외됨",
+        "keptUnknown": "유지됨, 가격 알 수 없음(비교 불가)"
+      },
+      "fallback": {
+        "title": "대체 전환",
+        "failedModel": "실패한 모델",
+        "decision": "다음 단계",
+        "strategy": "전략",
+        "reason": "사유",
+        "retry": "재시도 횟수",
+        "wait": "대기",
+        "unspecified": "지정되지 않음",
+        "quota": "쿼터 모델로 대체 전환",
+        "action": {
+          "retry": "같은 모델 재시도",
+          "next": "다음 모델 시도",
+          "abort": "여기서 중단",
+          "exhausted": "시도할 다른 모델 없음"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -959,7 +1061,17 @@
           "scope": "범위",
           "description": "설명",
           "sourceModule": "소스 모듈",
-          "permission": "권한"
+          "permission": "권한",
+          "availableTo": "사용 가능 대상"
+        },
+        "forLabel": "도구 대상",
+        "forPlaceholder": "내 역할의 모든 도구",
+        "emptyToken": "이 토큰으로 사용할 수 있는 도구가 없습니다.",
+        "tokenExpired": "이 토큰은 만료되어 더 이상 어떤 도구도 사용할 수 없습니다.",
+        "loadFailed": "이 토큰의 도구를 불러오지 못했습니다",
+        "access": {
+          "every-token": "모든 MCP 토큰",
+          "scoped-token": "범위에 권한이 있는 토큰만"
         }
       },
       "connect": {
@@ -1037,6 +1149,8 @@
       "scopeCount_one": "{{count}} 권한",
       "scopeCount_other": "{{count}} 권한",
       "scopeAll": "모든 권한",
+      "scopeAllReadOnly": "내 모든 권한, 읽기 도구만",
+      "legacyRouterTokens": "라우터 토큰도 만들 수 있음(변경 전에 만든 토큰)",
       "neverUsed": "한 번도 사용 안 함",
       "noExpiry": "만료 없음",
       "expired": "만료됨",
@@ -1080,7 +1194,7 @@
         "scopeLabel": "권한",
         "limitScope": "내 권한 중 일부로 제한",
         "scopeHint": "하나 이상 선택하세요. 토큰은 본인 권한을 초과할 수 없고, 본인이 권한을 잃으면 토큰도 즉시 잃습니다.",
-        "scopeAllHint": "토큰은 내 역할의 모든 권한을 가지고 역할 변경 시 함께 변경됩니다.",
+        "scopeMcpReadOnlyHint": "선택하지 않으면 토큰은 읽기만 합니다. 변경을 허용하려면 토큰을 제한하고 쓰기 권한을 포함하세요.",
         "noPermissions": "역할에 토큰에 부여할 권한이 없습니다. 관리자에게 문의하세요.",
         "creatingButton": "생성 중…",
         "createButton": "토큰 생성",
@@ -1234,7 +1348,8 @@
         "systemPermissionsUnsafe": "시스템 – 위험한 파일 권한",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "예산 - 할당량 소비 높음"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -1839,7 +1954,8 @@
         "columns": {
           "calls": "압축된 호출 수",
           "tokensSaved": "절약된 토큰",
-          "summaryCost": "요약 비용"
+          "summaryCost": "요약 비용",
+          "cacheRewrites": "캐시 재작성 횟수"
         },
         "hint": "모델 최대 창에 맞지 않아 제거된 요청의 토큰 수입니다. 요약 비용은 압축기의 자체 요약 호출에 청구된 비용이며, 캐시된 요약은 비용이 들지 않습니다."
       },
@@ -1916,8 +2032,15 @@
         "moderationFallbackHint": "공급자가 콘텐츠 정책을 이유로 요청을 거부하면(오류 또는 응답 내 거부 표시), 이 라우터의 다른 공급자 모델을 시도합니다(최대 2개). 끔: 클라이언트는 원래 거부를 받습니다. 거부된 프롬프트는 대체 모델로 전송됩니다.",
         "moderationFallbackToggle": "모더레이션 거부 시 모델 전환",
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
-        "keepModelInToolLoopHint": "모델이 도구(예: 웹 검색)를 사용할 때, 클라이언트가 도구를 실행하고 그 결과를 새 요청으로 되돌려 보내므로 하나의 응답이 여러 라운드에 걸쳐 진행될 수 있습니다. 켜짐: 최초에 선택된 모델에게 모든 라운드가 전달되어 다시 라우팅하지 않으므로 응답 도중 모델이 바뀌지 않고 처리 속도가 빠릅니다. 해당 모델을 더 이상 사용할 수 없으면 라우팅이 다시 선택합니다. 꺼짐: 각 라운드마다 다시 라우팅되어 다른 모델이 응답할 수 있습니다.",
-        "keepModelInToolLoopToggle": "각 라운드마다 동일한 모델 유지",
+        "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
+        "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
+        "allowCacheRewrites": "대화의 캐시된 부분을 다시 쓰는 것 허용",
+        "allowCacheRewritesHint": "옵티마이저와 컴팩터는 프롬프트 캐시가 있는 제공자에게 이미 전송된 대화 부분을 다시 쓸 수 있습니다. 다시 쓰면 캐시가 깨져서 다음 요청은 그 부분에 대해 전체 요금을 냅니다. 끔: 그 부분은 절대 다시 쓰지 않습니다. 옵티마이저 권한이 필요합니다.",
+        "allowCacheRewritesToggle": "캐시된 부분 다시 쓰기 허용",
+        "allowCacheRewritesNoPermission": "이것을 바꾸려면 optimizers:manage 권한이 필요합니다.",
+        "allowCostlierModels": "더 비싼 모델 허용",
+        "allowCostlierModelsHint": "라우터는 클라이언트가 요청한 모델보다 비싼 모델로 응답할 수 있습니다. 끔: 요청한 모델보다 비싼 모델로는 절대 응답하지 않습니다.",
+        "allowCostlierModelsToggle": "더 비싼 모델로 응답 허용",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -1926,7 +2049,15 @@
         "createPassthrough": "패스스루 생성",
         "quotaPriorityHint": "우선 라우터는 \"$t(common.routingPolicies.labels.quota-reserve)\"의 리저브 아래에서도 쿼터 기반 모델을 계속 사용합니다. 리저브 아래에서 다른 라우터는 pay-per-use 모델을 먼저 시도합니다. 라우터가 이 정책을 사용할 때만 적용됩니다.",
         "quotaPriority": "쿼터 우선순위",
-        "quotaPriorityToggle": "쿼터 우선 라우터"
+        "quotaPriorityToggle": "쿼터 우선 라우터",
+        "quotaLastResort": "쿼터 기반 모델을 맨 뒤로",
+        "quotaLastResortHint": "쿼터(구독 또는 신고된 쿼터 기간)를 소모하는 모델은 이 라우터의 다른 모델 뒤로 밀립니다. 아무것도 제거되지 않으며, 쿼터 기반 모델만 남아도 계속 응답합니다. 요청이 명시적으로 지정한 모델은 옮겨지지 않습니다.",
+        "quotaLastResortToggle": "쿼터 기반 모델을 맨 뒤로 보내기",
+        "quotaAlert": "할당량 모델 토큰 알림",
+        "quotaAlertHint": "할당량 모델의 토큰이 임계값을 넘으면 UTC 1시간마다 한 번 알립니다.",
+        "quotaAlertToggle": "임계값 초과 시 알림",
+        "quotaAlertTokens": "시간당 토큰",
+        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요."
       }
     },
     "orchestrator": {
@@ -1973,6 +2104,7 @@
       "targetModels": {
         "heading": "대상 모델",
         "hint": "정책이 필터링하고 선택할 모델 풀을 정의합니다. 선택적 프롬프트는 AI 라우터에 각 모델을 선택할 시기를 지시합니다.",
+        "orderHint": "순서는 점수를 바꾸지 않습니다. 동점인 모델은 처음 선택된 모델 다음에 이 순서대로 시도되며, passthrough 라우터에서는 passthrough 항목의 위치가 기본 동작을 정합니다.",
         "endpointModel": "엔드포인트 모델",
         "selectModel": "모델 선택",
         "promptDefinition": "프롬프트 정의",
@@ -2070,7 +2202,8 @@
           "rolledBack": "이 단계가 생성한 변경 사항이 롤백되었으므로 프롬프트가 다음 단계에 손상되지 않은 상태로 도달했습니다.",
           "skipped": "이 단계는 실행되지 않았습니다: {{reason}}",
           "unchanged": "이 단계는 프롬프트를 변경 없이 남겼습니다."
-        }
+        },
+        "skipPromptCache": "대화의 시작 부분을 다시 써서 프롬프트 캐시를 잃게 됩니다"
       },
       "errors": {
         "assignFailed": "최적화기 프로필 할당 실패",
@@ -2326,6 +2459,7 @@
         "always": "모든 요청에서 정책을 실행합니다."
       },
       "modeDefault": "기본값: 필요할 때만.",
+      "cacheHint": "이 라우터는 캐시 재작성을 막습니다. 프롬프트 캐시가 있는 모델에서는 컨텍스트 창의 {{value}}%를 넘을 때만 압축기가 실행됩니다.",
       "targetHint": "기본값 {{value}}. 요청이 윈도우의 이 비율 이하가 되면 압축을 멈춥니다.",
       "policy": {
         "clear-tool-results": {
@@ -2571,6 +2705,25 @@
         "authorizeFirst": "저장하기 전에 GitHub로 인증하세요.",
         "noAccess": "이 계정에는 GitHub Copilot 접근 권한이 없습니다.",
         "unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
+      },
+      "quotaBased": {
+        "label": "쿼터 기반 모델",
+        "hint": "예: 모델이 쿼터를 소모합니다(요금제 또는 구독). 아니요: 구독 제공자라도 사용량 과금입니다. 자동: 제공자와 신고된 쿼터 기간으로 결정합니다.",
+        "auto": "자동",
+        "yes": "예",
+        "no": "아니요"
+      },
+      "quotaCost": {
+        "title": "환산 비용",
+        "hint": "가장 저렴한 정책과 판단 정책에서 읽습니다. 비워 두면 각 모델의 공개 API 가격을 사용합니다.",
+        "input": "입력, 토큰 100만 개당 USD",
+        "output": "출력, 토큰 100만 개당 USD",
+        "placeholder": "정가",
+        "errors": {
+          "both": "두 가격을 모두 입력하거나 모두 비워 두세요.",
+          "number": "0 이상의 숫자를 입력하세요.",
+          "invalid": "고급 설정에서 환산 비용을 확인하세요."
+        }
       }
     },
     "tree": {
@@ -2759,6 +2912,10 @@
         "legendYes": "모델이 지원함",
         "legendNo": "이 기능이 필요한 요청은 이 모델을 건너뜀",
         "items": {
+          "decision": {
+            "label": "판단 모델",
+            "hint": "채팅으로 라우팅 판단에 답하며, 채팅 요청은 처리하지 않습니다"
+          },
           "tools": {
             "label": "도구 호출",
             "hint": "함수 및 도구 호출"
@@ -2933,6 +3090,7 @@
           "status": "상태",
           "circuit": "서킷",
           "errorRate": "오류율(5m)",
+          "toolErrorRate": "도구 요청 오류율 (5분)",
           "p95Latency": "P95 레이턴시(1h)",
           "requests": "요청(1h)",
           "lastSuccess": "마지막 성공",
@@ -3478,7 +3636,7 @@
         "costPer1k": "비용/1K",
         "cost": "비용(USD)",
         "bestCostPerformance": "최고 비용-성능",
-        "deleted": "deleted"
+        "deleted": "삭제됨"
       },
       "recentCalls": {
         "title": "최근 호출",
@@ -3493,6 +3651,43 @@
         "totalRecords": "({{count}}개 총 기록)"
       },
       "mcpNote": "MCP 호출에는 토큰과 비용이 없습니다. 합계와 차트는 모델 호출만 포함합니다."
+    },
+    "quota": {
+      "title": "할당량 모델 사용량",
+      "hint": "할당량 모델의 토큰(UTC 시간, 라우터, 토큰별). 모델 및 호출 필터는 적용되지 않습니다.",
+      "loadFailed": "할당량 사용량을 읽을 수 없습니다({{error}}). 값을 알 수 없습니다.",
+      "empty": "이 기간에 할당량 모델 호출이 없습니다.",
+      "alertThreshold": "이번 시간, 임계값 {{tokens}}",
+      "alertUnknownCalls": "토큰 수가 없는 호출 {{count}}건",
+      "alertUnknownCalls_other": "토큰 수가 없는 호출 {{count}}건",
+      "state": {
+        "ok": "임계값 미만",
+        "high": "임계값 초과",
+        "unknown": "알 수 없음",
+        "off": "꺼짐"
+      },
+      "table": {
+        "hour": "시간 (UTC)",
+        "router": "라우터",
+        "token": "토큰",
+        "noToken": "토큰 없음",
+        "cacheRead": "캐시 읽기",
+        "cacheWrite": "캐시 쓰기"
+      },
+      "rowCount": "{{count}}행",
+      "rowCount_other": "{{count}}행",
+      "unclassified": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "unclassified_other": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "cards": {
+        "callsSub": "이 기간의 할당량 모델",
+        "cacheWriteSub": "입력 토큰의 일부"
+      },
+      "chart": {
+        "titleHour": "시간별 토큰 (UTC)",
+        "titleDay": "일별 토큰 (UTC)",
+        "unknown": "토큰 수가 없는 호출: {{count}}. 차트에 포함되지 않으며, 빈 구간은 측정된 값이 없음을 뜻합니다."
+      },
+      "onlyUnclassified": "사용량을 알 수 없습니다. 삭제된 모델 또는 연결을 사용한 호출: {{count}}."
     },
     "record": {
       "back": "뒤로",
@@ -3547,6 +3742,7 @@
         "window": "컨텍스트 창",
         "target": "Target",
         "tokens": "토큰 변경 전 → 후",
+        "cacheRewrite": "캐시 재작성",
         "step": "Step",
         "noSteps": "압축 단계가 실행되지 않았습니다.",
         "summaryModel": "요약 모델",
@@ -3605,7 +3801,8 @@
       "anonymous": "익명",
       "byUser": "개인 토큰",
       "cacheSwitch": "모델 변경",
-      "cacheSwitchHint": "이 호출로 대화가 다른 모델로 옮겨졌습니다. {{model}}에 캐시된 컨텍스트가 다시 기록되었습니다."
+      "cacheSwitchHint": "이 호출로 대화가 다른 모델로 옮겨졌습니다. {{model}}에 캐시된 컨텍스트가 다시 기록되었습니다.",
+      "quotaFallback": "쿼터로 대체"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4013,7 +4210,7 @@
             "description": "2초 대기 후 동일 모델을 최대 두 번 재시도하고, 이후 다음 모델로 넘어갑니다. \"$t(common.routingPolicies.labels.health)\" 정책에 의해 냉각 상태인 모델은 재시도하지 않습니다."
           },
           "abort": {
-            "label": "Abort",
+            "label": "중단",
             "description": "첫 실패 시 중단하고 공급자 오류를 반환합니다."
           }
         }
@@ -4968,6 +5165,18 @@
       "testNeedsPassword": "연결을 테스트하려면 저장하거나 바인드 비밀번호를 다시 입력하세요.",
       "groupsAttribute": "그룹 속성",
       "groupsAttributeHint": "그룹을 나열하는 사용자 속성입니다. memberOf를 사용하려면 비워 두세요. 그룹 기본 DN이 설정되면 무시됩니다."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "모델 대기 중",
+      "excludedTitle": "대기 중 제외됨",
+      "until": "까지",
+      "level": "범위",
+      "levels": {
+        "connection": "연결",
+        "model": "모델"
+      }
     }
   }
 }

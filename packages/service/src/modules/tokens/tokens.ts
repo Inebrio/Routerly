@@ -10,11 +10,11 @@ import {
   type TokenAudience,
   type UserConfig,
 } from '@routerly/shared'
-import { readConfig, updateConfig } from '../config/loader.js'
+import { readConfig } from '../config/loader.js'
+import { touchLastUsed } from '../config/touch-last-used.js'
 import { getEffectiveRoles } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 
-const TOUCH_INTERVAL_MS = 60_000
 const DAY_MS = 86_400_000
 
 /** SHA-256, as for every random bearer token in the service (never bcrypt: not a password). */
@@ -76,15 +76,25 @@ export async function authenticateToken(raw: string, audience: TokenAudience): P
   for (const user of users) {
     const token = user.accessTokens?.find((t) => t.tokenHash === hash && t.audience === audience)
     if (!token) continue
-    if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return { ok: false, reason: 'expired' }
-    if (user.suspendedAt) return { ok: false, reason: 'suspended' } // SSO login refused (ROUT-626)
-    const held = await rolePermissions(user)
-    return { ok: true, user, token, permissions: token.permissions ? token.permissions.filter((p) => held.includes(p)) : held }
+    return authorizeToken(user, token)
   }
   return { ok: false, reason: 'invalid' }
 }
 
-const lastTouch = new Map<string, number>()
+/** The rules every use of a stored token goes through: expiry, suspension, scope ∩ the owner's current role. */
+export async function authorizeToken(user: UserConfig, token: AccessToken): Promise<TokenAuth> {
+  if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return { ok: false, reason: 'expired' }
+  if (user.suspendedAt) return { ok: false, reason: 'suspended' } // SSO login refused (ROUT-626)
+  const held = await rolePermissions(user)
+  return { ok: true, user, token, permissions: token.permissions ? token.permissions.filter((p) => held.includes(p)) : held }
+}
+
+/** Same rules for a token already identified by owner and id (the MCP in-process calls): a revoked one is invalid. */
+export async function authenticateTokenById(userId: string, tokenId: string): Promise<TokenAuth> {
+  const user = (await readConfig('users')).find((u) => u.id === userId)
+  const token = user?.accessTokens?.find((t) => t.id === tokenId)
+  return user && token ? authorizeToken(user, token) : { ok: false, reason: 'invalid' }
+}
 
 /**
  * Audit every use (token name included, never the value) and refresh
@@ -100,17 +110,12 @@ export async function recordTokenUse(endpoint: string, user: UserConfig, token: 
     result: 'success',
     details: { tokenId: token.id, tokenName: token.name, audience: token.audience },
   })
-  const now = Date.now()
-  if (now - (lastTouch.get(token.id) ?? 0) < TOUCH_INTERVAL_MS) return
-  lastTouch.set(token.id, now)
-  try {
-    await updateConfig('users', (users) => {
-      const t = users.find((u) => u.id === user.id)?.accessTokens?.find((x) => x.id === token.id)
-      if (!t) return users
-      t.lastUsedAt = new Date(now).toISOString()
-      return [...users]
-    })
-  } catch { /* non-fatal */ }
+  touchLastUsed('users', token.id, (users, at) => {
+    const entry = users.find((u) => u.id === user.id)?.accessTokens?.find((x) => x.id === token.id)
+    if (!entry) return false
+    entry.lastUsedAt = at
+    return true
+  })
 }
 
 /** Days left (rounded up) before expiry, or undefined when the token never expires. */

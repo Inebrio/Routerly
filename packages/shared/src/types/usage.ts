@@ -200,5 +200,11 @@ export interface SavingsSummary {
    */
   optimizers: SavingsOptimizerEntry[];
   /** Compactor totals over the compared window. Separate from `optimizers`. Absent when no record carries compactor stats. */
-  compactor?: { calls: number; tokensSaved: number; summaryCostUsd: number };
+  compactor?: {
+    calls: number;
+    tokensSaved: number;
+    summaryCostUsd: number;
+    /** Compared calls whose compaction rewrote the conversation sent to a provider with prompt cache (ROUT-1069). */
+    cacheRewrites: number;
+  };
 }

@@ -8,6 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { developerAsSystem, upstreamError } from './passthrough.js';
 import { jsonInstruction, wantsJson, stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { openAIToAnthropicResponse } from './messages-compat.js';
@@ -136,7 +137,7 @@ export class BedrockAdapter implements ProviderAdapter {
     return signRequest(sigOpts);
   }
 
-  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig): Promise<ChatCompletionResponse> {
+  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig, opts?: CallOptions): Promise<ChatCompletionResponse> {
     const { system, messages } = toBedrockMessages(request.messages, jsonText(request));
     const maxTokens = request.max_completion_tokens ?? request.max_tokens ?? 4096;
     const bedrockBody: Record<string, unknown> = { messages };
@@ -147,7 +148,8 @@ export class BedrockAdapter implements ProviderAdapter {
     const url     = this.buildUrl(model, false);
     const headers = this.auth(model, url, bodyStr);
 
-    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: AbortSignal.timeout(model.timeout ?? 60000) });
+    const timeout = AbortSignal.timeout(model.timeout ?? 60000);
+    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: opts?.signal ? AbortSignal.any([timeout, opts.signal]) : timeout });
     if (!resp.ok) {
       throw await upstreamError(resp, 'bedrock');
     }

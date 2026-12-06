@@ -81,7 +81,8 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{routerName ?? (g.routerId ? g.routerId : <span style={mutedStyle}>{t('timeline.list.noRouter')}</span>)}</span>
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
-        {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
+        {/* One badge: a fallback that ended on a quota model says so in words (ROUT-1066). */}
+        {(g.fallback || g.quotaFallback) && <span className="badge badge-warning">{t(g.quotaFallback ? 'timeline.list.quotaFallback' : 'timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>

@@ -711,3 +711,47 @@ describe('semanticIntentPolicy privacy gate', () => {
     expect(mockProvider.embed).toHaveBeenCalled();
   });
 });
+
+describe('semanticIntentPolicy: resilience of the embedding model (ROUT-1086)', () => {
+  it('an embedding model in cooldown is not called: the candidates pass unscored, the trace says why', async () => {
+    mockProvider.embed.mockClear();
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'conn-text-embedding-3-small' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    setResilienceStore(store);
+    try {
+      const emit = vi.fn();
+      const result = await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+        emit,
+      });
+      expect(mockProvider.embed).not.toHaveBeenCalled();
+      expect(result.routing.map(r => r.point)).toEqual([1, 1]);
+      expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'resilience:blocked', details: expect.objectContaining({ modelId: 'text-embedding-3-small', callType: 'routing', level: 'connection' }) }));
+    } finally {
+      setResilienceStore(undefined);
+    }
+  });
+
+  it('a failed embedding call with a 429 cools the embedding connection down (recorded like a completion)', async () => {
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    setResilienceStore(store);
+    mockProvider.embed.mockRejectedValueOnce(Object.assign(new Error('HTTP 429: too many requests'), { status: 429, headers: { 'retry-after': '20' } }));
+    try {
+      await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+      });
+      const entry = store.snapshot().entries.find(e => e.key.level === 'connection' && e.key.id === 'conn-text-embedding-3-small');
+      expect(entry?.cooldownUntil).toBeGreaterThan(Date.now());
+    } finally {
+      setResilienceStore(undefined);
+    }
+  });
+});

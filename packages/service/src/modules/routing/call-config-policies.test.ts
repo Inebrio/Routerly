@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setResilienceStore } from '../resilience/index.js';
+import { InMemoryResilienceStore } from '../resilience/store.js';
 import type { CallConfig, CallPolicy, ModelConfig, RouterConfig } from '@routerly/shared';
 import { capFromScore, decideCallConfig, pointsForTier, type CallPolicyDeps } from './call-config-policies.js';
 
@@ -22,6 +24,7 @@ const deps = (over: Partial<CallPolicyDeps> = {}): Partial<CallPolicyDeps> => ({
   models: async () => [chatModel, decModel],
   requirements: async () => ({}),
   track: async () => {},
+  limits: async () => {},
   ...over,
 });
 const run = (policies: CallPolicy[] | undefined, over: Partial<CallPolicyDeps> = {}) =>
@@ -236,14 +239,16 @@ describe('call-config policies, values mode (ROUT-841 v3)', () => {
     }) as never;
     const d = await vrun([decV()], { decide: decideWith(3.2) }, t);
     expect(Object.keys(seen[0]!)).toEqual(['complexity', 'effort', 'length']); // verbosity not managed: not asked
-    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 4736 });
-    expect(capFromScore(1, [512, 8192])).toBe(512);
-    expect(capFromScore(2, [512, 8192])).toBe(2432);
-    expect(capFromScore(3, [512, 8192])).toBe(4352);
-    expect(capFromScore(4, [512, 8192])).toBe(6272);
-    expect(capFromScore(5, [512, 8192])).toBe(8192);
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 6656 });
+    // ROUT-1105: the length score is 0..N-1 (N = 5 criteria), as in the TypeSafe spec: 0 is the shortest answer.
     expect(capFromScore(0, [512, 8192])).toBe(512);
+    expect(capFromScore(1, [512, 8192])).toBe(2432);
+    expect(capFromScore(2, [512, 8192])).toBe(4352);
+    expect(capFromScore(3, [512, 8192])).toBe(6272);
+    expect(capFromScore(4, [512, 8192])).toBe(8192);
+    expect(capFromScore(-1, [512, 8192])).toBe(512);
     expect(capFromScore(7, [512, 8192])).toBe(8192);
+    expect(capFromScore(2.5, [512, 8192])).toBe(5312);
     expect(capFromScore(3, [900, 900])).toBe(900);
   });
 
@@ -342,7 +347,7 @@ describe('call-config decision policy: usage record (ROUT-893)', () => {
   it('records a routing call with tokens and reports its cost', async () => {
     const { d, records } = await exec(async () => answer);
     expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({ callType: 'routing', routerId: 'r1', traceId: 't1', tokenId: 'tk', outcome: 'success', inputTokens: 900, outputTokens: 100 });
+    expect(records[0]).toMatchObject({ callType: 'routing', purpose: 'call-config', routerId: 'r1', traceId: 't1', token: { id: 'tk' }, outcome: 'success', inputTokens: 900, outputTokens: 100 });
     expect(records[0]).not.toHaveProperty('orchestratorId');
     expect(d.policies![0]).toMatchObject({ status: 'ok', costUsd: 0.001 });
   });
@@ -373,5 +378,62 @@ describe('call-config decision policy: usage record (ROUT-893)', () => {
     const track = vi.fn((_r: unknown) => new Promise<void>(() => {}));
     const { d } = await exec(async () => answer, dec({ timeoutMs: 500 }), [priced], track);
     expect(d.policies![0]).toMatchObject({ status: 'ok' });
+  });
+});
+
+describe('call-config policies, resilience of the routing models (ROUT-1086)', () => {
+  const connA = { ...chatModel, id: 'oa/mini', connectionId: 'conn-a' } as unknown as ModelConfig;
+  const connB = { ...chatModel, id: 'oa/mini-b', connectionId: 'conn-b' } as unknown as ModelConfig;
+  const store = () => new InMemoryResilienceStore();
+  const ok = async () => ({ choices: [{ message: { content: '{"tier":"high"}' } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+  const byModel = (map: Record<string, () => Promise<unknown>>): CallPolicyDeps['chat'] => ((_r: unknown, m: ModelConfig) => (map[m.id] ?? map['*']!)()) as never;
+  const go = (policy: CallPolicy, over: Partial<CallPolicyDeps> = {}, resilience?: InMemoryResilienceStore) => {
+    setResilienceStore(resilience);
+    return decideCallConfig(short, cfg([policy, tok]), 'router', { router, deps: deps({ models: async () => [connA, connB, decModel], ...over }) });
+  };
+  afterEach(() => { setResilienceStore(undefined); });
+
+  it('the main model in cooldown is not called: the reserve answers at once, attempt code cooldown', async () => {
+    const s = store();
+    s.record({ level: 'connection', id: 'conn-a' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat.mock.calls.map(c => (c[0] as { model: string }).model)).toEqual(['oa/mini-b']);
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+    expect(d.policies![0]!.attempts!.map(a => [a.model, a.status, a.code])).toEqual([['oa/mini', 'skipped', 'cooldown'], ['oa/mini-b', 'ok', undefined]]);
+  });
+
+  it('every model of the chain in cooldown: no call, the policy fails and the tier is the mechanical one', async () => {
+    const s = store();
+    s.record({ level: 'connection', id: 'conn-a' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    s.record({ level: 'connection', id: 'conn-b' }, { category: 'quota', retryAfterMs: 60_000 });
+    const chat = vi.fn(byModel({ '*': ok }));
+    const d = await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat).not.toHaveBeenCalled();
+    expect(d.policies![0]!.status).toBe('failed');
+    expect(d.policies![0]!.attempts!.every(a => a.code === 'cooldown')).toBe(true);
+    expect(d.policies!.find(p => p.type === 'tokens')?.status).toBe('ok');
+  });
+
+  it('a breaker-open main model goes last: the closed reserve is asked first', async () => {
+    const s = store();
+    for (let i = 0; i < 5; i++) s.record({ level: 'connection', id: 'conn-a' }, { category: 'server' });
+    const chat = vi.fn(byModel({ '*': ok }));
+    await go(llm({ fallbackModelIds: ['oa/mini-b'] }), { chat }, s);
+    expect(chat.mock.calls.map(c => (c[0] as { model: string }).model)).toEqual(['oa/mini-b']);
+  });
+
+  it('a decision model that answers with a 429 cools its connection down (fault recorded like a completion)', async () => {
+    const s = store();
+    const decide = vi.fn(async () => ({ ok: false as const, error: 'HTTP 429', latencyMs: 1, timedOut: false, fault: { category: 'rate-limit' as const, retryAfterMs: 60_000 } }));
+    await go(dec(), { decide: decide as never }, s);
+    expect(s.snapshot().entries.find(e => e.key.level === 'connection' && e.key.id === 'typesafe')?.cooldownUntil).toBeGreaterThan(Date.now());
+  });
+
+  it('a decision timeout is our own deadline: nothing is recorded', async () => {
+    const s = store();
+    const decide = vi.fn(async () => ({ ok: false as const, error: 'aborted', latencyMs: 1, timedOut: true }));
+    await go(dec(), { decide: decide as never }, s);
+    expect(s.snapshot().entries).toEqual([]);
   });
 });

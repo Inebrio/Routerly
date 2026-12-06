@@ -81,6 +81,24 @@ describe('CallsList', () => {
     for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
   });
 
+  it('a fallback answered by a quota model says so in the badge, one badge only (ROUT-1066)', async () => {
+    const [first] = defaultGroups();
+    vi.mocked(getTimeline).mockResolvedValue(makeData([
+      { ...first, id: 'quota', quotaFallback: true },
+      // The primary was passed over without a record of its own: the badge still shows.
+      { ...first, id: 'single', attempts: 1, fallback: false, quotaFallback: true },
+      { ...first, id: 'plain' },
+    ]) as never);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('timeline-group')).toHaveLength(3));
+    const [quota, single, plain] = screen.getAllByTestId('timeline-group');
+    expect(within(quota!).getByText('Quota fallback')).toBeTruthy();
+    expect(within(quota!).queryByText('Fallback')).toBeNull();
+    expect(within(single!).getByText('Quota fallback')).toBeTruthy();
+    expect(within(plain!).getByText('Fallback')).toBeTruthy();
+    expect(within(plain!).queryByText('Quota fallback')).toBeNull();
+  });
+
   it('an attempt whose provider reported no tokens reads n/a, not 0 in / 0 out (ROUT-663)', async () => {
     const groups = defaultGroups();
     groups[0]!.events = [ev({ id: 'w1', attempt: 1, final: true, modelId: 'web/claude', recordId: 'rw', inputTokens: 0, outputTokens: 0, tokensUnknown: true })];

@@ -59,6 +59,8 @@ export interface TimelineEvent {
   /** True on the attempt that answered the client */
   final?: boolean;
   blockedBy?: string;
+  /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
+  routingReserve?: number;
   errorMessage?: string;
   /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
   clientAborted?: true;
@@ -95,6 +97,11 @@ export interface TimelineGroup {
   attempts: number;
   /** attempts > 1 */
   fallback: boolean;
+  /**
+   * The answer came from a quota model the fallback moved to (ROUT-1066), read from the trace of the
+   * answering call. Absent when it did not, or when the trace cannot tell: never `false`.
+   */
+  quotaFallback?: true;
   /** Some event of the request was cut by the client disconnecting; `outcome` still says what the provider did */
   clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */

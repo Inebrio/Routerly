@@ -10,6 +10,7 @@ import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
+import { QuotaConsumptionSection } from '../components/QuotaConsumptionSection';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
@@ -180,6 +181,16 @@ export function UsagePage() {
         console.error('Failed to load usage stats:', msg);
       });
   }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+
+  // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
+  const resolveWindow = useCallback(() => {
+    const recentPreset = RECENT_PRESETS.find(p => p.label === dateRange.label);
+    const range = recentPreset ? recentPreset.range() : dateRange;
+    return { ...(range.from ? { from: range.from } : {}), ...(range.to ? { to: range.to } : {}) };
+  }, [dateRange]);
+  // A new key on every filter change and manual refresh: the section reloads with them.
+  const [quotaRefresh, setQuotaRefresh] = useState(0);
+  useEffect(() => { setQuotaRefresh(n => n + 1); }, [dateRange, routerIds, tokenIds, listRefresh]);
 
   const handleRefreshNow = useCallback(() => {
     setListRefresh(n => n + 1);
@@ -651,8 +662,17 @@ export function UsagePage() {
                   <div className="stat-label">{t('usage.page.stats.cacheSwitch')}</div>
                   <div className="stat-value">{stats.summary.cacheSwitch?.switches}</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                    {t('usage.page.stats.cacheSwitchRewritten', { tokens: (stats.summary.cacheSwitch?.rewrittenTokens ?? 0).toLocaleString() })}
+                    {/* No switch with a token count: the total is unknown, not 0. */}
+                    {t('usage.page.stats.cacheSwitchRewritten', {
+                      tokens: stats.summary.cacheSwitch?.unknownTokenSwitches === stats.summary.cacheSwitch?.switches
+                        ? t('usage.record.cacheSwitch.unknown') : (stats.summary.cacheSwitch?.rewrittenTokens ?? 0).toLocaleString(),
+                    })}
                   </div>
+                  {(stats.summary.cacheSwitch?.unknownTokenSwitches ?? 0) > 0 && (
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                      {t('common.savings.tokensUnknown', { count: stats.summary.cacheSwitch!.unknownTokenSwitches })}
+                    </div>
+                  )}
                 </div>
               )}
               <div className="stat-card">
@@ -748,6 +768,10 @@ export function UsagePage() {
                 </div>
               );
             })()}
+
+            {/* Token consumption on quota models (ROUT-1062): router and token filters apply, model and call filters do not. */}
+            <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} routers={routers}
+              refreshKey={quotaRefresh} pollInterval={pollInterval} />
 
             </>}
 

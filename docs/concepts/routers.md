@@ -59,6 +59,8 @@ The landing tab: what routing saved against the Router's own target models, late
 
 Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
 
+For a Router kind, two switches sit next to the name, both on by default: **Allow rewriting the cached part** (the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; needs `optimizers:manage`; turned off, the optimizers keep that part as sent, see [Prompt cache](./optimizers.md#prompt-cache)) and **Allow serving a costlier model** (the router may serve a model more expensive than the one the client asked for; turned off, that model is a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). A router stores them the other way round, as `inhibitCacheRewrites` and `inhibitCostlierModels`: nothing is inhibited until somebody sets one.
+
 ### Orchestrator
 
 Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough). Each candidate applies its own guardrails, PII policies, optimizers and rewrite to the requests it serves and to the answers it gives, with its own switches (see [Security: orchestrator candidates](./security.md#orchestrator-candidates-rout-943)).

@@ -4,12 +4,14 @@ import type { ExperimentConfig } from '@routerly/shared';
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }));
 vi.mock('../provider/list-effective.js', () => ({ listEffectiveModels: vi.fn() }));
 vi.mock('../reverse-proxy/execute.js', () => ({ llmChat: vi.fn() }));
 
 import { judgeExperimentCall, answerOf } from './judge.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { updateConfigVia } from '../../test-support/update-config.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { llmChat } from '../reverse-proxy/execute.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
@@ -36,7 +38,7 @@ function experiment(over: { [K in keyof ExperimentConfig]?: ExperimentConfig[K] 
 function ctx(over: Record<string, unknown> = {}): ProxyContext {
   return {
     protocol: 'openai',
-    req: { experiment: { id: 'exp-1', variantId: 'v-a' } },
+    token: { id: 'tok-exp', token: 'secret', name: 't', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-a' } },
     router: { id: 'proj-a', name: 'A', tokens: [], members: [], models: [] },
     routerId: 'proj-a',
     request: { model: 'm1', messages: [{ role: 'user', content: 'What is 2+2?' }] },
@@ -51,6 +53,7 @@ function reply(content: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never);
   mockReadConfig.mockImplementation((() => Promise.resolve([experiment()])) as never);
   mockListModels.mockResolvedValue([{ id: 'judge-model', name: 'judge', provider: 'openai', endpoint: 'https://x' }] as never);
   mockLlmChat.mockResolvedValue(reply('{"score": 8, "reason": "correct"}'));
@@ -79,7 +82,7 @@ describe('judgeExperimentCall', () => {
     expect(mockLlmChat).toHaveBeenCalledTimes(1);
     const [request, , callCtx] = mockLlmChat.mock.calls[0]!;
     expect(callCtx.callType).toBe('judge');
-    expect(callCtx.experiment).toEqual({ id: 'exp-1', variantId: 'v-a' });
+    expect(callCtx.token?.experiment).toEqual({ id: 'exp-1', variantId: 'v-a' });
     expect(JSON.stringify(request.messages)).toContain('What is 2+2?');
     expect(JSON.stringify(request.messages)).toContain('Is it correct?');
 
@@ -106,7 +109,7 @@ describe('judgeExperimentCall', () => {
   });
 
   it('does nothing when no experiment routed the call', async () => {
-    await judgeExperimentCall(ctx({ req: {} }));
+    await judgeExperimentCall(ctx({ token: undefined }));
     expect(mockLlmChat).not.toHaveBeenCalled();
   });
 

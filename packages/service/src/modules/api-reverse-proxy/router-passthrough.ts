@@ -5,7 +5,8 @@ import type { RouterConfig, TraceEntry } from '@routerly/shared';
 import { PASSTHROUGH_MODEL_ID, requestTypeFromPath } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
-import { trackUsage } from '../usage/tracker.js';
+import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
+import type { RequestToken } from '../auth/request-token.js';
 import { appendActivity } from '../usage/activity.js';
 import { checkGuardrails } from '../guardrails/guardrails.js';
 import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
@@ -15,6 +16,8 @@ import { conversationText, wrapWithStreamingScrubber, wrapWithResponseGuardrail 
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
+import { toolUsageFlags } from '../routing/request-content.js';
+import { classifyUpstreamError } from '../resilience/classifier.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 
 /** Where the raw forward reports what it did. `finish` is set only when the caller owns the trace (slug lane). */
@@ -103,7 +106,10 @@ export async function forwardPassthroughRaw(
   body: Buffer | undefined,
   reply: FastifyReply,
   log: FastifyBaseLogger,
+  token: RequestToken | undefined,
   trace?: PassthroughTrace,
+  /** Called once the provider accepted the request (2xx), before the answer reaches the client (ROUT-1069). */
+  onAccepted?: () => void,
 ): Promise<void> {
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
     const match = resolveFamily(pathOnly);
@@ -114,12 +120,12 @@ export async function forwardPassthroughRaw(
       trace?.emit({ panel: 'passthrough', message, details });
     // `passthrough:outcome` repeats the usage record's verdict in the trace, so the
     // recap reports the same ok/error/blocked the usage shows (ROUT-667).
-    const track = (params: Parameters<typeof trackUsage>[0]): void => {
+    const track = (params: Omit<TrackUsageParams, 'token'>): void => {
       emit('passthrough:outcome', {
         outcome: params.outcome, modelId: params.modelId,
         ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
       });
-      void trackUsage(trace ? { ...params, traceId: trace.traceId } : params)
+      void trackUsage({ ...params, token, ...(trace ? { traceId: trace.traceId } : {}) })
         .catch(() => {})
         .finally(() => trace?.finish?.());
     };
@@ -175,6 +181,8 @@ export async function forwardPassthroughRaw(
     }
     const modelId: string = typeof parsed?.model === 'string' ? parsed.model : 'unknown';
     const isStream = parsed?.stream === true;
+    // A request with tools is scored as its own class by health (ROUT-1128).
+    const toolFlag = toolUsageFlags(parsed);
 
     const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router };
     let outBody: Buffer | undefined = hasBody ? body : undefined;
@@ -231,7 +239,7 @@ export async function forwardPassthroughRaw(
       emit('passthrough:blocked', { modelId, blockedBy });
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0, latencyMs: 0,
-        outcome: 'blocked', blockedBy, requestType,
+        outcome: 'blocked', blockedBy, requestType, ...toolFlag,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
       });
       reply.code(200).send(blockedBody);
@@ -252,13 +260,14 @@ export async function forwardPassthroughRaw(
       emit('passthrough:error', { error: 'upstream_error', status: 502, durationMs: Date.now() - startedAt });
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
-        latencyMs: Date.now() - startedAt, outcome: 'error', errorMessage: message, requestType,
+        latencyMs: Date.now() - startedAt, outcome: 'error', errorMessage: message, requestType, ...toolFlag,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
       });
       reply.code(502).send({ error: 'upstream_error', message });
       return;
     }
 
+    if (upstream.status < 300) onAccepted?.();
     upstream.headers.forEach((value, key) => {
       if (!HOP_BY_HOP_RESPONSE.has(key.toLowerCase())) reply.header(key, value);
     });
@@ -274,10 +283,18 @@ export async function forwardPassthroughRaw(
     const wantsOutputGuardrail = family === 'openai' && !!router.guardrails;
     const contentType = upstream.headers.get('content-type') ?? '';
 
+    // The provider's own 400 on a request with tools is not a model outage. The error body is read
+    // from a clone, so the client still receives the upstream bytes.
+    let failedFlag = toolFlag;
+    if (toolFlag.withTools && upstream.status === 400) {
+      const errorBody: unknown = await upstream.clone().json().catch(() => undefined);
+      failedFlag = toolUsageFlags(parsed, classifyUpstreamError(new Error('Upstream returned 400'), { status: 400, body: errorBody }));
+    }
+
     const finalizeUsage = (outcome: 'success' | 'error' | 'blocked', extra?: { redacted?: string[]; blockedBy?: string }) => {
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
-        latencyMs: Date.now() - startedAt, outcome, requestType,
+        latencyMs: Date.now() - startedAt, outcome, requestType, ...(outcome === 'error' ? failedFlag : toolFlag),
         ...(extra?.blockedBy ? { blockedBy: extra.blockedBy } : {}),
         ...(!extra?.blockedBy && guardrailTriggeredName ? { guardrailTriggered: guardrailTriggeredName } : {}),
         ...((piiRedactedRequest.length || extra?.redacted?.length)
@@ -396,7 +413,7 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const correlationId = correlationIdFrom(request.headers);
     const trace = events ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) }) : undefined;
     // The unauthenticated lane applies the security switch and bound profile too (ROUT-924), as the pipeline does.
-    await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, trace);
+    await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, undefined, trace);
     return reply;
   });
 };

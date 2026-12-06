@@ -4,16 +4,20 @@ import Fastify from 'fastify'
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }))
 
 import authPlugin, { extractRouterToken } from './auth.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
+import { resetLastTouch } from '../config/touch-last-used.js'
 import type { RouterConfig } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
 
-afterEach(() => { vi.clearAllMocks() })
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never)
+afterEach(() => { vi.clearAllMocks(); resetLastTouch() })
 
 const testRouter: RouterConfig = {
   id: 'proj-1',
@@ -32,7 +36,7 @@ async function buildApp() {
   const handler = async (req: any) => ({
     router: req.router.id,
     token: req.token.token,
-    ...(req.experiment ? { experiment: req.experiment } : {}),
+    experiment: req.token.experiment,
   })
   app.get('/v1/chat/completions', handler)
   app.post('/v1/chat/completions', handler)

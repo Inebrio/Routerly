@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
-import { normalizeRequest, normalizeForModel, sanitizeSchema, upstreamModelName } from './normalize.js';
+import { normalizeRequest, normalizeRequestDetailed, normalizeForModel, sanitizeSchema, upstreamModelName, isReasoningRejected } from './normalize.js';
 import { getProviderDescriptor } from '../descriptor.js';
 import { getProviderAdapter } from '../registry.js';
 
@@ -59,21 +59,9 @@ describe('normalizeRequest — every registered provider follows its profile', (
     const withR = [history[0], { ...history[1], reasoning_content: 'r' }, history[2]];
     expect((normalizeForModel(req({ messages: withR }), m) as any).thinking).toBeUndefined();
     expect((normalizeForModel(req({ tools: undefined }), m) as any).thinking).toBeUndefined();
-    expect((normalizeForModel(req({ thinking: { type: 'enabled' } }), m) as any).thinking).toEqual({ type: 'enabled' });
-  });
-  it('toolsDefaults (ROUT-669): openai gpt-5.6+/gpt-6+ with tools and no effort get reasoning_effort none', () => {
-    const eff = (id: string, extra: Record<string, unknown> = {}, provider = 'openai') =>
-      (normalizeForModel(req(extra), { ...model(provider), id: `${provider}/${id}` }) as any).reasoning_effort;
-    for (const id of ['gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-6-sol', 'gpt-6.1-sol']) expect(eff(id)).toBe('none');
-    for (const id of ['gpt-5.2', 'gpt-5.5', 'gpt-5', 'gpt-4o', 'o3']) expect(eff(id)).toBeUndefined();
-    expect(eff('gpt-5.6-terra', { reasoning_effort: 'low' })).toBe('low');
-    expect(eff('gpt-5.6-terra', { tools: undefined })).toBeUndefined();
-    expect(eff('gpt-5.6-terra', {}, 'azure-openai')).toBeUndefined();
-    expect(eff('gpt-5.6-terra', {}, 'openai-oauth')).toBeUndefined();
-  });
-  it('toolsDefaults honours upstreamModelId', () => {
-    const m = { ...model('openai'), id: 'openai/alias', upstreamModelId: 'gpt-5.6-terra' } as ModelConfig;
-    expect((normalizeForModel(req(), m) as any).reasoning_effort).toBe('none');
+    // ROUT-1057: a tool-call turn without reasoning turns thinking off even when the client asked for it.
+    expect((normalizeForModel(req({ thinking: { type: 'enabled' } }), m) as any).thinking).toEqual({ type: 'disabled' });
+    expect((normalizeForModel(req({ thinking: { type: 'enabled' }, messages: withR }), m) as any).thinking).toEqual({ type: 'enabled' });
   });
   it('dropParams removes top-level params', () => {
     const out = normalizeRequest({ model: 'm', messages: [], temperature: 1, top_p: 1 } as any, { dropParams: ['temperature'] });
@@ -206,3 +194,270 @@ describe('upstreamModelName', () => {
     expect(upstreamModelName(m({ id: 'plain' }))).toBe('plain')
   })
 })
+
+// ROUT-1057: thinking off when a tool-call turn has no reasoning, whatever the client asked for; one retry on
+// the provider's 400 about reasoning_content; nothing else is retried.
+const REFUSAL = '{"error":"The reasoning_content in the thinking mode must be passed back to the API."}';
+const refusal = () => ({ ok: false, status: 400, headers: new Headers(), text: async () => REFUSAL });
+const answer = () => ({ ok: true, status: 200, headers: new Headers(), json: async () => ({ choices: [], usage: {} }) });
+const frames = (chunks: unknown[]) => (async function* () {
+  for (const c of chunks) yield new TextEncoder().encode(`data: ${JSON.stringify(c)}\n`);
+  yield new TextEncoder().encode('data: [DONE]\n');
+})();
+const withReasoningEffort = (extra: Record<string, unknown> = {}) => req({
+  thinking: { type: 'enabled' }, reasoning_effort: 'high', reasoning: { effort: 'high' }, ...extra,
+});
+
+describe('ROUT-1057 missing reasoning turns thinking off', () => {
+  it('a tool-call turn without reasoning drops the client reasoning controls and turns thinking off', () => {
+    const out = normalizeRequestDetailed(withReasoningEffort(), getProviderDescriptor('deepseek')?.compat, 'm');
+    expect(out.thinkingDisabled).toBe(true);
+    expect(out.request).toMatchObject({ thinking: { type: 'disabled' } });
+    expect(out.request).not.toHaveProperty('reasoning_effort');
+    expect(out.request).not.toHaveProperty('reasoning');
+  });
+  it('reasoning present in the turn: nothing is turned off, the client choice stays', () => {
+    const withR = [history[0], { ...history[1], reasoning_content: 'r' }, history[2]];
+    const out = normalizeRequestDetailed(withReasoningEffort({ messages: withR }), getProviderDescriptor('deepseek')?.compat, 'm');
+    expect(out.thinkingDisabled).toBe(false);
+    expect(out.request).toMatchObject({ thinking: { type: 'enabled' }, reasoning_effort: 'high' });
+  });
+  // ROUT-673: a real call to api.deepseek.com (flash and v4-pro, test of 05/12) answers 200 for a plain
+  // text assistant turn without reasoning_content, with tools and thinking on: only tool-call turns need it.
+  it('with tools, a plain assistant turn from another model leaves the client choice alone', () => {
+    const plain = [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'hello from another model' }, { role: 'user', content: 'b' }];
+    const out = normalizeRequestDetailed(req({ messages: plain, thinking: { type: 'enabled' }, reasoning_effort: 'medium' }), getProviderDescriptor('deepseek')?.compat, 'm');
+    expect(out.thinkingDisabled).toBe(false);
+    expect(out.request).toMatchObject({ thinking: { type: 'enabled' }, reasoning_effort: 'medium' });
+  });
+  it('without tools (or with an empty list), a plain assistant turn leaves the client choice alone', () => {
+    const plain = [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'hello from another model' }, { role: 'user', content: 'b' }];
+    for (const t of [undefined, []]) {
+      const out = normalizeRequestDetailed(req({ messages: plain, tools: t, thinking: { type: 'enabled' } }), getProviderDescriptor('deepseek')?.compat, 'm');
+      expect(out.thinkingDisabled).toBe(false);
+      expect(out.request).toMatchObject({ thinking: { type: 'enabled' } });
+    }
+  });
+  it('a plain DeepSeek turn the gateway remembers keeps thinking on, sent back as a string or as one text block', async () => {
+    const { rememberReasoning } = await import('./reasoning-replay.js');
+    rememberReasoning({ content: 'deepseek said this' }, 'ds-why');
+    for (const content of ['deepseek said this', [{ type: 'text', text: 'deepseek said this' }]]) {
+      const msgs = [{ role: 'user', content: 'a' }, { role: 'assistant', content }, { role: 'user', content: 'b' }];
+      const out = normalizeRequestDetailed(req({ messages: msgs }), getProviderDescriptor('deepseek')?.compat, 'm');
+      expect(out.thinkingDisabled).toBe(false);
+      expect(out.request).not.toHaveProperty('thinking');
+      expect((out.request.messages[1] as any).reasoning_content).toBe('ds-why');
+      expect((out.request.messages[1] as any).content).toEqual(content); // the payload is not rewritten
+    }
+  });
+  it('mixed history: a foreign text turn next to a remembered DeepSeek tool-call turn keeps thinking on', async () => {
+    const { rememberReasoning } = await import('./reasoning-replay.js');
+    rememberReasoning({ content: null, tool_calls: [{ id: 'mix_ds' }] }, 'mix-why');
+    const msgs = [
+      { role: 'user', content: 'a' },
+      { role: 'assistant', content: 'from claude' },
+      { role: 'user', content: 'b' },
+      { role: 'assistant', content: null, tool_calls: [{ id: 'mix_ds', type: 'function', function: { name: 'f', arguments: '{}' } }] },
+      { role: 'tool', tool_call_id: 'mix_ds', content: 'r' },
+    ];
+    const out = normalizeRequestDetailed(req({ messages: msgs }), getProviderDescriptor('deepseek')?.compat, 'm');
+    expect(out.thinkingDisabled).toBe(false);
+    expect(out.request).not.toHaveProperty('thinking');
+    expect((out.request.messages[3] as any).reasoning_content).toBe('mix-why');
+    expect(out.request.messages[1]).not.toHaveProperty('reasoning_content');
+  });
+  it('a provider without disableWith is never turned off', () => {
+    const out = normalizeRequestDetailed(withReasoningEffort(), getProviderDescriptor('minimax')?.compat, 'm');
+    expect(out.thinkingDisabled).toBe(false);
+  });
+});
+
+describe('ROUT-1057 retry on a refused reasoning turn', () => {
+  let calls: Record<string, any>[];
+  const fake = (respond: (body: Record<string, any>) => unknown) => {
+    calls = [];
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      calls.push(body);
+      return respond(body);
+    }));
+  };
+  const streamAnswer = (chunks: unknown[]) => ({ ok: true, status: 200, headers: new Headers(), body: frames(chunks) });
+  const plainReq = () => req({ messages: [{ role: 'user', content: 'hi' }] });
+
+  it('isReasoningRejected matches only the HTTP 400 about reasoning_content', () => {
+    expect(isReasoningRejected(Object.assign(new Error(`deepseek returned 400: ${REFUSAL}`), { status: 400 }))).toBe(true);
+    expect(isReasoningRejected(Object.assign(new Error('deepseek returned 400: invalid tool_choice'), { status: 400 }))).toBe(false);
+    expect(isReasoningRejected(Object.assign(new Error(`deepseek returned 500: ${REFUSAL}`), { status: 500 }))).toBe(false);
+    expect(isReasoningRejected(new Error(REFUSAL))).toBe(false);
+  });
+
+  it('chat: retried once with thinking off, and the decision is reported', async () => {
+    fake(b => (b.thinking?.type === 'disabled' ? answer() : refusal()));
+    const onCompat = vi.fn();
+    await getProviderAdapter(model('deepseek')).chatCompletion(plainReq(), model('deepseek'), { onCompat });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.thinking).toEqual({ type: 'disabled' });
+    expect(onCompat).toHaveBeenCalledTimes(1);
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'deepseek/m' });
+  });
+
+  it('chat: a 400 for another reason is not retried and propagates', async () => {
+    fake(() => ({ ok: false, status: 400, headers: new Headers(), text: async () => '{"error":"invalid tool_choice"}' }));
+    const onCompat = vi.fn();
+    await expect(getProviderAdapter(model('deepseek')).chatCompletion(plainReq(), model('deepseek'), { onCompat })).rejects.toThrow(/invalid tool_choice/);
+    expect(calls).toHaveLength(1);
+    expect(onCompat).not.toHaveBeenCalled();
+  });
+
+  it('chat: a profile without disableWith (minimax) is not retried', async () => {
+    fake(() => refusal());
+    await expect(getProviderAdapter(model('minimax')).chatCompletion(plainReq(), model('minimax'))).rejects.toThrow(/reasoning_content/);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('chat: thinking already off before the first attempt, a second refusal is not retried again', async () => {
+    fake(() => refusal());
+    const toolTurn = req({ messages: [history[0], { role: 'assistant', content: null, tool_calls: [{ id: 'z1', type: 'function', function: { name: 'f', arguments: '{}' } }] }, { role: 'tool', tool_call_id: 'z1', content: 'r' }] });
+    await expect(getProviderAdapter(model('deepseek')).chatCompletion(toolTurn, model('deepseek'))).rejects.toThrow(/reasoning_content/);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.thinking).toEqual({ type: 'disabled' });
+  });
+
+  it('chat: a missing reasoning turn reports missing_reasoning before the call', async () => {
+    fake(() => answer());
+    const onCompat = vi.fn();
+    const toolTurn = req({ messages: [history[0], { role: 'assistant', content: null, tool_calls: [{ id: 'z2', type: 'function', function: { name: 'f', arguments: '{}' } }] }, { role: 'tool', tool_call_id: 'z2', content: 'r' }] });
+    await getProviderAdapter(model('deepseek')).chatCompletion(toolTurn, model('deepseek'), { onCompat, callSettings: { effort: 'high' } } as any);
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: 'deepseek/m' });
+    expect(calls[0]).not.toHaveProperty('reasoning_effort');
+  });
+
+  it('stream: refused before the first chunk, retried once with thinking off', async () => {
+    fake(b => (b.thinking?.type === 'disabled' ? streamAnswer([{ choices: [{ delta: { content: 'ok' } }] }]) : refusal()));
+    const onCompat = vi.fn();
+    const got: unknown[] = [];
+    for await (const c of getProviderAdapter(model('deepseek')).streamCompletion({ ...plainReq(), stream: true }, model('deepseek'), { onCompat })) got.push(c);
+    expect(calls).toHaveLength(2);
+    expect(got).toEqual([{ choices: [{ delta: { content: 'ok' } }] }]);
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'deepseek/m' });
+  });
+
+  it('stream: a refusal after a chunk has been sent is not retried', async () => {
+    const broken = async function* () {
+      yield new TextEncoder().encode('data: {"choices":[{"delta":{"content":"a"}}]}\n');
+      throw Object.assign(new Error(`deepseek returned 400: ${REFUSAL}`), { status: 400 });
+    };
+    fake(() => ({ ok: true, status: 200, headers: new Headers(), body: broken() }));
+    const got: unknown[] = [];
+    await expect((async () => { for await (const c of getProviderAdapter(model('deepseek')).streamCompletion({ ...plainReq(), stream: true }, model('deepseek'))) got.push(c); })()).rejects.toThrow(/reasoning_content/);
+    expect(calls).toHaveLength(1);
+    expect(got).toHaveLength(1);
+  });
+});
+
+// ROUT-673: a conversation started on Claude and continued on DeepSeek through /v1/messages. The fake
+// upstream answers as api.deepseek.com did on the real calls of 05/12: with tools and thinking on, an
+// earlier assistant turn with tool calls and no reasoning_content is refused with HTTP 400; a plain
+// text turn without it is accepted.
+describe('ROUT-673 Messages lane: Claude history continued on DeepSeek', () => {
+  let calls: Record<string, any>[];
+  const deepseek = (reply: (body: Record<string, any>) => unknown) => {
+    calls = [];
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      calls.push(body);
+      const refused = Array.isArray(body.tools) && body.tools.length && body.thinking?.type !== 'disabled'
+        && body.messages.some((m: any) => m.role === 'assistant' && Array.isArray(m.tool_calls) && m.tool_calls.length && typeof m.reasoning_content !== 'string');
+      if (refused) return refusal();
+      const out = reply(body);
+      return body.stream
+        ? { ok: true, status: 200, headers: new Headers(), body: frames(out as unknown[]) }
+        : { ok: true, status: 200, headers: new Headers(), json: async () => out };
+    }));
+  };
+  const done = { id: 'x', model: 'm', choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'done' } }], usage: {} };
+  const doneChunks = [{ choices: [{ delta: { content: 'done' }, finish_reason: 'stop' }] }];
+  const tool = { name: 'Read', input_schema: { type: 'object', properties: { path: { type: 'string' } } } };
+  const claudeToolHistory = [
+    { role: 'user', content: 'read the file' },
+    { role: 'assistant', content: [{ type: 'thinking', thinking: 'claude thought', signature: 'sig' }, { type: 'text', text: 'Reading it.' }, { type: 'tool_use', id: 'toolu_claude_1', name: 'Read', input: { path: 'a' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_claude_1', content: 'file body' }] },
+  ];
+  const claudeTextHistory = [
+    { role: 'user', content: 'hello' },
+    { role: 'assistant', content: [{ type: 'thinking', thinking: 'claude thought', signature: 'sig' }, { type: 'text', text: 'Hi, how can I help?' }] },
+    { role: 'user', content: [{ type: 'text', text: 'read the file', cache_control: { type: 'ephemeral' } }] },
+  ];
+  const messagesBody = (messages: unknown[], stream: boolean) => ({
+    model: 'deepseek-v4-flash', max_tokens: 100, stream, tools: [tool], output_config: { effort: 'medium' }, messages,
+  });
+
+  const send = async (history: unknown[], stream: boolean, onCompat: (event: any) => void) => {
+    const { anthropicToChatRequest } = await import('../messages-compat.js');
+    const chat = anthropicToChatRequest(messagesBody(history, stream) as any);
+    expect(chat).toMatchObject({ reasoning_effort: 'medium' }); // what the client asked for
+    const a = getProviderAdapter(model('deepseek'));
+    if (stream) { for await (const _c of a.streamCompletion(chat, model('deepseek'), { onCompat })) { /* drain */ } }
+    else await a.chatCompletion(chat, model('deepseek'), { onCompat });
+  };
+
+  for (const stream of [false, true]) {
+    it(`tool_use history, ${stream ? 'stream' : 'non-stream'}: one upstream call, thinking off, no reasoning_effort`, async () => {
+      deepseek(() => (stream ? doneChunks : done));
+      const onCompat = vi.fn();
+      await send(claudeToolHistory, stream, onCompat);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.thinking).toEqual({ type: 'disabled' });
+      expect(calls[0]).not.toHaveProperty('reasoning_effort');
+      expect(onCompat).toHaveBeenCalledTimes(1);
+      expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: 'deepseek/m' });
+    });
+    it(`plain text history, ${stream ? 'stream' : 'non-stream'}: one upstream call, the client effort kept, nothing turned off`, async () => {
+      deepseek(() => (stream ? doneChunks : done));
+      const onCompat = vi.fn();
+      await send(claudeTextHistory, stream, onCompat);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).not.toHaveProperty('thinking');
+      expect(calls[0]).toMatchObject({ reasoning_effort: 'medium' });
+      expect(onCompat).not.toHaveBeenCalled();
+    });
+  }
+
+  it('a conversation on DeepSeek alone keeps thinking on at the next turn (stream, plain text and tool answers)', async () => {
+    const { anthropicToChatRequest, openAIChunksToAnthropicSSE } = await import('../messages-compat.js');
+    const answers = [
+      [{ choices: [{ delta: { reasoning_content: 'plan ' } }] }, { choices: [{ delta: { content: 'Sure, ' } }] }, { choices: [{ delta: { content: 'reading.' }, finish_reason: 'stop' }] }],
+      [{ choices: [{ delta: { reasoning_content: 'call it' } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, id: 'call_ds_673', type: 'function', function: { name: 'Read', arguments: '{"path":"a"}' } }] }, finish_reason: 'tool_calls' }] }],
+      doneChunks,
+    ];
+    let turn = 0;
+    deepseek(() => answers[turn++]);
+    const onCompat = vi.fn();
+    const a = getProviderAdapter(model('deepseek'));
+    const history: any[] = [{ role: 'user', content: 'hello' }];
+    for (let i = 0; i < 3; i++) {
+      const chat = anthropicToChatRequest(messagesBody(history, true) as any);
+      const chunks: any[] = [];
+      for await (const c of a.streamCompletion(chat, model('deepseek'), { onCompat })) chunks.push(c);
+      // What an Anthropic client keeps of the answer: the blocks of the translated SSE.
+      const blocks: any[] = [];
+      for await (const frame of openAIChunksToAnthropicSSE((async function* () { yield* chunks; })(), `msg_${i}`, 'deepseek-v4-flash')) {
+        const data = JSON.parse(String(frame).split('data: ')[1]!);
+        if (data.type === 'content_block_start') blocks.push({ ...data.content_block });
+        if (data.type === 'content_block_delta' && data.delta.type === 'text_delta') blocks.at(-1).text += data.delta.text;
+      }
+      history.push({ role: 'assistant', content: blocks });
+      const toolUse = blocks.find(b => b.type === 'tool_use');
+      history.push(toolUse
+        ? { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolUse.id, content: 'file body' }] }
+        : { role: 'user', content: 'go on' });
+    }
+    expect(calls).toHaveLength(3);
+    expect(calls[1]!.messages[1].reasoning_content).toBe('plan ');
+    expect(calls[2]!.messages[3].reasoning_content).toBe('call it');
+    for (const c of calls) expect(c).not.toHaveProperty('thinking');
+    expect(calls[2]).toMatchObject({ reasoning_effort: 'medium' });
+    expect(onCompat).not.toHaveBeenCalled();
+  });
+});

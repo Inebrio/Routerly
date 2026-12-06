@@ -213,3 +213,12 @@ describe('OptimizerStepsEditor — llmlingua-2 checkpoints', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /download/i })).toBeDisabled());
   });
 });
+
+describe('OptimizerStepsEditor prompt cache (ROUT-1068)', () => {
+  it('says which steps work on new messages only and which move the prefix', () => {
+    render(<OptimizerStepsEditor rows={[{ id: 'ccr', enabled: true }, { id: 'rtk', enabled: true }]} setRows={vi.fn()} />);
+    expect(document.querySelector('[data-testid="optimizer-row-body-ccr"]')).toHaveTextContent('Moves the prefix');
+    expect(document.querySelector('[data-testid="optimizer-row-body-rtk"]')).toHaveTextContent('New messages only');
+    expect(screen.getByText(/steps that move the prefix are skipped unless the router allows cache rewrites/i)).toBeInTheDocument();
+  });
+});

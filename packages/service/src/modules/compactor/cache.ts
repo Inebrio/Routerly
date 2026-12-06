@@ -24,12 +24,20 @@ export const hashMessages = (messages: Message[]): string => sha256(JSON.stringi
 /**
  * Cache key of a conversation: the caller's conversation id when it sent one
  * (`x-routerly-conversation-id`), otherwise router + token + the first non-system message,
- * which stays the same for as long as the conversation grows by appending.
+ * which stays the same for as long as the conversation grows by appending. Either way the
+ * summary model is part of the key: a summary written by one model is never served after
+ * the router switches to another (ROUT-1069).
  */
-export function summaryCacheKey(routerId: string, tokenId: string | undefined, conversationId: string | undefined, messages: Message[]): string {
-  if (conversationId) return `${routerId}:c:${conversationId}`
+export function summaryCacheKey(
+  routerId: string,
+  tokenId: string | undefined,
+  conversationId: string | undefined,
+  summaryModelId: string,
+  messages: Message[],
+): string {
+  if (conversationId) return `${routerId}:c:${JSON.stringify([summaryModelId, conversationId])}`
   const first = messages.find((m) => m.role !== 'system')
-  return sha256(`${routerId}\0${tokenId ?? ''}\0${JSON.stringify(first ?? null)}`)
+  return sha256(`${routerId}\0${tokenId ?? ''}\0${summaryModelId}\0${JSON.stringify(first ?? null)}`)
 }
 
 /** Fresh entry for `key` (moved to the most-recent end), or undefined. */

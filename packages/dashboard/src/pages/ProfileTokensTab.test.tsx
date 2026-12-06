@@ -8,6 +8,7 @@ vi.mock('../api', () => ({
   getMyAccessTokens: vi.fn(),
   getMyMcpTools: vi.fn(),
   deleteMyAccessToken: vi.fn(),
+  getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'https://gw.example.com' }], advertisedAddresses: [] })),
 }));
 
 vi.mock('../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
@@ -36,6 +37,7 @@ const TOOL = {
   description: 'List the models in the catalog',
   sourceModule: 'catalog.registry',
   permission: 'model:read' as const,
+  access: 'every-token' as const,
 };
 
 beforeEach(() => {
@@ -158,7 +160,7 @@ describe('ProfileTokensTab', () => {
     expect(screen.getByText('No expiry')).toBeTruthy();
     expect(screen.getByText('MCP')).toBeTruthy();
     expect(screen.getByText('Management API and CLI')).toBeTruthy();
-    expect(screen.getByText('All your permissions')).toBeTruthy();
+    expect(screen.getByText('All your permissions, read tools only')).toBeTruthy();
     expect(screen.getByText('2 permissions')).toBeTruthy();
     // The raw key never reaches the screen as content: only as the tooltip of the scope, in words.
     expect(screen.getByTitle(/Models – Read/)).toBeTruthy();
@@ -182,9 +184,61 @@ describe('ProfileTokensTab', () => {
     await renderTab();
 
     // The tab never holds a real token, so the guide ships the placeholder.
-    expect(screen.getByText(/Bearer <YOUR_MCP_TOKEN>/)).toBeTruthy();
+    expect(await screen.findByText(/Bearer <YOUR_MCP_TOKEN>/)).toBeTruthy();
     expect(screen.getByText('routerly mcp serve')).toBeTruthy();
-    expect(screen.getByText(`${window.location.origin}/mcp`)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('https://gw.example.com/mcp')).toBeTruthy());
     expect(screen.getByText(/ROUTERLY_MCP_TOKEN=<your MCP token>/)).toBeTruthy();
+  });
+
+  it('says what an unscoped token kept from before the explicit-scope rule', async () => {
+    mockGetTokens.mockResolvedValue([{ ...TOKEN, legacyWriteTools: ['create_router_token'] }]);
+    await renderTab();
+
+    expect(screen.getByText(/Can also create router tokens/)).toBeTruthy();
+  });
+
+  it('says which tokens can use each tool, and shows the effective list of the picked one', async () => {
+    const WRITE = { ...TOOL, name: 'toggle_model', scope: 'write' as const, access: 'scoped-token' as const };
+    mockGetTools.mockImplementation((async (id?: string) => (id ? [TOOL] : [TOOL, WRITE])) as never);
+    await renderTab();
+
+    expect(screen.getByText('Every MCP token')).toBeTruthy();
+    expect(screen.getByText('Only tokens with the permission in their scope')).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Tools for' }));
+    await userEvent.click(screen.getByRole('option', { name: 'laptop' }));
+
+    await waitFor(() => expect(screen.queryByText('toggle_model')).toBeNull());
+    expect(mockGetTools).toHaveBeenCalledWith('tok-1');
+    expect(screen.getByText('list_models')).toBeTruthy();
+    expect(screen.queryByText('Available to')).toBeNull();
+  });
+
+  it.each([
+    [Object.assign(new Error('expired'), { code: 'token_expired' }), /This token has expired/],
+    [new Error('network down'), /network down/],
+    ['boom', /Failed to load the tools of this token/],
+  ])('shows why the list of a token cannot be read, never an empty one (%s)', async (failure, message) => {
+    mockGetTools.mockImplementation((async (id?: string) => { if (id) throw failure; return [TOOL]; }) as never);
+    await renderTab();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Tools for' }));
+    await userEvent.click(screen.getByRole('option', { name: 'laptop' }));
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(message));
+    expect(screen.queryByText('list_models')).toBeNull();
+  });
+
+  it('has an empty state for a token that exposes nothing, and no selector without MCP tokens', async () => {
+    mockGetTools.mockImplementation((async (id?: string) => (id ? [] : [TOOL])) as never);
+    await renderTab();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Tools for' }));
+    await userEvent.click(screen.getByRole('option', { name: 'laptop' }));
+    await waitFor(() => expect(screen.getByText('This token exposes no tool.')).toBeTruthy());
+  });
+
+  it('offers no selector without MCP tokens', async () => {
+    mockGetTokens.mockResolvedValue([{ ...TOKEN, audience: 'api' as const, permissions: ['model:read'] }]);
+    await renderTab();
+    expect(screen.queryByText('Tools for')).toBeNull();
   });
 });

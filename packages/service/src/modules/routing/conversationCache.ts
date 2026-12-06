@@ -13,6 +13,7 @@
  * call that switched can say what the previous model had cached.
  */
 import { createHash } from 'node:crypto';
+import { foldTextContent } from '../../lib/message-identity.js';
 import { ratesFor } from '../../lib/cost.js';
 import type { CacheSwitchStat, ModelConfig } from '@routerly/shared';
 import {
@@ -62,9 +63,9 @@ function digest(v: unknown): string {
 
 /** Input of each user turn so far, in order: the identity of a conversation without an id. */
 function userInputs(messages: { role?: string; content?: unknown }[]): unknown[] {
-  return messages
+  return foldTextContent(messages
     .filter(m => m.role === 'user' && carriesNewInput(m.content))
-    .map(m => normalizeForKey(m.content));
+    .map(m => ({ content: normalizeForKey(m.content) }))) as unknown[];
 }
 
 /** TTL the request asks for: one hour when a `cache_control` marker declares `ttl: "1h"`. */

@@ -140,9 +140,25 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    // input, output, total, cost, speed: one word for the same cause on the page.
-    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(5);
+    // input, cached, output, total, cost, speed: one word for the same cause on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(6);
     expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
+  });
+
+  it('shows the input tokens read from the prompt cache (ROUT-998)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain((7330).toLocaleString());
+  });
+
+  it('shows 0 cached tokens when the provider served none from cache', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain('0');
   });
 
   it('shows router name when router matches routerId', async () => {
@@ -540,6 +556,28 @@ describe('UsageRecordPage — compactor block', () => {
     expect(screen.getByText('openai/mini')).toBeTruthy();
   });
 
+  it('says that the compaction rewrote the provider prompt cache (ROUT-1069)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [], promptCache: 'protected', cacheRewrite: true },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    const block = screen.getByTestId('compactor-block');
+    expect(block.textContent).toContain('Prompt cache');
+    expect(block.textContent).toContain('Prefix kept');
+    expect(block.textContent).toContain('Cache rewrite');
+  });
+
+  it('says nothing about prompt cache on a model without one', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [] },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Cache rewrite');
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Prompt cache');
+  });
+
   it('shows the no-steps line and hides summary fields when there are none', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({
       compactor: { modelId: 'm', contextWindow: 100, target: 80, tokensBefore: 10, tokensAfter: 10, outcome: 'fits', steps: [] },
@@ -666,6 +704,16 @@ describe('UsageRecordPage — model change (ROUT-1108)', () => {
     expect(block.textContent).toContain('4,000');
     expect(block.textContent).toContain('3,000');
     expect(block.textContent).toContain('$0.003900');
+  });
+
+  it('wraps a value between words, breaking inside one only when it does not fit', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      cacheSwitch: { fromModel: 'anthropic/claude', contextTokens: 4000, rewrittenTokens: 3000, cost: 0.0039, reason: 'model_change' },
+    }));
+    renderPage();
+    const reason = await screen.findByText(/moved to another model/);
+    expect(reason.style.wordBreak).not.toBe('break-all');
+    expect(reason.style.overflowWrap).toBe('anywhere');
   });
 
   it('shows n/a, never 0, for a rewrite whose tokens or cost are unknown', async () => {

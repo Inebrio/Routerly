@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} is not downloaded, so this step is skipped on every request. Download it, or pick one that is.",
       "progressOf": "{{loaded}} of {{total}} MB",
       "retry": "Retry",
-      "startFailed": "Failed to start the download"
+      "startFailed": "Failed to start the download",
+      "cacheSafety": {
+        "tail-only": "New messages only",
+        "moves-prefix": "Moves the prefix"
+      },
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -541,7 +546,19 @@
         "pii": "PII",
         "optimizers": "Optimizers",
         "routerOverhead": "Router overhead",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "Tokens",
+        "cached": "Cached",
+        "latency": "Latency",
+        "ttft": "TTFT",
+        "speed": "Speed",
+        "calls": "calls",
+        "cost": "cost",
+        "outcome": "outcome",
+        "model": "model",
+        "steps": "steps",
+        "saved": "saved",
+        "checks": "checks"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -556,14 +573,21 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL extended",
       "model": "Model",
+      "resolvedModel": "Resolved to",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
-      "toolLoopKept": {
-        "title": "Same model during tool use",
-        "text": "Tool results of this turn go to the model chosen at the first round: {{model}}."
+      "toolLoop": {
+        "task": "Task fingerprint",
+        "kept": "The step stays on {{model}}.",
+        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
+        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
+        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
+        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
+        "failedError": "{{model}} returned an error.",
+        "failedBudget": "{{model}} is over its budget."
       },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
@@ -620,6 +644,8 @@
         "window": "window",
         "target": "target",
         "estimated": "estimated",
+        "triggerTokens": "runs over (tokens)",
+        "cacheRewrite": "cache rewrite",
         "thinkingStripped": "thinking stripped",
         "summaryModel": "summary model",
         "summaryCost": "summary cost",
@@ -656,6 +682,9 @@
         "skipped": "the decision model was not asked ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Request with tools",
+        "toolCalls": "Calls with tools",
+        "toolErrorRate": "Error rate with tools",
         "window": "Window",
         "expected": "Expected use",
         "used": "Used",
@@ -669,22 +698,36 @@
           "no_usable_window": "no window to compare"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Price compared",
+        "priceFrom": "Price from",
+        "fromQuotaCost": "equivalent cost of the connection",
+        "fromModel": "model price",
+        "fromProvider": "public price at {{provider}}"
       },
       "decisionCode": {
         "no_model": "no decision model configured",
         "not_found": "model not found",
         "not_decision_model": "the model is not a decision model",
         "privacy_ineligible": "excluded by the privacy requirements",
+        "budget_exhausted": "budget or limit reached",
         "timeout": "time limit reached",
         "unreachable": "service unreachable",
         "upstream_error": "the provider answered with an error",
         "unusable_answer": "the answer could not be used",
         "few_candidates": "fewer than two candidates, nothing to arbitrate",
         "too_many_candidates": "more than {{max}} candidates",
-        "no_signal": "no policy tells the candidates apart"
+        "no_signal": "no policy tells the candidates apart",
+        "cooldown": "the model is cooling down"
       },
       "providerError": "Provider answer",
+      "compat": {
+        "title": "Reasoning turned off",
+        "reason": {
+          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+        }
+      },
       "quota": {
         "sourceMeasured": "Measured by Routerly",
         "demotesTitle": "Models moved last",
@@ -701,7 +744,24 @@
         "sourceDeclared": "Declared",
         "demoted": "moved last",
         "priority": "Priority router",
-        "sourceHeader": "Provider header"
+        "sourceHeader": "Provider header",
+        "lastResortTitle": "Quota models last",
+        "lastResortBy": "Draws on a quota: {{reason}}",
+        "lastResortLabel": "quota models last",
+        "reason": {
+          "subscription": "subscription",
+          "flag": "marked as quota-based",
+          "declared-window": "declared quota window"
+        },
+        "chosenTitle": "Quota model chosen",
+        "chosenBecause": "Chosen because: {{cause}}",
+        "cause": {
+          "requested": "the client named it",
+          "tool-loop": "kept for the tool steps of the task",
+          "only-candidate": "only model able to serve the request",
+          "no-alternative": "no other model available ahead of it",
+          "ranked": "ranked first by the router, “quota models last” is off"
+        }
       },
       "decisionPolicy": {
         "abstained": "Did not act",
@@ -721,6 +781,48 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "optimizerCache": {
+        "title": "Prompt cache",
+        "mode": {
+          "protected": "Prefix kept",
+          "rewrite": "Rewrites allowed"
+        },
+        "reused": "Messages sent as before",
+        "fresh": "New messages",
+        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
+        "no-new-messages": "No new messages: everything had already been sent."
+      },
+      "promotionGuard": {
+        "title": "No promotion",
+        "requested": "Requested model",
+        "matched": "Model of this router",
+        "ceiling": "Price ceiling (average of input and output)",
+        "perMillion": "{{price}} per 1M tokens",
+        "unknown": "Price unknown",
+        "noCeiling": "The requested model has no price: no model was left out.",
+        "excluded": "Left out because they cost more",
+        "keptUnknown": "Kept, price unknown (cannot be compared)"
+      },
+      "fallback": {
+        "title": "Fallback",
+        "failedModel": "Failed model",
+        "decision": "Next step",
+        "strategy": "Strategy",
+        "reason": "Reason",
+        "retry": "Retry number",
+        "wait": "Wait",
+        "unspecified": "not specified",
+        "quota": "Fallback onto a quota model",
+        "action": {
+          "retry": "Retry the same model",
+          "next": "Try the next model",
+          "abort": "Stop here",
+          "exhausted": "No other model to try"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -959,7 +1061,17 @@
           "scope": "Scope",
           "description": "Description",
           "sourceModule": "Source module",
-          "permission": "Permission"
+          "permission": "Permission",
+          "availableTo": "Available to"
+        },
+        "forLabel": "Tools for",
+        "forPlaceholder": "All tools of your role",
+        "emptyToken": "This token exposes no tool.",
+        "tokenExpired": "This token has expired: it can no longer use any tool.",
+        "loadFailed": "Failed to load the tools of this token",
+        "access": {
+          "every-token": "Every MCP token",
+          "scoped-token": "Only tokens with the permission in their scope"
         }
       },
       "connect": {
@@ -1037,6 +1149,8 @@
       "scopeCount_one": "{{count}} permission",
       "scopeCount_other": "{{count}} permissions",
       "scopeAll": "All your permissions",
+      "scopeAllReadOnly": "All your permissions, read tools only",
+      "legacyRouterTokens": "Can also create router tokens (token created before the change)",
       "neverUsed": "Never used",
       "noExpiry": "No expiry",
       "expired": "Expired",
@@ -1080,7 +1194,7 @@
         "scopeLabel": "Permissions",
         "limitScope": "Limit to some of my permissions",
         "scopeHint": "Pick at least one. The token can never do more than you can, and loses a permission as soon as you lose it.",
-        "scopeAllHint": "The token has all the permissions of your role, and follows it when it changes.",
+        "scopeMcpReadOnlyHint": "Without a selection the token only reads. To let it change something, limit the token and include the write permissions.",
         "noPermissions": "Your role has no permission to give to a token. Ask an administrator.",
         "creatingButton": "Creating…",
         "createButton": "Create token",
@@ -1234,7 +1348,8 @@
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Quota consumption high"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -1839,7 +1954,8 @@
         "columns": {
           "calls": "Calls compacted",
           "tokensSaved": "Tokens saved",
-          "summaryCost": "Summary cost"
+          "summaryCost": "Summary cost",
+          "cacheRewrites": "Cache rewrites"
         },
         "hint": "Tokens removed from requests that did not fit the model window. The summary cost is what the compactor's own summarization calls billed; a cached summary costs nothing."
       },
@@ -1916,8 +2032,15 @@
         "moderationFallbackHint": "When a provider refuses a request for content-policy reasons (an error or a refusal marker in its answer), try another model of this router on a different provider (at most two). Off: the client receives the original refusal. The refused prompt is sent to the substitute model.",
         "moderationFallbackToggle": "Switch model on moderation refusal",
         "keepModelInToolLoop": "Same model during tool use",
-        "keepModelInToolLoopHint": "When the model uses a tool (for example a web search), the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster. If that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer.",
-        "keepModelInToolLoopToggle": "Keep the same model for every round",
+        "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
+        "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
+        "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
+        "allowCacheRewritesToggle": "Allow rewriting the cached part",
+        "allowCacheRewritesNoPermission": "You need the optimizers:manage permission to change this.",
+        "allowCostlierModels": "Allow a costlier model",
+        "allowCostlierModelsHint": "The router may serve a more expensive model than the one the client asked for. Off: it never serves a costlier model than the one asked for.",
+        "allowCostlierModelsToggle": "Allow serving a costlier model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save changes",
@@ -1926,7 +2049,15 @@
         "createPassthrough": "Create passthrough",
         "quotaPriorityHint": "A priority router keeps using a quota-based model even below the reserve of \"$t(common.routingPolicies.labels.quota-reserve)\"; below the reserve, the other routers try the pay-per-use models first. It only matters when the router uses that policy.",
         "quotaPriority": "Quota priority",
-        "quotaPriorityToggle": "Priority router for the quota"
+        "quotaPriorityToggle": "Priority router for the quota",
+        "quotaLastResort": "Quota models last",
+        "quotaLastResortHint": "A model that draws on a quota (a subscription, or a declared quota window) goes after the other models of this router. Nothing is removed: when only quota models are left, they still serve. A model the request names explicitly is not moved.",
+        "quotaLastResortToggle": "Send quota-based models last",
+        "quotaAlert": "Quota token alert",
+        "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
+        "quotaAlertToggle": "Notify above the threshold",
+        "quotaAlertTokens": "Tokens per hour",
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
       }
     },
     "orchestrator": {
@@ -1973,6 +2104,7 @@
       "targetModels": {
         "heading": "Target models",
         "hint": "Define the pool of models that the policies will filter and select from. Optional prompts instruct the AI router on when to pick each model.",
+        "orderHint": "The order does not change the scores. Models with equal scores are tried in this order after the one chosen first; in a passthrough router, the position of the passthrough entry sets the default behaviour.",
         "endpointModel": "Endpoint model",
         "selectModel": "Select model",
         "promptDefinition": "Prompt definition",
@@ -2070,7 +2202,8 @@
           "rolledBack": "The change this step produced was rolled back, so the prompt reached the next step untouched.",
           "skipped": "This step did not run: {{reason}}",
           "unchanged": "This step left the prompt unchanged."
-        }
+        },
+        "skipPromptCache": "it would rewrite the start of the conversation and lose the prompt cache"
       },
       "errors": {
         "assignFailed": "Failed to assign optimizer profile",
@@ -2326,6 +2459,7 @@
         "always": "Policies run on every request."
       },
       "modeDefault": "Default: Only if needed.",
+      "cacheHint": "This router inhibits cache rewrites: on models with prompt cache the compactor runs only over {{value}}% of the context window.",
       "targetHint": "Default {{value}}. Compaction stops once the request is under this share of the window.",
       "policy": {
         "clear-tool-results": {
@@ -2571,6 +2705,25 @@
         "authorizeFirst": "Authorize with GitHub before saving.",
         "noAccess": "This account has no access to GitHub Copilot.",
         "unreachable": "GitHub could not be reached. Try again."
+      },
+      "quotaBased": {
+        "label": "Quota-based models",
+        "hint": "Yes: the models draw on a quota (a plan or subscription). No: pay-per-use, even on a subscription provider. Automatic: decided by the provider and the declared quota windows.",
+        "auto": "Automatic",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "quotaCost": {
+        "title": "Equivalent cost",
+        "hint": "Read by the cheapest and decision policies. Empty: the public API price of each model.",
+        "input": "Input, USD per 1M tokens",
+        "output": "Output, USD per 1M tokens",
+        "placeholder": "list price",
+        "errors": {
+          "both": "Enter both prices, or leave both empty.",
+          "number": "Enter a number of 0 or more.",
+          "invalid": "Check the equivalent cost under advanced settings."
+        }
       }
     },
     "tree": {
@@ -2759,6 +2912,10 @@
         "legendYes": "the model can do it",
         "legendNo": "requests that need it skip this model",
         "items": {
+          "decision": {
+            "label": "Decision model",
+            "hint": "Answers routing decisions over chat, without serving chat requests"
+          },
           "tools": {
             "label": "Tool calling",
             "hint": "Function and tool calls"
@@ -2933,6 +3090,7 @@
           "status": "Status",
           "circuit": "Circuit",
           "errorRate": "Error rate (5m)",
+          "toolErrorRate": "Tool error rate (5m)",
           "p95Latency": "P95 latency (1h)",
           "requests": "Requests (1h)",
           "lastSuccess": "Last success",
@@ -3494,6 +3652,43 @@
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
     },
+    "quota": {
+      "title": "Quota model consumption",
+      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
+      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls on quota models in this window.",
+      "alertThreshold": "This hour, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} call without a token count",
+      "alertUnknownCalls_other": "{{count}} calls without a token count",
+      "state": {
+        "ok": "Under threshold",
+        "high": "Over threshold",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "table": {
+        "hour": "Hour (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "No token",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "rowCount": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
+      "cards": {
+        "callsSub": "On quota models, this window",
+        "cacheWriteSub": "Part of the input tokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per hour (UTC)",
+        "titleDay": "Tokens per day (UTC)",
+        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
+      },
+      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
+    },
     "record": {
       "back": "Back",
       "title": "Call detail",
@@ -3547,6 +3742,7 @@
         "window": "Context window",
         "target": "Target",
         "tokens": "Tokens before → after",
+        "cacheRewrite": "Cache rewrite",
         "step": "Step",
         "noSteps": "No compaction step ran.",
         "summaryModel": "Summary model",
@@ -3605,7 +3801,8 @@
       "anonymous": "Anonymous",
       "byUser": "Personal token",
       "cacheSwitch": "Model change",
-      "cacheSwitchHint": "This call moved the conversation to another model: the context cached on {{model}} was written again."
+      "cacheSwitchHint": "This call moved the conversation to another model: the context cached on {{model}} was written again.",
+      "quotaFallback": "Quota fallback"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4969,6 +5166,18 @@
       "testNeedsPassword": "Save, or type the bind password again, to test the connection.",
       "groupsAttribute": "Groups attribute",
       "groupsAttributeHint": "User attribute that lists the groups. Leave empty for memberOf. Ignored when a group base DN is set."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model cooling down",
+      "excludedTitle": "Excluded while cooling down",
+      "until": "Until",
+      "level": "Scope",
+      "levels": {
+        "connection": "Connection",
+        "model": "Model"
+      }
     }
   }
 }
