@@ -713,6 +713,15 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(out()).toContain('gpt-b (already_present)');
   });
 
+  it('--kind sends the kind for every model; a value outside chat, embedding, decision is refused (ROUT-1106)', async () => {
+    mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--kind', 'embedding']);
+    expect(importCall()![2]).toEqual({ models: ['gpt-a'], enabled: true, kind: 'embedding' });
+    const cmd = makeConnectionsCommand().exitOverride();
+    for (const c of cmd.commands) c.exitOverride().configureOutput({ writeErr: () => {} });
+    await expect(cmd.parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--kind', 'image'])).rejects.toThrow(/chat, embedding, decision/);
+  });
+
   it('--no-enable sends enabled:false', async () => {
     mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [] }));
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--no-enable']);

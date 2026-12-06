@@ -7,6 +7,7 @@ import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
+import { modelKind } from './model-kind.js';
 import type { QuotaConsumptionAlert } from './quota-consumption.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
@@ -496,8 +497,14 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
-/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
-export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+/**
+ * True for an embedding model as routing treats it: the flag, or an embedding id with no declared flag (ROUT-1106;
+ * create and the startup migration store the flag, this covers a hand-edited file). `embedding: false` always wins.
+ */
+export const isEmbeddingModel = (m: { id?: string; upstreamModelId?: string; capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => {
+  const id = m?.upstreamModelId || m?.id;
+  return !!m && (id === undefined ? m.capabilities?.embedding === true : modelKind({ id, capabilities: m.capabilities }) === 'embedding');
+};
 
 /** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
 export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;

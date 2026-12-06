@@ -1784,3 +1784,64 @@ describe('routerly model --capabilities decision (ROUT-1105)', () => {
     expect(parseCapabilitiesOpt('json,decision=false')).toEqual({ json: true, decision: false });
   });
 });
+
+describe('routerly model --kind (ROUT-1106)', () => {
+  const emb = { ...baseModel, id: 'text-embedding-3-small', kind: 'embedding', capabilities: { embedding: true } };
+  const dec = { ...baseModel, id: 'judge', kind: 'decision', capabilities: { decision: true } };
+
+  it('model add --kind sends kind and prints the kind the service answered', async () => {
+    mockApi.mockResolvedValue({ ...baseModel, id: 'my-vectors', kind: 'embedding' });
+    const { out } = await run('add', '--id', 'my-vectors', '--provider', 'custom', '--endpoint', 'https://x.test/v1', '--kind', 'embedding');
+    const post = mockApi.mock.calls.find(c => c[0] === 'POST' && c[1] === '/api/models');
+    expect(post?.[2]).toMatchObject({ id: 'my-vectors', kind: 'embedding' });
+    expect(out.join('\n')).toContain('Kind: embedding');
+  });
+
+  it('model add without --kind sends no kind', async () => {
+    mockApi.mockResolvedValue({ ...baseModel });
+    await run('add', '--id', 'gpt-4o', '--provider', 'openai', '--api-key', 'k');
+    const post = mockApi.mock.calls.find(c => c[0] === 'POST' && c[1] === '/api/models');
+    expect(post?.[2]).not.toHaveProperty('kind');
+  });
+
+  it('model add --kind refuses a value outside chat, embedding, decision before calling the API', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    await run('add', '--id', 'x', '--provider', 'openai', '--kind', 'image');
+    const written = stderr.mock.calls.map(c => String(c[0])).join('');
+    stderr.mockRestore();
+    expect(mockApi).not.toHaveBeenCalledWith('POST', '/api/models', expect.anything());
+    expect(written).toMatch(/chat, embedding, decision/);
+  });
+
+  it('model edit --kind sends kind and prints the in-use warning', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [baseModel] : { ...baseModel, kind: 'embedding', warnings: [{ code: 'kind_changed_in_use', message: 'The model is used by: Main' }] });
+    const { out } = await run('edit', 'gpt-4o', '--kind', 'embedding');
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(put?.[2]).toMatchObject({ kind: 'embedding' });
+    expect(out.join('\n')).toContain('used by: Main');
+  });
+
+  it('model list --kind filters on the kind the service answers; the Type column shows it', async () => {
+    mockApi.mockImplementation(async (_m: string, url: string) => url === '/api/models' ? [baseModel, emb, dec] : []);
+    const { out } = await run('list', '--kind', 'embedding');
+    const text = out.join('\n');
+    expect(text).toContain('text-embedding-3-small');
+    expect(text).not.toContain('judge');
+    expect(text).not.toMatch(/gpt-4o\s/);
+    expect(text).toContain('Type');
+  });
+
+  it('model show prints a Kind line for every kind', async () => {
+    mockApi.mockResolvedValue([emb]);
+    expect((await run('show', 'text-embedding-3-small')).out.join('\n')).toMatch(/Kind\s+embedding model/);
+    mockApi.mockResolvedValue([{ ...baseModel, kind: 'chat' }]);
+    expect((await run('show', 'gpt-4o')).out.join('\n')).toMatch(/Kind\s+chat model/);
+  });
+
+  it('model discover shows the Type of each catalog entry', async () => {
+    mockApi.mockResolvedValue([{ ...catalogFixture[0], kind: 'chat' }, { id: 'text-embedding-3-small', provider: 'openai', name: 'e', contextWindow: 8191, pricing: null, isConfigured: false, kind: 'embedding' }]);
+    const text = (await run('discover')).out.join('\n');
+    expect(text).toContain('Type');
+    expect(text).toMatch(/text-embedding-3-small.*embedding/);
+  });
+});

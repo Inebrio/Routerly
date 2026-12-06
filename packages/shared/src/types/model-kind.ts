@@ -35,21 +35,72 @@ export function kindFromId(id: string): ModelKind | undefined {
   return undefined;
 }
 
+type KindFlags = { embedding?: boolean | undefined; decision?: boolean | undefined };
+
 /**
  * Kind of a model. Sources in order: catalog capabilities, provider metadata (`methods`, e.g. Gemini
- * `supportedGenerationMethods`), family rules on the id. No source: `unknown`.
+ * `supportedGenerationMethods`), family rules on the id. No source: `unknown`. A declared `embedding: false`
+ * is the operator's choice (ROUT-1106): no other source turns the model into an embedding model.
  */
-export function modelKind(m: { id: string; capabilities?: { embedding?: boolean; decision?: boolean } | null | undefined; methods?: string[] | undefined }): ModelKind {
+export function modelKind(m: { id: string; capabilities?: KindFlags | null | undefined; methods?: string[] | undefined }): ModelKind {
   if (m.capabilities?.decision === true) return 'decision';
   if (m.capabilities?.embedding === true) return 'embedding';
-  const methods = m.methods;
+  const k = kindFromSources(m.id, m.methods);
+  return k === 'embedding' && m.capabilities?.embedding === false ? 'chat' : k;
+}
+
+function kindFromSources(id: string, methods: string[] | undefined): ModelKind {
   if (methods?.length) {
     if (methods.includes('generateContent') || methods.includes('streamGenerateContent')) return 'chat';
     if (methods.some(x => /^embed/i.test(x))) return 'embedding';
-    if (methods.some(x => /^predict/i.test(x))) return kindFromId(m.id) === 'video' ? 'video' : 'image';
+    if (methods.some(x => /^predict/i.test(x))) return kindFromId(id) === 'video' ? 'video' : 'image';
     if (methods.includes('bidiGenerateContent')) return 'realtime';
   }
-  return kindFromId(m.id) ?? 'unknown';
+  return kindFromId(id) ?? 'unknown';
+}
+
+/** Kinds an operator picks for a model (ROUT-1106). Stored as the `embedding`/`decision` capability flags, never as a field. */
+export const SELECTABLE_KINDS = ['chat', 'embedding', 'decision'] as const;
+export type SelectableKind = (typeof SELECTABLE_KINDS)[number];
+
+
+/**
+ * The kind a configured model is served as, the `kind` every surface answers (ROUT-1106): decision, embedding, or
+ * chat for any other kind (routing treats `unknown` as chat; a kind no router serves is marked by the model status).
+ */
+export function servingKind(m: { id: string; capabilities?: KindFlags | null | undefined; methods?: string[] | undefined }): SelectableKind {
+  const k = modelKind(m);
+  return k === 'decision' || k === 'embedding' ? k : 'chat';
+}
+
+/** True when declared capabilities say the opposite of the kind (e.g. `kind: chat` with `embedding: true`). */
+export function kindConflict(kind: SelectableKind, declared: KindFlags | null | undefined): boolean {
+  if (!declared) return false;
+  if (kind === 'chat') return declared.embedding === true || declared.decision === true;
+  if (kind === 'embedding') return declared.embedding === false || declared.decision === true;
+  return declared.embedding === true || declared.decision === false;
+}
+
+/**
+ * Capabilities of a model after the operator picks its kind. Chat drops both flags, and declares
+ * `embedding: false` when the id alone would read as embedding; embedding and decision set their flag and drop
+ * the other. Undefined when nothing is left.
+ */
+export function capabilitiesForKind<C extends KindFlags>(caps: C | null | undefined, kind: SelectableKind, id: string): C | undefined {
+  const { embedding: _e, decision: _d, ...rest } = caps ?? ({} as C);
+  const out = (kind === 'embedding' ? { ...rest, embedding: true }
+    : kind === 'decision' ? { ...rest, decision: true }
+    : kindFromId(id) === 'embedding' ? { ...rest, embedding: false } : rest) as C;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * Stored capabilities of a new model: an embedding id with no declared `embedding` flag (and not a decision model)
+ * is saved as embedding, so routing reads the flag. Used on create, catalog defaults and the startup migration.
+ */
+export function classifyById<C extends KindFlags>(caps: C | null | undefined, id: string): C | undefined {
+  if (caps?.embedding !== undefined || caps?.decision === true || kindFromId(id) !== 'embedding') return caps ?? undefined;
+  return { ...(caps ?? {}), embedding: true } as C;
 }
 
 /** Outcome of a model test: the machine code the surfaces translate. */

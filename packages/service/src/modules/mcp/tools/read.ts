@@ -9,7 +9,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
+import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -46,7 +46,9 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
     enabled: isModelRoutable(m),
     status: statusText(m),
     ...(quota ? { quota } : {}),
-    // A decision model (ROUT-1105) answers decision questions and never serves chat; absent for chat models.
+    // What the model is served as (ROUT-1106): chat, embedding or decision.
+    kind: servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities }),
+    // Kept for older clients (ROUT-1105): same answer as kind === 'decision'.
     ...(isDecisionModel(m) ? { decision: true } : {}),
   }
 }
@@ -67,15 +69,22 @@ const QUOTA_FIELD_TEXT =
 export const listModelsTool: McpToolEntry = {
   name: 'list_models',
   description:
-    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
-  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status, kind: chat, embedding or decision). Optional kind filters the list.' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+  inputSchema: {
+    type: 'object',
+    properties: { kind: { type: 'string', enum: [...SELECTABLE_KINDS], description: 'Only models of this kind.' } },
+    additionalProperties: false,
+  },
   scope: 'read',
   permission: 'model:read',
   requires: CATALOG,
-  async handler() {
+  async handler(input) {
+    const { kind } = (input ?? {}) as { kind?: string }
+    if (kind !== undefined && !(SELECTABLE_KINDS as readonly string[]).includes(kind)) return errorResult(`kind must be one of: ${SELECTABLE_KINDS.join(', ')}`)
     // read-only management listing: show disabled-connection models too
     const [models, connections] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections')])
-    return jsonResult(models.map((m) => publicModel(m, connections)))
+    const listed = models.map((m) => publicModel(m, connections))
+    return jsonResult(kind === undefined ? listed : listed.filter((m) => m.kind === kind))
   },
 }
 
@@ -87,7 +96,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
