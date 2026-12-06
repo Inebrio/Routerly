@@ -55,6 +55,51 @@ export function requestTypeLabel(type: RequestType): string {
 }
 
 /**
+ * Kinds of accessory request (ROUT-1110): housekeeping a coding client sends next to the user's work
+ * (the permission classifier, the session title, the summary of tool calls). `other` is a request the
+ * client declared accessory without a known signature. A record without `auxiliary` is work.
+ */
+export const AUXILIARY_KINDS = ['classifier', 'title', 'summary', 'other'] as const;
+
+export type AuxiliaryKind = (typeof AUXILIARY_KINDS)[number];
+
+/** Values of the `auxiliary` usage filter: everything, accessory only, work only, or one kind. */
+export const AUXILIARY_FILTERS = ['all', 'only', 'exclude', ...AUXILIARY_KINDS] as const;
+
+export type AuxiliaryFilter = (typeof AUXILIARY_FILTERS)[number];
+
+export function isAuxiliaryFilter(value: string): value is AuxiliaryFilter {
+  return (AUXILIARY_FILTERS as readonly string[]).includes(value);
+}
+
+/** The one reading of the filter, shared by API and MCP. An empty filter or `all` matches everything. */
+export function matchesAuxiliary(record: { auxiliary?: AuxiliaryKind | undefined }, filter: string | undefined): boolean {
+  if (!filter || filter === 'all') return true;
+  if (filter === 'only') return record.auxiliary !== undefined;
+  if (filter === 'exclude') return record.auxiliary === undefined;
+  return record.auxiliary === filter;
+}
+
+/** Accessory records per kind; kinds with no record are left out, work is not counted. */
+export function countAuxiliary(records: { auxiliary?: AuxiliaryKind | undefined }[]): Partial<Record<AuxiliaryKind, number>> {
+  const counts: Partial<Record<AuxiliaryKind, number>> = {};
+  for (const r of records) if (r.auxiliary) counts[r.auxiliary] = (counts[r.auxiliary] ?? 0) + 1;
+  return counts;
+}
+
+const AUXILIARY_KIND_LABELS: Record<AuxiliaryKind, string> = {
+  classifier: 'Classifier',
+  title: 'Title',
+  summary: 'Summary',
+  other: 'Other',
+};
+
+/** English label of a kind, for the CLI; the dashboard translates its own. */
+export function auxiliaryKindLabel(kind: AuxiliaryKind): string {
+  return AUXILIARY_KIND_LABELS[kind] ?? kind;
+}
+
+/**
  * Counterfactual for one baseline model (T61): what the compared traffic would
  * have cost, and how long it would have taken, had every client call gone to
  * this model instead of the one routing picked.

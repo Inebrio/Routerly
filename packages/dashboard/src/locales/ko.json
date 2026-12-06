@@ -591,22 +591,11 @@
       "cacheHit": "캐시 히트",
       "ttlExtended": "TTL 연장됨",
       "model": "모델",
-      "resolvedModel": "해석된 모델",
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
-      "toolLoop": {
-        "task": "작업 지문",
-        "kept": "이 단계는 {{model}}에 유지됩니다.",
-        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
-        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
-        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
-        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
-        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
-        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
-      },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
       "weight": "가중치 {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "모델 대기 중"
       },
       "providerError": "공급자 응답",
-      "compat": {
-        "title": "추론 끔",
-        "reason": {
-          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
-          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly에서 측정됨",
         "demotesTitle": "마지막으로 이동된 모델들",
@@ -799,6 +781,30 @@
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "auxiliary": {
+        "title": "보조 요청",
+        "byHeader": "클라이언트가 요청 클래스 헤더로 선언했습니다.",
+        "bySignature": "시스템 프롬프트의 첫 부분으로 인식했습니다.",
+        "semanticSkipped": "실행되지 않음: 보조 요청의 텍스트는 모델에 전송되지 않습니다."
+      },
+      "resolvedModel": "해석된 모델",
+      "toolLoop": {
+        "task": "작업 지문",
+        "kept": "이 단계는 {{model}}에 유지됩니다.",
+        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
+        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
+        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
+        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
+        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
+      },
+      "compat": {
+        "title": "추론 끔",
+        "reason": {
+          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        }
       },
       "optimizerCache": {
         "title": "프롬프트 캐시",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "모든 세션",
         "endUserPlaceholder": "모든 최종 사용자",
         "tagPlaceholder": "key=value",
+        "accessory": "보조 요청",
+        "workOnly": "작업만",
+        "accessoryOnly": "보조 요청만",
         "cacheSwitch": "모델 변경",
         "cacheSwitchOn": "모델 변경만"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP 호출에는 토큰과 비용이 없습니다. 합계와 차트는 모델 호출만 포함합니다."
     },
-    "quota": {
-      "title": "할당량 모델 사용량",
-      "hint": "할당량 모델의 토큰(UTC 시간, 라우터, 토큰별). 모델 및 호출 필터는 적용되지 않습니다.",
-      "loadFailed": "할당량 사용량을 읽을 수 없습니다({{error}}). 값을 알 수 없습니다.",
-      "empty": "이 기간에 할당량 모델 호출이 없습니다.",
-      "alertThreshold": "이번 시간, 임계값 {{tokens}}",
-      "alertUnknownCalls": "토큰 수가 없는 호출 {{count}}건",
-      "alertUnknownCalls_other": "토큰 수가 없는 호출 {{count}}건",
-      "state": {
-        "ok": "임계값 미만",
-        "high": "임계값 초과",
-        "unknown": "알 수 없음",
-        "off": "꺼짐"
-      },
-      "table": {
-        "hour": "시간 (UTC)",
-        "router": "라우터",
-        "token": "토큰",
-        "noToken": "토큰 없음",
-        "cacheRead": "캐시 읽기",
-        "cacheWrite": "캐시 쓰기"
-      },
-      "rowCount": "{{count}}행",
-      "rowCount_other": "{{count}}행",
-      "unclassified": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
-      "unclassified_other": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
-      "cards": {
-        "callsSub": "이 기간의 할당량 모델",
-        "cacheWriteSub": "입력 토큰의 일부"
-      },
-      "chart": {
-        "titleHour": "시간별 토큰 (UTC)",
-        "titleDay": "일별 토큰 (UTC)",
-        "unknown": "토큰 수가 없는 호출: {{count}}. 차트에 포함되지 않으며, 빈 구간은 측정된 값이 없음을 뜻합니다."
-      },
-      "onlyUnclassified": "사용량을 알 수 없습니다. 삭제된 모델 또는 연결을 사용한 호출: {{count}}."
-    },
     "record": {
       "back": "뒤로",
       "title": "호출 상세",
@@ -3788,7 +3760,8 @@
         "sessionId": "세션 ID",
         "endUser": "최종 사용자",
         "tags": "Tags",
-        "routedBy": "라우팅 주체"
+        "routedBy": "라우팅 주체",
+        "auxiliary": "보조 요청"
       },
       "errorMessage": "오류 메시지",
       "eventCount": "{{count}}개 이벤트",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "캐시 수명 안에 대화가 다른 모델로 옮겨졌습니다.",
         "unknown": "해당 없음"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "분류기",
+        "title": "제목",
+        "summary": "요약",
+        "other": "기타"
+      },
+      "badge": "보조: {{kind}}",
+      "badgeHint": "코딩 클라이언트가 작업과 함께 보내는 부수적인 처리"
+    },
+    "quota": {
+      "title": "할당량 모델 사용량",
+      "hint": "할당량 모델의 토큰(UTC 시간, 라우터, 토큰별). 모델 및 호출 필터는 적용되지 않습니다.",
+      "loadFailed": "할당량 사용량을 읽을 수 없습니다({{error}}). 값을 알 수 없습니다.",
+      "empty": "이 기간에 할당량 모델 호출이 없습니다.",
+      "alertThreshold": "이번 시간, 임계값 {{tokens}}",
+      "alertUnknownCalls": "토큰 수가 없는 호출 {{count}}건",
+      "alertUnknownCalls_other": "토큰 수가 없는 호출 {{count}}건",
+      "state": {
+        "ok": "임계값 미만",
+        "high": "임계값 초과",
+        "unknown": "알 수 없음",
+        "off": "꺼짐"
+      },
+      "table": {
+        "hour": "시간 (UTC)",
+        "router": "라우터",
+        "token": "토큰",
+        "noToken": "토큰 없음",
+        "cacheRead": "캐시 읽기",
+        "cacheWrite": "캐시 쓰기"
+      },
+      "rowCount": "{{count}}행",
+      "rowCount_other": "{{count}}행",
+      "unclassified": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "unclassified_other": "호출 {{count}}건이 삭제된 모델 또는 연결을 사용했습니다. 합계에 포함되지 않습니다.",
+      "cards": {
+        "callsSub": "이 기간의 할당량 모델",
+        "cacheWriteSub": "입력 토큰의 일부"
+      },
+      "chart": {
+        "titleHour": "시간별 토큰 (UTC)",
+        "titleDay": "일별 토큰 (UTC)",
+        "unknown": "토큰 수가 없는 호출: {{count}}. 차트에 포함되지 않으며, 빈 구간은 측정된 값이 없음을 뜻합니다."
+      },
+      "onlyUnclassified": "사용량을 알 수 없습니다. 삭제된 모델 또는 연결을 사용한 호출: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "아니요",
       "policyStatus": {
         "failed": "실패",
-        "timeout": "시간 초과"
+        "timeout": "시간 초과",
+        "skipped": "건너뜀(보조 요청)"
       },
       "policyWeight": "가중치 {{weight}}",
       "fallback": "응답한 정책이 없음: 입력 토큰 티어가 사용되었습니다.",

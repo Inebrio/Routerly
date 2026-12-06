@@ -18,8 +18,8 @@ describe('core modules processor ordering', () => {
     const pipeline = container.resolve(PROXY_PIPELINE)
     const ids = (phase: string) => pipeline.orderedFor(phase).map((p) => p.id)
 
-    // routing.tool-loop.ingress (ROUT-1074) and routing.conversation-cache.ingress (ROUT-1108) read the request before any request.preprocess rewrite.
-    expect(ids('ingress')).toEqual(['trace.ingress', 'routing.conversation-cache.ingress', 'routing.tool-loop.ingress', 'trace.request-received', 'trace.content.received'])
+    // routing.auxiliary (ROUT-1110) marks the trace first; routing.tool-loop.ingress (ROUT-1074) and routing.conversation-cache.ingress (ROUT-1108) read the request before any request.preprocess rewrite.
+    expect(ids('ingress')).toEqual(['trace.ingress', 'routing.auxiliary', 'routing.conversation-cache.ingress', 'routing.tool-loop.ingress', 'trace.request-received', 'trace.content.received'])
     expect(ids('request.preprocess')).toEqual(['pii.input', 'guardrail.request', 'trace.content.preprocessed'])
     expect(ids('routing.prepare')).toEqual(['routing.prepare', 'routing.memory'])
     expect(ids('upstream.prepare')).toEqual(['privacy.upstream', 'budget.upstream', 'compactor.apply', 'trace.content.to-provider'])

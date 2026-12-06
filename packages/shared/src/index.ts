@@ -221,7 +221,7 @@ export type {
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet, CLAUDE_CODE_ENV } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
@@ -275,9 +275,9 @@ export {
 export type { NotificationCategory, NotificationEventMeta } from './types/notifications.js';
 
 // Usage request types: what a call asked for, derived from its path (T60)
-export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
+export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
 } from './types/usage.js';
 
 // Unified call timeline (ROUT-563)

@@ -4,7 +4,7 @@ import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
-import type { RequestType } from './usage.js';
+import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import type { QuotaConsumptionAlert } from './quota-consumption.js';
@@ -2404,6 +2404,8 @@ export interface UsageRecord {
   requestRejected?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
+  /** Set on every record of an accessory request (ROUT-1110), Routerly's own calls included. Absent = work, also on older records. */
+  auxiliary?: AuxiliaryKind;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */
   requestType?: RequestType;
   /** Full trace captured at tracking time (router + model call events) */

@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
 import type { ToolLoopState } from '../routing/routingMemoryStore.js'
 import type {
+  AuxiliaryKind,
   ChatCompletionRequest,
   CompactorCallStat,
   Message,
@@ -67,6 +68,8 @@ export interface ProxyContext {
   /** Phase currently being walked, stamped by runProxy so emitters need not repeat it. */
   phase?: string
   conversationId?: string
+  /** Set at ingress on an accessory request (ROUT-1110); absent = work. */
+  auxiliary?: AuxiliaryKind
 
   // request views
   original: unknown                 // raw parsed client body, verbatim

@@ -696,6 +696,23 @@ describe('UsageRecordPage — call configuration combined by the policies (ROUT-
   });
 });
 
+// ── Accessory requests (ROUT-1110) ─────────────────────────────────────────────
+describe('UsageRecordPage — accessory request', () => {
+  it('shows the kind field on an accessory record', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ auxiliary: 'title' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Accessory request')).toBeTruthy());
+    expect(screen.getByText('Accessory: Title')).toBeTruthy();
+  });
+
+  it('has no such field on work', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => expect(screen.getByText('rec-1')).toBeTruthy());
+    expect(screen.queryByText('Accessory request')).toBeNull();
+  });
+});
+
 describe('UsageRecordPage — model change (ROUT-1108)', () => {
   it('shows the previous model, the cached context, the rewritten tokens and the cost of a model change, always visible', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({

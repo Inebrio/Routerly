@@ -591,22 +591,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL forlænget",
       "model": "Model",
-      "resolvedModel": "Løst til",
       "similarity": "Lighed",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UDELUKKET AF GRÆNSER",
       "finalRanking": "ENDELIG RANGERING",
-      "toolLoop": {
-        "task": "Opgavens fingeraftryk",
-        "kept": "Trinnet bliver på {{model}}.",
-        "releasedNoMemory": "Ingen model husket for opgaven (intet gemt, eller ubrugt i over 1 time): dirigeret igen.",
-        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller udelukket af privatliv, robusthed, grænser eller prisloftet): dirigeret igen.",
-        "releasedNoAnchor": "Brugerbeskeden, der åbner opgaven, mangler: intet huskes.",
-        "fallback": "{{pinned}} fejlede; {{served}} svarede og beholder opgaven.",
-        "failedError": "{{model}} returnerede en fejl.",
-        "failedBudget": "{{model}} har overskredet sit budget."
-      },
       "noRankingData": "Ingen rangeringsdata (posten kan være korrupt eller fra en ældre version)",
       "policyScores": "POLITIK-SCORER",
       "weight": "vægt {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "modellen er i pause"
       },
       "providerError": "Udbyderens svar",
-      "compat": {
-        "title": "Ræsonnement slået fra",
-        "reason": {
-          "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
-          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
-        }
-      },
       "quota": {
         "sourceMeasured": "Målt af Routerly",
         "demotesTitle": "Modeller flyttet til sidst",
@@ -799,6 +781,30 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "auxiliary": {
+        "title": "Hjælpeforespørgsel",
+        "byHeader": "Angivet af klienten med headeren for forespørgselsklasse.",
+        "bySignature": "Genkendt på begyndelsen af systemprompten.",
+        "semanticSkipped": "Blev ikke kørt: teksten i en hjælpeforespørgsel sendes ikke til en model."
+      },
+      "resolvedModel": "Løst til",
+      "toolLoop": {
+        "task": "Opgavens fingeraftryk",
+        "kept": "Trinnet bliver på {{model}}.",
+        "releasedNoMemory": "Ingen model husket for opgaven (intet gemt, eller ubrugt i over 1 time): dirigeret igen.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller udelukket af privatliv, robusthed, grænser eller prisloftet): dirigeret igen.",
+        "releasedNoAnchor": "Brugerbeskeden, der åbner opgaven, mangler: intet huskes.",
+        "fallback": "{{pinned}} fejlede; {{served}} svarede og beholder opgaven.",
+        "failedError": "{{model}} returnerede en fejl.",
+        "failedBudget": "{{model}} har overskredet sit budget."
+      },
+      "compat": {
+        "title": "Ræsonnement slået fra",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
+          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
+        }
       },
       "optimizerCache": {
         "title": "Prompt-cachen",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Enhver session",
         "endUserPlaceholder": "Enhver slutbruger",
         "tagPlaceholder": "key=value",
+        "accessory": "Hjælpeforespørgsler",
+        "workOnly": "Kun arbejde",
+        "accessoryOnly": "Kun hjælpeforespørgsler",
         "cacheSwitch": "Modelskift",
         "cacheSwitchOn": "Kun modelskift"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP-kald har hverken tokens eller omkostning: totaler og diagrammer dækker kun modelkald."
     },
-    "quota": {
-      "title": "Forbrug af kvotemodeller",
-      "hint": "Tokens på kvotemodeller pr. UTC-time, router og token. Model- og kaldsfiltre gælder ikke.",
-      "loadFailed": "Kvoteforbruget kunne ikke læses ({{error}}): tallene er ukendte.",
-      "empty": "Ingen kald til kvotemodeller i denne periode.",
-      "alertThreshold": "Denne time, tærskel {{tokens}}",
-      "alertUnknownCalls": "{{count}} kald uden tokenoptælling",
-      "alertUnknownCalls_other": "{{count}} kald uden tokenoptælling",
-      "state": {
-        "ok": "Under tærsklen",
-        "high": "Over tærsklen",
-        "unknown": "Ukendt",
-        "off": "Fra"
-      },
-      "table": {
-        "hour": "Time (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Ingen token",
-        "cacheRead": "Cache læst",
-        "cacheWrite": "Cache skrevet"
-      },
-      "rowCount": "{{count}} række",
-      "rowCount_other": "{{count}} rækker",
-      "unclassified": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
-      "unclassified_other": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
-      "cards": {
-        "callsSub": "På kvotemodeller, i dette tidsrum",
-        "cacheWriteSub": "Del af inputtokens"
-      },
-      "chart": {
-        "titleHour": "Tokens pr. time (UTC)",
-        "titleDay": "Tokens pr. dag (UTC)",
-        "unknown": "Kald uden tokentælling: {{count}}. De er ikke med i diagrammet; et hul betyder, at intet blev målt."
-      },
-      "onlyUnclassified": "Forbrug ukendt. Kald, der brugte en slettet model eller forbindelse: {{count}}."
-    },
     "record": {
       "back": "Tilbage",
       "title": "Opkaldsdetalje",
@@ -3788,7 +3760,8 @@
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
         "tags": "Tags",
-        "routedBy": "Dirigeret af"
+        "routedBy": "Dirigeret af",
+        "auxiliary": "Hjælpeforespørgsel"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Samtalen skiftede til en anden model inden for cachens levetid.",
         "unknown": "n/a"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifikator",
+        "title": "Titel",
+        "summary": "Resumé",
+        "other": "Andet"
+      },
+      "badge": "Hjælpeforespørgsel: {{kind}}",
+      "badgeHint": "Praktiske opgaver, som en kodningsklient sender ved siden af dit arbejde"
+    },
+    "quota": {
+      "title": "Forbrug af kvotemodeller",
+      "hint": "Tokens på kvotemodeller pr. UTC-time, router og token. Model- og kaldsfiltre gælder ikke.",
+      "loadFailed": "Kvoteforbruget kunne ikke læses ({{error}}): tallene er ukendte.",
+      "empty": "Ingen kald til kvotemodeller i denne periode.",
+      "alertThreshold": "Denne time, tærskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} kald uden tokenoptælling",
+      "alertUnknownCalls_other": "{{count}} kald uden tokenoptælling",
+      "state": {
+        "ok": "Under tærsklen",
+        "high": "Over tærsklen",
+        "unknown": "Ukendt",
+        "off": "Fra"
+      },
+      "table": {
+        "hour": "Time (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache læst",
+        "cacheWrite": "Cache skrevet"
+      },
+      "rowCount": "{{count}} række",
+      "rowCount_other": "{{count}} rækker",
+      "unclassified": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
+      "unclassified_other": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
+      "cards": {
+        "callsSub": "På kvotemodeller, i dette tidsrum",
+        "cacheWriteSub": "Del af inputtokens"
+      },
+      "chart": {
+        "titleHour": "Tokens pr. time (UTC)",
+        "titleDay": "Tokens pr. dag (UTC)",
+        "unknown": "Kald uden tokentælling: {{count}}. De er ikke med i diagrammet; et hul betyder, at intet blev målt."
+      },
+      "onlyUnclassified": "Forbrug ukendt. Kald, der brugte en slettet model eller forbindelse: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nej",
       "policyStatus": {
         "failed": "mislykkedes",
-        "timeout": "tidsoverskridelse"
+        "timeout": "tidsoverskridelse",
+        "skipped": "sprunget over (hjælpeforespørgsel)"
       },
       "policyWeight": "vægt {{weight}}",
       "fallback": "Ingen politik svarede: niveauet baseret på indgående tokener blev brugt.",

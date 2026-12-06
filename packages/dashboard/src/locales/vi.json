@@ -591,22 +591,11 @@
       "cacheHit": "BẮT ĐƯỢC CACHE",
       "ttlExtended": "TTL được mở rộng",
       "model": "Mô hình",
-      "resolvedModel": "Phân giải thành",
       "similarity": "Tương tự",
       "embedding": "Nhúng",
       "cacheMiss": "BỎ LỠ CACHE",
       "excludedByLimits": "ĐƯỢC LOẠI TRỪ BẰNG GIỚI HẠN",
       "finalRanking": "XẾP HẠNG CUỐI CÙNG",
-      "toolLoop": {
-        "task": "Dấu vân tay tác vụ",
-        "kept": "Bước này vẫn ở {{model}}.",
-        "releasedNoMemory": "Không có mô hình nào được ghi nhớ cho tác vụ (chưa lưu gì, hoặc không dùng quá 1 giờ): đã định tuyến lại.",
-        "releasedNotEligible": "{{model}} không thể phục vụ (đã bị xóa, hoặc bị loại do quyền riêng tư, khả năng phục hồi, giới hạn hoặc trần giá): đã định tuyến lại.",
-        "releasedNoAnchor": "Thiếu tin nhắn người dùng mở đầu tác vụ: không ghi nhớ gì.",
-        "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
-        "failedError": "{{model}} trả về lỗi.",
-        "failedBudget": "{{model}} đã vượt ngân sách."
-      },
       "noRankingData": "Không có dữ liệu xếp hạng (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "policyScores": "ĐIỂM CHÍNH SÁCH",
       "weight": "trọng lượng {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "mô hình đang tạm nghỉ"
       },
       "providerError": "Phản hồi của nhà cung cấp",
-      "compat": {
-        "title": "Đã tắt suy luận",
-        "reason": {
-          "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
-          "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
-        }
-      },
       "quota": {
         "sourceMeasured": "Đo bằng Routerly",
         "demotesTitle": "Các mô hình được đưa xuống cuối",
@@ -799,6 +781,30 @@
         "routerResponse": "Phản hồi của router",
         "modelRequest": "Yêu cầu tới mô hình",
         "modelResponse": "Phản hồi của mô hình"
+      },
+      "auxiliary": {
+        "title": "Yêu cầu phụ",
+        "byHeader": "Ứng dụng khách đã khai báo bằng tiêu đề lớp yêu cầu.",
+        "bySignature": "Được nhận diện qua phần mở đầu lời nhắc hệ thống.",
+        "semanticSkipped": "Không chạy: văn bản của yêu cầu phụ không được gửi đến mô hình."
+      },
+      "resolvedModel": "Phân giải thành",
+      "toolLoop": {
+        "task": "Dấu vân tay tác vụ",
+        "kept": "Bước này vẫn ở {{model}}.",
+        "releasedNoMemory": "Không có mô hình nào được ghi nhớ cho tác vụ (chưa lưu gì, hoặc không dùng quá 1 giờ): đã định tuyến lại.",
+        "releasedNotEligible": "{{model}} không thể phục vụ (đã bị xóa, hoặc bị loại do quyền riêng tư, khả năng phục hồi, giới hạn hoặc trần giá): đã định tuyến lại.",
+        "releasedNoAnchor": "Thiếu tin nhắn người dùng mở đầu tác vụ: không ghi nhớ gì.",
+        "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
+        "failedError": "{{model}} trả về lỗi.",
+        "failedBudget": "{{model}} đã vượt ngân sách."
+      },
+      "compat": {
+        "title": "Đã tắt suy luận",
+        "reason": {
+          "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
+          "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
+        }
       },
       "optimizerCache": {
         "title": "Bộ nhớ đệm prompt",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Bất kỳ phiên nào",
         "endUserPlaceholder": "Bất kỳ người dùng cuối nào",
         "tagPlaceholder": "key=value",
+        "accessory": "Yêu cầu phụ",
+        "workOnly": "Chỉ công việc",
+        "accessoryOnly": "Chỉ yêu cầu phụ",
         "cacheSwitch": "Đổi mô hình",
         "cacheSwitchOn": "Chỉ các lần đổi mô hình"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Lệnh gọi MCP không có token hay chi phí: tổng số và biểu đồ chỉ tính các lệnh gọi mô hình."
     },
-    "quota": {
-      "title": "Mức dùng mô hình hạn mức",
-      "hint": "Token trên mô hình hạn mức theo giờ UTC, router và token. Bộ lọc mô hình và lệnh gọi không áp dụng.",
-      "loadFailed": "Không đọc được mức dùng hạn mức ({{error}}): giá trị không xác định.",
-      "empty": "Không có lệnh gọi mô hình hạn mức trong khoảng này.",
-      "alertThreshold": "Giờ này, ngưỡng {{tokens}}",
-      "alertUnknownCalls": "{{count}} lệnh gọi không có số token",
-      "alertUnknownCalls_other": "{{count}} lệnh gọi không có số token",
-      "state": {
-        "ok": "Dưới ngưỡng",
-        "high": "Vượt ngưỡng",
-        "unknown": "Không xác định",
-        "off": "Tắt"
-      },
-      "table": {
-        "hour": "Giờ (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Không có token",
-        "cacheRead": "Đọc bộ đệm",
-        "cacheWrite": "Ghi bộ đệm"
-      },
-      "rowCount": "{{count}} dòng",
-      "rowCount_other": "{{count}} dòng",
-      "unclassified": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
-      "unclassified_other": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
-      "cards": {
-        "callsSub": "Trên các mô hình theo hạn ngạch, trong khoảng này",
-        "cacheWriteSub": "Một phần của token đầu vào"
-      },
-      "chart": {
-        "titleHour": "Token theo giờ (UTC)",
-        "titleDay": "Token theo ngày (UTC)",
-        "unknown": "Lượt gọi không có số token: {{count}}. Chúng không nằm trong biểu đồ; khoảng trống nghĩa là không đo được gì."
-      },
-      "onlyUnclassified": "Không rõ mức tiêu thụ. Lượt gọi dùng mô hình hoặc kết nối đã xóa: {{count}}."
-    },
     "record": {
       "back": "Quay lại",
       "title": "Chi tiết cuộc gọi",
@@ -3788,7 +3760,8 @@
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
         "tags": "Tags",
-        "routedBy": "Định tuyến bởi"
+        "routedBy": "Định tuyến bởi",
+        "auxiliary": "Yêu cầu phụ"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Cuộc trò chuyện đã chuyển sang mô hình khác trong thời gian lưu đệm.",
         "unknown": "không có"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Bộ phân loại",
+        "title": "Tiêu đề",
+        "summary": "Tóm tắt",
+        "other": "Khác"
+      },
+      "badge": "Phụ: {{kind}}",
+      "badgeHint": "Tác vụ phụ trợ mà ứng dụng lập trình gửi kèm công việc của bạn"
+    },
+    "quota": {
+      "title": "Mức dùng mô hình hạn mức",
+      "hint": "Token trên mô hình hạn mức theo giờ UTC, router và token. Bộ lọc mô hình và lệnh gọi không áp dụng.",
+      "loadFailed": "Không đọc được mức dùng hạn mức ({{error}}): giá trị không xác định.",
+      "empty": "Không có lệnh gọi mô hình hạn mức trong khoảng này.",
+      "alertThreshold": "Giờ này, ngưỡng {{tokens}}",
+      "alertUnknownCalls": "{{count}} lệnh gọi không có số token",
+      "alertUnknownCalls_other": "{{count}} lệnh gọi không có số token",
+      "state": {
+        "ok": "Dưới ngưỡng",
+        "high": "Vượt ngưỡng",
+        "unknown": "Không xác định",
+        "off": "Tắt"
+      },
+      "table": {
+        "hour": "Giờ (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Không có token",
+        "cacheRead": "Đọc bộ đệm",
+        "cacheWrite": "Ghi bộ đệm"
+      },
+      "rowCount": "{{count}} dòng",
+      "rowCount_other": "{{count}} dòng",
+      "unclassified": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
+      "unclassified_other": "{{count}} lệnh gọi dùng mô hình hoặc kết nối đã xóa: không tính vào tổng.",
+      "cards": {
+        "callsSub": "Trên các mô hình theo hạn ngạch, trong khoảng này",
+        "cacheWriteSub": "Một phần của token đầu vào"
+      },
+      "chart": {
+        "titleHour": "Token theo giờ (UTC)",
+        "titleDay": "Token theo ngày (UTC)",
+        "unknown": "Lượt gọi không có số token: {{count}}. Chúng không nằm trong biểu đồ; khoảng trống nghĩa là không đo được gì."
+      },
+      "onlyUnclassified": "Không rõ mức tiêu thụ. Lượt gọi dùng mô hình hoặc kết nối đã xóa: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "không",
       "policyStatus": {
         "failed": "thất bại",
-        "timeout": "hết thời gian"
+        "timeout": "hết thời gian",
+        "skipped": "bỏ qua (yêu cầu phụ)"
       },
       "policyWeight": "trọng số {{weight}}",
       "fallback": "Không chínhsách nào trả lời: đã sử dụng cấp token đầu vào.",

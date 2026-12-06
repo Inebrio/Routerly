@@ -591,22 +591,11 @@
       "cacheHit": "ÖNBELLEK VURDU",
       "ttlExtended": "TTL uzatıldı",
       "model": "Model",
-      "resolvedModel": "Çözümlendi",
       "similarity": "Benzerlik",
       "embedding": "Gömme",
       "cacheMiss": "ÖNBELLEK KAÇIRIĞI",
       "excludedByLimits": "LIMITS TARAFINDA HARIC TUTULDU",
       "finalRanking": "NİHAİ SIRALAMA",
-      "toolLoop": {
-        "task": "Görev parmak izi",
-        "kept": "Adım {{model}} modelinde kalır.",
-        "releasedNoMemory": "Görev için hatırlanan model yok (hiçbir şey kaydedilmedi veya 1 saatten uzun süredir kullanılmadı): yeniden yönlendirildi.",
-        "releasedNotEligible": "{{model}} hizmet veremiyor (kaldırıldı veya gizlilik, dayanıklılık, sınırlar ya da fiyat tavanı nedeniyle dışlandı): yeniden yönlendirildi.",
-        "releasedNoAnchor": "Görevi açan kullanıcı iletisi eksik: hiçbir şey hatırlanmaz.",
-        "fallback": "{{pinned}} başarısız oldu; {{served}} yanıtladı ve görevi sürdürüyor.",
-        "failedError": "{{model}} bir hata döndürdü.",
-        "failedBudget": "{{model}} bütçesini aştı."
-      },
       "noRankingData": "Sıralama verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
       "policyScores": "POLİTİKA PUANLARI",
       "weight": "ağırlık {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "model bekleme süresinde"
       },
       "providerError": "Sağlayıcı yanıtı",
-      "compat": {
-        "title": "Akıl yürütme kapatıldı",
-        "reason": {
-          "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
-          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly tarafından ölçülen",
         "demotesTitle": "En son taşınan modeller",
@@ -799,6 +781,30 @@
         "routerResponse": "Router yanıtı",
         "modelRequest": "Model isteği",
         "modelResponse": "Model yanıtı"
+      },
+      "auxiliary": {
+        "title": "Yardımcı istek",
+        "byHeader": "İstemci bunu istek sınıfı başlığıyla bildirdi.",
+        "bySignature": "Sistem isteminin başlangıcından tanındı.",
+        "semanticSkipped": "Çalıştırılmadı: yardımcı bir isteğin metni hiçbir modele gönderilmez."
+      },
+      "resolvedModel": "Çözümlendi",
+      "toolLoop": {
+        "task": "Görev parmak izi",
+        "kept": "Adım {{model}} modelinde kalır.",
+        "releasedNoMemory": "Görev için hatırlanan model yok (hiçbir şey kaydedilmedi veya 1 saatten uzun süredir kullanılmadı): yeniden yönlendirildi.",
+        "releasedNotEligible": "{{model}} hizmet veremiyor (kaldırıldı veya gizlilik, dayanıklılık, sınırlar ya da fiyat tavanı nedeniyle dışlandı): yeniden yönlendirildi.",
+        "releasedNoAnchor": "Görevi açan kullanıcı iletisi eksik: hiçbir şey hatırlanmaz.",
+        "fallback": "{{pinned}} başarısız oldu; {{served}} yanıtladı ve görevi sürdürüyor.",
+        "failedError": "{{model}} bir hata döndürdü.",
+        "failedBudget": "{{model}} bütçesini aştı."
+      },
+      "compat": {
+        "title": "Akıl yürütme kapatıldı",
+        "reason": {
+          "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
+          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
+        }
       },
       "optimizerCache": {
         "title": "İstem önbelleği",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Herhangi bir oturum",
         "endUserPlaceholder": "Herhangi bir son kullanıcı",
         "tagPlaceholder": "key=value",
+        "accessory": "Yardımcı istekler",
+        "workOnly": "Yalnızca iş",
+        "accessoryOnly": "Yalnızca yardımcı",
         "cacheSwitch": "Model değişikliği",
         "cacheSwitchOn": "Yalnızca model değişiklikleri"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP çağrılarının token'ı ve maliyeti yoktur: toplamlar ve grafikler yalnızca model çağrılarını kapsar."
     },
-    "quota": {
-      "title": "Kotalı model tüketimi",
-      "hint": "Kotalı modellerdeki tokenler UTC saati, yönlendirici ve token bazında. Model ve çağrı filtreleri uygulanmaz.",
-      "loadFailed": "Kota tüketimi okunamadı ({{error}}): değerler bilinmiyor.",
-      "empty": "Bu aralıkta kotalı modellere çağrı yok.",
-      "alertThreshold": "Bu saat, eşik {{tokens}}",
-      "alertUnknownCalls": "Token sayısı olmayan {{count}} çağrı",
-      "alertUnknownCalls_other": "Token sayısı olmayan {{count}} çağrı",
-      "state": {
-        "ok": "Eşiğin altında",
-        "high": "Eşiğin üstünde",
-        "unknown": "Bilinmiyor",
-        "off": "Kapalı"
-      },
-      "table": {
-        "hour": "Saat (UTC)",
-        "router": "Yönlendirici",
-        "token": "Token",
-        "noToken": "Token yok",
-        "cacheRead": "Önbellek okuma",
-        "cacheWrite": "Önbellek yazma"
-      },
-      "rowCount": "{{count}} satır",
-      "rowCount_other": "{{count}} satır",
-      "unclassified": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
-      "unclassified_other": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
-      "cards": {
-        "callsSub": "Kota modellerinde, bu aralıkta",
-        "cacheWriteSub": "Giriş tokenlerinin bir parçası"
-      },
-      "chart": {
-        "titleHour": "Saatlik tokenler (UTC)",
-        "titleDay": "Günlük tokenler (UTC)",
-        "unknown": "Token sayımı olmayan çağrılar: {{count}}. Grafikte yer almazlar; boşluk hiçbir şeyin ölçülmediği anlamına gelir."
-      },
-      "onlyUnclassified": "Tüketim bilinmiyor. Silinmiş bir model veya bağlantı kullanan çağrılar: {{count}}."
-    },
     "record": {
       "back": "Geri",
       "title": "Çağrı detayı",
@@ -3788,7 +3760,8 @@
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
         "tags": "Tags",
-        "routedBy": "Yönlendiren"
+        "routedBy": "Yönlendiren",
+        "auxiliary": "Yardımcı istek"
       },
       "errorMessage": "Hata mesajı",
       "eventCount": "{{count}} olay",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Konuşma, önbelleğin ömrü içinde başka bir modele geçti.",
         "unknown": "yok"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Sınıflandırıcı",
+        "title": "Başlık",
+        "summary": "Özet",
+        "other": "Diğer"
+      },
+      "badge": "Yardımcı: {{kind}}",
+      "badgeHint": "Bir kodlama istemcisinin işinizin yanında gönderdiği ara işler"
+    },
+    "quota": {
+      "title": "Kotalı model tüketimi",
+      "hint": "Kotalı modellerdeki tokenler UTC saati, yönlendirici ve token bazında. Model ve çağrı filtreleri uygulanmaz.",
+      "loadFailed": "Kota tüketimi okunamadı ({{error}}): değerler bilinmiyor.",
+      "empty": "Bu aralıkta kotalı modellere çağrı yok.",
+      "alertThreshold": "Bu saat, eşik {{tokens}}",
+      "alertUnknownCalls": "Token sayısı olmayan {{count}} çağrı",
+      "alertUnknownCalls_other": "Token sayısı olmayan {{count}} çağrı",
+      "state": {
+        "ok": "Eşiğin altında",
+        "high": "Eşiğin üstünde",
+        "unknown": "Bilinmiyor",
+        "off": "Kapalı"
+      },
+      "table": {
+        "hour": "Saat (UTC)",
+        "router": "Yönlendirici",
+        "token": "Token",
+        "noToken": "Token yok",
+        "cacheRead": "Önbellek okuma",
+        "cacheWrite": "Önbellek yazma"
+      },
+      "rowCount": "{{count}} satır",
+      "rowCount_other": "{{count}} satır",
+      "unclassified": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
+      "unclassified_other": "{{count}} çağrı silinmiş bir model veya bağlantı kullandı: toplamlarda yok.",
+      "cards": {
+        "callsSub": "Kota modellerinde, bu aralıkta",
+        "cacheWriteSub": "Giriş tokenlerinin bir parçası"
+      },
+      "chart": {
+        "titleHour": "Saatlik tokenler (UTC)",
+        "titleDay": "Günlük tokenler (UTC)",
+        "unknown": "Token sayımı olmayan çağrılar: {{count}}. Grafikte yer almazlar; boşluk hiçbir şeyin ölçülmediği anlamına gelir."
+      },
+      "onlyUnclassified": "Tüketim bilinmiyor. Silinmiş bir model veya bağlantı kullanan çağrılar: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "hayır",
       "policyStatus": {
         "failed": "başarısız",
-        "timeout": "zaman aşımı"
+        "timeout": "zaman aşımı",
+        "skipped": "atlandı (yardımcı istek)"
       },
       "policyWeight": "ağırlık {{weight}}",
       "fallback": "Hiçbir kural yanıt vermedi: giriş-token seviyesi kullanıldı.",

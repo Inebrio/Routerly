@@ -591,22 +591,11 @@
       "cacheHit": "KACHE KAMATIA",
       "ttlExtended": "TTL kupanua",
       "model": "Modeli",
-      "resolvedModel": "Imetatuliwa kuwa",
       "similarity": "Kufanana",
       "embedding": "Kuingiza",
       "cacheMiss": "KACHE IMEPOTEA",
       "excludedByLimits": "KUKATALIWA NA VIKOMO",
       "finalRanking": "CHEO CHA MWISHO",
-      "toolLoop": {
-        "task": "Alama ya utambulisho wa kazi",
-        "kept": "Hatua inabaki kwenye {{model}}.",
-        "releasedNoMemory": "Hakuna modeli iliyokumbukwa kwa kazi hii (hakuna kilichohifadhiwa, au haijatumika kwa zaidi ya saa 1): imeelekezwa upya.",
-        "releasedNotEligible": "{{model}} haiwezi kuhudumia (imeondolewa, au imetengwa na faragha, ustahimilivu, vikomo au ukomo wa bei): imeelekezwa upya.",
-        "releasedNoAnchor": "Ujumbe wa mtumiaji unaofungua kazi haupo: hakuna kinachokumbukwa.",
-        "fallback": "{{pinned}} imeshindwa; {{served}} imejibu na inabaki na kazi.",
-        "failedError": "{{model}} imerudisha hitilafu.",
-        "failedBudget": "{{model}} imezidi bajeti yake."
-      },
       "noRankingData": "Hakuna data ya cheo (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
       "policyScores": "ALAMA ZA SERA",
       "weight": "uzani {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "modeli iko kwenye mapumziko"
       },
       "providerError": "Jibu la mtoa huduma",
-      "compat": {
-        "title": "Ufikiri umezimwa",
-        "reason": {
-          "missing_reasoning": "Zamu ya awali yenye miito ya zana haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
-          "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa."
-        }
-      },
       "quota": {
         "sourceMeasured": "Imepimwa na Routerly",
         "demotesTitle": "Modeli zilizohamishwa mwishoni",
@@ -799,6 +781,30 @@
         "routerResponse": "Jibu la router",
         "modelRequest": "Ombi kwa modeli",
         "modelResponse": "Jibu la modeli"
+      },
+      "auxiliary": {
+        "title": "Ombi la ziada",
+        "byHeader": "Kiteja kimelitangaza kwa kichwa cha darasa la ombi.",
+        "bySignature": "Limetambuliwa kwa mwanzo wa maelekezo ya mfumo.",
+        "semanticSkipped": "Haikuendeshwa: maandishi ya ombi la ziada hayatumwi kwa mfumo wowote wa AI."
+      },
+      "resolvedModel": "Imetatuliwa kuwa",
+      "toolLoop": {
+        "task": "Alama ya utambulisho wa kazi",
+        "kept": "Hatua inabaki kwenye {{model}}.",
+        "releasedNoMemory": "Hakuna modeli iliyokumbukwa kwa kazi hii (hakuna kilichohifadhiwa, au haijatumika kwa zaidi ya saa 1): imeelekezwa upya.",
+        "releasedNotEligible": "{{model}} haiwezi kuhudumia (imeondolewa, au imetengwa na faragha, ustahimilivu, vikomo au ukomo wa bei): imeelekezwa upya.",
+        "releasedNoAnchor": "Ujumbe wa mtumiaji unaofungua kazi haupo: hakuna kinachokumbukwa.",
+        "fallback": "{{pinned}} imeshindwa; {{served}} imejibu na inabaki na kazi.",
+        "failedError": "{{model}} imerudisha hitilafu.",
+        "failedBudget": "{{model}} imezidi bajeti yake."
+      },
+      "compat": {
+        "title": "Ufikiri umezimwa",
+        "reason": {
+          "missing_reasoning": "Zamu ya awali yenye miito ya zana haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
+          "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa."
+        }
       },
       "optimizerCache": {
         "title": "Akiba ya maelekezo",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Kipindi chochote",
         "endUserPlaceholder": "Mtumiaji yeyote wa mwisho",
         "tagPlaceholder": "key=value",
+        "accessory": "Maombi ya ziada",
+        "workOnly": "Kazi pekee",
+        "accessoryOnly": "Ya ziada pekee",
         "cacheSwitch": "Mabadiliko ya modeli",
         "cacheSwitchOn": "Mabadiliko ya modeli pekee"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Miito ya MCP haina tokeni wala gharama: jumla na chati zinahusu miito ya modeli pekee."
     },
-    "quota": {
-      "title": "Matumizi ya modeli za mgawo",
-      "hint": "Tokeni za modeli za mgawo kwa saa ya UTC, kipanga njia na tokeni. Vichujio vya modeli na simu havitumiki.",
-      "loadFailed": "Matumizi ya mgawo hayakuweza kusomwa ({{error}}): thamani hazijulikani.",
-      "empty": "Hakuna simu kwa modeli za mgawo katika kipindi hiki.",
-      "alertThreshold": "Saa hii, kiwango {{tokens}}",
-      "alertUnknownCalls": "Simu {{count}} bila hesabu ya tokeni",
-      "alertUnknownCalls_other": "Simu {{count}} bila hesabu ya tokeni",
-      "state": {
-        "ok": "Chini ya kiwango",
-        "high": "Juu ya kiwango",
-        "unknown": "Haijulikani",
-        "off": "Imezimwa"
-      },
-      "table": {
-        "hour": "Saa (UTC)",
-        "router": "Kipanga njia",
-        "token": "Tokeni",
-        "noToken": "Hakuna tokeni",
-        "cacheRead": "Akiba iliyosomwa",
-        "cacheWrite": "Akiba iliyoandikwa"
-      },
-      "rowCount": "Safu {{count}}",
-      "rowCount_other": "Safu {{count}}",
-      "unclassified": "Simu {{count}} ilitumia modeli au muunganisho uliofutwa: haimo kwenye jumla.",
-      "unclassified_other": "Simu {{count}} zilitumia modeli au muunganisho uliofutwa: hazimo kwenye jumla.",
-      "cards": {
-        "callsSub": "Kwenye modeli zenye mgao, katika kipindi hiki",
-        "cacheWriteSub": "Sehemu ya tokeni za ingizo"
-      },
-      "chart": {
-        "titleHour": "Tokeni kwa saa (UTC)",
-        "titleDay": "Tokeni kwa siku (UTC)",
-        "unknown": "Miito isiyo na hesabu ya tokeni: {{count}}. Haimo kwenye chati; pengo linamaanisha hakuna kilichopimwa."
-      },
-      "onlyUnclassified": "Matumizi hayajulikani. Miito iliyotumia modeli au muunganisho uliofutwa: {{count}}."
-    },
     "record": {
       "back": "Kurudi",
       "title": "Simu maelezo",
@@ -3788,7 +3760,8 @@
         "sessionId": "Kitambulisho cha kipindi",
         "endUser": "Mtumiaji wa mwisho",
         "tags": "Tags",
-        "routedBy": "Imeelekezwa na"
+        "routedBy": "Imeelekezwa na",
+        "auxiliary": "Ombi la ziada"
       },
       "errorMessage": "Ujumbe wa hitilafu",
       "eventCount": "{{count}} tukio",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Mazungumzo yalihamia modeli nyingine ndani ya muda wa hifadhi.",
         "unknown": "haipatikani"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Kiainishi",
+        "title": "Kichwa",
+        "summary": "Muhtasari",
+        "other": "Mengine"
+      },
+      "badge": "La ziada: {{kind}}",
+      "badgeHint": "Shughuli ndogo ambazo kiteja cha programu hutuma kando ya kazi yako"
+    },
+    "quota": {
+      "title": "Matumizi ya modeli za mgawo",
+      "hint": "Tokeni za modeli za mgawo kwa saa ya UTC, kipanga njia na tokeni. Vichujio vya modeli na simu havitumiki.",
+      "loadFailed": "Matumizi ya mgawo hayakuweza kusomwa ({{error}}): thamani hazijulikani.",
+      "empty": "Hakuna simu kwa modeli za mgawo katika kipindi hiki.",
+      "alertThreshold": "Saa hii, kiwango {{tokens}}",
+      "alertUnknownCalls": "Simu {{count}} bila hesabu ya tokeni",
+      "alertUnknownCalls_other": "Simu {{count}} bila hesabu ya tokeni",
+      "state": {
+        "ok": "Chini ya kiwango",
+        "high": "Juu ya kiwango",
+        "unknown": "Haijulikani",
+        "off": "Imezimwa"
+      },
+      "table": {
+        "hour": "Saa (UTC)",
+        "router": "Kipanga njia",
+        "token": "Tokeni",
+        "noToken": "Hakuna tokeni",
+        "cacheRead": "Akiba iliyosomwa",
+        "cacheWrite": "Akiba iliyoandikwa"
+      },
+      "rowCount": "Safu {{count}}",
+      "rowCount_other": "Safu {{count}}",
+      "unclassified": "Simu {{count}} ilitumia modeli au muunganisho uliofutwa: haimo kwenye jumla.",
+      "unclassified_other": "Simu {{count}} zilitumia modeli au muunganisho uliofutwa: hazimo kwenye jumla.",
+      "cards": {
+        "callsSub": "Kwenye modeli zenye mgao, katika kipindi hiki",
+        "cacheWriteSub": "Sehemu ya tokeni za ingizo"
+      },
+      "chart": {
+        "titleHour": "Tokeni kwa saa (UTC)",
+        "titleDay": "Tokeni kwa siku (UTC)",
+        "unknown": "Miito isiyo na hesabu ya tokeni: {{count}}. Haimo kwenye chati; pengo linamaanisha hakuna kilichopimwa."
+      },
+      "onlyUnclassified": "Matumizi hayajulikani. Miito iliyotumia modeli au muunganisho uliofutwa: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "hapana",
       "policyStatus": {
         "failed": "imeshindwa",
-        "timeout": "muda umekwisha"
+        "timeout": "muda umekwisha",
+        "skipped": "imerukwa (ombi la ziada)"
       },
       "policyWeight": "uzani {{weight}}",
       "fallback": "Hakuna sera iliyojibu: ngazi kulingana na tokeni za ingizo ilitumika.",

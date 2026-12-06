@@ -591,22 +591,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL verlengd",
       "model": "Model",
-      "resolvedModel": "Opgelost naar",
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
-      "toolLoop": {
-        "task": "Vingerafdruk van de taak",
-        "kept": "De stap blijft bij {{model}}.",
-        "releasedNoMemory": "Geen model onthouden voor de taak (niets opgeslagen, of meer dan 1 uur ongebruikt): opnieuw gerouteerd.",
-        "releasedNotEligible": "{{model}} kan niet bedienen (verwijderd, of uitgesloten door privacy, veerkracht, limieten of het prijsplafond): opnieuw gerouteerd.",
-        "releasedNoAnchor": "Het gebruikersbericht dat de taak opent ontbreekt: er wordt niets onthouden.",
-        "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
-        "failedError": "{{model}} gaf een fout terug.",
-        "failedBudget": "{{model}} heeft zijn budget overschreden."
-      },
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
       "policyScores": "BELEIDSSCORES",
       "weight": "gewicht {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "model is in pauze"
       },
       "providerError": "Antwoord van de provider",
-      "compat": {
-        "title": "Redenering uitgeschakeld",
-        "reason": {
-          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
-          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
-        }
-      },
       "quota": {
         "sourceMeasured": "Gemeten door Routerly",
         "demotesTitle": "Modellen verplaatst als laatste",
@@ -799,6 +781,30 @@
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "auxiliary": {
+        "title": "Bijkomend verzoek",
+        "byHeader": "Door de client aangegeven met de header voor de verzoekklasse.",
+        "bySignature": "Herkend aan het begin van de systeemprompt.",
+        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd."
+      },
+      "resolvedModel": "Opgelost naar",
+      "toolLoop": {
+        "task": "Vingerafdruk van de taak",
+        "kept": "De stap blijft bij {{model}}.",
+        "releasedNoMemory": "Geen model onthouden voor de taak (niets opgeslagen, of meer dan 1 uur ongebruikt): opnieuw gerouteerd.",
+        "releasedNotEligible": "{{model}} kan niet bedienen (verwijderd, of uitgesloten door privacy, veerkracht, limieten of het prijsplafond): opnieuw gerouteerd.",
+        "releasedNoAnchor": "Het gebruikersbericht dat de taak opent ontbreekt: er wordt niets onthouden.",
+        "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
+        "failedError": "{{model}} gaf een fout terug.",
+        "failedBudget": "{{model}} heeft zijn budget overschreden."
+      },
+      "compat": {
+        "title": "Redenering uitgeschakeld",
+        "reason": {
+          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+        }
       },
       "optimizerCache": {
         "title": "Promptcache",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Elke sessie",
         "endUserPlaceholder": "Elke eindgebruiker",
         "tagPlaceholder": "key=value",
+        "accessory": "Bijkomende verzoeken",
+        "workOnly": "Alleen werk",
+        "accessoryOnly": "Alleen bijkomende",
         "cacheSwitch": "Modelwijziging",
         "cacheSwitchOn": "Alleen modelwijzigingen"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP-aanroepen hebben geen tokens of kosten: totalen en grafieken omvatten alleen modelaanroepen."
     },
-    "quota": {
-      "title": "Verbruik van quotamodellen",
-      "hint": "Tokens op quotamodellen per UTC-uur, router en token. Model- en aanroepfilters gelden hier niet.",
-      "loadFailed": "Quotaverbruik kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
-      "empty": "Geen aanroepen op quotamodellen in deze periode.",
-      "alertThreshold": "Dit uur, drempel {{tokens}}",
-      "alertUnknownCalls": "{{count}} aanroep zonder tokentelling",
-      "alertUnknownCalls_other": "{{count}} aanroepen zonder tokentelling",
-      "state": {
-        "ok": "Onder de drempel",
-        "high": "Boven de drempel",
-        "unknown": "Onbekend",
-        "off": "Uit"
-      },
-      "table": {
-        "hour": "Uur (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Geen token",
-        "cacheRead": "Cache gelezen",
-        "cacheWrite": "Cache geschreven"
-      },
-      "rowCount": "{{count}} rij",
-      "rowCount_other": "{{count}} rijen",
-      "unclassified": "{{count}} aanroep gebruikte een verwijderd model of verbinding: niet in de totalen.",
-      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen.",
-      "cards": {
-        "callsSub": "Op quotummodellen, in deze periode",
-        "cacheWriteSub": "Deel van de invoertokens"
-      },
-      "chart": {
-        "titleHour": "Tokens per uur (UTC)",
-        "titleDay": "Tokens per dag (UTC)",
-        "unknown": "Aanroepen zonder tokentelling: {{count}}. Ze staan niet in de grafiek; een gat betekent dat niets is gemeten."
-      },
-      "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
-    },
     "record": {
       "back": "Terug",
       "title": "Oproepdetail",
@@ -3788,7 +3760,8 @@
         "sessionId": "Sessie-ID",
         "endUser": "Eindgebruiker",
         "tags": "Tags",
-        "routedBy": "Gerouteerd door"
+        "routedBy": "Gerouteerd door",
+        "auxiliary": "Bijkomend verzoek"
       },
       "errorMessage": "Foutbericht",
       "eventCount": "{{count}} gebeurtenis",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Het gesprek ging binnen de levensduur van de cache naar een ander model.",
         "unknown": "n.v.t."
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificator",
+        "title": "Titel",
+        "summary": "Samenvatting",
+        "other": "Overig"
+      },
+      "badge": "Bijkomend: {{kind}}",
+      "badgeHint": "Huishoudelijke taken die een programmeerclient naast je werk verstuurt"
+    },
+    "quota": {
+      "title": "Verbruik van quotamodellen",
+      "hint": "Tokens op quotamodellen per UTC-uur, router en token. Model- en aanroepfilters gelden hier niet.",
+      "loadFailed": "Quotaverbruik kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
+      "empty": "Geen aanroepen op quotamodellen in deze periode.",
+      "alertThreshold": "Dit uur, drempel {{tokens}}",
+      "alertUnknownCalls": "{{count}} aanroep zonder tokentelling",
+      "alertUnknownCalls_other": "{{count}} aanroepen zonder tokentelling",
+      "state": {
+        "ok": "Onder de drempel",
+        "high": "Boven de drempel",
+        "unknown": "Onbekend",
+        "off": "Uit"
+      },
+      "table": {
+        "hour": "Uur (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Geen token",
+        "cacheRead": "Cache gelezen",
+        "cacheWrite": "Cache geschreven"
+      },
+      "rowCount": "{{count}} rij",
+      "rowCount_other": "{{count}} rijen",
+      "unclassified": "{{count}} aanroep gebruikte een verwijderd model of verbinding: niet in de totalen.",
+      "unclassified_other": "{{count}} aanroepen gebruikten een verwijderd model of verbinding: niet in de totalen.",
+      "cards": {
+        "callsSub": "Op quotummodellen, in deze periode",
+        "cacheWriteSub": "Deel van de invoertokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per uur (UTC)",
+        "titleDay": "Tokens per dag (UTC)",
+        "unknown": "Aanroepen zonder tokentelling: {{count}}. Ze staan niet in de grafiek; een gat betekent dat niets is gemeten."
+      },
+      "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nee",
       "policyStatus": {
         "failed": "mislukt",
-        "timeout": "time-out"
+        "timeout": "time-out",
+        "skipped": "overgeslagen (bijkomend verzoek)"
       },
       "policyWeight": "gewicht {{weight}}",
       "fallback": "Geen beleid heeft geantwoord: het niveau op basis van invoertokens is gebruikt.",

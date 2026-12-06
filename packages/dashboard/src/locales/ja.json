@@ -591,22 +591,11 @@
       "cacheHit": "キャッシュヒット",
       "ttlExtended": "TTL拡張",
       "model": "モデル",
-      "resolvedModel": "解決先",
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
-      "toolLoop": {
-        "task": "タスクのフィンガープリント",
-        "kept": "このステップは {{model}} のままです。",
-        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
-        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
-        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
-        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
-        "failedError": "{{model}} がエラーを返しました。",
-        "failedBudget": "{{model}} は予算を超えています。"
-      },
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "policyScores": "ポリシースコア",
       "weight": "重み{{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
-      "compat": {
-        "title": "推論をオフにしました",
-        "reason": {
-          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
-          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly による測定",
         "demotesTitle": "最後に移動したモデル",
@@ -799,6 +781,30 @@
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "auxiliary": {
+        "title": "付随リクエスト",
+        "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
+        "bySignature": "システムプロンプトの冒頭で認識しました。",
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
+      },
+      "resolvedModel": "解決先",
+      "toolLoop": {
+        "task": "タスクのフィンガープリント",
+        "kept": "このステップは {{model}} のままです。",
+        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
+        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
+        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
+        "failedError": "{{model}} がエラーを返しました。",
+        "failedBudget": "{{model}} は予算を超えています。"
+      },
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
       },
       "optimizerCache": {
         "title": "プロンプトキャッシュ",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "すべてのセッション",
         "endUserPlaceholder": "すべてのエンドユーザー",
         "tagPlaceholder": "key=value",
+        "accessory": "付随リクエスト",
+        "workOnly": "作業のみ",
+        "accessoryOnly": "付随のみ",
         "cacheSwitch": "モデル変更",
         "cacheSwitchOn": "モデル変更のみ"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
     },
-    "quota": {
-      "title": "クォータモデルの消費",
-      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
-      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
-      "empty": "この期間にクォータモデルへの呼び出しはありません。",
-      "alertThreshold": "この時間、しきい値 {{tokens}}",
-      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
-      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
-      "state": {
-        "ok": "しきい値未満",
-        "high": "しきい値超過",
-        "unknown": "不明",
-        "off": "オフ"
-      },
-      "table": {
-        "hour": "時間 (UTC)",
-        "router": "ルーター",
-        "token": "トークン",
-        "noToken": "トークンなし",
-        "cacheRead": "キャッシュ読み取り",
-        "cacheWrite": "キャッシュ書き込み"
-      },
-      "rowCount": "{{count}} 行",
-      "rowCount_other": "{{count}} 行",
-      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
-      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
-      "cards": {
-        "callsSub": "この期間のクォータモデル",
-        "cacheWriteSub": "入力トークンの一部"
-      },
-      "chart": {
-        "titleHour": "1 時間ごとのトークン (UTC)",
-        "titleDay": "1 日ごとのトークン (UTC)",
-        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
-      },
-      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
-    },
     "record": {
       "back": "戻る",
       "title": "呼び出し詳細",
@@ -3788,7 +3760,8 @@
         "sessionId": "セッションID",
         "endUser": "エンドユーザー",
         "tags": "Tags",
-        "routedBy": "ルーティング元"
+        "routedBy": "ルーティング元",
+        "auxiliary": "付随リクエスト"
       },
       "errorMessage": "エラーメッセージ",
       "eventCount": "{{count}}イベント",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
         "unknown": "該当なし"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分類器",
+        "title": "タイトル",
+        "summary": "要約",
+        "other": "その他"
+      },
+      "badge": "付随: {{kind}}",
+      "badgeHint": "コーディングクライアントが作業の合間に送る補助的な処理"
+    },
+    "quota": {
+      "title": "クォータモデルの消費",
+      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
+      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
+      "empty": "この期間にクォータモデルへの呼び出しはありません。",
+      "alertThreshold": "この時間、しきい値 {{tokens}}",
+      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
+      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
+      "state": {
+        "ok": "しきい値未満",
+        "high": "しきい値超過",
+        "unknown": "不明",
+        "off": "オフ"
+      },
+      "table": {
+        "hour": "時間 (UTC)",
+        "router": "ルーター",
+        "token": "トークン",
+        "noToken": "トークンなし",
+        "cacheRead": "キャッシュ読み取り",
+        "cacheWrite": "キャッシュ書き込み"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "cards": {
+        "callsSub": "この期間のクォータモデル",
+        "cacheWriteSub": "入力トークンの一部"
+      },
+      "chart": {
+        "titleHour": "1 時間ごとのトークン (UTC)",
+        "titleDay": "1 日ごとのトークン (UTC)",
+        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
+      },
+      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "いいえ",
       "policyStatus": {
         "failed": "失敗",
-        "timeout": "タイムアウト"
+        "timeout": "タイムアウト",
+        "skipped": "スキップ（付随リクエスト）"
       },
       "policyWeight": "重み {{weight}}",
       "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",

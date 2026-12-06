@@ -591,22 +591,11 @@
       "cacheHit": "HURTIGLAGRINGSTREFF",
       "ttlExtended": "TTL forlenget",
       "model": "Modell",
-      "resolvedModel": "Løst til",
       "similarity": "Likhet",
       "embedding": "Innbygging",
       "cacheMiss": "HURTIGLAGRINGSBRIST",
       "excludedByLimits": "EKSKLUDERT AV GRENSER",
       "finalRanking": "SLUTTRANGERING",
-      "toolLoop": {
-        "task": "Oppgavens fingeravtrykk",
-        "kept": "Trinnet blir på {{model}}.",
-        "releasedNoMemory": "Ingen modell husket for oppgaven (ingenting lagret, eller ubrukt i over 1 time): rutet på nytt.",
-        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller utelukket av personvern, robusthet, grenser eller pristaket): rutet på nytt.",
-        "releasedNoAnchor": "Brukermeldingen som åpner oppgaven mangler: ingenting huskes.",
-        "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
-        "failedError": "{{model}} returnerte en feil.",
-        "failedBudget": "{{model}} har overskredet budsjettet sitt."
-      },
       "noRankingData": "Ingen rangeringsdata (posten kan være ødelagt eller fra eldre versjon)",
       "policyScores": "POLICYPOENGSUM",
       "weight": "vekt {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "modellen er i pause"
       },
       "providerError": "Leverandørens svar",
-      "compat": {
-        "title": "Resonnering av",
-        "reason": {
-          "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
-          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
-        }
-      },
       "quota": {
         "sourceMeasured": "Målt av Routerly",
         "demotesTitle": "Modeller flyttet sist",
@@ -799,6 +781,30 @@
         "routerResponse": "Routerrespons",
         "modelRequest": "Modellforespørsel",
         "modelResponse": "Modellrespons"
+      },
+      "auxiliary": {
+        "title": "Hjelpeforespørsel",
+        "byHeader": "Oppgitt av klienten i headeren for forespørselsklasse.",
+        "bySignature": "Gjenkjent på starten av systemprompten.",
+        "semanticSkipped": "Ble ikke kjørt: teksten i en hjelpeforespørsel sendes ikke til noen modell."
+      },
+      "resolvedModel": "Løst til",
+      "toolLoop": {
+        "task": "Oppgavens fingeravtrykk",
+        "kept": "Trinnet blir på {{model}}.",
+        "releasedNoMemory": "Ingen modell husket for oppgaven (ingenting lagret, eller ubrukt i over 1 time): rutet på nytt.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller utelukket av personvern, robusthet, grenser eller pristaket): rutet på nytt.",
+        "releasedNoAnchor": "Brukermeldingen som åpner oppgaven mangler: ingenting huskes.",
+        "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
+        "failedError": "{{model}} returnerte en feil.",
+        "failedBudget": "{{model}} har overskredet budsjettet sitt."
+      },
+      "compat": {
+        "title": "Resonnering av",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
+          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
+        }
       },
       "optimizerCache": {
         "title": "Ledetekstbuffer",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Hvilken som helst økt",
         "endUserPlaceholder": "Hvilken som helst sluttbruker",
         "tagPlaceholder": "key=value",
+        "accessory": "Hjelpeforespørsler",
+        "workOnly": "Kun arbeid",
+        "accessoryOnly": "Kun hjelpeforespørsler",
         "cacheSwitch": "Modellendring",
         "cacheSwitchOn": "Bare modellendringer"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP-kall har verken tokens eller kostnad: summer og diagrammer dekker bare modellkall."
     },
-    "quota": {
-      "title": "Forbruk av kvotemodeller",
-      "hint": "Tokens på kvotemodeller per UTC-time, ruter og token. Modell- og kallfiltre gjelder ikke.",
-      "loadFailed": "Kvoteforbruket kunne ikke leses ({{error}}): verdiene er ukjente.",
-      "empty": "Ingen kall til kvotemodeller i denne perioden.",
-      "alertThreshold": "Denne timen, terskel {{tokens}}",
-      "alertUnknownCalls": "{{count}} kall uten tokentelling",
-      "alertUnknownCalls_other": "{{count}} kall uten tokentelling",
-      "state": {
-        "ok": "Under terskelen",
-        "high": "Over terskelen",
-        "unknown": "Ukjent",
-        "off": "Av"
-      },
-      "table": {
-        "hour": "Time (UTC)",
-        "router": "Ruter",
-        "token": "Token",
-        "noToken": "Ingen token",
-        "cacheRead": "Cache lest",
-        "cacheWrite": "Cache skrevet"
-      },
-      "rowCount": "{{count}} rad",
-      "rowCount_other": "{{count}} rader",
-      "unclassified": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
-      "unclassified_other": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
-      "cards": {
-        "callsSub": "På kvotemodeller, i dette tidsrommet",
-        "cacheWriteSub": "Del av inndatatokenene"
-      },
-      "chart": {
-        "titleHour": "Tokener per time (UTC)",
-        "titleDay": "Tokener per dag (UTC)",
-        "unknown": "Kall uten tokentelling: {{count}}. De er ikke med i diagrammet; et hull betyr at ingenting ble målt."
-      },
-      "onlyUnclassified": "Forbruket er ukjent. Kall som brukte en slettet modell eller tilkobling: {{count}}."
-    },
     "record": {
       "back": "Tilbake",
       "title": "Anropdetalj",
@@ -3788,7 +3760,8 @@
         "sessionId": "Økt-ID",
         "endUser": "Sluttbruker",
         "tags": "Tags",
-        "routedBy": "Rutet av"
+        "routedBy": "Rutet av",
+        "auxiliary": "Hjelpeforespørsel"
       },
       "errorMessage": "Feilmelding",
       "eventCount": "{{count}} hendelse",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Samtalen gikk over til en annen modell innenfor hurtigbufferens levetid.",
         "unknown": "ikke tilgjengelig"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifiserer",
+        "title": "Tittel",
+        "summary": "Sammendrag",
+        "other": "Annet"
+      },
+      "badge": "Hjelpeforespørsel: {{kind}}",
+      "badgeHint": "Småoppgaver som en kodeklient sender ved siden av arbeidet ditt"
+    },
+    "quota": {
+      "title": "Forbruk av kvotemodeller",
+      "hint": "Tokens på kvotemodeller per UTC-time, ruter og token. Modell- og kallfiltre gjelder ikke.",
+      "loadFailed": "Kvoteforbruket kunne ikke leses ({{error}}): verdiene er ukjente.",
+      "empty": "Ingen kall til kvotemodeller i denne perioden.",
+      "alertThreshold": "Denne timen, terskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} kall uten tokentelling",
+      "alertUnknownCalls_other": "{{count}} kall uten tokentelling",
+      "state": {
+        "ok": "Under terskelen",
+        "high": "Over terskelen",
+        "unknown": "Ukjent",
+        "off": "Av"
+      },
+      "table": {
+        "hour": "Time (UTC)",
+        "router": "Ruter",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache lest",
+        "cacheWrite": "Cache skrevet"
+      },
+      "rowCount": "{{count}} rad",
+      "rowCount_other": "{{count}} rader",
+      "unclassified": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
+      "unclassified_other": "{{count}} kall brukte en slettet modell eller tilkobling: ikke i summene.",
+      "cards": {
+        "callsSub": "På kvotemodeller, i dette tidsrommet",
+        "cacheWriteSub": "Del av inndatatokenene"
+      },
+      "chart": {
+        "titleHour": "Tokener per time (UTC)",
+        "titleDay": "Tokener per dag (UTC)",
+        "unknown": "Kall uten tokentelling: {{count}}. De er ikke med i diagrammet; et hull betyr at ingenting ble målt."
+      },
+      "onlyUnclassified": "Forbruket er ukjent. Kall som brukte en slettet modell eller tilkobling: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nei",
       "policyStatus": {
         "failed": "feilet",
-        "timeout": "tidsavbrutt"
+        "timeout": "tidsavbrutt",
+        "skipped": "hoppet over (hjelpeforespørsel)"
       },
       "policyWeight": "vekt {{weight}}",
       "fallback": "Ingen regel svarte: nivået basert på inndata-tokens ble brukt.",

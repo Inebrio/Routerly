@@ -446,6 +446,24 @@ describe('usageSummaryTool', () => {
     expect(usageSummaryTool.requires.key).toBe('usage.tracker')
   })
 
+  it('narrows by accessory kind and counts the kinds of the whole window (ROUT-1110)', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, cost: 2, inputTokens: 20, outputTokens: 2, auxiliary: 'classifier' },
+      { routerId: 'proj-1', timestamp: at, cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
+      { routerId: 'proj-2', timestamp: at, cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
+    ] as never)
+    const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, noApi)).content[0] as { text: string }).text)
+    for (const [auxiliary, count, cost] of [[undefined, 3, 7], ['only', 2, 6], ['exclude', 1, 1], ['title', 1, 4]] as const) {
+      const out = await read(auxiliary ? { auxiliary } : {})
+      expect([out.count, out.cost, out.byAuxiliary]).toEqual([count, cost, { classifier: 1, title: 1 }])
+    }
+    const bad = await usageSummaryTool.handler({ auxiliary: 'nope' }, authCtx, noApi)
+    expect(bad.isError).toBe(true)
+    expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
     const fixture = [
@@ -465,6 +483,7 @@ describe('usageSummaryTool', () => {
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       routerId: 'proj-1',
       windowHours: 24,
+      byAuxiliary: {},
       count: 2,
       cost: 0.75,
       inputTokens: 150,

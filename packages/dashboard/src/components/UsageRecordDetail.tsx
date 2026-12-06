@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { policyWord, traceWord } from '../utils/traceWords';
 import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel } from '@routerly/shared';
+import { AuxiliaryBadge } from './AuxiliaryBadge';
 import type { Router, UsageRecord } from '../api';
 import { tokenLabel } from '../utils/tokenLabel';
 import { TraceLog } from './TraceLog';
@@ -69,6 +70,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           />
           {/* Records written before requestType existed were all chat calls. */}
           <Field label={t('usage.record.fields.requestType')} value={requestTypeLabel(record.requestType ?? 'chat')} />
+          {record.auxiliary && <Field label={t('usage.record.fields.auxiliary')} value={<AuxiliaryBadge kind={record.auxiliary} />} />}
         </div>
       </div>
 

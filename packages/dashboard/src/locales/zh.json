@@ -591,22 +591,11 @@
       "cacheHit": "缓存命中",
       "ttlExtended": "TTL延长",
       "model": "模型",
-      "resolvedModel": "解析为",
       "similarity": "相似性",
       "embedding": "嵌入",
       "cacheMiss": "缓存未命中",
       "excludedByLimits": "被限制排除",
       "finalRanking": "最终排名",
-      "toolLoop": {
-        "task": "任务指纹",
-        "kept": "该步骤继续使用 {{model}}。",
-        "releasedNoMemory": "该任务没有记住的模型（未保存，或超过 1 小时未使用）：已重新路由。",
-        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性、限额或价格上限被排除）：已重新路由。",
-        "releasedNoAnchor": "缺少开启任务的用户消息：不会记住任何内容。",
-        "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
-        "failedError": "{{model}} 返回了错误。",
-        "failedBudget": "{{model}} 已超出预算。"
-      },
       "noRankingData": "无排名数据(记录可能损坏或来自较早版本)",
       "policyScores": "策略分数",
       "weight": "权重 {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "模型冷却中"
       },
       "providerError": "提供商的回答",
-      "compat": {
-        "title": "已关闭推理",
-        "reason": {
-          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
-          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
-        }
-      },
       "quota": {
         "sourceMeasured": "由 Routerly 测量",
         "demotesTitle": "移至末尾的模型",
@@ -799,6 +781,30 @@
         "routerResponse": "路由器响应",
         "modelRequest": "模型请求",
         "modelResponse": "模型响应"
+      },
+      "auxiliary": {
+        "title": "辅助请求",
+        "byHeader": "由客户端通过请求类别标头声明。",
+        "bySignature": "根据其系统提示词的开头识别。",
+        "semanticSkipped": "未运行：辅助请求的文本不会发送给任何模型。"
+      },
+      "resolvedModel": "解析为",
+      "toolLoop": {
+        "task": "任务指纹",
+        "kept": "该步骤继续使用 {{model}}。",
+        "releasedNoMemory": "该任务没有记住的模型（未保存，或超过 1 小时未使用）：已重新路由。",
+        "releasedNotEligible": "{{model}} 无法提供服务（已删除，或因隐私、弹性、限额或价格上限被排除）：已重新路由。",
+        "releasedNoAnchor": "缺少开启任务的用户消息：不会记住任何内容。",
+        "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
+        "failedError": "{{model}} 返回了错误。",
+        "failedBudget": "{{model}} 已超出预算。"
+      },
+      "compat": {
+        "title": "已关闭推理",
+        "reason": {
+          "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+        }
       },
       "optimizerCache": {
         "title": "提示缓存",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "任意会话",
         "endUserPlaceholder": "任意终端用户",
         "tagPlaceholder": "key=value",
+        "accessory": "辅助请求",
+        "workOnly": "仅工作请求",
+        "accessoryOnly": "仅辅助请求",
         "cacheSwitch": "模型切换",
         "cacheSwitchOn": "仅模型切换"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP 调用没有令牌和费用：合计与图表仅统计模型调用。"
     },
-    "quota": {
-      "title": "配额模型消耗",
-      "hint": "按 UTC 小时、路由器和令牌统计配额模型的令牌。模型和调用筛选不适用。",
-      "loadFailed": "无法读取配额消耗（{{error}}）：数值未知。",
-      "empty": "此时间段内没有配额模型调用。",
-      "alertThreshold": "本小时，阈值 {{tokens}}",
-      "alertUnknownCalls": "{{count}} 次调用没有令牌计数",
-      "alertUnknownCalls_other": "{{count}} 次调用没有令牌计数",
-      "state": {
-        "ok": "低于阈值",
-        "high": "超过阈值",
-        "unknown": "未知",
-        "off": "关闭"
-      },
-      "table": {
-        "hour": "小时（UTC）",
-        "router": "路由器",
-        "token": "令牌",
-        "noToken": "无令牌",
-        "cacheRead": "缓存读取",
-        "cacheWrite": "缓存写入"
-      },
-      "rowCount": "{{count}} 行",
-      "rowCount_other": "{{count}} 行",
-      "unclassified": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
-      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
-      "cards": {
-        "callsSub": "配额模型，本时间范围",
-        "cacheWriteSub": "输入令牌的一部分"
-      },
-      "chart": {
-        "titleHour": "每小时令牌数（UTC）",
-        "titleDay": "每日令牌数（UTC）",
-        "unknown": "没有令牌计数的调用：{{count}}。它们不在图表中；空缺表示未测得任何数据。"
-      },
-      "onlyUnclassified": "消耗量未知。使用了已删除模型或连接的调用：{{count}}。"
-    },
     "record": {
       "back": "返回",
       "title": "调用详情",
@@ -3788,7 +3760,8 @@
         "sessionId": "会话 ID",
         "endUser": "终端用户",
         "tags": "Tags",
-        "routedBy": "路由方式"
+        "routedBy": "路由方式",
+        "auxiliary": "辅助请求"
       },
       "errorMessage": "错误消息",
       "eventCount": "{{count}} 个事件",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "会话在缓存有效期内切换到了另一个模型。",
         "unknown": "不可用"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分类器",
+        "title": "标题",
+        "summary": "摘要",
+        "other": "其他"
+      },
+      "badge": "辅助：{{kind}}",
+      "badgeHint": "编程客户端在您的工作之外发送的辅助性任务"
+    },
+    "quota": {
+      "title": "配额模型消耗",
+      "hint": "按 UTC 小时、路由器和令牌统计配额模型的令牌。模型和调用筛选不适用。",
+      "loadFailed": "无法读取配额消耗（{{error}}）：数值未知。",
+      "empty": "此时间段内没有配额模型调用。",
+      "alertThreshold": "本小时，阈值 {{tokens}}",
+      "alertUnknownCalls": "{{count}} 次调用没有令牌计数",
+      "alertUnknownCalls_other": "{{count}} 次调用没有令牌计数",
+      "state": {
+        "ok": "低于阈值",
+        "high": "超过阈值",
+        "unknown": "未知",
+        "off": "关闭"
+      },
+      "table": {
+        "hour": "小时（UTC）",
+        "router": "路由器",
+        "token": "令牌",
+        "noToken": "无令牌",
+        "cacheRead": "缓存读取",
+        "cacheWrite": "缓存写入"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "unclassified_other": "{{count}} 次调用使用了已删除的模型或连接：不计入总和。",
+      "cards": {
+        "callsSub": "配额模型，本时间范围",
+        "cacheWriteSub": "输入令牌的一部分"
+      },
+      "chart": {
+        "titleHour": "每小时令牌数（UTC）",
+        "titleDay": "每日令牌数（UTC）",
+        "unknown": "没有令牌计数的调用：{{count}}。它们不在图表中；空缺表示未测得任何数据。"
+      },
+      "onlyUnclassified": "消耗量未知。使用了已删除模型或连接的调用：{{count}}。"
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "否",
       "policyStatus": {
         "failed": "失败",
-        "timeout": "超时"
+        "timeout": "超时",
+        "skipped": "已跳过（辅助请求）"
       },
       "policyWeight": "权重 {{weight}}",
       "fallback": "没有策略给出答案：使用了基于输入令牌的层级。",

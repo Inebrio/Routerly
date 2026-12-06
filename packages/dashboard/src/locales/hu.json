@@ -591,22 +591,11 @@
       "cacheHit": "GYORSÍTÓTÁR TALÁLAT",
       "ttlExtended": "TTL kiterjesztve",
       "model": "Modell",
-      "resolvedModel": "Feloldva erre",
       "similarity": "Hasonlóság",
       "embedding": "Beágyazás",
       "cacheMiss": "GYORSÍTÓTÁR HIÁNYZÁS",
       "excludedByLimits": "KIZÁRT KORLÁTOK MIATT",
       "finalRanking": "VÉGSŐ RANGSOR",
-      "toolLoop": {
-        "task": "A feladat ujjlenyomata",
-        "kept": "A lépés ennél a modellnél marad: {{model}}.",
-        "releasedNoMemory": "A feladathoz nincs megjegyzett modell (nem történt mentés, vagy több mint 1 órája nem használták): újra útválasztva.",
-        "releasedNotEligible": "{{model}} nem tud kiszolgálni (eltávolítva, vagy adatvédelem, ellenálló képesség, korlátok vagy az árplafon miatt kizárva): újra útválasztva.",
-        "releasedNoAnchor": "Hiányzik a feladatot megnyitó felhasználói üzenet: semmi sem kerül megjegyzésre.",
-        "fallback": "{{pinned}} sikertelen volt; {{served}} válaszolt, és nála marad a feladat.",
-        "failedError": "{{model}} hibát adott vissza.",
-        "failedBudget": "{{model}} túllépte a költségkeretét."
-      },
       "noRankingData": "Nincs rangsorerdeti adat (a rekord megsérült vagy régebbi verzióból származhat)",
       "policyScores": "SZABÁLYZAT PONTSZÁMOK",
       "weight": "súly {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "a modell szünetel"
       },
       "providerError": "A szolgáltató válasza",
-      "compat": {
-        "title": "Gondolkodás kikapcsolva",
-        "reason": {
-          "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
-          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
-        }
-      },
       "quota": {
         "sourceMeasured": "Mérve a Routerly által",
         "demotesTitle": "Modellek utolsó helyre kerültek",
@@ -799,6 +781,30 @@
         "routerResponse": "Router-válasz",
         "modelRequest": "Modellkérés",
         "modelResponse": "Modellválasz"
+      },
+      "auxiliary": {
+        "title": "Kiegészítő kérés",
+        "byHeader": "A kliens a kérésosztály fejlécében jelezte.",
+        "bySignature": "A rendszerprompt eleje alapján felismerve.",
+        "semanticSkipped": "Nem futott: a kiegészítő kérés szövege nem kerül modellhez."
+      },
+      "resolvedModel": "Feloldva erre",
+      "toolLoop": {
+        "task": "A feladat ujjlenyomata",
+        "kept": "A lépés ennél a modellnél marad: {{model}}.",
+        "releasedNoMemory": "A feladathoz nincs megjegyzett modell (nem történt mentés, vagy több mint 1 órája nem használták): újra útválasztva.",
+        "releasedNotEligible": "{{model}} nem tud kiszolgálni (eltávolítva, vagy adatvédelem, ellenálló képesség, korlátok vagy az árplafon miatt kizárva): újra útválasztva.",
+        "releasedNoAnchor": "Hiányzik a feladatot megnyitó felhasználói üzenet: semmi sem kerül megjegyzésre.",
+        "fallback": "{{pinned}} sikertelen volt; {{served}} válaszolt, és nála marad a feladat.",
+        "failedError": "{{model}} hibát adott vissza.",
+        "failedBudget": "{{model}} túllépte a költségkeretét."
+      },
+      "compat": {
+        "title": "Gondolkodás kikapcsolva",
+        "reason": {
+          "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
+          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
+        }
       },
       "optimizerCache": {
         "title": "Prompt-gyorsítótár",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Bármely munkamenet",
         "endUserPlaceholder": "Bármely végfelhasználó",
         "tagPlaceholder": "key=value",
+        "accessory": "Kiegészítő kérések",
+        "workOnly": "Csak munka",
+        "accessoryOnly": "Csak kiegészítők",
         "cacheSwitch": "Modellváltás",
         "cacheSwitchOn": "Csak modellváltások"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Az MCP-hívásoknak nincs tokenjük és költségük: az összesítések és grafikonok csak a modellhívásokat tartalmazzák."
     },
-    "quota": {
-      "title": "Kvótás modellek fogyasztása",
-      "hint": "Kvótás modellek tokenjei UTC-óránként, routerenként és tokenenként. A modell- és hívásszűrők itt nem érvényesek.",
-      "loadFailed": "A kvótafogyasztás nem olvasható ({{error}}): az értékek ismeretlenek.",
-      "empty": "Nincs hívás kvótás modellekre ebben az időszakban.",
-      "alertThreshold": "Ez az óra, küszöb {{tokens}}",
-      "alertUnknownCalls": "{{count}} hívás tokenszám nélkül",
-      "alertUnknownCalls_other": "{{count}} hívás tokenszám nélkül",
-      "state": {
-        "ok": "Küszöb alatt",
-        "high": "Küszöb felett",
-        "unknown": "Ismeretlen",
-        "off": "Ki"
-      },
-      "table": {
-        "hour": "Óra (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Nincs token",
-        "cacheRead": "Gyorsítótár olvasás",
-        "cacheWrite": "Gyorsítótár írás"
-      },
-      "rowCount": "{{count}} sor",
-      "rowCount_other": "{{count}} sor",
-      "unclassified": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincs az összegekben.",
-      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben.",
-      "cards": {
-        "callsSub": "Kvótás modelleken, ebben az időszakban",
-        "cacheWriteSub": "A bemeneti tokenek része"
-      },
-      "chart": {
-        "titleHour": "Tokenek óránként (UTC)",
-        "titleDay": "Tokenek naponta (UTC)",
-        "unknown": "Tokenszám nélküli hívások: {{count}}. Nem szerepelnek a diagramon; a hézag azt jelenti, hogy semmit sem mértek."
-      },
-      "onlyUnclassified": "A fogyasztás ismeretlen. Törölt modellt vagy kapcsolatot használó hívások: {{count}}."
-    },
     "record": {
       "back": "Vissza",
       "title": "Hívás részlete",
@@ -3788,7 +3760,8 @@
         "sessionId": "Munkamenet-azonosító",
         "endUser": "Végfelhasználó",
         "tags": "Tags",
-        "routedBy": "Irányította"
+        "routedBy": "Irányította",
+        "auxiliary": "Kiegészítő kérés"
       },
       "errorMessage": "Hibaüzenet",
       "eventCount": "{{count}} esemény",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "A beszélgetés a gyorsítótár élettartamán belül másik modellre került.",
         "unknown": "nincs adat"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Osztályozó",
+        "title": "Cím",
+        "summary": "Összefoglaló",
+        "other": "Egyéb"
+      },
+      "badge": "Kiegészítő: {{kind}}",
+      "badgeHint": "Háttérfeladatok, amelyeket egy programozói kliens a munkád mellett küld"
+    },
+    "quota": {
+      "title": "Kvótás modellek fogyasztása",
+      "hint": "Kvótás modellek tokenjei UTC-óránként, routerenként és tokenenként. A modell- és hívásszűrők itt nem érvényesek.",
+      "loadFailed": "A kvótafogyasztás nem olvasható ({{error}}): az értékek ismeretlenek.",
+      "empty": "Nincs hívás kvótás modellekre ebben az időszakban.",
+      "alertThreshold": "Ez az óra, küszöb {{tokens}}",
+      "alertUnknownCalls": "{{count}} hívás tokenszám nélkül",
+      "alertUnknownCalls_other": "{{count}} hívás tokenszám nélkül",
+      "state": {
+        "ok": "Küszöb alatt",
+        "high": "Küszöb felett",
+        "unknown": "Ismeretlen",
+        "off": "Ki"
+      },
+      "table": {
+        "hour": "Óra (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Nincs token",
+        "cacheRead": "Gyorsítótár olvasás",
+        "cacheWrite": "Gyorsítótár írás"
+      },
+      "rowCount": "{{count}} sor",
+      "rowCount_other": "{{count}} sor",
+      "unclassified": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincs az összegekben.",
+      "unclassified_other": "{{count}} hívás törölt modellt vagy kapcsolatot használt: nincsenek az összegekben.",
+      "cards": {
+        "callsSub": "Kvótás modelleken, ebben az időszakban",
+        "cacheWriteSub": "A bemeneti tokenek része"
+      },
+      "chart": {
+        "titleHour": "Tokenek óránként (UTC)",
+        "titleDay": "Tokenek naponta (UTC)",
+        "unknown": "Tokenszám nélküli hívások: {{count}}. Nem szerepelnek a diagramon; a hézag azt jelenti, hogy semmit sem mértek."
+      },
+      "onlyUnclassified": "A fogyasztás ismeretlen. Törölt modellt vagy kapcsolatot használó hívások: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nem",
       "policyStatus": {
         "failed": "sikertelen",
-        "timeout": "időtúllépés"
+        "timeout": "időtúllépés",
+        "skipped": "kihagyva (kiegészítő kérés)"
       },
       "policyWeight": "súly {{weight}}",
       "fallback": "Egy irányelv sem válaszolt: a bemeneti-token szerinti szintet használtuk.",

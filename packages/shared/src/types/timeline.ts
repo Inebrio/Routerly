@@ -4,7 +4,7 @@
 // usage.ndjson, so Usage totals are untouched.
 
 import type { CacheSwitchStat, CallOutcome, TraceEntry } from './config.js';
-import type { RequestType } from './usage.js';
+import type { AuxiliaryKind, RequestType } from './usage.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
 export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
@@ -93,6 +93,8 @@ export interface TimelineGroup {
   endUserId?: string;
   userId?: string;
   outcome: CallOutcome | ActivityOutcome;
+  /** Kind of an accessory request (`UsageRecord.auxiliary`); absent = work. */
+  auxiliary?: AuxiliaryKind;
   /** Number of completion attempts */
   attempts: number;
   /** attempts > 1 */
@@ -118,6 +120,8 @@ export interface TimelineGroup {
 export interface InFlightRequest {
   traceId: string;
   routerId?: string;
+  /** Kind of an accessory request, known at ingress. */
+  auxiliary?: AuxiliaryKind;
   /** Ingress time, ISO */
   timestamp: string;
   elapsedMs: number;

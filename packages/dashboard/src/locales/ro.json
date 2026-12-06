@@ -591,22 +591,11 @@
       "cacheHit": "LOVITURĂ CACHE",
       "ttlExtended": "TTL extins",
       "model": "Model",
-      "resolvedModel": "Rezolvat la",
       "similarity": "Similitudine",
       "embedding": "Încorporare",
       "cacheMiss": "LIPSĂ CACHE",
       "excludedByLimits": "EXCLUS DE LIMITE",
       "finalRanking": "CLASARE FINALĂ",
-      "toolLoop": {
-        "task": "Amprenta sarcinii",
-        "kept": "Pasul rămâne pe {{model}}.",
-        "releasedNoMemory": "Niciun model memorat pentru sarcină (nimic salvat sau nefolosit de peste 1 oră): rutat din nou.",
-        "releasedNotEligible": "{{model}} nu poate răspunde (eliminat sau exclus de confidențialitate, reziliență, limite ori plafonul de preț): rutat din nou.",
-        "releasedNoAnchor": "Lipsește mesajul utilizatorului care deschide sarcina: nu se memorează nimic.",
-        "fallback": "{{pinned}} a eșuat; {{served}} a răspuns și păstrează sarcina.",
-        "failedError": "{{model}} a returnat o eroare.",
-        "failedBudget": "{{model}} și-a depășit bugetul."
-      },
       "noRankingData": "Niciun date de clasare (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "policyScores": "SCORURI POLITICE",
       "weight": "greutate {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "modelul este în pauză"
       },
       "providerError": "Răspunsul furnizorului",
-      "compat": {
-        "title": "Raționamentul este dezactivat",
-        "reason": {
-          "missing_reasoning": "O tură anterioară cu apeluri de unelte nu are raționament de trimis înapoi, deci modul de raționament este dezactivat pentru acest apel.",
-          "upstream_400_retry": "Furnizorul a refuzat cererea din cauza raționamentului lipsă: apelul a fost reluat o dată cu modul de raționament dezactivat."
-        }
-      },
       "quota": {
         "sourceMeasured": "Măsurat de Routerly",
         "demotesTitle": "Modelele mutate ca ultimele",
@@ -799,6 +781,30 @@
         "routerResponse": "Răspuns de la router",
         "modelRequest": "Cerere către model",
         "modelResponse": "Răspuns de la model"
+      },
+      "auxiliary": {
+        "title": "Cerere accesorie",
+        "byHeader": "Declarată de client prin antetul clasei de cerere.",
+        "bySignature": "Recunoscută după începutul promptului de sistem.",
+        "semanticSkipped": "Nu a rulat: textul unei cereri accesorii nu este trimis niciunui model."
+      },
+      "resolvedModel": "Rezolvat la",
+      "toolLoop": {
+        "task": "Amprenta sarcinii",
+        "kept": "Pasul rămâne pe {{model}}.",
+        "releasedNoMemory": "Niciun model memorat pentru sarcină (nimic salvat sau nefolosit de peste 1 oră): rutat din nou.",
+        "releasedNotEligible": "{{model}} nu poate răspunde (eliminat sau exclus de confidențialitate, reziliență, limite ori plafonul de preț): rutat din nou.",
+        "releasedNoAnchor": "Lipsește mesajul utilizatorului care deschide sarcina: nu se memorează nimic.",
+        "fallback": "{{pinned}} a eșuat; {{served}} a răspuns și păstrează sarcina.",
+        "failedError": "{{model}} a returnat o eroare.",
+        "failedBudget": "{{model}} și-a depășit bugetul."
+      },
+      "compat": {
+        "title": "Raționamentul este dezactivat",
+        "reason": {
+          "missing_reasoning": "O tură anterioară cu apeluri de unelte nu are raționament de trimis înapoi, deci modul de raționament este dezactivat pentru acest apel.",
+          "upstream_400_retry": "Furnizorul a refuzat cererea din cauza raționamentului lipsă: apelul a fost reluat o dată cu modul de raționament dezactivat."
+        }
       },
       "optimizerCache": {
         "title": "Memoria cache de prompt",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Orice sesiune",
         "endUserPlaceholder": "Orice utilizator final",
         "tagPlaceholder": "key=value",
+        "accessory": "Cereri accesorii",
+        "workOnly": "Doar lucru",
+        "accessoryOnly": "Doar accesorii",
         "cacheSwitch": "Schimbare de model",
         "cacheSwitchOn": "Doar schimbările de model"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Apelurile MCP nu au tokeni și nici cost: totalurile și graficele includ doar apelurile către modele."
     },
-    "quota": {
-      "title": "Consumul modelelor cu cotă",
-      "hint": "Tokeni pe modele cu cotă pe oră UTC, router și token. Filtrele de model și apel nu se aplică.",
-      "loadFailed": "Consumul de cotă nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
-      "empty": "Niciun apel la modele cu cotă în această perioadă.",
-      "alertThreshold": "Ora aceasta, prag {{tokens}}",
-      "alertUnknownCalls": "{{count}} apel fără număr de tokeni",
-      "alertUnknownCalls_other": "{{count}} apeluri fără număr de tokeni",
-      "state": {
-        "ok": "Sub prag",
-        "high": "Peste prag",
-        "unknown": "Necunoscut",
-        "off": "Oprit"
-      },
-      "table": {
-        "hour": "Oră (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Fără token",
-        "cacheRead": "Cache citit",
-        "cacheWrite": "Cache scris"
-      },
-      "rowCount": "{{count}} rând",
-      "rowCount_other": "{{count}} rânduri",
-      "unclassified": "{{count}} apel a folosit un model sau o conexiune șterse: nu este în sume.",
-      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume.",
-      "cards": {
-        "callsSub": "Pe modelele cu cotă, în acest interval",
-        "cacheWriteSub": "Parte din tokenurile de intrare"
-      },
-      "chart": {
-        "titleHour": "Tokenuri pe oră (UTC)",
-        "titleDay": "Tokenuri pe zi (UTC)",
-        "unknown": "Apeluri fără numărare de tokenuri: {{count}}. Nu apar în grafic; un gol înseamnă că nu s-a măsurat nimic."
-      },
-      "onlyUnclassified": "Consum necunoscut. Apeluri care au folosit un model sau o conexiune șterse: {{count}}."
-    },
     "record": {
       "back": "Înapoi",
       "title": "Detaliu apel",
@@ -3788,7 +3760,8 @@
         "sessionId": "ID sesiune",
         "endUser": "Utilizator final",
         "tags": "Tags",
-        "routedBy": "Direcționat de"
+        "routedBy": "Direcționat de",
+        "auxiliary": "Cerere accesorie"
       },
       "errorMessage": "Mesaj eroare",
       "eventCount": "{{count}} eveniment",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Conversația a trecut pe alt model în durata de viață a cache-ului.",
         "unknown": "n/a"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Clasificator",
+        "title": "Titlu",
+        "summary": "Rezumat",
+        "other": "Altele"
+      },
+      "badge": "Accesorie: {{kind}}",
+      "badgeHint": "Sarcini auxiliare pe care un client de programare le trimite pe lângă lucrul tău"
+    },
+    "quota": {
+      "title": "Consumul modelelor cu cotă",
+      "hint": "Tokeni pe modele cu cotă pe oră UTC, router și token. Filtrele de model și apel nu se aplică.",
+      "loadFailed": "Consumul de cotă nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
+      "empty": "Niciun apel la modele cu cotă în această perioadă.",
+      "alertThreshold": "Ora aceasta, prag {{tokens}}",
+      "alertUnknownCalls": "{{count}} apel fără număr de tokeni",
+      "alertUnknownCalls_other": "{{count}} apeluri fără număr de tokeni",
+      "state": {
+        "ok": "Sub prag",
+        "high": "Peste prag",
+        "unknown": "Necunoscut",
+        "off": "Oprit"
+      },
+      "table": {
+        "hour": "Oră (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Fără token",
+        "cacheRead": "Cache citit",
+        "cacheWrite": "Cache scris"
+      },
+      "rowCount": "{{count}} rând",
+      "rowCount_other": "{{count}} rânduri",
+      "unclassified": "{{count}} apel a folosit un model sau o conexiune șterse: nu este în sume.",
+      "unclassified_other": "{{count}} apeluri au folosit un model sau o conexiune șterse: nu sunt în sume.",
+      "cards": {
+        "callsSub": "Pe modelele cu cotă, în acest interval",
+        "cacheWriteSub": "Parte din tokenurile de intrare"
+      },
+      "chart": {
+        "titleHour": "Tokenuri pe oră (UTC)",
+        "titleDay": "Tokenuri pe zi (UTC)",
+        "unknown": "Apeluri fără numărare de tokenuri: {{count}}. Nu apar în grafic; un gol înseamnă că nu s-a măsurat nimic."
+      },
+      "onlyUnclassified": "Consum necunoscut. Apeluri care au folosit un model sau o conexiune șterse: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nu",
       "policyStatus": {
         "failed": "eșuat",
-        "timeout": "timp epuizat"
+        "timeout": "timp epuizat",
+        "skipped": "omisă (cerere accesorie)"
       },
       "policyWeight": "greutate {{weight}}",
       "fallback": "Nicio politică nu a răspuns: s-a folosit nivelul determinat de tokenii de intrare.",

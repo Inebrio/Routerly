@@ -16,6 +16,7 @@
 import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
+AuxiliaryKind,
   ChatCompletionRequest,
   ChatCompletionResponse,
   ModelConfig,
@@ -66,7 +67,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'routingReserve' | 'routedBy' | 'purpose'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'auxiliary' | 'routingReserve' | 'routedBy' | 'purpose'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -81,6 +82,7 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
     ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
     ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
     ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
@@ -99,6 +101,8 @@ export interface LLMCallContext {
   token?: RequestToken;
   callType: CallType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to (ROUT-1110); only for calls made without a `traceId`. */
+  auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
   /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */

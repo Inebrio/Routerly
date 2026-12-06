@@ -591,22 +591,11 @@
       "cacheHit": "פגיעה במטמון",
       "ttlExtended": "TTL הוארך",
       "model": "מודל",
-      "resolvedModel": "נפתר ל",
       "similarity": "דמיון",
       "embedding": "הטמעה",
       "cacheMiss": "פספוס במטמון",
       "excludedByLimits": "נשלל על ידי מגבלות",
       "finalRanking": "דירוג סופי",
-      "toolLoop": {
-        "task": "טביעת אצבע של המשימה",
-        "kept": "הצעד נשאר על {{model}}.",
-        "releasedNoMemory": "לא נזכר מודל למשימה (לא נשמר דבר, או שלא היה בשימוש יותר משעה): נותב מחדש.",
-        "releasedNotEligible": "{{model}} אינו יכול לשרת (הוסר, או הוחרג בגלל פרטיות, חוסן, מגבלות או תקרת המחיר): נותב מחדש.",
-        "releasedNoAnchor": "הודעת המשתמש שפותחת את המשימה חסרה: דבר לא נזכר.",
-        "fallback": "{{pinned}} נכשל; {{served}} ענה ושומר את המשימה.",
-        "failedError": "{{model}} החזיר שגיאה.",
-        "failedBudget": "{{model}} חרג מהתקציב שלו."
-      },
       "noRankingData": "אין נתוני דירוג (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
       "policyScores": "ניקודי מדיניות",
       "weight": "משקל {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "המודל בהמתנה"
       },
       "providerError": "תשובת הספק",
-      "compat": {
-        "title": "החשיבה כבויה",
-        "reason": {
-          "missing_reasoning": "לתור קודם עם קריאות לכלים אין חשיבה להחזיר, ולכן מצב החשיבה כבוי לקריאה זו.",
-          "upstream_400_retry": "הספק דחה את הבקשה בגלל חשיבה חסרה: הקריאה נשלחה שוב פעם אחת עם מצב החשיבה כבוי."
-        }
-      },
       "quota": {
         "sourceMeasured": "נמדד על ידי Routerly",
         "demotesTitle": "מודלים שהועברו לאחרונה",
@@ -799,6 +781,30 @@
         "routerResponse": "תגובת ה-router",
         "modelRequest": "בקשה למודל",
         "modelResponse": "תגובת המודל"
+      },
+      "auxiliary": {
+        "title": "בקשה נלווית",
+        "byHeader": "הלקוח הצהיר על כך בכותרת סוג הבקשה.",
+        "bySignature": "זוהתה לפי פתיחת הנחיית המערכת.",
+        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל."
+      },
+      "resolvedModel": "נפתר ל",
+      "toolLoop": {
+        "task": "טביעת אצבע של המשימה",
+        "kept": "הצעד נשאר על {{model}}.",
+        "releasedNoMemory": "לא נזכר מודל למשימה (לא נשמר דבר, או שלא היה בשימוש יותר משעה): נותב מחדש.",
+        "releasedNotEligible": "{{model}} אינו יכול לשרת (הוסר, או הוחרג בגלל פרטיות, חוסן, מגבלות או תקרת המחיר): נותב מחדש.",
+        "releasedNoAnchor": "הודעת המשתמש שפותחת את המשימה חסרה: דבר לא נזכר.",
+        "fallback": "{{pinned}} נכשל; {{served}} ענה ושומר את המשימה.",
+        "failedError": "{{model}} החזיר שגיאה.",
+        "failedBudget": "{{model}} חרג מהתקציב שלו."
+      },
+      "compat": {
+        "title": "החשיבה כבויה",
+        "reason": {
+          "missing_reasoning": "לתור קודם עם קריאות לכלים אין חשיבה להחזיר, ולכן מצב החשיבה כבוי לקריאה זו.",
+          "upstream_400_retry": "הספק דחה את הבקשה בגלל חשיבה חסרה: הקריאה נשלחה שוב פעם אחת עם מצב החשיבה כבוי."
+        }
       },
       "optimizerCache": {
         "title": "מטמון הנחיות",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "כל סשן",
         "endUserPlaceholder": "כל משתמש קצה",
         "tagPlaceholder": "key=value",
+        "accessory": "בקשות נלוות",
+        "workOnly": "עבודה בלבד",
+        "accessoryOnly": "נלוות בלבד",
         "cacheSwitch": "החלפת מודל",
         "cacheSwitchOn": "רק החלפות מודל"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "לקריאות MCP אין אסימונים או עלות: הסיכומים והתרשימים כוללים רק קריאות למודלים."
     },
-    "quota": {
-      "title": "צריכת מודלי מכסה",
-      "hint": "טוקנים במודלי מכסה לפי שעת UTC, נתב וטוקן. מסנני מודל וקריאה לא חלים כאן.",
-      "loadFailed": "לא ניתן לקרוא את צריכת המכסה ({{error}}): הערכים לא ידועים.",
-      "empty": "אין קריאות למודלי מכסה בטווח הזה.",
-      "alertThreshold": "השעה הזו, סף {{tokens}}",
-      "alertUnknownCalls": "קריאה {{count}} ללא ספירת טוקנים",
-      "alertUnknownCalls_other": "{{count}} קריאות ללא ספירת טוקנים",
-      "state": {
-        "ok": "מתחת לסף",
-        "high": "מעל הסף",
-        "unknown": "לא ידוע",
-        "off": "כבוי"
-      },
-      "table": {
-        "hour": "שעה (UTC)",
-        "router": "נתב",
-        "token": "טוקן",
-        "noToken": "ללא טוקן",
-        "cacheRead": "קריאת מטמון",
-        "cacheWrite": "כתיבת מטמון"
-      },
-      "rowCount": "שורה {{count}}",
-      "rowCount_other": "{{count}} שורות",
-      "unclassified": "קריאה {{count}} השתמשה במודל או חיבור שנמחקו: לא בסכומים.",
-      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים.",
-      "cards": {
-        "callsSub": "במודלים עם מכסה, בטווח זה",
-        "cacheWriteSub": "חלק מאסימוני הקלט"
-      },
-      "chart": {
-        "titleHour": "אסימונים לשעה (UTC)",
-        "titleDay": "אסימונים ליום (UTC)",
-        "unknown": "קריאות ללא ספירת אסימונים: {{count}}. הן אינן בתרשים; פער פירושו שדבר לא נמדד."
-      },
-      "onlyUnclassified": "הצריכה אינה ידועה. קריאות שהשתמשו במודל או בחיבור שנמחקו: {{count}}."
-    },
     "record": {
       "back": "חזרה",
       "title": "פרטי קריאה",
@@ -3788,7 +3760,8 @@
         "sessionId": "מזהה סשן",
         "endUser": "משתמש קצה",
         "tags": "Tags",
-        "routedBy": "נותב על ידי"
+        "routedBy": "נותב על ידי",
+        "auxiliary": "בקשה נלווית"
       },
       "errorMessage": "הודעת שגיאה",
       "eventCount": "{{count}} אירוע",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "השיחה עברה למודל אחר בתוך תוקף המטמון.",
         "unknown": "לא זמין"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "מסווג",
+        "title": "כותרת",
+        "summary": "סיכום",
+        "other": "אחר"
+      },
+      "badge": "נלווית: {{kind}}",
+      "badgeHint": "משימות עזר שלקוח תכנות שולח לצד העבודה שלך"
+    },
+    "quota": {
+      "title": "צריכת מודלי מכסה",
+      "hint": "טוקנים במודלי מכסה לפי שעת UTC, נתב וטוקן. מסנני מודל וקריאה לא חלים כאן.",
+      "loadFailed": "לא ניתן לקרוא את צריכת המכסה ({{error}}): הערכים לא ידועים.",
+      "empty": "אין קריאות למודלי מכסה בטווח הזה.",
+      "alertThreshold": "השעה הזו, סף {{tokens}}",
+      "alertUnknownCalls": "קריאה {{count}} ללא ספירת טוקנים",
+      "alertUnknownCalls_other": "{{count}} קריאות ללא ספירת טוקנים",
+      "state": {
+        "ok": "מתחת לסף",
+        "high": "מעל הסף",
+        "unknown": "לא ידוע",
+        "off": "כבוי"
+      },
+      "table": {
+        "hour": "שעה (UTC)",
+        "router": "נתב",
+        "token": "טוקן",
+        "noToken": "ללא טוקן",
+        "cacheRead": "קריאת מטמון",
+        "cacheWrite": "כתיבת מטמון"
+      },
+      "rowCount": "שורה {{count}}",
+      "rowCount_other": "{{count}} שורות",
+      "unclassified": "קריאה {{count}} השתמשה במודל או חיבור שנמחקו: לא בסכומים.",
+      "unclassified_other": "{{count}} קריאות השתמשו במודל או חיבור שנמחקו: לא בסכומים.",
+      "cards": {
+        "callsSub": "במודלים עם מכסה, בטווח זה",
+        "cacheWriteSub": "חלק מאסימוני הקלט"
+      },
+      "chart": {
+        "titleHour": "אסימונים לשעה (UTC)",
+        "titleDay": "אסימונים ליום (UTC)",
+        "unknown": "קריאות ללא ספירת אסימונים: {{count}}. הן אינן בתרשים; פער פירושו שדבר לא נמדד."
+      },
+      "onlyUnclassified": "הצריכה אינה ידועה. קריאות שהשתמשו במודל או בחיבור שנמחקו: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "לא",
       "policyStatus": {
         "failed": "נכשל",
-        "timeout": "נגמר הזמן"
+        "timeout": "נגמר הזמן",
+        "skipped": "דולגה (בקשה נלווית)"
       },
       "policyWeight": "משקל {{weight}}",
       "fallback": "אף מדיניות לא השיבה: נעשה שימוש ברמה לפי טוקני הקלט.",

@@ -391,13 +391,17 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
+  // Accessory request (ROUT-1110): how it was recognised, and the policy that stayed out of it.
+  const isAuxiliary = e.message === 'request:auxiliary';
+  const isAuxiliaryAbstention = e.message === 'policy:semantic-intent:abstained' && e.details?.reason === 'accessory_request';
   const toolLoop = toolLoopText(t, e.message, e.details);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard
+    || isAuxiliary || isAuxiliaryAbstention;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1010,7 +1014,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
             <div key={`p${i}`} data-testid="call-config-trace-policy" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.8rem' }}>
               <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t(`callConfig.policies.type.${String(p.type)}`)}</span>
-              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
+              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : p.status === 'skipped' ? 'var(--text-muted)' : 'var(--danger-text, #ef4444)' }}>
                 {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
               </span>
               <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.mode === 'values' ? ` · ${t('callConfig.trace.modeValues')}` : ''}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
@@ -1025,7 +1029,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   )}
                 </span>
               )}
-              {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+              {p.error && p.status !== 'skipped' && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
               {Array.isArray(p.attempts) && p.attempts.length > 1 && (
                 <div data-testid="call-config-trace-attempts" style={{ flexBasis: '100%', color: 'var(--text-muted)' }}>
                   {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
@@ -1089,6 +1093,20 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             {t(`common.trace.compat.reason.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
+          </div>
+        </Box>
+
+      ) : isAuxiliary ? (
+        <Box color="#8b5cf6" title={t('common.trace.auxiliary.title')} badge={<Pill text={t(`usage.auxiliary.kinds.${String(e.details?.kind)}`)} color="#8b5cf6" />}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary">
+            {t(`common.trace.auxiliary.${e.details?.via === 'header' ? 'byHeader' : 'bySignature'}`)}
+          </div>
+        </Box>
+
+      ) : isAuxiliaryAbstention ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'semantic-intent')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-abstained">
+            {t('common.trace.auxiliary.semanticSkipped')}
           </div>
         </Box>
 

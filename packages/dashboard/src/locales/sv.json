@@ -591,22 +591,11 @@
       "cacheHit": "CACHE TRÄFF",
       "ttlExtended": "TTL utökad",
       "model": "Modell",
-      "resolvedModel": "Löst till",
       "similarity": "Likhet",
       "embedding": "Inbäddning",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UTESLUTET AV GRÄNSER",
       "finalRanking": "SLUTLIG RANKING",
-      "toolLoop": {
-        "task": "Uppgiftens fingeravtryck",
-        "kept": "Steget stannar på {{model}}.",
-        "releasedNoMemory": "Ingen modell ihågkommen för uppgiften (inget sparat, eller oanvänd i över 1 timme): dirigerad om.",
-        "releasedNotEligible": "{{model}} kan inte svara (borttagen, eller utesluten av integritet, motståndskraft, gränser eller pristaket): dirigerad om.",
-        "releasedNoAnchor": "Användarmeddelandet som öppnar uppgiften saknas: inget kommer ihåg.",
-        "fallback": "{{pinned}} misslyckades; {{served}} svarade och behåller uppgiften.",
-        "failedError": "{{model}} returnerade ett fel.",
-        "failedBudget": "{{model}} har överskridit sin budget."
-      },
       "noRankingData": "Ingen rankingdata (posten kan vara skadad eller från äldre version)",
       "policyScores": "PRINCIPPOÄNG",
       "weight": "vikt {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "modellen är i paus"
       },
       "providerError": "Leverantörens svar",
-      "compat": {
-        "title": "Resonemang avstängt",
-        "reason": {
-          "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
-          "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
-        }
-      },
       "quota": {
         "sourceMeasured": "Mätt av Routerly",
         "demotesTitle": "Modeller flyttats sist",
@@ -799,6 +781,30 @@
         "routerResponse": "Routersvar",
         "modelRequest": "Modellförfrågan",
         "modelResponse": "Modellsvar"
+      },
+      "auxiliary": {
+        "title": "Hjälpförfrågan",
+        "byHeader": "Angiven av klienten med headern för förfrågningsklass.",
+        "bySignature": "Igenkänd på början av systemprompten.",
+        "semanticSkipped": "Kördes inte: texten i en hjälpförfrågan skickas inte till någon modell."
+      },
+      "resolvedModel": "Löst till",
+      "toolLoop": {
+        "task": "Uppgiftens fingeravtryck",
+        "kept": "Steget stannar på {{model}}.",
+        "releasedNoMemory": "Ingen modell ihågkommen för uppgiften (inget sparat, eller oanvänd i över 1 timme): dirigerad om.",
+        "releasedNotEligible": "{{model}} kan inte svara (borttagen, eller utesluten av integritet, motståndskraft, gränser eller pristaket): dirigerad om.",
+        "releasedNoAnchor": "Användarmeddelandet som öppnar uppgiften saknas: inget kommer ihåg.",
+        "fallback": "{{pinned}} misslyckades; {{served}} svarade och behåller uppgiften.",
+        "failedError": "{{model}} returnerade ett fel.",
+        "failedBudget": "{{model}} har överskridit sin budget."
+      },
+      "compat": {
+        "title": "Resonemang avstängt",
+        "reason": {
+          "missing_reasoning": "En tidigare tur med verktygsanrop har inget resonemang att skicka tillbaka, så resonemangsläget är avstängt för detta anrop.",
+          "upstream_400_retry": "Leverantören avvisade begäran på grund av saknat resonemang: anropet gjordes om en gång med resonemangsläget avstängt."
+        }
       },
       "optimizerCache": {
         "title": "Promptcachen",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Valfri session",
         "endUserPlaceholder": "Valfri slutanvändare",
         "tagPlaceholder": "key=value",
+        "accessory": "Hjälpförfrågningar",
+        "workOnly": "Endast arbete",
+        "accessoryOnly": "Endast hjälpförfrågningar",
         "cacheSwitch": "Modellbyte",
         "cacheSwitchOn": "Endast modellbyten"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP-anrop har varken tokens eller kostnad: summor och diagram omfattar bara modellanrop."
     },
-    "quota": {
-      "title": "Förbrukning av kvotmodeller",
-      "hint": "Tokens på kvotmodeller per UTC-timme, router och token. Modell- och anropsfilter gäller inte.",
-      "loadFailed": "Kvotförbrukningen kunde inte läsas ({{error}}): värdena är okända.",
-      "empty": "Inga anrop till kvotmodeller under perioden.",
-      "alertThreshold": "Den här timmen, tröskel {{tokens}}",
-      "alertUnknownCalls": "{{count}} anrop utan tokenräkning",
-      "alertUnknownCalls_other": "{{count}} anrop utan tokenräkning",
-      "state": {
-        "ok": "Under tröskeln",
-        "high": "Över tröskeln",
-        "unknown": "Okänt",
-        "off": "Av"
-      },
-      "table": {
-        "hour": "Timme (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Ingen token",
-        "cacheRead": "Cache läst",
-        "cacheWrite": "Cache skriven"
-      },
-      "rowCount": "{{count}} rad",
-      "rowCount_other": "{{count}} rader",
-      "unclassified": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
-      "unclassified_other": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
-      "cards": {
-        "callsSub": "På kvotmodeller, under denna period",
-        "cacheWriteSub": "Del av indatatokens"
-      },
-      "chart": {
-        "titleHour": "Tokens per timme (UTC)",
-        "titleDay": "Tokens per dag (UTC)",
-        "unknown": "Anrop utan tokenräkning: {{count}}. De finns inte i diagrammet; en lucka betyder att inget mättes."
-      },
-      "onlyUnclassified": "Förbrukningen är okänd. Anrop som använde en borttagen modell eller anslutning: {{count}}."
-    },
     "record": {
       "back": "Tillbaka",
       "title": "Samtaldetalj",
@@ -3788,7 +3760,8 @@
         "sessionId": "Sessions-ID",
         "endUser": "Slutanvändare",
         "tags": "Tags",
-        "routedBy": "Dirigerad av"
+        "routedBy": "Dirigerad av",
+        "auxiliary": "Hjälpförfrågan"
       },
       "errorMessage": "Felmeddelande",
       "eventCount": "{{count}} händelse",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Konversationen bytte till en annan modell inom cachens livstid.",
         "unknown": "ej tillgänglig"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassificerare",
+        "title": "Titel",
+        "summary": "Sammanfattning",
+        "other": "Övrigt"
+      },
+      "badge": "Hjälpförfrågan: {{kind}}",
+      "badgeHint": "Sysslor som en kodningsklient skickar vid sidan av ditt arbete"
+    },
+    "quota": {
+      "title": "Förbrukning av kvotmodeller",
+      "hint": "Tokens på kvotmodeller per UTC-timme, router och token. Modell- och anropsfilter gäller inte.",
+      "loadFailed": "Kvotförbrukningen kunde inte läsas ({{error}}): värdena är okända.",
+      "empty": "Inga anrop till kvotmodeller under perioden.",
+      "alertThreshold": "Den här timmen, tröskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} anrop utan tokenräkning",
+      "alertUnknownCalls_other": "{{count}} anrop utan tokenräkning",
+      "state": {
+        "ok": "Under tröskeln",
+        "high": "Över tröskeln",
+        "unknown": "Okänt",
+        "off": "Av"
+      },
+      "table": {
+        "hour": "Timme (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache läst",
+        "cacheWrite": "Cache skriven"
+      },
+      "rowCount": "{{count}} rad",
+      "rowCount_other": "{{count}} rader",
+      "unclassified": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
+      "unclassified_other": "{{count}} anrop använde en borttagen modell eller anslutning: inte i summorna.",
+      "cards": {
+        "callsSub": "På kvotmodeller, under denna period",
+        "cacheWriteSub": "Del av indatatokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per timme (UTC)",
+        "titleDay": "Tokens per dag (UTC)",
+        "unknown": "Anrop utan tokenräkning: {{count}}. De finns inte i diagrammet; en lucka betyder att inget mättes."
+      },
+      "onlyUnclassified": "Förbrukningen är okänd. Anrop som använde en borttagen modell eller anslutning: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nej",
       "policyStatus": {
         "failed": "misslyckades",
-        "timeout": "tidsgräns överskriden"
+        "timeout": "tidsgräns överskriden",
+        "skipped": "överhoppad (hjälpförfrågan)"
       },
       "policyWeight": "vikt {{weight}}",
       "fallback": "Ingen regel svarade: ingångstokensnivån användes.",

@@ -1,4 +1,6 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastify';
+import { auxiliaryTraceEntry, recognizeAuxiliary } from '../routing/auxiliary-request.js';
+import { getTraceAuxiliary, setTraceAuxiliary } from '../trace/store.js';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import type { RouterConfig, TraceEntry } from '@routerly/shared';
@@ -184,7 +186,8 @@ export async function forwardPassthroughRaw(
     // A request with tools is scored as its own class by health (ROUT-1128).
     const toolFlag = toolUsageFlags(parsed);
 
-    const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router };
+    const auxiliary = trace ? getTraceAuxiliary(trace.traceId) : undefined;
+    const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router, ...(auxiliary ? { auxiliary } : {}) };
     let outBody: Buffer | undefined = hasBody ? body : undefined;
     let piiRedactedRequest: string[] = [];
     let guardrailTriggeredName: string | undefined;
@@ -382,6 +385,16 @@ export async function forwardPassthroughRaw(
     reply.send(Readable.fromWeb(upstream.body as never));
 }
 
+/** This lane skips the pipeline: it recognises an accessory request itself (ROUT-1110). A body that is not JSON is work. */
+function markAccessory(trace: PassthroughTrace, headers: Record<string, unknown>, body: Buffer): void {
+  let parsed: unknown;
+  try { parsed = JSON.parse(body.toString('utf8')); } catch { return; }
+  const found = recognizeAuxiliary(headers, parsed);
+  if (!found) return;
+  setTraceAuxiliary(trace.traceId, found.kind);
+  trace.emit(auxiliaryTraceEntry(found));
+}
+
 export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
   // Raw bytes in — Fastify's default JSON parser would 400 a malformed/empty
   // body before this handler ever runs, which breaks EC2 ("forward as-is").
@@ -412,6 +425,7 @@ export const routerPassthroughRoutes: FastifyPluginAsync = async (fastify) => {
     const events = fastify.kernel?.events;
     const correlationId = correlationIdFrom(request.headers);
     const trace = events ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) }) : undefined;
+    if (trace && hasBody) markAccessory(trace, request.headers, rawBody);
     // The unauthenticated lane applies the security switch and bound profile too (ROUT-924), as the pipeline does.
     await forwardPassthroughRaw(await applyProfiles(router), path, request.method, request.headers, hasBody ? rawBody : undefined, reply, request.log, undefined, trace);
     return reply;

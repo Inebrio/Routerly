@@ -591,22 +591,11 @@
       "cacheHit": "ZÁZNAM V KEŠI",
       "ttlExtended": "TTL rozšírené",
       "model": "Model",
-      "resolvedModel": "Vyriešené na",
       "similarity": "Podobnosť",
       "embedding": "Vkladanie",
       "cacheMiss": "NEÚSPECH V KEŠI",
       "excludedByLimits": "VYLÚČENÉ LIMITMI",
       "finalRanking": "FINÁLNE PORADIE",
-      "toolLoop": {
-        "task": "Odtlačok úlohy",
-        "kept": "Krok zostáva na modeli {{model}}.",
-        "releasedNoMemory": "Pre úlohu nie je zapamätaný žiadny model (nič sa neuložilo alebo sa nepoužil viac ako 1 hodinu): smerované znova.",
-        "releasedNotEligible": "{{model}} nemôže obslúžiť (odstránený alebo vylúčený pre súkromie, odolnosť, limity či cenový strop): smerované znova.",
-        "releasedNoAnchor": "Chýba používateľská správa, ktorá otvára úlohu: nič sa nezapamätá.",
-        "fallback": "{{pinned}} zlyhal; odpovedal {{served}} a úloha mu zostáva.",
-        "failedError": "{{model}} vrátil chybu.",
-        "failedBudget": "{{model}} prekročil svoj rozpočet."
-      },
       "noRankingData": "Žiadne údaje o poradí (záznam môže byť poškodený alebo zo staršej verzie)",
       "policyScores": "SKÓRE POLITIKY",
       "weight": "váha {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "model je v pauze"
       },
       "providerError": "Odpoveď poskytovateľa",
-      "compat": {
-        "title": "Uvažovanie vypnuté",
-        "reason": {
-          "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
-          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
-        }
-      },
       "quota": {
         "sourceMeasured": "Merané Routerly",
         "demotesTitle": "Modely presunuté na koniec",
@@ -799,6 +781,30 @@
         "routerResponse": "Odpoveď routera",
         "modelRequest": "Požiadavka na model",
         "modelResponse": "Odpoveď modelu"
+      },
+      "auxiliary": {
+        "title": "Pomocná požiadavka",
+        "byHeader": "Klient ju označil hlavičkou triedy požiadavky.",
+        "bySignature": "Rozpoznaná podľa začiatku systémového promptu.",
+        "semanticSkipped": "Nespustené: text pomocnej požiadavky sa neposiela žiadnemu modelu."
+      },
+      "resolvedModel": "Vyriešené na",
+      "toolLoop": {
+        "task": "Odtlačok úlohy",
+        "kept": "Krok zostáva na modeli {{model}}.",
+        "releasedNoMemory": "Pre úlohu nie je zapamätaný žiadny model (nič sa neuložilo alebo sa nepoužil viac ako 1 hodinu): smerované znova.",
+        "releasedNotEligible": "{{model}} nemôže obslúžiť (odstránený alebo vylúčený pre súkromie, odolnosť, limity či cenový strop): smerované znova.",
+        "releasedNoAnchor": "Chýba používateľská správa, ktorá otvára úlohu: nič sa nezapamätá.",
+        "fallback": "{{pinned}} zlyhal; odpovedal {{served}} a úloha mu zostáva.",
+        "failedError": "{{model}} vrátil chybu.",
+        "failedBudget": "{{model}} prekročil svoj rozpočet."
+      },
+      "compat": {
+        "title": "Uvažovanie vypnuté",
+        "reason": {
+          "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
+          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+        }
       },
       "optimizerCache": {
         "title": "Vyrovnávacia pamäť promptu",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Akákoľvek relácia",
         "endUserPlaceholder": "Akýkoľvek koncový používateľ",
         "tagPlaceholder": "key=value",
+        "accessory": "Pomocné požiadavky",
+        "workOnly": "Len práca",
+        "accessoryOnly": "Len pomocné",
         "cacheSwitch": "Zmena modelu",
         "cacheSwitchOn": "Iba zmeny modelu"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Volania MCP nemajú tokeny ani cenu: súčty a grafy zahŕňajú len volania modelov."
     },
-    "quota": {
-      "title": "Spotreba kvótových modelov",
-      "hint": "Tokeny kvótových modelov podľa hodiny UTC, routera a tokenu. Filtre modelu a volania sa neuplatnia.",
-      "loadFailed": "Spotrebu kvóty nemožno načítať ({{error}}): hodnoty sú neznáme.",
-      "empty": "V tomto období žiadne volania kvótových modelov.",
-      "alertThreshold": "Táto hodina, prah {{tokens}}",
-      "alertUnknownCalls": "{{count}} volanie bez počtu tokenov",
-      "alertUnknownCalls_other": "{{count}} volaní bez počtu tokenov",
-      "state": {
-        "ok": "Pod prahom",
-        "high": "Nad prahom",
-        "unknown": "Neznámy",
-        "off": "Vypnuté"
-      },
-      "table": {
-        "hour": "Hodina (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Bez tokenu",
-        "cacheRead": "Čítanie z cache",
-        "cacheWrite": "Zápis do cache"
-      },
-      "rowCount": "{{count}} riadok",
-      "rowCount_other": "{{count}} riadkov",
-      "unclassified": "{{count}} volanie použilo zmazaný model alebo pripojenie: nie je v súčtoch.",
-      "unclassified_other": "{{count}} volaní použilo zmazaný model alebo pripojenie: nie sú v súčtoch.",
-      "cards": {
-        "callsSub": "Na modeloch s kvótou, v tomto období",
-        "cacheWriteSub": "Súčasť vstupných tokenov"
-      },
-      "chart": {
-        "titleHour": "Tokeny za hodinu (UTC)",
-        "titleDay": "Tokeny za deň (UTC)",
-        "unknown": "Volania bez počtu tokenov: {{count}}. V grafe nie sú; medzera znamená, že nič nebolo zmerané."
-      },
-      "onlyUnclassified": "Spotreba neznáma. Volania, ktoré použili odstránený model alebo pripojenie: {{count}}."
-    },
     "record": {
       "back": "Späť",
       "title": "Podrobnosti volaniia",
@@ -3788,7 +3760,8 @@
         "sessionId": "ID relácie",
         "endUser": "Koncový používateľ",
         "tags": "Tags",
-        "routedBy": "Smerované cez"
+        "routedBy": "Smerované cez",
+        "auxiliary": "Pomocná požiadavka"
       },
       "errorMessage": "Chybová správa",
       "eventCount": "{{count}} udalosť",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Konverzácia prešla na iný model počas platnosti cache.",
         "unknown": "n/a"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klasifikátor",
+        "title": "Názov",
+        "summary": "Zhrnutie",
+        "other": "Ostatné"
+      },
+      "badge": "Pomocná: {{kind}}",
+      "badgeHint": "Prevádzkové úlohy, ktoré programovací klient posiela popri vašej práci"
+    },
+    "quota": {
+      "title": "Spotreba kvótových modelov",
+      "hint": "Tokeny kvótových modelov podľa hodiny UTC, routera a tokenu. Filtre modelu a volania sa neuplatnia.",
+      "loadFailed": "Spotrebu kvóty nemožno načítať ({{error}}): hodnoty sú neznáme.",
+      "empty": "V tomto období žiadne volania kvótových modelov.",
+      "alertThreshold": "Táto hodina, prah {{tokens}}",
+      "alertUnknownCalls": "{{count}} volanie bez počtu tokenov",
+      "alertUnknownCalls_other": "{{count}} volaní bez počtu tokenov",
+      "state": {
+        "ok": "Pod prahom",
+        "high": "Nad prahom",
+        "unknown": "Neznámy",
+        "off": "Vypnuté"
+      },
+      "table": {
+        "hour": "Hodina (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Bez tokenu",
+        "cacheRead": "Čítanie z cache",
+        "cacheWrite": "Zápis do cache"
+      },
+      "rowCount": "{{count}} riadok",
+      "rowCount_other": "{{count}} riadkov",
+      "unclassified": "{{count}} volanie použilo zmazaný model alebo pripojenie: nie je v súčtoch.",
+      "unclassified_other": "{{count}} volaní použilo zmazaný model alebo pripojenie: nie sú v súčtoch.",
+      "cards": {
+        "callsSub": "Na modeloch s kvótou, v tomto období",
+        "cacheWriteSub": "Súčasť vstupných tokenov"
+      },
+      "chart": {
+        "titleHour": "Tokeny za hodinu (UTC)",
+        "titleDay": "Tokeny za deň (UTC)",
+        "unknown": "Volania bez počtu tokenov: {{count}}. V grafe nie sú; medzera znamená, že nič nebolo zmerané."
+      },
+      "onlyUnclassified": "Spotreba neznáma. Volania, ktoré použili odstránený model alebo pripojenie: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nie",
       "policyStatus": {
         "failed": "zlyhalo",
-        "timeout": "vypršal čas"
+        "timeout": "vypršal čas",
+        "skipped": "preskočené (pomocná požiadavka)"
       },
       "policyWeight": "váha {{weight}}",
       "fallback": "Žiadna politika neodpovedala: použila sa úroveň vstupných tokenov.",

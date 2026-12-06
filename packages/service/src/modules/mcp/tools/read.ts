@@ -8,7 +8,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode } from '@routerly/shared'
+import { isModelRoutable, modelStatus, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -224,26 +224,31 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, the input tokens served from the provider's prompt cache, and cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost).",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, the input tokens served from the provider's prompt cache, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' } },
+    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' }, auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] } },
     additionalProperties: false,
   },
   scope: 'read',
   permission: 'report:read',
   requires: USAGE_TRACKER,
   async handler(input, authCtx) {
-    const { routerId, windowHours = 24 } = (input ?? {}) as {
+    const { routerId, windowHours = 24, auxiliary } = (input ?? {}) as {
       routerId?: string
       windowHours?: number
+      auxiliary?: string
     }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    if (auxiliary !== undefined && !isAuxiliaryFilter(auxiliary)) {
+      return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_FILTERS.join(', ')}`)
+    }
 
     const since = Date.now() - windowHours * 3_600_000
     const records = await readUsageRecords({ sinceMs: since })
-    const scoped = records.filter((r) => r.routerId === resolved.router.id)
+    const inWindow = records.filter((r) => r.routerId === resolved.router.id)
+    const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
     return jsonResult({
       routerId: resolved.router.id,
       windowHours,
@@ -253,6 +258,7 @@ export const usageSummaryTool: McpToolEntry = {
       // Subset of inputTokens read from the provider's prompt cache (billed at the cache rate).
       cachedInputTokens: scoped.reduce((s, r) => s + (r.cachedInputTokens ?? 0), 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      byAuxiliary: countAuxiliary(inWindow),
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),
     })

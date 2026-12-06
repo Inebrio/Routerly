@@ -51,11 +51,6 @@
     }
   },
   "common": {
-    "cacheProtection": {
-      "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
-      "unavailable": "Cache protection status unavailable.",
-      "settingsLink": "Router cache settings"
-    },
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} second ago",
@@ -596,22 +591,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL extended",
       "model": "Model",
-      "resolvedModel": "Resolved to",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "EXCLUDED BY LIMITS",
       "finalRanking": "FINAL RANKING",
-      "toolLoop": {
-        "task": "Task fingerprint",
-        "kept": "The step stays on {{model}}.",
-        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
-        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
-        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
-        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
-        "failedError": "{{model}} returned an error.",
-        "failedBudget": "{{model}} is over its budget."
-      },
       "noRankingData": "No ranking data (record may be corrupted or from older version)",
       "policyScores": "POLICY SCORES",
       "weight": "weight {{value}}",
@@ -744,13 +728,6 @@
         "cooldown": "the model is cooling down"
       },
       "providerError": "Provider answer",
-      "compat": {
-        "title": "Reasoning turned off",
-        "reason": {
-          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
-          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
-        }
-      },
       "quota": {
         "sourceMeasured": "Measured by Routerly",
         "demotesTitle": "Models moved last",
@@ -804,6 +781,30 @@
         "routerResponse": "Router response",
         "modelRequest": "Model request",
         "modelResponse": "Model response"
+      },
+      "auxiliary": {
+        "title": "Accessory request",
+        "byHeader": "The client declared it with its request class header.",
+        "bySignature": "Recognised by the opening of its system prompt.",
+        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model."
+      },
+      "resolvedModel": "Resolved to",
+      "toolLoop": {
+        "task": "Task fingerprint",
+        "kept": "The step stays on {{model}}.",
+        "releasedNoMemory": "No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.",
+        "releasedNotEligible": "{{model}} cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.",
+        "releasedNoAnchor": "The user message that opens the task is missing: nothing is remembered.",
+        "fallback": "{{pinned}} failed; {{served}} answered and keeps the task.",
+        "failedError": "{{model}} returned an error.",
+        "failedBudget": "{{model}} is over its budget."
+      },
+      "compat": {
+        "title": "Reasoning turned off",
+        "reason": {
+          "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+        }
       },
       "optimizerCache": {
         "title": "Prompt cache",
@@ -971,6 +972,11 @@
       "output-tokens": "Output tokens per minute",
       "input-tokens": "Input tokens per minute",
       "unified-7d": "Weekly (7 days)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
+      "unavailable": "Cache protection status unavailable.",
+      "settingsLink": "Router cache settings"
     }
   },
   "profile": {
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Any session",
         "endUserPlaceholder": "Any end user",
         "tagPlaceholder": "key=value",
+        "accessory": "Accessory requests",
+        "workOnly": "Work only",
+        "accessoryOnly": "Accessory only",
         "cacheSwitch": "Model change",
         "cacheSwitchOn": "Model changes only"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP calls have no tokens or cost: totals and charts cover model calls only."
     },
-    "quota": {
-      "title": "Quota model consumption",
-      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
-      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
-      "empty": "No calls on quota models in this window.",
-      "alertThreshold": "This hour, threshold {{tokens}}",
-      "alertUnknownCalls": "{{count}} call without a token count",
-      "alertUnknownCalls_other": "{{count}} calls without a token count",
-      "state": {
-        "ok": "Under threshold",
-        "high": "Over threshold",
-        "unknown": "Unknown",
-        "off": "Off"
-      },
-      "table": {
-        "hour": "Hour (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "No token",
-        "cacheRead": "Cache read",
-        "cacheWrite": "Cache write"
-      },
-      "rowCount": "{{count}} row",
-      "rowCount_other": "{{count}} rows",
-      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
-      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
-      "cards": {
-        "callsSub": "On quota models, this window",
-        "cacheWriteSub": "Part of the input tokens"
-      },
-      "chart": {
-        "titleHour": "Tokens per hour (UTC)",
-        "titleDay": "Tokens per day (UTC)",
-        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
-      },
-      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
-    },
     "record": {
       "back": "Back",
       "title": "Call detail",
@@ -3788,7 +3760,8 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "routedBy": "Routed by"
+        "routedBy": "Routed by",
+        "auxiliary": "Accessory request"
       },
       "errorMessage": "Error message",
       "eventCount": "{{count}} event",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "The conversation moved to another model within the cache lifetime.",
         "unknown": "n/a"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classifier",
+        "title": "Title",
+        "summary": "Summary",
+        "other": "Other"
+      },
+      "badge": "Accessory: {{kind}}",
+      "badgeHint": "Housekeeping a coding client sends next to your work"
+    },
+    "quota": {
+      "title": "Quota model consumption",
+      "hint": "Tokens on quota models per UTC hour, router and token. Model and call filters do not apply.",
+      "loadFailed": "Quota consumption could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls on quota models in this window.",
+      "alertThreshold": "This hour, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} call without a token count",
+      "alertUnknownCalls_other": "{{count}} calls without a token count",
+      "state": {
+        "ok": "Under threshold",
+        "high": "Over threshold",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "table": {
+        "hour": "Hour (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "No token",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write"
+      },
+      "rowCount": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "unclassified": "{{count}} call used a deleted model or connection: not in the sums.",
+      "unclassified_other": "{{count}} calls used a deleted model or connection: not in the sums.",
+      "cards": {
+        "callsSub": "On quota models, this window",
+        "cacheWriteSub": "Part of the input tokens"
+      },
+      "chart": {
+        "titleHour": "Tokens per hour (UTC)",
+        "titleDay": "Tokens per day (UTC)",
+        "unknown": "Calls without a token count: {{count}}. They are not in the chart; a gap means nothing was measured."
+      },
+      "onlyUnclassified": "Consumption unknown. Calls that used a deleted model or connection: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "no",
       "policyStatus": {
         "failed": "failed",
-        "timeout": "timed out"
+        "timeout": "timed out",
+        "skipped": "skipped (accessory request)"
       },
       "policyWeight": "weight {{weight}}",
       "fallback": "No policy answered: the input-token tier was used.",

@@ -1,9 +1,9 @@
-import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
 import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
-import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, getTraceAuxiliary, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
 import { quotaReadSince } from '../budget/provider-quota.js';
 import type { RequestToken } from '../auth/request-token.js';
@@ -41,6 +41,8 @@ export interface TrackUsageParams {
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to; only needed on calls without a `traceId`, where the trace cannot tell. */
+  auxiliary?: AuxiliaryKind;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
   /** Session identifier — groups related calls for cost attribution */
@@ -120,6 +122,8 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.cacheCreationInputTokens,
     );
 
+  // Read before any await: the mark lives on the trace buffer (ROUT-1110).
+  const auxiliary = params.auxiliary ?? (params.traceId ? getTraceAuxiliary(params.traceId) : undefined);
   // Conversation cache (ROUT-1108): a compacted history is forgotten, not remembered. Only an answered call counts.
   const turn = params.conversationTurn;
   // A compactor that ran and changed nothing left the history, and its cache, as they were.
@@ -180,6 +184,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.compactor ? { compactor: params.compactor } : {}),
     ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(auxiliary ? { auxiliary } : {}),
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),

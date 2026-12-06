@@ -14,6 +14,7 @@ import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { beginConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
+import { auxiliaryIngress } from './auxiliary-request.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -351,6 +352,7 @@ export const routingModule: RouterlyModule = defineModule({
     container.register(ROUTER, { routeRequest })
     const resilienceStore = container.tryResolve(RESILIENCE_STORE)
     const pipeline = container.resolve(PROXY_PIPELINE)
+    pipeline.contribute(auxiliaryIngress)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
     pipeline.contribute(conversationCacheIngress)

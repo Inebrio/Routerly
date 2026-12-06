@@ -305,6 +305,29 @@ describe('UsagePage — session, end-user and tag filters (ROUT-280)', () => {
   });
 });
 
+describe('UsagePage — accessory requests filter (ROUT-1110)', () => {
+  const withAccessory = () => ({ ...makeStats(), byAuxiliary: { classifier: 3, title: 1 } });
+
+  it('is not offered when the window holds no accessory request', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byAuxiliary: {} } as never);
+    renderPage();
+    await screen.findByRole('button', { name: 'Blocked' });
+    expect(screen.queryByTestId('auxiliary-filter')).toBeNull();
+  });
+
+  it('offers all, work, accessory and the kinds of the window, and sends the choice to statistics and calls', async () => {
+    vi.mocked(getUsage).mockResolvedValue(withAccessory() as never);
+    renderPage();
+    const group = await screen.findByTestId('auxiliary-filter');
+    expect([...group.querySelectorAll('button')].map(b => b.textContent)).toEqual(['All', 'Work only', 'Accessory only4', 'Classifier3', 'Title1']);
+    await userEvent.click(screen.getByRole('button', { name: /^Classifier/ }));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.slice(-1)[0]![6]).toMatchObject({ auxiliary: 'classifier' }));
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.calls.slice(-1)[0]![0]).toMatchObject({ auxiliary: 'classifier' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.slice(-1)[0]![6]).toMatchObject({ auxiliary: 'all' }));
+  });
+});
+
 describe('UsagePage — blocked outcome', () => {
   it('renders Blocked filter button in Status group', async () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());

@@ -591,22 +591,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "Pinahaba ang TTL",
       "model": "Model",
-      "resolvedModel": "Naresolba sa",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
-      "toolLoop": {
-        "task": "Fingerprint ng gawain",
-        "kept": "Nananatili ang hakbang sa {{model}}.",
-        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
-        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
-        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
-        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
-        "failedError": "Nagbalik ng error ang {{model}}.",
-        "failedBudget": "Lampas na sa badyet ang {{model}}."
-      },
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
       "weight": "timbang {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "naka-pahinga ang modelo"
       },
       "providerError": "Sagot ng provider",
-      "compat": {
-        "title": "Naka-off ang reasoning",
-        "reason": {
-          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
-          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
-        }
-      },
       "quota": {
         "sourceMeasured": "Sinukat ng Routerly",
         "demotesTitle": "Mga modelo na inilipat bilang huli",
@@ -799,6 +781,30 @@
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "auxiliary": {
+        "title": "Pantulong na kahilingan",
+        "byHeader": "Idineklara ng client gamit ang header ng klase ng kahilingan.",
+        "bySignature": "Nakilala sa simula ng system prompt nito.",
+        "semanticSkipped": "Hindi tumakbo: hindi ipinapadala sa modelo ang teksto ng pantulong na kahilingan."
+      },
+      "resolvedModel": "Naresolba sa",
+      "toolLoop": {
+        "task": "Fingerprint ng gawain",
+        "kept": "Nananatili ang hakbang sa {{model}}.",
+        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
+        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
+        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
+        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
+        "failedError": "Nagbalik ng error ang {{model}}.",
+        "failedBudget": "Lampas na sa badyet ang {{model}}."
+      },
+      "compat": {
+        "title": "Naka-off ang reasoning",
+        "reason": {
+          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
+          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+        }
       },
       "optimizerCache": {
         "title": "Cache ng prompt",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Anumang session",
         "endUserPlaceholder": "Anumang end user",
         "tagPlaceholder": "key=value",
+        "accessory": "Mga pantulong na kahilingan",
+        "workOnly": "Trabaho lang",
+        "accessoryOnly": "Pantulong lang",
         "cacheSwitch": "Pagbabago ng modelo",
         "cacheSwitchOn": "Mga pagbabago ng modelo lang"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
     },
-    "quota": {
-      "title": "Konsumo ng mga quota model",
-      "hint": "Mga token sa quota model bawat oras UTC, router at token. Hindi saklaw ng mga filter ng model at tawag.",
-      "loadFailed": "Hindi mabasa ang konsumo ng quota ({{error}}): hindi alam ang mga halaga.",
-      "empty": "Walang tawag sa mga quota model sa panahong ito.",
-      "alertThreshold": "Ngayong oras, threshold {{tokens}}",
-      "alertUnknownCalls": "{{count}} tawag na walang bilang ng token",
-      "alertUnknownCalls_other": "{{count}} tawag na walang bilang ng token",
-      "state": {
-        "ok": "Mas mababa sa threshold",
-        "high": "Lampas sa threshold",
-        "unknown": "Hindi alam",
-        "off": "Naka-off"
-      },
-      "table": {
-        "hour": "Oras (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Walang token",
-        "cacheRead": "Nabasang cache",
-        "cacheWrite": "Naisulat na cache"
-      },
-      "rowCount": "{{count}} hilera",
-      "rowCount_other": "{{count}} hilera",
-      "unclassified": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
-      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
-      "cards": {
-        "callsSub": "Sa mga modelong may quota, sa saklaw na ito",
-        "cacheWriteSub": "Bahagi ng mga input token"
-      },
-      "chart": {
-        "titleHour": "Mga token bawat oras (UTC)",
-        "titleDay": "Mga token bawat araw (UTC)",
-        "unknown": "Mga tawag na walang bilang ng token: {{count}}. Wala ang mga ito sa tsart; ang puwang ay nangangahulugang walang nasukat."
-      },
-      "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
-    },
     "record": {
       "back": "Bumalik",
       "title": "Detalye ng tawag",
@@ -3788,7 +3760,8 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "routedBy": "Na-route ng"
+        "routedBy": "Na-route ng",
+        "auxiliary": "Pantulong na kahilingan"
       },
       "errorMessage": "Mensahe ng error",
       "eventCount": "{{count}} kaganapan",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Lumipat ang usapan sa ibang modelo sa loob ng buhay ng cache.",
         "unknown": "wala"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Tagauri",
+        "title": "Pamagat",
+        "summary": "Buod",
+        "other": "Iba pa"
+      },
+      "badge": "Pantulong: {{kind}}",
+      "badgeHint": "Mga gawaing pang-ayos na ipinapadala ng coding client kasabay ng iyong trabaho"
+    },
+    "quota": {
+      "title": "Konsumo ng mga quota model",
+      "hint": "Mga token sa quota model bawat oras UTC, router at token. Hindi saklaw ng mga filter ng model at tawag.",
+      "loadFailed": "Hindi mabasa ang konsumo ng quota ({{error}}): hindi alam ang mga halaga.",
+      "empty": "Walang tawag sa mga quota model sa panahong ito.",
+      "alertThreshold": "Ngayong oras, threshold {{tokens}}",
+      "alertUnknownCalls": "{{count}} tawag na walang bilang ng token",
+      "alertUnknownCalls_other": "{{count}} tawag na walang bilang ng token",
+      "state": {
+        "ok": "Mas mababa sa threshold",
+        "high": "Lampas sa threshold",
+        "unknown": "Hindi alam",
+        "off": "Naka-off"
+      },
+      "table": {
+        "hour": "Oras (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Walang token",
+        "cacheRead": "Nabasang cache",
+        "cacheWrite": "Naisulat na cache"
+      },
+      "rowCount": "{{count}} hilera",
+      "rowCount_other": "{{count}} hilera",
+      "unclassified": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "unclassified_other": "{{count}} tawag ang gumamit ng binurang model o koneksyon: wala sa mga kabuuan.",
+      "cards": {
+        "callsSub": "Sa mga modelong may quota, sa saklaw na ito",
+        "cacheWriteSub": "Bahagi ng mga input token"
+      },
+      "chart": {
+        "titleHour": "Mga token bawat oras (UTC)",
+        "titleDay": "Mga token bawat araw (UTC)",
+        "unknown": "Mga tawag na walang bilang ng token: {{count}}. Wala ang mga ito sa tsart; ang puwang ay nangangahulugang walang nasukat."
+      },
+      "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "hindi",
       "policyStatus": {
         "failed": "nabigo",
-        "timeout": "napalampas ang oras"
+        "timeout": "napalampas ang oras",
+        "skipped": "nilaktawan (pantulong na kahilingan)"
       },
       "policyWeight": "bigat {{weight}}",
       "fallback": "Walang patakarang sumagot: ginamit ang antas ng input tokens.",

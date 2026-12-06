@@ -591,22 +591,11 @@
       "cacheHit": "CACHE-TREFFER",
       "ttlExtended": "TTL verlängert",
       "model": "Modell",
-      "resolvedModel": "Aufgelöst zu",
       "similarity": "Ähnlichkeit",
       "embedding": "Embedding",
       "cacheMiss": "CACHE-FEHLTREFFER",
       "excludedByLimits": "DURCH LIMITS AUSGESCHLOSSEN",
       "finalRanking": "ENDGÜLTIGES RANKING",
-      "toolLoop": {
-        "task": "Fingerabdruck der Aufgabe",
-        "kept": "Der Schritt bleibt bei {{model}}.",
-        "releasedNoMemory": "Für die Aufgabe ist kein Modell gemerkt (nichts gespeichert oder seit über 1 Stunde ungenutzt): neu geroutet.",
-        "releasedNotEligible": "{{model}} kann nicht bedienen (entfernt oder durch Datenschutz, Resilienz, Limits oder die Preisobergrenze ausgeschlossen): neu geroutet.",
-        "releasedNoAnchor": "Die Benutzernachricht, die die Aufgabe eröffnet, fehlt: Es wird nichts gemerkt.",
-        "fallback": "{{pinned}} ist fehlgeschlagen; {{served}} hat geantwortet und behält die Aufgabe.",
-        "failedError": "{{model}} hat einen Fehler zurückgegeben.",
-        "failedBudget": "{{model}} hat sein Budget überschritten."
-      },
       "noRankingData": "Keine Ranking-Daten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
       "policyScores": "RICHTLINIENBEWERTUNGEN",
       "weight": "Gewichtung {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "das Modell pausiert"
       },
       "providerError": "Antwort des Anbieters",
-      "compat": {
-        "title": "Schlussfolgerung deaktiviert",
-        "reason": {
-          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
-          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
-        }
-      },
       "quota": {
         "sourceMeasured": "Vom Routerly gemessen",
         "demotesTitle": "Zuletzt verschobene Modelle",
@@ -799,6 +781,30 @@
         "routerResponse": "Router-Antwort",
         "modelRequest": "Modell-Anfrage",
         "modelResponse": "Modell-Antwort"
+      },
+      "auxiliary": {
+        "title": "Nebenanfrage",
+        "byHeader": "Vom Client über den Header für die Anfrageklasse angegeben.",
+        "bySignature": "Am Anfang des System-Prompts erkannt.",
+        "semanticSkipped": "Nicht ausgeführt: Der Text einer Nebenanfrage wird an kein Modell gesendet."
+      },
+      "resolvedModel": "Aufgelöst zu",
+      "toolLoop": {
+        "task": "Fingerabdruck der Aufgabe",
+        "kept": "Der Schritt bleibt bei {{model}}.",
+        "releasedNoMemory": "Für die Aufgabe ist kein Modell gemerkt (nichts gespeichert oder seit über 1 Stunde ungenutzt): neu geroutet.",
+        "releasedNotEligible": "{{model}} kann nicht bedienen (entfernt oder durch Datenschutz, Resilienz, Limits oder die Preisobergrenze ausgeschlossen): neu geroutet.",
+        "releasedNoAnchor": "Die Benutzernachricht, die die Aufgabe eröffnet, fehlt: Es wird nichts gemerkt.",
+        "fallback": "{{pinned}} ist fehlgeschlagen; {{served}} hat geantwortet und behält die Aufgabe.",
+        "failedError": "{{model}} hat einen Fehler zurückgegeben.",
+        "failedBudget": "{{model}} hat sein Budget überschritten."
+      },
+      "compat": {
+        "title": "Schlussfolgerung deaktiviert",
+        "reason": {
+          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
+          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+        }
       },
       "optimizerCache": {
         "title": "Prompt-Zwischenspeicher",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Beliebige Sitzung",
         "endUserPlaceholder": "Beliebiger Endbenutzer",
         "tagPlaceholder": "key=value",
+        "accessory": "Nebenanfragen",
+        "workOnly": "Nur Arbeit",
+        "accessoryOnly": "Nur Nebenanfragen",
         "cacheSwitch": "Modellwechsel",
         "cacheSwitchOn": "Nur Modellwechsel"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "MCP-Aufrufe haben weder Tokens noch Kosten: Summen und Diagramme umfassen nur Modellaufrufe."
     },
-    "quota": {
-      "title": "Verbrauch der Kontingentmodelle",
-      "hint": "Tokens auf Kontingentmodellen pro UTC-Stunde, Router und Token. Modell- und Aufruffilter gelten hier nicht.",
-      "loadFailed": "Kontingentverbrauch konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
-      "empty": "Keine Aufrufe auf Kontingentmodellen in diesem Zeitraum.",
-      "alertThreshold": "Diese Stunde, Schwelle {{tokens}}",
-      "alertUnknownCalls": "{{count}} Aufruf ohne Token-Zählung",
-      "alertUnknownCalls_other": "{{count}} Aufrufe ohne Token-Zählung",
-      "state": {
-        "ok": "Unter der Schwelle",
-        "high": "Über der Schwelle",
-        "unknown": "Unbekannt",
-        "off": "Aus"
-      },
-      "table": {
-        "hour": "Stunde (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Kein Token",
-        "cacheRead": "Cache gelesen",
-        "cacheWrite": "Cache geschrieben"
-      },
-      "rowCount": "{{count}} Zeile",
-      "rowCount_other": "{{count}} Zeilen",
-      "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
-      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
-      "cards": {
-        "callsSub": "Auf Kontingentmodellen, in diesem Zeitraum",
-        "cacheWriteSub": "Teil der Eingabe-Token"
-      },
-      "chart": {
-        "titleHour": "Token pro Stunde (UTC)",
-        "titleDay": "Token pro Tag (UTC)",
-        "unknown": "Aufrufe ohne Token-Zählung: {{count}}. Sie fehlen im Diagramm; eine Lücke bedeutet, dass nichts gemessen wurde."
-      },
-      "onlyUnclassified": "Verbrauch unbekannt. Aufrufe mit gelöschtem Modell oder gelöschter Verbindung: {{count}}."
-    },
     "record": {
       "back": "Zurück",
       "title": "Aufrufdetail",
@@ -3788,7 +3760,8 @@
         "sessionId": "Sitzungs-ID",
         "endUser": "Endbenutzer",
         "tags": "Tags",
-        "routedBy": "Weitergeleitet durch"
+        "routedBy": "Weitergeleitet durch",
+        "auxiliary": "Nebenanfrage"
       },
       "errorMessage": "Fehlermeldung",
       "eventCount": "{{count}} Ereignis",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "Die Unterhaltung wechselte innerhalb der Cache-Laufzeit auf ein anderes Modell.",
         "unknown": "k. A."
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifikator",
+        "title": "Titel",
+        "summary": "Zusammenfassung",
+        "other": "Sonstige"
+      },
+      "badge": "Nebenanfrage: {{kind}}",
+      "badgeHint": "Verwaltungsaufgaben, die ein Programmier-Client neben deiner Arbeit sendet"
+    },
+    "quota": {
+      "title": "Verbrauch der Kontingentmodelle",
+      "hint": "Tokens auf Kontingentmodellen pro UTC-Stunde, Router und Token. Modell- und Aufruffilter gelten hier nicht.",
+      "loadFailed": "Kontingentverbrauch konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
+      "empty": "Keine Aufrufe auf Kontingentmodellen in diesem Zeitraum.",
+      "alertThreshold": "Diese Stunde, Schwelle {{tokens}}",
+      "alertUnknownCalls": "{{count}} Aufruf ohne Token-Zählung",
+      "alertUnknownCalls_other": "{{count}} Aufrufe ohne Token-Zählung",
+      "state": {
+        "ok": "Unter der Schwelle",
+        "high": "Über der Schwelle",
+        "unknown": "Unbekannt",
+        "off": "Aus"
+      },
+      "table": {
+        "hour": "Stunde (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Kein Token",
+        "cacheRead": "Cache gelesen",
+        "cacheWrite": "Cache geschrieben"
+      },
+      "rowCount": "{{count}} Zeile",
+      "rowCount_other": "{{count}} Zeilen",
+      "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "cards": {
+        "callsSub": "Auf Kontingentmodellen, in diesem Zeitraum",
+        "cacheWriteSub": "Teil der Eingabe-Token"
+      },
+      "chart": {
+        "titleHour": "Token pro Stunde (UTC)",
+        "titleDay": "Token pro Tag (UTC)",
+        "unknown": "Aufrufe ohne Token-Zählung: {{count}}. Sie fehlen im Diagramm; eine Lücke bedeutet, dass nichts gemessen wurde."
+      },
+      "onlyUnclassified": "Verbrauch unbekannt. Aufrufe mit gelöschtem Modell oder gelöschter Verbindung: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "nein",
       "policyStatus": {
         "failed": "fehlgeschlagen",
-        "timeout": "Zeitüberschreitung"
+        "timeout": "Zeitüberschreitung",
+        "skipped": "übersprungen (Nebenanfrage)"
       },
       "policyWeight": "Gewicht {{weight}}",
       "fallback": "Keine Richtlinie antwortete: die auf Eingabe-Tokens basierende Stufe wurde verwendet.",

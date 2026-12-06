@@ -735,6 +735,8 @@ export interface UsageRecord {
   inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   callType?: CallType;
   requestType?: RequestType;
+  /** Kind of an accessory request (ROUT-1110); absent = work. */
+  auxiliary?: AuxiliaryKind;
   errorMessage?: string;
   trace?: TraceEntry[];
   guardrailTriggered?: string;
@@ -765,7 +767,7 @@ export interface UsageRecord {
   toolCalls?: number;
 }
 
-import type { QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { AuxiliaryKind, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
@@ -791,6 +793,8 @@ export interface UsageStats {
   byCallType?: Record<string, number>;
   /** Calls per request type in the window, before the type filter narrowed it (T210). */
   byRequestType?: Record<string, number>;
+  /** Records of accessory requests per kind in the window, before the type filters narrowed it (ROUT-1110). */
+  byAuxiliary?: Partial<Record<AuxiliaryKind, number>>;
   timeline: [string, number][];
   records: Array<UsageRecord>;
   /** Requests still being served: no tokens or cost yet. */
@@ -814,6 +818,7 @@ export interface GetUsageOptions {
   tokenIds?: string[];
   callType?: string;
   requestType?: string;
+  auxiliary?: string;
   outcome?: string;
   sessionId?: string;
   endUserId?: string;
@@ -839,6 +844,7 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.tokenIds?.length)   params.set('tokenIds',   opts.tokenIds.join(','));
   if (opts?.callType && opts.callType !== 'all') params.set('callType', opts.callType);
   if (opts?.requestType && opts.requestType !== 'all') params.set('requestType', opts.requestType);
+  if (opts?.auxiliary && opts.auxiliary !== 'all') params.set('auxiliary', opts.auxiliary);
   if (opts?.outcome  && opts.outcome  !== 'all') params.set('outcome',  opts.outcome);
   if (opts?.sessionId) params.set('sessionId', opts.sessionId);
   if (opts?.endUserId) params.set('endUserId', opts.endUserId);
@@ -871,6 +877,7 @@ export interface TimelineFilters {
   outcome?: string;
   modelIds?: string[];
   requestType?: string;
+  auxiliary?: string;
   /** `'true'` keeps only the calls that moved their conversation to another model (ROUT-1108). */
   cacheSwitch?: string;
   /** `key=value`, as the Usage tag filter */

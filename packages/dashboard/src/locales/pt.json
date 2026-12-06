@@ -591,22 +591,11 @@
       "cacheHit": "ACERTO DE CACHE",
       "ttlExtended": "TTL estendido",
       "model": "Modelo",
-      "resolvedModel": "Resolvido para",
       "similarity": "Semelhança",
       "embedding": "Incorporação",
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "CLASSIFICAÇÃO FINAL",
-      "toolLoop": {
-        "task": "Impressão digital da tarefa",
-        "kept": "O passo mantém-se em {{model}}.",
-        "releasedNoMemory": "Nenhum modelo memorizado para a tarefa (nada guardado ou sem utilização há mais de 1 hora): encaminhado de novo.",
-        "releasedNotEligible": "{{model}} não pode responder (removido ou excluído por privacidade, resiliência, limites ou o teto de preço): encaminhado de novo.",
-        "releasedNoAnchor": "Falta a mensagem do utilizador que abre a tarefa: nada é memorizado.",
-        "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
-        "failedError": "{{model}} devolveu um erro.",
-        "failedBudget": "{{model}} excedeu o orçamento."
-      },
       "noRankingData": "Sem dados de classificação (registo pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
       "weight": "peso {{value}}",
@@ -739,13 +728,6 @@
         "cooldown": "o modelo está em pausa"
       },
       "providerError": "Resposta do fornecedor",
-      "compat": {
-        "title": "Raciocínio desativado",
-        "reason": {
-          "missing_reasoning": "Uma volta anterior com chamadas de ferramentas não tem raciocínio para devolver, por isso o modo de raciocínio está desativado nesta chamada.",
-          "upstream_400_retry": "O fornecedor recusou o pedido por falta de raciocínio: a chamada foi repetida uma vez com o modo de raciocínio desativado."
-        }
-      },
       "quota": {
         "sourceMeasured": "Medido pelo Routerly",
         "demotesTitle": "Modelos movidos para o último lugar",
@@ -799,6 +781,30 @@
         "routerResponse": "Resposta do router",
         "modelRequest": "Requisição ao modelo",
         "modelResponse": "Resposta do modelo"
+      },
+      "auxiliary": {
+        "title": "Pedido acessório",
+        "byHeader": "Declarado pelo cliente com o cabeçalho de classe do pedido.",
+        "bySignature": "Reconhecido pelo início do prompt de sistema.",
+        "semanticSkipped": "Não executada: o texto de um pedido acessório não é enviado a nenhum modelo."
+      },
+      "resolvedModel": "Resolvido para",
+      "toolLoop": {
+        "task": "Impressão digital da tarefa",
+        "kept": "O passo mantém-se em {{model}}.",
+        "releasedNoMemory": "Nenhum modelo memorizado para a tarefa (nada guardado ou sem utilização há mais de 1 hora): encaminhado de novo.",
+        "releasedNotEligible": "{{model}} não pode responder (removido ou excluído por privacidade, resiliência, limites ou o teto de preço): encaminhado de novo.",
+        "releasedNoAnchor": "Falta a mensagem do utilizador que abre a tarefa: nada é memorizado.",
+        "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
+        "failedError": "{{model}} devolveu um erro.",
+        "failedBudget": "{{model}} excedeu o orçamento."
+      },
+      "compat": {
+        "title": "Raciocínio desativado",
+        "reason": {
+          "missing_reasoning": "Uma volta anterior com chamadas de ferramentas não tem raciocínio para devolver, por isso o modo de raciocínio está desativado nesta chamada.",
+          "upstream_400_retry": "O fornecedor recusou o pedido por falta de raciocínio: a chamada foi repetida uma vez com o modo de raciocínio desativado."
+        }
       },
       "optimizerCache": {
         "title": "Cache de prompt",
@@ -3645,6 +3651,9 @@
         "sessionIdPlaceholder": "Qualquer sessão",
         "endUserPlaceholder": "Qualquer utilizador final",
         "tagPlaceholder": "key=value",
+        "accessory": "Pedidos acessórios",
+        "workOnly": "Só trabalho",
+        "accessoryOnly": "Só acessórios",
         "cacheSwitch": "Mudança de modelo",
         "cacheSwitchOn": "Apenas mudanças de modelo"
       },
@@ -3711,43 +3720,6 @@
       },
       "mcpNote": "As chamadas MCP não têm tokens nem custo: os totais e gráficos incluem apenas chamadas a modelos."
     },
-    "quota": {
-      "title": "Consumo de modelos de quota",
-      "hint": "Tokens em modelos de quota por hora UTC, router e token. Os filtros de modelo e chamada não se aplicam.",
-      "loadFailed": "Não foi possível ler o consumo de quota ({{error}}): os valores são desconhecidos.",
-      "empty": "Sem chamadas a modelos de quota neste período.",
-      "alertThreshold": "Esta hora, limite {{tokens}}",
-      "alertUnknownCalls": "{{count}} chamada sem contagem de tokens",
-      "alertUnknownCalls_other": "{{count}} chamadas sem contagem de tokens",
-      "state": {
-        "ok": "Abaixo do limite",
-        "high": "Acima do limite",
-        "unknown": "Desconhecido",
-        "off": "Desligado"
-      },
-      "table": {
-        "hour": "Hora (UTC)",
-        "router": "Router",
-        "token": "Token",
-        "noToken": "Sem token",
-        "cacheRead": "Cache lida",
-        "cacheWrite": "Cache escrita"
-      },
-      "rowCount": "{{count}} linha",
-      "rowCount_other": "{{count}} linhas",
-      "unclassified": "{{count}} chamada usou um modelo ou ligação eliminados: fora das somas.",
-      "unclassified_other": "{{count}} chamadas usaram um modelo ou ligação eliminados: fora das somas.",
-      "cards": {
-        "callsSub": "Em modelos com quota, neste intervalo",
-        "cacheWriteSub": "Parte dos tokens de entrada"
-      },
-      "chart": {
-        "titleHour": "Tokens por hora (UTC)",
-        "titleDay": "Tokens por dia (UTC)",
-        "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
-      },
-      "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma ligação eliminados: {{count}}."
-    },
     "record": {
       "back": "Voltar",
       "title": "Detalhe da chamada",
@@ -3788,7 +3760,8 @@
         "sessionId": "ID da sessão",
         "endUser": "Utilizador final",
         "tags": "Tags",
-        "routedBy": "Encaminhado por"
+        "routedBy": "Encaminhado por",
+        "auxiliary": "Pedido acessório"
       },
       "errorMessage": "Mensagem de erro",
       "eventCount": "{{count}} evento",
@@ -3817,6 +3790,53 @@
         "reasonModelChange": "A conversa passou para outro modelo durante a validade da cache.",
         "unknown": "n/d"
       }
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificador",
+        "title": "Título",
+        "summary": "Resumo",
+        "other": "Outro"
+      },
+      "badge": "Acessório: {{kind}}",
+      "badgeHint": "Tarefas auxiliares que um cliente de programação envia a par do seu trabalho"
+    },
+    "quota": {
+      "title": "Consumo de modelos de quota",
+      "hint": "Tokens em modelos de quota por hora UTC, router e token. Os filtros de modelo e chamada não se aplicam.",
+      "loadFailed": "Não foi possível ler o consumo de quota ({{error}}): os valores são desconhecidos.",
+      "empty": "Sem chamadas a modelos de quota neste período.",
+      "alertThreshold": "Esta hora, limite {{tokens}}",
+      "alertUnknownCalls": "{{count}} chamada sem contagem de tokens",
+      "alertUnknownCalls_other": "{{count}} chamadas sem contagem de tokens",
+      "state": {
+        "ok": "Abaixo do limite",
+        "high": "Acima do limite",
+        "unknown": "Desconhecido",
+        "off": "Desligado"
+      },
+      "table": {
+        "hour": "Hora (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Sem token",
+        "cacheRead": "Cache lida",
+        "cacheWrite": "Cache escrita"
+      },
+      "rowCount": "{{count}} linha",
+      "rowCount_other": "{{count}} linhas",
+      "unclassified": "{{count}} chamada usou um modelo ou ligação eliminados: fora das somas.",
+      "unclassified_other": "{{count}} chamadas usaram um modelo ou ligação eliminados: fora das somas.",
+      "cards": {
+        "callsSub": "Em modelos com quota, neste intervalo",
+        "cacheWriteSub": "Parte dos tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por dia (UTC)",
+        "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
+      },
+      "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma ligação eliminados: {{count}}."
     }
   },
   "timeline": {
@@ -4422,7 +4442,8 @@
       "no": "não",
       "policyStatus": {
         "failed": "falhou",
-        "timeout": "tempo esgotado"
+        "timeout": "tempo esgotado",
+        "skipped": "ignorada (pedido acessório)"
       },
       "policyWeight": "peso {{weight}}",
       "fallback": "Nenhuma política respondeu: foi usado o nível de tokens de entrada.",
