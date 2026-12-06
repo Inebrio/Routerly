@@ -353,7 +353,7 @@ export function CapturedContent({ content }: { content: Record<string, unknown> 
       {Array.isArray(messages) && messages.map((m, i) => {
         const msg = (m ?? {}) as { role?: unknown; content?: unknown };
         return (
-          <CollapsibleText key={i} label={String(msg.role ?? '?')} text={messageText(msg.content)} style={box} />
+          <CollapsibleText key={i} label={String(msg.role ?? '?')} text={messageText(msg.content) ?? ''} style={box} />
         );
       })}
       {text !== undefined && <CollapsibleText label={t('common.trace.capturedText')} text={text} style={box} />}
