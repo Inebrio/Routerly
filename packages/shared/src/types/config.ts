@@ -2519,6 +2519,8 @@ export interface UsageByModelEntry {
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
   errors: number;
+  /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
+  errorsByStatus: Record<string, number>;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;
   /** Mean latencyMs over records that carry a latency (0 when none). */
