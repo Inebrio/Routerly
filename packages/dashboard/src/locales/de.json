@@ -215,6 +215,9 @@
       "removeIntent": "Intent entfernen",
       "removeExample": "Beispiel entfernen",
       "routingModels": "Routing-Modelle",
+      "llmReservesHint": "Das erste Modell ist das Hauptmodell. Die übrigen sind Reserven und werden der Reihe nach versucht, wenn das Hauptmodell ausfällt, etwas Unbrauchbares antwortet oder zu langsam ist.",
+      "llmInherited": "Modell und Reserven kommen vom Router. Ändern Sie die Liste hier, um sie für diese Richtlinie festzulegen.",
+      "llmTimeoutRange": "Geben Sie eine ganze Zahl von Millisekunden zwischen 500 und 120000 ein.",
       "embeddingModels": "Embedding-Modelle",
       "maxCompletionTokens": "Max. Completion-Tokens",
       "maxPromptChars": "Max. Prompt-Zeichen",
@@ -777,6 +780,10 @@
           "no_intent": "Die Anfrage passt zu keinem Intent.",
           "no_candidate": "Kein Modell des erkannten Intents ist auf diesem Router aktiv."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Entschieden von",
+        "unavailable": "Kein Routing-Modell lieferte eine brauchbare Antwort: Die Richtlinie hat nicht eingegriffen."
       },
       "panel": {
         "routerRequest": "Router-Anfrage",

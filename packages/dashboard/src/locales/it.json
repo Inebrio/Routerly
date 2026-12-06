@@ -215,6 +215,9 @@
       "removeIntent": "Rimuovi intent",
       "removeExample": "Rimuovi esempio",
       "routingModels": "Modelli di routing",
+      "llmReservesHint": "Il primo modello è quello principale. Gli altri sono riserve, provate in ordine se il principale fallisce, risponde qualcosa di inutilizzabile o è troppo lento.",
+      "llmInherited": "Modello e riserve arrivano dal router. Modifica qui l'elenco per impostarli su questa policy.",
+      "llmTimeoutRange": "Inserisci un numero intero di millisecondi tra 500 e 120000.",
       "embeddingModels": "Modelli di embedding",
       "maxCompletionTokens": "Token massimi di completamento",
       "maxPromptChars": "Caratteri massimi del prompt",
@@ -777,6 +780,10 @@
           "no_intent": "La richiesta non rientra in nessun intento.",
           "no_candidate": "Nessun modello dell'intento riconosciuto è attivo su questo router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Deciso da",
+        "unavailable": "Nessun modello di routing ha dato una risposta utilizzabile: la policy non ha agito."
       },
       "panel": {
         "routerRequest": "Richiesta router",

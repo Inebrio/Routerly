@@ -215,6 +215,9 @@
       "removeIntent": "Remover intenção",
       "removeExample": "Remover exemplo",
       "routingModels": "Modelos de encaminhamento",
+      "llmReservesHint": "O primeiro modelo é o principal. Os restantes são reservas, tentados por ordem se o principal falhar, responder algo inutilizável ou for demasiado lento.",
+      "llmInherited": "O modelo e as reservas vêm do router. Altere a lista aqui para os definir nesta política.",
+      "llmTimeoutRange": "Introduza um número inteiro de milissegundos entre 500 e 120000.",
       "embeddingModels": "Modelos de incorporação",
       "maxCompletionTokens": "Tokens de conclusão máximos",
       "maxPromptChars": "Caracteres de prompt máximos",
@@ -777,6 +780,10 @@
           "no_intent": "O pedido não corresponde a nenhuma intenção.",
           "no_candidate": "Nenhum modelo da intenção reconhecida está ativo neste router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Decidido por",
+        "unavailable": "Nenhum modelo de encaminhamento deu uma resposta utilizável: a política não atuou."
       },
       "panel": {
         "routerRequest": "Requisição ao router",

@@ -59,6 +59,18 @@ describe('CallsList', () => {
     expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ auxiliary: 'only' });
   });
 
+  it('labels a routing call made by a reserve model with its number (ROUT-1120)', async () => {
+    const groups = [{
+      id: 'tr8', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',
+      outcome: 'success', attempts: 0, fallback: false, correlated: true, cost: 0.001,
+      events: [ev({ id: 'rt1', kind: 'routing', modelId: 'deepseek/flash', routingReserve: 2, recordId: 'rec8' }), ev({ id: 'rt0', kind: 'routing', modelId: 'anthropic/haiku', recordId: 'rec7' })],
+    }];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage();
+    const badges = await screen.findAllByTestId('event-routing-reserve');
+    expect(badges.map(b => b.textContent)).toEqual(['reserve 2']);
+  });
+
   it('marks a call that moved its conversation to another model and asks the list for those only (ROUT-1108)', async () => {
     const groups = [{
       id: 'tr9', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',

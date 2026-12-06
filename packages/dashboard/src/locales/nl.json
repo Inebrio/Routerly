@@ -215,6 +215,9 @@
       "removeIntent": "Intentie verwijderen",
       "removeExample": "Voorbeeld verwijderen",
       "routingModels": "Routeringsmodellen",
+      "llmReservesHint": "Het eerste model is het hoofdmodel. De overige zijn reserves, die op volgorde worden geprobeerd als het hoofdmodel faalt, iets onbruikbaars antwoordt of te traag is.",
+      "llmInherited": "Model en reserves komen van de router. Wijzig de lijst hier om ze op dit beleid in te stellen.",
+      "llmTimeoutRange": "Voer een geheel aantal milliseconden in tussen 500 en 120000.",
       "embeddingModels": "Insluitingsmodellen",
       "maxCompletionTokens": "Max voltooi tokens",
       "maxPromptChars": "Max prompttekens",
@@ -777,6 +780,10 @@
           "no_intent": "Het verzoek past bij geen enkele intentie.",
           "no_candidate": "Geen model van de herkende intentie is actief op deze router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Besloten door",
+        "unavailable": "Geen routeringsmodel gaf een bruikbaar antwoord: het beleid greep niet in."
       },
       "panel": {
         "routerRequest": "Router-verzoek",

@@ -215,6 +215,9 @@
       "removeIntent": "Niyeti kaldır",
       "removeExample": "Örneği kaldır",
       "routingModels": "Yönlendirme modelleri",
+      "llmReservesHint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa, kullanılamaz bir yanıt verirse veya çok yavaşsa sırayla denenir.",
+      "llmInherited": "Model ve yedekler yönlendiriciden gelir. Bu ilkeye ayarlamak için listeyi burada değiştirin.",
+      "llmTimeoutRange": "500 ile 120000 arasında tam sayı milisaniye girin.",
       "embeddingModels": "Gömme modelleri",
       "maxCompletionTokens": "Maksimum tamamlama jetonları",
       "maxPromptChars": "Maksimum istem karakterleri",
@@ -777,6 +780,10 @@
           "no_intent": "İstek hiçbir niyete uymuyor.",
           "no_candidate": "Tanınan niyetin hiçbir modeli bu yönlendiricide etkin değil."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Karar veren",
+        "unavailable": "Hiçbir yönlendirme modeli kullanılabilir bir yanıt vermedi: ilke devreye girmedi."
       },
       "panel": {
         "routerRequest": "Router isteği",

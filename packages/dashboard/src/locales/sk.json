@@ -215,6 +215,9 @@
       "removeIntent": "Odstrániť zámery",
       "removeExample": "Odstrániť príklad",
       "routingModels": "Smerovacie modely",
+      "llmReservesHint": "Prvý model je hlavný. Ostatné sú záložné a skúšajú sa v poradí, ak hlavný zlyhá, odpovie nepoužiteľne alebo je príliš pomalý.",
+      "llmInherited": "Model a záložné modely sa preberajú z routera. Ak ich chcete nastaviť pri tejto politike, zmeňte zoznam tu.",
+      "llmTimeoutRange": "Zadajte celé číslo milisekúnd od 500 do 120000.",
       "embeddingModels": "Modely vkladania",
       "maxCompletionTokens": "Maximálne tokeny doplnenia",
       "maxPromptChars": "Maximálne znaky výzvy",
@@ -777,6 +780,10 @@
           "no_intent": "Požiadavka nezodpovedá žiadnemu zámeru.",
           "no_candidate": "Na tomto routeri nie je aktívny žiadny model rozpoznaného zámeru."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Rozhodol",
+        "unavailable": "Žiadny smerovací model nedal použiteľnú odpoveď: politika nezasiahla."
       },
       "panel": {
         "routerRequest": "Požiadavka na router",

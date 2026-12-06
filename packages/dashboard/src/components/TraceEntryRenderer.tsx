@@ -391,6 +391,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
+  const isLlmPolicy = e.message === 'llm-policy:result' || e.message === 'llm-policy:unavailable';
   // Accessory request (ROUT-1110): how it was recognised, and the policy that stayed out of it.
   const isAuxiliary = e.message === 'request:auxiliary';
   const isAuxiliaryAbstention = e.message === 'policy:semantic-intent:abstained' && e.details?.reason === 'accessory_request';
@@ -400,7 +401,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || isPromotionGuard
     || isAuxiliary || isAuxiliaryAbstention;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
@@ -1269,6 +1270,32 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             )}
             {attempts.length > 0 && (
               <div data-testid="trace-decision-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
+                {attempts.map((a) => decisionAttemptText(t, a)).join(' → ')}
+              </div>
+            )}
+          </Box>
+        );
+      })() : isLlmPolicy ? (() => {
+        // The AI routing policy's verdict (ROUT-1120): which model decided (main or reserve N) and every model tried,
+        // with the same words as the decision policy. The raw llm-policy:skip / error / fallback rows are left out by TraceLog.
+        const d = e.details ?? {};
+        const failed = e.message === 'llm-policy:unavailable';
+        const color = failed ? '#ef4444' : '#a78bfa';
+        const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
+        const reserve = typeof d.reserve === 'number' ? d.reserve : 0;
+        return (
+          <Box color={color} title={t('common.routingPolicies.labels.llm')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${failed ? 'failed' : 'ok'}`)} color={color} />}>
+            {!failed && (
+              <Facts items={[
+                ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
+                [t('common.trace.llmPolicy.decidedBy'), reserve > 0 ? t('common.modelFallback.reserveLabel', { n: reserve }) : t('common.modelFallback.primary')] as [string, React.ReactNode],
+              ]} />
+            )}
+            {failed && (
+              <div data-testid="trace-llm-policy-failed" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{t('common.trace.llmPolicy.unavailable')}</div>
+            )}
+            {attempts.length > 0 && (
+              <div data-testid="trace-llm-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
                 {attempts.map((a) => decisionAttemptText(t, a)).join(' → ')}
               </div>
             )}

@@ -124,4 +124,19 @@ describe('TraceLog — narrow screens (ROUT-945)', () => {
     expect(name.style.flex).toBe('1 1 12ch');
     expect(name.parentElement!.style.flexWrap).toBe('wrap');
   });
+
+  it('leaves out the raw AI routing skip / error rows once the verdict lists the attempts, and keeps them in an older trace (ROUT-1120)', () => {
+    const raw: TraceEntry[] = [
+      { message: 'llm-policy:error', panel: 'router-response', details: { modelId: 'a', error: '429' } },
+      { message: 'llm-policy:skip', panel: 'router-response', details: { modelId: 'b', reason: 'no JSON routing answer' } },
+    ];
+    const verdict: TraceEntry = { message: 'llm-policy:unavailable', panel: 'router-response', details: { attempts: [{ model: 'a', status: 'failed', code: 'upstream_error' }] } };
+    const { unmount } = render(<TraceLog entries={[...raw, verdict]} />);
+    expect(screen.getByTestId('trace-llm-policy-failed')).toBeTruthy();
+    expect(screen.queryByText('llm-policy:error')).toBeNull();
+    expect(screen.queryByText('llm-policy:skip')).toBeNull();
+    unmount();
+    render(<TraceLog entries={raw} />);
+    expect(screen.getByText('llm-policy:error')).toBeTruthy();
+  });
 });
