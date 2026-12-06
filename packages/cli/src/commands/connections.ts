@@ -1,8 +1,8 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { isQuotaModel, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus } from '@routerly/shared';
+import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -109,7 +109,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; kind?: string };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -632,9 +632,9 @@ Import catalog models with: routerly connections import <connection> <model...>
         const conn = await resolveConnection(idOrLabel);
         const entries = await catalogOf(conn.id);
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
-        const table = new Table({ head: ['Model', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['Model', 'Type', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.kind ?? chalk.gray('—'), e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));
@@ -646,22 +646,24 @@ Import catalog models with: routerly connections import <connection> <model...>
     .description('Import catalog models into a connection, several at once (list them with: routerly connections catalog <connection>)')
     .option('--all', 'Import every catalog model the connection does not have yet')
     .option('--no-enable', 'Create the models disabled (default: enabled)')
+    .addOption(new Option('--kind <kind>', 'Kind of every imported model: chat, embedding or decision (default: from the catalog and the id); the catalog sync keeps it').choices([...SELECTABLE_KINDS]))
     .option('--json', 'Output the result as JSON ({ added, skipped })')
     .addHelpText('after', `
 Examples:
   routerly connections import openai gpt-4o gpt-4o-mini
+  routerly connections import openai text-embedding-3-small --kind embedding
   routerly connections import openai --all --no-enable
   routerly connections import c1 claude-sonnet-4-5 --json
 Models already on the connection, unknown to the catalog or whose id is taken are skipped; the others are still imported.
 `)
-    .action(async (idOrLabel: string, models: string[], opts: { all?: boolean; enable: boolean; json?: boolean }) => {
+    .action(async (idOrLabel: string, models: string[], opts: { all?: boolean; enable: boolean; kind?: string; json?: boolean }) => {
       let nothing = false;
       try {
         if (!!opts.all === !!models.length) throw new Error(opts.all ? 'Give model ids or --all, not both.' : 'Give at least one model id, or --all.');
         const conn = await resolveConnection(idOrLabel);
         const chosen = opts.all ? (await catalogOf(conn.id)).filter(e => !e.present).map(e => e.id) : models;
         const res = chosen.length === 0 ? { added: [], skipped: [] } : await api<{ added: string[]; skipped: { upstreamModelId: string; reason: string }[] }>(
-          'POST', `/api/connections/${encodeURIComponent(conn.id)}/models/import`, { models: chosen, enabled: opts.enable });
+          'POST', `/api/connections/${encodeURIComponent(conn.id)}/models/import`, { models: chosen, enabled: opts.enable, ...(opts.kind ? { kind: opts.kind } : {}) });
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
         } else {

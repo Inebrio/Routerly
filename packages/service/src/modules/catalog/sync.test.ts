@@ -369,6 +369,18 @@ describe('syncModelsFromCatalog', () => {
       expect(written().capabilities).toEqual({ vision: false });
     });
 
+    it('kind=chat pinned on an embedding id survives the sync; unpinned it becomes embedding (ROUT-1106)', async () => {
+      const pinned = makeModel({ id: 'text-embedding-3-small', upstreamModelId: 'text-embedding-3-small', capabilities: { embedding: false }, fieldOverrides: { capabilities: true } });
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'text-embedding-3-small', input: 0.02, output: 0 }]));
+      mockModels([pinned]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ embedding: false });
+      mockWriteConfig.mockClear();
+      mockModels([makeModel({ id: 'text-embedding-3-small', upstreamModelId: 'text-embedding-3-small' })]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ embedding: true });
+    });
+
     it('skips pricingTiers when overridden', async () => {
       const existing = [{ metric: 'output', above: 0, inputPerMillion: 99, outputPerMillion: 99 }];
       const m = makeModel({
@@ -528,6 +540,12 @@ const catalogInst = (over: Record<string, unknown> = {}) => inst({ enabled: fals
 const cat = (...models: Array<Record<string, unknown>>) => openaiCatalog(models as any);
 
 describe('toCatalogDefaults', () => {
+  it('an embedding id the catalog does not flag gets embedding:true; a declared flag is kept (ROUT-1106)', () => {
+    expect(toCatalogDefaults({ id: 'text-embedding-3-small', input: 0.02, output: 0 }).capabilities).toEqual({ embedding: true });
+    expect(toCatalogDefaults({ id: 'text-embedding-3-small', input: 0.02, output: 0, capabilities: { embedding: false } } as never).capabilities).toEqual({ embedding: false });
+    expect(toCatalogDefaults({ id: 'gpt-4o', input: 1, output: 2 }).capabilities).toBeUndefined();
+  });
+
   it('maps prices, tiers, context window and capabilities and omits absent fields', () => {
     expect(toCatalogDefaults({ id: 'm', input: 1, output: 2 })).toEqual({ inputPerMillion: 1, outputPerMillion: 2 });
     expect(toCatalogDefaults({
