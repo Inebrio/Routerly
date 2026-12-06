@@ -250,7 +250,8 @@
         "model-preference": "Kebijakan preferensi model",
         "quota-first": "Dasar quota-first",
         "decision": "Model keputusan",
-        "quota-reserve": "Polisi rizab kuota"
+        "quota-reserve": "Polisi rizab kuota",
+        "inertia": "Dasar inersia"
       },
       "descriptions": {
         "context": "Mencetak model berdasarkan jendela konteks yang tersedia. Memberikan 0 ke model yang jendela konteksnya lebih kecil dari perkiraan panjang permintaan, mencegah kesalahan pemotongan.",
@@ -267,7 +268,8 @@
         "model-preference": "Ketika klien meminta model spesifik (bukan routerly/ada), memberikan skor bonus yang dapat dikonfigurasi ke model itu. Ketika tidak ada preferensi yang dinyatakan, kebijakan abstain. Posisi dalam daftar mengontrol seberapa banyak preferensi ditimbang terhadap kebijakan lain.",
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
         "decision": "Model keputusan menilai permintaan. Dalam mod $t(common.routingPolicies.settings.modeModels), ia menilai setiap calon; dalam mod $t(common.routingPolicies.settings.modeIntents), ia mengenal pasti kategori dan mengecualikan calon di luar kategori itu. Jika ia tidak pasti atau tidak menjawab, polisi tidak bertindak.",
-        "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat."
+        "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat.",
+        "inertia": "Mengekalkan perbualan pada model yang masih menyimpan konteksnya dalam cache prompt, lebih kuat apabila konteks lebih panjang, dan berhenti menentang pertukaran apabila jangkaan penjimatan model lain melebihi kos menulis semula konteks. Tanpa cache yang sah, dasar ini tidak berbuat apa-apa."
       },
       "selectModel": "Pilih model",
       "context": {

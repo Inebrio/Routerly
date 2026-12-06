@@ -250,7 +250,8 @@
         "model-preference": "Patakaran sa kagustuhan ng model",
         "quota-first": "Patakarang quota-first",
         "decision": "Modelo ng desisyon",
-        "quota-reserve": "Patakaran ng quota reserve"
+        "quota-reserve": "Patakaran ng quota reserve",
+        "inertia": "Patakaran ng inertia"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -267,7 +268,8 @@
         "model-preference": "Kapag humingi ang client ng partikular na model (hindi routerly/ada), nagbibigay ng naikonfigureng bonus score sa model na iyon. Kapag walang preference na naipahayag, hindi kumikilos ang patakaran. Ang posisyon sa listahan ay kontrolado kung gaano ito bumibigat laban sa iba pang patakaran.",
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
         "decision": "Hinuhusgahan ng isang modelo ng desisyon ang kahilingan. Sa $t(common.routingPolicies.settings.modeModels) mode, isinikor nito ang bawat kandidato; sa $t(common.routingPolicies.settings.modeIntents) mode, kinikilala nito ang kategorya at inaalis ang mga kandidatong nasa labas nito. Kung hindi ito sigurado o hindi ito sumagot, hindi kumikilos ang patakaran.",
-        "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang."
+        "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang.",
+        "inertia": "Pinananatili ang usapan sa modelong nasa prompt cache pa ang konteksto nito, mas malakas habang humahaba ang konteksto, at titigil sa pagtutol sa paglipat kapag ang inaasahang matitipid ng ibang modelo ay mas malaki kaysa sa gastos ng muling pagsulat ng konteksto. Kung walang wastong cache, walang ginagawa."
       },
       "selectModel": "Piliin ang model",
       "context": {

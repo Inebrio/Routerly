@@ -250,7 +250,8 @@
         "model-preference": "Politika uprednostňovania modelu",
         "quota-first": "Politika quota-first",
         "decision": "Rozhodovací model",
-        "quota-reserve": "Politika rezervy kvót"
+        "quota-reserve": "Politika rezervy kvót",
+        "inertia": "Politika zotrvačnosti"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -267,7 +268,8 @@
         "model-preference": "Keď klient požaduje konkrétny model (nie routerly/ada), udeľuje nastavovateľný bonusový skóre tomuto modelu. Keď nie je vyjadrená žiadna preferencia, politika sa zdržiava. Pozícia v zozname určuje, koľko preferencia váži oproti iným politikám.",
         "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
         "decision": "Rozhodovací model posudzuje požiadavku. V režime $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režime $t(common.routingPolicies.settings.modeIntents) rozpozná kategóriu a vylúči kandidátov mimo nej. Ak si nie je istý alebo neodpovie, politika nezasiahne.",
-        "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná."
+        "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná.",
+        "inertia": "Udržiava konverzáciu pri modeli, ktorý má jej kontext stále v cache promptov, tým silnejšie, čím je kontext dlhší, a prestane brániť zmene, keď očakávaná úspora iného modelu prevýši náklady na prepísanie kontextu. Bez platnej cache nerobí nič."
       },
       "selectModel": "Vybrať model",
       "context": {
