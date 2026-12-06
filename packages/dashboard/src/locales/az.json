@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "müştəri dəyəri saxlanıldı",
       "unsupported": "model tərəfindən dəstəklənmir",
-      "invalid": "yanlış dəyər"
+      "invalid": "yanlış dəyər",
+      "tools_unsupported": "model alətlərlə effort qəbul etmir"
     },
     "trace": {
       "title": "ÇAĞRI KONFİQURASİYASI",

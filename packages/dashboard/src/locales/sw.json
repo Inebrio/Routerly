@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "thamani ya mteja imehifadhiwa",
       "unsupported": "haiungi mkono na modeli",
-      "invalid": "thamani batili"
+      "invalid": "thamani batili",
+      "tools_unsupported": "modeli haikubali effort pamoja na zana"
     },
     "trace": {
       "title": "USANIDI WA SIMU",

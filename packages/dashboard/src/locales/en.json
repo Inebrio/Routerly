@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "client value kept",
       "unsupported": "not supported by the model",
-      "invalid": "invalid value"
+      "invalid": "invalid value",
+      "tools_unsupported": "the model takes no effort with tools"
     },
     "trace": {
       "title": "CALL CONFIGURATION",

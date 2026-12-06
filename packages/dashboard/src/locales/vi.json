@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "giá trị máy khách được giữ",
       "unsupported": "mô hình không hỗ trợ",
-      "invalid": "giá trị không hợp lệ"
+      "invalid": "giá trị không hợp lệ",
+      "tools_unsupported": "mô hình không nhận effort khi dùng công cụ"
     },
     "trace": {
       "title": "CẤU HÌNH CUỘC GỌI",

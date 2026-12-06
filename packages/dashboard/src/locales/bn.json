@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "ক্লায়েন্টের মান রাখা হয়েছে",
       "unsupported": "মডেল দ্বারা সমর্থিত নয়",
-      "invalid": "অবৈধ মান"
+      "invalid": "অবৈধ মান",
+      "tools_unsupported": "মডেল টুলের সাথে effort গ্রহণ করে না"
     },
     "trace": {
       "title": "কল কনফিগারেশন",

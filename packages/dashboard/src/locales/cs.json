@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "hodnota klienta zachována",
       "unsupported": "model to nepodporuje",
-      "invalid": "neplatná hodnota"
+      "invalid": "neplatná hodnota",
+      "tools_unsupported": "model s nástroji nepřijímá úsilí"
     },
     "trace": {
       "title": "KONFIGURACE VOLÁNÍ",

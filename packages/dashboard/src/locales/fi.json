@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "asiakkaan arvo säilytettiin",
       "unsupported": "malli ei tue",
-      "invalid": "virheellinen arvo"
+      "invalid": "virheellinen arvo",
+      "tools_unsupported": "malli ei hyväksy effort-arvoa työkalujen kanssa"
     },
     "trace": {
       "title": "PUHELUN ASETUKSET",

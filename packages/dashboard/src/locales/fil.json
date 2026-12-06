@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "halaga ng kliyente pinanatili",
       "unsupported": "hindi sinusuportahan ng modelo",
-      "invalid": "hindi wastong halaga"
+      "invalid": "hindi wastong halaga",
+      "tools_unsupported": "hindi tinatanggap ng modelo ang effort kapag may mga tool"
     },
     "trace": {
       "title": "KAHULUGAN NG TAWAG",

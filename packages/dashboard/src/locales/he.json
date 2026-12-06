@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "ערך הלקוח נשמר",
       "unsupported": "לא נתמך על ידי המודל",
-      "invalid": "ערך לא חוקי"
+      "invalid": "ערך לא חוקי",
+      "tools_unsupported": "המודל לא מקבל רמת מאמץ יחד עם כלים"
     },
     "trace": {
       "title": "הגדרת שיחה",

@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "valoare client păstrată",
       "unsupported": "nu este acceptat de model",
-      "invalid": "valoare nevalidă"
+      "invalid": "valoare nevalidă",
+      "tools_unsupported": "modelul nu acceptă efortul cu instrumente"
     },
     "trace": {
       "title": "CONFIGURARE APEL",

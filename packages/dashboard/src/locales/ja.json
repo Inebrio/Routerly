@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "クライアントの値を維持",
       "unsupported": "モデルでサポートされていません",
-      "invalid": "無効な値"
+      "invalid": "無効な値",
+      "tools_unsupported": "このモデルはツール使用時に effort を受け付けません"
     },
     "trace": {
       "title": "呼び出し設定",

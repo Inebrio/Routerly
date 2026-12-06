@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "کلائنٹ کی قدر برقرار رکھی گئی",
       "unsupported": "ماڈل اس کی حمایت نہیں کرتا",
-      "invalid": "غلط قدر"
+      "invalid": "غلط قدر",
+      "tools_unsupported": "ماڈل ٹولز کے ساتھ effort قبول نہیں کرتا"
     },
     "trace": {
       "title": "کال کی ترتیب",

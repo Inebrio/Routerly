@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "क्लायंटचे मूल्य ठेवले",
       "unsupported": "मॉडेलद्वारे समर्थित नाही",
-      "invalid": "अवैध मूल्य"
+      "invalid": "अवैध मूल्य",
+      "tools_unsupported": "मॉडेल टूल्ससोबत effort स्वीकारत नाही"
     },
     "trace": {
       "title": "कॉल कॉन्फिगरेशन",

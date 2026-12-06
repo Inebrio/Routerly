@@ -743,10 +743,10 @@ Examples:
         const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const trace = rec.trace ?? [];
         const entry = trace.find(e => e.message === 'router:call-config');
-        // Provider compat decisions of this call (ROUT-1057): thinking turned off, and why.
-        const compat = trace.filter(e => e.message === 'compat:thinking-disabled');
+        // Provider compat decisions of this call (ROUT-1057, ROUT-1127): thinking turned off or effort adjusted, and why.
+        const compat = trace.filter(e => e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted');
         if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null, compat: compat.map(e => e.details ?? null) }, null, 2)); return; }
-        for (const e of compat) console.log(compatTraceLine(e.details));
+        for (const e of compat) console.log(compatTraceLine(e.details, e.message));
         if (!entry) {
           if (compat.length === 0) console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
           return;

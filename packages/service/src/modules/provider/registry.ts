@@ -4,6 +4,7 @@ import type { ProviderAdapter } from './types.js';
 import type { CallOptions } from './passthrough.js';
 import { normalizeForModelDetailed, disableThinking, isReasoningRejected } from './compat/normalize.js';
 import { getCompatProfile } from './descriptor.js';
+import { applyToolsEffort, isToolsEffortRefused, toolsEffortRetry } from './compat/tools-effort.js';
 import { captureResponse, captureStream } from './compat/reasoning-replay.js';
 import { OpenAIAdapter } from './openai.js';
 import { AnthropicAdapter } from './anthropic.js';
@@ -58,24 +59,34 @@ interface CompatPlan {
   opts: CallOptions | undefined;
   /** Response reasoning field to remember, when the profile has one. */
   field?: string;
-  /** One retry with the reasoning mode off, when the profile can turn it off and it was not off already. */
-  retry?: { request: ChatCompletionRequest; opts: CallOptions; notify: () => void };
+  /**
+   * One retry, when the provider refuses the call for a reason the profile can undo: the reasoning mode off
+   * (ROUT-1057) or the effort `none` with tools (ROUT-1127). `matches` says which refusals are retried.
+   */
+  retry?: { request: ChatCompletionRequest; opts: CallOptions; matches: (err: unknown) => boolean; notify: () => void };
 }
 
 function planCall(r: ChatCompletionRequest, m: ModelConfig, o: CallOptions | undefined): CompatPlan {
   const profile = getCompatProfile(m.provider, m.endpoint);
   const pb = profile?.reasoningPassback;
-  const { request, thinkingDisabled } = normalizeForModelDetailed(r, m);
+  const normalized = normalizeForModelDetailed(r, m);
+  const { thinkingDisabled } = normalized;
   const notify = (reason: 'missing_reasoning' | 'upstream_400_retry') => o?.onCompat?.({ kind: 'thinking-disabled', reason, modelId: m.id });
   if (thinkingDisabled) notify('missing_reasoning');
   const off: CallOptions = { ...o, thinkingDisabled: true };
+  const adjusted = applyToolsEffort(normalized.request, m, thinkingDisabled ? off : o);
+  if (adjusted.event) o?.onCompat?.(adjusted.event);
+  const { request, opts } = adjusted;
+  const toolsRetry = toolsEffortRetry(request, m, opts);
   return {
     request,
-    opts: thinkingDisabled ? off : o,
+    opts,
     ...(pb ? { field: pb.field } : {}),
     ...(pb?.disableWith && !thinkingDisabled
-      ? { retry: { request: disableThinking(request, pb), opts: off, notify: () => notify('upstream_400_retry') } }
-      : {}),
+      ? { retry: { request: disableThinking(request, pb), opts: off, matches: isReasoningRejected, notify: () => notify('upstream_400_retry') } }
+      : toolsRetry
+        ? { retry: { request: toolsRetry.request, opts: toolsRetry.opts, matches: isToolsEffortRefused, notify: () => o?.onCompat?.(toolsRetry.event) } }
+        : {}),
   };
 }
 
@@ -83,6 +94,7 @@ function planCall(r: ChatCompletionRequest, m: ModelConfig, o: CallOptions | und
 async function* retryBeforeFirstChunk(
   first: AsyncIterable<StreamChunk>,
   retry: (() => AsyncIterable<StreamChunk>) | undefined,
+  matches: ((err: unknown) => boolean) | undefined,
   notify: (() => void) | undefined,
 ): AsyncGenerator<StreamChunk> {
   let started = false;
@@ -92,7 +104,7 @@ async function* retryBeforeFirstChunk(
       yield chunk;
     }
   } catch (err) {
-    if (started || !retry || !notify || !isReasoningRejected(err)) throw err;
+    if (started || !retry || !notify || !matches?.(err)) throw err;
     notify();
     yield* retry();
   }
@@ -114,7 +126,7 @@ function withCompat(adapter: ProviderAdapter): ProviderAdapter {
         try {
           res = await adapter.chatCompletion(plan.request, m, plan.opts);
         } catch (err) {
-          if (!plan.retry || !isReasoningRejected(err)) throw err;
+          if (!plan.retry?.matches(err)) throw err;
           plan.retry.notify();
           res = await adapter.chatCompletion(plan.retry.request, m, plan.retry.opts);
         }
@@ -125,7 +137,7 @@ function withCompat(adapter: ProviderAdapter): ProviderAdapter {
         const plan = planCall(r, m, o);
         const first = adapter.streamCompletion(plan.request, m, plan.opts);
         const retry = plan.retry ? () => adapter.streamCompletion(plan.retry!.request, m, plan.retry!.opts) : undefined;
-        const stream = retryBeforeFirstChunk(first, retry, plan.retry?.notify);
+        const stream = retryBeforeFirstChunk(first, retry, plan.retry?.matches, plan.retry?.notify);
         return plan.field ? captureStream(stream, plan.field) : stream;
       } },
     }) as ProviderAdapter;

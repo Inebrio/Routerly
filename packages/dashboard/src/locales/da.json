@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "klientværdien bevaret",
       "unsupported": "ikke understøttet af modellen",
-      "invalid": "ugyldig værdi"
+      "invalid": "ugyldig værdi",
+      "tools_unsupported": "modellen accepterer ikke effort med værktøjer"
     },
     "trace": {
       "title": "OPKALDSKONFIGURATION",

@@ -542,7 +542,7 @@ more; it now uses `argmax` with the policies health, cheapest and fairness.
 
 ### Call configuration
 
-A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
+A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called. On a request with tools, a model that takes no effort with tools (OpenAI `gpt-5.5` and later) does not get the effort: the preview and the usage record show the skip reason `tools_unsupported`.
 
 ### Privacy requirements
 

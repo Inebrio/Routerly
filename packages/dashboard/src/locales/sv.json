@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "klientvärdet behölls",
       "unsupported": "stöds inte av modellen",
-      "invalid": "ogiltigt värde"
+      "invalid": "ogiltigt värde",
+      "tools_unsupported": "modellen tar inget effort med verktyg"
     },
     "trace": {
       "title": "ANROPSKONFIGURATION",

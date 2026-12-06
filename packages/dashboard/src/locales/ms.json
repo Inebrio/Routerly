@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "nilai klien dikekalkan",
       "unsupported": "tidak disokong oleh model",
-      "invalid": "nilai tidak sah"
+      "invalid": "nilai tidak sah",
+      "tools_unsupported": "model tidak menerima effort bersama alat"
     },
     "trace": {
       "title": "KONFIGURASI PANGGILAN",

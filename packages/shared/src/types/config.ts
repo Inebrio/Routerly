@@ -810,7 +810,8 @@ export interface CallConfig {
   /** Input thresholds default to 2000 / 16000; output thresholds (tokens the client asks for) are unused when absent. */
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number }
 }
-export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid'
+/** `tools_unsupported`: the model takes no reasoning effort in a request with tools, so the effort is not sent (ROUT-1127). */
+export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid' | 'tools_unsupported'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
 export interface AppliedCallConfig {
   tier: CallTier

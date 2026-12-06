@@ -4536,7 +4536,8 @@
     "reason": {
       "client_kept": "wartość klienta zachowana",
       "unsupported": "nieobsługiwane przez model",
-      "invalid": "nieprawidłowa wartość"
+      "invalid": "nieprawidłowa wartość",
+      "tools_unsupported": "model nie przyjmuje wysiłku z narzędziami"
     },
     "trace": {
       "title": "KONFIGURACJA WYWOŁANIA",
