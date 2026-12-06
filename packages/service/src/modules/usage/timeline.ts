@@ -34,6 +34,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
+    ...(r.cacheSwitch ? { cacheSwitch: r.cacheSwitch } : {}),
   };
 }
 
@@ -69,6 +70,7 @@ function buildGroup(
   events: TimelineEvent[],
   meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId', string | undefined>>,
   correlated: boolean,
+  auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
   events.sort(byTime);
   const attempts = events.filter((e) => e.kind === 'attempt');
@@ -94,6 +96,7 @@ function buildGroup(
     durationMs: endedMs - startedMs,
     ...defined,
     outcome,
+    ...(auxiliary ? { auxiliary } : {}),
     attempts: attempts.length,
     fallback: attempts.length > 1,
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
@@ -132,14 +135,14 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
 
   for (const r of usage) {
     if (!r.traceId) {
-      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false));
+      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false, r.auxiliary));
       continue;
     }
     const list = traced.get(r.traceId);
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true);
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true, firstDefined(records, (r) => r.auxiliary));
     const answeredBy = group.events.find((e) => e.final)?.recordId;
     if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
     groups.push(group);

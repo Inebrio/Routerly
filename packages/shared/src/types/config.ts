@@ -4,7 +4,7 @@ import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
-import type { RequestType } from './usage.js';
+import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import type { QuotaConsumptionAlert } from './quota-consumption.js';
@@ -201,7 +201,7 @@ export function quotaWindowKind(key: string): QuotaWindowKind {
 }
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
-export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute'] as const;
+export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute', 'openai-oauth'] as const;
 
 /** Result of one catalog sync run on a connection (or the total of a run). */
 export interface CatalogSyncSummary {
@@ -810,7 +810,8 @@ export interface CallConfig {
   /** Input thresholds default to 2000 / 16000; output thresholds (tokens the client asks for) are unused when absent. */
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number }
 }
-export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid'
+/** `tools_unsupported`: the model takes no reasoning effort in a request with tools, so the effort is not sent (ROUT-1127). */
+export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid' | 'tools_unsupported'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
 export interface AppliedCallConfig {
   tier: CallTier
@@ -2306,6 +2307,24 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
   return rules?.some(r => r.enabled !== false && r.block === true && (r.target === 'response' || r.target === 'both')) ?? false;
 }
 
+/**
+ * A prompt-cache miss caused by a model change (ROUT-1108): the conversation's context was
+ * cached on another model within its TTL, so this call had to write it again. Set only on the
+ * call that switched; absent when the cache was still on the same model, expired, or the
+ * history was compacted.
+ */
+export interface CacheSwitchStat {
+  /** Model that held the context in cache before this call. */
+  fromModel: string;
+  /** Context tokens the previous model had cached (its last call's cache read plus write). */
+  contextTokens: number;
+  /** Tokens of the context this call did not read from cache, capped at `contextTokens`. Null when the provider reported no token counts. */
+  rewrittenTokens: number | null;
+  /** USD of the rewritten tokens at this model's input price (cache write price when the provider reports writes). Null when the model has no price or the tokens are unknown. */
+  cost: number | null;
+  reason: 'model_change';
+}
+
 /** What a routing call (`callType: 'routing'`) decided for: the kind of policy that made it (ROUT-1102). */
 export const ROUTING_PURPOSES = ['llm', 'semantic-intent', 'decision', 'call-config', 'ranking'] as const;
 export type RoutingPurpose = (typeof ROUTING_PURPOSES)[number];
@@ -2346,10 +2365,19 @@ export interface UsageRecord {
   modelId: string;
   inputTokens: number;
   outputTokens: number;
-  /** Input tokens served from prompt cache read (subset of inputTokens, charged at cachePerMillion rate) */
+  /**
+   * Input tokens READ from the provider prompt cache (subset of inputTokens, charged at cachePerMillion rate).
+   * Present, 0 included, when the provider reported it; absent = not measured, never an invented 0 (ROUT-1135).
+   */
   cachedInputTokens?: number;
-  /** Input tokens written to prompt cache (Anthropic only; charged at cacheWritePerMillion rate) */
+  /** Input tokens WRITTEN to the provider prompt cache (subset of inputTokens, charged at cacheWritePerMillion rate). Same presence rule. */
   cacheCreationInputTokens?: number;
+  /**
+   * Turn of a client call: a truncated hash of router, caller token and the conversation up to the last
+   * user message with new input, so every round of a tool loop carries the same value. No text is stored.
+   * Absent on internal calls, on requests without a message history and on records written before 0.6.2.
+   */
+  taskId?: string;
   /** True when the provider reported no token counts (web providers): the two token fields are 0 only as a placeholder, show "n/a" (ROUT-663). */
   tokensUnknown?: true;
   /** Cost in USD. Null when no ModelConfig was resolved to price against (e.g. Passthrough traffic). */
@@ -2386,6 +2414,8 @@ export interface UsageRecord {
   requestRejected?: true;
   /** Whether this call was made by the router (LLM decision) or by the user request */
   callType?: CallType;
+  /** Set on every record of an accessory request (ROUT-1110), Routerly's own calls included. Absent = work, also on older records. */
+  auxiliary?: AuxiliaryKind;
   /** What the call asked for, from the endpoint it hit: chat, embedding, image, … (T60). Absent on records written before 0.4.0 */
   requestType?: RequestType;
   /** Full trace captured at tracking time (router + model call events) */
@@ -2448,6 +2478,8 @@ export interface UsageRecord {
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). Absent when the call did not switch model within the cache TTL. */
+  cacheSwitch?: CacheSwitchStat;
   /** Set when the connection is billed by subscription (SUBSCRIPTION_PROVIDERS in quota-model.ts). Absent on pay-per-use connections and on records written before 0.6.2. */
   billing?: 'subscription';
   /** Quota windows the provider reported in the headers of this call. Absent when the call carried none, or the connection is not a subscription. */
@@ -2468,9 +2500,14 @@ export interface UsageByModelEntry {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cachedInputTokens: number;
-  /** Input tokens written to the prompt cache, part of `inputTokens` (ROUT-1062). */
-  cacheCreationInputTokens?: number;
+  /** Cache reads over the model's calls. Null when none of them reported it (ROUT-1135). */
+  cachedInputTokens: number | null;
+  /** Cache writes. Null when no call reported them. */
+  cacheCreationInputTokens: number | null;
+  /** Input tokens outside the cache, over the calls that reported cache data. */
+  uncachedInputTokens: number | null;
+  /** Answered calls with no cache data: the three cache sums leave them out. */
+  unknownCacheCalls: number;
   /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */

@@ -1,4 +1,5 @@
 // RA-16 task 4: trivial change to exercise the single-page selector rule.
+import { mergeCacheTotals } from '@routerly/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -102,16 +103,15 @@ export function OverviewPage() {
     [stats],
   );
 
-  const { totalIn, totalOut, totalCached } = useMemo(() => {
-    let totalIn = 0, totalOut = 0, totalCached = 0;
+  const { totalIn, totalOut, totalCache } = useMemo(() => {
+    let totalIn = 0, totalOut = 0;
     if (stats) {
       for (const v of Object.values(stats.byModel)) {
         totalIn += v.inputTokens;
         totalOut += v.outputTokens;
-        totalCached += v.cachedInputTokens;
       }
     }
-    return { totalIn, totalOut, totalCached };
+    return { totalIn, totalOut, totalCache: mergeCacheTotals(Object.values(stats?.byModel ?? {})) };
   }, [stats]);
 
   // Without report:read the page still shows what does not come from the reports
@@ -155,7 +155,7 @@ export function OverviewPage() {
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <TokensCard icon={<Coins size={18} />} accentColor="#8B5CF6"
-            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
+            inputTokens={totalIn} outputTokens={totalOut} cache={totalCache} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <StatCard icon={<Activity size={18} />} label={t('overview.stats.totalCalls')} accentColor="#5A90F8"

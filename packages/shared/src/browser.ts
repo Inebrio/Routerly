@@ -39,9 +39,9 @@ export type { NotificationCategory, NotificationEventMeta } from './types/notifi
 // Usage request types (T60) — plain data plus pure functions
 export { ACCESS_TOKEN_PREFIX, API_TOKEN_MAX_DAYS, ACCESS_TOKEN_WARN_DAYS, TOKEN_ERROR_CODES, SCOPE_PRESETS, permissionArea, scopeFromPreset } from './types/access-tokens.js';
 export type { TokenAudience, TokenErrorCode, ScopePreset } from './types/access-tokens.js';
-export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
+export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
 } from './types/usage.js';
 
 // Unified call timeline (ROUT-563) — plain data plus types
@@ -105,6 +105,8 @@ export type {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729) — plain data
+export { CALL_DECISION_REASONS } from './types/call-summary.js';
+export type { CallSummary, CallDecisionReason, CallSummaryGap, CallSummaryRoutingCall } from './types/call-summary.js';
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export {
@@ -126,7 +128,7 @@ export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, CLAUDE_CODE_ENV, buildSnippet, buildMcpSnippet } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
@@ -242,3 +244,11 @@ export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 export type { PromotionGuardTrace } from './types/config.js';
+
+// Prompt-cache accounting of usage records (ROUT-1135)
+export { hasCacheData, uncachedInputTokens, cacheTotals, mergeCacheTotals, emptyCacheTotals } from './types/cache-usage.js';
+export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
+
+// The one precedence of the AI routing policy, read by the dashboard editor too (ROUT-1120)
+export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from './llm-routing-models.js';
+export type { LlmRoutingModels } from './llm-routing-models.js';

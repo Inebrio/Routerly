@@ -220,6 +220,22 @@ describe('llmChat', () => {
     expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
   })
 
+  it('emits compat:effort-adjusted with what was asked and sent (ROUT-1127)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn(async (_r: unknown, _m: unknown, opts: any) => {
+        opts.onCompat({ kind: 'effort-adjusted', reason: 'tools_unsupported', modelId: 'm1', requested: 'high', sent: 'none' })
+        return makeChatResponse()
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const entry = emitted.find(e => e.message === 'compat:effort-adjusted')
+    expect(entry.details).toEqual({ modelId: 'm1', reason: 'tools_unsupported', requested: 'high', sent: 'none' })
+    expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
+  })
+
   it('emits error trace when chatCompletion throws', async () => {
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('oops')) } as any)
@@ -1087,8 +1103,7 @@ describe('llmMessages — additional branches', () => {
     expect(successEntry?.details?.tokensPerSec).toBe(0)
   })
 
-  it('emits cachedInputTokens as undefined in messages success when cachedInputTokens is 0 (line 499)', async () => {
-    // Line 499: cachedInputTokens > 0 ? cachedInputTokens : undefined — false branch
+  it('keeps a reported cachedInputTokens of 0 in the messages success entry', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
     // makeMessagesResponse has cache_read_input_tokens: 0 → cachedInputTokens = 0
@@ -1096,7 +1111,7 @@ describe('llmMessages — additional branches', () => {
     const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
     await llmMessages({ messages: [] } as any, makeModel(), ctx)
     const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.cachedInputTokens).toBeUndefined()
+    expect(successEntry?.details?.cachedInputTokens).toBe(0)
   })
 
   it('uses model.cost.cachePerMillion in messages cost calculation when set (line 489)', async () => {

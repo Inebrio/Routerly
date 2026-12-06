@@ -15,6 +15,8 @@ import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRe
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -24,7 +26,7 @@ import { parseRouterSwitches, routerSwitchView } from './router-switches.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG } from '@routerly/shared';
+import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -42,6 +44,7 @@ import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
 import { decisionPolicyFields, rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import { buildCallSummary } from '../usage/call-summary.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { deleteInstances, findModelUsages } from './instance-delete.js';
 
@@ -57,7 +60,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
-import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody } from './connections.js';
+import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -81,6 +84,7 @@ import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
+import { cacheSwitchSummary, cacheSwitchSeries } from '../usage/cacheSwitch.js';
 import { readActivity } from '../usage/activity.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
@@ -156,6 +160,12 @@ async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } |
   return { data: cfg };
 }
 
+
+/** A usage record as the API returns it: the input outside the cache is derived here, absent when the cache was not measured (ROUT-1135). */
+function withUncachedInput<T extends Pick<StoredUsageRecord, 'inputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens'>>(r: T): T & { uncachedInputTokens?: number } {
+  const uncached = uncachedInputTokens(r);
+  return uncached === undefined ? r : { ...r, uncachedInputTokens: uncached };
+}
 
 export function listeningAddresses(host: string, port: number): string[] {
   if (host !== '0.0.0.0' && host !== '::' && host !== '') return [`http://${host}:${port}`];
@@ -341,6 +351,11 @@ function auditActor(req: FastifyRequest): { id: string; email: string; endpoint:
   return { id: req.dashUser?.id ?? 'unknown', email: req.dashUser?.email ?? 'unknown', endpoint: `${req.method} ${req.url}` };
 }
 
+/** A date-time without a zone (`2026-12-01T10:00:00`) is UTC, like every other instant of the API, not the server's local time (ROUT-1097). Date-only values are left alone. */
+function withZone(value: string): string {
+  return value.length > 10 && /T\d{2}:\d{2}/.test(value) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? `${value}Z` : value;
+}
+
 /**
  * The [since, until] window of a `period` query (daily|weekly|monthly|custom|anything else = all time).
  * Shared by /api/usage and /api/timeline so both read the same window for the same query.
@@ -353,12 +368,12 @@ function periodWindow(period: string, from?: string, to?: string): { since: Date
   if (period === 'daily' || period === 'weekly' || period === 'monthly') since = startOfPeriod(period, now);
   else if (period === 'custom') {
     if (from) {
-      since = new Date(from);
+      since = new Date(withZone(from));
       // Only normalize to day boundary for date-only strings (YYYY-MM-DD)
       if (from.length <= 10) since.setHours(0, 0, 0, 0);
     }
     if (to) {
-      until = new Date(to);
+      until = new Date(withZone(to));
       if (to.length <= 10) until.setHours(23, 59, 59, 999);
     }
   }
@@ -1270,6 +1285,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }),
         enabled: true,
       };
+      const badAuthFile = await authFileProblem(req.body.provider, connection.credentials, 'apiKey');
+      if (badAuthFile) return reply.status(400).send(badAuthFile);
       // A leftover conn-for-<id> (no instance with this id exists, checked above) is an orphan:
       // replace it so stale credentials never shadow the new ones and ids stay unique.
       const kept = connections.filter(c => c.id !== connectionId);
@@ -1446,6 +1463,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         vertexLocation: req.body.vertexLocation,
         vertexServiceAccountKey: req.body.vertexServiceAccountKey,
       });
+      const badAuthFile = await authFileProblem(provider, credentialUpdates, 'apiKey');
+      if (badAuthFile) return reply.status(400).send(badAuthFile);
       if (dedIdx === -1) {
         connections.push({
           id: newDedicatedId,
@@ -3011,6 +3030,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.status(204).send();
   });
 
+  /** The 400 body of an unknown `auxiliary` filter value (ROUT-1110), shared by usage and timeline. */
+  const invalidAuxiliary = (value: string | undefined) => {
+    if (!value || isAuxiliaryFilter(value)) return undefined;
+    const message = `Expected one of: ${AUXILIARY_FILTERS.join(', ')}`;
+    return { error: 'validation_failed', message: `Invalid auxiliary. ${message}`, fields: [{ path: 'auxiliary', message }] };
+  };
+
   // ─── POST /api/users/:id/2fa/reset ──────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/users/:id/2fa/reset', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
@@ -3030,10 +3056,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // USAGE STATS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; outcome?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; auxiliary?: string; outcome?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; cacheSwitch?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const records = await scopedUsage(req);
-    const { period = 'monthly', routerId, routerIds, modelIds, tokenIds, callType, requestType, outcome, from, to, endUserId, sessionId } = req.query;
+    const { period = 'monthly', routerId, routerIds, modelIds, tokenIds, callType, requestType, auxiliary, outcome, from, to, endUserId, sessionId } = req.query;
+    const badAuxiliary = invalidAuxiliary(auxiliary);
+    if (badAuxiliary) return reply.status(400).send(badAuxiliary);
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '100', 10) || 100));
     // Parse tag filters: ?tag[customer]=acme
@@ -3093,6 +3121,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const request = r.requestType ?? 'chat';
       byRequestType[request] = (byRequestType[request] ?? 0) + 1;
     }
+    // Accessory requests of the window per kind (ROUT-1110), counted before the three type filters like the maps above.
+    const byAuxiliary = countAuxiliary(filtered);
 
     if (callType && callType !== 'all') {
       // 'completion' covers legacy records that carry no callType.
@@ -3107,6 +3137,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? filtered.filter(r => (r.requestType ?? 'chat') === 'chat')
         : filtered.filter(r => r.requestType === requestType);
     }
+    // Only calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
+    if (req.query.cacheSwitch === 'true') filtered = filtered.filter(r => r.cacheSwitch !== undefined);
+
+    const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
+    if (auxiliaryFiltered) filtered = filtered.filter(r => matchesAuxiliary(r, auxiliary));
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
     const byModelAcc: Record<string, { tokens: TokenTotals; errors: number; success: number; latencies: number[]; records: typeof filtered }> = {};
@@ -3123,7 +3158,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const byModel: Record<string, UsageByModelEntry> = {};
     for (const [modelId, { tokens, latencies, records, errors, success }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...tokens, errors, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
+      byModel[modelId] = { ...tokens, ...cacheTotals(records), errors, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -3164,6 +3199,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // dozen models; page the window if that ever bites.
     let savings: SavingsSummary | undefined;
     let series: UsageSeries | undefined;
+    let cacheSeries: ReturnType<typeof cacheSwitchSeries> | undefined;
     if (req.query.savings === '1' || req.query.series === '1') {
       // Pricing reads the full catalogue, disabled connections included: a record
       // served by a model that has since been switched off still has to be priced.
@@ -3196,7 +3232,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const spanMs = filtered.length > 0
           ? Date.parse(filtered[filtered.length - 1]!.timestamp) - Date.parse(filtered[0]!.timestamp)
           : 0;
-        series = computeSeries(filtered, allModels, computed, seriesBucket(spanMs));
+        const bucket = seriesBucket(spanMs);
+        series = computeSeries(filtered, allModels, computed, bucket);
+        // Model-change cache cost per bucket, over every answered call of the window (ROUT-1108).
+        cacheSeries = cacheSwitchSeries(filtered, bucket);
       }
     }
 
@@ -3217,21 +3256,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
+        cacheSwitch: cacheSwitchSummary(filtered),
       },
       byModel,
       deletedModelIds,
       byCallType,
       byRequestType,
+      byAuxiliary,
       timeline: Object.entries(timeline).sort(([a], [b]) => a.localeCompare(b)).slice(-30),
       // Strip trace from list response to keep payload small
-      records: paged.map(({ trace: _trace, ...r }) => r),
+      records: paged.map(({ trace: _trace, ...r }) => withUncachedInput(r)),
       // Requests still being served: shown above the finished ones, never counted in the totals.
       // Same router/model/caller filters as the records; a pending request has no outcome, type, caller kind or tags yet, so those filters leave it out.
-      inFlight: (outcome && outcome !== 'all') || (callType && callType !== 'all') || (requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0 ? [] : listInFlight().filter(f =>
+      inFlight: (outcome && outcome !== 'all') || (callType && callType !== 'all') || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 ? [] : listInFlight().filter(f =>
         inRouterScope(req, f.routerId)
         && (!routerId || f.routerId === routerId)
         && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
@@ -3242,6 +3283,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),
+      ...(cacheSeries ? { cacheSwitchSeries: cacheSeries } : {}),
     });
   });
 
@@ -3272,16 +3314,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── GET /api/usage/:id ────────────────────────────────────────────────────
-  fastify.get<{ Params: { id: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await scopedUsage(req);
+  fastify.get<{ Params: { id: string }; Querystring: { includeContent?: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await scopedUsage(req);
     // Also resolvable by trace id, so a notification carrying only `traceId` can
     // link straight to the request that produced it (T53).
     const record = records.find(r => r.id === req.params.id) ??
       records.find(r => r.traceId === req.params.id);
     if (!record) return reply.status(404).send({ error: 'Record not found' });
     // The mirror holds no captured text (ROUT-1005): it is read from disk only for a viewer who may see it.
-    const full = req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
-    const trace = traceForViewer(req, full.trace, record.id);
-    return reply.send(trace ? { ...full, trace } : full);
+    // `includeContent=false` asks for the trace without it (MCP default): nothing is read from disk and no view is audited (ROUT-1097).
+    const wantsContent = req.query.includeContent !== 'false';
+    const full = wantsContent && req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
+    const trace = wantsContent ? traceForViewer(req, full.trace, record.id) : full.trace?.map(({ content: _content, ...e }) => e as typeof e);
+    // Computed from the stored record, whatever the viewer may see of the trace: it carries no text (ROUT-1103).
+    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled());
+    return reply.send({ ...withUncachedInput(trace ? { ...full, trace } : full), summary });
   });
 
   // ─── GET /api/timeline, /api/timeline/:id (ROUT-563) ──────────────────────
@@ -3290,9 +3336,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; modelIds?: string; requestType?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; modelIds?: string; requestType?: string; auxiliary?: string; cacheSwitch?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
-    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome, modelIds, requestType } = req.query;
+    const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome, modelIds, requestType, auxiliary } = req.query;
+    const badAuxiliary = invalidAuxiliary(auxiliary);
+    if (badAuxiliary) return reply.status(400).send(badAuxiliary);
+    const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
     // Same record-level filters as /api/usage (ROUT-846): ?tag[customer]=acme
     const tagFilters: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.query)) {
@@ -3324,12 +3373,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Activity events carry no session or end user: those filters cannot match them.
     const activity = sessionId || endUserId ? [] : (await readActivity()).filter(a => inRouterScope(req, a.routerId) && matches(a));
 
-    // model / request type / tag narrow by record: a request stays whole when one of its records matches.
+    // model / request type / accessory kind / tag narrow by record: a request stays whole when one of its records matches.
     const modelIdSet = csvSet(modelIds);
-    const narrowed = !!modelIdSet || (!!requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0;
+    const cacheSwitchOnly = req.query.cacheSwitch === 'true';
+    const narrowed = !!modelIdSet || (!!requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || cacheSwitchOnly;
     const matchedRecordIds = new Set(usage.filter(r =>
       (!modelIdSet || modelIdSet.has(r.modelId))
+      && (!cacheSwitchOnly || r.cacheSwitch !== undefined)
       && (!requestType || requestType === 'all' || (r.requestType ?? 'chat') === requestType)
+      && matchesAuxiliary(r, auxiliary)
       && Object.entries(tagFilters).every(([k, v]) => r.tags?.[k] === v)).map(r => r.id));
     const grouped = groupTimeline(usage, narrowed ? [] : activity);
     const groups = filterGroups(narrowed ? grouped.filter(g => g.events.some(e => e.recordId && matchedRecordIds.has(e.recordId))) : grouped, { kind, outcome });
@@ -3342,7 +3394,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
       // Requests still being served (ROUT-846): shown first, never counted in the totals. A pending request has no
       // outcome, kind, request type or tags yet, so those filters leave it out.
-      inFlight: safePage > 1 || (requestType && requestType !== 'all') || Object.keys(tagFilters).length > 0 || (outcome && outcome !== 'all') || (kind && kind !== 'all') ? [] : listInFlight().filter(f =>
+      inFlight: safePage > 1 || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || (outcome && outcome !== 'all') || (kind && kind !== 'all') || cacheSwitchOnly ? [] : listInFlight().filter(f =>
         inRouterScope(req, f.routerId)
         && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
         && (!modelIdSet || (f.modelId !== undefined && modelIdSet.has(f.modelId)))
@@ -3924,12 +3976,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── POST /api/test/openai-oauth ─────────────────────────────────────────────
-  fastify.post<{ Body: { authFilePath?: string } }>('/api/test/openai-oauth', async (req, reply) => {
+  fastify.post<{ Body: { authFilePath?: string; connectionId?: string } }>('/api/test/openai-oauth', async (req, reply) => {
     if (!requirePerm(req, 'model:read', reply)) return;
-    const { resolveCodexToken } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
-    const authFilePath = req.body?.authFilePath || '~/.codex/auth.json';
+    // Testing a stored connection refreshes (and may rotate) its credentials: a connection-management action.
+    if (req.body?.connectionId && !requirePerm(req, 'connections:manage', reply)) return;
+    const { resolveOpenAICodexAuth, resolveCodexToken } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
     try {
-      const { accessToken, accountId } = await resolveCodexToken(authFilePath, req.log);
+      let auth: { accessToken: string; accountId: string };
+      if (req.body?.connectionId) {
+        const c = (await readConfig('connections')).find((x) => x.id === req.body.connectionId);
+        if (!c || c.providerId !== 'openai-oauth') return reply.status(404).send({ error: 'Not found' });
+        const cr = c.credentials as Record<string, unknown>;
+        auth = await resolveOpenAICodexAuth({ connectionId: c.id, authFilePath: cr['authFilePath'], oauthEnc: cr['oauthEnc'], refreshEnc: cr['refreshEnc'] } as never, req.log);
+      } else {
+        auth = await resolveCodexToken(req.body?.authFilePath || '~/.codex/auth.json', req.log);
+      }
+      const { accessToken, accountId } = auth;
       const payloadB64 = accessToken.split('.')[1] ?? '';
       const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf-8')) as Record<string, unknown>;
       const exp = typeof payload['exp'] === 'number' ? payload['exp'] : 0;

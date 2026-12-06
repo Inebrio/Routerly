@@ -1078,6 +1078,8 @@ td .badge {
   margin-bottom: 16px;
 }
 
+.notice-info a { color: inherit; font-weight: 600; text-decoration: underline; }
+
 .notice-detail {
   display: block;
   margin-top: 6px;

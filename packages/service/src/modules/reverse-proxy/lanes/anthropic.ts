@@ -1,3 +1,4 @@
+import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { randomUUID } from 'node:crypto'
 import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
@@ -32,8 +33,10 @@ const toChat = (body: MessagesRequest): ChatCompletionRequest => anthropicToChat
 export function buildAnthropicContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
   const body = req.body as MessagesRequest
   const conversationId = (req.headers['x-routerly-conversation-id'] as string | undefined) || undefined
+  const taskId = turnTaskId(req.router.id, req.token?.id, body)
   return {
     protocol: 'anthropic',
+    ...(taskId ? { taskId } : {}),
     req,
     reply,
     log: req.log,
@@ -213,6 +216,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ...(ctx.token ? { token: ctx.token } : {}),
       callType: 'completion',
       traceId: ctx.traceId,
+      ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
       log,
       ...(endUserId ? { endUserId } : {}),
@@ -220,6 +224,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),

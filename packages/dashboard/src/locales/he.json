@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} קריאות ללא מחיר לא נכללו",
       "tokensUnknown_one": "{{count}} קריאה ללא ספירת טוקנים לא נכללה",
       "tokensUnknown_other": "{{count}} קריאות ללא ספירת טוקנים לא נכללו",
+      "cacheLine": "מטמון: {{read}} נקראו · {{written}} נכתבו · {{uncached}} מחוץ למטמון",
+      "cacheUnknown_one": "{{count}} קריאה ללא נתוני מטמון",
+      "cacheUnknown_other": "{{count}} קריאות ללא נתוני מטמון",
       "unknownCost": "אין מחיר ידוע לקריאות אלה",
       "savedVsAlways": "נחסכו {{value}} ({{percent}}%) בהשוואה לשליחה תמידית ל{{model}}",
       "tokens": "טוקנים",
@@ -202,7 +205,7 @@
         "tail-only": "הודעות חדשות בלבד",
         "moves-prefix": "מזיז את הקידומת"
       },
-      "cacheHint": "במודלים עם מטמון הנחיות, שלבים שמזיזים את הקידומת מדולגים, אלא אם הנתב מאפשר לשכתב את המטמון."
+      "cacheHint": "במודלים עם מטמון הנחיות, שלבים שמזיזים את הקידומת מדולגים כשהנתב מונע שכתוב של המטמון."
     },
     "routingPolicies": {
       "title": "מדיניות ניתוב",
@@ -212,6 +215,9 @@
       "removeIntent": "הסר כוונה",
       "removeExample": "הסר דוגמה",
       "routingModels": "מודלי ניתוב",
+      "llmReservesHint": "המודל הראשון הוא הראשי. השאר הם מודלי גיבוי, שנוסים לפי הסדר אם הראשי נכשל, משיב תשובה שאי אפשר להשתמש בה או איטי מדי.",
+      "llmInherited": "המודל ומודלי הגיבוי מגיעים מהנתב. שנו את הרשימה כאן כדי להגדיר אותם במדיניות זו.",
+      "llmTimeoutRange": "הזינו מספר שלם של אלפיות שנייה בין 500 ל-120000.",
       "embeddingModels": "מודלי הטמעה",
       "maxCompletionTokens": "טוקני השלמה מקסימליים",
       "maxPromptChars": "תווי פרומפט מקסימליים",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "טוקן OAuth למנוי",
         "authFilePathLabel": "נתיב קובץ האימות",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (ברירת מחדל)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "השתמש במנוי Claude Pro/Max שלך.",
         "anthropicRunCommandStep": "הפעל פקודה זו והעתק את הטוקן שהיא מדפיסה:",
         "anthropicPasteTokenStep": "הדבק את הטוקן בשדה <em>טוקן OAuth למנוי</em> להלן.",
         "termsNote": "צור טוקן חדש כשהוא יפוג. שימוש במנוי בעד שער עשוי להפר את תנאי השירות של הספק.",
         "openaiTitle": "השתמש במנוי ChatGPT Plus/Pro שלך באמצעות אפליקציית Codex.",
         "openaiLoginStep": "התחבר לאפליקציית שולחן העבודה Codex עם חשבון ChatGPT Plus/Pro שלך.",
-        "openaiAutoRefreshStep": "Routerly קורא את טוקן הגישה שלך מ-<code>~/.codex/auth.json</code> ומרענן אותו אוטומטית. אין צורך בהעתקה ידנית.",
-        "openaiAuthFilePathStep": "השאר את שדה <em>נתיב קובץ האימות</em> ריק לשימוש בברירת המחדל, או הזן נתיב מותאם אם אפליקציית Codex שלך שומרת אימות במקום אחר.",
+        "openaiAutoRefreshStep": "חבר את החשבון שלך מדף החיבורים: Routerly שומר את ההתחברות בתיקיית הנתונים שלו ומרענן אותה אוטומטית. או ייבא קובץ <code>auth.json</code> של Codex לפי הנתיב שלו.",
+        "openaiAuthFilePathStep": "הזן את ה<em>נתיב קובץ האימות</em> של קובץ התחברות קיים של Codex בשרת של Routerly כדי לייבא אותו.",
         "openaiTermsNote": "שימוש במנוי בעד שער עשוי להפר את תנאי השירות של הספק.",
         "tokenWhitespace": "לטוקן יש רווחים או מעברי שורה בתוכו. הדביקו שוב את הטוקן המלא, בלעדיהם."
       },
@@ -558,7 +564,25 @@
         "model": "מודל",
         "steps": "שלבים",
         "saved": "נחסך",
-        "checks": "בדיקות"
+        "checks": "בדיקות",
+        "rules": "כללים",
+        "triggered": "הופעלו",
+        "injected": "הוזרקו",
+        "blockedBy": "נחסם על ידי",
+        "request": "בקשה",
+        "response": "תגובה",
+        "status": {
+          "blocked": "נחסם",
+          "error": "שגיאה",
+          "incomplete": "לא הושלם",
+          "ok": "OK"
+        },
+        "unknown": "לא ידוע",
+        "turn": "תור #{{n}}",
+        "attempts": "ניסיונות: {{n}}",
+        "applied": "הוחל",
+        "rolledBack": "בוטל",
+        "skipped": "דולג"
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
@@ -573,22 +597,11 @@
       "cacheHit": "פגיעה במטמון",
       "ttlExtended": "TTL הוארך",
       "model": "מודל",
-      "resolvedModel": "נפתר ל",
       "similarity": "דמיון",
       "embedding": "הטמעה",
       "cacheMiss": "פספוס במטמון",
       "excludedByLimits": "נשלל על ידי מגבלות",
       "finalRanking": "דירוג סופי",
-      "toolLoop": {
-        "task": "טביעת אצבע של המשימה",
-        "kept": "הצעד נשאר על {{model}}.",
-        "releasedNoMemory": "לא נזכר מודל למשימה (לא נשמר דבר, או שלא היה בשימוש יותר משעה): נותב מחדש.",
-        "releasedNotEligible": "{{model}} אינו יכול לשרת (הוסר, או הוחרג בגלל פרטיות, חוסן, מגבלות או תקרת המחיר): נותב מחדש.",
-        "releasedNoAnchor": "הודעת המשתמש שפותחת את המשימה חסרה: דבר לא נזכר.",
-        "fallback": "{{pinned}} נכשל; {{served}} ענה ושומר את המשימה.",
-        "failedError": "{{model}} החזיר שגיאה.",
-        "failedBudget": "{{model}} חרג מהתקציב שלו."
-      },
       "noRankingData": "אין נתוני דירוג (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
       "policyScores": "ניקודי מדיניות",
       "weight": "משקל {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "טקסט שנתפס",
       "compactor": {
         "check": "בדיקת מכווץ",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "דחסן {{id}}",
+        "model": "מודל",
+        "window": "חלון",
+        "target": "יעד",
+        "estimated": "משוער",
         "triggerTokens": "פועל מעל (אסימונים)",
         "cacheRewrite": "שכתוב מטמון",
         "thinkingStripped": "הסרת חשיבה",
         "summaryModel": "דגם סיכום",
         "summaryCost": "עלות סיכום",
-        "cached": "cached"
+        "cached": "במטמון"
       },
       "piiMasked": "PII MASKED (הפיך)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "הודעות",
         "maxTokens": "מקסימום טוקנים",
         "temperature": "טמפרטורה",
-        "cachedTokens": "טוקנים במטמון",
         "inputCost": "עלות קלט",
         "outputCost": "עלות פלט",
         "inputPerMillion": "מחיר קלט למיליון",
@@ -721,13 +733,6 @@
         "cooldown": "המודל בהמתנה"
       },
       "providerError": "תשובת הספק",
-      "compat": {
-        "title": "החשיבה כבויה",
-        "reason": {
-          "missing_reasoning": "לתור קודם עם קריאות לכלים אין חשיבה להחזיר, ולכן מצב החשיבה כבוי לקריאה זו.",
-          "upstream_400_retry": "הספק דחה את הבקשה בגלל חשיבה חסרה: הקריאה נשלחה שוב פעם אחת עם מצב החשיבה כבוי."
-        }
-      },
       "quota": {
         "sourceMeasured": "נמדד על ידי Routerly",
         "demotesTitle": "מודלים שהועברו לאחרונה",
@@ -776,11 +781,39 @@
           "no_candidate": "אף מודל של הכוונה שזוהתה אינו פעיל ב-router זה."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "הוחלט על ידי",
+        "unavailable": "אף מודל ניתוב לא נתן תשובה שאפשר להשתמש בה: המדיניות לא פעלה."
+      },
       "panel": {
         "routerRequest": "בקשה ל-router",
         "routerResponse": "תגובת ה-router",
         "modelRequest": "בקשה למודל",
         "modelResponse": "תגובת המודל"
+      },
+      "auxiliary": {
+        "title": "בקשה נלווית",
+        "byHeader": "הלקוח הצהיר על כך בכותרת סוג הבקשה.",
+        "bySignature": "זוהתה לפי פתיחת הנחיית המערכת.",
+        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל."
+      },
+      "resolvedModel": "נפתר ל",
+      "toolLoop": {
+        "task": "טביעת אצבע של המשימה",
+        "kept": "הצעד נשאר על {{model}}.",
+        "releasedNoMemory": "לא נזכר מודל למשימה (לא נשמר דבר, או שלא היה בשימוש יותר משעה): נותב מחדש.",
+        "releasedNotEligible": "{{model}} אינו יכול לשרת (הוסר, או הוחרג בגלל פרטיות, חוסן, מגבלות או תקרת המחיר): נותב מחדש.",
+        "releasedNoAnchor": "הודעת המשתמש שפותחת את המשימה חסרה: דבר לא נזכר.",
+        "fallback": "{{pinned}} נכשל; {{served}} ענה ושומר את המשימה.",
+        "failedError": "{{model}} החזיר שגיאה.",
+        "failedBudget": "{{model}} חרג מהתקציב שלו."
+      },
+      "compat": {
+        "title": "החשיבה כבויה",
+        "reason": {
+          "missing_reasoning": "לתור קודם עם קריאות לכלים אין חשיבה להחזיר, ולכן מצב החשיבה כבוי לקריאה זו.",
+          "upstream_400_retry": "הספק דחה את הבקשה בגלל חשיבה חסרה: הקריאה נשלחה שוב פעם אחת עם מצב החשיבה כבוי."
+        }
       },
       "optimizerCache": {
         "title": "מטמון הנחיות",
@@ -790,11 +823,16 @@
         },
         "reused": "הודעות שנשלחו כמו קודם",
         "fresh": "הודעות חדשות",
-        "mayBeLost": "הנתב הזה מאפשר לשכתב את המטמון: הקידומת השמורה עלולה ללכת לאיבוד."
+        "mayBeLost": "הנתב הזה אינו מונע שכתוב של המטמון: הקידומת השמורה עלולה ללכת לאיבוד."
       },
       "optimizerReason": {
         "prompt-cache": "דולג כדי לשמור על מטמון ההנחיות: השלב הזה משכתב את תחילת השיחה.",
-        "no-new-messages": "אין הודעות חדשות: הכול כבר נשלח."
+        "no-new-messages": "אין הודעות חדשות: הכול כבר נשלח.",
+        "disabled": "השלב כבוי.",
+        "not-registered": "המייעל הזה אינו זמין בגרסה זו.",
+        "unsupported-request": "בבקשה הזו אין דבר שהשלב יכול לעבוד עליו.",
+        "safety-gate": "התוצאה הסירה יותר מדי, ולכן נשמר המקור.",
+        "invalid-result": "התוצאה לא הייתה תקינה, ולכן נשמר המקור."
       },
       "promotionGuard": {
         "title": "ללא שדרוג",
@@ -823,6 +861,37 @@
           "abort": "עצירה כאן",
           "exhausted": "אין מודל נוסף לנסות"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "הוחל",
+        "unchanged": "ללא שינוי",
+        "skipped": "דולג",
+        "rolled-back": "בוטל"
+      },
+      "compactorOutcome": {
+        "fits": "מתאים",
+        "compacted": "נדחס",
+        "target-missed": "היעד לא הושג",
+        "unchecked": "לא נבדק",
+        "disabled": "הבדיקה כבויה",
+        "noop": "ללא שינוי",
+        "skipped-class": "דולג בגלל הסיווג",
+        "failed": "נכשל",
+        "applied": "הוחל",
+        "skipped": "דולג"
+      },
+      "compactorReason": {
+        "last-candidate": "לא נותר מועמד אחרי זה, ולכן הבקשה נשלחת כפי שהיא.",
+        "exceeds-context-window": "הבקשה אינה נכנסת לחלון ההקשר של המודל הזה, ולכן מנוסה המועמד הבא.",
+        "no-context-window": "חלון ההקשר של המודל הזה לא הוצהר.",
+        "over-window": "גם אחרי הדחיסה עדיין חורג מחלון ההקשר.",
+        "disabled": "המדיניות כבויה.",
+        "not-implemented": "המדיניות הזו אינה זמינה בגרסה זו.",
+        "no-gain": "התוצאה לא התקצרה, ולכן נזרקה.",
+        "summary-model-not-configured": "לא נבחר מודל סיכום.",
+        "summary-timeout": "מודל הסיכום לא ענה בזמן.",
+        "empty-summary": "מודל הסיכום החזיר סיכום ריק.",
+        "no-valid-splice": "לא ניתן היה לשבץ את הסיכום בשיחה."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "טוקני פלט לדקה",
       "input-tokens": "טוקני קלט לדקה",
       "unified-7d": "שבועי (7 ימים)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "שלבים שדולגו במודלים עם מטמון הנחיות כדי להגן על המטמון: {{count}}.",
+      "unavailable": "מצב ההגנה על המטמון אינו זמין.",
+      "settingsLink": "הגדרות המטמון של הנתב"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
         "keepModelInToolLoopHint": "צעדי הכלים של משימה נשארים על מודל אחד, בכל הפרוטוקולים, ושומרים על מטמון ההנחיה שלו. כבוי: כל צעד מנותב מחדש.",
         "keepModelInToolLoopToggle": "שמירה על אותו מודל בכל צעד כלים של משימה",
-        "allowCacheRewrites": "לאפשר שכתוב של החלק השמור במטמון של השיחה",
-        "allowCacheRewritesHint": "מייעלים והמדחס רשאים לשכתב את החלק בשיחה שכבר נשלח לספק עם מטמון הנחיות. השכתוב שובר את המטמון, ולכן הבקשה הבאה משלמת מחיר מלא על החלק הזה. כבוי: החלק הזה לעולם אינו משוכתב. נדרשת הרשאת מייעלים.",
-        "allowCacheRewritesToggle": "לאפשר שכתוב של החלק במטמון",
-        "allowCacheRewritesNoPermission": "כדי לשנות זאת צריך את ההרשאה optimizers:manage.",
-        "allowCostlierModels": "לאפשר מודל יקר יותר",
-        "allowCostlierModelsHint": "הנתב רשאי להשיב באמצעות מודל יקר יותר ממה שביקש הלקוח. כבוי: הוא לעולם אינו משיב במודל יקר יותר ממה שנתבקש.",
-        "allowCostlierModelsToggle": "לאפשר מענה במודל יקר יותר",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "מודיעה פעם אחת בכל שעת UTC כשהטוקנים במודלי מכסה עוברים את הסף.",
         "quotaAlertToggle": "להודיע מעל הסף",
         "quotaAlertTokens": "טוקנים לשעה",
-        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1."
+        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1.",
+        "inhibitCacheRewrites": "החלק השמור במטמון של השיחה",
+        "inhibitCacheRewritesHint": "פעיל: המייעלים והדחסן משאירים ללא שינוי את מה שכבר נשלח. כבוי: המייעלים והדחסן רשאים לשכתב את מה שספק עם מטמון הנחיות כבר קיבל; מטמון שאבד משולם שוב על כל ההקשר לפי פי 1.25 ממחיר הקלט.",
+        "inhibitCacheRewritesToggle": "מניעת שכתוב החלק השמור במטמון",
+        "inhibitCacheRewritesNoPermission": "כדי לשנות זאת נדרשת ההרשאה „{{permission}}”.",
+        "inhibitCostlierModels": "מודלים יקרים יותר",
+        "inhibitCostlierModelsHint": "פעיל: מודלים יקרים מהמודל שהלקוח ביקש מוחרגים, כולל מודלי גיבוי.",
+        "inhibitCostlierModelsToggle": "מניעת הגשה ממודל יקר יותר"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "לא ידוע",
         "accountExpires": "חשבון: {{account}} — פג ב{{expires}}",
-        "unknownError": "שגיאה לא ידועה"
+        "unknownError": "שגיאה לא ידועה",
+        "connectTitle": "חבר את חשבון OpenAI שלך",
+        "connectDesc": "היכנס עם חשבון ChatGPT שהמנוי שלו Routerly צריך להשתמש בו. פרטי ההתחברות נשמרים בתיקיית הנתונים של Routerly ומתחדשים אוטומטית. השימוש נספר במכסה של מנוי ChatGPT, לא בממשק OpenAI API.",
+        "connectButton": "חבר חשבון",
+        "reconnectButton": "חבר את החשבון מחדש",
+        "openUrl": "פתח את הדף הזה והזן את הקוד:",
+        "waiting": "ממתין לאישור…",
+        "connected": "החשבון חובר.",
+        "cancelLogin": "ביטול",
+        "retry": "נסה שוב",
+        "failed": "התחברות {{status}}",
+        "importTitle": "ייבוא auth.json קיים של Codex (מתקדם)",
+        "importDesc": "השתמש בקובץ התחברות של Codex שכבר נמצא בשרת של Routerly. הקובץ נקרא ומתעדכן במקומו, ולכן תהליך Routerly חייב להיות מסוגל לקרוא ולכתוב אליו; Routerly מחדש את הטוקן שבו, וזה עלול להוציא מהמערכת את אפליקציית Codex שמשתמשת באותו קובץ."
       },
       "errors": {
         "notFound": "החיבור לא נמצא",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "כל סשן",
         "endUserPlaceholder": "כל משתמש קצה",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "בקשות נלוות",
+        "workOnly": "עבודה בלבד",
+        "accessoryOnly": "נלוות בלבד",
+        "cacheSwitch": "החלפת מודל",
+        "cacheSwitchOn": "רק החלפות מודל"
       },
       "caller": {
         "all": "הכל",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "קריאות למודלים ש-Routerly מבצעת כדי להחליט על הניתוב, ולא הבקשות שנותבו",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
-        "errors": "שגיאות"
+        "errors": "שגיאות",
+        "cacheSwitch": "החלפות מודל",
+        "cacheSwitchRewritten": "{{tokens}} טוקנים נכתבו מחדש במטמון"
       },
       "table": {
         "rank": "מיקום",
@@ -3647,6 +3740,87 @@
         "totalRecords": "(סה״כ {{count}} רשומות)"
       },
       "mcpNote": "לקריאות MCP אין אסימונים או עלות: הסיכומים והתרשימים כוללים רק קריאות למודלים."
+    },
+    "record": {
+      "back": "חזרה",
+      "title": "פרטי קריאה",
+      "notFoundTitle": "הרשומה לא נמצאה",
+      "notFoundBody": "לא ניתן היה לטעון את רשומת השימוש {{id}}.",
+      "errors": {
+        "loadFailed": "טעינת הרשומה נכשלה"
+      },
+      "sections": {
+        "tokensUnknown": "לא זמין",
+        "traceLog": "יומן עקבה",
+        "compactor": "Compactor",
+        "cacheSwitch": "החלפת מודל",
+        "details": "פרטים"
+      },
+      "fields": {
+        "recordId": "מזהה רשומה",
+        "router": "נתב",
+        "token": "טוקן",
+        "model": "מודל",
+        "callType": "סוג קריאה",
+        "requestType": "סוג בקשה",
+        "inputTokens": "טוקני קלט",
+        "cacheRead": "טוקנים שנקראו מהמטמון",
+        "cacheWrite": "טוקנים שנכתבו למטמון",
+        "uncachedInput": "טוקני קלט מחוץ למטמון",
+        "outputTokens": "טוקני פלט",
+        "totalTokens": "סך הטוקנים",
+        "costUsd": "עלות (USD)",
+        "costUnknown": "לא ידוע",
+        "latency": "זמן תגובה",
+        "ttft": "TTFT",
+        "tokensPerSec": "טוק/ש",
+        "outcome": "תוצאה",
+        "timestamp": "חותמת זמן",
+        "guardrailTriggered": "מעקה הופעל",
+        "blockedBy": "נחסם על ידי",
+        "piiRedacted": "מידע מזהה צונזר",
+        "sessionId": "מזהה סשן",
+        "endUser": "משתמש קצה",
+        "tags": "Tags",
+        "auxiliary": "בקשה נלווית"
+      },
+      "errorMessage": "הודעת שגיאה",
+      "eventCount": "{{count}} אירוע",
+      "eventCount_other": "{{count}} אירועים",
+      "noTrace": "אין עקבה זמינה. נתוני עקבה נלכדים עבור קריאות חדשות בלבד.",
+      "compactor": {
+        "outcome": "תוצאה",
+        "model": "מודל",
+        "window": "חלון הקשר",
+        "target": "יעד",
+        "tokens": "תוים לפני → אחרי",
+        "cacheRewrite": "שכתוב מטמון",
+        "step": "שלב",
+        "noSteps": "לא רצה שלב דחיסה.",
+        "summaryModel": "מודל סיכום",
+        "summaryCost": "עלות סיכום",
+        "summaryCached": "במטמון"
+      },
+      "cacheSwitch": {
+        "from": "מודל קודם",
+        "context": "הקשר שנשמר במטמון לפני כן",
+        "rewritten": "טוקנים שנכתבו מחדש",
+        "cost": "עלות ההחלפה",
+        "reason": "סיבה",
+        "reasonModelChange": "השיחה עברה למודל אחר בתוך תוקף המטמון.",
+        "unknown": "לא זמין"
+      },
+      "noPermission": "אין לך הרשאה לצפות בקריאות."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "מסווג",
+        "title": "כותרת",
+        "summary": "סיכום",
+        "other": "אחר"
+      },
+      "badge": "נלווית: {{kind}}",
+      "badgeHint": "משימות עזר שלקוח תכנות שולח לצד העבודה שלך"
     },
     "quota": {
       "title": "צריכת מודלי מכסה",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "הצריכה אינה ידועה. קריאות שהשתמשו במודל או בחיבור שנמחקו: {{count}}."
     },
-    "record": {
-      "back": "חזרה",
-      "title": "פרטי קריאה",
-      "notFoundTitle": "הרשומה לא נמצאה",
-      "notFoundBody": "לא ניתן היה לטעון את רשומת השימוש {{id}}.",
-      "errors": {
-        "loadFailed": "טעינת הרשומה נכשלה"
+    "summary": {
+      "title": "סיכום הקריאה",
+      "rows": {
+        "request": "בקשה",
+        "decision": "החלטה",
+        "response": "תגובה",
+        "cost": "עלות וחיסכון",
+        "parent": "חלק מ"
       },
-      "sections": {
-        "identity": "זהות",
-        "tokensUnknown": "לא זמין",
-        "tokensAndCost": "טוקנים ועלות",
-        "performanceAndOutcome": "ביצועים ותוצאה",
-        "traceLog": "יומן עקבה",
-        "compactor": "Compactor"
+      "notRecorded": "לא נרשם",
+      "askedFor": "התבקש",
+      "askedNone": "לא התבקש מודל",
+      "auto": "הנתב בחר את המודל",
+      "messages": "הודעות",
+      "tools": "כלים",
+      "maxOutput": "פלט מרבי",
+      "thinking": "היגיון",
+      "inputProvider": "אסימוני קלט (נספרו על ידי הספק)",
+      "fromCache": "מתוכם מהמטמון",
+      "estimateBefore": "הערכת Routerly לפני optimizers",
+      "estimateAfterOptimizers": "הערכת Routerly אחרי optimizers",
+      "estimateAfterCompactor": "הערכת Routerly אחרי compactor",
+      "served": "סופק",
+      "differs": "שונה מהמודל שהתבקש ({{model}})",
+      "reason": {
+        "exception": "כלל חריג שלח את הקריאה לכאן",
+        "client_model_required": "הלקוח ציין מודל זה והנתב דורש אותו",
+        "tool_loop_model_kept": "נשמר המודל של לולאת הכלים הנוכחית",
+        "single_candidate": "המודל היחיד שיכול היה לענות",
+        "experiment": "נבחר על ידי ניסוי",
+        "orchestrator": "נבחר על ידי מתזמר",
+        "ranking_decision_model": "נבחר על ידי מודל ההחלטה",
+        "policy": "הוחלט על ידי המדיניות {{policy}}",
+        "tie": "תיקו בין מדיניות, הוכרע על ידי הנתב",
+        "selector": "נבחר על ידי בורר המודלים",
+        "fallback_after_error": "גיבוי אחרי שגיאה של המודל הקודם",
+        "not_recorded": "ההחלטה לא נרשמה (הקריאה נכתבה לפני עקבות הניתוב)"
       },
-      "fields": {
-        "recordId": "מזהה רשומה",
-        "router": "נתב",
-        "token": "טוקן",
-        "model": "מודל",
-        "callType": "סוג קריאה",
-        "requestType": "סוג בקשה",
-        "inputTokens": "טוקני קלט",
-        "outputTokens": "טוקני פלט",
-        "totalTokens": "סך הטוקנים",
-        "costUsd": "עלות (USD)",
-        "costUnknown": "לא ידוע",
-        "latency": "זמן תגובה",
-        "ttft": "TTFT",
-        "tokensPerSec": "טוק/ש",
-        "outcome": "תוצאה",
-        "timestamp": "חותמת זמן",
-        "guardrailTriggered": "מעקה הופעל",
-        "blockedBy": "נחסם על ידי",
-        "piiRedacted": "מידע מזהה צונזר",
-        "sessionId": "מזהה סשן",
-        "endUser": "משתמש קצה",
-        "tags": "Tags",
-        "routedBy": "נותב על ידי"
+      "attempts": "ניסיונות",
+      "tie": "מודלים בתיקו",
+      "applied": "הגדרות הקריאה",
+      "toolCalls": "קריאות לכלים",
+      "stopReason": "סיבת העצירה",
+      "providerTime": "זמן הספק",
+      "routingTime": "זמן ניתוב (סכום)",
+      "subscription": "מנוי: משולם ממכסה, ללא מחיר לקריאה",
+      "costUnknown": "העלות אינה זמינה",
+      "routingCost": "ניתוב {{cost}}",
+      "quotaAfter": "מכסה אחרי הקריאה (כל החשבון)",
+      "resets": "מתאפס {{at}}",
+      "optimizersSaved": "נחסך על ידי optimizers (הערכה)",
+      "optimizersCost": "עלות שנחסכה על ידי optimizers (הערכה)",
+      "tokens": "אסימונים",
+      "compactorSaved": "נחסך על ידי compactor (הערכה)",
+      "compactorWindow": "חלון compactor",
+      "compactorWindowOf": "{{model}}, {{window}} אסימונים",
+      "compactorSummaryCost": "עלות סיכום compactor",
+      "cacheRead": "נקרא מהמטמון",
+      "cacheSaved": "נחסך על ידי המטמון (הערכה)",
+      "comparisonTitle": "השוואה למודל שהתבקש",
+      "comparison": "אותם אסימונים במחיר של {{model}} (הערכה): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "פחות",
+      "dearer": "יותר",
+      "gap": {
+        "auto": "הנתב בחר את המודל, אין מה להשוות",
+        "same_model": "המודל שהתבקש ענה",
+        "subscription": "לקריאות מנוי אין מחיר להשוואה",
+        "cost_unknown": "עלות הקריאה הזו אינה ידועה",
+        "tokens_unknown": "הספק לא נתן ספירת אסימונים",
+        "not_answered": "הקריאה לא קיבלה תשובה",
+        "requested_model_unknown": "המודל שהתבקש אינו בקטלוג",
+        "requested_model_unpriced": "למודל שהתבקש אין מחיר",
+        "not_comparable": "שני המודלים אינם ניתנים להשוואה"
       },
-      "errorMessage": "הודעת שגיאה",
-      "eventCount": "{{count}} אירוע",
-      "eventCount_other": "{{count}} אירועים",
-      "noTrace": "אין עקבה זמינה. נתוני עקבה נלכדים עבור קריאות חדשות בלבד.",
-      "routedByException": "חריג passthrough",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "חלון הקשר",
-        "target": "Target",
-        "tokens": "תוים לפני → אחרי",
-        "cacheRewrite": "שכתוב מטמון",
-        "step": "Step",
-        "noSteps": "לא רצה שלב דחיסה.",
-        "summaryModel": "מודל סיכום",
-        "summaryCost": "עלות סיכום",
-        "summaryCached": "cached"
+      "ownCall": "קריאה ש-Routerly עצמו ביצע עבור בקשת לקוח.",
+      "openRequest": "פתח את הבקשה",
+      "routingCalls": {
+        "purpose": "קריאת ניתוב",
+        "tokens": "אסימונים נכנס / יוצא",
+        "cost": "עלות"
+      },
+      "stopReasons": {
+        "stop": "הסתיים",
+        "end_turn": "הסתיים",
+        "tool_calls": "קרא לכלים",
+        "tool_use": "קרא לכלים",
+        "max_tokens": "הגיע למגבלת הפלט",
+        "length": "הגיע למגבלת הפלט",
+        "content_filter": "נעצר על ידי מסנן תוכן",
+        "refusal": "נדחה",
+        "stop_sequence": "הגיע לרצף עצירה"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "שער",
       "anonymous": "אנונימי",
       "byUser": "אסימון אישי",
+      "cacheSwitch": "החלפת מודל",
+      "cacheSwitchHint": "הקריאה הזו העבירה את השיחה למודל אחר: ההקשר שנשמר במטמון של {{model}} נכתב מחדש.",
       "quotaFallback": "מעבר למכסה"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "ערך הלקוח נשמר",
       "unsupported": "לא נתמך על ידי המודל",
-      "invalid": "ערך לא חוקי"
+      "invalid": "ערך לא חוקי",
+      "tools_unsupported": "המודל לא מקבל רמת מאמץ יחד עם כלים"
     },
     "trace": {
       "title": "הגדרת שיחה",
@@ -4347,7 +4557,8 @@
       "no": "לא",
       "policyStatus": {
         "failed": "נכשל",
-        "timeout": "נגמר הזמן"
+        "timeout": "נגמר הזמן",
+        "skipped": "דולגה (בקשה נלווית)"
       },
       "policyWeight": "משקל {{weight}}",
       "fallback": "אף מדיניות לא השיבה: נעשה שימוש ברמה לפי טוקני הקלט.",

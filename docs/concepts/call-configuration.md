@@ -75,6 +75,8 @@ The tier is decided by an ordered list of **policies**, built like the routing p
 | `llm` (dashboard: **AI assessment**) | A fast chat model (`config.model`) reads the request and recommends the tier. It sees what token counts cannot: a short question can need deep reasoning. One extra call, cost and latency visible in Usage and in the trace |
 | `decision` | A decision model (`capabilities.decision`, `config.model`) classifies the request through the decision module. Each call, also a failed one, is a `routing` call in Usage and reports, with the cost of the decision model: it is not part of the client's spend |
 
+For an [accessory request](./routing.md#accessory-requests) the policies that call a model do not run (status `skipped`): its text is not sent to them.
+
 Each policy gives points per tier (1 for the tier it recommends, 0.4 for the next, 0 for the farthest; a decision model gives its probabilities). A policy that does not tell the tiers apart abstains. The tier with the best weighted score wins; a tie goes to the most relevant policy, then to the `tokens` tier.
 
 **It never fails the request.** A model policy has its own deadline (`config.timeoutMs`, default 8000, 500..60000): when it fails, is late or answers nonsense, it is left out and recorded as `failed` or `timeout` in the trace. With no usable answer the `tokens` tier is used (`fallback`). A configuration without `policies` behaves exactly as before (`tokens` alone). The simulator preview (dashboard and `router call-config preview`) shows the mechanical tier only: the model policies read the real request.
@@ -164,7 +166,8 @@ Things to know:
 ## Seeing what was applied
 
 - **Trace.** The `router:call-config` entry shows the tier, the signals (input tokens, tools, message count, output tokens requested), the thresholds, for each policy in `values` mode its proposal with what was clamped, rejected or ignored, the values combined (`valuesCombined: true`) and any `warnings`, what each policy answered (tier, weight, model, latency, cost, or `failed` / `timeout`), the combined scores, the configured values and, per candidate, what would be applied or skipped. The `model:request` entry shows what the attempt actually sent.
-- **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied`, `valuesCombined: true` when a `values` policy contributed and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported` or `invalid`). Calls without a configuration have no `callConfig` field.
+- **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied`, `valuesCombined: true` when a `values` policy contributed and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported`, `invalid` or `tools_unsupported`). Calls without a configuration have no `callConfig` field.
+- **Effort and tools.** A model that takes no reasoning effort in a request with tools (OpenAI `gpt-5.5` and later, see [provider compatibility](../reference/provider-compatibility.md#openai)) never gets the configured effort on such a call: the effort is skipped with reason `tools_unsupported` (in the usage record, in the per-model preview of the trace and in the Playground simulator) and the call carries `reasoning_effort: none` (or none at all for `gpt-5.5`), whatever the client sent. The other settings are applied. Without tools the effort is applied as usual. The adjustment is also traced as `compat:effort-adjusted`.
 - **Simulator and MCP.** The Playground and the MCP `route_preview` tool show the decision without calling a provider.
 
 ## Configure it

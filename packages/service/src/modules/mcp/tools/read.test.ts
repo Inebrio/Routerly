@@ -33,6 +33,7 @@ import {
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
   modelHealthTool,
@@ -446,11 +447,29 @@ describe('usageSummaryTool', () => {
     expect(usageSummaryTool.requires.key).toBe('usage.tracker')
   })
 
+  it('narrows by accessory kind and counts the kinds of the whole window (ROUT-1110)', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, cost: 2, inputTokens: 20, outputTokens: 2, auxiliary: 'classifier' },
+      { routerId: 'proj-1', timestamp: at, cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
+      { routerId: 'proj-2', timestamp: at, cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
+    ] as never)
+    const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, noApi)).content[0] as { text: string }).text)
+    for (const [auxiliary, count, cost] of [[undefined, 3, 7], ['only', 2, 6], ['exclude', 1, 1], ['title', 1, 4]] as const) {
+      const out = await read(auxiliary ? { auxiliary } : {})
+      expect([out.count, out.cost, out.byAuxiliary]).toEqual([count, cost, { classifier: 1, title: 1 }])
+    }
+    const bad = await usageSummaryTool.handler({ auxiliary: 'nope' }, authCtx, noApi)
+    expect(bad.isError).toBe(true)
+    expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
     const fixture = [
-      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40 },
-      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40, outcome: 'success' },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10, outcome: 'success' },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
@@ -465,12 +484,44 @@ describe('usageSummaryTool', () => {
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       routerId: 'proj-1',
       windowHours: 24,
+      byAuxiliary: {},
       count: 2,
       cost: 0.75,
       inputTokens: 150,
       cachedInputTokens: 64,
       outputTokens: 50,
+      // One record reported reads, none reported writes: unknown, never 0.
+      cacheCreationInputTokens: null,
+      uncachedInputTokens: 36,
+      unknownCacheCalls: 1,
+      cacheSwitch: { uncachedInputTokens: 86, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
     })
+  })
+
+  it('reports model changes in the cache with the same figures as GET /api/usage (ROUT-1108)', async () => {
+    const now = Date.now()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 1000, outputTokens: 40, cachedInputTokens: 200, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change' } },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.1, inputTokens: 100, outputTokens: 10, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 50, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+    ] as unknown as Awaited<ReturnType<typeof readUsageRecords>>)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, noApi)
+    expect(JSON.parse(res.content[0]!.text).cacheSwitch).toEqual({
+      uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
+    })
+  })
+
+  it('gives the same cache reads, writes and input outside the cache as the usage API (ROUT-1135)', async () => {
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 1000, outputTokens: 5, cachedInputTokens: 600, cacheCreationInputTokens: 300 },
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 40, outputTokens: 5 },
+    ] as never)
+
+    const res = await usageSummaryTool.handler({}, authCtx, noApi)
+
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 1 })
+    expect(usageSummaryTool.permission).toBe('report:read')
   })
 
   it('defaults to a 24h window and leaks no secrets', async () => {
@@ -737,5 +788,33 @@ describe('getRouterTool (ROUT-1075)', () => {
     const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }), noApi)
     expect(several.isError).toBe(true)
     expect(several.content[0]!.text).toContain('routerId is required')
+  })
+})
+
+describe('getCallTool (ROUT-1103)', () => {
+  beforeEach(() => mockReadUsageRecords.mockReset())
+  const call = { id: 'c1', routerId: 'proj-1', timestamp: new Date().toISOString(), modelId: 'm', inputTokens: 10, outputTokens: 1, cost: 0.1, latencyMs: 5, outcome: 'success', traceId: 't1', trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, toolCount: 0 }, content: { prompt: 'SECRET-PROMPT' } }] }
+  const run = async (input: object) => getCallTool.handler(input, authCtx, noApi)
+
+  it('is a read tool needing report:read and the usage tracker', () => {
+    expect([getCallTool.name, getCallTool.scope, getCallTool.permission, getCallTool.requires.key]).toEqual(['get_call', 'read', 'report:read', 'usage.tracker'])
+  })
+
+  it('returns the essential record and the summary, by record id or trace id, with no content', async () => {
+    mockReadUsageRecords.mockResolvedValue([call] as never)
+    for (const id of ['c1', 't1']) {
+      const out = JSON.parse((await run({ id })).content[0]!.text)
+      expect(out.record).toMatchObject({ id: 'c1', routerId: 'proj-1', callType: 'completion' })
+      expect(out.summary).toMatchObject({ recordId: 'c1', request: { messages: 1 } })
+      expect(JSON.stringify(out)).not.toContain('SECRET-PROMPT')
+      expect(out).not.toHaveProperty('trace')
+    }
+  })
+
+  it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
+    expect((await run({ id: 'c1' })).isError).toBe(true)
+    expect((await run({ id: 'zzz' })).isError).toBe(true)
+    expect((await run({})).isError).toBe(true)
   })
 })

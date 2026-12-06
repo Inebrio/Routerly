@@ -174,8 +174,8 @@ describe('a policy type the editor has no form for (ROUT-894)', () => {
   });
 });
 
-describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
-  const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
+describe('a new AI routing policy names no model: it inherits the router\'s (ROUT-1120, L12)', () => {
+  const models = [{ id: 'on', provider: 'p' }] as never;
   function Add({ ids }: { ids: string[] }) {
     const [policies, setPolicies] = useState<PolicyItem[]>([]);
     latest = policies;
@@ -185,15 +185,17 @@ describe('AI routing policy defaults never start with a non routable model (ROUT
     fireEvent.click(screen.getByRole('combobox'));
     fireEvent.click(screen.getByRole('option', { name: /ai routing|llm/i }));
   };
-  it('keeps only the routable defaults', () => {
-    render(<Add ids={['off', 'on']} />);
+  it('copies nothing from the router and shows the router list as inherited', () => {
+    render(<Add ids={['on', 'x']} />);
     addLlm();
-    expect(latest[0]!.config).toMatchObject({ routingModelId: 'on', fallbackModelIds: [] });
+    expect(latest[0]!.config).toEqual({ autoRouting: true });
+    expect(screen.getByTestId('llm-inherited')).toBeTruthy();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(2);
   });
-  it('no routable default: one empty row', () => {
-    render(<Add ids={['off', 'off2']} />);
+  it('a router with no routing model: one empty row and nothing inherited', () => {
+    render(<Add ids={['']} />);
     addLlm();
-    expect(latest[0]!.config).toMatchObject({ routingModelId: '', fallbackModelIds: [] });
+    expect(screen.queryByTestId('llm-inherited')).toBeNull();
     expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
   });
 });
@@ -351,5 +353,55 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Candidate models: refunds' }));
     fireEvent.click(screen.getByRole('option', { name: /p\/chat/ }));
     expect((captured[0]!.config as typeof incomplete).intents.refunds.candidate_models).toEqual(['p/chat']);
+  });
+});
+
+describe('AI routing policy: inherited reserves and time budget (ROUT-1120)', () => {
+  const models = [{ id: 'a', provider: 'p' }, { id: 'b', provider: 'p' }, { id: 'c', provider: 'p' }] as never;
+  function Inherit({ initial }: { initial: PolicyItem[] }) {
+    const [policies, setPolicies] = useState(initial);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: 'a', fallbackModelIds: ['b', 'c'] }} />;
+  }
+  const llm = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'llm', enabled: true, ...(config && { config }) });
+
+  it('a policy with no list of its own shows the router list as inherited and saves nothing until it is edited', () => {
+    render(<Inherit initial={[llm({ autoRouting: true })]} />);
+    expect(screen.getByTestId('llm-inherited')).toBeTruthy();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(3);
+    expect(latest[0]!.config).toEqual({ autoRouting: true });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove model' })[2]!);
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'a', fallbackModelIds: ['b'] });
+  });
+
+  it('a policy with its own list does not claim to inherit', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-inherited')).toBeNull();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
+  });
+
+  it('the time budget lives in Advanced settings, is stored in ms and emptied back to the per-model timeouts', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-timeout')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '8000' } });
+    expect(latest[0]!.config).toMatchObject({ timeoutMs: 8000 });
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '' } });
+    expect(latest[0]!.config!.timeoutMs).toBeUndefined();
+  });
+
+  it('opens the advanced settings by itself when a time budget is set', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [], timeoutMs: 5000 })]} />);
+    expect((screen.getByTestId('llm-timeout') as HTMLInputElement).value).toBe('5000');
+  });
+
+  it('a time budget out of range or not whole is flagged and blocks the save', () => {
+    const bad = [llm({ routingModelId: 'a', fallbackModelIds: [], timeoutMs: 499 })];
+    render(<Inherit initial={bad} />);
+    expect(screen.getByTestId('llm-timeout').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Enter a whole number of milliseconds between 500 and 120000.')).toBeTruthy();
+    expect(policiesConfigError(bad as never)).toBe('common.routingPolicies.llmTimeoutRange');
+    expect(policiesConfigError([llm({ timeoutMs: 120000 })] as never)).toBeUndefined();
+    expect(policiesConfigError([{ ...llm({ timeoutMs: 1 }), enabled: false }] as never)).toBeUndefined();
   });
 });

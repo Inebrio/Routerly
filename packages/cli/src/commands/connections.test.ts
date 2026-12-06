@@ -232,6 +232,21 @@ describe('connections add', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('400'));
   });
 
+  it.each([
+    ['a missing file', 'The auth file does not exist on the host running Routerly'],
+    ['invalid JSON', 'The auth file is not valid JSON'],
+    ['an incomplete login', 'The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required)'],
+  ])('openai-oauth --api-key with %s exits 1 with the server message and adds nothing (ROUT-699)', async (_case, message) => {
+    mockApi.mockRejectedValueOnce(new ApiError(400, message));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai-oauth', '--api-key', '/tmp/x/auth.json']))
+      .rejects.toThrow('exit');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ credentials: expect.objectContaining({ apiKey: '/tmp/x/auth.json' }) }));
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('Connection added'));
+  });
+
   it('exits 1 with generic error message on non-ApiError failure', async () => {
     mockApi.mockRejectedValueOnce(new Error('network failure'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
@@ -791,6 +806,45 @@ describe('connections authorize', () => {
     mockApi.mockResolvedValueOnce(device).mockResolvedValueOnce({ status });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize'])).rejects.toThrow('exit');
     expect(console.error).toHaveBeenCalledWith(expect.stringMatching(message));
+    exit.mockRestore();
+  });
+});
+
+// ── OpenAI account login ──────────────────────────────────────────────────────
+
+describe('connections login / test', () => {
+  const snap = { loginId: 'l1', status: 'pending', verificationUrl: 'https://auth.openai.com/codex/device', userCode: 'ABCD-1234', expiresAt: 'x', interval: 1 };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('login --no-wait prints the snapshot and does not poll', async () => {
+    mockApi.mockResolvedValueOnce(snap);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login', '--no-wait', '--label', 'X']);
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/oauth/openai/login', { label: 'X', connectionId: undefined });
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('ABCD-1234'));
+  });
+
+  it('login polls until completed', async () => {
+    mockApi.mockResolvedValueOnce(snap).mockResolvedValueOnce({ ...snap, status: 'completed', connectionId: 'c9' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login']);
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/oauth/openai/login/l1');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c9'));
+  });
+
+  it('login-cancel calls DELETE', async () => {
+    mockApi.mockResolvedValueOnce(undefined);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login-cancel', 'l1']);
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/oauth/openai/login/l1');
+  });
+
+  it('test exits 1 when credentials are not ok', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'reconnect' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'test', 'c1']);
+    expect(exit).toHaveBeenCalledWith(1);
     exit.mockRestore();
   });
 });

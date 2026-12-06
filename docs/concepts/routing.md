@@ -374,9 +374,43 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ---
 
+## Accessory requests {#accessory-requests}
+
+Coding clients send side requests next to the work: a safety classifier over the session transcript, the title of a
+session, a label for a group of tool calls. Routerly recognises them on `/v1/messages`, `/v1/chat/completions` and
+`/v1/responses`, passthrough routers included.
+
+A request is accessory only if it carries no tools, and:
+
+1. if it has the `x-claude-code-request-class` header, the header decides: `auxiliary` is accessory; `main`,
+   `subagent`, `workflow`, `compaction` and any other value are work;
+2. without the header, one of its system prompt blocks starts with a known opening. User text is never read for this.
+
+| Kind | Opening of the system prompt |
+|------|------------------------------|
+| `classifier` | `You are a security monitor for autonomous AI coding agents.` |
+| `title` | `You are naming a coding session so the user can pick it out of a long list of sessions.` |
+| `summary` | `Write a short summary label describing what these tool calls accomplished.` |
+| `other` | Declared `auxiliary` by the header, with an opening that is none of the above |
+
+Neither `max_tokens` nor the number of messages is looked at. Claude Code sends the header when
+`CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`, which [Connect](../integrations/clients/claude-code.md) sets.
+
+What changes for such a request:
+
+- every usage record it produces carries `auxiliary`, so Usage, the API, the CLI and MCP can show it or leave it out;
+- no deciding model receives its text. The `llm` policy, the `decision` policy and the `decision-model` ranking get a
+  short description instead (kind, estimated input tokens, `max_tokens`), in orchestrators too;
+- `semantic-intent` and the model policies of the [call configuration](./call-configuration.md) abstain, and the trace
+  says why;
+- deterministic policies (cost, context, capability and so on) read the real request, as before.
+
+Nothing else about the choice of the model changes, and there is nothing to enable.
+
+---
 ## No promotion beyond the requested model
 
-A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Allow serving a costlier model** turned off in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
+A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Inhibit serving a costlier model** under the router's Advanced settings in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
 **Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
 
@@ -508,7 +542,7 @@ more; it now uses `argmax` with the policies health, cheapest and fairness.
 
 ### Call configuration
 
-A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
+A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called. On a request with tools, a model that takes no effort with tools (OpenAI `gpt-5.5` and later) does not get the effort: the preview and the usage record show the skip reason `tools_unsupported`.
 
 ### Privacy requirements
 
@@ -575,6 +609,14 @@ Notes:
 - Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a [quota model](#quota-models-last-quotalastresort)). It never contains request content or credentials, and no header or payload on the wire changes. The decisions are shown on the page of a call in [Usage](../dashboard/usage.md#calls) and by `routerly report timeline <id>`; a request answered by a quota model the fallback moved to is marked **Quota fallback** in the list (`quotaFallback` in the [timeline API](../api/management.md#timeline)).
 - `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
 - The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
+
+### Model changes and the prompt cache (ROUT-1108)
+
+Providers cache the prefix of a conversation for a while (Anthropic: 5 minutes, or 1 hour when the request declares `cache_control` with `ttl: "1h"`). A conversation that moves to another model pays for that prefix again on the new model. Routerly recognises the conversation and remembers, for each model it used, the cached context reported by the answer's own counters and when that model last served the conversation. When the next call of the same conversation goes to a different model within the lifetime of that cache, its usage record carries `cacheSwitch`: the previous model, the context it had cached, the tokens written again (the input the call did not read from cache, capped at that context) and their cost at the new model's input price. Nothing about the routing changes; the record only says what the change cost.
+
+A conversation is identified by the `x-routerly-conversation-id` header when the client sends it, and otherwise by the sequence of its user inputs (read as the client sent it, before optimizers, PII and guardrails rewrite it; reminders and cache markers are ignored, as for the tool loop). A tool round belongs to the turn it continues. A call is not flagged when the model is the same, the cache has expired, the conversation is another one, or the history was compacted (a compacted call also forgets the conversation). The memory lives in the service process: a restart forgets it, so the first call after a restart is not flagged. Counts with no token count from the provider, or with no price, are shown as `n/d`, never as zero. Every lane feeds the memory, the verbatim Anthropic forwards (API key and OAuth) and the OpenAI OAuth lane included. The OpenAI OAuth lane reports no cached input tokens: a conversation that leaves it is not flagged, one that moves to it is.
+
+The Usage page shows the calls of this kind with a **Model change** mark, a filter and a card with the tokens rewritten; `routerly report usage --cache-switch` and `GET /api/usage?cacheSwitch=true` give the same figures.
 
 ### Same model during tool use (`keepModelInToolLoop`)
 

@@ -81,8 +81,8 @@ const TOOL_LOOP_TTL_MS = 60 * 60 * 1_000; // 1 hour, sliding
 const TOOL_LOOP_MAX_ENTRIES = 10_000;
 const TOOL_LOOP_FILE = CONFIG_PATHS.toolLoop;
 
-type LoopMessage = { role?: string; content?: unknown };
-type LoopRequest = { messages?: LoopMessage[] };
+export type LoopMessage = { role?: string; content?: unknown };
+export type LoopRequest = { messages?: LoopMessage[] };
 
 const REMINDER_TAG = '<system-reminder>';
 /** Blocks that carry new user input on their own (an image or a file, no text needed). */
@@ -98,7 +98,7 @@ function isReminderOnlyText(b: unknown): boolean {
 }
 
 /** A user message carries new input when it has non-reminder text or an image/file block. */
-function carriesNewInput(content: unknown): boolean {
+export function carriesNewInput(content: unknown): boolean {
   if (typeof content === 'string') return content.includes(REMINDER_TAG) ? stripSystemReminders(content) !== '' : content !== '';
   if (!Array.isArray(content)) return false;
   return content.some(b => {
@@ -154,7 +154,7 @@ export function toolLoopTask(key: string): string {
  * client, `cache_control` markers that move to the last blocks. The change between string and text
  * block content is folded afterwards (`foldTextContent`). Other content is kept as is.
  */
-function normalizeForKey(v: unknown): unknown {
+export function normalizeForKey(v: unknown): unknown {
   if (typeof v === 'string') return v.includes(REMINDER_TAG) ? stripSystemReminders(v) : v;
   if (Array.isArray(v)) return v.filter(b => !isReminderOnlyText(b)).map(normalizeForKey);
   if (v && typeof v === 'object') {
@@ -194,6 +194,19 @@ async function readLoopFile(): Promise<Map<string, RememberedRound>> {
     // A damaged file is not a reason to stop routing: the turns are routed again.
   }
   return map;
+}
+
+/**
+ * Id of the turn a client call belongs to (`UsageRecord.taskId`, ROUT-1135): the same
+ * key as the tool-loop pin, hashed and truncated, so no text can be read back from it.
+ * Undefined when the request carries no user turn (no message history).
+ */
+export function turnTaskId(routerId: string, tokenId: string | undefined, request: unknown): string | undefined {
+  const messages = (request as { messages?: unknown } | null | undefined)?.messages;
+  // Runs before validation: anything that is not a list of objects has no turn.
+  if (!Array.isArray(messages) || !messages.every(m => m !== null && typeof m === 'object')) return undefined;
+  const { key } = toolLoopState({ messages: messages as LoopMessage[] }, routerId, tokenId);
+  return key ? createHash('sha256').update(key).digest('hex').slice(0, 16) : undefined;
 }
 
 function loopMap(): Promise<Map<string, RememberedRound>> {

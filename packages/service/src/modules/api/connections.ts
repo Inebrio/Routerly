@@ -19,6 +19,8 @@ import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
 import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
+import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
+import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
 import {
@@ -183,6 +185,24 @@ export interface ConnectionCredentialFields {
  * `encryptConnectionCredentials` then encrypts the oauth/web plain fields; everything else
  * (apiKey, cloud fields) passes through untouched → stored as-is.
  */
+/** An imported auth.json that cannot be used is refused when saved, with the same actionable, path-free message.
+ *  Takes the mapped credentials, so the path is checked whichever input field carried it (apiKey or authFilePath). */
+export async function authFileProblem(
+  provider: string, credentials: Record<string, unknown>, field: string,
+): Promise<{ error: string; message: string; fields: { path: string; message: string }[] } | null> {
+  if (provider !== 'openai-oauth' || typeof credentials.authFilePath !== 'string') return null;
+  try {
+    await checkCodexAuthFile(credentials.authFilePath);
+    return null;
+  } catch (err) {
+    const message = (err as Error).message;
+    return { error: 'auth_file_invalid', message, fields: [{ path: field, message }] };
+  }
+}
+
+/** The input field that carried the auth.json path (authFilePath wins over apiKey, as in buildConnectionCredentials). */
+const authFileField = (input: ConnectionCredentialFields) => input.authFilePath?.trim() ? 'credentials.authFilePath' : 'credentials.apiKey';
+
 export function buildConnectionCredentials(
   provider: string,
   fields: ConnectionCredentialFields,
@@ -424,8 +444,14 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const input = withAuthorization(req, parsed.data.providerId, parsed.data.credentials ?? {});
     if (!input) return reply.status(400).send(AUTHORIZATION_EXPIRED);
     const credentials = buildConnectionCredentials(parsed.data.providerId, input);
+    // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
+    const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
+    if (invalid) return reply.status(400).send(invalid);
     // An anthropic-oauth connection without its token can never work: reject it at creation.
-    // (openai-oauth is exempt: blank means the default ~/.codex/auth.json.)
+    // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
+    if (parsed.data.providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
+      return reply.status(400).send({ error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' });
+    }
     if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
       return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
     }
@@ -482,12 +508,13 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       : undefined;
     if (input === null) return reply.status(400).send(AUTHORIZATION_EXPIRED);
     if (input) {
+      const mapped = buildConnectionCredentials(effectiveProviderId, input);
+      // Only a newly supplied path is checked; the stored one is left as it is.
+      const invalid = await authFileProblem(effectiveProviderId, mapped, authFileField(input));
+      if (invalid) return reply.status(400).send(invalid);
       // Partial-preserving: merge only the mapped, non-empty fields onto the stored credentials so
       // patching one field never clobbers the others. Absent `credentials` leaves the record intact.
-      patchData.credentials = {
-        ...connections[index]!.credentials,
-        ...buildConnectionCredentials(effectiveProviderId, input),
-      };
+      patchData.credentials = { ...connections[index]!.credentials, ...mapped };
     }
     const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
     // A patch cannot leave a key-required connection without its key either.
@@ -607,6 +634,24 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
           : { status: 502 as const, body: { error: 'github_unreachable', message: err.message } };
       }
     }
+    if (connection.providerId === 'openai-oauth') {
+      // ChatGPT subscription: the models this account can use come from the account (AC5), not from a fixed list.
+      // Usage counts against the subscription quota, so the entries carry no per-token price.
+      try {
+        const known = new Map(listed.map(m => [m.id, m]));
+        const cr = connection.credentials as Record<string, unknown>;
+        const { accessToken, accountId } = await resolveOpenAICodexAuth(
+          { connectionId: connection.id, authFilePath: cr['authFilePath'], oauthEnc: cr['oauthEnc'], refreshEnc: cr['refreshEnc'] } as never, fastify.log,
+        );
+        listed = (await listCodexAccountModels(accessToken, accountId)).map(m => known.get(m.id) ?? { id: m.id });
+      } catch (err) {
+        const code = (err as { code?: unknown }).code;
+        // The login is no longer valid (or was never completed): the dashboard asks to reconnect, never a 401.
+        return err instanceof OpenAIOAuthCredentialError || code === 'authorization_expired'
+          ? { status: 422 as const, body: { error: 'authorization_expired', message: (err as Error).message } }
+          : { status: 502 as const, body: { error: 'account_unreachable', message: (err as Error).message } };
+      }
+    }
     const models = listed.filter(m => isProposable(connection.providerId, m));
     if (models.length === 0) {
       return { status: 422 as const, body: { error: 'connection_without_catalog', message: `The catalog has no models for provider "${connection.providerId}"; add the model by hand` } };
@@ -653,6 +698,40 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     });
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled });
     return reply.send({ added, skipped });
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // OPENAI OAUTH: device login + account models
+  // ══════════════════════════════════════════════════════════════════════════
+
+  const loginErr = (reply: FastifyReply, err: unknown) =>
+    reply.status((err as { statusCode?: number }).statusCode ?? 500).send({ error: 'login_failed', message: err instanceof Error ? err.message : String(err) });
+
+  fastify.post<{ Body: unknown }>('/api/oauth/openai/login', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const parsed = z.object({ label: z.string().max(100).optional(), connectionId: z.string().optional() }).safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    try {
+      const s = await startOpenAILogin(parsed.data);
+      audit(req, 'connection:oauth-login-start', 'success', { loginId: s.loginId, ...(parsed.data.connectionId ? { id: parsed.data.connectionId } : {}) });
+      return reply.send(s);
+    } catch (err) { return loginErr(reply, err); }
+  });
+
+  fastify.get<{ Params: { loginId: string } }>('/api/oauth/openai/login/:loginId', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const s = await pollOpenAILogin(req.params.loginId);
+    if (!s) return reply.status(404).send({ error: 'Not found' });
+    if (s.status === 'completed') audit(req, 'connection:oauth-login', 'success', { id: s.connectionId });
+    return reply.send(s);
+  });
+
+  fastify.delete<{ Params: { loginId: string } }>('/api/oauth/openai/login/:loginId', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const s = cancelOpenAILogin(req.params.loginId);
+    if (!s) return reply.status(404).send({ error: 'Not found' });
+    audit(req, 'connection:oauth-login-cancel', 'success', { loginId: s.loginId });
+    return reply.send(s);
   });
 
   // ══════════════════════════════════════════════════════════════════════════

@@ -1,9 +1,10 @@
+import { mergeCacheTotals } from '@routerly/shared';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
-import { CALL_TYPES, REQUEST_TYPES, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
+import { AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, type AuxiliaryFilter, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
@@ -77,7 +78,10 @@ export function UsagePage() {
   // MCP calls are activity, not model calls: the usage statistics never see them, so that filter only narrows the Calls list.
   const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
+  const [auxiliaryFilter, setAuxiliaryFilter] = useFilterState<AuxiliaryFilter>({ key: 'usage-filters-auxiliary', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
+  // Calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
+  const [cacheSwitchFilter, setCacheSwitchFilter] = useFilterState<'all' | 'switch'>({ key: 'usage-filters-cacheSwitch', defaultValue: 'all' });
   const [sessionId, setSessionId]     = useFilterState<string>({ key: 'usage-filters-sessionId', defaultValue: '' });
   const [endUserId, setEndUserId]     = useFilterState<string>({ key: 'usage-filters-endUserId', defaultValue: '' });
   const [tagFilter, setTagFilter]     = useFilterState<string>({ key: 'usage-filters-tag', defaultValue: '' });
@@ -162,7 +166,9 @@ export function UsagePage() {
       tokenIds,
       callType: apiCallType,
       requestType: requestTypeFilter,
+      auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
@@ -177,7 +183,7 @@ export function UsagePage() {
         setFetchError(msg);
         console.error('Failed to load usage stats:', msg);
       });
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
   const resolveWindow = useCallback(() => {
@@ -226,7 +232,9 @@ export function UsagePage() {
       tokenIds,
       callType: apiCallType,
       requestType: requestTypeFilter,
+      auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
@@ -235,7 +243,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, outcomeFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -251,6 +259,12 @@ export function UsagePage() {
     () => REQUEST_TYPES.filter(t => (stats?.byRequestType?.[t] ?? 0) > 0),
     [stats],
   );
+
+  const auxiliaryOptions = useMemo(
+    () => AUXILIARY_KINDS.filter(k => (stats?.byAuxiliary?.[k] ?? 0) > 0 || auxiliaryFilter === k),
+    [stats, auxiliaryFilter],
+  );
+  const auxiliaryCount = AUXILIARY_KINDS.reduce((sum, k) => sum + (stats?.byAuxiliary?.[k] ?? 0), 0);
 
   // ponytail: model options sourced from getModels() (stable, unfiltered) so
   // the dropdown does not shrink when a model filter is active
@@ -282,7 +296,7 @@ export function UsagePage() {
   }, [routers, routerIds]);
 
 
-  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || outcomeFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
+  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
@@ -335,7 +349,7 @@ export function UsagePage() {
     return {
       input: rows.reduce((sum, v) => sum + (v.inputTokens ?? 0), 0),
       output: rows.reduce((sum, v) => sum + (v.outputTokens ?? 0), 0),
-      cached: rows.reduce((sum, v) => sum + (v.cachedInputTokens ?? 0), 0),
+      cache: mergeCacheTotals(rows),
       unknownCalls: stats?.summary.unknownTokenCalls ?? 0,
     };
   }, [stats]);
@@ -531,6 +545,21 @@ export function UsagePage() {
               </div>
             )}
 
+            {(auxiliaryCount > 0 || auxiliaryFilter !== 'all') && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }} data-testid="auxiliary-filter">
+                <FilterLabel>{t('usage.page.filters.accessory')}</FilterLabel>
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {(['all', 'exclude', 'only', ...auxiliaryOptions] as const).map(f => (
+                    <button key={f} className={`btn btn-sm ${auxiliaryFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                      aria-pressed={auxiliaryFilter === f} onClick={() => setAuxiliaryFilter(f)}>
+                      {f === 'all' ? t('usage.page.filters.all') : f === 'exclude' ? t('usage.page.filters.workOnly') : f === 'only' ? t('usage.page.filters.accessoryOnly') : t(`usage.auxiliary.kinds.${f}`)}
+                      {f !== 'all' && f !== 'exclude' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{f === 'only' ? auxiliaryCount : stats?.byAuxiliary?.[f] ?? 0}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
 </>}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -542,6 +571,18 @@ export function UsagePage() {
                       {f === 'all' ? t('usage.page.filters.all') : f === 'success' ? t('usage.page.filters.success') : f === 'blocked' ? t('usage.page.filters.blocked') : t('usage.page.filters.error')}
                     </button>
                   ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <FilterLabel>{t('usage.page.filters.cacheSwitch')}</FilterLabel>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {(['all', 'switch'] as const).map(f => (
+                  <button key={f} className={`btn btn-sm ${cacheSwitchFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setCacheSwitchFilter(f)}>
+                    {f === 'all' ? t('usage.page.filters.all') : t('usage.page.filters.cacheSwitchOn')}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -571,7 +612,7 @@ export function UsagePage() {
                 <button className="btn btn-sm btn-secondary"
                   onClick={() => {
                     setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
-                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setOutcomeFilter('all'); setTagFilter('');
+                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
                   }}>
                   {t('usage.page.filters.resetFilters')}
                 </button>
@@ -596,7 +637,7 @@ export function UsagePage() {
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
               <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
-              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached} unknownCalls={tokenTotals.unknownCalls}
+              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cache={tokenTotals.cache} unknownCalls={tokenTotals.unknownCalls}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">
                 <div className="stat-label">{t('usage.page.stats.totalCalls')}</div>
@@ -638,6 +679,25 @@ export function UsagePage() {
                     {t('usage.page.stats.blockedCalls')}
                   </div>
                   <div className="stat-value">{stats.summary.blockedCalls}</div>
+                </div>
+              )}
+              {(stats.summary.cacheSwitch?.switches ?? 0) > 0 && (
+                <div className="stat-card" style={{ cursor: 'pointer', outline: cacheSwitchFilter === 'switch' ? '2px solid var(--warning)' : 'none', outlineOffset: 2 }}
+                  onClick={() => setCacheSwitchFilter(f => f === 'switch' ? 'all' : 'switch')} data-testid="cache-switch-card">
+                  <div className="stat-label">{t('usage.page.stats.cacheSwitch')}</div>
+                  <div className="stat-value">{stats.summary.cacheSwitch?.switches}</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    {/* No switch with a token count: the total is unknown, not 0. */}
+                    {t('usage.page.stats.cacheSwitchRewritten', {
+                      tokens: stats.summary.cacheSwitch?.unknownTokenSwitches === stats.summary.cacheSwitch?.switches
+                        ? t('usage.record.cacheSwitch.unknown') : (stats.summary.cacheSwitch?.rewrittenTokens ?? 0).toLocaleString(),
+                    })}
+                  </div>
+                  {(stats.summary.cacheSwitch?.unknownTokenSwitches ?? 0) > 0 && (
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                      {t('common.savings.tokensUnknown', { count: stats.summary.cacheSwitch!.unknownTokenSwitches })}
+                    </div>
+                  )}
                 </div>
               )}
               <div className="stat-card">
@@ -746,7 +806,7 @@ export function UsagePage() {
             </h3>
             <CallsList
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
-              requestType={requestTypeFilter} tag={tagFilter}
+              requestType={requestTypeFilter} auxiliary={auxiliaryFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>

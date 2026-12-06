@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} فراخوانی بدون قیمت شامل نشده",
       "tokensUnknown_one": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
       "tokensUnknown_other": "{{count}} فراخوانی بدون شمار توکن لحاظ نشده است",
+      "cacheLine": "حافظه نهان: {{read}} خوانده · {{written}} نوشته · {{uncached}} خارج از آن",
+      "cacheUnknown_one": "{{count}} فراخوانی بدون داده حافظه نهان",
+      "cacheUnknown_other": "{{count}} فراخوانی بدون داده حافظه نهان",
       "unknownCost": "قیمتی برای این فراخوانی‌ها مشخص نیست",
       "savedVsAlways": "{{value}} صرفه‌جویی ({{percent}}٪) در مقایسه با همیشه {{model}}",
       "tokens": "توکن‌ها",
@@ -202,7 +205,7 @@
         "tail-only": "فقط پیام‌های جدید",
         "moves-prefix": "پیشوند را جابه‌جا می‌کند"
       },
-      "cacheHint": "در مدل‌های دارای حافظهٔ نهان پرامپت، گام‌هایی که پیشوند را جابه‌جا می‌کنند رد می‌شوند مگر اینکه روتر بازنویسی حافظهٔ نهان را مجاز کند."
+      "cacheHint": "در مدل‌های دارای کش پرامپت، وقتی مسیریاب از بازنویسی کش جلوگیری می‌کند گام‌هایی که پیشوند را جابه‌جا می‌کنند رد می‌شوند."
     },
     "routingPolicies": {
       "title": "سیاست‌های مسیریابی",
@@ -212,6 +215,9 @@
       "removeIntent": "حذف قصد",
       "removeExample": "حذف نمونه",
       "routingModels": "مدل‌های مسیریابی",
+      "llmReservesHint": "مدل اول مدل اصلی است. بقیه ذخیره‌اند و اگر مدل اصلی شکست بخورد، پاسخی غیرقابل استفاده بدهد یا خیلی کند باشد، به‌ترتیب امتحان می‌شوند.",
+      "llmInherited": "مدل و ذخیره‌ها از روتر می‌آیند. برای تنظیم آن‌ها روی این سیاست، فهرست را اینجا تغییر دهید.",
+      "llmTimeoutRange": "یک عدد صحیح میلی‌ثانیه بین ۵۰۰ و ۱۲۰۰۰۰ وارد کنید.",
       "embeddingModels": "مدل‌های امبدینگ",
       "maxCompletionTokens": "حداکثر توکن‌های تکمیل",
       "maxPromptChars": "حداکثر کاراکترهای پرامپت",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "توکن OAuth اشتراک",
         "authFilePathLabel": "مسیر فایل احراز هویت",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (پیش‌فرض)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "از اشتراک Claude Pro/Max خود استفاده کنید.",
         "anthropicRunCommandStep": "این دستور را اجرا کنید و توکنی که چاپ می‌کند را کپی کنید:",
         "anthropicPasteTokenStep": "توکن را در فیلد <em>توکن OAuth اشتراک</em> در پایین جای‌گذاری کنید.",
         "termsNote": "هنگام انقضا دوباره تولید کنید. استفاده از اشتراک از طریق یک درگاه ممکن است خلاف شرایط ارائه‌دهنده باشد.",
         "openaiTitle": "از اشتراک ChatGPT Plus/Pro خود از طریق برنامه Codex استفاده کنید.",
         "openaiLoginStep": "با حساب ChatGPT Plus/Pro خود وارد برنامه دسکتاپ Codex شوید.",
-        "openaiAutoRefreshStep": "روترلی توکن دسترسی شما را از <code>~/.codex/auth.json</code> می‌خواند و به‌طور خودکار آن را تازه می‌کند. نیازی به کپی/جای‌گذاری دستی نیست.",
-        "openaiAuthFilePathStep": "فیلد <em>مسیر فایل احراز هویت</em> را خالی بگذارید تا از پیش‌فرض استفاده شود، یا اگر برنامه Codex شما احراز هویت را جای دیگری ذخیره می‌کند، مسیر سفارشی وارد کنید.",
+        "openaiAutoRefreshStep": "حساب خود را از صفحه اتصال‌ها متصل کنید: Routerly ورود را در پوشه داده خود ذخیره و به‌طور خودکار تازه می‌کند. یا فایل <code>auth.json</code> در Codex را با مسیرش وارد کنید.",
+        "openaiAuthFilePathStep": "<em>مسیر فایل احراز هویت</em> فایل ورود موجود Codex روی میزبان Routerly را برای وارد کردن آن وارد کنید.",
         "openaiTermsNote": "استفاده از اشتراک از طریق یک درگاه ممکن است خلاف شرایط ارائه‌دهنده باشد.",
         "tokenWhitespace": "توکن فاصله یا شکستن خط در داخل خود دارد. توکن کامل را بدون آنها دوباره بچسبانید."
       },
@@ -558,7 +564,25 @@
         "model": "مدل",
         "steps": "مراحل",
         "saved": "صرفه‌جویی",
-        "checks": "بررسی‌ها"
+        "checks": "بررسی‌ها",
+        "rules": "قاعده‌ها",
+        "triggered": "فعال‌شده",
+        "injected": "تزریق‌شده",
+        "blockedBy": "مسدودشده توسط",
+        "request": "درخواست",
+        "response": "پاسخ",
+        "status": {
+          "blocked": "مسدود شد",
+          "error": "خطا",
+          "incomplete": "ناتمام",
+          "ok": "OK"
+        },
+        "unknown": "ناشناخته",
+        "turn": "نوبت #{{n}}",
+        "attempts": "تلاش‌ها: {{n}}",
+        "applied": "اعمال شد",
+        "rolledBack": "برگردانده شد",
+        "skipped": "رد شد"
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
@@ -573,22 +597,11 @@
       "cacheHit": "برخورد با کش",
       "ttlExtended": "TTL تمدید شد",
       "model": "مدل",
-      "resolvedModel": "حل‌شده به",
       "similarity": "شباهت",
       "embedding": "امبدینگ",
       "cacheMiss": "عدم برخورد با کش",
       "excludedByLimits": "حذف‌شده توسط محدودیت‌ها",
       "finalRanking": "رتبه‌بندی نهایی",
-      "toolLoop": {
-        "task": "اثر انگشت کار",
-        "kept": "این گام روی {{model}} می‌ماند.",
-        "releasedNoMemory": "مدلی برای این کار به خاطر سپرده نشده (چیزی ذخیره نشده یا بیش از ۱ ساعت استفاده نشده): دوباره مسیریابی شد.",
-        "releasedNotEligible": "{{model}} نمی‌تواند پاسخ دهد (حذف شده یا به دلیل حریم خصوصی، تاب‌آوری، محدودیت‌ها یا سقف قیمت کنار گذاشته شده): دوباره مسیریابی شد.",
-        "releasedNoAnchor": "پیام کاربر که کار را آغاز می‌کند موجود نیست: چیزی به خاطر سپرده نمی‌شود.",
-        "fallback": "{{pinned}} ناموفق بود؛ {{served}} پاسخ داد و کار را نگه می‌دارد.",
-        "failedError": "{{model}} خطا برگرداند.",
-        "failedBudget": "{{model}} از بودجه خود فراتر رفته است."
-      },
       "noRankingData": "داده رتبه‌بندی موجود نیست (رکورد ممکن است خراب یا از نسخه قدیمی‌تر باشد)",
       "policyScores": "امتیازهای سیاست",
       "weight": "وزن {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "متن ضبط شده",
       "compactor": {
         "check": "بررسی COMPACTOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "فشرده‌ساز {{id}}",
+        "model": "مدل",
+        "window": "پنجره",
+        "target": "هدف",
+        "estimated": "برآوردی",
         "triggerTokens": "اجرا در بالای (توکن)",
         "cacheRewrite": "بازنویسی کش",
         "thinkingStripped": "تفکر بریده شده",
         "summaryModel": "مدل خلاصه‌سازی",
         "summaryCost": "هزینه خلاصه‌سازی",
-        "cached": "cached"
+        "cached": "کش‌شده"
       },
       "piiMasked": "PII پوشانده شد (برگشت‌پذیر)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "پیام‌ها",
         "maxTokens": "حداکثر توکن",
         "temperature": "دما",
-        "cachedTokens": "توکن‌های ذخیره‌شده",
         "inputCost": "هزینه ورودی",
         "outputCost": "هزینه خروجی",
         "inputPerMillion": "قیمت ورودی در هر میلیون",
@@ -721,13 +733,6 @@
         "cooldown": "مدل در حالت استراحت است"
       },
       "providerError": "پاسخ ارائه‌دهنده",
-      "compat": {
-        "title": "استدلال خاموش شد",
-        "reason": {
-          "missing_reasoning": "یک نوبت قبلی با فراخوانی ابزار استدلالی برای بازفرستادن ندارد، پس حالت استدلال برای این فراخوانی خاموش است.",
-          "upstream_400_retry": "ارائه‌دهنده به دلیل نبود استدلال درخواست را رد کرد: فراخوانی یک بار با حالت استدلال خاموش تکرار شد."
-        }
-      },
       "quota": {
         "sourceMeasured": "اندازه‌گیری‌شده توسط Routerly",
         "demotesTitle": "مدل‌های منتقل‌شده به آخرین جایگاه",
@@ -776,11 +781,39 @@
           "no_candidate": "هیچ مدلی از intent تشخیص‌داده‌شده روی این روتر فعال نیست."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "تصمیم‌گیرنده",
+        "unavailable": "هیچ مدل مسیریابی پاسخ قابل استفاده‌ای نداد: سیاست عمل نکرد."
+      },
       "panel": {
         "routerRequest": "درخواست روتر",
         "routerResponse": "پاسخ روتر",
         "modelRequest": "درخواست مدل",
         "modelResponse": "پاسخ مدل"
+      },
+      "auxiliary": {
+        "title": "درخواست جانبی",
+        "byHeader": "کلاینت آن را با سرآیند رده درخواست اعلام کرده است.",
+        "bySignature": "از آغاز پیام سیستمی آن شناسایی شد.",
+        "semanticSkipped": "اجرا نشد: متن درخواست جانبی به هیچ مدلی فرستاده نمی‌شود."
+      },
+      "resolvedModel": "حل‌شده به",
+      "toolLoop": {
+        "task": "اثر انگشت کار",
+        "kept": "این گام روی {{model}} می‌ماند.",
+        "releasedNoMemory": "مدلی برای این کار به خاطر سپرده نشده (چیزی ذخیره نشده یا بیش از ۱ ساعت استفاده نشده): دوباره مسیریابی شد.",
+        "releasedNotEligible": "{{model}} نمی‌تواند پاسخ دهد (حذف شده یا به دلیل حریم خصوصی، تاب‌آوری، محدودیت‌ها یا سقف قیمت کنار گذاشته شده): دوباره مسیریابی شد.",
+        "releasedNoAnchor": "پیام کاربر که کار را آغاز می‌کند موجود نیست: چیزی به خاطر سپرده نمی‌شود.",
+        "fallback": "{{pinned}} ناموفق بود؛ {{served}} پاسخ داد و کار را نگه می‌دارد.",
+        "failedError": "{{model}} خطا برگرداند.",
+        "failedBudget": "{{model}} از بودجه خود فراتر رفته است."
+      },
+      "compat": {
+        "title": "استدلال خاموش شد",
+        "reason": {
+          "missing_reasoning": "یک نوبت قبلی با فراخوانی ابزار استدلالی برای بازفرستادن ندارد، پس حالت استدلال برای این فراخوانی خاموش است.",
+          "upstream_400_retry": "ارائه‌دهنده به دلیل نبود استدلال درخواست را رد کرد: فراخوانی یک بار با حالت استدلال خاموش تکرار شد."
+        }
       },
       "optimizerCache": {
         "title": "حافظهٔ نهان پرامپت",
@@ -790,11 +823,16 @@
         },
         "reused": "پیام‌های ارسال‌شده مانند قبل",
         "fresh": "پیام‌های جدید",
-        "mayBeLost": "این روتر بازنویسی حافظهٔ نهان را مجاز می‌کند: ممکن است پیشوند ذخیره‌شده از دست برود."
+        "mayBeLost": "این مسیریاب از بازنویسی کش جلوگیری نمی‌کند: پیشوند کش‌شده ممکن است از دست برود."
       },
       "optimizerReason": {
         "prompt-cache": "برای حفظ حافظهٔ نهان پرامپت رد شد: این گام ابتدای گفتگو را بازنویسی می‌کند.",
-        "no-new-messages": "پیام جدیدی نیست: همه‌چیز پیش‌تر ارسال شده بود."
+        "no-new-messages": "پیام جدیدی نیست: همه‌چیز پیش‌تر ارسال شده بود.",
+        "disabled": "گام خاموش است.",
+        "not-registered": "این بهینه‌ساز در این نسخه موجود نیست.",
+        "unsupported-request": "در این درخواست چیزی نیست که گام روی آن کار کند.",
+        "safety-gate": "نتیجه بیش از حد حذف کرد، پس اصل نگه داشته شد.",
+        "invalid-result": "نتیجه معتبر نبود، پس اصل نگه داشته شد."
       },
       "promotionGuard": {
         "title": "بدون ارتقا",
@@ -823,6 +861,37 @@
           "abort": "توقف در اینجا",
           "exhausted": "مدل دیگری برای امتحان نیست"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "اعمال شد",
+        "unchanged": "بدون تغییر",
+        "skipped": "رد شد",
+        "rolled-back": "برگردانده شد"
+      },
+      "compactorOutcome": {
+        "fits": "جا می‌شود",
+        "compacted": "فشرده شد",
+        "target-missed": "به هدف نرسید",
+        "unchecked": "بررسی نشد",
+        "disabled": "بررسی خاموش است",
+        "noop": "بدون تغییر",
+        "skipped-class": "به‌دلیل رده رد شد",
+        "failed": "ناموفق",
+        "applied": "اعمال شد",
+        "skipped": "رد شد"
+      },
+      "compactorReason": {
+        "last-candidate": "پس از این نامزدی نمی‌ماند، پس درخواست همان‌گونه فرستاده می‌شود.",
+        "exceeds-context-window": "درخواست در پنجرهٔ زمینهٔ این مدل جا نمی‌شود، پس نامزد بعدی امتحان می‌شود.",
+        "no-context-window": "پنجرهٔ زمینهٔ این مدل اعلام نشده است.",
+        "over-window": "پس از فشرده‌سازی هنوز از پنجرهٔ زمینه بیشتر است.",
+        "disabled": "سیاست خاموش است.",
+        "not-implemented": "این سیاست در این نسخه موجود نیست.",
+        "no-gain": "نتیجه کوتاه‌تر نشد، پس کنار گذاشته شد.",
+        "summary-model-not-configured": "هیچ مدل خلاصه‌سازی انتخاب نشده است.",
+        "summary-timeout": "مدل خلاصه‌سازی به‌موقع پاسخ نداد.",
+        "empty-summary": "مدل خلاصه‌سازی خلاصهٔ خالی برگرداند.",
+        "no-valid-splice": "خلاصه را نمی‌شد در گفتگو قرار داد."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "توکن خروجی در دقیقه",
       "input-tokens": "توکن ورودی در دقیقه",
       "unified-7d": "هفتگی (۷ روز)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "گام‌های ردشده در مدل‌های دارای کش پرامپت برای محافظت از کش: {{count}}.",
+      "unavailable": "وضعیت محافظت از کش در دسترس نیست.",
+      "settingsLink": "تنظیمات کش مسیریاب"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "همان مدل هنگام استفاده از ابزار",
         "keepModelInToolLoopHint": "گام‌های ابزار یک کار در همه پروتکل‌ها روی یک مدل می‌مانند و حافظه نهان پرامپت آن حفظ می‌شود. خاموش: هر گام دوباره مسیریابی می‌شود.",
         "keepModelInToolLoopToggle": "برای هر گام ابزار در یک کار از همان مدل استفاده شود",
-        "allowCacheRewrites": "اجازه بازنویسی بخش ذخیره‌شده‌ی گفتگو",
-        "allowCacheRewritesHint": "بهینه‌سازها و فشرده‌ساز می‌توانند بخشی از گفتگو را که قبلاً با کش پرامپت به یک ارائه‌دهنده ارسال شده بازنویسی کنند. بازنویسی کش را می‌شکند، بنابراین درخواست بعدی برای آن بخش قیمت کامل می‌پردازد. خاموش: آن بخش هرگز بازنویسی نمی‌شود. به مجوز بهینه‌سازها نیاز دارد.",
-        "allowCacheRewritesToggle": "اجازه بازنویسی بخش کش‌شده",
-        "allowCacheRewritesNoPermission": "برای تغییر این به مجوز optimizers:manage نیاز دارید.",
-        "allowCostlierModels": "اجازه مدل گران‌تر",
-        "allowCostlierModelsHint": "مسیریاب ممکن است مدلی گران‌تر از مدل درخواستی کلاینت ارائه دهد. خاموش: هرگز مدلی گران‌تر از مدل درخواستی ارائه نمی‌کند.",
-        "allowCostlierModelsToggle": "اجازه ارائه مدل گران‌تر",
         "notificationChannels": "کانال‌های اطلاع‌رسانی",
         "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "هر ساعت UTC یک بار وقتی توکن‌های مدل‌های سهمیه‌ای از آستانه بگذرند اعلان می‌دهد.",
         "quotaAlertToggle": "اعلان بالای آستانه",
         "quotaAlertTokens": "توکن در ساعت",
-        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱."
+        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱.",
+        "inhibitCacheRewrites": "بخش کش‌شدهٔ گفتگو",
+        "inhibitCacheRewritesHint": "روشن: بهینه‌سازها و فشرده‌ساز آنچه را قبلاً ارسال شده بدون تغییر می‌گذارند. خاموش: بهینه‌سازها و فشرده‌ساز می‌توانند آنچه را ارائه‌دهندهٔ دارای کش پرامپت قبلاً دریافت کرده بازنویسی کنند؛ کش ازدست‌رفته دوباره برای کل زمینه با ۱٫۲۵ برابر قیمت ورودی پرداخت می‌شود.",
+        "inhibitCacheRewritesToggle": "جلوگیری از بازنویسی بخش کش‌شده",
+        "inhibitCacheRewritesNoPermission": "برای تغییر این مورد مجوز «{{permission}}» لازم است.",
+        "inhibitCostlierModels": "مدل‌های گران‌تر",
+        "inhibitCostlierModelsHint": "روشن: مدل‌های گران‌تر از مدل درخواستی کلاینت، از جمله جایگزین‌ها، کنار گذاشته می‌شوند.",
+        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "ناشناخته",
         "accountExpires": "حساب: {{account}} — انقضا {{expires}}",
-        "unknownError": "خطای ناشناخته"
+        "unknownError": "خطای ناشناخته",
+        "connectTitle": "حساب OpenAI خود را متصل کنید",
+        "connectDesc": "با حسابی از ChatGPT وارد شوید که اشتراکش را Routerly باید استفاده کند. اعتبارنامه‌ها در پوشه داده Routerly ذخیره و به‌طور خودکار تازه‌سازی می‌شوند. مصرف از سهمیه اشتراک ChatGPT کسر می‌شود، نه از API مربوط به OpenAI.",
+        "connectButton": "اتصال حساب",
+        "reconnectButton": "اتصال دوباره حساب",
+        "openUrl": "این صفحه را باز کنید و کد را وارد کنید:",
+        "waiting": "در انتظار مجوز…",
+        "connected": "حساب متصل شد.",
+        "cancelLogin": "لغو",
+        "retry": "تلاش دوباره",
+        "failed": "ورود {{status}}",
+        "importTitle": "وارد کردن auth.json موجود Codex (پیشرفته)",
+        "importDesc": "از فایل ورود Codex که از قبل روی میزبان Routerly وجود دارد استفاده کنید. فایل همان‌جا خوانده و به‌روز می‌شود، پس فرایند Routerly باید بتواند آن را بخواند و بنویسد؛ Routerly توکن داخل آن را تازه می‌کند و این ممکن است برنامه Codex را که از همان فایل استفاده می‌کند از حساب خارج کند."
       },
       "errors": {
         "notFound": "اتصال یافت نشد",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "هر نشست",
         "endUserPlaceholder": "هر کاربر نهایی",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "درخواست‌های جانبی",
+        "workOnly": "فقط کار",
+        "accessoryOnly": "فقط جانبی",
+        "cacheSwitch": "تغییر مدل",
+        "cacheSwitchOn": "فقط تغییرهای مدل"
       },
       "caller": {
         "all": "همه",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "فراخوانی مدل‌هایی که Routerly برای تصمیم‌گیری درباره مسیریابی انجام می‌دهد، نه درخواست‌های مسیریابی‌شده",
         "guardrailCalls": "فراخوانی‌های محافظ",
         "blockedCalls": "فراخوانی‌های مسدود",
-        "errors": "خطاها"
+        "errors": "خطاها",
+        "cacheSwitch": "تغییرهای مدل",
+        "cacheSwitchRewritten": "{{tokens}} توکن در حافظهٔ پنهان دوباره نوشته شد"
       },
       "table": {
         "rank": "رتبه",
@@ -3647,6 +3740,87 @@
         "totalRecords": "({{count}} رکورد)"
       },
       "mcpNote": "فراخوانی‌های MCP توکن و هزینه ندارند: جمع‌ها و نمودارها فقط فراخوانی‌های مدل را شامل می‌شوند."
+    },
+    "record": {
+      "back": "بازگشت",
+      "title": "جزئیات فراخوانی",
+      "notFoundTitle": "رکورد یافت نشد",
+      "notFoundBody": "رکورد مصرف {{id}} قابل بارگذاری نبود.",
+      "errors": {
+        "loadFailed": "بارگذاری رکورد ناموفق بود"
+      },
+      "sections": {
+        "tokensUnknown": "در دسترس نیست",
+        "traceLog": "گزارش ردیابی",
+        "compactor": "Compactor",
+        "cacheSwitch": "تغییر مدل",
+        "details": "جزئیات"
+      },
+      "fields": {
+        "recordId": "شناسه رکورد",
+        "router": "روتر",
+        "token": "توکن",
+        "model": "مدل",
+        "callType": "نوع فراخوانی",
+        "requestType": "نوع درخواست",
+        "inputTokens": "توکن‌های ورودی",
+        "cacheRead": "توکن‌های خوانده‌شده از حافظه نهان",
+        "cacheWrite": "توکن‌های نوشته‌شده در حافظه نهان",
+        "uncachedInput": "توکن‌های ورودی خارج از حافظه نهان",
+        "outputTokens": "توکن‌های خروجی",
+        "totalTokens": "کل توکن‌ها",
+        "costUsd": "هزینه (دلار)",
+        "costUnknown": "ناشناخته",
+        "latency": "تأخیر",
+        "ttft": "TTFT",
+        "tokensPerSec": "توکن/ثانیه",
+        "outcome": "نتیجه",
+        "timestamp": "زمان",
+        "guardrailTriggered": "محافظ فعال شد",
+        "blockedBy": "مسدودشده توسط",
+        "piiRedacted": "اطلاعات شخصی پنهان شد",
+        "sessionId": "شناسه نشست",
+        "endUser": "کاربر نهایی",
+        "tags": "Tags",
+        "auxiliary": "درخواست جانبی"
+      },
+      "errorMessage": "پیام خطا",
+      "eventCount": "{{count}} رویداد",
+      "eventCount_other": "{{count}} رویداد",
+      "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
+      "compactor": {
+        "outcome": "نتیجه",
+        "model": "مدل",
+        "window": "پنجره زمینه",
+        "target": "هدف",
+        "tokens": "توکن‌ها قبل → بعد",
+        "cacheRewrite": "بازنویسی کش",
+        "step": "گام",
+        "noSteps": "هیچ مرحله فشرده‌سازی اجرا نشد.",
+        "summaryModel": "مدل خلاصه‌سازی",
+        "summaryCost": "هزینه خلاصه‌سازی",
+        "summaryCached": "کش‌شده"
+      },
+      "cacheSwitch": {
+        "from": "مدل قبلی",
+        "context": "زمینهٔ ذخیره‌شدهٔ پیشین",
+        "rewritten": "توکن‌های دوباره‌نوشته‌شده",
+        "cost": "هزینهٔ تغییر",
+        "reason": "دلیل",
+        "reasonModelChange": "گفتگو در طول عمر حافظهٔ پنهان به مدل دیگری رفت.",
+        "unknown": "موجود نیست"
+      },
+      "noPermission": "اجازهٔ دیدن فراخوانی‌ها را ندارید."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "طبقه‌بند",
+        "title": "عنوان",
+        "summary": "خلاصه",
+        "other": "سایر"
+      },
+      "badge": "جانبی: {{kind}}",
+      "badgeHint": "کارهای کمکی که کلاینت برنامه‌نویسی در کنار کار شما می‌فرستد"
     },
     "quota": {
       "title": "مصرف مدل‌های سهمیه‌ای",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "مصرف نامشخص است. فراخوانی‌هایی که از مدل یا اتصال حذف‌شده استفاده کرده‌اند: {{count}}."
     },
-    "record": {
-      "back": "بازگشت",
-      "title": "جزئیات فراخوانی",
-      "notFoundTitle": "رکورد یافت نشد",
-      "notFoundBody": "رکورد مصرف {{id}} قابل بارگذاری نبود.",
-      "errors": {
-        "loadFailed": "بارگذاری رکورد ناموفق بود"
+    "summary": {
+      "title": "خلاصهٔ فراخوانی",
+      "rows": {
+        "request": "درخواست",
+        "decision": "تصمیم",
+        "response": "پاسخ",
+        "cost": "هزینه و صرفه‌جویی",
+        "parent": "بخشی از"
       },
-      "sections": {
-        "identity": "هویت",
-        "tokensUnknown": "در دسترس نیست",
-        "tokensAndCost": "توکن‌ها و هزینه",
-        "performanceAndOutcome": "عملکرد و نتیجه",
-        "traceLog": "گزارش ردیابی",
-        "compactor": "Compactor"
+      "notRecorded": "ثبت نشده",
+      "askedFor": "درخواست‌شده",
+      "askedNone": "مدلی درخواست نشده",
+      "auto": "مسیریاب مدل را انتخاب کرد",
+      "messages": "پیام‌ها",
+      "tools": "ابزارها",
+      "maxOutput": "حداکثر خروجی",
+      "thinking": "استدلال",
+      "inputProvider": "توکن‌های ورودی (شمارش‌شده توسط ارائه‌دهنده)",
+      "fromCache": "که از کش",
+      "estimateBefore": "برآورد Routerly پیش از optimizers",
+      "estimateAfterOptimizers": "برآورد Routerly پس از optimizers",
+      "estimateAfterCompactor": "برآورد Routerly پس از compactor",
+      "served": "سرویس‌دهی شد",
+      "differs": "متفاوت از مدل درخواستی ({{model}})",
+      "reason": {
+        "exception": "یک قاعدهٔ استثنا فراخوانی را به اینجا فرستاد",
+        "client_model_required": "کلاینت این مدل را نام برد و مسیریاب آن را الزامی می‌کند",
+        "tool_loop_model_kept": "مدل حلقهٔ ابزار در جریان حفظ شد",
+        "single_candidate": "تنها مدلی که می‌توانست پاسخ دهد",
+        "experiment": "توسط یک آزمایش انتخاب شد",
+        "orchestrator": "توسط یک ارکستراتور انتخاب شد",
+        "ranking_decision_model": "توسط مدل تصمیم انتخاب شد",
+        "policy": "سیاست {{policy}} تصمیم گرفت",
+        "tie": "تساوی بین سیاست‌ها، مسیریاب حل کرد",
+        "selector": "توسط انتخاب‌گر مدل انتخاب شد",
+        "fallback_after_error": "پشتیبان پس از خطای مدل قبلی",
+        "not_recorded": "تصمیم ثبت نشده (فراخوانی پیش از ردهای مسیریابی نوشته شده)"
       },
-      "fields": {
-        "recordId": "شناسه رکورد",
-        "router": "روتر",
-        "token": "توکن",
-        "model": "مدل",
-        "callType": "نوع فراخوانی",
-        "requestType": "نوع درخواست",
-        "inputTokens": "توکن‌های ورودی",
-        "outputTokens": "توکن‌های خروجی",
-        "totalTokens": "کل توکن‌ها",
-        "costUsd": "هزینه (دلار)",
-        "costUnknown": "ناشناخته",
-        "latency": "تأخیر",
-        "ttft": "TTFT",
-        "tokensPerSec": "توکن/ثانیه",
-        "outcome": "نتیجه",
-        "timestamp": "زمان",
-        "guardrailTriggered": "محافظ فعال شد",
-        "blockedBy": "مسدودشده توسط",
-        "piiRedacted": "اطلاعات شخصی پنهان شد",
-        "sessionId": "شناسه نشست",
-        "endUser": "کاربر نهایی",
-        "tags": "Tags",
-        "routedBy": "مسیریابی‌شده توسط"
+      "attempts": "تلاش‌ها",
+      "tie": "مدل‌های هم‌رده",
+      "applied": "تنظیمات فراخوانی",
+      "toolCalls": "فراخوانی ابزارها",
+      "stopReason": "دلیل توقف",
+      "providerTime": "زمان ارائه‌دهنده",
+      "routingTime": "زمان مسیریابی (مجموع)",
+      "subscription": "اشتراک: با سهمیه پرداخت می‌شود، بدون قیمت برای هر فراخوانی",
+      "costUnknown": "هزینه در دسترس نیست",
+      "routingCost": "مسیریابی {{cost}}",
+      "quotaAfter": "سهمیه پس از فراخوانی (کل حساب)",
+      "resets": "{{at}} بازنشانی می‌شود",
+      "optimizersSaved": "صرفه‌جویی optimizers (برآورد)",
+      "optimizersCost": "صرفه‌جویی هزینهٔ optimizers (برآورد)",
+      "tokens": "توکن",
+      "compactorSaved": "صرفه‌جویی compactor (برآورد)",
+      "compactorWindow": "پنجرهٔ compactor",
+      "compactorWindowOf": "{{model}}، {{window}} توکن",
+      "compactorSummaryCost": "هزینهٔ خلاصهٔ compactor",
+      "cacheRead": "خوانده‌شده از کش",
+      "cacheSaved": "صرفه‌جویی کش (برآورد)",
+      "comparisonTitle": "مقایسه با مدل درخواستی",
+      "comparison": "همان توکن‌ها به قیمت {{model}} (برآورد): {{cost}}، {{delta}} ({{percent}}٪)",
+      "cheaper": "کمتر",
+      "dearer": "بیشتر",
+      "gap": {
+        "auto": "مسیریاب مدل را انتخاب کرد، چیزی برای مقایسه نیست",
+        "same_model": "مدل درخواستی پاسخ داد",
+        "subscription": "فراخوانی‌های اشتراکی قیمتی برای مقایسه ندارند",
+        "cost_unknown": "هزینهٔ این فراخوانی نامشخص است",
+        "tokens_unknown": "ارائه‌دهنده تعداد توکن‌ها را نداد",
+        "not_answered": "فراخوانی پاسخی نگرفت",
+        "requested_model_unknown": "مدل درخواستی در فهرست نیست",
+        "requested_model_unpriced": "مدل درخواستی قیمت ندارد",
+        "not_comparable": "دو مدل قابل‌مقایسه نیستند"
       },
-      "errorMessage": "پیام خطا",
-      "eventCount": "{{count}} رویداد",
-      "eventCount_other": "{{count}} رویداد",
-      "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
-      "routedByException": "استثنای passthrough",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "پنجره زمینه",
-        "target": "Target",
-        "tokens": "توکن‌ها قبل → بعد",
-        "cacheRewrite": "بازنویسی کش",
-        "step": "Step",
-        "noSteps": "هیچ مرحله فشرده‌سازی اجرا نشد.",
-        "summaryModel": "مدل خلاصه‌سازی",
-        "summaryCost": "هزینه خلاصه‌سازی",
-        "summaryCached": "cached"
+      "ownCall": "فراخوانی‌ای که خود Routerly برای یک درخواست کلاینت انجام داده است.",
+      "openRequest": "باز کردن درخواست",
+      "routingCalls": {
+        "purpose": "فراخوانی مسیریابی",
+        "tokens": "توکن ورودی / خروجی",
+        "cost": "هزینه"
+      },
+      "stopReasons": {
+        "stop": "تمام شد",
+        "end_turn": "تمام شد",
+        "tool_calls": "ابزارها را فراخوانی کرد",
+        "tool_use": "ابزارها را فراخوانی کرد",
+        "max_tokens": "به سقف خروجی رسید",
+        "length": "به سقف خروجی رسید",
+        "content_filter": "فیلتر محتوا متوقف کرد",
+        "refusal": "رد شد",
+        "stop_sequence": "به دنبالهٔ توقف رسید"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "درگاه",
       "anonymous": "ناشناس",
       "byUser": "توکن شخصی",
+      "cacheSwitch": "تغییر مدل",
+      "cacheSwitchHint": "این فراخوانی گفتگو را به مدل دیگری منتقل کرد: زمینهٔ ذخیره‌شده در حافظهٔ پنهان {{model}} دوباره نوشته شد.",
       "quotaFallback": "انتقال به سهمیه"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "مقدار مشتری حفظ شد",
       "unsupported": "توسط مدل پشتیبانی نمی‌شود",
-      "invalid": "مقدار نامعتبر"
+      "invalid": "مقدار نامعتبر",
+      "tools_unsupported": "مدل همراه با ابزارها سطح تلاش را نمی‌پذیرد"
     },
     "trace": {
       "title": "پیکربندی تماس",
@@ -4347,7 +4557,8 @@
       "no": "خیر",
       "policyStatus": {
         "failed": "ناموفق",
-        "timeout": "مهلت تمام شد"
+        "timeout": "مهلت تمام شد",
+        "skipped": "رد شد (درخواست جانبی)"
       },
       "policyWeight": "وزن {{weight}}",
       "fallback": "هیچ سیاستی پاسخ نداد: رده براساس توکن‌های ورودی استفاده شد.",

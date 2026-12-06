@@ -168,6 +168,9 @@
       "unpriced_other": "가격이 없는 {{count}}건의 호출은 제외됨",
       "tokensUnknown_one": "토큰 수가 없는 호출 {{count}}건은 포함되지 않음",
       "tokensUnknown_other": "토큰 수가 없는 호출 {{count}}건은 포함되지 않음",
+      "cacheLine": "캐시: 읽기 {{read}} · 쓰기 {{written}} · 캐시 외 {{uncached}}",
+      "cacheUnknown_one": "캐시 데이터가 없는 호출 {{count}}건",
+      "cacheUnknown_other": "캐시 데이터가 없는 호출 {{count}}건",
       "unknownCost": "이 호출들의 가격을 알 수 없음",
       "savedVsAlways": "{{value}} 절약({{percent}}%) vs 항상 {{model}}",
       "tokens": "토큰",
@@ -202,7 +205,7 @@
         "tail-only": "새 메시지만",
         "moves-prefix": "접두부를 바꿈"
       },
-      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 허용하지 않으면 접두부를 바꾸는 단계를 건너뜁니다."
+      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 금지하면 접두부를 옮기는 단계를 건너뜁니다."
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -212,6 +215,9 @@
       "removeIntent": "의도 제거",
       "removeExample": "예시 제거",
       "routingModels": "라우팅 모델",
+      "llmReservesHint": "첫 번째 모델이 기본 모델입니다. 나머지는 예비 모델이며, 기본 모델이 실패하거나 쓸 수 없는 응답을 하거나 너무 느리면 순서대로 시도됩니다.",
+      "llmInherited": "모델과 예비 모델은 라우터에서 가져옵니다. 이 정책에 설정하려면 여기서 목록을 변경하세요.",
+      "llmTimeoutRange": "500에서 120000 사이의 정수(밀리초)를 입력하세요.",
       "embeddingModels": "임베딩 모델",
       "maxCompletionTokens": "최대 완료 토큰",
       "maxPromptChars": "최대 프롬프트 문자",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "구독 OAuth 토큰",
         "authFilePathLabel": "인증 파일 경로",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json(기본값)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Claude Pro/Max 구독을 사용하세요.",
         "anthropicRunCommandStep": "이 명령을 실행하고 인쇄된 토큰을 복사하세요:",
         "anthropicPasteTokenStep": "토큰을 아래의 <em>구독 OAuth 토큰</em> 필드에 붙여넣으세요.",
         "termsNote": "만료되면 재생성하세요. 게이트웨이를 통한 구독 사용은 제공업체의 서비스 약관을 위반할 수 있습니다.",
         "openaiTitle": "Codex 앱을 통해 ChatGPT Plus/Pro 구독을 사용하세요.",
         "openaiLoginStep": "ChatGPT Plus/Pro 계정으로 Codex 데스크톱 앱에 로그인하세요.",
-        "openaiAutoRefreshStep": "Routerly은 <code>~/.codex/auth.json</code>에서 액세스 토큰을 읽고 자동으로 새로고침합니다. 수동 복사/붙여넣기가 필요하지 않습니다.",
-        "openaiAuthFilePathStep": "<em>인증 파일 경로</em> 필드를 비워두어 기본값을 사용하거나, Codex 앱이 인증을 다른 곳에 저장하는 경우 사용자 정의 경로를 입력하세요.",
+        "openaiAutoRefreshStep": "연결 페이지에서 계정을 연결하세요. Routerly는 로그인 정보를 데이터 디렉터리에 저장하고 자동으로 갱신합니다. 또는 경로를 지정해 Codex <code>auth.json</code>을 가져올 수 있습니다.",
+        "openaiAuthFilePathStep": "Routerly 호스트에 있는 기존 Codex 로그인 파일의 <em>인증 파일 경로</em>을 입력해 가져오세요.",
         "openaiTermsNote": "게이트웨이를 통한 구독 사용은 제공업체의 서비스 약관을 위반할 수 있습니다.",
         "tokenWhitespace": "토큰 안에 공백이나 줄바꿈이 있습니다. 그것들을 뺀 전체 토큰을 다시 붙여넣으세요."
       },
@@ -558,7 +564,25 @@
         "model": "모델",
         "steps": "단계",
         "saved": "절약",
-        "checks": "검사"
+        "checks": "검사",
+        "rules": "규칙",
+        "triggered": "발동",
+        "injected": "삽입",
+        "blockedBy": "차단 규칙",
+        "request": "요청",
+        "response": "응답",
+        "status": {
+          "blocked": "차단됨",
+          "error": "오류",
+          "incomplete": "미완료",
+          "ok": "OK"
+        },
+        "unknown": "알 수 없음",
+        "turn": "턴 #{{n}}",
+        "attempts": "시도 횟수: {{n}}",
+        "applied": "적용됨",
+        "rolledBack": "되돌림",
+        "skipped": "건너뜀"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -573,22 +597,11 @@
       "cacheHit": "캐시 히트",
       "ttlExtended": "TTL 연장됨",
       "model": "모델",
-      "resolvedModel": "해석된 모델",
       "similarity": "유사성",
       "embedding": "임베딩",
       "cacheMiss": "캐시 미스",
       "excludedByLimits": "제한으로 제외됨",
       "finalRanking": "최종 순위",
-      "toolLoop": {
-        "task": "작업 지문",
-        "kept": "이 단계는 {{model}}에 유지됩니다.",
-        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
-        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
-        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
-        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
-        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
-        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
-      },
       "noRankingData": "순위 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "policyScores": "정책 점수",
       "weight": "가중치 {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "캡처된 텍스트",
       "compactor": {
         "check": "컴팩터 점검",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "압축기 {{id}}",
+        "model": "모델",
+        "window": "창",
+        "target": "목표",
+        "estimated": "추정",
         "triggerTokens": "실행 기준 초과(토큰)",
         "cacheRewrite": "캐시 재작성",
         "thinkingStripped": "생각 제거됨",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
-        "cached": "cached"
+        "cached": "캐시됨"
       },
       "piiMasked": "PII 마스킹됨 (복원 가능)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "메시지",
         "maxTokens": "최대 토큰",
         "temperature": "온도",
-        "cachedTokens": "캐시된 토큰",
         "inputCost": "입력 비용",
         "outputCost": "출력 비용",
         "inputPerMillion": "백만당 입력 가격",
@@ -721,13 +733,6 @@
         "cooldown": "모델 대기 중"
       },
       "providerError": "공급자 응답",
-      "compat": {
-        "title": "추론 끔",
-        "reason": {
-          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
-          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly에서 측정됨",
         "demotesTitle": "마지막으로 이동된 모델들",
@@ -776,11 +781,39 @@
           "no_candidate": "인식된 인텐트의 모델 중 이 라우터에서 활성화된 모델이 없습니다."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "결정한 모델",
+        "unavailable": "사용할 수 있는 응답을 준 라우팅 모델이 없어 정책이 작동하지 않았습니다."
+      },
       "panel": {
         "routerRequest": "라우터 요청",
         "routerResponse": "라우터 응답",
         "modelRequest": "모델 요청",
         "modelResponse": "모델 응답"
+      },
+      "auxiliary": {
+        "title": "보조 요청",
+        "byHeader": "클라이언트가 요청 클래스 헤더로 선언했습니다.",
+        "bySignature": "시스템 프롬프트의 첫 부분으로 인식했습니다.",
+        "semanticSkipped": "실행되지 않음: 보조 요청의 텍스트는 모델에 전송되지 않습니다."
+      },
+      "resolvedModel": "해석된 모델",
+      "toolLoop": {
+        "task": "작업 지문",
+        "kept": "이 단계는 {{model}}에 유지됩니다.",
+        "releasedNoMemory": "작업에 기억된 모델이 없습니다(저장된 것이 없거나 1시간 넘게 사용되지 않음): 다시 라우팅했습니다.",
+        "releasedNotEligible": "{{model}} 모델은 처리할 수 없습니다(삭제되었거나 개인정보 보호, 복원력, 한도 또는 가격 상한으로 제외됨): 다시 라우팅했습니다.",
+        "releasedNoAnchor": "작업을 여는 사용자 메시지가 없습니다: 아무것도 기억하지 않습니다.",
+        "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
+        "failedError": "{{model}} 모델이 오류를 반환했습니다.",
+        "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
+      },
+      "compat": {
+        "title": "추론 끔",
+        "reason": {
+          "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+        }
       },
       "optimizerCache": {
         "title": "프롬프트 캐시",
@@ -790,11 +823,16 @@
         },
         "reused": "이전과 동일하게 보낸 메시지",
         "fresh": "새 메시지",
-        "mayBeLost": "이 라우터는 캐시 재작성을 허용합니다. 캐시된 접두부를 잃을 수 있습니다."
+        "mayBeLost": "이 라우터는 캐시 재작성을 금지하지 않습니다. 캐시된 접두부가 사라질 수 있습니다."
       },
       "optimizerReason": {
         "prompt-cache": "프롬프트 캐시를 유지하기 위해 건너뜀: 이 단계는 대화의 시작 부분을 다시 씁니다.",
-        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다."
+        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다.",
+        "disabled": "단계가 꺼져 있습니다.",
+        "not-registered": "이 버전에서는 이 최적화기를 사용할 수 없습니다.",
+        "unsupported-request": "이 요청에는 단계가 처리할 내용이 없습니다.",
+        "safety-gate": "결과가 너무 많이 삭제되어 원본을 유지했습니다.",
+        "invalid-result": "결과가 유효하지 않아 원본을 유지했습니다."
       },
       "promotionGuard": {
         "title": "상위 모델 전환 없음",
@@ -823,6 +861,37 @@
           "abort": "여기서 중단",
           "exhausted": "시도할 다른 모델 없음"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "적용됨",
+        "unchanged": "변경 없음",
+        "skipped": "건너뜀",
+        "rolled-back": "되돌림"
+      },
+      "compactorOutcome": {
+        "fits": "적합",
+        "compacted": "압축됨",
+        "target-missed": "목표 미달",
+        "unchecked": "확인 안 함",
+        "disabled": "확인 꺼짐",
+        "noop": "변화 없음",
+        "skipped-class": "등급 때문에 건너뜀",
+        "failed": "실패",
+        "applied": "적용됨",
+        "skipped": "건너뜀"
+      },
+      "compactorReason": {
+        "last-candidate": "이후에 남은 후보가 없어 요청을 그대로 보냅니다.",
+        "exceeds-context-window": "요청이 이 모델의 컨텍스트 창에 맞지 않아 다음 후보를 시도합니다.",
+        "no-context-window": "이 모델의 컨텍스트 창이 선언되지 않았습니다.",
+        "over-window": "압축 후에도 컨텍스트 창을 초과합니다.",
+        "disabled": "정책이 꺼져 있습니다.",
+        "not-implemented": "이 버전에서는 이 정책을 사용할 수 없습니다.",
+        "no-gain": "결과가 더 짧아지지 않아 버렸습니다.",
+        "summary-model-not-configured": "선택된 요약 모델이 없습니다.",
+        "summary-timeout": "요약 모델이 제때 응답하지 않았습니다.",
+        "empty-summary": "요약 모델이 빈 요약을 반환했습니다.",
+        "no-valid-splice": "요약을 대화에 넣을 수 없었습니다."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
       "unified-7d": "주간 (7일)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "캐시를 보호하기 위해 프롬프트 캐시 모델에서 건너뛰는 단계 수: {{count}}.",
+      "unavailable": "캐시 보호 상태를 가져올 수 없습니다.",
+      "settingsLink": "라우터 캐시 설정"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
-        "allowCacheRewrites": "대화의 캐시된 부분을 다시 쓰는 것 허용",
-        "allowCacheRewritesHint": "옵티마이저와 컴팩터는 프롬프트 캐시가 있는 제공자에게 이미 전송된 대화 부분을 다시 쓸 수 있습니다. 다시 쓰면 캐시가 깨져서 다음 요청은 그 부분에 대해 전체 요금을 냅니다. 끔: 그 부분은 절대 다시 쓰지 않습니다. 옵티마이저 권한이 필요합니다.",
-        "allowCacheRewritesToggle": "캐시된 부분 다시 쓰기 허용",
-        "allowCacheRewritesNoPermission": "이것을 바꾸려면 optimizers:manage 권한이 필요합니다.",
-        "allowCostlierModels": "더 비싼 모델 허용",
-        "allowCostlierModelsHint": "라우터는 클라이언트가 요청한 모델보다 비싼 모델로 응답할 수 있습니다. 끔: 요청한 모델보다 비싼 모델로는 절대 응답하지 않습니다.",
-        "allowCostlierModelsToggle": "더 비싼 모델로 응답 허용",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "할당량 모델의 토큰이 임계값을 넘으면 UTC 1시간마다 한 번 알립니다.",
         "quotaAlertToggle": "임계값 초과 시 알림",
         "quotaAlertTokens": "시간당 토큰",
-        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요."
+        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요.",
+        "inhibitCacheRewrites": "대화의 캐시된 부분",
+        "inhibitCacheRewritesHint": "켬: 최적화기와 압축기는 이미 보낸 내용을 바꾸지 않습니다. 끔: 최적화기와 압축기가 프롬프트 캐시를 지원하는 제공업체가 이미 받은 내용을 다시 작성할 수 있습니다. 잃어버린 캐시는 전체 컨텍스트에 대해 입력 가격의 1.25배로 다시 지불됩니다.",
+        "inhibitCacheRewritesToggle": "캐시된 부분의 재작성 금지",
+        "inhibitCacheRewritesNoPermission": "변경하려면 «{{permission}}» 권한이 필요합니다.",
+        "inhibitCostlierModels": "더 비싼 모델",
+        "inhibitCostlierModelsHint": "켬: 클라이언트가 요청한 모델보다 비싼 모델은 대체 모델을 포함해 제외됩니다.",
+        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "unknown",
         "accountExpires": "계정: {{account}} — {{expires}}에 만료",
-        "unknownError": "알 수 없는 오류"
+        "unknownError": "알 수 없는 오류",
+        "connectTitle": "OpenAI 계정 연결",
+        "connectDesc": "Routerly가 사용할 구독이 있는 ChatGPT 계정으로 로그인하세요. 자격 증명은 Routerly 데이터 디렉터리에 저장되고 자동으로 갱신됩니다. 사용량은 OpenAI API가 아니라 ChatGPT 구독 할당량에서 차감됩니다.",
+        "connectButton": "계정 연결",
+        "reconnectButton": "계정 다시 연결",
+        "openUrl": "이 페이지를 열고 코드를 입력하세요:",
+        "waiting": "승인을 기다리는 중…",
+        "connected": "계정이 연결되었습니다.",
+        "cancelLogin": "취소",
+        "retry": "다시 시도",
+        "failed": "로그인 {{status}}",
+        "importTitle": "기존 Codex auth.json 가져오기(고급)",
+        "importDesc": "Routerly 호스트에 이미 있는 Codex 로그인 파일을 사용합니다. 파일은 제자리에서 읽히고 갱신되므로 Routerly 프로세스가 읽고 쓸 수 있어야 합니다. Routerly가 파일 안의 토큰을 갱신하면 같은 파일을 쓰는 Codex 앱이 로그아웃될 수 있습니다."
       },
       "errors": {
         "notFound": "연결을 찾을 수 없습니다",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "모든 세션",
         "endUserPlaceholder": "모든 최종 사용자",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "보조 요청",
+        "workOnly": "작업만",
+        "accessoryOnly": "보조 요청만",
+        "cacheSwitch": "모델 변경",
+        "cacheSwitchOn": "모델 변경만"
       },
       "caller": {
         "all": "모두",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "Routerly가 라우팅을 결정하려고 호출하는 모델 호출이며, 라우팅된 요청은 아님",
         "guardrailCalls": "가드레일 호출",
         "blockedCalls": "차단된 호출",
-        "errors": "오류"
+        "errors": "오류",
+        "cacheSwitch": "모델 변경",
+        "cacheSwitchRewritten": "캐시에 다시 기록된 토큰 {{tokens}}개"
       },
       "table": {
         "rank": "순위",
@@ -3647,6 +3740,87 @@
         "totalRecords": "({{count}}개 총 기록)"
       },
       "mcpNote": "MCP 호출에는 토큰과 비용이 없습니다. 합계와 차트는 모델 호출만 포함합니다."
+    },
+    "record": {
+      "back": "뒤로",
+      "title": "호출 상세",
+      "notFoundTitle": "기록을 찾을 수 없습니다",
+      "notFoundBody": "사용량 기록 {{id}}을 로드할 수 없습니다.",
+      "errors": {
+        "loadFailed": "기록 로드 실패"
+      },
+      "sections": {
+        "tokensUnknown": "없음",
+        "traceLog": "추적 로그",
+        "compactor": "Compactor",
+        "cacheSwitch": "모델 변경",
+        "details": "세부 정보"
+      },
+      "fields": {
+        "recordId": "기록 ID",
+        "router": "라우터",
+        "token": "토큰",
+        "model": "모델",
+        "callType": "호출 유형",
+        "requestType": "요청 유형",
+        "inputTokens": "입력 토큰",
+        "cacheRead": "캐시에서 읽은 토큰",
+        "cacheWrite": "캐시에 쓴 토큰",
+        "uncachedInput": "캐시 외 입력 토큰",
+        "outputTokens": "출력 토큰",
+        "totalTokens": "전체 토큰",
+        "costUsd": "비용(USD)",
+        "costUnknown": "알 수 없음",
+        "latency": "레이턴시",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "결과",
+        "timestamp": "타임스탬프",
+        "guardrailTriggered": "가드레일 트리거됨",
+        "blockedBy": "다음에 의해 차단됨",
+        "piiRedacted": "개인정보 제거됨",
+        "sessionId": "세션 ID",
+        "endUser": "최종 사용자",
+        "tags": "Tags",
+        "auxiliary": "보조 요청"
+      },
+      "errorMessage": "오류 메시지",
+      "eventCount": "{{count}}개 이벤트",
+      "eventCount_other": "{{count}}개 이벤트",
+      "noTrace": "추적 사용 가능하지 않습니다. 추적 데이터는 새 호출에 대해서만 캡처됩니다.",
+      "compactor": {
+        "outcome": "결과",
+        "model": "모델",
+        "window": "컨텍스트 창",
+        "target": "목표",
+        "tokens": "토큰 변경 전 → 후",
+        "cacheRewrite": "캐시 재작성",
+        "step": "단계",
+        "noSteps": "압축 단계가 실행되지 않았습니다.",
+        "summaryModel": "요약 모델",
+        "summaryCost": "요약 비용",
+        "summaryCached": "캐시됨"
+      },
+      "cacheSwitch": {
+        "from": "이전 모델",
+        "context": "이전에 캐시된 컨텍스트",
+        "rewritten": "다시 기록된 토큰",
+        "cost": "변경 비용",
+        "reason": "이유",
+        "reasonModelChange": "캐시 수명 안에 대화가 다른 모델로 옮겨졌습니다.",
+        "unknown": "해당 없음"
+      },
+      "noPermission": "호출을 볼 권한이 없습니다."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "분류기",
+        "title": "제목",
+        "summary": "요약",
+        "other": "기타"
+      },
+      "badge": "보조: {{kind}}",
+      "badgeHint": "코딩 클라이언트가 작업과 함께 보내는 부수적인 처리"
     },
     "quota": {
       "title": "할당량 모델 사용량",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "사용량을 알 수 없습니다. 삭제된 모델 또는 연결을 사용한 호출: {{count}}."
     },
-    "record": {
-      "back": "뒤로",
-      "title": "호출 상세",
-      "notFoundTitle": "기록을 찾을 수 없습니다",
-      "notFoundBody": "사용량 기록 {{id}}을 로드할 수 없습니다.",
-      "errors": {
-        "loadFailed": "기록 로드 실패"
+    "summary": {
+      "title": "호출 요약",
+      "rows": {
+        "request": "요청",
+        "decision": "결정",
+        "response": "응답",
+        "cost": "비용과 절감",
+        "parent": "소속"
       },
-      "sections": {
-        "identity": "식별",
-        "tokensUnknown": "없음",
-        "tokensAndCost": "토큰 & 비용",
-        "performanceAndOutcome": "성능 & 결과",
-        "traceLog": "추적 로그",
-        "compactor": "Compactor"
+      "notRecorded": "기록되지 않음",
+      "askedFor": "요청한 모델",
+      "askedNone": "요청한 모델 없음",
+      "auto": "라우터가 모델을 선택함",
+      "messages": "메시지",
+      "tools": "도구",
+      "maxOutput": "최대 출력",
+      "thinking": "추론",
+      "inputProvider": "입력 토큰(공급자 집계)",
+      "fromCache": "그중 캐시에서",
+      "estimateBefore": "optimizer 이전 Routerly 추정",
+      "estimateAfterOptimizers": "optimizer 이후 Routerly 추정",
+      "estimateAfterCompactor": "compactor 이후 Routerly 추정",
+      "served": "처리됨",
+      "differs": "요청한 모델({{model}})과 다름",
+      "reason": {
+        "exception": "예외 규칙이 이 호출을 여기로 보냄",
+        "client_model_required": "클라이언트가 이 모델을 지정했고 라우터가 이를 요구함",
+        "tool_loop_model_kept": "진행 중인 도구 루프의 모델 유지",
+        "single_candidate": "응답할 수 있는 유일한 모델",
+        "experiment": "실험이 선택함",
+        "orchestrator": "오케스트레이터가 선택함",
+        "ranking_decision_model": "결정 모델이 선택함",
+        "policy": "{{policy}} 정책이 결정함",
+        "tie": "정책 간 동점, 라우터가 결정함",
+        "selector": "모델 선택기가 선택함",
+        "fallback_after_error": "이전 모델 오류 후 예비 모델",
+        "not_recorded": "결정이 기록되지 않음(라우팅 트레이스 이전에 기록된 호출)"
       },
-      "fields": {
-        "recordId": "기록 ID",
-        "router": "라우터",
-        "token": "토큰",
-        "model": "모델",
-        "callType": "호출 유형",
-        "requestType": "요청 유형",
-        "inputTokens": "입력 토큰",
-        "outputTokens": "출력 토큰",
-        "totalTokens": "전체 토큰",
-        "costUsd": "비용(USD)",
-        "costUnknown": "알 수 없음",
-        "latency": "레이턴시",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "결과",
-        "timestamp": "타임스탬프",
-        "guardrailTriggered": "가드레일 트리거됨",
-        "blockedBy": "다음에 의해 차단됨",
-        "piiRedacted": "개인정보 제거됨",
-        "sessionId": "세션 ID",
-        "endUser": "최종 사용자",
-        "tags": "Tags",
-        "routedBy": "라우팅 주체"
+      "attempts": "시도",
+      "tie": "동점 모델",
+      "applied": "호출 설정",
+      "toolCalls": "도구 호출",
+      "stopReason": "중지 이유",
+      "providerTime": "공급자 시간",
+      "routingTime": "라우팅 시간(합계)",
+      "subscription": "구독: 쿼터로 지불, 호출당 가격 없음",
+      "costUnknown": "비용을 알 수 없음",
+      "routingCost": "라우팅 {{cost}}",
+      "quotaAfter": "호출 후 쿼터(전체 계정)",
+      "resets": "{{at}} 초기화",
+      "optimizersSaved": "optimizer 절감(추정)",
+      "optimizersCost": "optimizer 비용 절감(추정)",
+      "tokens": "토큰",
+      "compactorSaved": "compactor 절감(추정)",
+      "compactorWindow": "compactor 창",
+      "compactorWindowOf": "{{model}}, {{window}} 토큰",
+      "compactorSummaryCost": "compactor 요약 비용",
+      "cacheRead": "캐시에서 읽음",
+      "cacheSaved": "캐시 절감(추정)",
+      "comparisonTitle": "요청한 모델과 비교",
+      "comparison": "같은 토큰을 {{model}} 가격으로(추정): {{cost}}, {{delta}}({{percent}}%)",
+      "cheaper": "적음",
+      "dearer": "많음",
+      "gap": {
+        "auto": "라우터가 모델을 선택함, 비교할 대상 없음",
+        "same_model": "요청한 모델이 응답함",
+        "subscription": "구독 호출에는 비교할 가격이 없음",
+        "cost_unknown": "이 호출의 비용을 알 수 없음",
+        "tokens_unknown": "공급자가 토큰 수를 제공하지 않음",
+        "not_answered": "호출이 응답을 받지 못함",
+        "requested_model_unknown": "요청한 모델이 카탈로그에 없음",
+        "requested_model_unpriced": "요청한 모델에 가격이 없음",
+        "not_comparable": "두 모델은 비교할 수 없음"
       },
-      "errorMessage": "오류 메시지",
-      "eventCount": "{{count}}개 이벤트",
-      "eventCount_other": "{{count}}개 이벤트",
-      "noTrace": "추적 사용 가능하지 않습니다. 추적 데이터는 새 호출에 대해서만 캡처됩니다.",
-      "routedByException": "Passthrough 예외",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "컨텍스트 창",
-        "target": "Target",
-        "tokens": "토큰 변경 전 → 후",
-        "cacheRewrite": "캐시 재작성",
-        "step": "Step",
-        "noSteps": "압축 단계가 실행되지 않았습니다.",
-        "summaryModel": "요약 모델",
-        "summaryCost": "요약 비용",
-        "summaryCached": "cached"
+      "ownCall": "클라이언트 요청을 위해 Routerly가 직접 수행한 호출입니다.",
+      "openRequest": "요청 열기",
+      "routingCalls": {
+        "purpose": "라우팅 호출",
+        "tokens": "토큰 입 / 출",
+        "cost": "비용"
+      },
+      "stopReasons": {
+        "stop": "완료",
+        "end_turn": "완료",
+        "tool_calls": "도구를 호출함",
+        "tool_use": "도구를 호출함",
+        "max_tokens": "출력 한도에 도달",
+        "length": "출력 한도에 도달",
+        "content_filter": "콘텐츠 필터로 중지됨",
+        "refusal": "거부됨",
+        "stop_sequence": "중지 시퀀스에 도달"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "게이트웨이",
       "anonymous": "익명",
       "byUser": "개인 토큰",
+      "cacheSwitch": "모델 변경",
+      "cacheSwitchHint": "이 호출로 대화가 다른 모델로 옮겨졌습니다. {{model}}에 캐시된 컨텍스트가 다시 기록되었습니다.",
       "quotaFallback": "쿼터로 대체"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "클라이언트 값 유지됨",
       "unsupported": "모델에서 지원하지 않음",
-      "invalid": "잘못된 값"
+      "invalid": "잘못된 값",
+      "tools_unsupported": "이 모델은 도구와 함께 effort를 받지 않습니다"
     },
     "trace": {
       "title": "호출 구성",
@@ -4347,7 +4557,8 @@
       "no": "아니요",
       "policyStatus": {
         "failed": "실패",
-        "timeout": "시간 초과"
+        "timeout": "시간 초과",
+        "skipped": "건너뜀(보조 요청)"
       },
       "policyWeight": "가중치 {{weight}}",
       "fallback": "응답한 정책이 없음: 입력 토큰 티어가 사용되었습니다.",

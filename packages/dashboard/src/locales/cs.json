@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} volání bez ceny nezahrnuto",
       "tokensUnknown_one": "{{count}} volání bez počtu tokenů nezahrnuto",
       "tokensUnknown_other": "{{count}} volání bez počtu tokenů nezahrnuta",
+      "cacheLine": "Mezipaměť: {{read}} přečteno · {{written}} zapsáno · {{uncached}} mimo mezipaměť",
+      "cacheUnknown_one": "{{count}} volání bez údajů o mezipaměti",
+      "cacheUnknown_other": "{{count}} volání bez údajů o mezipaměti",
       "unknownCost": "U těchto volání není známa cena",
       "savedVsAlways": "{{value}} ušetřeno ({{percent}} %) oproti stálému {{model}}",
       "tokens": "Tokeny",
@@ -202,7 +205,7 @@
         "tail-only": "Jen nové zprávy",
         "moves-prefix": "Posouvá prefix"
       },
-      "cacheHint": "U modelů s mezipamětí promptu se kroky, které posouvají prefix, přeskočí, pokud router nepovoluje přepis mezipaměti."
+      "cacheHint": "U modelů s cache promptů se kroky posouvající prefix přeskakují, když router zakazuje přepisování cache."
     },
     "routingPolicies": {
       "title": "Směrovací politiky",
@@ -212,6 +215,9 @@
       "removeIntent": "Odstranit záměr",
       "removeExample": "Odstranit příklad",
       "routingModels": "Směrovací modely",
+      "llmReservesHint": "První model je hlavní. Ostatní jsou záložní a zkouší se v pořadí, pokud hlavní selže, odpoví nepoužitelně nebo je příliš pomalý.",
+      "llmInherited": "Model a záložní modely se přebírají z routeru. Chcete-li je nastavit u této politiky, změňte zde seznam.",
+      "llmTimeoutRange": "Zadejte celé číslo milisekund mezi 500 a 120000.",
       "embeddingModels": "Embedding modely",
       "maxCompletionTokens": "Max. tokenů odpovědi",
       "maxPromptChars": "Max. znaků promptu",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "OAuth token předplatného",
         "authFilePathLabel": "Cesta k souboru s ověřením",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (výchozí)",
+        "authFilePathPlaceholder": "/cesta/k/auth.json",
         "anthropicTitle": "Použijte své předplatné Claude Pro/Max.",
         "anthropicRunCommandStep": "Spusťte tento příkaz a zkopírujte token, který vypíše:",
         "anthropicPasteTokenStep": "Vložte token do pole <em>OAuth token předplatného</em> níže.",
         "termsNote": "Po vypršení jej obnovte. Použití předplatného přes bránu může být v rozporu s podmínkami poskytovatele.",
         "openaiTitle": "Použijte své předplatné ChatGPT Plus/Pro přes aplikaci Codex.",
         "openaiLoginStep": "Přihlaste se do desktopové aplikace Codex svým účtem ChatGPT Plus/Pro.",
-        "openaiAutoRefreshStep": "Routerly načítá váš přístupový token ze souboru <code>~/.codex/auth.json</code> a automaticky jej obnovuje. Není potřeba žádné manuální kopírování.",
-        "openaiAuthFilePathStep": "Nechte pole <em>cesta k souboru s ověřením</em> prázdné pro výchozí hodnotu, nebo zadejte vlastní cestu, pokud vaše aplikace Codex ukládá ověření jinde.",
+        "openaiAutoRefreshStep": "Připojte účet na stránce připojení: Routerly ukládá přihlášení do svého datového adresáře a automaticky ho obnovuje. Nebo importujte Codex <code>auth.json</code> podle cesty.",
+        "openaiAuthFilePathStep": "Zadejte <em>cesta k souboru s ověřením</em> existujícího přihlašovacího souboru Codexu na hostiteli Routerly, abyste ho importovali.",
         "openaiTermsNote": "Použití předplatného přes bránu může být v rozporu s podmínkami poskytovatele.",
         "tokenWhitespace": "Token obsahuje mezery nebo zalomení řádku uvnitř. Vložte celý token znovu, bez nich."
       },
@@ -558,7 +564,25 @@
         "model": "model",
         "steps": "kroky",
         "saved": "ušetřeno",
-        "checks": "kontroly"
+        "checks": "kontroly",
+        "rules": "pravidla",
+        "triggered": "spuštěná",
+        "injected": "vložená",
+        "blockedBy": "zablokováno pravidlem",
+        "request": "požadavek",
+        "response": "odpověď",
+        "status": {
+          "blocked": "Zablokováno",
+          "error": "Chyba",
+          "incomplete": "Neúplné",
+          "ok": "OK"
+        },
+        "unknown": "neznámé",
+        "turn": "KOLO #{{n}}",
+        "attempts": "pokusy: {{n}}",
+        "applied": "použito",
+        "rolledBack": "vráceno zpět",
+        "skipped": "přeskočeno"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
@@ -573,22 +597,11 @@
       "cacheHit": "TRÉFA V MEZIPAMĚTI",
       "ttlExtended": "TTL prodlouženo",
       "model": "Model",
-      "resolvedModel": "Přiřazeno k",
       "similarity": "Podobnost",
       "embedding": "Embedding",
       "cacheMiss": "MIMO MEZIPAMĚŤ",
       "excludedByLimits": "VYLOUČENO LIMITY",
       "finalRanking": "FINÁLNÍ POŘADÍ",
-      "toolLoop": {
-        "task": "Otisk úkolu",
-        "kept": "Krok zůstává na modelu {{model}}.",
-        "releasedNoMemory": "Pro úkol není zapamatovaný žádný model (nic se neuložilo, nebo se déle než 1 hodinu nepoužil): směrováno znovu.",
-        "releasedNotEligible": "{{model}} nemůže obsloužit (odebrán, nebo vyloučen kvůli soukromí, odolnosti, limitům či cenovému stropu): směrováno znovu.",
-        "releasedNoAnchor": "Chybí uživatelská zpráva, která úkol zahajuje: nic se nezapamatuje.",
-        "fallback": "{{pinned}} selhal; odpověděl {{served}} a úkol mu zůstává.",
-        "failedError": "{{model}} vrátil chybu.",
-        "failedBudget": "{{model}} překročil svůj rozpočet."
-      },
       "noRankingData": "Žádná data o pořadí (záznam může být poškozený nebo ze starší verze)",
       "policyScores": "SKÓRE POLITIK",
       "weight": "váha {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "Zachycený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTÉRU",
-        "step": "COMPACTOR {{id}}",
+        "step": "KOMPAKTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "okno",
+        "target": "cíl",
+        "estimated": "odhad",
         "triggerTokens": "spouští se nad (tokeny)",
         "cacheRewrite": "přepsání cache",
         "thinkingStripped": "myšlení odstraněno",
         "summaryModel": "souhrnný model",
         "summaryCost": "náklady na souhrn",
-        "cached": "cached"
+        "cached": "z cache"
       },
       "piiMasked": "PII MASKOVÁNA (vratně)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "Zprávy",
         "maxTokens": "Max. tokenů",
         "temperature": "Teplota",
-        "cachedTokens": "Tokeny v mezipaměti",
         "inputCost": "Náklady na vstup",
         "outputCost": "Náklady na výstup",
         "inputPerMillion": "Cena vstupu za milion",
@@ -721,13 +733,6 @@
         "cooldown": "model je v pauze"
       },
       "providerError": "Odpověď poskytovatele",
-      "compat": {
-        "title": "Uvažování vypnuto",
-        "reason": {
-          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
-          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
-        }
-      },
       "quota": {
         "sourceMeasured": "Měřeno Routerly",
         "demotesTitle": "Modely posunuté na konec",
@@ -776,11 +781,39 @@
           "no_candidate": "Na tomto routeru není aktivní žádný model rozpoznaného záměru."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Rozhodl",
+        "unavailable": "Žádný směrovací model nedal použitelnou odpověď: politika nezasáhla."
+      },
       "panel": {
         "routerRequest": "Požadavek na router",
         "routerResponse": "Odpověď routeru",
         "modelRequest": "Požadavek na model",
         "modelResponse": "Odpověď modelu"
+      },
+      "auxiliary": {
+        "title": "Pomocný požadavek",
+        "byHeader": "Klient jej označil hlavičkou třídy požadavku.",
+        "bySignature": "Rozpoznáno podle začátku systémového promptu.",
+        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu."
+      },
+      "resolvedModel": "Přiřazeno k",
+      "toolLoop": {
+        "task": "Otisk úkolu",
+        "kept": "Krok zůstává na modelu {{model}}.",
+        "releasedNoMemory": "Pro úkol není zapamatovaný žádný model (nic se neuložilo, nebo se déle než 1 hodinu nepoužil): směrováno znovu.",
+        "releasedNotEligible": "{{model}} nemůže obsloužit (odebrán, nebo vyloučen kvůli soukromí, odolnosti, limitům či cenovému stropu): směrováno znovu.",
+        "releasedNoAnchor": "Chybí uživatelská zpráva, která úkol zahajuje: nic se nezapamatuje.",
+        "fallback": "{{pinned}} selhal; odpověděl {{served}} a úkol mu zůstává.",
+        "failedError": "{{model}} vrátil chybu.",
+        "failedBudget": "{{model}} překročil svůj rozpočet."
+      },
+      "compat": {
+        "title": "Uvažování vypnuto",
+        "reason": {
+          "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
+          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
+        }
       },
       "optimizerCache": {
         "title": "Mezipaměť promptu",
@@ -790,11 +823,16 @@
         },
         "reused": "Zprávy odeslané jako dříve",
         "fresh": "Nové zprávy",
-        "mayBeLost": "Tento router povoluje přepis mezipaměti: uložený prefix se může ztratit."
+        "mayBeLost": "Tento router nezakazuje přepisování cache: prefix v cache se může ztratit."
       },
       "optimizerReason": {
         "prompt-cache": "Přeskočeno kvůli zachování mezipaměti promptu: tento krok přepisuje začátek konverzace.",
-        "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno."
+        "no-new-messages": "Žádné nové zprávy: vše už bylo odesláno.",
+        "disabled": "Krok je vypnutý.",
+        "not-registered": "Tento optimalizátor není v této verzi k dispozici.",
+        "unsupported-request": "V tomto požadavku není nic, na čem by krok mohl pracovat.",
+        "safety-gate": "Výsledek odstranil příliš mnoho, proto zůstal originál.",
+        "invalid-result": "Výsledek nebyl platný, proto zůstal originál."
       },
       "promotionGuard": {
         "title": "Bez povýšení",
@@ -823,6 +861,37 @@
           "abort": "Zde skončit",
           "exhausted": "Žádný další model k vyzkoušení"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Použito",
+        "unchanged": "Beze změny",
+        "skipped": "Přeskočeno",
+        "rolled-back": "Vráceno zpět"
+      },
+      "compactorOutcome": {
+        "fits": "Vejde se",
+        "compacted": "Zhuštěno",
+        "target-missed": "Cíl nesplněn",
+        "unchecked": "Nezkontrolováno",
+        "disabled": "Kontrola vypnuta",
+        "noop": "Beze změny",
+        "skipped-class": "Přeskočeno kvůli třídě",
+        "failed": "Selhalo",
+        "applied": "Použito",
+        "skipped": "Přeskočeno"
+      },
+      "compactorReason": {
+        "last-candidate": "Po tomto už žádný kandidát nezbývá, proto se požadavek odešle tak, jak je.",
+        "exceeds-context-window": "Požadavek se nevejde do kontextového okna tohoto modelu, proto se zkouší další kandidát.",
+        "no-context-window": "Kontextové okno tohoto modelu není uvedeno.",
+        "over-window": "Po zhuštění stále nad kontextovým oknem.",
+        "disabled": "Zásada je vypnutá.",
+        "not-implemented": "Tato zásada není v této verzi k dispozici.",
+        "no-gain": "Výsledek nebyl kratší, proto byl zahozen.",
+        "summary-model-not-configured": "Není vybrán žádný model pro shrnutí.",
+        "summary-timeout": "Model pro shrnutí neodpověděl včas.",
+        "empty-summary": "Model pro shrnutí vrátil prázdné shrnutí.",
+        "no-valid-splice": "Shrnutí se nepodařilo vložit do konverzace."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "Výstupní tokeny za minutu",
       "input-tokens": "Vstupní tokeny za minutu",
       "unified-7d": "Týdenní (7 dní)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Kroky přeskočené u modelů s cache promptů kvůli ochraně cache: {{count}}.",
+      "unavailable": "Stav ochrany cache není k dispozici.",
+      "settingsLink": "Nastavení cache routeru"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
         "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
-        "allowCacheRewrites": "Povolit přepisování cachované části konverzace",
-        "allowCacheRewritesHint": "Optimalizátory a kompaktor mohou přepisovat část konverzace, která už byla odeslána poskytovateli s cachováním promptu. Přepsání cache zruší, takže další požadavek za tuto část zaplatí plnou cenu. Vypnuto: tato část se nikdy nepřepisuje. Vyžaduje oprávnění optimalizátorů.",
-        "allowCacheRewritesToggle": "Povolit přepisování cachované části",
-        "allowCacheRewritesNoPermission": "Pro změnu potřebujete oprávnění optimizers:manage.",
-        "allowCostlierModels": "Povolit dražší model",
-        "allowCostlierModelsHint": "Router může obsloužit požadavek dražším modelem, než jaký klient požádal. Vypnuto: nikdy neobslouží dražším modelem, než jaký byl požadován.",
-        "allowCostlierModelsToggle": "Povolit obsluhu dražším modelem",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "Upozorní jednou za hodinu UTC, když tokeny kvótových modelů překročí práh.",
         "quotaAlertToggle": "Upozornit nad prahem",
         "quotaAlertTokens": "Tokeny za hodinu",
-        "quotaAlertTokensInvalid": "Zadejte celý počet tokenů za hodinu, alespoň 1."
+        "quotaAlertTokensInvalid": "Zadejte celý počet tokenů za hodinu, alespoň 1.",
+        "inhibitCacheRewrites": "Část konverzace v cache",
+        "inhibitCacheRewritesHint": "Zapnuto: optimalizátory a kompaktor ponechají již odeslanou část beze změny. Vypnuto: optimalizátory a kompaktor smějí přepsat to, co poskytovatel s cache promptů už obdržel; ztracená cache se znovu platí za celý kontext 1,25násobkem vstupní ceny.",
+        "inhibitCacheRewritesToggle": "Zakázat přepisování části v cache",
+        "inhibitCacheRewritesNoPermission": "Ke změně je potřeba oprávnění „{{permission}}“.",
+        "inhibitCostlierModels": "Dražší modely",
+        "inhibitCostlierModelsHint": "Zapnuto: modely dražší než ten, který klient požadoval, se vynechávají, včetně záložních.",
+        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "neznámé",
         "accountExpires": "Účet: {{account}} — vyprší {{expires}}",
-        "unknownError": "Neznámá chyba"
+        "unknownError": "Neznámá chyba",
+        "connectTitle": "Připojte svůj účet OpenAI",
+        "connectDesc": "Přihlaste se účtem ChatGPT, jehož předplatné má Routerly používat. Přihlašovací údaje se ukládají do datového adresáře Routerly a obnovují se automaticky. Využití se počítá do kvóty předplatného ChatGPT, nikoli do API OpenAI.",
+        "connectButton": "Připojit účet",
+        "reconnectButton": "Znovu připojit účet",
+        "openUrl": "Otevřete tuto stránku a zadejte kód:",
+        "waiting": "Čekání na autorizaci…",
+        "connected": "Účet připojen.",
+        "cancelLogin": "Zrušit",
+        "retry": "Zkusit znovu",
+        "failed": "Přihlášení {{status}}",
+        "importTitle": "Importovat existující auth.json z Codexu (pokročilé)",
+        "importDesc": "Použijte soubor s přihlášením Codexu, který už je na hostiteli Routerly. Soubor se čte a aktualizuje na místě, proto ho musí proces Routerly číst i zapisovat; Routerly obnovuje token, který obsahuje, což může odhlásit aplikaci Codex používající stejný soubor."
       },
       "errors": {
         "notFound": "Připojení nenalezeno",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Jakákoli relace",
         "endUserPlaceholder": "Jakýkoli koncový uživatel",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Pomocné požadavky",
+        "workOnly": "Jen práce",
+        "accessoryOnly": "Jen pomocné",
+        "cacheSwitch": "Změna modelu",
+        "cacheSwitchOn": "Pouze změny modelu"
       },
       "caller": {
         "all": "Vše",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "Volání modelů, která Routerly provádí při rozhodování o směrování, nikoli směrované požadavky",
         "guardrailCalls": "Volání ochranných mechanismů",
         "blockedCalls": "Blokovaná volání",
-        "errors": "Chyby"
+        "errors": "Chyby",
+        "cacheSwitch": "Změny modelu",
+        "cacheSwitchRewritten": "{{tokens}} tokenů znovu zapsaných do cache"
       },
       "table": {
         "rank": "Pořadí",
@@ -3647,6 +3740,87 @@
         "totalRecords": "(celkem {{count}} záznamů)"
       },
       "mcpNote": "Volání MCP nemají tokeny ani cenu: součty a grafy zahrnují jen volání modelů."
+    },
+    "record": {
+      "back": "Zpět",
+      "title": "Podrobnosti volání",
+      "notFoundTitle": "Záznam nenalezen",
+      "notFoundBody": "Záznam o využití {{id}} se nepodařilo načíst.",
+      "errors": {
+        "loadFailed": "Nepodařilo se načíst záznam"
+      },
+      "sections": {
+        "tokensUnknown": "n/a",
+        "traceLog": "Log trasování",
+        "compactor": "Compactor",
+        "cacheSwitch": "Změna modelu",
+        "details": "Podrobnosti"
+      },
+      "fields": {
+        "recordId": "ID záznamu",
+        "router": "Router",
+        "token": "Token",
+        "model": "Model",
+        "callType": "Typ volání",
+        "requestType": "Typ požadavku",
+        "inputTokens": "Vstupní tokeny",
+        "cacheRead": "Tokeny přečtené z mezipaměti",
+        "cacheWrite": "Tokeny zapsané do mezipaměti",
+        "uncachedInput": "Vstupní tokeny mimo mezipaměť",
+        "outputTokens": "Výstupní tokeny",
+        "totalTokens": "Celkové tokeny",
+        "costUsd": "Náklady (USD)",
+        "costUnknown": "Neznámé",
+        "latency": "Latence",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Výsledek",
+        "timestamp": "Časové razítko",
+        "guardrailTriggered": "Ochranný mechanismus spuštěn",
+        "blockedBy": "Blokováno kým",
+        "piiRedacted": "Osobní údaje redigovány",
+        "sessionId": "ID relace",
+        "endUser": "Koncový uživatel",
+        "tags": "Tags",
+        "auxiliary": "Pomocný požadavek"
+      },
+      "errorMessage": "Chybová zpráva",
+      "eventCount": "{{count}} událost",
+      "eventCount_other": "{{count}} událostí",
+      "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání.",
+      "compactor": {
+        "outcome": "Výsledek",
+        "model": "Model",
+        "window": "Kontextové okno",
+        "target": "Cíl",
+        "tokens": "Tokeny před → po",
+        "cacheRewrite": "Přepsání cache",
+        "step": "Krok",
+        "noSteps": "Žádný krok kompakce nebyl proveden.",
+        "summaryModel": "Souhrnný model",
+        "summaryCost": "Souhrnná cena",
+        "summaryCached": "z cache"
+      },
+      "cacheSwitch": {
+        "from": "Předchozí model",
+        "context": "Kontext v cache předtím",
+        "rewritten": "Znovu zapsané tokeny",
+        "cost": "Náklad změny",
+        "reason": "Důvod",
+        "reasonModelChange": "Konverzace přešla na jiný model během platnosti cache.",
+        "unknown": "n/a"
+      },
+      "noPermission": "Nemáte oprávnění zobrazit volání."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klasifikátor",
+        "title": "Název",
+        "summary": "Shrnutí",
+        "other": "Ostatní"
+      },
+      "badge": "Pomocný: {{kind}}",
+      "badgeHint": "Provozní úlohy, které programovací klient posílá vedle vaší práce"
     },
     "quota": {
       "title": "Spotřeba kvótových modelů",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "Spotřeba neznámá. Volání, která použila smazaný model nebo připojení: {{count}}."
     },
-    "record": {
-      "back": "Zpět",
-      "title": "Podrobnosti volání",
-      "notFoundTitle": "Záznam nenalezen",
-      "notFoundBody": "Záznam o využití {{id}} se nepodařilo načíst.",
-      "errors": {
-        "loadFailed": "Nepodařilo se načíst záznam"
+    "summary": {
+      "title": "Souhrn volání",
+      "rows": {
+        "request": "Požadavek",
+        "decision": "Rozhodnutí",
+        "response": "Odpověď",
+        "cost": "Náklady a úspora",
+        "parent": "Součást"
       },
-      "sections": {
-        "identity": "Identita",
-        "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokeny a náklady",
-        "performanceAndOutcome": "Výkon a výsledek",
-        "traceLog": "Log trasování",
-        "compactor": "Compactor"
+      "notRecorded": "nezaznamenáno",
+      "askedFor": "Požadováno",
+      "askedNone": "Žádný model nebyl požadován",
+      "auto": "router zvolil model",
+      "messages": "Zprávy",
+      "tools": "Nástroje",
+      "maxOutput": "Max. výstup",
+      "thinking": "Uvažování",
+      "inputProvider": "Vstupní tokeny (spočítané poskytovatelem)",
+      "fromCache": "z toho z mezipaměti",
+      "estimateBefore": "Odhad Routerly před optimizery",
+      "estimateAfterOptimizers": "Odhad Routerly po optimizerech",
+      "estimateAfterCompactor": "Odhad Routerly po compactoru",
+      "served": "Obslouženo",
+      "differs": "Jiný než požadovaný model ({{model}})",
+      "reason": {
+        "exception": "výjimečné pravidlo poslalo volání sem",
+        "client_model_required": "klient uvedl tento model a router jej vyžaduje",
+        "tool_loop_model_kept": "ponechán model probíhající smyčky nástrojů",
+        "single_candidate": "jediný model, který mohl odpovědět",
+        "experiment": "vybral experiment",
+        "orchestrator": "vybral orchestrátor",
+        "ranking_decision_model": "vybral rozhodovací model",
+        "policy": "rozhodla politika {{policy}}",
+        "tie": "remíza mezi politikami, vyřešil router",
+        "selector": "vybral volič modelů",
+        "fallback_after_error": "záloha po chybě předchozího modelu",
+        "not_recorded": "rozhodnutí nezaznamenáno (volání zapsáno před stopami routování)"
       },
-      "fields": {
-        "recordId": "ID záznamu",
-        "router": "Router",
-        "token": "Token",
-        "model": "Model",
-        "callType": "Typ volání",
-        "requestType": "Typ požadavku",
-        "inputTokens": "Vstupní tokeny",
-        "outputTokens": "Výstupní tokeny",
-        "totalTokens": "Celkové tokeny",
-        "costUsd": "Náklady (USD)",
-        "costUnknown": "Neznámé",
-        "latency": "Latence",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Výsledek",
-        "timestamp": "Časové razítko",
-        "guardrailTriggered": "Ochranný mechanismus spuštěn",
-        "blockedBy": "Blokováno kým",
-        "piiRedacted": "Osobní údaje redigovány",
-        "sessionId": "ID relace",
-        "endUser": "Koncový uživatel",
-        "tags": "Tags",
-        "routedBy": "Směrováno přes"
+      "attempts": "Pokusy",
+      "tie": "Modely s remízou",
+      "applied": "Nastavení volání",
+      "toolCalls": "Volání nástrojů",
+      "stopReason": "Důvod zastavení",
+      "providerTime": "Čas poskytovatele",
+      "routingTime": "Čas routování (součet)",
+      "subscription": "Předplatné: placeno z kvóty, žádná cena za volání",
+      "costUnknown": "Náklady nejsou k dispozici",
+      "routingCost": "routování {{cost}}",
+      "quotaAfter": "Kvóta po volání (celý účet)",
+      "resets": "obnoví se {{at}}",
+      "optimizersSaved": "Ušetřeno optimizery (odhad)",
+      "optimizersCost": "Náklady ušetřené optimizery (odhad)",
+      "tokens": "tokenů",
+      "compactorSaved": "Ušetřeno compactorem (odhad)",
+      "compactorWindow": "Okno compactoru",
+      "compactorWindowOf": "{{model}}, {{window}} tokenů",
+      "compactorSummaryCost": "Náklady na souhrn compactoru",
+      "cacheRead": "Načteno z mezipaměti",
+      "cacheSaved": "Ušetřeno mezipamětí (odhad)",
+      "comparisonTitle": "Srovnání s požadovaným modelem",
+      "comparison": "Stejné tokeny za cenu {{model}} (odhad): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "méně",
+      "dearer": "více",
+      "gap": {
+        "auto": "router zvolil model, není co srovnávat",
+        "same_model": "odpověděl požadovaný model",
+        "subscription": "volání v předplatném nemají cenu ke srovnání",
+        "cost_unknown": "náklady tohoto volání nejsou známy",
+        "tokens_unknown": "poskytovatel neuvedl počty tokenů",
+        "not_answered": "volání nedostalo odpověď",
+        "requested_model_unknown": "požadovaný model není v katalogu",
+        "requested_model_unpriced": "požadovaný model nemá cenu",
+        "not_comparable": "modely nelze srovnat"
       },
-      "errorMessage": "Chybová zpráva",
-      "eventCount": "{{count}} událost",
-      "eventCount_other": "{{count}} událostí",
-      "noTrace": "Trasování nejsou k dispozici. Data trasování se zaznamenávají jen pro nová volání.",
-      "routedByException": "Výjimka passthrough",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Kontextové okno",
-        "target": "Target",
-        "tokens": "Tokeny před → po",
-        "cacheRewrite": "Přepsání cache",
-        "step": "Step",
-        "noSteps": "Žádný krok kompakce nebyl proveden.",
-        "summaryModel": "Souhrnný model",
-        "summaryCost": "Souhrnná cena",
-        "summaryCached": "cached"
+      "ownCall": "Volání, které provedlo samotné Routerly pro požadavek klienta.",
+      "openRequest": "Otevřít požadavek",
+      "routingCalls": {
+        "purpose": "Volání routování",
+        "tokens": "Tokeny vstup / výstup",
+        "cost": "Náklady"
+      },
+      "stopReasons": {
+        "stop": "Dokončeno",
+        "end_turn": "Dokončeno",
+        "tool_calls": "Volal nástroje",
+        "tool_use": "Volal nástroje",
+        "max_tokens": "Dosažen limit výstupu",
+        "length": "Dosažen limit výstupu",
+        "content_filter": "Zastaveno filtrem obsahu",
+        "refusal": "Odmítnuto",
+        "stop_sequence": "Dosažena zastavovací sekvence"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "Brána",
       "anonymous": "Anonymní",
       "byUser": "Osobní token",
+      "cacheSwitch": "Změna modelu",
+      "cacheSwitchHint": "Toto volání přesunulo konverzaci na jiný model: kontext uložený v cache pro {{model}} byl zapsán znovu.",
       "quotaFallback": "Přechod na kvótu"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "hodnota klienta zachována",
       "unsupported": "model to nepodporuje",
-      "invalid": "neplatná hodnota"
+      "invalid": "neplatná hodnota",
+      "tools_unsupported": "model s nástroji nepřijímá úsilí"
     },
     "trace": {
       "title": "KONFIGURACE VOLÁNÍ",
@@ -4347,7 +4557,8 @@
       "no": "ne",
       "policyStatus": {
         "failed": "selhalo",
-        "timeout": "vypršel čas"
+        "timeout": "vypršel čas",
+        "skipped": "přeskočeno (pomocný požadavek)"
       },
       "policyWeight": "váha {{weight}}",
       "fallback": "Žádná politika neodpověděla: byla použita úroveň podle vstupních tokenů.",

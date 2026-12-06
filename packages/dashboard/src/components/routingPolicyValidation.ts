@@ -1,4 +1,4 @@
-import { windowPacingConfigIssues, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import { windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import type { ApiError, RoutingPolicy } from '../api';
 
@@ -10,10 +10,21 @@ export function contextPolicyError(config: ContextPolicyConfig | undefined): str
   return undefined;
 }
 
+/** i18n key of the problem with the AI routing time budget (same bounds as the service), or undefined. */
+export function llmTimeoutError(config: { timeoutMs?: unknown } | undefined): string | undefined {
+  const v = config?.timeoutMs;
+  if (v === undefined) return undefined;
+  return Number.isInteger(v) && (v as number) >= LLM_ROUTING_TIMEOUT_MIN_MS && (v as number) <= LLM_ROUTING_TIMEOUT_MAX_MS ? undefined : 'common.routingPolicies.llmTimeoutRange';
+}
+
 /** First invalid policy config across the list; used by pages to block Save. */
 export function policiesConfigError(policies: readonly RoutingPolicy[]): string | undefined {
   for (const p of policies) {
     if (p.type === 'window-pacing' && p.enabled && windowPacingConfigIssues(p.config).length > 0) return `${WP}.errors.invalid`;
+    if (p.type === 'llm' && p.enabled) {
+      const e = llmTimeoutError(p.config);
+      if (e) return e;
+    }
     if (p.type === 'context' && p.enabled) {
       const e = contextPolicyError(p.config as ContextPolicyConfig | undefined);
       if (e) return e;

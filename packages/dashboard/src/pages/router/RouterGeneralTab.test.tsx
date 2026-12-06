@@ -46,7 +46,7 @@ const mockRouter = {
   routingModelId: 'openai/gpt-4o',
 };
 
-function renderTab(router: Record<string, unknown> | null = mockRouter) {
+function renderTab(router: Record<string, unknown> | null = mockRouter, hash = '') {
   const setRouter = vi.fn();
   function LayoutWrapper() {
     return <Outlet context={{ router, setRouter }} />;
@@ -54,7 +54,7 @@ function renderTab(router: Record<string, unknown> | null = mockRouter) {
   return {
     setRouter,
     ...render(
-      <MemoryRouter initialEntries={[`/dashboard/routers/${router ? 'proj-1' : 'new'}/general`]}>
+      <MemoryRouter initialEntries={[`/dashboard/routers/${router ? 'proj-1' : 'new'}/general${hash}`]}>
         <Routes>
           <Route path="/dashboard/routers/:id" element={<LayoutWrapper />}>
             <Route path="general" element={<RouterGeneralTab />} />
@@ -519,48 +519,103 @@ describe('RouterGeneralTab — notification channel override', () => {
   });
 });
 
-// ROUT-1065: the two router switches (allowCacheRewrites needs optimizers:manage, allowCostlierModels only router:write).
-describe('router cache-rewrite and costlier-model switches (ROUT-1065)', () => {
-  it('shows both switches in the primary section, pre-filled from the router', async () => {
-    allow('router:write', 'optimizers:manage');
-    renderTab({ ...mockRouter, allowCostlierModels: true });
-    const costlier = await screen.findByRole('switch', { name: /Allow serving a costlier model/i });
-    expect((costlier as HTMLInputElement).checked).toBe(true);
-    const cache = screen.getByRole('switch', { name: /Allow rewriting the cached part/i });
-    expect((cache as HTMLInputElement).checked).toBe(false);
-  });
+// ROUT-1071: the two router inhibitions live in Advanced settings (cache needs optimizers:manage, price only router:write).
+describe('router cache and price inhibitions (ROUT-1071)', () => {
+  const cacheName = /Inhibit rewriting the cached part/i;
+  const priceName = /Inhibit serving a costlier model/i;
+  const open = async () => userEvent.click(await screen.findByRole('button', { name: /Advanced settings/i }));
 
-  it('with optimizers:manage the cache switch is enabled and its value is saved', async () => {
+  it('keeps both switches out of view on a router that never set them, and off once opened', async () => {
     allow('router:write', 'optimizers:manage');
     renderTab();
-    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
-    expect((cache as HTMLInputElement).disabled).toBe(false);
-    await userEvent.click(cache);
-    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCacheRewrites: true })));
+    await screen.findByRole('button', { name: /Advanced settings/i });
+    expect(screen.queryByRole('switch', { name: cacheName })).toBeNull();
+    expect(screen.queryByRole('switch', { name: priceName })).toBeNull();
+    await open();
+    expect((screen.getByRole('switch', { name: cacheName }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole('switch', { name: priceName }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText(/a lost cache is paid again on the whole context at 1\.25x the input price/)).toBeTruthy();
+    expect(screen.getByText(/models costlier than the one the client asked for are left out, fallbacks included/)).toBeTruthy();
   });
 
-  it('without optimizers:manage the cache switch is disabled, says why, and the save does not send it (no 403 on an untouched field)', async () => {
-    allow('router:write');
-    renderTab({ ...mockRouter, allowCacheRewrites: true });
-    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
-    expect((cache as HTMLInputElement).disabled).toBe(true);
-    expect((cache as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/optimizers:manage permission/i)).toBeTruthy();
-    const costlier = screen.getByRole('switch', { name: /Allow serving a costlier model/i });
-    await userEvent.click(costlier);
-    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
-    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCostlierModels: true })));
-    const [, payload] = mockUpdateRouter.mock.calls[0]!;
-    expect(payload).not.toHaveProperty('allowCacheRewrites');
-  });
-
-  it('hides both switches for orchestrators and passthrough routers', async () => {
+  it('saves both inhibitions and never sends the removed allow* names', async () => {
     allow('router:write', 'optimizers:manage');
-    renderTab({ ...mockRouter, kind: 'orchestrator' });
-    await screen.findByRole('button', { name: /Save changes/i }).catch(() => null);
-    expect(screen.queryByRole('switch', { name: /Allow serving a costlier model/i })).toBeNull();
-    expect(screen.queryByRole('switch', { name: /Allow rewriting the cached part/i })).toBeNull();
+    renderTab();
+    await open();
+    await userEvent.click(screen.getByRole('switch', { name: cacheName }));
+    await userEvent.click(screen.getByRole('switch', { name: priceName }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ inhibitCacheRewrites: true, inhibitCostlierModels: true })));
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(Object.keys(payload as object).filter(k => k.startsWith('allow'))).toEqual([]);
+  });
+
+  it('opens Advanced settings by itself when an inhibition is saved on, and shows the saved values', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, inhibitCostlierModels: true });
+    expect((await screen.findByRole('switch', { name: priceName }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('switch', { name: cacheName }) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('opens and focuses the block when the page is reached through #cache-price', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab(mockRouter, '#cache-price');
+    await screen.findByRole('switch', { name: cacheName });
+    expect(document.activeElement?.id).toBe('cache-price');
+  });
+
+  it('does not take the focus back when a refused save reopens the section', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab(mockRouter, '#cache-price');
+    await userEvent.type(await screen.findByLabelText('Tokens per hour'), '0');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(screen.getByLabelText('Tokens per hour')).toHaveAttribute('aria-invalid', 'true');
+    expect(document.activeElement?.id).not.toBe('cache-price');
+  });
+
+  it('without optimizers:manage the cache switch is disabled, names the permission, and the save does not send it', async () => {
+    allow('router:write');
+    renderTab({ ...mockRouter, inhibitCacheRewrites: true });
+    const cache = await screen.findByRole('switch', { name: cacheName }) as HTMLInputElement;
+    expect(cache.disabled).toBe(true);
+    expect(cache.checked).toBe(true);
+    expect(screen.getByText(/you need the permission «Optimizers – Manage»/)).toBeTruthy();
+    const price = screen.getByRole('switch', { name: priceName }) as HTMLInputElement;
+    expect(price.disabled).toBe(false);
+    await userEvent.click(price);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ inhibitCostlierModels: true })));
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(payload).not.toHaveProperty('inhibitCacheRewrites');
+  });
+
+  it('read-only: both switches locked, the docs links stay outside the locked fieldset', async () => {
+    allow('router:read');
+    renderTab({ ...mockRouter, inhibitCacheRewrites: true });
+    for (const name of [cacheName, priceName]) {
+      const sw = await screen.findByRole('switch', { name }) as HTMLInputElement;
+      expect(sw.disabled).toBe(true);
+    }
+    const hrefs = screen.getAllByRole('link', { name: 'Open documentation' })
+      .filter(a => !a.closest('fieldset:disabled'))
+      .map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(expect.arrayContaining([
+      'https://doc.routerly.ai/next/concepts/optimizers#prompt-cache',
+      'https://doc.routerly.ai/next/concepts/routing#no-promotion-beyond-the-requested-model',
+    ]));
+  });
+
+  it.each(['orchestrator', 'passthrough'])('offers no inhibition and sends none on a router of kind %s', async (kind) => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, kind, inhibitCacheRewrites: true });
+    await open();
+    expect(screen.queryByRole('switch', { name: cacheName })).toBeNull();
+    expect(screen.queryByRole('switch', { name: priceName })).toBeNull();
+    await userEvent.type(screen.getByDisplayValue('Test Router'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(Object.keys(payload as object).filter(k => /^(inhibit|allow)/.test(k))).toEqual([]);
   });
 });
 
@@ -586,7 +641,7 @@ describe('router tool loop switch (ROUT-1075)', () => {
     expect(sw.closest('fieldset')!.disabled).toBe(true);
     // Every switch in view looks locked too, not only the tool loop one.
     const others = screen.getAllByRole('switch') as HTMLInputElement[];
-    expect(others.length).toBeGreaterThanOrEqual(4);
+    expect(others.length).toBeGreaterThanOrEqual(2);
     expect(others.filter(s => !s.disabled)).toEqual([]);
     expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
   });

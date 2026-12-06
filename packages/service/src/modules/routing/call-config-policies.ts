@@ -9,6 +9,7 @@ import {
   normalizeProposedValue,
   effectiveCallPolicies,
   isDecisionModel,
+  type AuxiliaryKind,
   type CallConfig,
   type CallPolicyMode,
   type CallPolicyType,
@@ -59,7 +60,8 @@ export interface CallPolicyAttempt {
 export interface CallPolicyOutcome {
   type: CallPolicyType;
   weight: number;
-  status: 'ok' | 'failed' | 'timeout';
+  /** `skipped`: a model policy that did not run because the request is accessory. */
+  status: 'ok' | 'failed' | 'timeout' | 'skipped';
   /** `values` when the policy ran in values mode; absent = `tier`. */
   mode?: 'values';
   /** Values mode: the values the model proposed, after validation (clamped into the range, rejected ones dropped). */
@@ -87,6 +89,8 @@ export interface CallPolicyEnv {
   emit?: ((entry: TraceEntry) => void) | undefined;
   token?: RouterToken | undefined;
   traceId?: string | undefined;
+  /** Kind of an accessory request (ROUT-1110): the policies that call a model abstain. */
+  auxiliary?: AuxiliaryKind | undefined;
   privacy?: PrivacyRequirements | undefined;
   /** Injection points for tests. */
   deps?: Partial<CallPolicyDeps>;
@@ -356,6 +360,9 @@ export async function decideCallConfig(
       const t0 = Date.now();
       if (policy.type === 'tokens') {
         return { type: 'tokens', weight, status: 'ok', tier: base.tier, points: pointsForTier(base.tier), latencyMs: 0 };
+      }
+      if (env.auxiliary) {
+        return { type: policy.type, weight, status: 'skipped', latencyMs: 0, error: `accessory request (${env.auxiliary}): its text is not sent to a model` };
       }
       const timeoutMs = policy.config?.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS;
       const mode: CallPolicyMode = policy.config?.mode ?? 'tier';

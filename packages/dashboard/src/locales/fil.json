@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} na mga tawag na walang presyo na hindi kasama",
       "tokensUnknown_one": "{{count}} tawag na walang bilang ng token ay hindi kasama",
       "tokensUnknown_other": "{{count}} tawag na walang bilang ng token ay hindi kasama",
+      "cacheLine": "Cache: {{read}} binasa · {{written}} isinulat · {{uncached}} wala sa cache",
+      "cacheUnknown_one": "{{count}} tawag na walang datos ng cache",
+      "cacheUnknown_other": "{{count}} tawag na walang datos ng cache",
       "unknownCost": "Walang alam na presyo para sa mga tawag na ito",
       "savedVsAlways": "{{value}} naitipid ({{percent}}%) laban sa palaging {{model}}",
       "tokens": "Tokens",
@@ -202,7 +205,7 @@
         "tail-only": "Mga bagong mensahe lang",
         "moves-prefix": "Inililipat ang prefix"
       },
-      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix maliban kung pinapayagan ng router ang muling pagsulat ng cache."
+      "cacheHint": "Sa mga modelong may prompt cache, nilalaktawan ang mga hakbang na naglilipat ng prefix kapag pinipigilan ng router ang muling pagsulat ng cache."
     },
     "routingPolicies": {
       "title": "Mga patakaran sa routing",
@@ -212,6 +215,9 @@
       "removeIntent": "Alisin ang intent",
       "removeExample": "Alisin ang halimbawa",
       "routingModels": "Mga routing model",
+      "llmReservesHint": "Ang unang model ang pangunahin. Ang iba ay mga reserba na sinusubukan nang magkakasunod kung pumalya ang pangunahin, magbigay ng hindi magagamit na sagot, o masyadong mabagal.",
+      "llmInherited": "Ang model at mga reserba ay galing sa router. Baguhin ang listahan dito para itakda ang mga ito sa patakarang ito.",
+      "llmTimeoutRange": "Maglagay ng buong bilang ng millisecond sa pagitan ng 500 at 120000.",
       "embeddingModels": "Mga embedding model",
       "maxCompletionTokens": "Max na completion tokens",
       "maxPromptChars": "Max na prompt chars",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "Subscription OAuth token",
         "authFilePathLabel": "Path ng auth file",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (default)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Gamitin ang iyong Claude Pro/Max subscription.",
         "anthropicRunCommandStep": "Patakbuhin ang command na ito at kopyahin ang token na inilathala nito:",
         "anthropicPasteTokenStep": "I-paste ang token sa <em>subscription OAuth token</em> field sa ibaba.",
         "termsNote": "I-regenerate kapag nag-expire ito. Ang paggamit ng subscription sa pamamagitan ng gateway ay maaaring labag sa terms ng provider.",
         "openaiTitle": "Gamitin ang iyong ChatGPT Plus/Pro subscription sa pamamagitan ng Codex app.",
         "openaiLoginStep": "Mag-log in sa Codex desktop app gamit ang iyong ChatGPT Plus/Pro account.",
-        "openaiAutoRefreshStep": "Binabasa ng Routerly ang iyong access token mula sa <code>~/.codex/auth.json</code> at awtomatikong niri-refresh ito. Hindi kailangan ng manual copy/paste.",
-        "openaiAuthFilePathStep": "Iwanang blangko ang <em>auth file path</em> field upang gamitin ang default, o maglagay ng custom path kung saan ibang lugar iniimbak ng iyong Codex app ang auth.",
+        "openaiAutoRefreshStep": "Ikonekta ang account mo mula sa pahina ng connections: iniimbak ng Routerly ang login sa data directory nito at awtomatikong nire-refresh ito. O mag-import ng Codex <code>auth.json</code> gamit ang path nito.",
+        "openaiAuthFilePathStep": "Ilagay ang <em>path ng auth file</em> ng umiiral na Codex login file sa Routerly host para ma-import ito.",
         "openaiTermsNote": "Ang paggamit ng subscription sa pamamagitan ng gateway ay maaaring labag sa terms ng provider.",
         "tokenWhitespace": "May espasyo o line break sa loob ng token. I-paste muli ang buong token nang wala ang mga iyon."
       },
@@ -558,7 +564,25 @@
         "model": "modelo",
         "steps": "mga hakbang",
         "saved": "natipid",
-        "checks": "mga pagsusuri"
+        "checks": "mga pagsusuri",
+        "rules": "mga tuntunin",
+        "triggered": "na-trigger",
+        "injected": "isiningit",
+        "blockedBy": "hinarang ng",
+        "request": "kahilingan",
+        "response": "tugon",
+        "status": {
+          "blocked": "Hinarang",
+          "error": "Error",
+          "incomplete": "Hindi kumpleto",
+          "ok": "OK"
+        },
+        "unknown": "hindi alam",
+        "turn": "PAGKAKATAON #{{n}}",
+        "attempts": "mga pagsubok: {{n}}",
+        "applied": "inilapat",
+        "rolledBack": "ibinalik",
+        "skipped": "nilaktawan"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -573,22 +597,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "Pinahaba ang TTL",
       "model": "Model",
-      "resolvedModel": "Naresolba sa",
       "similarity": "Similarity",
       "embedding": "Embedding",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "IBINUKOD DAHIL SA LIMITASYON",
       "finalRanking": "PANGHULING RANKING",
-      "toolLoop": {
-        "task": "Fingerprint ng gawain",
-        "kept": "Nananatili ang hakbang sa {{model}}.",
-        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
-        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
-        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
-        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
-        "failedError": "Nagbalik ng error ang {{model}}.",
-        "failedBudget": "Lampas na sa badyet ang {{model}}."
-      },
       "noRankingData": "Walang ranking data (maaaring sira ang record o mula sa lumang bersyon)",
       "policyScores": "MGA SCORE NG POLICY",
       "weight": "timbang {{value}}",
@@ -640,16 +653,16 @@
       "compactor": {
         "check": "PAGSUSURI NG COMPACTOR",
         "step": "COMPACTOR {{id}}",
-        "model": "model",
+        "model": "modelo",
         "window": "window",
         "target": "target",
-        "estimated": "estimated",
+        "estimated": "tantiya",
         "triggerTokens": "tumatakbo kapag higit sa (token)",
         "cacheRewrite": "muling pagsulat ng cache",
         "thinkingStripped": "isipin na tinanggal",
         "summaryModel": "modelo ng buod",
         "summaryCost": "gastos sa buod",
-        "cached": "cached"
+        "cached": "naka-cache"
       },
       "piiMasked": "NAKA-MASK ANG PII (reversible)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "Mga mensahe",
         "maxTokens": "Max na token",
         "temperature": "Temperatura",
-        "cachedTokens": "Mga token sa cache",
         "inputCost": "Gastos sa input",
         "outputCost": "Gastos sa output",
         "inputPerMillion": "Presyo ng input kada milyon",
@@ -721,13 +733,6 @@
         "cooldown": "naka-pahinga ang modelo"
       },
       "providerError": "Sagot ng provider",
-      "compat": {
-        "title": "Naka-off ang reasoning",
-        "reason": {
-          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
-          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
-        }
-      },
       "quota": {
         "sourceMeasured": "Sinukat ng Routerly",
         "demotesTitle": "Mga modelo na inilipat bilang huli",
@@ -776,11 +781,39 @@
           "no_candidate": "Walang aktibong modelo ng nakilalang intent sa router na ito."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Nagpasya",
+        "unavailable": "Walang routing model na nagbigay ng magagamit na sagot: hindi kumilos ang patakaran."
+      },
       "panel": {
         "routerRequest": "Kahilingan sa router",
         "routerResponse": "Tugon ng router",
         "modelRequest": "Kahilingan sa modelo",
         "modelResponse": "Tugon ng modelo"
+      },
+      "auxiliary": {
+        "title": "Pantulong na kahilingan",
+        "byHeader": "Idineklara ng client gamit ang header ng klase ng kahilingan.",
+        "bySignature": "Nakilala sa simula ng system prompt nito.",
+        "semanticSkipped": "Hindi tumakbo: hindi ipinapadala sa modelo ang teksto ng pantulong na kahilingan."
+      },
+      "resolvedModel": "Naresolba sa",
+      "toolLoop": {
+        "task": "Fingerprint ng gawain",
+        "kept": "Nananatili ang hakbang sa {{model}}.",
+        "releasedNoMemory": "Walang naalalang modelo para sa gawain (walang na-save, o hindi nagamit nang mahigit 1 oras): ni-route muli.",
+        "releasedNotEligible": "Hindi makapagsilbi ang {{model}} (inalis, o hindi isinama dahil sa privacy, resilience, mga limitasyon o price ceiling): ni-route muli.",
+        "releasedNoAnchor": "Wala ang mensahe ng user na nagbubukas ng gawain: walang inaalala.",
+        "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
+        "failedError": "Nagbalik ng error ang {{model}}.",
+        "failedBudget": "Lampas na sa badyet ang {{model}}."
+      },
+      "compat": {
+        "title": "Naka-off ang reasoning",
+        "reason": {
+          "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
+          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+        }
       },
       "optimizerCache": {
         "title": "Cache ng prompt",
@@ -790,11 +823,16 @@
         },
         "reused": "Mga mensaheng ipinadala gaya ng dati",
         "fresh": "Mga bagong mensahe",
-        "mayBeLost": "Pinapayagan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
+        "mayBeLost": "Hindi pinipigilan ng router na ito ang muling pagsulat ng cache: maaaring mawala ang naka-cache na prefix."
       },
       "optimizerReason": {
         "prompt-cache": "Nilaktawan para mapanatili ang cache ng prompt: muling isinusulat ng hakbang na ito ang simula ng usapan.",
-        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat."
+        "no-new-messages": "Walang bagong mensahe: naipadala na ang lahat.",
+        "disabled": "Naka-off ang hakbang.",
+        "not-registered": "Hindi available ang optimizer na ito sa bersyong ito.",
+        "unsupported-request": "Walang magagawa ang hakbang sa kahilingang ito.",
+        "safety-gate": "Masyadong marami ang inalis ng resulta, kaya pinanatili ang orihinal.",
+        "invalid-result": "Hindi wasto ang resulta, kaya pinanatili ang orihinal."
       },
       "promotionGuard": {
         "title": "Walang pag-angat",
@@ -823,6 +861,37 @@
           "abort": "Huminto rito",
           "exhausted": "Wala nang ibang modelong masusubukan"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Inilapat",
+        "unchanged": "Walang pagbabago",
+        "skipped": "Nilaktawan",
+        "rolled-back": "Ibinalik"
+      },
+      "compactorOutcome": {
+        "fits": "Kasya",
+        "compacted": "Na-compact",
+        "target-missed": "Hindi naabot ang target",
+        "unchecked": "Hindi nasuri",
+        "disabled": "Naka-off ang pagsusuri",
+        "noop": "Walang binago",
+        "skipped-class": "Nilaktawan dahil sa klase",
+        "failed": "Nabigo",
+        "applied": "Inilapat",
+        "skipped": "Nilaktawan"
+      },
+      "compactorReason": {
+        "last-candidate": "Wala nang kandidato pagkatapos nito, kaya ipinapadala ang kahilingan nang ganito.",
+        "exceeds-context-window": "Hindi kasya ang kahilingan sa context window ng modelong ito, kaya susubukan ang susunod na kandidato.",
+        "no-context-window": "Hindi nakadeklara ang context window ng modelong ito.",
+        "over-window": "Lampas pa rin sa context window pagkatapos ng compaction.",
+        "disabled": "Naka-off ang patakaran.",
+        "not-implemented": "Hindi available ang patakarang ito sa bersyong ito.",
+        "no-gain": "Hindi umikli ang resulta, kaya itinapon ito.",
+        "summary-model-not-configured": "Walang napiling modelo ng buod.",
+        "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
+        "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
+        "no-valid-splice": "Hindi mailagay ang buod sa usapan."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "Mga output token kada minuto",
       "input-tokens": "Mga input token kada minuto",
       "unified-7d": "Lingguhan (7 araw)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Mga nilaktawang hakbang sa mga modelong may prompt cache para protektahan ang cache: {{count}}.",
+      "unavailable": "Hindi makuha ang katayuan ng proteksyon ng cache.",
+      "settingsLink": "Mga setting ng cache ng router"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
-        "allowCacheRewrites": "Payagan ang muling pagsusulat ng naka-cache na bahagi ng usapan",
-        "allowCacheRewritesHint": "Maaaring muling isulat ng mga optimizer at ng compactor ang bahagi ng usapan na naipadala na sa provider na may prompt cache. Sinisira ng muling pagsusulat ang cache, kaya buong presyo ang babayaran ng susunod na request para sa bahaging iyon. Naka-off: hindi kailanman isinusulat muli ang bahaging iyon. Kailangan ang pahintulot sa optimizers.",
-        "allowCacheRewritesToggle": "Payagan ang muling pagsusulat ng naka-cache na bahagi",
-        "allowCacheRewritesNoPermission": "Kailangan mo ang pahintulot na optimizers:manage para baguhin ito.",
-        "allowCostlierModels": "Payagan ang mas mahal na modelo",
-        "allowCostlierModelsHint": "Maaaring maghatid ang router ng mas mahal na modelo kaysa hiniling ng client. Naka-off: hindi ito naghahatid ng mas mahal kaysa hiniling.",
-        "allowCostlierModelsToggle": "Payagan ang paghahatid ng mas mahal na modelo",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
         "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
         "quotaAlertTokens": "Token bawat oras",
-        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1."
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
+        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
+        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
+        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
+        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
+        "inhibitCostlierModels": "Mas mahal na mga modelo",
+        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "hindi kilala",
         "accountExpires": "Account: {{account}} — mawawalan ng bisa {{expires}}",
-        "unknownError": "Hindi kilalang error"
+        "unknownError": "Hindi kilalang error",
+        "connectTitle": "Ikonekta ang iyong OpenAI account",
+        "connectDesc": "Mag-sign in gamit ang ChatGPT account na ang subscription ang dapat gamitin ng Routerly. Naka-save ang mga credential sa data directory ng Routerly at awtomatikong nire-refresh. Ang paggamit ay binibilang sa quota ng ChatGPT subscription, hindi sa OpenAI API.",
+        "connectButton": "Ikonekta ang account",
+        "reconnectButton": "Muling ikonekta ang account",
+        "openUrl": "Buksan ang pahinang ito at ilagay ang code:",
+        "waiting": "Naghihintay ng awtorisasyon…",
+        "connected": "Nakakonekta ang account.",
+        "cancelLogin": "Kanselahin",
+        "retry": "Subukan muli",
+        "failed": "Login {{status}}",
+        "importTitle": "Mag-import ng umiiral na Codex auth.json (advanced)",
+        "importDesc": "Gamitin ang Codex login file na nasa Routerly host na. Binabasa at ina-update ang file sa mismong lugar, kaya dapat itong mabasa at masulatan ng proseso ng Routerly; nire-refresh ng Routerly ang token sa loob nito, na maaaring mag-sign out sa Codex app na gumagamit ng parehong file."
       },
       "errors": {
         "notFound": "Hindi natagpuan ang koneksyon",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Anumang session",
         "endUserPlaceholder": "Anumang end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Mga pantulong na kahilingan",
+        "workOnly": "Trabaho lang",
+        "accessoryOnly": "Pantulong lang",
+        "cacheSwitch": "Pagbabago ng modelo",
+        "cacheSwitchOn": "Mga pagbabago ng modelo lang"
       },
       "caller": {
         "all": "Lahat",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "Mga tawag sa modelo na ginagawa ng Routerly para magpasya ng routing, hindi ang mga na-route na request",
         "guardrailCalls": "Mga guardrail call",
         "blockedCalls": "Mga nahadlangang tawag",
-        "errors": "Mga error"
+        "errors": "Mga error",
+        "cacheSwitch": "Mga pagbabago ng modelo",
+        "cacheSwitchRewritten": "{{tokens}} token ang muling isinulat sa cache"
       },
       "table": {
         "rank": "Rank",
@@ -3647,6 +3740,87 @@
         "totalRecords": "({{count}} kabuuang record)"
       },
       "mcpNote": "Walang token o gastos ang mga tawag sa MCP: mga tawag lang sa modelo ang saklaw ng mga kabuuan at tsart."
+    },
+    "record": {
+      "back": "Bumalik",
+      "title": "Detalye ng tawag",
+      "notFoundTitle": "Hindi Natagpuan ang record",
+      "notFoundBody": "Hindi na-load ang usage record {{id}}.",
+      "errors": {
+        "loadFailed": "Nabigong i-load ang record"
+      },
+      "sections": {
+        "tokensUnknown": "wala",
+        "traceLog": "Trace log",
+        "compactor": "Compactor",
+        "cacheSwitch": "Pagbabago ng modelo",
+        "details": "Mga detalye"
+      },
+      "fields": {
+        "recordId": "Record ID",
+        "router": "Router",
+        "token": "Token",
+        "model": "Model",
+        "callType": "Uri ng tawag",
+        "requestType": "Uri ng request",
+        "inputTokens": "Input tokens",
+        "cacheRead": "Mga token na binasa mula sa cache",
+        "cacheWrite": "Mga token na isinulat sa cache",
+        "uncachedInput": "Mga input token na wala sa cache",
+        "outputTokens": "Output tokens",
+        "totalTokens": "Kabuuang tokens",
+        "costUsd": "Gastos (USD)",
+        "costUnknown": "Hindi Kilala",
+        "latency": "Latency",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Kinalabasan",
+        "timestamp": "Timestamp",
+        "guardrailTriggered": "Na-trigger ang guardrail",
+        "blockedBy": "Nahadlangan ng",
+        "piiRedacted": "Binurang PII",
+        "sessionId": "Session ID",
+        "endUser": "End user",
+        "tags": "Tags",
+        "auxiliary": "Pantulong na kahilingan"
+      },
+      "errorMessage": "Mensahe ng error",
+      "eventCount": "{{count}} kaganapan",
+      "eventCount_other": "{{count}} kaganapan",
+      "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
+      "compactor": {
+        "outcome": "Resulta",
+        "model": "Modelo",
+        "window": "Bintana ng konteksto",
+        "target": "Target",
+        "tokens": "Tokens bago → pagkatapos",
+        "cacheRewrite": "Muling pagsulat ng cache",
+        "step": "Hakbang",
+        "noSteps": "Walang compaction step na tumakbo.",
+        "summaryModel": "Modelo ng summary",
+        "summaryCost": "Gastos sa summary",
+        "summaryCached": "naka-cache"
+      },
+      "cacheSwitch": {
+        "from": "Nakaraang modelo",
+        "context": "Naka-cache na context bago nito",
+        "rewritten": "Mga muling isinulat na token",
+        "cost": "Gastos ng pagbabago",
+        "reason": "Dahilan",
+        "reasonModelChange": "Lumipat ang usapan sa ibang modelo sa loob ng buhay ng cache.",
+        "unknown": "wala"
+      },
+      "noPermission": "Wala kang pahintulot na tingnan ang mga tawag."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Tagauri",
+        "title": "Pamagat",
+        "summary": "Buod",
+        "other": "Iba pa"
+      },
+      "badge": "Pantulong: {{kind}}",
+      "badgeHint": "Mga gawaing pang-ayos na ipinapadala ng coding client kasabay ng iyong trabaho"
     },
     "quota": {
       "title": "Konsumo ng mga quota model",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
     },
-    "record": {
-      "back": "Bumalik",
-      "title": "Detalye ng tawag",
-      "notFoundTitle": "Hindi Natagpuan ang record",
-      "notFoundBody": "Hindi na-load ang usage record {{id}}.",
-      "errors": {
-        "loadFailed": "Nabigong i-load ang record"
+    "summary": {
+      "title": "Buod ng tawag",
+      "rows": {
+        "request": "Kahilingan",
+        "decision": "Desisyon",
+        "response": "Tugon",
+        "cost": "Gastos at tipid",
+        "parent": "Bahagi ng"
       },
-      "sections": {
-        "identity": "Pagkakakilanlan",
-        "tokensUnknown": "wala",
-        "tokensAndCost": "Tokens at gastos",
-        "performanceAndOutcome": "Performance at kinalabasan",
-        "traceLog": "Trace log",
-        "compactor": "Compactor"
+      "notRecorded": "hindi naitala",
+      "askedFor": "Hiniling",
+      "askedNone": "Walang hiniling na model",
+      "auto": "pinili ng router ang model",
+      "messages": "Mga mensahe",
+      "tools": "Mga tool",
+      "maxOutput": "Max na output",
+      "thinking": "Pangangatwiran",
+      "inputProvider": "Mga input token (binilang ng provider)",
+      "fromCache": "kung saan mula sa cache",
+      "estimateBefore": "Tantiya ng Routerly bago ang mga optimizer",
+      "estimateAfterOptimizers": "Tantiya ng Routerly pagkatapos ng mga optimizer",
+      "estimateAfterCompactor": "Tantiya ng Routerly pagkatapos ng compactor",
+      "served": "Naibigay",
+      "differs": "Iba sa hiniling na model ({{model}})",
+      "reason": {
+        "exception": "ipinadala rito ng isang exception rule ang tawag",
+        "client_model_required": "pinangalanan ng client ang model na ito at kinakailangan ito ng router",
+        "tool_loop_model_kept": "pinanatili ang model ng kasalukuyang tool loop",
+        "single_candidate": "ang tanging model na makakasagot",
+        "experiment": "pinili ng isang eksperimento",
+        "orchestrator": "pinili ng isang orchestrator",
+        "ranking_decision_model": "pinili ng decision model",
+        "policy": "napagpasyahan ng policy na {{policy}}",
+        "tie": "tabla ang mga policy, nagpasya ang router",
+        "selector": "pinili ng model selector",
+        "fallback_after_error": "backup pagkatapos ng error ng nakaraang model",
+        "not_recorded": "hindi naitala ang desisyon (naisulat ang tawag bago ang mga routing trace)"
       },
-      "fields": {
-        "recordId": "Record ID",
-        "router": "Router",
-        "token": "Token",
-        "model": "Model",
-        "callType": "Uri ng tawag",
-        "requestType": "Uri ng request",
-        "inputTokens": "Input tokens",
-        "outputTokens": "Output tokens",
-        "totalTokens": "Kabuuang tokens",
-        "costUsd": "Gastos (USD)",
-        "costUnknown": "Hindi Kilala",
-        "latency": "Latency",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Kinalabasan",
-        "timestamp": "Timestamp",
-        "guardrailTriggered": "Na-trigger ang guardrail",
-        "blockedBy": "Nahadlangan ng",
-        "piiRedacted": "Binurang PII",
-        "sessionId": "Session ID",
-        "endUser": "End user",
-        "tags": "Tags",
-        "routedBy": "Na-route ng"
+      "attempts": "Mga pagsubok",
+      "tie": "Mga model na tabla",
+      "applied": "Mga setting ng tawag",
+      "toolCalls": "Mga tawag sa tool",
+      "stopReason": "Dahilan ng paghinto",
+      "providerTime": "Oras ng provider",
+      "routingTime": "Oras ng routing (kabuuan)",
+      "subscription": "Subscription: binabayaran sa quota, walang presyo bawat tawag",
+      "costUnknown": "Hindi available ang gastos",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota pagkatapos ng tawag (buong account)",
+      "resets": "magre-reset {{at}}",
+      "optimizersSaved": "Natipid ng mga optimizer (tantiya)",
+      "optimizersCost": "Gastos na natipid ng mga optimizer (tantiya)",
+      "tokens": "mga token",
+      "compactorSaved": "Natipid ng compactor (tantiya)",
+      "compactorWindow": "Window ng compactor",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Gastos ng buod ng compactor",
+      "cacheRead": "Nabasa mula sa cache",
+      "cacheSaved": "Natipid ng cache (tantiya)",
+      "comparisonTitle": "Paghahambing sa hiniling na model",
+      "comparison": "Parehong mga token sa presyo ng {{model}} (tantiya): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "mas kaunti",
+      "dearer": "mas marami",
+      "gap": {
+        "auto": "pinili ng router ang model, walang ikukumpara",
+        "same_model": "sumagot ang hiniling na model",
+        "subscription": "walang presyong maikukumpara ang mga tawag sa subscription",
+        "cost_unknown": "hindi alam ang gastos ng tawag na ito",
+        "tokens_unknown": "hindi nagbigay ng bilang ng token ang provider",
+        "not_answered": "walang nakuhang sagot ang tawag",
+        "requested_model_unknown": "wala sa catalog ang hiniling na model",
+        "requested_model_unpriced": "walang presyo ang hiniling na model",
+        "not_comparable": "hindi maikukumpara ang dalawang model"
       },
-      "errorMessage": "Mensahe ng error",
-      "eventCount": "{{count}} kaganapan",
-      "eventCount_other": "{{count}} kaganapan",
-      "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
-      "routedByException": "Passthrough exception",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Context window",
-        "target": "Target",
-        "tokens": "Tokens bago → pagkatapos",
-        "cacheRewrite": "Muling pagsulat ng cache",
-        "step": "Step",
-        "noSteps": "Walang compaction step na tumakbo.",
-        "summaryModel": "Modelo ng summary",
-        "summaryCost": "Gastos sa summary",
-        "summaryCached": "cached"
+      "ownCall": "Tawag na ginawa mismo ng Routerly para sa kahilingan ng client.",
+      "openRequest": "Buksan ang kahilingan",
+      "routingCalls": {
+        "purpose": "Tawag sa routing",
+        "tokens": "Mga token pasok / labas",
+        "cost": "Gastos"
+      },
+      "stopReasons": {
+        "stop": "Tapos na",
+        "end_turn": "Tapos na",
+        "tool_calls": "Tumawag ng mga tool",
+        "tool_use": "Tumawag ng mga tool",
+        "max_tokens": "Naabot ang limitasyon ng output",
+        "length": "Naabot ang limitasyon ng output",
+        "content_filter": "Pinahinto ng content filter",
+        "refusal": "Tinanggihan",
+        "stop_sequence": "Naabot ang stop sequence"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
       "byUser": "Personal na token",
+      "cacheSwitch": "Pagbabago ng modelo",
+      "cacheSwitchHint": "Inilipat ng tawag na ito ang usapan sa ibang modelo: muling isinulat ang context na naka-cache sa {{model}}.",
       "quotaFallback": "Paglipat sa quota"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "halaga ng kliyente pinanatili",
       "unsupported": "hindi sinusuportahan ng modelo",
-      "invalid": "hindi wastong halaga"
+      "invalid": "hindi wastong halaga",
+      "tools_unsupported": "hindi tinatanggap ng modelo ang effort kapag may mga tool"
     },
     "trace": {
       "title": "KAHULUGAN NG TAWAG",
@@ -4347,7 +4557,8 @@
       "no": "hindi",
       "policyStatus": {
         "failed": "nabigo",
-        "timeout": "napalampas ang oras"
+        "timeout": "napalampas ang oras",
+        "skipped": "nilaktawan (pantulong na kahilingan)"
       },
       "policyWeight": "bigat {{weight}}",
       "fallback": "Walang patakarang sumagot: ginamit ang antas ng input tokens.",

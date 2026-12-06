@@ -1745,6 +1745,14 @@ describe('routing update', () => {
     expect(putCall![2]).toMatchObject({ autoRouting: true, routingModelId: 'gpt-4' });
   });
 
+  it('writes reserves and timeout on the llm policy of the router, not on its default', async () => {
+    const policy = { id: 'p1', type: 'llm', enabled: true, config: { routingModelId: 'm' } };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, policies: [policy] }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--fallback-models', 'a,b', '--routing-timeout-ms', '3000']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ policies: [{ type: 'llm', config: { routingModelId: 'm', fallbackModelIds: ['a', 'b'], timeoutMs: 3000 } }] });
+  });
+
   it('disables auto-routing', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, autoRouting: true }]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--no-auto-routing']);
@@ -2376,6 +2384,17 @@ describe('model list', () => {
     const out = lines.join('\n');
     expect(out).toContain('openai/gpt-4');
     expect(out).toContain('…');
+  });
+
+  it('numbers the models in their saved order', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, models: [{ modelId: 'openai/gpt-3.5' }, { modelId: 'openai/gpt-4' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const rows = lines.join('\n').split('\n');
+    expect(rows.findIndex(r => r.includes('openai/gpt-3.5'))).toBeLessThan(rows.findIndex(r => r.includes('openai/gpt-4')));
+    expect(rows.find(r => r.includes('openai/gpt-3.5'))).toMatch(/1/);
+    expect(rows.find(r => r.includes('openai/gpt-4'))).toMatch(/2/);
   });
 
   it('shows empty state when no models', async () => {

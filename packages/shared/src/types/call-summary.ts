@@ -1,0 +1,102 @@
+/**
+ * Summary of one call (ROUT-1103), computed by the service when the call is read: from the usage record, its trace
+ * and the records that share its traceId. Never stored. It carries codes and numbers, never sentences: each surface
+ * (API, MCP, CLI, dashboard) words them in its own language. An unknown value is absent or `null`, never 0.
+ */
+import type { CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
+
+/** Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2). */
+export const CALL_DECISION_REASONS = [
+  'exception', 'client_model_required', 'tool_loop_model_kept', 'single_candidate', 'experiment', 'orchestrator',
+  'ranking_decision_model', 'policy', 'tie', 'selector', 'fallback_after_error', 'not_recorded',
+] as const;
+export type CallDecisionReason = (typeof CALL_DECISION_REASONS)[number];
+
+/** Why a figure that could not be computed is missing. */
+export type CallSummaryGap =
+  | 'auto' | 'same_model' | 'subscription' | 'cost_unknown' | 'tokens_unknown' | 'not_answered'
+  | 'requested_model_unknown' | 'requested_model_unpriced' | 'not_comparable';
+
+export interface CallSummaryRoutingCall {
+  recordId: string;
+  purpose: RoutingPurpose | null;
+  modelId: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  costUsd: number | null;
+  latencyMs: number;
+  outcome: string;
+  /** Weight of the routing policy of the same kind in `router:recap`; null when the purpose has none. */
+  policyWeight: number | null;
+}
+
+export interface CallSummary {
+  recordId: string;
+  traceId?: string;
+  /** Completion = the client's request. The other types are Routerly's own calls and carry `parent` instead of request and decision. */
+  callType: CallType;
+  purpose?: RoutingPurpose;
+  /** Own calls only: the client request they belong to. */
+  parent?: { traceId: string; recordId: string | null };
+  request?: {
+    /** Model the client asked for; absent when it sent none or the trace has no fact. */
+    model?: string;
+    /** The client's model did not name a model of the router: the router chose. */
+    auto: boolean | 'unknown';
+    messages: number | null;
+    /** Number of tool definitions sent; null when not recorded. */
+    tools: number | null;
+    /** Input tokens counted by the provider (cache reads included); null when the provider gave none. */
+    inputTokens: number | null;
+    cachedInputTokens: number | null;
+    cacheCreationInputTokens: number | null;
+    /** Routerly's own estimate (about 4 characters a token), not the provider's count: never subtract it from `inputTokens`. */
+    estimate: { before: number | null; afterOptimizers: number | null; afterCompactor: number | null };
+    effort?: string;
+    verbosity?: string;
+    maxOutputTokens?: number;
+    thinking?: string;
+    stream: boolean | null;
+  };
+  decision?: {
+    servedModel: string;
+    changed: boolean | 'unknown';
+    reason: CallDecisionReason;
+    /** The routing policy with the largest weighted advantage of the served model over the second, from `router:recap`. */
+    decisivePolicy?: { type: string; weight: number; advantage: number };
+    tie?: { models: string[] };
+    attempts: number;
+    tier?: string;
+    applied?: { effort?: string; verbosity?: string; maxOutputTokens?: number };
+    skipped?: { setting: string; reason: string }[];
+    experimentId?: string;
+    orchestratorId?: string;
+  };
+  response: {
+    outcome: string;
+    error?: string;
+    outputTokens: number | null;
+    stopReason?: string;
+    toolCalls?: number;
+    /** Provider call, in ms. */
+    providerMs: number;
+    ttftMs?: number;
+    /** Routing calls, in ms, summed: policies may run in parallel, so it is not a wall-clock share. Null when there were none. */
+    routingMs: number | null;
+    provider?: string;
+    modelId: string;
+  };
+  cost: {
+    billing: 'subscription' | 'pay_per_use';
+    /** Null when unknown, and always for a subscription: it is paid by quota, never $0. */
+    costUsd: number | null;
+    quota?: UsageQuotaReading[];
+    /** Savings are estimates of the Routerly tokenizer, in homogeneous units: percent is against the same estimate. */
+    optimizers?: { savedTokens: number; percent: number | null; costSavedUsd: number | null };
+    compactor?: { savedTokens: number; percent: number | null; summaryCostUsd: number };
+    cache?: { readTokens: number; savedUsd: number | null };
+    /** Same call repriced on the requested model, as in the savings report. `gap` says why it is missing. */
+    comparison?: { modelId: string; costUsd: number; deltaUsd: number; deltaPercent: number } | { gap: CallSummaryGap };
+    routing: { calls: CallSummaryRoutingCall[]; costUsd: number | null };
+  };
+}

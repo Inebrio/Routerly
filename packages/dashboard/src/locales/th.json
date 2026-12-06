@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} การเรียกที่ไม่ทราบราคา ไม่ถูกนับรวม",
       "tokensUnknown_one": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
       "tokensUnknown_other": "ไม่รวม {{count}} การเรียกที่ไม่มีจำนวนโทเค็น",
+      "cacheLine": "แคช: อ่าน {{read}} · เขียน {{written}} · นอกแคช {{uncached}}",
+      "cacheUnknown_one": "{{count}} การเรียกที่ไม่มีข้อมูลแคช",
+      "cacheUnknown_other": "{{count}} การเรียกที่ไม่มีข้อมูลแคช",
       "unknownCost": "ไม่ทราบราคาของการเรียกเหล่านี้",
       "savedVsAlways": "{{value}} บันทึก ({{percent}}%) เมื่อเทียบกับการใช้ {{model}} เสมอ",
       "tokens": "โทเค็น",
@@ -202,7 +205,7 @@
         "tail-only": "เฉพาะข้อความใหม่",
         "moves-prefix": "เลื่อนส่วนนำหน้า"
       },
-      "cacheHint": "ในโมเดลที่มีแคชพรอมต์ ขั้นตอนที่เลื่อนส่วนนำหน้าจะถูกข้าม เว้นแต่เราเตอร์อนุญาตให้เขียนแคชใหม่"
+      "cacheHint": "สำหรับโมเดลที่มีแคชพรอมต์ ขั้นตอนที่เลื่อนคำนำหน้าจะถูกข้ามเมื่อเราเตอร์ห้ามเขียนแคชใหม่"
     },
     "routingPolicies": {
       "title": "นโยบายการกำหนดเส้นทาง",
@@ -212,6 +215,9 @@
       "removeIntent": "ลบความตั้งใจ",
       "removeExample": "ลบตัวอย่าง",
       "routingModels": "รุ่นการกำหนดเส้นทาง",
+      "llmReservesHint": "โมเดลแรกคือโมเดลหลัก ที่เหลือเป็นโมเดลสำรอง ซึ่งจะถูกลองตามลำดับหากโมเดลหลักล้มเหลว ตอบกลับสิ่งที่ใช้ไม่ได้ หรือช้าเกินไป",
+      "llmInherited": "โมเดลและโมเดลสำรองมาจากเราเตอร์ แก้ไขรายการที่นี่เพื่อกำหนดให้นโยบายนี้",
+      "llmTimeoutRange": "ป้อนจำนวนเต็มมิลลิวินาทีระหว่าง 500 ถึง 120000",
       "embeddingModels": "รุ่นการฝังตัว",
       "maxCompletionTokens": "โทเค็นการเติมเต็มสูงสุด",
       "maxPromptChars": "อักขระพรอมต์สูงสุด",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "โทเค็น OAuth การสมัครสมาชิก",
         "authFilePathLabel": "เส้นทางไฟล์ยืนยัน",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (ค่าเริ่มต้น)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "ใช้การสมัครสมาชิก Claude Pro/Max ของคุณ",
         "anthropicRunCommandStep": "เรียกใช้คำสั่งนี้และคัดลอกโทเค็นที่พิมพ์:",
         "anthropicPasteTokenStep": "วางโทเค็นลงในฟิลด์ <em>subscription OAuth token</em> ด้านล่าง",
         "termsNote": "สร้างใหม่เมื่อหมดอายุ การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ",
         "openaiTitle": "ใช้การสมัครสมาชิก ChatGPT Plus/Pro ของคุณผ่านแอป Codex",
         "openaiLoginStep": "เข้าสู่ระบบแอป Codex เดสก์ทอปด้วยบัญชี ChatGPT Plus/Pro ของคุณ",
-        "openaiAutoRefreshStep": "Routerly อ่านโทเค็นการเข้าถึงของคุณจาก <code>~/.codex/auth.json</code> และรีเฟรชโดยอัตโนมัติ ไม่จำเป็นต้องคัดลอก/วาง",
-        "openaiAuthFilePathStep": "ปล่อยให้ฟิลด์ <em>auth file path</em> ว่างเพื่อใช้ค่าเริ่มต้น หรือป้อนเส้นทางที่กำหนดเองหากแอป Codex ของคุณจัดเก็บการยืนยันไว้ในที่อื่น",
+        "openaiAutoRefreshStep": "เชื่อมต่อบัญชีจากหน้าการเชื่อมต่อ Routerly จะเก็บการเข้าสู่ระบบไว้ในไดเรกทอรีข้อมูลและต่ออายุให้อัตโนมัติ หรือนำเข้า <code>auth.json</code> ของ Codex ตามพาธ",
+        "openaiAuthFilePathStep": "กรอก<em>เส้นทางไฟล์ยืนยัน</em>ของไฟล์เข้าสู่ระบบ Codex ที่มีอยู่บนโฮสต์ของ Routerly เพื่อนำเข้า",
         "openaiTermsNote": "การใช้การสมัครสมาชิกผ่านเกตเวย์อาจขัดต่อข้อกำหนดของผู้ให้บริการ",
         "tokenWhitespace": "โทเค็นมีช่องว่างหรือการขึ้นบรรทัดใหม่อยู่ข้างใน วางโทเค็นทั้งหมดใหม่โดยไม่มีสิ่งเหล่านั้น"
       },
@@ -558,7 +564,25 @@
         "model": "โมเดล",
         "steps": "ขั้นตอน",
         "saved": "ประหยัด",
-        "checks": "การตรวจสอบ"
+        "checks": "การตรวจสอบ",
+        "rules": "กฎ",
+        "triggered": "ทำงาน",
+        "injected": "แทรก",
+        "blockedBy": "บล็อกโดย",
+        "request": "คำขอ",
+        "response": "การตอบกลับ",
+        "status": {
+          "blocked": "ถูกบล็อก",
+          "error": "ข้อผิดพลาด",
+          "incomplete": "ไม่สมบูรณ์",
+          "ok": "OK"
+        },
+        "unknown": "ไม่ทราบ",
+        "turn": "รอบ #{{n}}",
+        "attempts": "จำนวนครั้งที่ลอง: {{n}}",
+        "applied": "ใช้แล้ว",
+        "rolledBack": "ย้อนกลับแล้ว",
+        "skipped": "ข้ามแล้ว"
       },
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
@@ -573,22 +597,11 @@
       "cacheHit": "แคชกด",
       "ttlExtended": "TTL ขยายออก",
       "model": "รุ่น",
-      "resolvedModel": "แก้เป็น",
       "similarity": "ความคล้ายคลึง",
       "embedding": "การฝังตัว",
       "cacheMiss": "แคชพลาด",
       "excludedByLimits": "ยกเว้นตามขีดจำกัด",
       "finalRanking": "การจัดอันดับสุดท้าย",
-      "toolLoop": {
-        "task": "ลายนิ้วมือของงาน",
-        "kept": "ขั้นตอนนี้ยังคงใช้ {{model}}",
-        "releasedNoMemory": "ไม่มีโมเดลที่จำไว้สำหรับงานนี้ (ไม่ได้บันทึกไว้ หรือไม่ได้ใช้นานกว่า 1 ชั่วโมง): กำหนดเส้นทางใหม่",
-        "releasedNotEligible": "{{model}} ให้บริการไม่ได้ (ถูกลบ หรือถูกตัดออกด้วยความเป็นส่วนตัว ความทนทาน ขีดจำกัด หรือเพดานราคา): กำหนดเส้นทางใหม่",
-        "releasedNoAnchor": "ไม่มีข้อความผู้ใช้ที่เปิดงานนี้: ไม่มีการจดจำใด ๆ",
-        "fallback": "{{pinned}} ล้มเหลว {{served}} เป็นผู้ตอบและรับงานต่อ",
-        "failedError": "{{model}} ส่งข้อผิดพลาดกลับมา",
-        "failedBudget": "{{model}} ใช้เกินงบประมาณแล้ว"
-      },
       "noRankingData": "ไม่มีข้อมูลการจัดอันดับ (เรกคอร์ดอาจเสียหายหรือมาจากเวอร์ชันเก่า)",
       "policyScores": "คะแนนนโยบาย",
       "weight": "น้ำหนัก {{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "ข้อความที่จับได้",
       "compactor": {
         "check": "ตรวจสอบ COMPACTOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "ตัวบีบอัด {{id}}",
+        "model": "โมเดล",
+        "window": "หน้าต่าง",
+        "target": "เป้าหมาย",
+        "estimated": "ประมาณ",
         "triggerTokens": "ทำงานเมื่อเกิน (โทเค็น)",
         "cacheRewrite": "การเขียนแคชใหม่",
         "thinkingStripped": "คิดถูกตัดออก",
         "summaryModel": "สรุปโมเดล",
         "summaryCost": "สรุประยะเวลา",
-        "cached": "cached"
+        "cached": "แคชไว้"
       },
       "piiMasked": "PII ถูกปิดบัง (ย้อนกลับได้)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "ข้อความ",
         "maxTokens": "โทเค็นสูงสุด",
         "temperature": "อุณหภูมิ",
-        "cachedTokens": "โทเค็นในแคช",
         "inputCost": "ต้นทุนอินพุต",
         "outputCost": "ต้นทุนเอาต์พุต",
         "inputPerMillion": "ราคาอินพุตต่อล้าน",
@@ -721,13 +733,6 @@
         "cooldown": "โมเดลพักการใช้งานอยู่"
       },
       "providerError": "คำตอบของผู้ให้บริการ",
-      "compat": {
-        "title": "ปิดการให้เหตุผลแล้ว",
-        "reason": {
-          "missing_reasoning": "รอบก่อนหน้าที่มีการเรียกเครื่องมือไม่มีเหตุผลให้ส่งกลับ จึงปิดโหมดการให้เหตุผลสำหรับการเรียกนี้",
-          "upstream_400_retry": "ผู้ให้บริการปฏิเสธคำขอเพราะไม่มีเหตุผล: เรียกซ้ำหนึ่งครั้งโดยปิดโหมดการให้เหตุผล"
-        }
-      },
       "quota": {
         "sourceMeasured": "วัดโดย Routerly",
         "demotesTitle": "โมเดลที่ถูกย้ายไปท้ายสุด",
@@ -776,11 +781,39 @@
           "no_candidate": "ไม่มีโมเดลของ intent ที่ระบุได้ทำงานอยู่บน router นี้"
         }
       },
+      "llmPolicy": {
+        "decidedBy": "ตัดสินโดย",
+        "unavailable": "ไม่มีโมเดลการกำหนดเส้นทางใดให้คำตอบที่ใช้ได้ นโยบายจึงไม่ทำงาน"
+      },
       "panel": {
         "routerRequest": "คำขอไปยังราวเตอร์",
         "routerResponse": "การตอบกลับจากราวเตอร์",
         "modelRequest": "คำขอไปยังโมเดล",
         "modelResponse": "การตอบกลับจากโมเดล"
+      },
+      "auxiliary": {
+        "title": "คำขอเสริม",
+        "byHeader": "ไคลเอนต์ระบุไว้ในส่วนหัวประเภทคำขอ",
+        "bySignature": "จำแนกจากข้อความเริ่มต้นของพรอมต์ระบบ",
+        "semanticSkipped": "ไม่ได้ทำงาน: ข้อความของคำขอเสริมจะไม่ถูกส่งไปยังโมเดล"
+      },
+      "resolvedModel": "แก้เป็น",
+      "toolLoop": {
+        "task": "ลายนิ้วมือของงาน",
+        "kept": "ขั้นตอนนี้ยังคงใช้ {{model}}",
+        "releasedNoMemory": "ไม่มีโมเดลที่จำไว้สำหรับงานนี้ (ไม่ได้บันทึกไว้ หรือไม่ได้ใช้นานกว่า 1 ชั่วโมง): กำหนดเส้นทางใหม่",
+        "releasedNotEligible": "{{model}} ให้บริการไม่ได้ (ถูกลบ หรือถูกตัดออกด้วยความเป็นส่วนตัว ความทนทาน ขีดจำกัด หรือเพดานราคา): กำหนดเส้นทางใหม่",
+        "releasedNoAnchor": "ไม่มีข้อความผู้ใช้ที่เปิดงานนี้: ไม่มีการจดจำใด ๆ",
+        "fallback": "{{pinned}} ล้มเหลว {{served}} เป็นผู้ตอบและรับงานต่อ",
+        "failedError": "{{model}} ส่งข้อผิดพลาดกลับมา",
+        "failedBudget": "{{model}} ใช้เกินงบประมาณแล้ว"
+      },
+      "compat": {
+        "title": "ปิดการให้เหตุผลแล้ว",
+        "reason": {
+          "missing_reasoning": "รอบก่อนหน้าที่มีการเรียกเครื่องมือไม่มีเหตุผลให้ส่งกลับ จึงปิดโหมดการให้เหตุผลสำหรับการเรียกนี้",
+          "upstream_400_retry": "ผู้ให้บริการปฏิเสธคำขอเพราะไม่มีเหตุผล: เรียกซ้ำหนึ่งครั้งโดยปิดโหมดการให้เหตุผล"
+        }
       },
       "optimizerCache": {
         "title": "แคชพรอมต์",
@@ -790,11 +823,16 @@
         },
         "reused": "ข้อความที่ส่งเหมือนเดิม",
         "fresh": "ข้อความใหม่",
-        "mayBeLost": "เราเตอร์นี้อนุญาตให้เขียนแคชใหม่: ส่วนนำหน้าที่แคชไว้อาจสูญหาย"
+        "mayBeLost": "เราเตอร์นี้ไม่ได้ห้ามเขียนแคชใหม่: คำนำหน้าที่แคชไว้อาจหายไป"
       },
       "optimizerReason": {
         "prompt-cache": "ข้ามเพื่อรักษาแคชพรอมต์: ขั้นตอนนี้เขียนช่วงต้นของบทสนทนาใหม่",
-        "no-new-messages": "ไม่มีข้อความใหม่: ส่งทุกอย่างไปแล้ว"
+        "no-new-messages": "ไม่มีข้อความใหม่: ส่งทุกอย่างไปแล้ว",
+        "disabled": "ปิดขั้นตอนนี้อยู่",
+        "not-registered": "ไม่มีตัวปรับแต่งนี้ในเวอร์ชันนี้",
+        "unsupported-request": "คำขอนี้ไม่มีสิ่งที่ขั้นตอนนี้ทำงานได้",
+        "safety-gate": "ผลลัพธ์ลบออกมากเกินไป จึงเก็บต้นฉบับไว้",
+        "invalid-result": "ผลลัพธ์ไม่ถูกต้อง จึงเก็บต้นฉบับไว้"
       },
       "promotionGuard": {
         "title": "ไม่เลื่อนไปรุ่นที่แพงกว่า",
@@ -823,6 +861,37 @@
           "abort": "หยุดที่นี่",
           "exhausted": "ไม่มีรุ่นอื่นให้ลอง"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "ใช้แล้ว",
+        "unchanged": "ไม่เปลี่ยนแปลง",
+        "skipped": "ข้ามแล้ว",
+        "rolled-back": "ย้อนกลับแล้ว"
+      },
+      "compactorOutcome": {
+        "fits": "พอดี",
+        "compacted": "บีบอัดแล้ว",
+        "target-missed": "ไม่ถึงเป้าหมาย",
+        "unchecked": "ไม่ได้ตรวจสอบ",
+        "disabled": "ปิดการตรวจสอบ",
+        "noop": "ไม่มีการเปลี่ยนแปลง",
+        "skipped-class": "ข้ามเพราะระดับ",
+        "failed": "ล้มเหลว",
+        "applied": "ใช้แล้ว",
+        "skipped": "ข้ามแล้ว"
+      },
+      "compactorReason": {
+        "last-candidate": "ไม่มีตัวเลือกเหลือหลังจากนี้ จึงส่งคำขอตามเดิม",
+        "exceeds-context-window": "คำขอไม่พอดีกับหน้าต่างบริบทของโมเดลนี้ จึงลองตัวเลือกถัดไป",
+        "no-context-window": "โมเดลนี้ไม่ได้ประกาศหน้าต่างบริบท",
+        "over-window": "ยังเกินหน้าต่างบริบทหลังการบีบอัด",
+        "disabled": "ปิดนโยบายนี้อยู่",
+        "not-implemented": "ไม่มีนโยบายนี้ในเวอร์ชันนี้",
+        "no-gain": "ผลลัพธ์ไม่สั้นลง จึงทิ้งไป",
+        "summary-model-not-configured": "ยังไม่ได้เลือกโมเดลสรุป",
+        "summary-timeout": "โมเดลสรุปตอบไม่ทันเวลา",
+        "empty-summary": "โมเดลสรุปส่งสรุปว่างกลับมา",
+        "no-valid-splice": "ไม่สามารถใส่สรุปลงในบทสนทนาได้"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "โทเค็นเอาต์พุตต่อนาที",
       "input-tokens": "โทเค็นอินพุตต่อนาที",
       "unified-7d": "รายสัปดาห์ (7 วัน)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "จำนวนขั้นตอนที่ข้ามบนโมเดลที่มีแคชพรอมต์เพื่อปกป้องแคช: {{count}}",
+      "unavailable": "ไม่สามารถดูสถานะการปกป้องแคชได้",
+      "settingsLink": "การตั้งค่าแคชของเราเตอร์"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "ใช้โมเดลเดียวกันขณะใช้เครื่องมือ",
         "keepModelInToolLoopHint": "ขั้นตอนการใช้เครื่องมือของงานเดียวกันจะอยู่กับโมเดลเดียวในทุกโปรโตคอล จึงรักษาแคชพรอมต์ไว้ได้ ปิด: ทุกขั้นตอนจะถูกกำหนดเส้นทางใหม่",
         "keepModelInToolLoopToggle": "ใช้โมเดลเดียวกันสำหรับทุกขั้นตอนการใช้เครื่องมือของงาน",
-        "allowCacheRewrites": "อนุญาตให้เขียนส่วนบทสนทนาที่แคชไว้ใหม่",
-        "allowCacheRewritesHint": "ตัวปรับแต่ง (optimizers) และ compactor อาจเขียนส่วนของบทสนทนาที่ส่งให้ผู้ให้บริการที่มีแคชพรอมต์ไปแล้วใหม่ การเขียนใหม่ทำให้แคชใช้ไม่ได้ คำขอถัดไปจึงเสียราคาเต็มสำหรับส่วนนั้น ปิด: ส่วนนั้นจะไม่ถูกเขียนใหม่เลย ต้องมีสิทธิ์ของ optimizers",
-        "allowCacheRewritesToggle": "อนุญาตให้เขียนส่วนที่แคชใหม่",
-        "allowCacheRewritesNoPermission": "ต้องมีสิทธิ์ optimizers:manage จึงจะเปลี่ยนค่านี้ได้",
-        "allowCostlierModels": "อนุญาตโมเดลที่แพงกว่า",
-        "allowCostlierModelsHint": "เราเตอร์อาจตอบด้วยโมเดลที่แพงกว่าโมเดลที่ไคลเอนต์ขอ ปิด: จะไม่ตอบด้วยโมเดลที่แพงกว่าโมเดลที่ขอเลย",
-        "allowCostlierModelsToggle": "อนุญาตการตอบด้วยโมเดลที่แพงกว่า",
         "notificationChannels": "ช่องทางแจ้งเตือน",
         "notificationChannelsHint": "ส่งเหตุการณ์ของ router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "แจ้งเตือนหนึ่งครั้งต่อชั่วโมง UTC เมื่อโทเค็นของโมเดลโควตาเกินเกณฑ์",
         "quotaAlertToggle": "แจ้งเตือนเมื่อเกินเกณฑ์",
         "quotaAlertTokens": "โทเค็นต่อชั่วโมง",
-        "quotaAlertTokensInvalid": "ป้อนจำนวนเต็มของโทเค็นต่อชั่วโมง อย่างน้อย 1"
+        "quotaAlertTokensInvalid": "ป้อนจำนวนเต็มของโทเค็นต่อชั่วโมง อย่างน้อย 1",
+        "inhibitCacheRewrites": "ส่วนของบทสนทนาที่แคชไว้",
+        "inhibitCacheRewritesHint": "เปิด: ตัวปรับแต่งและตัวบีบอัดจะคงสิ่งที่ส่งไปแล้วไว้ตามเดิม ปิด: ตัวปรับแต่งและตัวบีบอัดอาจเขียนใหม่สิ่งที่ผู้ให้บริการที่มีแคชพรอมต์ได้รับไปแล้ว แคชที่เสียไปจะถูกคิดเงินอีกครั้งสำหรับบริบททั้งหมดที่ 1.25 เท่าของราคาอินพุต",
+        "inhibitCacheRewritesToggle": "ห้ามเขียนส่วนที่แคชไว้ใหม่",
+        "inhibitCacheRewritesNoPermission": "หากต้องการเปลี่ยนต้องมีสิทธิ์ “{{permission}}”",
+        "inhibitCostlierModels": "โมเดลที่แพงกว่า",
+        "inhibitCostlierModelsHint": "เปิด: โมเดลที่แพงกว่าที่ไคลเอนต์ขอจะถูกตัดออก รวมถึงตัวสำรอง",
+        "inhibitCostlierModelsToggle": "ห้ามให้บริการด้วยโมเดลที่แพงกว่า"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "ไม่รู้จัก",
         "accountExpires": "บัญชี: {{account}} - หมดอายุ {{expires}}",
-        "unknownError": "ข้อผิดพลาดที่ไม่รู้จัก"
+        "unknownError": "ข้อผิดพลาดที่ไม่รู้จัก",
+        "connectTitle": "เชื่อมต่อบัญชี OpenAI ของคุณ",
+        "connectDesc": "ลงชื่อเข้าใช้ด้วยบัญชี ChatGPT ที่มีการสมัครสมาชิกซึ่ง Routerly ควรใช้ ข้อมูลรับรองจะถูกเก็บไว้ในไดเรกทอรีข้อมูลของ Routerly และต่ออายุอัตโนมัติ การใช้งานจะถูกนับจากโควตาการสมัครสมาชิก ChatGPT ไม่ใช่ OpenAI API",
+        "connectButton": "เชื่อมต่อบัญชี",
+        "reconnectButton": "เชื่อมต่อบัญชีใหม่",
+        "openUrl": "เปิดหน้านี้และกรอกรหัส:",
+        "waiting": "กำลังรอการอนุญาต…",
+        "connected": "เชื่อมต่อบัญชีแล้ว",
+        "cancelLogin": "ยกเลิก",
+        "retry": "ลองอีกครั้ง",
+        "failed": "เข้าสู่ระบบ {{status}}",
+        "importTitle": "นำเข้า auth.json ของ Codex ที่มีอยู่ (ขั้นสูง)",
+        "importDesc": "ใช้ไฟล์เข้าสู่ระบบของ Codex ที่มีอยู่แล้วบนโฮสต์ของ Routerly ไฟล์จะถูกอ่านและอัปเดตในตำแหน่งเดิม ดังนั้นโปรเซส Routerly ต้องอ่านและเขียนได้ Routerly จะต่ออายุโทเค็นในไฟล์ ซึ่งอาจทำให้แอป Codex ที่ใช้ไฟล์เดียวกันออกจากระบบ"
       },
       "errors": {
         "notFound": "ไม่พบการเชื่อมต่อ",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "เซสชันใดก็ได้",
         "endUserPlaceholder": "ผู้ใช้ปลายทางคนใดก็ได้",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "คำขอเสริม",
+        "workOnly": "เฉพาะงาน",
+        "accessoryOnly": "เฉพาะคำขอเสริม",
+        "cacheSwitch": "เปลี่ยนโมเดล",
+        "cacheSwitchOn": "เฉพาะการเปลี่ยนโมเดล"
       },
       "caller": {
         "all": "ทั้งหมด",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "การเรียกโมเดลที่ Routerly ทำเพื่อตัดสินใจการกำหนดเส้นทาง ไม่ใช่คำขอที่ถูกกำหนดเส้นทางแล้ว",
         "guardrailCalls": "การโทรป้องกัน",
         "blockedCalls": "การโทรถูกบล็อก",
-        "errors": "ข้อผิดพลาด"
+        "errors": "ข้อผิดพลาด",
+        "cacheSwitch": "การเปลี่ยนโมเดล",
+        "cacheSwitchRewritten": "เขียนใหม่ในแคช {{tokens}} โทเคน"
       },
       "table": {
         "rank": "อันดับ",
@@ -3647,6 +3740,87 @@
         "totalRecords": "({{count}} เรกคอร์ดทั้งหมด)"
       },
       "mcpNote": "การเรียก MCP ไม่มีโทเค็นหรือค่าใช้จ่าย: ยอดรวมและกราฟครอบคลุมเฉพาะการเรียกโมเดล"
+    },
+    "record": {
+      "back": "กลับ",
+      "title": "รายละเอียดการโทร",
+      "notFoundTitle": "ไม่พบเรกคอร์ด",
+      "notFoundBody": "เรกคอร์ดการใช้งาน {{id}} ไม่สามารถโหลดได้",
+      "errors": {
+        "loadFailed": "ไม่สามารถโหลดเรกคอร์ด"
+      },
+      "sections": {
+        "tokensUnknown": "ไม่มีข้อมูล",
+        "traceLog": "บันทึกการติดตาม",
+        "compactor": "Compactor",
+        "cacheSwitch": "เปลี่ยนโมเดล",
+        "details": "รายละเอียด"
+      },
+      "fields": {
+        "recordId": "เรกคอร์ด ID",
+        "router": "เราเตอร์",
+        "token": "โทเค็น",
+        "model": "รุ่น",
+        "callType": "ประเภทการโทร",
+        "requestType": "ประเภทคำขอ",
+        "inputTokens": "โทเค็นอินพุต",
+        "cacheRead": "โทเค็นที่อ่านจากแคช",
+        "cacheWrite": "โทเค็นที่เขียนลงแคช",
+        "uncachedInput": "โทเค็นอินพุตที่อยู่นอกแคช",
+        "outputTokens": "โทเค็นเอาต์พุต",
+        "totalTokens": "โทเค็นทั้งหมด",
+        "costUsd": "ต้นทุน (USD)",
+        "costUnknown": "ไม่รู้จัก",
+        "latency": "ความล่าช้า",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "ผลลัพธ์",
+        "timestamp": "ประทับเวลา",
+        "guardrailTriggered": "ป้องกันท่าที",
+        "blockedBy": "ถูกบล็อกโดย",
+        "piiRedacted": "PII แก้ไข",
+        "sessionId": "รหัสเซสชัน",
+        "endUser": "ผู้ใช้ปลายทาง",
+        "tags": "Tags",
+        "auxiliary": "คำขอเสริม"
+      },
+      "errorMessage": "ข้อความข้อผิดพลาด",
+      "eventCount": "{{count}} เหตุการณ์",
+      "eventCount_other": "{{count}} เหตุการณ์",
+      "noTrace": "ไม่มีการติดตามที่มี ข้อมูลการติดตามจะถูกจับสำหรับการโทรใหม่เท่านั้น",
+      "compactor": {
+        "outcome": "ผลลัพธ์",
+        "model": "โมเดล",
+        "window": "หน้าต่างบริบท",
+        "target": "เป้าหมาย",
+        "tokens": "โทเค็นก่อน → หลัง",
+        "cacheRewrite": "การเขียนแคชใหม่",
+        "step": "ขั้นตอน",
+        "noSteps": "ไม่พบขั้นตอนการบีบอัดใดๆ",
+        "summaryModel": "โมเดลสรุป",
+        "summaryCost": "ต้นทุนสรุป",
+        "summaryCached": "แคชไว้"
+      },
+      "cacheSwitch": {
+        "from": "โมเดลก่อนหน้า",
+        "context": "บริบทที่แคชไว้ก่อนหน้า",
+        "rewritten": "โทเคนที่เขียนใหม่",
+        "cost": "ค่าใช้จ่ายของการเปลี่ยน",
+        "reason": "เหตุผล",
+        "reasonModelChange": "บทสนทนาย้ายไปยังโมเดลอื่นภายในอายุของแคช",
+        "unknown": "ไม่มีข้อมูล"
+      },
+      "noPermission": "คุณไม่มีสิทธิ์ดูการเรียก"
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "ตัวจำแนก",
+        "title": "ชื่อเรื่อง",
+        "summary": "สรุป",
+        "other": "อื่น ๆ"
+      },
+      "badge": "เสริม: {{kind}}",
+      "badgeHint": "งานเบ็ดเตล็ดที่ไคลเอนต์เขียนโค้ดส่งควบคู่กับงานของคุณ"
     },
     "quota": {
       "title": "การใช้โมเดลโควตา",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "ไม่ทราบปริมาณการใช้ การเรียกที่ใช้โมเดลหรือการเชื่อมต่อที่ถูกลบ: {{count}}"
     },
-    "record": {
-      "back": "กลับ",
-      "title": "รายละเอียดการโทร",
-      "notFoundTitle": "ไม่พบเรกคอร์ด",
-      "notFoundBody": "เรกคอร์ดการใช้งาน {{id}} ไม่สามารถโหลดได้",
-      "errors": {
-        "loadFailed": "ไม่สามารถโหลดเรกคอร์ด"
+    "summary": {
+      "title": "สรุปการเรียก",
+      "rows": {
+        "request": "คำขอ",
+        "decision": "การตัดสินใจ",
+        "response": "การตอบกลับ",
+        "cost": "ต้นทุนและการประหยัด",
+        "parent": "ส่วนหนึ่งของ"
       },
-      "sections": {
-        "identity": "ข้อมูลประจำตัว",
-        "tokensUnknown": "ไม่มีข้อมูล",
-        "tokensAndCost": "โทเค็น & ต้นทุน",
-        "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
-        "traceLog": "บันทึกการติดตาม",
-        "compactor": "Compactor"
+      "notRecorded": "ไม่ได้บันทึก",
+      "askedFor": "ที่ขอ",
+      "askedNone": "ไม่ได้ขอโมเดล",
+      "auto": "เราเตอร์เลือกโมเดล",
+      "messages": "ข้อความ",
+      "tools": "เครื่องมือ",
+      "maxOutput": "เอาต์พุตสูงสุด",
+      "thinking": "การให้เหตุผล",
+      "inputProvider": "โทเค็นอินพุต (นับโดยผู้ให้บริการ)",
+      "fromCache": "ในจำนวนนี้มาจากแคช",
+      "estimateBefore": "ค่าประมาณของ Routerly ก่อน optimizers",
+      "estimateAfterOptimizers": "ค่าประมาณของ Routerly หลัง optimizers",
+      "estimateAfterCompactor": "ค่าประมาณของ Routerly หลัง compactor",
+      "served": "ให้บริการแล้ว",
+      "differs": "แตกต่างจากโมเดลที่ขอ ({{model}})",
+      "reason": {
+        "exception": "กฎข้อยกเว้นส่งการเรียกนี้มาที่นี่",
+        "client_model_required": "ไคลเอนต์ระบุโมเดลนี้และเราเตอร์บังคับใช้",
+        "tool_loop_model_kept": "คงโมเดลของลูปเครื่องมือที่กำลังทำงานไว้",
+        "single_candidate": "โมเดลเดียวที่ตอบได้",
+        "experiment": "เลือกโดยการทดลอง",
+        "orchestrator": "เลือกโดยออร์เคสเตรเตอร์",
+        "ranking_decision_model": "เลือกโดยโมเดลตัดสินใจ",
+        "policy": "นโยบาย {{policy}} เป็นผู้ตัดสิน",
+        "tie": "นโยบายเสมอกัน เราเตอร์เป็นผู้ตัดสิน",
+        "selector": "เลือกโดยตัวเลือกโมเดล",
+        "fallback_after_error": "สำรองหลังโมเดลก่อนหน้าเกิดข้อผิดพลาด",
+        "not_recorded": "ไม่ได้บันทึกการตัดสินใจ (การเรียกเขียนก่อนมีร่องรอยการกำหนดเส้นทาง)"
       },
-      "fields": {
-        "recordId": "เรกคอร์ด ID",
-        "router": "เราเตอร์",
-        "token": "โทเค็น",
-        "model": "รุ่น",
-        "callType": "ประเภทการโทร",
-        "requestType": "ประเภทคำขอ",
-        "inputTokens": "โทเค็นอินพุต",
-        "outputTokens": "โทเค็นเอาต์พุต",
-        "totalTokens": "โทเค็นทั้งหมด",
-        "costUsd": "ต้นทุน (USD)",
-        "costUnknown": "ไม่รู้จัก",
-        "latency": "ความล่าช้า",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "ผลลัพธ์",
-        "timestamp": "ประทับเวลา",
-        "guardrailTriggered": "ป้องกันท่าที",
-        "blockedBy": "ถูกบล็อกโดย",
-        "piiRedacted": "PII แก้ไข",
-        "sessionId": "รหัสเซสชัน",
-        "endUser": "ผู้ใช้ปลายทาง",
-        "tags": "Tags",
-        "routedBy": "กำหนดเส้นทางโดย"
+      "attempts": "ความพยายาม",
+      "tie": "โมเดลที่เสมอกัน",
+      "applied": "การตั้งค่าของการเรียก",
+      "toolCalls": "การเรียกเครื่องมือ",
+      "stopReason": "เหตุผลที่หยุด",
+      "providerTime": "เวลาของผู้ให้บริการ",
+      "routingTime": "เวลากำหนดเส้นทาง (รวม)",
+      "subscription": "การสมัครสมาชิก: จ่ายด้วยโควตา ไม่มีราคาต่อการเรียก",
+      "costUnknown": "ไม่มีข้อมูลต้นทุน",
+      "routingCost": "การกำหนดเส้นทาง {{cost}}",
+      "quotaAfter": "โควตาหลังการเรียก (ทั้งบัญชี)",
+      "resets": "รีเซ็ต {{at}}",
+      "optimizersSaved": "ประหยัดโดย optimizers (ประมาณ)",
+      "optimizersCost": "ต้นทุนที่ประหยัดโดย optimizers (ประมาณ)",
+      "tokens": "โทเค็น",
+      "compactorSaved": "ประหยัดโดย compactor (ประมาณ)",
+      "compactorWindow": "หน้าต่างของ compactor",
+      "compactorWindowOf": "{{model}}, {{window}} โทเค็น",
+      "compactorSummaryCost": "ต้นทุนสรุปของ compactor",
+      "cacheRead": "อ่านจากแคช",
+      "cacheSaved": "ประหยัดโดยแคช (ประมาณ)",
+      "comparisonTitle": "เทียบกับโมเดลที่ขอ",
+      "comparison": "โทเค็นเท่าเดิมในราคาของ {{model}} (ประมาณ): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "น้อยกว่า",
+      "dearer": "มากกว่า",
+      "gap": {
+        "auto": "เราเตอร์เลือกโมเดล ไม่มีอะไรให้เปรียบเทียบ",
+        "same_model": "โมเดลที่ขอเป็นผู้ตอบ",
+        "subscription": "การเรียกแบบสมัครสมาชิกไม่มีราคาให้เปรียบเทียบ",
+        "cost_unknown": "ไม่ทราบต้นทุนของการเรียกนี้",
+        "tokens_unknown": "ผู้ให้บริการไม่ได้ให้จำนวนโทเค็น",
+        "not_answered": "การเรียกไม่ได้รับคำตอบ",
+        "requested_model_unknown": "โมเดลที่ขอไม่อยู่ในแคตตาล็อก",
+        "requested_model_unpriced": "โมเดลที่ขอไม่มีราคา",
+        "not_comparable": "สองโมเดลเปรียบเทียบกันไม่ได้"
       },
-      "errorMessage": "ข้อความข้อผิดพลาด",
-      "eventCount": "{{count}} เหตุการณ์",
-      "eventCount_other": "{{count}} เหตุการณ์",
-      "noTrace": "ไม่มีการติดตามที่มี ข้อมูลการติดตามจะถูกจับสำหรับการโทรใหม่เท่านั้น",
-      "routedByException": "ข้อยกเว้น passthrough",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "หน้าต่างบริบท",
-        "target": "Target",
-        "tokens": "โทเค็นก่อน → หลัง",
-        "cacheRewrite": "การเขียนแคชใหม่",
-        "step": "Step",
-        "noSteps": "ไม่พบขั้นตอนการบีบอัดใดๆ",
-        "summaryModel": "โมเดลสรุป",
-        "summaryCost": "ต้นทุนสรุป",
-        "summaryCached": "cached"
+      "ownCall": "การเรียกที่ Routerly ทำเองสำหรับคำขอของไคลเอนต์",
+      "openRequest": "เปิดคำขอ",
+      "routingCalls": {
+        "purpose": "การเรียกกำหนดเส้นทาง",
+        "tokens": "โทเค็น เข้า / ออก",
+        "cost": "ต้นทุน"
+      },
+      "stopReasons": {
+        "stop": "เสร็จสิ้น",
+        "end_turn": "เสร็จสิ้น",
+        "tool_calls": "เรียกเครื่องมือ",
+        "tool_use": "เรียกเครื่องมือ",
+        "max_tokens": "ถึงขีดจำกัดเอาต์พุต",
+        "length": "ถึงขีดจำกัดเอาต์พุต",
+        "content_filter": "ตัวกรองเนื้อหาหยุดไว้",
+        "refusal": "ถูกปฏิเสธ",
+        "stop_sequence": "ถึงลำดับหยุด"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "เกตเวย์",
       "anonymous": "ไม่ระบุตัวตน",
       "byUser": "โทเค็นส่วนตัว",
+      "cacheSwitch": "เปลี่ยนโมเดล",
+      "cacheSwitchHint": "การเรียกนี้ย้ายบทสนทนาไปยังโมเดลอื่น: บริบทที่แคชไว้บน {{model}} ถูกเขียนใหม่",
       "quotaFallback": "สลับไปใช้โควตา"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "เก็บค่าของไคลเอนต์",
       "unsupported": "ไม่รองรับโดยโมเดล",
-      "invalid": "ค่าที่ไม่ถูกต้อง"
+      "invalid": "ค่าที่ไม่ถูกต้อง",
+      "tools_unsupported": "โมเดลไม่รับ effort เมื่อใช้เครื่องมือ"
     },
     "trace": {
       "title": "การตั้งค่าการเรียก",
@@ -4347,7 +4557,8 @@
       "no": "ไม่",
       "policyStatus": {
         "failed": "ล้มเหลว",
-        "timeout": "หมดเวลา"
+        "timeout": "หมดเวลา",
+        "skipped": "ข้าม (คำขอเสริม)"
       },
       "policyWeight": "น้ำหนัก {{weight}}",
       "fallback": "ไม่มีนโยบายตอบ: ใช้ระดับโทเคนนำเข้า",

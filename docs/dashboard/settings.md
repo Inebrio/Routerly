@@ -353,7 +353,7 @@ All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) 
 | Metric | Type | Dimensions | Description |
 |--------|------|-----------|-------------|
 | `routerly_requests_total` | Counter | router, model | Total request count by router and model |
-| `routerly_tokens_total` | Counter | type (input/output), router, model | Total tokens consumed |
+| `routerly_tokens_total` | Counter | type (input/output/cached/cache_write), router, model | Total tokens consumed; `cached` (cache reads) and `cache_write` are parts of `input`, present only where the provider reported them |
 | `routerly_cost_usd_total` | Gauge | router, model | Estimated USD cost by router and model |
 | `routerly_request_duration_p50_ms` | Gauge | router | Median request latency per router |
 | `routerly_request_duration_p95_ms` | Gauge | router | 95th percentile latency per router |

@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} 件の価格不明の呼び出しは含まれていません",
       "tokensUnknown_one": "トークン数のない呼び出し {{count}} 件は含まれていません",
       "tokensUnknown_other": "トークン数のない呼び出し {{count}} 件は含まれていません",
+      "cacheLine": "キャッシュ: 読み取り {{read}}・書き込み {{written}}・キャッシュ外 {{uncached}}",
+      "cacheUnknown_one": "キャッシュ情報のない呼び出し {{count}} 件",
+      "cacheUnknown_other": "キャッシュ情報のない呼び出し {{count}} 件",
       "unknownCost": "これらの呼び出しの価格は不明です",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
@@ -202,7 +205,7 @@
         "tail-only": "新しいメッセージのみ",
         "moves-prefix": "プレフィックスを変える"
       },
-      "cacheHint": "プロンプトキャッシュのあるモデルでは、ルーターがキャッシュの書き換えを許可しない限り、プレフィックスを変えるステップはスキップされます。"
+      "cacheHint": "プロンプトキャッシュ対応モデルでは、ルーターがキャッシュの書き換えを禁止している場合、プレフィックスをずらすステップはスキップされます。"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -212,6 +215,9 @@
       "removeIntent": "インテントを削除",
       "removeExample": "例を削除",
       "routingModels": "ルーティングモデル",
+      "llmReservesHint": "最初のモデルがメインです。残りは予備で、メインが失敗した場合、使えない応答を返した場合、または遅すぎる場合に順番に試されます。",
+      "llmInherited": "モデルと予備はルーターから引き継がれています。このポリシーに設定するには、ここでリストを変更してください。",
+      "llmTimeoutRange": "500〜120000 の整数（ミリ秒）を入力してください。",
       "embeddingModels": "埋め込みモデル",
       "maxCompletionTokens": "最大補完トークン",
       "maxPromptChars": "最大プロンプト文字数",
@@ -487,15 +493,15 @@
         "oauthTokenLabel": "サブスクリプションOAuthトークン",
         "authFilePathLabel": "認証ファイルパス",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
-        "authFilePathPlaceholder": "~/.codex/auth.json(デフォルト)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Claude Pro/Maxサブスクリプションを使用してください。",
         "anthropicRunCommandStep": "このコマンドを実行して、出力されたトークンをコピーしてください:",
         "anthropicPasteTokenStep": "下記の<em>サブスクリプションOAuthトークン</em>フィールドにトークンをペーストしてください。",
         "termsNote": "期限切れの場合は再生成してください。ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
         "openaiTitle": "Codexアプリを使用してChatGPT Plus/Proサブスクリプションを使用してください。",
         "openaiLoginStep": "ChatGPT Plus/Proアカウントを使用してCodexデスクトップアプリにログインします。",
-        "openaiAutoRefreshStep": "Routerlyは<code>~/.codex/auth.json</code>からアクセストークンを読み取り、自動的に更新します。手動でコピー/ペーストする必要はありません。",
-        "openaiAuthFilePathStep": "<em>認証ファイルパス</em>フィールドを空白のままにしてデフォルトを使用するか、Codexアプリが認証を別の場所に保存する場合はカスタムパスを入力してください。",
+        "openaiAutoRefreshStep": "接続ページからアカウントを接続します。Routerly はログインをデータディレクトリに保存し、自動で更新します。または、パスを指定して Codex の <code>auth.json</code> をインポートできます。",
+        "openaiAuthFilePathStep": "Routerly のホストにある既存の Codex ログインファイルの <em>認証ファイルパス</em> を入力してインポートします。",
         "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
         "tokenWhitespace": "トークンの中に空白または改行があります。それらを除いて、トークン全体を貼り付け直してください。"
       },
@@ -558,7 +564,25 @@
         "model": "モデル",
         "steps": "ステップ",
         "saved": "節約",
-        "checks": "チェック"
+        "checks": "チェック",
+        "rules": "ルール",
+        "triggered": "発動",
+        "injected": "挿入",
+        "blockedBy": "ブロック元",
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "status": {
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了",
+          "ok": "OK"
+        },
+        "unknown": "不明",
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "applied": "適用",
+        "rolledBack": "ロールバック",
+        "skipped": "スキップ"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -573,22 +597,11 @@
       "cacheHit": "キャッシュヒット",
       "ttlExtended": "TTL拡張",
       "model": "モデル",
-      "resolvedModel": "解決先",
       "similarity": "類似度",
       "embedding": "埋め込み",
       "cacheMiss": "キャッシュミス",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
-      "toolLoop": {
-        "task": "タスクのフィンガープリント",
-        "kept": "このステップは {{model}} のままです。",
-        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
-        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
-        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
-        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
-        "failedError": "{{model}} がエラーを返しました。",
-        "failedBudget": "{{model}} は予算を超えています。"
-      },
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "policyScores": "ポリシースコア",
       "weight": "重み{{value}}",
@@ -639,17 +652,17 @@
       "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "コンパクター {{id}}",
+        "model": "モデル",
+        "window": "ウィンドウ",
+        "target": "目標",
+        "estimated": "推定",
         "triggerTokens": "実行しきい値（トークン）",
         "cacheRewrite": "キャッシュの書き換え",
         "thinkingStripped": "思考が除去されました",
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
-        "cached": "cached"
+        "cached": "キャッシュ"
       },
       "piiMasked": "PII マスク済み (可逆)",
       "rewrite": {
@@ -665,7 +678,6 @@
         "messages": "メッセージ",
         "maxTokens": "最大トークン",
         "temperature": "温度",
-        "cachedTokens": "キャッシュ済みトークン",
         "inputCost": "入力コスト",
         "outputCost": "出力コスト",
         "inputPerMillion": "100万あたりの入力価格",
@@ -721,13 +733,6 @@
         "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
-      "compat": {
-        "title": "推論をオフにしました",
-        "reason": {
-          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
-          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
-        }
-      },
       "quota": {
         "sourceMeasured": "Routerly による測定",
         "demotesTitle": "最後に移動したモデル",
@@ -776,11 +781,39 @@
           "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
         }
       },
+      "llmPolicy": {
+        "decidedBy": "判断したモデル",
+        "unavailable": "使える回答を返したルーティングモデルがなく、ポリシーは動作しませんでした。"
+      },
       "panel": {
         "routerRequest": "ルーターへのリクエスト",
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "auxiliary": {
+        "title": "付随リクエスト",
+        "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
+        "bySignature": "システムプロンプトの冒頭で認識しました。",
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
+      },
+      "resolvedModel": "解決先",
+      "toolLoop": {
+        "task": "タスクのフィンガープリント",
+        "kept": "このステップは {{model}} のままです。",
+        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
+        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
+        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
+        "failedError": "{{model}} がエラーを返しました。",
+        "failedBudget": "{{model}} は予算を超えています。"
+      },
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
       },
       "optimizerCache": {
         "title": "プロンプトキャッシュ",
@@ -790,11 +823,16 @@
         },
         "reused": "以前と同じ内容で送信したメッセージ",
         "fresh": "新しいメッセージ",
-        "mayBeLost": "このルーターはキャッシュの書き換えを許可しています。キャッシュ済みのプレフィックスが失われる可能性があります。"
+        "mayBeLost": "このルーターはキャッシュの書き換えを禁止していません。キャッシュ済みのプレフィックスが失われる可能性があります。"
       },
       "optimizerReason": {
         "prompt-cache": "プロンプトキャッシュを保つためにスキップしました。このステップは会話の冒頭を書き換えます。",
-        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。"
+        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。",
+        "disabled": "ステップはオフです。",
+        "not-registered": "このオプティマイザーはこのバージョンでは使用できません。",
+        "unsupported-request": "このリクエストには、このステップが処理できる内容がありません。",
+        "safety-gate": "結果の削除が多すぎるため、元の内容を保持しました。",
+        "invalid-result": "結果が無効なため、元の内容を保持しました。"
       },
       "promotionGuard": {
         "title": "格上げなし",
@@ -823,6 +861,37 @@
           "abort": "ここで停止",
           "exhausted": "試せるモデルは他にありません"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "適用",
+        "unchanged": "変更なし",
+        "skipped": "スキップ",
+        "rolled-back": "ロールバック"
+      },
+      "compactorOutcome": {
+        "fits": "収まる",
+        "compacted": "圧縮済み",
+        "target-missed": "目標未達",
+        "unchecked": "未確認",
+        "disabled": "確認オフ",
+        "noop": "変更なし",
+        "skipped-class": "クラスによりスキップ",
+        "failed": "失敗",
+        "applied": "適用",
+        "skipped": "スキップ"
+      },
+      "compactorReason": {
+        "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
+        "exceeds-context-window": "リクエストがこのモデルのコンテキストウィンドウに収まらないため、次の候補を試します。",
+        "no-context-window": "このモデルのコンテキストウィンドウは宣言されていません。",
+        "over-window": "圧縮後もコンテキストウィンドウを超えています。",
+        "disabled": "ポリシーはオフです。",
+        "not-implemented": "このポリシーはこのバージョンでは使用できません。",
+        "no-gain": "結果が短くならなかったため、破棄しました。",
+        "summary-model-not-configured": "要約モデルが選択されていません。",
+        "summary-timeout": "要約モデルが時間内に応答しませんでした。",
+        "empty-summary": "要約モデルが空の要約を返しました。",
+        "no-valid-splice": "要約を会話に挿入できませんでした。"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +981,11 @@
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
       "unified-7d": "週次（7日間）"
+    },
+    "cacheProtection": {
+      "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
+      "unavailable": "キャッシュ保護の状態を取得できません。",
+      "settingsLink": "ルーターのキャッシュ設定"
     }
   },
   "profile": {
@@ -2034,13 +2108,6 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
-        "allowCacheRewrites": "会話のキャッシュ済み部分の書き換えを許可",
-        "allowCacheRewritesHint": "オプティマイザーとコンパクターは、プロンプトキャッシュ付きのプロバイダーにすでに送信された会話の部分を書き換えることがあります。書き換えるとキャッシュが失われるため、次のリクエストではその部分も全額課金されます。オフ: その部分は決して書き換えられません。オプティマイザーの権限が必要です。",
-        "allowCacheRewritesToggle": "キャッシュ済み部分の書き換えを許可",
-        "allowCacheRewritesNoPermission": "この設定を変更するには optimizers:manage 権限が必要です。",
-        "allowCostlierModels": "より高価なモデルを許可",
-        "allowCostlierModelsHint": "ルーターは、クライアントが要求したモデルより高価なモデルで応答することがあります。オフ: 要求されたモデルより高価なモデルで応答することはありません。",
-        "allowCostlierModelsToggle": "より高価なモデルでの応答を許可",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -2057,7 +2124,14 @@
         "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
         "quotaAlertToggle": "しきい値を超えたら通知",
         "quotaAlertTokens": "1 時間あたりのトークン",
-        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。"
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
       }
     },
     "orchestrator": {
@@ -2635,7 +2709,19 @@
       "oauth": {
         "unknown": "不明",
         "accountExpires": "アカウント: {{account}} — {{expires}}で期限切れ",
-        "unknownError": "不明なエラー"
+        "unknownError": "不明なエラー",
+        "connectTitle": "OpenAI アカウントを接続",
+        "connectDesc": "Routerly が利用するサブスクリプションを持つ ChatGPT アカウントでサインインします。認証情報は Routerly のデータディレクトリに保存され、自動的に更新されます。利用量は OpenAI API ではなく ChatGPT サブスクリプションの枠から消費されます。",
+        "connectButton": "アカウントを接続",
+        "reconnectButton": "アカウントを再接続",
+        "openUrl": "このページを開き、コードを入力してください:",
+        "waiting": "認可を待っています…",
+        "connected": "アカウントを接続しました。",
+        "cancelLogin": "キャンセル",
+        "retry": "再試行",
+        "failed": "ログイン {{status}}",
+        "importTitle": "既存の Codex auth.json をインポート（上級者向け）",
+        "importDesc": "Routerly のホストに既にある Codex のログインファイルを使用します。ファイルはその場で読み込まれて更新されるため、Routerly のプロセスが読み書きできる必要があります。Routerly はファイル内のトークンを更新するため、同じファイルを使う Codex アプリがサインアウトされることがあります。"
       },
       "errors": {
         "notFound": "接続が見つかりません",
@@ -3585,7 +3671,12 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "すべてのセッション",
         "endUserPlaceholder": "すべてのエンドユーザー",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "付随リクエスト",
+        "workOnly": "作業のみ",
+        "accessoryOnly": "付随のみ",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchOn": "モデル変更のみ"
       },
       "caller": {
         "all": "すべて",
@@ -3616,7 +3707,9 @@
         "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
-        "errors": "エラー"
+        "errors": "エラー",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchRewritten": "キャッシュで書き直された {{tokens}} トークン"
       },
       "table": {
         "rank": "ランク",
@@ -3647,6 +3740,87 @@
         "totalRecords": "(合計{{count}}レコード)"
       },
       "mcpNote": "MCP 呼び出しにはトークンも費用もありません。合計とグラフはモデル呼び出しのみが対象です。"
+    },
+    "record": {
+      "back": "戻る",
+      "title": "呼び出し詳細",
+      "notFoundTitle": "レコードが見つかりません",
+      "notFoundBody": "使用状況レコード{{id}}を読み込むことができませんでした。",
+      "errors": {
+        "loadFailed": "レコードの読み込みに失敗しました"
+      },
+      "sections": {
+        "tokensUnknown": "なし",
+        "traceLog": "トレースログ",
+        "compactor": "Compactor",
+        "cacheSwitch": "モデル変更",
+        "details": "詳細"
+      },
+      "fields": {
+        "recordId": "レコードID",
+        "router": "ルーター",
+        "token": "トークン",
+        "model": "モデル",
+        "callType": "呼び出しタイプ",
+        "requestType": "リクエストタイプ",
+        "inputTokens": "入力トークン",
+        "cacheRead": "キャッシュ読み取りトークン",
+        "cacheWrite": "キャッシュ書き込みトークン",
+        "uncachedInput": "キャッシュ外の入力トークン",
+        "outputTokens": "出力トークン",
+        "totalTokens": "合計トークン",
+        "costUsd": "コスト(USD)",
+        "costUnknown": "不明",
+        "latency": "遅延",
+        "ttft": "TTFT",
+        "tokensPerSec": "トークン/秒",
+        "outcome": "結果",
+        "timestamp": "タイムスタンプ",
+        "guardrailTriggered": "ガードレールがトリガー",
+        "blockedBy": "ブロック者",
+        "piiRedacted": "PII編集",
+        "sessionId": "セッションID",
+        "endUser": "エンドユーザー",
+        "tags": "Tags",
+        "auxiliary": "付随リクエスト"
+      },
+      "errorMessage": "エラーメッセージ",
+      "eventCount": "{{count}}イベント",
+      "eventCount_other": "{{count}}イベント",
+      "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
+      "compactor": {
+        "outcome": "結果",
+        "model": "モデル",
+        "window": "コンテキストウィンドウ",
+        "target": "目標",
+        "tokens": "トークン前 → 後",
+        "cacheRewrite": "キャッシュの書き換え",
+        "step": "ステップ",
+        "noSteps": "圧縮ステップは実行されませんでした。",
+        "summaryModel": "要約モデル",
+        "summaryCost": "要約コスト",
+        "summaryCached": "キャッシュ"
+      },
+      "cacheSwitch": {
+        "from": "前のモデル",
+        "context": "変更前にキャッシュされていたコンテキスト",
+        "rewritten": "書き直されたトークン",
+        "cost": "変更のコスト",
+        "reason": "理由",
+        "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
+        "unknown": "該当なし"
+      },
+      "noPermission": "呼び出しを表示する権限がありません。"
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分類器",
+        "title": "タイトル",
+        "summary": "要約",
+        "other": "その他"
+      },
+      "badge": "付随: {{kind}}",
+      "badgeHint": "コーディングクライアントが作業の合間に送る補助的な処理"
     },
     "quota": {
       "title": "クォータモデルの消費",
@@ -3685,64 +3859,97 @@
       },
       "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
     },
-    "record": {
-      "back": "戻る",
-      "title": "呼び出し詳細",
-      "notFoundTitle": "レコードが見つかりません",
-      "notFoundBody": "使用状況レコード{{id}}を読み込むことができませんでした。",
-      "errors": {
-        "loadFailed": "レコードの読み込みに失敗しました"
+    "summary": {
+      "title": "呼び出しの概要",
+      "rows": {
+        "request": "リクエスト",
+        "decision": "判断",
+        "response": "レスポンス",
+        "cost": "コストと節約",
+        "parent": "所属"
       },
-      "sections": {
-        "identity": "ID",
-        "tokensUnknown": "なし",
-        "tokensAndCost": "トークン & コスト",
-        "performanceAndOutcome": "パフォーマンス & 結果",
-        "traceLog": "トレースログ",
-        "compactor": "Compactor"
+      "notRecorded": "未記録",
+      "askedFor": "要求",
+      "askedNone": "モデルの指定なし",
+      "auto": "ルーターがモデルを選択",
+      "messages": "メッセージ",
+      "tools": "ツール",
+      "maxOutput": "最大出力",
+      "thinking": "思考",
+      "inputProvider": "入力トークン(プロバイダー計測)",
+      "fromCache": "うちキャッシュから",
+      "estimateBefore": "optimizer 前の Routerly 推定",
+      "estimateAfterOptimizers": "optimizer 後の Routerly 推定",
+      "estimateAfterCompactor": "compactor 後の Routerly 推定",
+      "served": "提供",
+      "differs": "要求したモデル({{model}})と異なります",
+      "reason": {
+        "exception": "例外ルールによりこの呼び出しが振り分けられました",
+        "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
+        "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "single_candidate": "応答できる唯一のモデル",
+        "experiment": "実験が選択",
+        "orchestrator": "オーケストレーターが選択",
+        "ranking_decision_model": "判断モデルが選択",
+        "policy": "ポリシー {{policy}} が決定",
+        "tie": "ポリシー間で同点、ルーターが決定",
+        "selector": "モデルセレクターが選択",
+        "fallback_after_error": "前のモデルのエラー後のフォールバック",
+        "not_recorded": "判断は未記録(ルーティングトレース導入前に書かれた呼び出し)"
       },
-      "fields": {
-        "recordId": "レコードID",
-        "router": "ルーター",
-        "token": "トークン",
-        "model": "モデル",
-        "callType": "呼び出しタイプ",
-        "requestType": "リクエストタイプ",
-        "inputTokens": "入力トークン",
-        "outputTokens": "出力トークン",
-        "totalTokens": "合計トークン",
-        "costUsd": "コスト(USD)",
-        "costUnknown": "不明",
-        "latency": "遅延",
-        "ttft": "TTFT",
-        "tokensPerSec": "トークン/秒",
-        "outcome": "結果",
-        "timestamp": "タイムスタンプ",
-        "guardrailTriggered": "ガードレールがトリガー",
-        "blockedBy": "ブロック者",
-        "piiRedacted": "PII編集",
-        "sessionId": "セッションID",
-        "endUser": "エンドユーザー",
-        "tags": "Tags",
-        "routedBy": "ルーティング元"
+      "attempts": "試行回数",
+      "tie": "同点のモデル",
+      "applied": "呼び出し設定",
+      "toolCalls": "ツール呼び出し",
+      "stopReason": "停止理由",
+      "providerTime": "プロバイダー時間",
+      "routingTime": "ルーティング時間(合計)",
+      "subscription": "サブスクリプション:クォータで支払い、呼び出しごとの価格なし",
+      "costUnknown": "コストは利用できません",
+      "routingCost": "ルーティング {{cost}}",
+      "quotaAfter": "呼び出し後のクォータ(アカウント全体)",
+      "resets": "{{at}} にリセット",
+      "optimizersSaved": "optimizer の節約(推定)",
+      "optimizersCost": "optimizer のコスト節約(推定)",
+      "tokens": "トークン",
+      "compactorSaved": "compactor の節約(推定)",
+      "compactorWindow": "compactor のウィンドウ",
+      "compactorWindowOf": "{{model}}、{{window}} トークン",
+      "compactorSummaryCost": "compactor 要約のコスト",
+      "cacheRead": "キャッシュから読み取り",
+      "cacheSaved": "キャッシュの節約(推定)",
+      "comparisonTitle": "要求したモデルとの比較",
+      "comparison": "同じトークンを {{model}} の価格で(推定):{{cost}}、{{delta}}({{percent}}%)",
+      "cheaper": "少ない",
+      "dearer": "多い",
+      "gap": {
+        "auto": "ルーターがモデルを選択、比較対象なし",
+        "same_model": "要求したモデルが応答",
+        "subscription": "サブスクリプションの呼び出しには比較する価格がありません",
+        "cost_unknown": "この呼び出しのコストは不明です",
+        "tokens_unknown": "プロバイダーがトークン数を返しませんでした",
+        "not_answered": "呼び出しに応答がありませんでした",
+        "requested_model_unknown": "要求したモデルがカタログにありません",
+        "requested_model_unpriced": "要求したモデルに価格がありません",
+        "not_comparable": "2つのモデルは比較できません"
       },
-      "errorMessage": "エラーメッセージ",
-      "eventCount": "{{count}}イベント",
-      "eventCount_other": "{{count}}イベント",
-      "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "コンテキストウィンドウ",
-        "target": "Target",
-        "tokens": "トークン前 → 後",
-        "cacheRewrite": "キャッシュの書き換え",
-        "step": "Step",
-        "noSteps": "圧縮ステップは実行されませんでした。",
-        "summaryModel": "要約モデル",
-        "summaryCost": "要約コスト",
-        "summaryCached": "cached"
+      "ownCall": "クライアントのリクエストのために Routerly 自身が行った呼び出し。",
+      "openRequest": "リクエストを開く",
+      "routingCalls": {
+        "purpose": "ルーティング呼び出し",
+        "tokens": "トークン 入 / 出",
+        "cost": "コスト"
+      },
+      "stopReasons": {
+        "stop": "完了",
+        "end_turn": "完了",
+        "tool_calls": "ツールを呼び出し",
+        "tool_use": "ツールを呼び出し",
+        "max_tokens": "出力上限に到達",
+        "length": "出力上限に到達",
+        "content_filter": "コンテンツフィルターで停止",
+        "refusal": "拒否",
+        "stop_sequence": "停止シーケンスに到達"
       }
     }
   },
@@ -3786,6 +3993,8 @@
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
       "byUser": "個人トークン",
+      "cacheSwitch": "モデル変更",
+      "cacheSwitchHint": "この呼び出しで会話が別のモデルに移りました。{{model}} でキャッシュされていたコンテキストが書き直されました。",
       "quotaFallback": "クォータへのフォールバック"
     },
     "event": {
@@ -4327,7 +4536,8 @@
     "reason": {
       "client_kept": "クライアントの値を維持",
       "unsupported": "モデルでサポートされていません",
-      "invalid": "無効な値"
+      "invalid": "無効な値",
+      "tools_unsupported": "このモデルはツール使用時に effort を受け付けません"
     },
     "trace": {
       "title": "呼び出し設定",
@@ -4347,7 +4557,8 @@
       "no": "いいえ",
       "policyStatus": {
         "failed": "失敗",
-        "timeout": "タイムアウト"
+        "timeout": "タイムアウト",
+        "skipped": "スキップ（付随リクエスト）"
       },
       "policyWeight": "重み {{weight}}",
       "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",
