@@ -10,6 +10,9 @@ import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
 import { appendActivity } from '../usage/activity.js';
 import { forwardPassthroughRaw, routerPassthroughRoutes } from './router-passthrough.js';
+import { getResilienceStore, setResilienceStore } from '../resilience/index.js';
+import { InMemoryResilienceStore } from '../resilience/store.js';
+import { clearProviderQuota } from '../budget/provider-quota.js';
 import { traceModule } from '../trace/index.js';
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js';
 import { resetTraceStore } from '../trace/store.js';
@@ -39,6 +42,26 @@ async function buildApp(routers: RouterConfig[]) {
 }
 
 describe('routerPassthroughRoutes', () => {
+  it('a 429 with unified rejected headers leaves resilience and quota readings empty: the client credential is not ours (ROUT-1199)', async () => {
+    const store = new InMemoryResilienceStore();
+    setResilienceStore(store);
+    clearProviderQuota();
+    const reset = String(Math.floor(Date.now() / 1000) + 600);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"type":"error","error":{"type":"rate_limit_error","message":"x"}}', {
+      status: 429,
+      headers: { 'content-type': 'application/json', 'anthropic-ratelimit-unified-status': 'rejected', 'anthropic-ratelimit-unified-reset': reset, 'anthropic-ratelimit-unified-5h-utilization': '1', 'anthropic-ratelimit-unified-5h-reset': reset },
+    })));
+    const app = await buildApp([plainRouter]);
+    const res = await app.inject({ method: 'POST', url: '/passthrough/my-openai/v1/messages', headers: { 'x-api-key': 'k', 'content-type': 'application/json' }, payload: '{"model":"claude","max_tokens":1,"messages":[]}' });
+    await app.close();
+    expect(res.statusCode).toBe(429);
+    expect(store.snapshot().entries).toEqual([]);
+    const { getProviderQuota } = await import('../budget/provider-quota.js');
+    expect(getProviderQuota('pr-1').size).toBe(0);
+    expect(getResilienceStore()).toBe(store);
+    setResilienceStore(undefined as never);
+  });
+
   it('returns the provider error body on upstream 401 (not empty)', async () => {
     const errBody = JSON.stringify({ error: { message: 'bad key' } });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
