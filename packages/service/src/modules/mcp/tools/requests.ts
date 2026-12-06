@@ -6,7 +6,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter } from './context.js'
 /** Read tools on single requests (ROUT-1097): thin views over GET /api/usage, /api/usage/:id and /api/timeline/:id. */
 
 const LIST_FIELDS = [
-  'id', 'timestamp', 'routerId', 'modelId', 'auxiliary', 'outcome', 'errorMessage', 'inputTokens', 'outputTokens', 'uncachedInputTokens',
+  'id', 'timestamp', 'routerId', 'modelId', 'auxiliary', 'outcome', 'errorStatus', 'errorMessage', 'inputTokens', 'outputTokens', 'uncachedInputTokens',
   'tokensUnknown', 'sessionId', 'endUserId', 'tokenId', 'taskId', 'clientAborted', 'latencyMs',
 ] as const
 
@@ -32,12 +32,18 @@ export function badInstant(name: string, value: unknown): string | undefined {
   return typeof value !== 'string' || Number.isNaN(Date.parse(value)) ? `${name} must be an ISO 8601 date or date-time (UTC when it has no zone), got: ${String(value)}` : undefined
 }
 
-export const csv = (v: unknown) => (Array.isArray(v) && v.length > 0 ? v.map(String).join(',') : undefined)
+const STATUS_PROPERTY = {
+  type: 'array', items: { type: ['integer', 'string'] },
+  description: "HTTP statuses of the failed attempt (100-599), and/or 'unknown' for a failed call whose record carries no status (older records, errors without a status). Never inferred from the error text.",
+} as const
+
+// A scalar ("429", 429, "429,503") is read like the API reads it, never dropped in silence.
+export const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(String).join(',') : undefined) : v === undefined || v === null || v === '' ? undefined : String(v))
 
 export const listRequestsTool: McpToolEntry = {
   name: 'list_requests',
   description:
-    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (null: not streamed), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
+    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, errorStatus (HTTP status of a failed attempt, absent = unknown), input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (null: not streamed), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, status, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -47,6 +53,7 @@ export const listRequestsTool: McpToolEntry = {
       callType: { type: 'string', enum: ['all', ...CALL_TYPES] },
       requestType: { type: 'string', enum: ['all', ...REQUEST_TYPES] },
       outcome: { type: 'string', enum: ['all', 'success', 'error', 'blocked', 'timeout', 'budget_exceeded'], description: "'error' is any outcome that is neither success nor blocked." },
+      status: STATUS_PROPERTY,
       period: { type: 'string', enum: ['daily', 'weekly', 'monthly', 'all'], description: 'UTC calendar window. Default monthly; ignored when from or to is given.' },
       from: { type: 'string', description: 'Start of the window, ISO 8601 (e.g. 2026-12-01T10:00:00Z).' },
       to: { type: 'string', description: 'End of the window, ISO 8601.' },
@@ -77,7 +84,7 @@ export const listRequestsTool: McpToolEntry = {
     const res = await api.request('GET', '/api/usage', {
       query: {
         routerId, modelIds: csv(a['modelIds']), tokenIds: csv(a['tokenIds']),
-        callType: str('callType'), requestType: str('requestType'), outcome: str('outcome'),
+        callType: str('callType'), requestType: str('requestType'), outcome: str('outcome'), status: csv(a['status']),
         period: windowed ? 'custom' : str('period'),
         from: str('from'), to: str('to'), sessionId: str('sessionId'), endUserId: str('endUserId'),
         page: str('page'), pageSize: str('pageSize'),
@@ -89,6 +96,67 @@ export const listRequestsTool: McpToolEntry = {
     // The route clamps a page past the end to the last one: an empty page keeps a paging loop from reading it twice.
     const past = asked > body.pagination.totalPages
     return jsonResult({
+      pagination: { ...body.pagination, page: past ? asked : body.pagination.page },
+      records: past ? [] : body.records.map(requestView),
+    })
+  },
+}
+
+/**
+ * list_errors: the failed calls with their HTTP status and the count by model and status. A view over
+ * GET /api/usage?outcome=error: same scope, same filters, so it agrees with list_requests and the dashboard.
+ */
+export const listErrorsTool: McpToolEntry = {
+  name: 'list_errors',
+  description:
+    "List the failed requests (outcome error or timeout, newest first) with the model, errorStatus (HTTP status of the attempt: the provider's, or the one Routerly answered when it refused itself, e.g. 503 no model available; absent = unknown, never guessed from the text) and errorMessage, plus errorsByModel: for each model the number of errors and their split by status ('unknown' counts the failed calls without a status). A request refused before any attempt (unauthenticated, unknown router, malformed body) writes no record and is not listed. Filters: routerId, modelIds, status (e.g. [429, 503] or ['unknown']), the window (period or from/to as in list_requests), page, pageSize (max 200). Only routers this token can reach are read. Requires the 'report:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      routerId: { type: 'string', description: 'Router id or name. Absent: every router this token can reach.' },
+      modelIds: { type: 'array', items: { type: 'string' }, description: 'Models that served the calls.' },
+      status: STATUS_PROPERTY,
+      period: { type: 'string', enum: ['daily', 'weekly', 'monthly', 'all'], description: 'UTC calendar window. Default monthly; ignored when from or to is given.' },
+      from: { type: 'string', description: 'Start of the window, ISO 8601.' },
+      to: { type: 'string', description: 'End of the window, ISO 8601.' },
+      page: { type: 'integer', minimum: 1, description: 'Default 1.' },
+      pageSize: { type: 'integer', minimum: 1, maximum: 200, description: 'Default 100.' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx, api) {
+    const a = (input ?? {}) as Record<string, unknown>
+    let routerId: string | undefined
+    if (a['routerId'] !== undefined) {
+      const resolved = resolveRouter(authCtx, String(a['routerId']))
+      if ('error' in resolved) return resolved.error
+      routerId = resolved.router.id
+    }
+    const { from, to } = a
+    const bad = (from !== undefined && badInstant('from', from)) || (to !== undefined && badInstant('to', to))
+    if (bad) return errorResult(bad)
+    if (typeof from === 'string' && typeof to === 'string' && Date.parse(from) > Date.parse(to)) return errorResult('from must not be after to.')
+    const str = (k: string) => (a[k] === undefined ? undefined : String(a[k]))
+    const res = await api.request('GET', '/api/usage', {
+      query: {
+        routerId, modelIds: csv(a['modelIds']), outcome: 'error', status: csv(a['status']),
+        period: from !== undefined || to !== undefined ? 'custom' : str('period'),
+        from: str('from'), to: str('to'), page: str('page'), pageSize: str('pageSize'),
+      },
+    })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as {
+      records: Array<Record<string, unknown>>
+      byModel: Record<string, { errors: number; errorsByStatus: Record<string, number> }>
+      pagination: { page: number; totalPages: number; totalRecords: number }
+    }
+    const asked = Number(a['page'] ?? 1)
+    const past = asked > body.pagination.totalPages
+    return jsonResult({
+      errorsByModel: Object.fromEntries(Object.entries(body.byModel).map(([id, m]) => [id, { errors: m.errors, errorsByStatus: m.errorsByStatus }])),
       pagination: { ...body.pagination, page: past ? asked : body.pagination.page },
       records: past ? [] : body.records.map(requestView),
     })

@@ -3687,7 +3687,9 @@
         "workOnly": "Только работа",
         "accessoryOnly": "Только вспомогательные",
         "cacheSwitch": "Смена модели",
-        "cacheSwitchOn": "Только смены модели"
+        "cacheSwitchOn": "Только смены модели",
+        "httpStatus": "HTTP статус",
+        "httpStatusUnknown": "Неизвестно"
       },
       "caller": {
         "all": "Все",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID сессии",
         "endUser": "Конечный пользователь",
         "tags": "Tags",
-        "auxiliary": "Вспомогательный запрос"
+        "auxiliary": "Вспомогательный запрос",
+        "httpStatus": "HTTP статус",
+        "httpStatusUnknown": "Неизвестно"
       },
       "errorMessage": "Сообщение об ошибке",
       "eventCount": "{{count}} событие",

@@ -3687,7 +3687,9 @@
         "workOnly": "Endast arbete",
         "accessoryOnly": "Endast hjälpförfrågningar",
         "cacheSwitch": "Modellbyte",
-        "cacheSwitchOn": "Endast modellbyten"
+        "cacheSwitchOn": "Endast modellbyten",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Okänd"
       },
       "caller": {
         "all": "Alla",
@@ -3793,7 +3795,9 @@
         "sessionId": "Sessions-ID",
         "endUser": "Slutanvändare",
         "tags": "Tags",
-        "auxiliary": "Hjälpförfrågan"
+        "auxiliary": "Hjälpförfrågan",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Okänd"
       },
       "errorMessage": "Felmeddelande",
       "eventCount": "{{count}} händelse",

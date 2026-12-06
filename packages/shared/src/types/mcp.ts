@@ -16,6 +16,8 @@ export interface McpAuthContext {
   /** Routers the token owner may act on. Never the full router list. */
   routers: RouterConfig[];
   token: AccessToken;
+  /** How the client reached the server. Absent = http (the gateway's own process); stdio runs in a separate process whose in-memory state is empty (ROUT-1098). */
+  transport?: 'http' | 'stdio';
 }
 
 /** Result returned by an MCP tool handler. Secret-free by contract. */

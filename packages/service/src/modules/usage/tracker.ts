@@ -31,6 +31,8 @@ export interface TrackUsageParams {
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
+  /** HTTP status of the failed attempt, when known (see UsageRecord.errorStatus, ROUT-1098). */
+  errorStatus?: number;
   /** Provider refused the request for content policy (see UsageRecord.moderationRefusal). */
   moderationRefusal?: true;
   /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
@@ -165,6 +167,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.latencyMs > 0 && !params.tokensUnknown ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
+    ...(params.errorStatus !== undefined && params.outcome !== 'success' ? { errorStatus: params.errorStatus } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     ...(params.clientAborted ? { clientAborted: true as const } : {}),
     ...(params.withTools ? { withTools: true as const } : {}),

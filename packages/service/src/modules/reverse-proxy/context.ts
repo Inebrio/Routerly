@@ -145,6 +145,7 @@ export interface ProxyContext {
   withholdOriginals?: boolean
   /** Failures of every candidate this request tried, and the cooldowns that removed some (ROUT-1002); shared with orchestrator candidate views. */
   exhaustion?: ExhaustionLog
+  noModelsStatus?: number     // HTTP status answered with noModelsError: 503, or the last upstream error's (ROUT-1098)
   noModelsError?: string      // router had no available model (503 / last upstream error); usage.finalize records an 'error' row (ROUT-794)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution

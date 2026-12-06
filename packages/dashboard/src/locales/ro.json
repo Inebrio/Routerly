@@ -3687,7 +3687,9 @@
         "workOnly": "Doar lucru",
         "accessoryOnly": "Doar accesorii",
         "cacheSwitch": "Schimbare de model",
-        "cacheSwitchOn": "Doar schimbările de model"
+        "cacheSwitchOn": "Doar schimbările de model",
+        "httpStatus": "stare HTTP",
+        "httpStatusUnknown": "Necunoscut"
       },
       "caller": {
         "all": "Toate",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID sesiune",
         "endUser": "Utilizator final",
         "tags": "Tags",
-        "auxiliary": "Cerere accesorie"
+        "auxiliary": "Cerere accesorie",
+        "httpStatus": "stare HTTP",
+        "httpStatusUnknown": "Necunoscut"
       },
       "errorMessage": "Mesaj eroare",
       "eventCount": "{{count}} eveniment",

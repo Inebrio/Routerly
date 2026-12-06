@@ -3687,7 +3687,9 @@
         "workOnly": "Vain työ",
         "accessoryOnly": "Vain apupyynnöt",
         "cacheSwitch": "Mallinvaihto",
-        "cacheSwitchOn": "Vain mallinvaihdot"
+        "cacheSwitchOn": "Vain mallinvaihdot",
+        "httpStatus": "HTTP tila",
+        "httpStatusUnknown": "Tuntematon"
       },
       "caller": {
         "all": "Kaikki",
@@ -3793,7 +3795,9 @@
         "sessionId": "Istunnon tunnus",
         "endUser": "Loppukäyttäjä",
         "tags": "Tags",
-        "auxiliary": "Apupyyntö"
+        "auxiliary": "Apupyyntö",
+        "httpStatus": "HTTP tila",
+        "httpStatusUnknown": "Tuntematon"
       },
       "errorMessage": "Virheviesti",
       "eventCount": "{{count}} tapahtuma",

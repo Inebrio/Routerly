@@ -3687,7 +3687,9 @@
         "workOnly": "Yalnız iş",
         "accessoryOnly": "Yalnız köməkçi",
         "cacheSwitch": "Model dəyişikliyi",
-        "cacheSwitchOn": "Yalnız model dəyişiklikləri"
+        "cacheSwitchOn": "Yalnız model dəyişiklikləri",
+        "httpStatus": "HTTP vəziyyət",
+        "httpStatusUnknown": "Naməlum"
       },
       "caller": {
         "all": "Hamısı",
@@ -3793,7 +3795,9 @@
         "sessionId": "Sessiya ID",
         "endUser": "Son istifadəçi",
         "tags": "Tags",
-        "auxiliary": "Köməkçi sorğu"
+        "auxiliary": "Köməkçi sorğu",
+        "httpStatus": "HTTP vəziyyət",
+        "httpStatusUnknown": "Naməlum"
       },
       "errorMessage": "Xəta mesajı",
       "eventCount": "{{count}} hadisə",

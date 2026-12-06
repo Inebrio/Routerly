@@ -3687,7 +3687,9 @@
         "workOnly": "Jen práce",
         "accessoryOnly": "Jen pomocné",
         "cacheSwitch": "Změna modelu",
-        "cacheSwitchOn": "Pouze změny modelu"
+        "cacheSwitchOn": "Pouze změny modelu",
+        "httpStatus": "HTTP stav",
+        "httpStatusUnknown": "Neznámé"
       },
       "caller": {
         "all": "Vše",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID relace",
         "endUser": "Koncový uživatel",
         "tags": "Tags",
-        "auxiliary": "Pomocný požadavek"
+        "auxiliary": "Pomocný požadavek",
+        "httpStatus": "HTTP stav",
+        "httpStatusUnknown": "Neznámé"
       },
       "errorMessage": "Chybová zpráva",
       "eventCount": "{{count}} událost",

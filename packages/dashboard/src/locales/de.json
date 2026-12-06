@@ -3687,7 +3687,9 @@
         "workOnly": "Nur Arbeit",
         "accessoryOnly": "Nur Nebenanfragen",
         "cacheSwitch": "Modellwechsel",
-        "cacheSwitchOn": "Nur Modellwechsel"
+        "cacheSwitchOn": "Nur Modellwechsel",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Unbekannt"
       },
       "caller": {
         "all": "Alle",
@@ -3793,7 +3795,9 @@
         "sessionId": "Sitzungs-ID",
         "endUser": "Endbenutzer",
         "tags": "Tags",
-        "auxiliary": "Nebenanfrage"
+        "auxiliary": "Nebenanfrage",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Unbekannt"
       },
       "errorMessage": "Fehlermeldung",
       "eventCount": "{{count}} Ereignis",
