@@ -428,6 +428,47 @@ export const setRoutingModelsTool: McpToolEntry = {
 }
 
 /**
+ * set_summary_fallback_models (ROUT-1042): the ordered reserves of the compactor's LLM summary through
+ * PUT /api/routers/:id, so validation (known models, no repeats), permission and audit are the route's.
+ * It never creates a compactor and never touches the summary model itself.
+ */
+export const setSummaryFallbackModelsTool: McpToolEntry = {
+  name: 'set_summary_fallback_models',
+  description:
+    "Set the ordered reserve models of the compactor's LLM summary on a router: when the summary model fails, times out or answers nothing usable, the reserves are tried in order. summaryFallbackModelIds is the full ordered list ([] clears the reserves); the summary model itself is not changed and a value not given is kept by definition (the tool writes one field). Works on the compactor the router already has; refused when the router has no compactor, and this tool does not add one. Requires the 'router:write' permission; the compactor also requires 'optimizers:manage', and without it nothing is written.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      summaryFallbackModelIds: { type: 'array', items: { type: 'string' } },
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, summaryFallbackModelIds } = (input ?? {}) as { routerId?: string; summaryFallbackModelIds?: unknown }
+    if (summaryFallbackModelIds === undefined) {
+      return errorResult('Give summaryFallbackModelIds ([] clears the reserves). Nothing was changed.')
+    }
+    if (!Array.isArray(summaryFallbackModelIds) || summaryFallbackModelIds.some((id) => typeof id !== 'string' || id === '')) {
+      return errorResult('summaryFallbackModelIds must be a list of model ids')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const compactor = resolved.router.compactor
+    if (!compactor) return errorResult('The router has no compactor configured, and this tool does not add one. Nothing was changed.')
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, {
+      body: { compactor: { ...compactor, summaryFallbackModelIds: [...new Set(summaryFallbackModelIds as string[])] } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    const saved = (res.body as RouterConfig).compactor
+    return jsonResult({ routerId: resolved.router.id, summaryModelId: saved?.summaryModelId ?? null, summaryFallbackModelIds: saved?.summaryFallbackModelIds ?? [] })
+  },
+}
+
+/**
  * set_model_kind: sets what a model is for (ROUT-1106) through PUT /api/models/:id with `kind`, so validation
  * (conflicts, decision providers), the catalog pin, the audit and the in-use warnings are the route's own.
  */

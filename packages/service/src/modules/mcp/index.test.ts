@@ -111,6 +111,7 @@ describe('mcp module', () => {
         'set_router_cache_settings',
         'get_router_routing',
         'set_routing_models',
+        'set_summary_fallback_models',
       ].sort(),
     )
   })

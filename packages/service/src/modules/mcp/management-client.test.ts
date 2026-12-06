@@ -616,6 +616,98 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
   })
 })
 
+describe('set_summary_fallback_models (ROUT-1042)', () => {
+  const SET = 'set_summary_fallback_models'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'sum', name: 'sum', members: [], models: [], tokens: [], compactor: { enabled: true, mode: 'if-needed', targetPercent: 70, summaryModelId: 'sum/main', policies: [{ id: 'llm-summary', enabled: true }] } },
+      { id: 'nocomp', name: 'nocomp', members: [], models: [], tokens: [] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    // The route checks that summary models are in the registry: these instances make the ids below real.
+    const instances = ['sum/main', 'sum/r1', 'sum/r2'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
+    const read = (async (key: string) => key === 'routers' ? routers : key === 'instances' ? instances : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = (id: string) => routers.find((r) => r.id === id)!
+  const compactorOf = (id: string) => (stored(id) as { compactor?: Record<string, unknown> }).compactor
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it('with router:write and optimizers:manage sets the reserves, shows them on get_router_config, and audits', async () => {
+    expect(await listed('admin-cache')).toContain(SET)
+    const res = await call('admin-cache', SET, { routerId: 'sum', summaryFallbackModelIds: ['sum/r1', 'sum/r2'] })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'sum', summaryModelId: 'sum/main', summaryFallbackModelIds: ['sum/r1', 'sum/r2'] })
+    expect(compactorOf('sum')).toMatchObject({ summaryModelId: 'sum/main', summaryFallbackModelIds: ['sum/r1', 'sum/r2'], policies: [{ id: 'llm-summary', enabled: true }] })
+    // The rest of the router stays as it was.
+    expect(stored('sum')).toMatchObject({ id: 'sum', models: [], tokens: [] })
+    expect(JSON.parse((await call('admin-cache', 'get_router_config', { routerId: 'sum' })).text)).toMatchObject({ compactor: { summaryFallbackModelIds: ['sum/r1', 'sum/r2'] } })
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+    expectNoSecrets(res.text)
+  })
+
+  it('deduplicates the list, in the order given', async () => {
+    const res = await call('admin-cache', SET, { routerId: 'sum', summaryFallbackModelIds: ['sum/r2', 'sum/r1', 'sum/r2'] })
+    expect(res.isError).toBe(false)
+    expect(compactorOf('sum')).toMatchObject({ summaryFallbackModelIds: ['sum/r2', 'sum/r1'] })
+  })
+
+  it('[] clears the reserves and keeps the summary model', async () => {
+    const res = await call('admin-cache', SET, { routerId: 'sum', summaryFallbackModelIds: [] })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'sum', summaryModelId: 'sum/main', summaryFallbackModelIds: [] })
+    expect(compactorOf('sum')).toMatchObject({ summaryModelId: 'sum/main', summaryFallbackModelIds: [] })
+  })
+
+  it('without optimizers:manage the route answers 403 naming the permission, nothing written', async () => {
+    expect(await listed('admin-write')).toContain(SET)
+    const res = await call('admin-write', SET, { routerId: 'sum', summaryFallbackModelIds: ['sum/r1'] })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('403')
+    expect(res.text).toContain('optimizers:manage')
+    untouched()
+  })
+
+  it.each(['admin', 'admin-read', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'sum', summaryFallbackModelIds: ['sum/r1'] })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'sum' }, 'Nothing was changed'],
+    [{ routerId: 'sum', summaryFallbackModelIds: 'x' }, 'summaryFallbackModelIds'],
+    [{ routerId: 'sum', summaryFallbackModelIds: [''] }, 'summaryFallbackModelIds'],
+    [{ routerId: 'nocomp', summaryFallbackModelIds: ['sum/r1'] }, 'no compactor'],
+    [{ routerId: 'ghost', summaryFallbackModelIds: ['sum/r1'] }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-cache', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'sum', summaryFallbackModelIds: ['unknown/model'] }, 'unknown model'],
+    [{ routerId: 'sum', summaryFallbackModelIds: ['sum/main'] }, 'must not repeat'],
+  ])('the route refuses %j with its own error, nothing written', async (args, text) => {
+    const res = await call('admin-cache', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('400')
+    expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
 describe('list_requests and get_request (ROUT-1097)', () => {
   const iso = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 1, h, m)).toISOString()
   const TRACE = [
