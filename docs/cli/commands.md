@@ -1142,6 +1142,14 @@ routerly report call-config <usage-id> [--json]
 
 Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`). When the provider compat rules turned thinking off for the call (ROUT-1057), each decision is printed first, one line with the model and the reason: a tool-call turn came back without its reasoning, or the provider refused the request about `reasoning_content` and was retried once. `--json` adds a `compat` array with the same decisions.
 
+#### `routerly report call <id>`
+
+```
+routerly report call <id> [--json]
+```
+
+Summarizes one call (record id or trace id; needs `report:read`) in four sections: **Request** (model asked or automatic, messages, tools, input tokens counted by the provider, Routerly's estimates before and after optimizers and compactor, effort and output limit asked), **Decision** (served model, whether the router changed it, the reason code and the deciding policy, tier, settings applied and skipped), **Response** (outcome, output tokens, stop reason, tool calls, provider time, routing time) and **Cost** (cost, or `Subscription: paid by quota` with the quota readings, never `$0`; optimizer and compactor savings with their percentage; cache; comparison with the requested model, or why it is not available; the routing calls with purpose, model, tokens, cost and policy weight). A routing, guardrail, judge or compaction call describes only itself and names the client request it belongs to. Unknown values print `n/a` or `unknown`. `--json` prints the summary computed by the service, the same as `summary` in `GET /api/usage/:id`.
+
 #### `routerly report tool-loop <id>`
 
 ```
@@ -3541,6 +3549,8 @@ routerly mcp tools
 │ route_preview                      │ read  │ routing.router         │ router:read        │ any         │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ get_usage_summary                  │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_call                           │ read  │ usage.tracker          │ report:read        │ any         │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ get_budget_status                  │ read  │ cost.budget            │ report:read        │ any         │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

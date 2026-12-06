@@ -1,9 +1,10 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
+import { callSummaryLines } from '../lib/call-summary.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
@@ -741,6 +742,27 @@ Examples:
         }
         for (const line of callConfigTraceLines(entry.details)) console.log(line);
         if (rec.callConfig) console.log(`Sent to the model: ${appliedCallConfigText(rec.callConfig)}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  // ── report call ── (ROUT-1103)
+  cmd.command('call <id>')
+    .description('Summarize one call: what was asked, what was chosen and why, how it went and what it cost (record id or trace id; needs report:read)')
+    .option('--json', 'Output the summary computed by the service as JSON')
+    .addHelpText('after', `
+Examples:
+  routerly report call 3f2b1c4d-...
+  routerly report call 3f2b1c4d-... --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const rec = await api<{ summary?: CallSummary }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
+        if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
+        for (const line of callSummaryLines(rec.summary)) console.log(line);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

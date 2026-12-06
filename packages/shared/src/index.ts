@@ -188,6 +188,8 @@ export {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729)
+export { CALL_DECISION_REASONS } from './types/call-summary.js';
+export type { CallSummary, CallDecisionReason, CallSummaryGap, CallSummaryRoutingCall } from './types/call-summary.js';
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
 export {

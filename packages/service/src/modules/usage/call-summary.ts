@@ -1,0 +1,212 @@
+/**
+ * Summary of one call (ROUT-1103): what was asked, what was chosen and why, how it went and what it cost.
+ *
+ * One calculation for every surface (API, MCP, CLI, dashboard), derived on read from the usage record, its trace and
+ * the records that share its traceId; never stored. Aggregates come from `buildRecap` and the cost comparisons from
+ * `computeSavings`: there is no second formula. It returns codes and numbers, not sentences. What the record or the
+ * trace does not carry stays unknown (absent or null), never 0.
+ */
+import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutingCall, ModelConfig, RoutingPurpose, TraceEntry, UsageRecord } from '@routerly/shared';
+import { buildRecap } from '../trace/recap.js';
+import { computeSavings } from './savings.js';
+
+type Details = Record<string, unknown>;
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+const list = (v: unknown): Details[] => (Array.isArray(v) ? v.filter((x): x is Details => !!x && typeof x === 'object') : []);
+const round = (n: number, digits = 1): number => +n.toFixed(digits);
+
+/** Routing policy that corresponds to the purpose of a routing call; the others have no weight in `router:recap`. */
+const POLICY_OF_PURPOSE: Partial<Record<RoutingPurpose, string>> = { llm: 'llm', 'semantic-intent': 'semantic-intent', decision: 'decision' };
+
+/**
+ * The policy whose weighted advantage for the served model over the second best is the largest, from the same
+ * numbers `router:recap` carries (weight x score difference). No threshold: it is the largest positive advantage.
+ */
+function decisivePolicy(recap: Details | undefined, served: string): { type: string; weight: number; advantage: number } | undefined {
+  let best: { type: string; weight: number; advantage: number } | undefined;
+  for (const p of list(recap?.policies)) {
+    const weight = num(p.weight);
+    const scores = list(p.scores);
+    const own = num(scores.find((s) => s.model === served)?.point);
+    const others = scores.filter((s) => s.model !== served).map((s) => num(s.point)).filter((x): x is number => x !== undefined);
+    if (weight === undefined || own === undefined || others.length === 0) continue;
+    const advantage = weight * (own - Math.max(...others));
+    if (advantage > 0 && (!best || advantage > best.advantage)) best = { type: str(p.type) ?? 'unknown', weight, advantage: round(advantage, 4) };
+  }
+  return best;
+}
+
+function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefined, result: Details | undefined, attempts: Details[], tie: string[]): CallDecisionReason {
+  const first = str(attempts[0]?.modelId);
+  if (attempts.length > 1 && first !== undefined && first !== r.modelId) return 'fallback_after_error';
+  if (r.routedBy === 'exception') return 'exception';
+  if (r.experimentId) return 'experiment';
+  const note = str(result?.note);
+  if (note === 'client_model_required' || note === 'tool_loop_model_kept') return note;
+  if (note === 'single_candidate_bypass') return 'single_candidate';
+  if (recap) {
+    if (recap.decision !== undefined) return 'ranking_decision_model';
+    if (decisivePolicy(recap, r.modelId)) return 'policy';
+    return tie.includes(r.modelId) ? 'tie' : 'selector';
+  }
+  return r.orchestratorId && trace.length > 0 ? 'orchestrator' : 'not_recorded';
+}
+
+/** Routerly's own calls cost 0 when the trace shows none; with no trace there is nothing to say. */
+const overheadCost = (overhead: unknown, hasTrace: boolean): number | null =>
+  overhead ? ((overhead as { costUsd: number | null }).costUsd) : hasTrace ? 0 : null;
+
+const sumKnown = (values: Array<number | null>): number | null =>
+  values.some((v) => v === null) ? null : values.reduce<number>((t, v) => t + (v ?? 0), 0);
+
+function routingCall(c: UsageRecord, recap: Details | undefined): CallSummaryRoutingCall {
+  const type = c.purpose ? POLICY_OF_PURPOSE[c.purpose] : undefined;
+  const policy = type ? list(recap?.policies).find((p) => p.type === type) : undefined;
+  return {
+    recordId: c.id,
+    purpose: c.purpose ?? null,
+    modelId: c.modelId,
+    inputTokens: c.tokensUnknown ? null : c.inputTokens,
+    outputTokens: c.tokensUnknown ? null : c.outputTokens,
+    costUsd: c.cost,
+    latencyMs: c.latencyMs,
+    outcome: c.outcome,
+    policyWeight: num(policy?.weight) ?? null,
+  };
+}
+
+function comparison(r: UsageRecord, requested: string | undefined, models: ModelConfig[]): NonNullable<CallSummary['cost']['comparison']> {
+  const gap = (g: CallSummaryGap) => ({ gap: g });
+  if (requested === undefined) return gap('auto');
+  if (requested === r.modelId) return gap('same_model');
+  if (r.billing === 'subscription') return gap('subscription');
+  if (r.outcome !== 'success') return gap('not_answered');
+  if (r.tokensUnknown) return gap('tokens_unknown');
+  if (r.cost === null) return gap('cost_unknown');
+  const model = models.find((m) => m.id === requested);
+  if (!model) return gap('requested_model_unknown');
+  if (!model.cost) return gap('requested_model_unpriced');
+  const base = computeSavings([r], models, [requested]).baselines[0];
+  if (!base) return gap('not_comparable');
+  return { modelId: requested, costUsd: base.cost, deltaUsd: base.costDelta, deltaPercent: base.costDeltaPercent };
+}
+
+export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], models: ModelConfig[]): CallSummary {
+  const callType = record.callType ?? 'completion';
+  const own = siblings.filter((s) => s.id !== record.id && s.traceId !== undefined && s.traceId === record.traceId);
+  const base = { recordId: record.id, ...(record.traceId ? { traceId: record.traceId } : {}), callType, ...(record.purpose ? { purpose: record.purpose } : {}) };
+  const tokens = (n: number): number | null => (record.tokensUnknown ? null : n);
+  const subscription = record.billing === 'subscription';
+
+  if (callType !== 'completion') {
+    const parent = own.find((s) => (s.callType ?? 'completion') === 'completion');
+    return {
+      ...base,
+      ...(record.traceId ? { parent: { traceId: record.traceId, recordId: parent?.id ?? null } } : {}),
+      response: {
+        outcome: record.outcome, ...(record.errorMessage ? { error: record.errorMessage } : {}),
+        outputTokens: tokens(record.outputTokens), providerMs: record.latencyMs, routingMs: null, modelId: record.modelId,
+      },
+      cost: {
+        billing: subscription ? 'subscription' : 'pay_per_use', costUsd: subscription ? null : record.cost,
+        ...(record.quota ? { quota: record.quota } : {}),
+        routing: { calls: [], costUsd: null },
+      },
+    };
+  }
+
+  const trace = record.trace ?? [];
+  const at = (message: string): Details | undefined => trace.filter((e) => e.message === message).at(-1)?.details;
+  const received = at('request:received');
+  const intake = at('router:intake');
+  const result = at('router:result');
+  const routerRecap = at('router:recap');
+  const recap = buildRecap(trace, 0).details;
+  const attempts = trace.filter((e) => e.message === 'model:request' && e.panel === 'request').map((e) => e.details);
+  const resolved = Array.isArray(intake?.resolvedModels) ? (intake!.resolvedModels as unknown[]).filter((m): m is string => typeof m === 'string') : undefined;
+  const requested = resolved && resolved.length > 0 ? resolved[0] : undefined;
+  const hasIntake = intake !== undefined;
+  const auto: boolean | 'unknown' = hasIntake ? resolved === undefined || resolved.length === 0 : 'unknown';
+  const changed: boolean | 'unknown' = !hasIntake ? 'unknown' : resolved && resolved.length > 0 ? !resolved.includes(record.modelId) : false;
+  const tiedModels = list([routerRecap?.tie]).flatMap((t) => (Array.isArray(t.models) ? (t.models as string[]) : []));
+
+  const optimizers = record.optimizers ?? [];
+  const effective = optimizers.filter((o) => !o.rolledBack);
+  const compactor = record.compactor;
+  const compacted = compactor && (compactor.outcome === 'compacted' || compactor.outcome === 'target-missed');
+  const savings = computeSavings([record], models, []);
+  const optSaved = savings.optimizers.reduce((t, o) => t + o.tokensSaved, 0);
+  const optCost = savings.optimizers.reduce((t, o) => t + o.costSaved, 0);
+  const optBefore = optimizers[0]?.tokensBefore;
+  const routing = own.filter((s) => s.callType === 'routing').sort((a, b) => a.timestamp.localeCompare(b.timestamp)).map((c) => routingCall(c, routerRecap));
+  const applied = record.callConfig?.applied;
+
+  return {
+    ...base,
+    request: {
+      ...(str(received?.model ?? intake?.model) ? { model: str(received?.model ?? intake?.model)! } : {}),
+      auto,
+      messages: num(received?.messageCount ?? intake?.messageCount) ?? null,
+      tools: num(received?.toolCount) ?? null,
+      inputTokens: tokens(record.inputTokens),
+      cachedInputTokens: record.cachedInputTokens ?? null,
+      cacheCreationInputTokens: record.cacheCreationInputTokens ?? null,
+      estimate: {
+        before: num(received?.estimatedInputTokens) ?? null,
+        afterOptimizers: effective.length > 0 ? effective.at(-1)!.tokensAfter : null,
+        afterCompactor: compacted ? compactor.tokensAfter : null,
+      },
+      ...(str(received?.effort) ? { effort: str(received?.effort)! } : {}),
+      ...(str(received?.verbosity) ? { verbosity: str(received?.verbosity)! } : {}),
+      ...(num(received?.maxOutputTokens) !== undefined ? { maxOutputTokens: num(received?.maxOutputTokens)! } : {}),
+      ...(str(received?.thinking) ? { thinking: str(received?.thinking)! } : {}),
+      stream: typeof received?.stream === 'boolean' ? received.stream : null,
+    },
+    decision: {
+      servedModel: record.modelId,
+      changed,
+      reason: reasonOf(record, trace, routerRecap, result, attempts, tiedModels),
+      ...(decisivePolicy(routerRecap, record.modelId) ? { decisivePolicy: decisivePolicy(routerRecap, record.modelId)! } : {}),
+      ...(tiedModels.length > 1 ? { tie: { models: tiedModels } } : {}),
+      attempts: attempts.length,
+      ...(record.callConfig ? { tier: record.callConfig.tier } : {}),
+      ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
+      ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),
+      ...(record.experimentId ? { experimentId: record.experimentId } : {}),
+      ...(record.orchestratorId ? { orchestratorId: record.orchestratorId } : {}),
+    },
+    response: {
+      outcome: record.outcome,
+      ...(record.errorMessage ? { error: record.errorMessage } : {}),
+      outputTokens: tokens(record.outputTokens),
+      ...(record.stopReason ? { stopReason: record.stopReason } : {}),
+      ...(record.toolCalls !== undefined ? { toolCalls: record.toolCalls } : {}),
+      providerMs: record.latencyMs,
+      ...(record.ttftMs !== undefined ? { ttftMs: record.ttftMs } : {}),
+      routingMs: routing.length > 0 ? routing.reduce((t, c) => t + c.latencyMs, 0) : null,
+      ...(str(recap.provider) ? { provider: str(recap.provider)! } : {}),
+      modelId: record.modelId,
+    },
+    cost: {
+      billing: subscription ? 'subscription' : 'pay_per_use',
+      costUsd: subscription ? null : record.cost,
+      ...(record.quota ? { quota: record.quota } : {}),
+      ...(optimizers.length > 0
+        ? { optimizers: { savedTokens: optSaved, percent: optBefore ? round((optSaved / optBefore) * 100) : null, costSavedUsd: record.tokensUnknown ? null : optCost } }
+        : {}),
+      ...(compactor && compactor.outcome !== 'disabled' && compactor.outcome !== 'unchecked'
+        ? {
+            compactor: {
+              savedTokens: savings.compactor?.tokensSaved ?? 0,
+              percent: compactor.tokensBefore > 0 ? round(((savings.compactor?.tokensSaved ?? 0) / compactor.tokensBefore) * 100) : null,
+              summaryCostUsd: compactor.summary?.costUsd ?? 0,
+            },
+          }
+        : {}),
+      ...(record.cachedInputTokens !== undefined ? { cache: { readTokens: record.cachedInputTokens, savedUsd: savings.cache.inputTokens > 0 ? savings.cache.cost : null } } : {}),
+      comparison: comparison(record, requested, models),
+      routing: { calls: routing, costUsd: routing.length > 0 ? sumKnown(routing.map((c) => c.costUsd)) : overheadCost(recap.overhead, trace.length > 0) },
+    },
+  };
+}

@@ -44,6 +44,7 @@ import { mapLimit } from '../../lib/map-limit.js';
 import { runConformance } from '../conformance/runner.js';
 import { invokerFor } from '../conformance/invoker.js';
 import { decisionPolicyFields, rankingAlgorithmSchema, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
+import { buildCallSummary } from '../usage/call-summary.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { deleteInstances, findModelUsages } from './instance-delete.js';
 
@@ -3317,7 +3318,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // The mirror holds no captured text (ROUT-1005): it is read from disk only for a viewer who may see it.
     const full = req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
     const trace = traceForViewer(req, full.trace, record.id);
-    return reply.send(withUncachedInput(trace ? { ...full, trace } : full));
+    // Computed from the stored record, whatever the viewer may see of the trace: it carries no text (ROUT-1103).
+    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled());
+    return reply.send({ ...withUncachedInput(trace ? { ...full, trace } : full), summary });
   });
 
   // ─── GET /api/timeline, /api/timeline/:id (ROUT-563) ──────────────────────
