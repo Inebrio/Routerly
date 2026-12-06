@@ -54,6 +54,22 @@ function pricesOf(model: ModelConfig, context: number) {
   };
 }
 
+/** Cost of rewriting `context` tokens on `model` (cache-write price), or null when the model has no price. Shared with the llm policy's prompt block. */
+export function rewriteCostOf(model: ModelConfig, context: number): number | null {
+  const p = pricesOf(model, context);
+  return p ? context * p.write : null;
+}
+
+/** Cache entries still valid for this policy's settings (prompt cache and within the duration), and the context they hold. */
+export function validCacheEntries(models: ModelConfig[], turn: ConversationTurn | undefined, settings: InertiaSettings, now = Date.now()) {
+  const ttlMs = turn?.ttlMs === CACHE_TTL_ONE_HOUR_MS || turn?.stateTtlMs === CACHE_TTL_ONE_HOUR_MS ? CACHE_TTL_ONE_HOUR_MS : settings.ttlMinutes * 60_000;
+  const byId = new Map(models.map(m => [m.id, m]));
+  // A model counts only if it has a prompt cache and its entry is within the duration.
+  const valid = (turn?.cached ?? []).filter(c => now - c.ts < ttlMs && byId.has(c.model) && modelHasPromptCache(byId.get(c.model)!));
+  const context = Math.max(0, ...valid.map(c => c.contextTokens));
+  return { valid, context, ttlMs, byId };
+}
+
 export interface InertiaInput {
   models: ModelConfig[];
   turn: ConversationTurn | undefined;
@@ -64,11 +80,7 @@ export interface InertiaInput {
 
 export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntry[]; unscored: { model: string; reason: string }[] } {
   const { models, turn, settings, now = Date.now() } = input;
-  const ttlMs = turn?.ttlMs === CACHE_TTL_ONE_HOUR_MS || turn?.stateTtlMs === CACHE_TTL_ONE_HOUR_MS ? CACHE_TTL_ONE_HOUR_MS : settings.ttlMinutes * 60_000;
-  const byId = new Map(models.map(m => [m.id, m]));
-  // A model counts only if it has a prompt cache and its entry is within the duration.
-  const valid = (turn?.cached ?? []).filter(c => now - c.ts < ttlMs && byId.has(c.model) && modelHasPromptCache(byId.get(c.model)!));
-  const context = Math.max(0, ...valid.map(c => c.contextTokens));
+  const { valid, context, ttlMs, byId } = validCacheEntries(models, turn, settings, now);
   if (valid.length === 0 || context === 0) return { routing: models.map(m => ({ model: m.id, point: NEUTRAL })), unscored: [] };
 
   const strengthOf = (tokens: number) => Math.min(1, tokens / settings.fullStrengthTokens);
@@ -95,7 +107,7 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
     const p = pricesOf(m, context);
     const candidateSteady = steady(m);
     if (!p || candidateSteady === null || stay === undefined) { unscored.push({ model: m.id, reason: 'price_unknown' }); continue; }
-    const rewriteCost = context * p.write;
+    const rewriteCost = rewriteCostOf(m, context) ?? 0;
     const expectedSaving = (stay.cost! - candidateSteady) * settings.expectedCalls;
     const worthwhile = expectedSaving > rewriteCost;
     routing.push({
