@@ -202,7 +202,7 @@
         "tail-only": "Nur neue Nachrichten",
         "moves-prefix": "Verschiebt das Präfix"
       },
-      "cacheHint": "Bei Modellen mit Prompt-Cache werden Schritte, die das Präfix verschieben, übersprungen, sofern der Router das Umschreiben des Caches nicht erlaubt."
+      "cacheHint": "Bei Modellen mit Prompt-Cache werden Schritte, die das Präfix verschieben, übersprungen, wenn der Router das Neuschreiben des Caches unterbindet."
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -558,7 +558,25 @@
         "model": "Modell",
         "steps": "Schritte",
         "saved": "Eingespart",
-        "checks": "Prüfungen"
+        "checks": "Prüfungen",
+        "rules": "Regeln",
+        "triggered": "ausgelöst",
+        "injected": "eingefügt",
+        "blockedBy": "blockiert durch",
+        "request": "Anfrage",
+        "response": "Antwort",
+        "status": {
+          "blocked": "Blockiert",
+          "error": "Fehler",
+          "incomplete": "Unvollständig",
+          "ok": "OK"
+        },
+        "unknown": "unbekannt",
+        "turn": "RUNDE #{{n}}",
+        "attempts": "Versuche: {{n}}",
+        "applied": "angewendet",
+        "rolledBack": "zurückgenommen",
+        "skipped": "übersprungen"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -638,18 +656,18 @@
       "orchestratorRecap": "Orchestrator-Ranking",
       "capturedText": "Erfasster Text",
       "compactor": {
-        "check": "KOMPATKTOR-PRÜFUNG",
+        "check": "COMPACTOR-PRÜFUNG",
         "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "model": "Modell",
+        "window": "Fenster",
+        "target": "Ziel",
+        "estimated": "geschätzt",
         "triggerTokens": "läuft ab mehr als (Token)",
         "cacheRewrite": "Cache-Neuschreibung",
         "thinkingStripped": "Denken reduziert",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "cached": "cached"
+        "cached": "zwischengespeichert"
       },
       "piiMasked": "PII MASKIERT (umkehrbar)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Wie zuvor gesendete Nachrichten",
         "fresh": "Neue Nachrichten",
-        "mayBeLost": "Dieser Router erlaubt das Umschreiben des Caches: Das zwischengespeicherte Präfix kann verloren gehen."
+        "mayBeLost": "Dieser Router unterbindet das Neuschreiben des Caches nicht: Das zwischengespeicherte Präfix kann verloren gehen."
       },
       "optimizerReason": {
         "prompt-cache": "Übersprungen, um den Prompt-Cache zu erhalten: Dieser Schritt schreibt den Anfang der Unterhaltung um.",
-        "no-new-messages": "Keine neuen Nachrichten: Alles wurde bereits gesendet."
+        "no-new-messages": "Keine neuen Nachrichten: Alles wurde bereits gesendet.",
+        "disabled": "Schritt ausgeschaltet.",
+        "not-registered": "Dieser Optimierer ist in dieser Version nicht verfügbar.",
+        "unsupported-request": "Diese Anfrage enthält nichts, woran der Schritt arbeiten kann.",
+        "safety-gate": "Das Ergebnis hat zu viel entfernt, daher wurde das Original behalten.",
+        "invalid-result": "Das Ergebnis war ungültig, daher wurde das Original behalten."
       },
       "promotionGuard": {
         "title": "Kein Upgrade",
@@ -823,6 +846,37 @@
           "abort": "Hier anhalten",
           "exhausted": "Kein weiteres Modell verfügbar"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Angewendet",
+        "unchanged": "Unverändert",
+        "skipped": "Übersprungen",
+        "rolled-back": "Zurückgenommen"
+      },
+      "compactorOutcome": {
+        "fits": "Passt",
+        "compacted": "Verdichtet",
+        "target-missed": "Ziel verfehlt",
+        "unchecked": "Nicht geprüft",
+        "disabled": "Prüfung aus",
+        "noop": "Keine Änderung",
+        "skipped-class": "Nach Klasse übersprungen",
+        "failed": "Fehlgeschlagen",
+        "applied": "Angewendet",
+        "skipped": "Übersprungen"
+      },
+      "compactorReason": {
+        "last-candidate": "Nach diesem ist kein Kandidat mehr übrig, daher wird die Anfrage unverändert gesendet.",
+        "exceeds-context-window": "Die Anfrage passt nicht in das Kontextfenster dieses Modells, daher wird der nächste Kandidat versucht.",
+        "no-context-window": "Das Kontextfenster dieses Modells ist nicht angegeben.",
+        "over-window": "Nach der Verdichtung noch über dem Kontextfenster.",
+        "disabled": "Richtlinie ausgeschaltet.",
+        "not-implemented": "Diese Richtlinie ist in dieser Version nicht verfügbar.",
+        "no-gain": "Das Ergebnis war nicht kürzer, daher wurde es verworfen.",
+        "summary-model-not-configured": "Kein Zusammenfassungsmodell gewählt.",
+        "summary-timeout": "Das Zusammenfassungsmodell hat nicht rechtzeitig geantwortet.",
+        "empty-summary": "Das Zusammenfassungsmodell hat eine leere Zusammenfassung geliefert.",
+        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Ausgabe-Tokens pro Minute",
       "input-tokens": "Eingabe-Tokens pro Minute",
       "unified-7d": "Wöchentlich (7 Tage)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Zum Schutz des Caches übersprungene Schritte bei Modellen mit Prompt-Cache: {{count}}.",
+      "unavailable": "Status des Cache-Schutzes nicht verfügbar.",
+      "settingsLink": "Cache-Einstellungen des Routers"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
-        "allowCacheRewrites": "Umschreiben des zwischengespeicherten Teils der Unterhaltung erlauben",
-        "allowCacheRewritesHint": "Optimierer und Compactor dürfen den Teil der Unterhaltung umschreiben, der bereits mit Prompt-Cache an einen Anbieter gesendet wurde. Das Umschreiben zerstört den Cache, daher zahlt die nächste Anfrage für diesen Teil wieder den vollen Preis. Aus: dieser Teil wird nie umgeschrieben. Erfordert die Berechtigung für Optimierer.",
-        "allowCacheRewritesToggle": "Umschreiben des Cache-Teils erlauben",
-        "allowCacheRewritesNoPermission": "Dafür brauchst du die Berechtigung optimizers:manage.",
-        "allowCostlierModels": "Teureres Modell erlauben",
-        "allowCostlierModelsHint": "Der Router darf ein teureres Modell bereitstellen als das vom Client angefragte. Aus: Es wird nie ein teureres Modell als das angefragte bereitgestellt.",
-        "allowCostlierModelsToggle": "Bereitstellen eines teureren Modells erlauben",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Benachrichtigt einmal pro UTC-Stunde, wenn die Tokens auf Kontingentmodellen den Schwellenwert überschreiten.",
         "quotaAlertToggle": "Über dem Schwellenwert benachrichtigen",
         "quotaAlertTokens": "Tokens pro Stunde",
-        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1."
+        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1.",
+        "inhibitCacheRewrites": "Zwischengespeicherter Teil der Unterhaltung",
+        "inhibitCacheRewritesHint": "Aus: Optimierer und Compactor dürfen umschreiben, was ein Anbieter mit Prompt-Cache bereits erhalten hat; ein verlorener Cache wird auf den gesamten Kontext zum 1,25-Fachen des Eingabepreises erneut bezahlt.",
+        "inhibitCacheRewritesToggle": "Umschreiben des zwischengespeicherten Teils unterbinden",
+        "inhibitCacheRewritesNoPermission": "Zum Ändern wird die Berechtigung „{{permission}}“ benötigt.",
+        "inhibitCostlierModels": "Teurere Modelle",
+        "inhibitCostlierModelsHint": "Ein: Modelle, die teurer sind als das vom Client angefragte, werden ausgeschlossen, Ausweichmodelle eingeschlossen.",
+        "inhibitCostlierModelsToggle": "Ausliefern eines teureren Modells unterbinden"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Keine Spur verfügbar. Spurdaten werden nur für neue Aufrufe erfasst.",
       "routedByException": "Passthrough-Ausnahme",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Ergebnis",
+        "model": "Modell",
         "window": "Kontextfenster",
-        "target": "Target",
+        "target": "Ziel",
         "tokens": "Tokens vorher → nachher",
         "cacheRewrite": "Cache-Neuschreibung",
-        "step": "Step",
+        "step": "Schritt",
         "noSteps": "Kein Kompaktierungsschritt ausgeführt.",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "summaryCached": "cached"
+        "summaryCached": "zwischengespeichert"
       }
     }
   },

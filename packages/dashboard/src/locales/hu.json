@@ -202,7 +202,7 @@
         "tail-only": "Csak az új üzenetek",
         "moves-prefix": "Elmozdítja az előtagot"
       },
-      "cacheHint": "Prompt-gyorsítótárral rendelkező modelleknél az előtagot elmozdító lépések kimaradnak, hacsak a router nem engedi a gyorsítótár átírását."
+      "cacheHint": "A promptgyorsítótáras modelleknél az előtagot elmozdító lépések kimaradnak, ha az útválasztó tiltja a gyorsítótár átírását."
     },
     "routingPolicies": {
       "title": "Útválasztási szabályzatok",
@@ -558,7 +558,25 @@
         "model": "modell",
         "steps": "lépések",
         "saved": "megtakarítás",
-        "checks": "ellenőrzések"
+        "checks": "ellenőrzések",
+        "rules": "szabályok",
+        "triggered": "kiváltott",
+        "injected": "beszúrt",
+        "blockedBy": "letiltotta",
+        "request": "kérés",
+        "response": "válasz",
+        "status": {
+          "blocked": "Letiltva",
+          "error": "Hiba",
+          "incomplete": "Befejezetlen",
+          "ok": "OK"
+        },
+        "unknown": "ismeretlen",
+        "turn": "KÖR #{{n}}",
+        "attempts": "próbálkozások: {{n}}",
+        "applied": "alkalmazva",
+        "rolledBack": "visszavonva",
+        "skipped": "kihagyva"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -639,17 +657,17 @@
       "capturedText": "Rögzített szöveg",
       "compactor": {
         "check": "COMPACTOR ELLENŐRZÉS",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "TÖMÖRÍTŐ {{id}}",
+        "model": "modell",
+        "window": "ablak",
+        "target": "cél",
+        "estimated": "becsült",
         "triggerTokens": "e fölött fut (token)",
         "cacheRewrite": "gyorsítótár-átírás",
         "thinkingStripped": "gondolkodás eltávolítva",
         "summaryModel": "összefoglaló modell",
         "summaryCost": "összefoglaló költség",
-        "cached": "cached"
+        "cached": "gyorsítótárazott"
       },
       "piiMasked": "PII MASZKOLVA (visszafordítható)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "A korábbival azonosan küldött üzenetek",
         "fresh": "Új üzenetek",
-        "mayBeLost": "Ez a router engedi a gyorsítótár átírását: a gyorsítótárazott előtag elveszhet."
+        "mayBeLost": "Ez az útválasztó nem tiltja a gyorsítótár átírását: a gyorsítótárazott előtag elveszhet."
       },
       "optimizerReason": {
         "prompt-cache": "Kimaradt a prompt-gyorsítótár megőrzése érdekében: ez a lépés átírja a beszélgetés elejét.",
-        "no-new-messages": "Nincs új üzenet: már minden el lett küldve."
+        "no-new-messages": "Nincs új üzenet: már minden el lett küldve.",
+        "disabled": "A lépés ki van kapcsolva.",
+        "not-registered": "Ez az optimalizáló nem érhető el ebben a verzióban.",
+        "unsupported-request": "Ebben a kérésben nincs semmi, amin a lépés dolgozhatna.",
+        "safety-gate": "Az eredmény túl sokat törölt, ezért az eredeti maradt.",
+        "invalid-result": "Az eredmény érvénytelen volt, ezért az eredeti maradt."
       },
       "promotionGuard": {
         "title": "Nincs felminősítés",
@@ -823,6 +846,37 @@
           "abort": "Megállás itt",
           "exhausted": "Nincs több kipróbálható modell"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Alkalmazva",
+        "unchanged": "Változatlan",
+        "skipped": "Kihagyva",
+        "rolled-back": "Visszavonva"
+      },
+      "compactorOutcome": {
+        "fits": "Belefér",
+        "compacted": "Tömörítve",
+        "target-missed": "A cél nem teljesült",
+        "unchecked": "Nincs ellenőrizve",
+        "disabled": "Ellenőrzés kikapcsolva",
+        "noop": "Nincs változás",
+        "skipped-class": "Osztály miatt kihagyva",
+        "failed": "Sikertelen",
+        "applied": "Alkalmazva",
+        "skipped": "Kihagyva"
+      },
+      "compactorReason": {
+        "last-candidate": "Ez után nem marad jelölt, ezért a kérés változatlanul kerül elküldésre.",
+        "exceeds-context-window": "A kérés nem fér bele ennek a modellnek a kontextusablakába, ezért a következő jelölt jön.",
+        "no-context-window": "Ennek a modellnek a kontextusablaka nincs megadva.",
+        "over-window": "Tömörítés után is túllépi a kontextusablakot.",
+        "disabled": "A házirend ki van kapcsolva.",
+        "not-implemented": "Ez a házirend nem érhető el ebben a verzióban.",
+        "no-gain": "Az eredmény nem lett rövidebb, ezért elvetettük.",
+        "summary-model-not-configured": "Nincs kiválasztott összegző modell.",
+        "summary-timeout": "Az összegző modell nem válaszolt időben.",
+        "empty-summary": "Az összegző modell üres összegzést adott vissza.",
+        "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Kimeneti token percenként",
       "input-tokens": "Bemeneti token percenként",
       "unified-7d": "Heti (7 nap)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "A gyorsítótár védelmében kihagyott lépések a promptgyorsítótáras modelleknél: {{count}}.",
+      "unavailable": "A gyorsítótár-védelem állapota nem érhető el.",
+      "settingsLink": "Az útválasztó gyorsítótár-beállításai"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Egy feladat eszközlépései minden protokollon egyetlen modellnél maradnak, így megmarad a promptgyorsítótára. Kikapcsolva: minden lépés újra útválasztásra kerül.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell a feladat minden eszközlépésénél",
-        "allowCacheRewrites": "A beszélgetés gyorsítótárazott részének átírásának engedélyezése",
-        "allowCacheRewritesHint": "Az optimalizálók és a tömörítő átírhatják a beszélgetésnek azt a részét, amely már promptgyorsítótárral rendelkező szolgáltatónak lett elküldve. Az átírás megtöri a gyorsítótárat, így a következő kérés teljes áron fizet ezért a részért. Ki: ez a rész soha nem íródik át. Az optimalizálók jogosultságát igényli.",
-        "allowCacheRewritesToggle": "A gyorsítótárazott rész átírásának engedélyezése",
-        "allowCacheRewritesNoPermission": "A módosításhoz az optimizers:manage jogosultság kell.",
-        "allowCostlierModels": "Drágább modell engedélyezése",
-        "allowCostlierModelsHint": "Az útválasztó a kért modellnél drágább modellt is kiszolgálhat. Ki: soha nem szolgál ki a kértnél drágább modellt.",
-        "allowCostlierModelsToggle": "Drágább modell kiszolgálásának engedélyezése",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",
         "saveChanges": "Módosítások mentése",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "UTC-óránként egyszer értesít, ha a kvótás modellek tokenjei túllépik a küszöböt.",
         "quotaAlertToggle": "Értesítés a küszöb felett",
         "quotaAlertTokens": "Token óránként",
-        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et."
+        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et.",
+        "inhibitCacheRewrites": "A beszélgetés gyorsítótárazott része",
+        "inhibitCacheRewritesHint": "Ki: az optimalizálók és a tömörítő átírhatják, amit egy promptgyorsítótárral rendelkező szolgáltató már megkapott; az elveszett gyorsítótárat a teljes kontextusra újra ki kell fizetni a bemeneti ár 1,25-szörösén.",
+        "inhibitCacheRewritesToggle": "A gyorsítótárazott rész átírásának tiltása",
+        "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
+        "inhibitCostlierModels": "Drágább modellek",
+        "inhibitCostlierModelsHint": "Be: a kliens által kértnél drágább modellek kimaradnak, a tartalékok is.",
+        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Nincs elérhető nyom. A nyom adatok az új hívások rögzítésre kerülnek.",
       "routedByException": "Passthrough kivétel",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Eredmény",
+        "model": "Modell",
         "window": "Kontekstmennyiség",
-        "target": "Target",
+        "target": "Cél",
         "tokens": "Tokenek előtte → utána",
         "cacheRewrite": "Gyorsítótár-átírás",
-        "step": "Step",
+        "step": "Lépés",
         "noSteps": "Nem történt tömörítés.",
         "summaryModel": "Összefoglaló modell",
         "summaryCost": "Összefoglaló költség",
-        "summaryCached": "cached"
+        "summaryCached": "gyorsítótárazott"
       }
     }
   },

@@ -1010,8 +1010,8 @@ resolved from the in-memory registry populated at module bootstrap.
 
 `cacheSafety` says how the step treats a conversation already sent to a provider
 with prompt cache: `tail-only` runs on the new messages only, `moves-prefix`
-rewrites the start of the conversation and is skipped there unless the router
-allows cache rewrites, which it does unless `inhibitCacheRewrites` is set (see
+rewrites the start of the conversation and is skipped there when the router
+inhibits cache rewrites (`inhibitCacheRewrites`, off by default; see
 [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache)).
 
 Returns `[]` if the optimizer modules were not bootstrapped.

@@ -202,7 +202,7 @@
         "tail-only": "הודעות חדשות בלבד",
         "moves-prefix": "מזיז את הקידומת"
       },
-      "cacheHint": "במודלים עם מטמון הנחיות, שלבים שמזיזים את הקידומת מדולגים, אלא אם הנתב מאפשר לשכתב את המטמון."
+      "cacheHint": "במודלים עם מטמון הנחיות, שלבים שמזיזים את הקידומת מדולגים כשהנתב מונע שכתוב של המטמון."
     },
     "routingPolicies": {
       "title": "מדיניות ניתוב",
@@ -558,7 +558,25 @@
         "model": "מודל",
         "steps": "שלבים",
         "saved": "נחסך",
-        "checks": "בדיקות"
+        "checks": "בדיקות",
+        "rules": "כללים",
+        "triggered": "הופעלו",
+        "injected": "הוזרקו",
+        "blockedBy": "נחסם על ידי",
+        "request": "בקשה",
+        "response": "תגובה",
+        "status": {
+          "blocked": "נחסם",
+          "error": "שגיאה",
+          "incomplete": "לא הושלם",
+          "ok": "OK"
+        },
+        "unknown": "לא ידוע",
+        "turn": "תור #{{n}}",
+        "attempts": "ניסיונות: {{n}}",
+        "applied": "הוחל",
+        "rolledBack": "בוטל",
+        "skipped": "דולג"
       },
       "systemPrompt": "פרומפט מערכת",
       "responseText": "טקסט התגובה",
@@ -639,17 +657,17 @@
       "capturedText": "טקסט שנתפס",
       "compactor": {
         "check": "בדיקת מכווץ",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "דחסן {{id}}",
+        "model": "מודל",
+        "window": "חלון",
+        "target": "יעד",
+        "estimated": "משוער",
         "triggerTokens": "פועל מעל (אסימונים)",
         "cacheRewrite": "שכתוב מטמון",
         "thinkingStripped": "הסרת חשיבה",
         "summaryModel": "דגם סיכום",
         "summaryCost": "עלות סיכום",
-        "cached": "cached"
+        "cached": "במטמון"
       },
       "piiMasked": "PII MASKED (הפיך)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "הודעות שנשלחו כמו קודם",
         "fresh": "הודעות חדשות",
-        "mayBeLost": "הנתב הזה מאפשר לשכתב את המטמון: הקידומת השמורה עלולה ללכת לאיבוד."
+        "mayBeLost": "הנתב הזה אינו מונע שכתוב של המטמון: הקידומת השמורה עלולה ללכת לאיבוד."
       },
       "optimizerReason": {
         "prompt-cache": "דולג כדי לשמור על מטמון ההנחיות: השלב הזה משכתב את תחילת השיחה.",
-        "no-new-messages": "אין הודעות חדשות: הכול כבר נשלח."
+        "no-new-messages": "אין הודעות חדשות: הכול כבר נשלח.",
+        "disabled": "השלב כבוי.",
+        "not-registered": "המייעל הזה אינו זמין בגרסה זו.",
+        "unsupported-request": "בבקשה הזו אין דבר שהשלב יכול לעבוד עליו.",
+        "safety-gate": "התוצאה הסירה יותר מדי, ולכן נשמר המקור.",
+        "invalid-result": "התוצאה לא הייתה תקינה, ולכן נשמר המקור."
       },
       "promotionGuard": {
         "title": "ללא שדרוג",
@@ -823,6 +846,37 @@
           "abort": "עצירה כאן",
           "exhausted": "אין מודל נוסף לנסות"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "הוחל",
+        "unchanged": "ללא שינוי",
+        "skipped": "דולג",
+        "rolled-back": "בוטל"
+      },
+      "compactorOutcome": {
+        "fits": "מתאים",
+        "compacted": "נדחס",
+        "target-missed": "היעד לא הושג",
+        "unchecked": "לא נבדק",
+        "disabled": "הבדיקה כבויה",
+        "noop": "ללא שינוי",
+        "skipped-class": "דולג בגלל הסיווג",
+        "failed": "נכשל",
+        "applied": "הוחל",
+        "skipped": "דולג"
+      },
+      "compactorReason": {
+        "last-candidate": "לא נותר מועמד אחרי זה, ולכן הבקשה נשלחת כפי שהיא.",
+        "exceeds-context-window": "הבקשה אינה נכנסת לחלון ההקשר של המודל הזה, ולכן מנוסה המועמד הבא.",
+        "no-context-window": "חלון ההקשר של המודל הזה לא הוצהר.",
+        "over-window": "גם אחרי הדחיסה עדיין חורג מחלון ההקשר.",
+        "disabled": "המדיניות כבויה.",
+        "not-implemented": "המדיניות הזו אינה זמינה בגרסה זו.",
+        "no-gain": "התוצאה לא התקצרה, ולכן נזרקה.",
+        "summary-model-not-configured": "לא נבחר מודל סיכום.",
+        "summary-timeout": "מודל הסיכום לא ענה בזמן.",
+        "empty-summary": "מודל הסיכום החזיר סיכום ריק.",
+        "no-valid-splice": "לא ניתן היה לשבץ את הסיכום בשיחה."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "טוקני פלט לדקה",
       "input-tokens": "טוקני קלט לדקה",
       "unified-7d": "שבועי (7 ימים)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "שלבים שדולגו במודלים עם מטמון הנחיות כדי להגן על המטמון: {{count}}.",
+      "unavailable": "מצב ההגנה על המטמון אינו זמין.",
+      "settingsLink": "הגדרות המטמון של הנתב"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
         "keepModelInToolLoopHint": "צעדי הכלים של משימה נשארים על מודל אחד, בכל הפרוטוקולים, ושומרים על מטמון ההנחיה שלו. כבוי: כל צעד מנותב מחדש.",
         "keepModelInToolLoopToggle": "שמירה על אותו מודל בכל צעד כלים של משימה",
-        "allowCacheRewrites": "לאפשר שכתוב של החלק השמור במטמון של השיחה",
-        "allowCacheRewritesHint": "מייעלים והמדחס רשאים לשכתב את החלק בשיחה שכבר נשלח לספק עם מטמון הנחיות. השכתוב שובר את המטמון, ולכן הבקשה הבאה משלמת מחיר מלא על החלק הזה. כבוי: החלק הזה לעולם אינו משוכתב. נדרשת הרשאת מייעלים.",
-        "allowCacheRewritesToggle": "לאפשר שכתוב של החלק במטמון",
-        "allowCacheRewritesNoPermission": "כדי לשנות זאת צריך את ההרשאה optimizers:manage.",
-        "allowCostlierModels": "לאפשר מודל יקר יותר",
-        "allowCostlierModelsHint": "הנתב רשאי להשיב באמצעות מודל יקר יותר ממה שביקש הלקוח. כבוי: הוא לעולם אינו משיב במודל יקר יותר ממה שנתבקש.",
-        "allowCostlierModelsToggle": "לאפשר מענה במודל יקר יותר",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "מודיעה פעם אחת בכל שעת UTC כשהטוקנים במודלי מכסה עוברים את הסף.",
         "quotaAlertToggle": "להודיע מעל הסף",
         "quotaAlertTokens": "טוקנים לשעה",
-        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1."
+        "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1.",
+        "inhibitCacheRewrites": "החלק השמור במטמון של השיחה",
+        "inhibitCacheRewritesHint": "כבוי: המייעלים והדחסן רשאים לשכתב את מה שספק עם מטמון הנחיות כבר קיבל; מטמון שאבד משולם שוב על כל ההקשר לפי פי 1.25 ממחיר הקלט.",
+        "inhibitCacheRewritesToggle": "מניעת שכתוב החלק השמור במטמון",
+        "inhibitCacheRewritesNoPermission": "כדי לשנות זאת נדרשת ההרשאה „{{permission}}”.",
+        "inhibitCostlierModels": "מודלים יקרים יותר",
+        "inhibitCostlierModelsHint": "פעיל: מודלים יקרים מהמודל שהלקוח ביקש מוחרגים, כולל מודלי גיבוי.",
+        "inhibitCostlierModelsToggle": "מניעת הגשה ממודל יקר יותר"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "אין עקבה זמינה. נתוני עקבה נלכדים עבור קריאות חדשות בלבד.",
       "routedByException": "חריג passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "תוצאה",
+        "model": "מודל",
         "window": "חלון הקשר",
-        "target": "Target",
+        "target": "יעד",
         "tokens": "תוים לפני → אחרי",
         "cacheRewrite": "שכתוב מטמון",
-        "step": "Step",
+        "step": "שלב",
         "noSteps": "לא רצה שלב דחיסה.",
         "summaryModel": "מודל סיכום",
         "summaryCost": "עלות סיכום",
-        "summaryCached": "cached"
+        "summaryCached": "במטמון"
       }
     }
   },

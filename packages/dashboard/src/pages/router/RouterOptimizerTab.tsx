@@ -23,6 +23,8 @@ import { PendingProfileNotice, StartFromProfile } from '../../components/Profile
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
+import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
+import { useRouterCacheSettings } from '../../hooks/useRouterCacheSettings';
 import { TextDiff, promptText } from '../../components/TextDiff';
 import {
   OptimizerStepsEditor,
@@ -69,6 +71,9 @@ export function RouterOptimizerTab() {
   // Profile/custom choice, local until saved. The custom rows below always show
   // what is stored, whichever mode is selected.
   const draft = useProfileDraft(router?.optimizerProfileId);
+  // ROUT-1071: reflects the saved configuration, read again after a save.
+  const cache = useRouterCacheSettings(canRead ? router : null);
+  const skippedForCache = cache.data?.optimizers?.steps.filter(s => s.skipped).length ?? 0;
   // The optimizers switch (ROUT-923), local until saved with the rest of the tab.
   const savedOn = router?.optimizersEnabled === true;
   const [enabled, setEnabled] = useState(savedOn);
@@ -249,6 +254,11 @@ export function RouterOptimizerTab() {
       />
 
       {enabled && (<>
+      {router && (skippedForCache > 0 || cache.state === 'error') && (
+        <CacheProtectionNotice routerId={router.id} testId="optimizer-cache-notice">
+          {cache.state === 'error' ? t('common.cacheProtection.unavailable') : t('common.cacheProtection.skippedSteps', { count: skippedForCache })}
+        </CacheProtectionNotice>
+      )}
       {draft.isPending && (
         <PendingProfileNotice
           profileLabel={draft.isCustom || draft.isNone ? null : nameOfProfile(assignedProfileId)}

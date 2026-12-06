@@ -807,7 +807,8 @@ Examples:
   routerly report timeline --kind mcp --router my-api --json
 
   # One request in detail (id from the first column): the events, then each fallback decision
-  # (onto a quota model too) and each time the reasoning mode was turned off
+  # (onto a quota model too), each time the reasoning mode was turned off, each compactor
+  # rewrite of a cached prefix and each optimizer step skipped to keep the prompt cache
   routerly report timeline 3f2b1c4d-...
 `)
     .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')

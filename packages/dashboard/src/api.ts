@@ -485,13 +485,13 @@ export interface RoutingPolicy {
 
 import type {
   RouterConfig,
-  LegacyRouterSwitches,
   RouterKind,
   RouterToken as SharedRouterToken,
   RouterMember,
   RouterModelRef,
   CallConfig,
   AppliedCallConfig,
+  RouterCacheSettings,
 } from '@routerly/shared';
 export type { RouterKind } from '@routerly/shared';
 
@@ -566,8 +566,7 @@ export interface OrchestratorCandidate {
  *  carry no raw token value (see RouterToken above), models/members/tokens
  *  are optional to match what list/detail responses actually send, and
  *  `candidates` is the name-resolved wire shape, not the stored one. */
-// The cache and promotion switches are still read under their deprecated allow* names (ROUT-1149, moved by ROUT-1071).
-export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & LegacyRouterSwitches & {
+export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & {
   models: RouterModelRef[];
   tokens?: RouterToken[];
   members?: RouterMember[];
@@ -593,6 +592,9 @@ export const createRouter = (data: {
   timeoutMs?: number;
   privacyRequirements?: PrivacyRequirements | null;
   quotaLastResort?: boolean;
+  /** Needs optimizers:manage on top of router:write (ROUT-1149). */
+  inhibitCacheRewrites?: boolean;
+  inhibitCostlierModels?: boolean;
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
@@ -623,15 +625,15 @@ export const updateRouter = (id: string, data: {
   quotaPriority?: boolean;
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
-  /** Read only here (ROUT-1069); the setting is edited elsewhere. Absent = cache rewrites allowed. */
+  /** Needs optimizers:manage; omit it from the body when the caller lacks that permission. Absent = keep the saved value. */
   inhibitCacheRewrites?: boolean;
-  /** ROUT-1065: needs optimizers:manage; omit it from the body when the caller lacks that permission. */
-  allowCacheRewrites?: boolean;
-  allowCostlierModels?: boolean;
+  inhibitCostlierModels?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+/** What the cache inhibitions of a router hold back (ROUT-1070). */
+export const getRouterCacheSettings = (id: string) => request<RouterCacheSettings>(`/routers/${encodeURIComponent(id)}/cache-settings`);
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
 export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });

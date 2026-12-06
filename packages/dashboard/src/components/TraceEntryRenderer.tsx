@@ -9,7 +9,8 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost } from '../utils/traceUtils';
-import { formatBudgetUsd, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
+import { formatBudgetUsd, optimizerLabel, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
+import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
 const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
@@ -882,10 +883,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isOptimizerStep ? (
         <Box
           color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
-          title={t('common.trace.optimizer', { id: String(e.details?.id ?? '') })}
+          title={t('common.trace.optimizer', { id: optimizerLabel(String(e.details?.id ?? '')) })}
           badge={<>
-            <Pill text={String(e.details?.outcome ?? '')} color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />
-            {e.details?.klass && <Pill text={String(e.details.klass)} color="#94a3b8" />}
+            <Pill text={traceWord(t, 'optimizerOutcome', e.details?.outcome)} color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />
+            {e.details?.klass && <Pill text={classWord(t, e.details.klass)} color="#94a3b8" />}
           </>}
         >
           <Facts items={[
@@ -894,18 +895,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               : []),
             ...(e.details?.saved != null ? [[t('common.trace.saved'), t('common.trace.tok', { value: String(e.details.saved) })] as [string, React.ReactNode]] : []),
             ...(e.details?.ms != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'optimizerReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
-          {(e.details?.reason === 'prompt-cache' || e.details?.reason === 'no-new-messages') && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t(`common.trace.optimizerReason.${String(e.details.reason)}`)}</div>
-          )}
         </Box>
 
       ) : isCompactorCheck ? (
         <Box
           color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
           title={t('common.trace.compactor.check')}
-          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+          badge={<Pill text={traceWord(t, 'compactorOutcome', e.details?.outcome)} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
         >
           <Facts items={[
             ...(e.details?.modelId ? [[t('common.trace.compactor.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
@@ -921,7 +919,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             ...(e.details?.triggerTokens != null ? [[t('common.trace.compactor.triggerTokens'), String(e.details.triggerTokens)] as [string, React.ReactNode]] : []),
             ...(e.details?.reusedMessages ? [[t('common.trace.optimizerCache.reused'), String(e.details.reusedMessages)] as [string, React.ReactNode]] : []),
             ...(e.details?.cacheRewrite ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'compactorReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
           {e.details?.summary && (
             <Facts items={[
@@ -935,15 +933,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isCompactorStep ? (
         <Box
           color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
-          title={t('common.trace.compactor.step', { id: String(e.details?.id ?? '') })}
-          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+          title={t('common.trace.compactor.step', { id: policyWord(t, String(e.details?.id ?? '')) })}
+          badge={<Pill text={traceWord(t, 'compactorOutcome', e.details?.outcome)} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
         >
           <Facts items={[
             ...(e.details?.tokensBefore != null
               ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
               : []),
             ...(e.details?.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'compactorReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
         </Box>
 

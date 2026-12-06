@@ -51,6 +51,11 @@
     }
   },
   "common": {
+    "cacheProtection": {
+      "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
+      "unavailable": "Cache protection status unavailable.",
+      "settingsLink": "Router cache settings"
+    },
     "readOnlyNotice": "You can view this but not change it: it takes the {{permission}} permission.",
     "time": {
       "secondsAgo": "{{count}} second ago",
@@ -202,7 +207,7 @@
         "tail-only": "New messages only",
         "moves-prefix": "Moves the prefix"
       },
-      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped unless the router allows cache rewrites."
+      "cacheHint": "On models with prompt cache, steps that move the prefix are skipped when the router inhibits cache rewrites."
     },
     "routingPolicies": {
       "title": "Routing policies",
@@ -558,7 +563,25 @@
         "model": "model",
         "steps": "steps",
         "saved": "saved",
-        "checks": "checks"
+        "checks": "checks",
+        "rules": "rules",
+        "triggered": "triggered",
+        "skipped": "skipped",
+        "injected": "injected",
+        "blockedBy": "blocked by",
+        "request": "request",
+        "response": "response",
+        "applied": "applied",
+        "rolledBack": "rolled back",
+        "turn": "TURN #{{n}}",
+        "attempts": "attempts: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blocked",
+          "error": "Error",
+          "incomplete": "Incomplete"
+        },
+        "unknown": "unknown"
       },
       "systemPrompt": "system prompt",
       "responseText": "response text",
@@ -790,11 +813,16 @@
         },
         "reused": "Messages sent as before",
         "fresh": "New messages",
-        "mayBeLost": "This router allows cache rewrites: the cached prefix may be lost."
+        "mayBeLost": "This router does not inhibit cache rewrites: the cached prefix may be lost."
       },
       "optimizerReason": {
         "prompt-cache": "Skipped to keep the prompt cache: this step rewrites the start of the conversation.",
-        "no-new-messages": "No new messages: everything had already been sent."
+        "no-new-messages": "No new messages: everything had already been sent.",
+        "disabled": "Step turned off.",
+        "not-registered": "This optimizer is not available in this version.",
+        "unsupported-request": "This request has nothing the step can work on.",
+        "safety-gate": "The result removed too much, so the original was kept.",
+        "invalid-result": "The result was not valid, so the original was kept."
       },
       "promotionGuard": {
         "title": "No promotion",
@@ -823,6 +851,37 @@
           "abort": "Stop here",
           "exhausted": "No other model to try"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Applied",
+        "unchanged": "Unchanged",
+        "skipped": "Skipped",
+        "rolled-back": "Rolled back"
+      },
+      "compactorOutcome": {
+        "fits": "Fits",
+        "compacted": "Compacted",
+        "target-missed": "Target missed",
+        "skipped": "Skipped",
+        "unchecked": "Not checked",
+        "disabled": "Check off",
+        "applied": "Applied",
+        "noop": "No change",
+        "skipped-class": "Skipped by class",
+        "failed": "Failed"
+      },
+      "compactorReason": {
+        "last-candidate": "No candidate is left after this one, so the request is sent as it is.",
+        "exceeds-context-window": "The request does not fit the context window of this model, so the next candidate is tried.",
+        "no-context-window": "The context window of this model is not declared.",
+        "over-window": "Still over the context window after compaction.",
+        "disabled": "Policy turned off.",
+        "not-implemented": "This policy is not available in this version.",
+        "no-gain": "The result was not shorter, so it was discarded.",
+        "summary-model-not-configured": "No summary model is chosen.",
+        "summary-timeout": "The summary model did not answer in time.",
+        "empty-summary": "The summary model returned an empty summary.",
+        "no-valid-splice": "The summary could not be placed in the conversation."
       }
     },
     "rankingAlgorithm": {
@@ -2034,13 +2093,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
-        "allowCacheRewrites": "Allow rewriting the cached part of the conversation",
-        "allowCacheRewritesHint": "Optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache. The rewrite breaks the cache, so the next request pays full price for that part. Off: that part is never rewritten. Needs the optimizers permission.",
-        "allowCacheRewritesToggle": "Allow rewriting the cached part",
-        "allowCacheRewritesNoPermission": "You need the optimizers:manage permission to change this.",
-        "allowCostlierModels": "Allow a costlier model",
-        "allowCostlierModelsHint": "The router may serve a more expensive model than the one the client asked for. Off: it never serves a costlier model than the one asked for.",
-        "allowCostlierModelsToggle": "Allow serving a costlier model",
+        "inhibitCacheRewrites": "Cached part of the conversation",
+        "inhibitCacheRewritesHint": "Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
+        "inhibitCacheRewritesToggle": "Inhibit rewriting the cached part",
+        "inhibitCacheRewritesNoPermission": "To change this you need the permission «{{permission}}».",
+        "inhibitCostlierModels": "Costlier models",
+        "inhibitCostlierModelsHint": "On: models costlier than the one the client asked for are left out, fallbacks included.",
+        "inhibitCostlierModelsToggle": "Inhibit serving a costlier model",
         "notificationChannels": "Notification channels",
         "notificationChannelsHint": "Also send this router's events to these channels, in addition to the channels that match globally.",
         "saveChanges": "Save changes",

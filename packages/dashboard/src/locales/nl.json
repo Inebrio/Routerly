@@ -202,7 +202,7 @@
         "tail-only": "Alleen nieuwe berichten",
         "moves-prefix": "Verschuift het voorvoegsel"
       },
-      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen, tenzij de router herschrijven van de cache toestaat."
+      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen wanneer de router het herschrijven van de cache verhindert."
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "stappen",
         "saved": "bespaard",
-        "checks": "controles"
+        "checks": "controles",
+        "rules": "regels",
+        "triggered": "geactiveerd",
+        "injected": "ingevoegd",
+        "blockedBy": "geblokkeerd door",
+        "request": "verzoek",
+        "response": "antwoord",
+        "status": {
+          "blocked": "Geblokkeerd",
+          "error": "Fout",
+          "incomplete": "Onvolledig",
+          "ok": "OK"
+        },
+        "unknown": "onbekend",
+        "turn": "BEURT #{{n}}",
+        "attempts": "pogingen: {{n}}",
+        "applied": "toegepast",
+        "rolledBack": "teruggedraaid",
+        "skipped": "overgeslagen"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -641,15 +659,15 @@
         "check": "COMPACTOR-CHECK",
         "step": "COMPACTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "venster",
+        "target": "doel",
+        "estimated": "geschat",
         "triggerTokens": "draait boven (tokens)",
         "cacheRewrite": "cache herschreven",
         "thinkingStripped": "denkt gestript",
         "summaryModel": "samenvattingsmodel",
         "summaryCost": "samenvattingskosten",
-        "cached": "cached"
+        "cached": "in cache"
       },
       "piiMasked": "PII GEMASKEERD (omkeerbaar)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Berichten verzonden zoals eerder",
         "fresh": "Nieuwe berichten",
-        "mayBeLost": "Deze router staat herschrijven van de cache toe: het gecachete voorvoegsel kan verloren gaan."
+        "mayBeLost": "Deze router verhindert het herschrijven van de cache niet: het gecachete voorvoegsel kan verloren gaan."
       },
       "optimizerReason": {
         "prompt-cache": "Overgeslagen om de promptcache te behouden: deze stap herschrijft het begin van het gesprek.",
-        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden."
+        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden.",
+        "disabled": "Stap uitgeschakeld.",
+        "not-registered": "Deze optimizer is niet beschikbaar in deze versie.",
+        "unsupported-request": "Dit verzoek bevat niets waar de stap mee kan werken.",
+        "safety-gate": "Het resultaat verwijderde te veel, dus het origineel is behouden.",
+        "invalid-result": "Het resultaat was ongeldig, dus het origineel is behouden."
       },
       "promotionGuard": {
         "title": "Geen opwaardering",
@@ -823,6 +846,37 @@
           "abort": "Hier stoppen",
           "exhausted": "Geen ander model om te proberen"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Toegepast",
+        "unchanged": "Ongewijzigd",
+        "skipped": "Overgeslagen",
+        "rolled-back": "Teruggedraaid"
+      },
+      "compactorOutcome": {
+        "fits": "Past",
+        "compacted": "Gecomprimeerd",
+        "target-missed": "Doel niet gehaald",
+        "unchecked": "Niet gecontroleerd",
+        "disabled": "Controle uit",
+        "noop": "Geen wijziging",
+        "skipped-class": "Overgeslagen op klasse",
+        "failed": "Mislukt",
+        "applied": "Toegepast",
+        "skipped": "Overgeslagen"
+      },
+      "compactorReason": {
+        "last-candidate": "Na deze is er geen kandidaat meer, dus het verzoek wordt ongewijzigd verzonden.",
+        "exceeds-context-window": "Het verzoek past niet in het contextvenster van dit model, dus de volgende kandidaat wordt geprobeerd.",
+        "no-context-window": "Het contextvenster van dit model is niet opgegeven.",
+        "over-window": "Na compressie nog steeds boven het contextvenster.",
+        "disabled": "Beleid uitgeschakeld.",
+        "not-implemented": "Dit beleid is niet beschikbaar in deze versie.",
+        "no-gain": "Het resultaat was niet korter, dus het is weggegooid.",
+        "summary-model-not-configured": "Er is geen samenvattingsmodel gekozen.",
+        "summary-timeout": "Het samenvattingsmodel antwoordde niet op tijd.",
+        "empty-summary": "Het samenvattingsmodel gaf een lege samenvatting terug.",
+        "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
       "unified-7d": "Wekelijks (7 dagen)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Overgeslagen stappen op modellen met promptcache om de cache te beschermen: {{count}}.",
+      "unavailable": "Status van de cachebescherming niet beschikbaar.",
+      "settingsLink": "Cache-instellingen van de router"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
-        "allowCacheRewrites": "Toestaan dat het gecachte deel van het gesprek wordt herschreven",
-        "allowCacheRewritesHint": "Optimizers en de compactor mogen het deel van het gesprek herschrijven dat al met prompt-cache naar een provider is gestuurd. Herschrijven breekt de cache, dus het volgende verzoek betaalt voor dat deel de volle prijs. Uit: dat deel wordt nooit herschreven. Vereist de optimizers-rechten.",
-        "allowCacheRewritesToggle": "Herschrijven van het gecachte deel toestaan",
-        "allowCacheRewritesNoPermission": "Je hebt het recht optimizers:manage nodig om dit te wijzigen.",
-        "allowCostlierModels": "Een duurder model toestaan",
-        "allowCostlierModelsHint": "De router mag een duurder model leveren dan het model dat de client vroeg. Uit: er wordt nooit een duurder model geleverd dan gevraagd.",
-        "allowCostlierModelsToggle": "Leveren van een duurder model toestaan",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
         "quotaAlertToggle": "Melden boven de drempel",
         "quotaAlertTokens": "Tokens per uur",
-        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1."
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
+        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
+        "inhibitCacheRewritesHint": "Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
+        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
+        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
+        "inhibitCostlierModels": "Duurdere modellen",
+        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Geen trace beschikbaar. Tracegegevens worden vastgelegd voor nieuwe oproepen.",
       "routedByException": "Passthrough-uitzondering",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Resultaat",
         "model": "Model",
         "window": "Contextvenster",
-        "target": "Target",
+        "target": "Doel",
         "tokens": "Tokens voor → na",
         "cacheRewrite": "Cache herschreven",
-        "step": "Step",
+        "step": "Stap",
         "noSteps": "Er is geen compactiestap uitgevoerd.",
         "summaryModel": "Samenvattingsmodel",
         "summaryCost": "Samenvattingskosten",
-        "summaryCached": "cached"
+        "summaryCached": "in cache"
       }
     }
   },

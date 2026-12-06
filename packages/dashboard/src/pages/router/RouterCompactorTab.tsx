@@ -23,6 +23,8 @@ import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
+import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
+import { useRouterCacheSettings } from '../../hooks/useRouterCacheSettings';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 
@@ -51,6 +53,7 @@ export function RouterCompactorTab() {
   const canReadModels = canRead && can('model:read');
   const { models, state: modelsState } = useModelList(canReadModels);
   const loading = canReadModels && modelsState === 'loading';
+  const cache = useRouterCacheSettings(canRead ? router : null);
 
   const stored = router?.compactor ?? null;
   const [enabled, setEnabled] = useState(stored?.enabled === true);
@@ -102,7 +105,9 @@ export function RouterCompactorTab() {
   const targetValid = Number.isInteger(targetNum) && targetNum >= 10 && targetNum <= 100;
   const summaryMissing = summaryOn && summaryModelId === '';
   // ROUT-1069: on a router that inhibits cache rewrites these two modes wait for the context limit.
-  const waitsForLimit = router?.inhibitCacheRewrites === true && (mode === 'always' || mode === 'over-threshold');
+  // Said unless the service tells that no model of the router has prompt cache; a failed read keeps the (conditional) sentence.
+  const cacheMayApply = cache.state === 'error' || cache.data?.models.some(m => m.hasPromptCache !== false) === true;
+  const waitsForLimit = cacheMayApply && (mode === 'always' || mode === 'over-threshold');
   const cacheTriggerPercent = Math.max(targetValid ? targetNum : COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
   // A custom value must be visible: the advanced section opens by itself (no hidden state).
   const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined);
@@ -184,8 +189,12 @@ export function RouterCompactorTab() {
                 options={modeOptions}
               />
               <div style={hint}>{t(`routers.compactor.modeHints.${mode}`)} {t('routers.compactor.modeDefault')}</div>
-              {waitsForLimit && (
-                <div style={hint} data-testid="compactor-cache-hint">{t('routers.compactor.cacheHint', { value: cacheTriggerPercent })}</div>
+              {waitsForLimit && router && (
+                <div style={{ marginTop: 8 }}>
+                  <CacheProtectionNotice routerId={router.id} testId="compactor-cache-hint">
+                    {t('routers.compactor.cacheHint', { value: cacheTriggerPercent })}
+                  </CacheProtectionNotice>
+                </div>
               )}
             </div>
           </div>

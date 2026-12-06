@@ -202,7 +202,7 @@
         "tail-only": "Doar mesajele noi",
         "moves-prefix": "Mută prefixul"
       },
-      "cacheHint": "La modelele cu memorie cache de prompt, pașii care mută prefixul sunt omiși dacă routerul nu permite rescrierea memoriei cache."
+      "cacheHint": "La modelele cu cache de prompturi, pașii care mută prefixul sunt omiși când routerul împiedică rescrierea cache-ului."
     },
     "routingPolicies": {
       "title": "Politici de rutare",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "pași",
         "saved": "economisit",
-        "checks": "verificări"
+        "checks": "verificări",
+        "rules": "reguli",
+        "triggered": "declanșate",
+        "injected": "injectate",
+        "blockedBy": "blocată de",
+        "request": "cerere",
+        "response": "răspuns",
+        "status": {
+          "blocked": "Blocată",
+          "error": "Eroare",
+          "incomplete": "Incompletă",
+          "ok": "OK"
+        },
+        "unknown": "necunoscut",
+        "turn": "TURA #{{n}}",
+        "attempts": "încercări: {{n}}",
+        "applied": "aplicat",
+        "rolledBack": "anulat",
+        "skipped": "omis"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -641,15 +659,15 @@
         "check": "VERIFICARE COMPACTOR",
         "step": "COMPACTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "fereastră",
+        "target": "țintă",
+        "estimated": "estimați",
         "triggerTokens": "rulează peste (tokeni)",
         "cacheRewrite": "rescriere cache",
         "thinkingStripped": "gândire redusă",
         "summaryModel": "model de rezumat",
         "summaryCost": "cost de rezumat",
-        "cached": "cached"
+        "cached": "în cache"
       },
       "piiMasked": "PII MASCAT (reversibil)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Mesaje trimise ca înainte",
         "fresh": "Mesaje noi",
-        "mayBeLost": "Acest router permite rescrierea memoriei cache: prefixul memorat se poate pierde."
+        "mayBeLost": "Acest router nu împiedică rescrierea cache-ului: prefixul din cache se poate pierde."
       },
       "optimizerReason": {
         "prompt-cache": "Omis pentru a păstra memoria cache de prompt: acest pas rescrie începutul conversației.",
-        "no-new-messages": "Niciun mesaj nou: totul fusese deja trimis."
+        "no-new-messages": "Niciun mesaj nou: totul fusese deja trimis.",
+        "disabled": "Pas dezactivat.",
+        "not-registered": "Acest optimizator nu este disponibil în această versiune.",
+        "unsupported-request": "Această cerere nu are nimic la care pasul să poată lucra.",
+        "safety-gate": "Rezultatul elimina prea mult, așa că s-a păstrat originalul.",
+        "invalid-result": "Rezultatul nu era valid, așa că s-a păstrat originalul."
       },
       "promotionGuard": {
         "title": "Fără promovare",
@@ -823,6 +846,37 @@
           "abort": "Oprire aici",
           "exhausted": "Nu mai există alt model de încercat"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Aplicat",
+        "unchanged": "Neschimbat",
+        "skipped": "Omis",
+        "rolled-back": "Anulat"
+      },
+      "compactorOutcome": {
+        "fits": "Încape",
+        "compacted": "Compactată",
+        "target-missed": "Ținta nu a fost atinsă",
+        "unchecked": "Neverificată",
+        "disabled": "Verificare oprită",
+        "noop": "Nicio modificare",
+        "skipped-class": "Omisă din cauza clasei",
+        "failed": "Eșuată",
+        "applied": "Aplicat",
+        "skipped": "Omis"
+      },
+      "compactorReason": {
+        "last-candidate": "Nu mai rămâne niciun candidat după acesta, așa că cererea este trimisă așa cum este.",
+        "exceeds-context-window": "Cererea nu încape în fereastra de context a acestui model, așa că se încearcă următorul candidat.",
+        "no-context-window": "Fereastra de context a acestui model nu este declarată.",
+        "over-window": "Tot peste fereastra de context după compactare.",
+        "disabled": "Politică dezactivată.",
+        "not-implemented": "Această politică nu este disponibilă în această versiune.",
+        "no-gain": "Rezultatul nu era mai scurt, așa că a fost eliminat.",
+        "summary-model-not-configured": "Nu este ales niciun model de rezumare.",
+        "summary-timeout": "Modelul de rezumare nu a răspuns la timp.",
+        "empty-summary": "Modelul de rezumare a returnat un rezumat gol.",
+        "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Tokenuri de ieșire pe minut",
       "input-tokens": "Tokenuri de intrare pe minut",
       "unified-7d": "Săptămânal (7 zile)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Pași omiși la modelele cu cache de prompturi, pentru a proteja cache-ul: {{count}}.",
+      "unavailable": "Starea protecției cache-ului nu este disponibilă.",
+      "settingsLink": "Setările de cache ale routerului"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
-        "allowCacheRewrites": "Permite rescrierea părții din conversație din cache",
-        "allowCacheRewritesHint": "Optimizatoarele și compactorul pot rescrie partea din conversație deja trimisă unui furnizor cu cache de prompt. Rescrierea strică cache-ul, deci următoarea cerere plătește prețul integral pentru acea parte. Oprit: partea respectivă nu se rescrie niciodată. Necesită permisiunea pentru optimizatoare.",
-        "allowCacheRewritesToggle": "Permite rescrierea părții din cache",
-        "allowCacheRewritesNoPermission": "Ai nevoie de permisiunea optimizers:manage ca să schimbi asta.",
-        "allowCostlierModels": "Permite un model mai scump",
-        "allowCostlierModelsHint": "Routerul poate servi un model mai scump decât cel cerut de client. Oprit: nu servește niciodată un model mai scump decât cel cerut.",
-        "allowCostlierModelsToggle": "Permite servirea unui model mai scump",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Notifică o dată pe oră UTC când tokenii pe modelele cu cotă depășesc pragul.",
         "quotaAlertToggle": "Notifică peste prag",
         "quotaAlertTokens": "Tokeni pe oră",
-        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1."
+        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
+        "inhibitCacheRewrites": "Partea conversației din cache",
+        "inhibitCacheRewritesHint": "Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
+        "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
+        "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
+        "inhibitCostlierModels": "Modele mai scumpe",
+        "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
+        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump"
       }
     },
     "orchestrator": {
@@ -3732,17 +3791,17 @@
       "noTrace": "Nicio trasă disponibilă. Date de trasă sunt capturate doar pentru apeluri noi.",
       "routedByException": "Excepție passthrough",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Rezultat",
         "model": "Model",
         "window": "Fereastra de context",
-        "target": "Target",
+        "target": "Țintă",
         "tokens": "Tokeni înainte → după",
         "cacheRewrite": "Rescriere a cache-ului",
-        "step": "Step",
+        "step": "Pas",
         "noSteps": "Nu a rulat nicio etapă de compactare.",
         "summaryModel": "Model rezumat",
         "summaryCost": "Cost rezumat",
-        "summaryCached": "cached"
+        "summaryCached": "în cache"
       }
     }
   },
