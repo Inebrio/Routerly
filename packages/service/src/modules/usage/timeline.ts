@@ -1,5 +1,5 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
 
@@ -31,8 +31,10 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     outputTokens: r.outputTokens,
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
+    ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
+    ...(r.cacheSwitch ? { cacheSwitch: r.cacheSwitch } : {}),
   };
 }
 
@@ -68,6 +70,7 @@ function buildGroup(
   events: TimelineEvent[],
   meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId', string | undefined>>,
   correlated: boolean,
+  auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
   events.sort(byTime);
   const attempts = events.filter((e) => e.kind === 'attempt');
@@ -93,6 +96,7 @@ function buildGroup(
     durationMs: endedMs - startedMs,
     ...defined,
     outcome,
+    ...(auxiliary ? { auxiliary } : {}),
     attempts: attempts.length,
     fallback: attempts.length > 1,
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
@@ -107,6 +111,23 @@ const firstDefined = <T>(records: UsageRecord[], pick: (r: UsageRecord) => T | u
   return undefined;
 };
 
+/**
+ * True when the trace of the answering call says the fallback moved to a quota model and that model
+ * answered (ROUT-1066). The last decision of the loop (a `retry` stays on the same model) must be
+ * `next` with `quotaModel: true`, and nothing after it may have passed the next model over: a budget
+ * skip leaves no new decision, and an Orchestrator may have moved on to another candidate Router.
+ * In every doubtful case the answer is false, and the group then says nothing.
+ */
+export function answeredAfterQuotaFallback(trace: ReadonlyArray<TraceEntry> | undefined): boolean {
+  if (!trace) return false;
+  const at = trace.map((e) => e.message === 'router:fallback' && e.details['action'] !== 'retry').lastIndexOf(true);
+  const decision = trace[at];
+  if (!decision || decision.details['action'] !== 'next' || decision.details['quotaModel'] !== true) return false;
+  return !trace.slice(at + 1).some((e) =>
+    e.message === 'model:skipped'
+    || (e.message === 'budget:checked' && (e.details['allowed'] === false || e.router?.id !== decision.router?.id)));
+}
+
 /** Groups usage records by traceId and wraps activity events; most recent group first. */
 export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]): TimelineGroup[] {
   const traced = new Map<string, UsageRecord[]>();
@@ -114,14 +135,17 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
 
   for (const r of usage) {
     if (!r.traceId) {
-      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false));
+      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false, r.auxiliary));
       continue;
     }
     const list = traced.get(r.traceId);
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true));
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true, firstDefined(records, (r) => r.auxiliary));
+    const answeredBy = group.events.find((e) => e.final)?.recordId;
+    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    groups.push(group);
   }
   for (const a of activity) {
     groups.push(buildGroup(a.id, [activityEvent(a)], {
@@ -182,6 +206,35 @@ export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; token
 /** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
 export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
   return calls.filter((c) => c.tokensUnknown).length;
+}
+
+export function emptyTokenTotals(): TokenTotals {
+  return { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 };
+}
+
+/**
+ * Adds one record to a set of token sums: the one token aggregation, shared by `byModel` of /api/usage
+ * and by the quota consumption (ROUT-1062). A call with no token count adds nothing and is counted apart.
+ */
+export function addTokens(
+  totals: TokenTotals,
+  r: Pick<UsageRecord, 'inputTokens' | 'outputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens' | 'tokensUnknown'>,
+): void {
+  totals.calls++;
+  totals.inputTokens += r.inputTokens ?? 0;
+  totals.cachedInputTokens += r.cachedInputTokens ?? 0;
+  totals.cacheCreationInputTokens += r.cacheCreationInputTokens ?? 0;
+  totals.outputTokens += r.outputTokens ?? 0;
+  if (r.tokensUnknown) totals.unknownTokenCalls++;
+}
+
+/**
+ * True when the record was resolved against a configured model, so its `modelId` names a real model.
+ * Passthrough and unresolved-model records carry the client's own model string instead.
+ * `priceInput` covers the records written before `modelResolved`.
+ */
+export function namesConfiguredModel(r: Pick<UsageRecord, 'modelResolved' | 'priceInput'>): boolean {
+  return !!r.modelResolved || r.priceInput !== undefined;
 }
 
 /**

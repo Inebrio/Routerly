@@ -1,11 +1,11 @@
 import type { ResilienceEntry, ResilienceFault, ResilienceKey, ResilienceSnapshot, ResilienceStore } from '@routerly/shared';
 
 // ponytail: 5 hard faults / 60s rolling window is a guess, tune from real provider incident data.
-const PROVIDER_FAILURE_THRESHOLD = 5;
-const PROVIDER_WINDOW_MS = 60_000;
+const BREAKER_FAILURE_THRESHOLD = 5;
+const BREAKER_WINDOW_MS = 60_000;
 
-// ponytail: 60s open duration before the first half-open probe is a guess, tune from real provider recovery times.
-const PROVIDER_OPEN_MS = 60_000;
+// ponytail: 60s open duration before the first half-open probe (and the wait before an unused probe expires) is a guess, tune from real provider recovery times.
+const BREAKER_OPEN_MS = 60_000;
 
 // ponytail: 30s default connection cooldown (used only when the provider gave no retry-after) is a guess, tune from observed rate-limit windows.
 const DEFAULT_COOLDOWN_MS = 30_000;
@@ -17,7 +17,9 @@ const MODEL_LOCKOUT_MS = 300_000;
 interface InternalEntry extends ResilienceEntry {
   /** Compare-and-set flag for `tryProbe` — exactly one half-open probe in flight. */
   probeInFlight: boolean;
-  /** Epoch ms of hard faults still inside the rolling window (provider circuit breaker only). */
+  /** Epoch ms the in-flight probe was granted; an unused probe expires after BREAKER_OPEN_MS. */
+  probeStartedAt?: number;
+  /** Epoch ms of hard faults still inside the rolling window (connection circuit breaker only). */
   faultTimestamps: number[];
 }
 
@@ -39,8 +41,8 @@ function toPublicEntry(entry: InternalEntry): ResilienceEntry {
 }
 
 /**
- * In-memory implementation of the 3-level resilience store (provider circuit-breaker,
- * connection cooldown, model-instance lockout). One `Map<string, InternalEntry>` keyed by
+ * In-memory implementation of the 2-level resilience store (connection circuit-breaker and
+ * cooldown, model-instance lockout). One `Map<string, InternalEntry>` keyed by
  * `${level}:${id}`, no cross-key coordination.
  *
  * ponytail: `tryProbe`'s compare-and-set is a plain boolean read-then-write, not a real lock —
@@ -91,14 +93,16 @@ export class InMemoryResilienceStore implements ResilienceStore {
     }
   }
 
+  /** A success closes the breaker from any state: demoted (open) connections are still dispatched as last resort. */
   recordSuccess(key: ResilienceKey): void {
     const entry = this.entries.get(mapKey(key));
-    if (!entry || entry.state !== 'half-open') return;
+    if (!entry || entry.state === 'closed') return;
     entry.state = 'closed';
     entry.failureCount = 0;
     entry.faultTimestamps = [];
     delete entry.openedAt;
     entry.probeInFlight = false;
+    delete entry.probeStartedAt;
   }
 
   private recordHardFault(entry: InternalEntry): void {
@@ -116,10 +120,10 @@ export class InMemoryResilienceStore implements ResilienceStore {
     }
 
     entry.faultTimestamps.push(now);
-    entry.faultTimestamps = entry.faultTimestamps.filter((t) => now - t <= PROVIDER_WINDOW_MS);
+    entry.faultTimestamps = entry.faultTimestamps.filter((t) => now - t <= BREAKER_WINDOW_MS);
     entry.failureCount = entry.faultTimestamps.length;
 
-    if (entry.state === 'closed' && entry.failureCount >= PROVIDER_FAILURE_THRESHOLD) {
+    if (entry.state === 'closed' && entry.failureCount >= BREAKER_FAILURE_THRESHOLD) {
       entry.state = 'open';
       entry.openedAt = now;
     }
@@ -128,7 +132,9 @@ export class InMemoryResilienceStore implements ResilienceStore {
   private recordCooldown(entry: InternalEntry, fault: ResilienceFault): void {
     const now = Date.now();
     const computedUntil = now + (fault.retryAfterMs ?? DEFAULT_COOLDOWN_MS);
-    entry.cooldownUntil = fault.resetAt !== undefined && fault.resetAt > computedUntil ? fault.resetAt : computedUntil;
+    const until = fault.resetAt !== undefined && fault.resetAt > computedUntil ? fault.resetAt : computedUntil;
+    // The longest cooldown wins: a shorter retry-after from a later response never shortens a running one (ROUT-1086).
+    entry.cooldownUntil = Math.max(entry.cooldownUntil ?? 0, until);
   }
 
   private recordLockout(entry: InternalEntry): void {
@@ -155,17 +161,21 @@ export class InMemoryResilienceStore implements ResilienceStore {
     const now = Date.now();
     if (entry.state === 'open') {
       // openedAt is always set in the same assignment that sets state='open' (recordHardFault).
-      if (now < entry.openedAt! + PROVIDER_OPEN_MS) return false;
+      if (now < entry.openedAt! + BREAKER_OPEN_MS) return false;
       entry.state = 'half-open';
       entry.probeInFlight = true;
+      entry.probeStartedAt = now;
       return true;
     }
 
-    // `probeInFlight` is set true at the moment state becomes 'half-open' (above) and only
-    // cleared by recordSuccess() closing the breaker or a hard fault reopening it, both of
-    // which also move state away from 'half-open' — so reaching this branch always means a
-    // probe is already out.
-    if (entry.state === 'half-open') return false; // atomic compare-and-set: single probe already out
+    // `probeInFlight` is set when state becomes 'half-open' (above) and cleared by recordSuccess()
+    // or a hard fault reopening it. A probe whose outcome never came back (candidate not chosen)
+    // expires after BREAKER_OPEN_MS, so the breaker can never wedge half-open.
+    if (entry.state === 'half-open') {
+      if (now - (entry.probeStartedAt ?? 0) < BREAKER_OPEN_MS) return false; // atomic compare-and-set: single probe already out
+      entry.probeStartedAt = now;
+      return true;
+    }
 
     return true; // closed: nothing to probe, already available
   }

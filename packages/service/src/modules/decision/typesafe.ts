@@ -45,7 +45,14 @@ export async function typesafeDecide(
       : AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
   });
   const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`);
+  if (!res.ok) {
+    // The status, headers and body travel with the error: the resilience layer reads a 429 and its retry-after (ROUT-1086).
+    throw Object.assign(new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`), {
+      status: res.status,
+      headers: Object.fromEntries(res.headers.entries()),
+      ...(body !== null ? { error: body } : {}),
+    });
+  }
   const b = body as { model?: string; answers?: Record<string, Record<string, unknown>>; usage?: { input_tokens?: number; output_tokens?: number } } | null;
   if (!b?.answers || typeof b.answers !== 'object') throw new Error('Malformed response: missing answers');
   const answers: Record<string, DecisionAnswer> = {};

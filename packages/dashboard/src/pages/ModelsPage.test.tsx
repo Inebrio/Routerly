@@ -115,6 +115,7 @@ function makeHealthProvider(overrides: Record<string, unknown> = {}) {
     circuitState: 'closed' as const,
     cooldownUntil: null,
     lockoutUntil: null,
+    toolRequests: null,
     ...overrides,
   };
 }
@@ -531,6 +532,19 @@ describe('ModelsPage — health columns (merged table)', () => {
     expect(screen.getByText(/Requests/)).toBeTruthy();
     expect(screen.getByText(/Last success/)).toBeTruthy();
     expect(screen.getByText(/Cooldown/)).toBeTruthy();
+  });
+
+  it('shows the tool error rate with its status, and a dash when there were no requests with tools (ROUT-1128)', async () => {
+    mockGetModels.mockResolvedValue([makeModel(), makeModel({ id: 'claude-3', name: 'Claude 3', provider: 'anthropic' })]);
+    mockGetProviderHealth.mockResolvedValue({ providers: [
+      makeHealthProvider({ toolRequests: { total: 8, errors: 1, errorRate: 0.125, status: 'degraded' } }),
+      makeHealthProvider({ modelId: 'claude-3', name: 'Claude 3', provider: 'anthropic', toolRequests: null }),
+    ] });
+    renderPage();
+    await waitFor(() => screen.getByText('gpt-4o'));
+    await switchToHealthTab();
+    expect(screen.getByText(/Tool error rate/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('12.5%')).toBeTruthy());
   });
 
   it('health table uses the compact layout so it fits 1280px (ROUT-464)', async () => {
@@ -1460,17 +1474,17 @@ describe('ModelsPage — per-model Reset', () => {
     await switchToHealthTab();
     await userEvent.click(await screen.findByTitle('Reset circuit breaker'));
     await userEvent.click(await screen.findByText('Confirm'));
-    await waitFor(() => expect(mockResetResilience).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(mockResetResilience).toHaveBeenCalledTimes(2));
   }
 
   it('resets the connection key by connectionId', async () => {
     await reset({ connectionId: 'conn-1' });
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'connection', id: 'conn-1' });
-    expect(mockResetResilience).toHaveBeenCalledWith({ level: 'provider', id: 'openai' });
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'model', id: 'gpt-4o' });
+    expect(mockResetResilience).not.toHaveBeenCalledWith(expect.objectContaining({ level: 'provider' }));
   });
 
-  it('falls back to provider for legacy models without connectionId', async () => {
+  it('falls back to the provider id for legacy models without connectionId', async () => {
     await reset({});
     expect(mockResetResilience).toHaveBeenCalledWith({ level: 'connection', id: 'openai' });
   });

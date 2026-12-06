@@ -5,10 +5,10 @@
  * order, stop on the first one that produces a result, run `onExhausted` once if none did.
  *
  * The loop itself carries no usage-tracking or event-emission logic — that stays in each
- * caller's `attempt`/`onExhausted` closures, since it differs per lane (the OpenAI lane emits
- * `routing.fallback_used`/`routing.no_candidates`, the Anthropic lane emits neither — decision
- * #8) and per use (the plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop,
- * task 3).
+ * caller's `attempt`/`onExhausted` closures, since it differs per lane (both lanes report a
+ * fallback that answered through `fallback-used.ts`, ROUT-1063; only the OpenAI lane emits
+ * `routing.no_candidates`, the Anthropic lane does not — decision #8) and per use (the
+ * plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop, task 3).
  */
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
@@ -16,6 +16,7 @@ import { UPSTREAM_PASSTHROUGH_STATUS } from '../../lib/protocol-errors.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
 import type { FallbackStrategyType } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
+import { drawsOnQuota } from './fallback-used.js';
 
 export interface CandidateLoopItem {
   // Optional: the Orchestrator's candidate loop (`orchestrate.ts`) always passes
@@ -23,6 +24,8 @@ export interface CandidateLoopItem {
   // priority is array order there, not a stored number. Only the plain-Router model
   // loop's unsorted path reads this field.
   weight?: number;
+  /** `RoutingCandidate.unhealthy`. */
+  unhealthy?: true;
 }
 
 /** Retries of the same model a `retry-after-cooldown` profile may spend on ONE request, across all candidates. */
@@ -40,6 +43,8 @@ export interface FallbackEvent<T> {
   strategy: FallbackStrategyType;
   action: 'retry' | 'next' | 'abort' | 'exhausted';
   candidate: T;
+  /** With `action: 'next'`: the candidate next in line. */
+  nextCandidate?: T;
   reason: string;
   retry?: number;
   waitMs?: number;
@@ -60,8 +65,8 @@ export interface RunCandidateLoopOptions {
   strategy?: FallbackStrategyType;
   /** Health gate for `retry-after-cooldown`, evaluated after the wait: false = go to the next candidate instead. */
   canRetry?: (candidate: unknown) => boolean;
-  /** Called on every failed attempt with what the strategy decided (traced by the lanes). */
-  onFallback?: (event: FallbackEvent<unknown>) => void;
+  /** Called, and awaited, on every failed attempt with what the strategy decided (traced by the lanes). */
+  onFallback?: (event: FallbackEvent<unknown>) => unknown;
 }
 
 /**
@@ -91,19 +96,22 @@ export async function runCandidateLoop<T>(
       const event = (action: FallbackEvent<T>['action'], extra: Partial<FallbackEvent<T>> = {}) =>
         options?.onFallback?.({ strategy, action, candidate, reason: failure.reason, ...extra });
       if (strategy === 'abort') {
-        event('abort');
+        await event('abort');
         onExhausted();
         return;
       }
-      if (strategy === 'retry-after-cooldown' && failure.retryable && retries < MAX_COOLDOWN_RETRIES) {
+      // A model already demoted as unhealthy is not retried (nor waited for).
+      if (strategy === 'retry-after-cooldown' && failure.retryable && !(candidate as CandidateLoopItem).unhealthy && retries < MAX_COOLDOWN_RETRIES) {
         await new Promise((resolve) => setTimeout(resolve, COOLDOWN_MS));
         if (options?.canRetry?.(candidate) ?? true) {
           retries++;
-          event('retry', { retry: retries, waitMs: COOLDOWN_MS });
+          await event('retry', { retry: retries, waitMs: COOLDOWN_MS });
           continue;
         }
       }
-      event(index < ordered.length - 1 ? 'next' : 'exhausted');
+      const nextCandidate = ordered[index + 1];
+      if (nextCandidate === undefined) await event('exhausted');
+      else await event('next', { nextCandidate });
       break;
     }
   }
@@ -143,8 +151,11 @@ export function describeAttemptFailure(ctx: ProxyContext): string | undefined {
   return typeof code === 'string' && /^[A-Za-z_]{1,40}$/.test(code) ? code : e instanceof Error ? e.name : 'error';
 }
 
-/** Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback` trace. */
-export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions {
+/**
+ * Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback`
+ * trace. `models` resolves the next candidate in line, to flag a fallback onto a quota model (ROUT-1063).
+ */
+export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ id: string; connectionId?: string }>): RunCandidateLoopOptions {
   return {
     ...(ctx.fallbackStrategy ? { strategy: ctx.fallbackStrategy } : {}),
     canRetry: () => {
@@ -153,13 +164,16 @@ export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions 
       if (!store || !model) return true;
       return Object.values(resilienceKeys(model)).every((key) => store.isAvailable(key));
     },
-    onFallback: (e) => {
+    onFallback: async (e) => {
       const modelId = ctx.attempt?.model.id;
-      ctx.log.info({ modelId, ...e, candidate: undefined }, 'routing: fallback decision');
+      const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
+      const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
+      const quota = next ? { quotaModel: await drawsOnQuota(ctx, next) } : {};
+      ctx.log.info({ modelId, ...e, ...quota, candidate: undefined, nextCandidate: undefined }, 'routing: fallback decision');
       ctx.emit?.({
         panel: 'router-response',
         message: 'router:fallback',
-        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
+        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...quota, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
       });
     },
   };

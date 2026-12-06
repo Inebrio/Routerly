@@ -27,7 +27,9 @@ export async function readUsageRecords(opts?: { sinceMs?: number }): Promise<Usa
     if (Date.parse(r.timestamp) < oldest) break
     missing.delete(r.id)
   }
-  const extra = held.filter(r => missing.has(r.id))
+  // Oldest first, like the file: the held list is not in call order while an
+  // earlier record is being written and a later one still waits (ROUT-1069).
+  const extra = held.filter(r => missing.has(r.id)).sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
   if (extra.length === 0) return stored
   return stored.concat(opts?.sinceMs === undefined ? extra : usageSince(extra, opts.sinceMs))
 }

@@ -15,6 +15,7 @@ import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAler
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
 import { isCaptureMode } from '../utils/captureMode';
+import { traceWord } from '../utils/traceWords';
 
 // Fixed placeholders shown instead of real measured timings while capturing documentation
 // screenshots: the real values are wall-clock derived (measured round-trip to the provider)
@@ -29,15 +30,15 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
 const obj = (v: unknown): Record<string, unknown> | null =>
   v != null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
-type Outcome = { label: string; color: string; icon: typeof CheckCircle2 };
+type Outcome = { key: 'ok' | 'blocked' | 'error' | 'incomplete'; color: string; icon: typeof CheckCircle2 };
 
 /** A request that reached no outcome at all reads as incomplete, same as the recap. */
-const INCOMPLETE: Outcome = { label: 'incomplete', color: '#f59e0b', icon: AlertTriangle };
+const INCOMPLETE: Outcome = { key: 'incomplete', color: '#f59e0b', icon: AlertTriangle };
 
 const OUTCOMES: Record<string, Outcome> = {
-  ok:         { label: 'ok',      color: '#10b981', icon: CheckCircle2 },
-  blocked:    { label: 'blocked', color: '#ef4444', icon: ShieldAlert },
-  error:      { label: 'error',   color: '#ef4444', icon: XCircle },
+  ok:         { key: 'ok',      color: '#10b981', icon: CheckCircle2 },
+  blocked:    { key: 'blocked', color: '#ef4444', icon: ShieldAlert },
+  error:      { key: 'error',   color: '#ef4444', icon: XCircle },
   incomplete: INCOMPLETE,
 };
 
@@ -129,12 +130,12 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
         )}
         {turn != null && (
           <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
-            TURN #{turn}
+            {t('common.trace.summary.turn', { n: turn })}
           </span>
         )}
         <StatusIcon size={15} style={{ color: status.color, flexShrink: 0 }} />
         <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: status.color }}>
-          {status.label}
+          {t(`common.trace.summary.status.${status.key}`)}
         </span>
         {str(d.model) && (
           <span style={{ fontSize: '0.82rem', fontFamily: 'monospace', fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere', color: 'var(--text-primary)' }}>
@@ -146,14 +147,18 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
         )}
         {attempts > 1 && (
           <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#f59e0b', background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.3)', padding: '1px 7px', borderRadius: 99 }}>
-            {attempts} attempts
+            {t('common.trace.summary.attempts', { n: attempts })}
           </span>
         )}
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
+          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986). */}
+          <span
+            title={num(d.costUsd) === null && !unknown ? t('models.table.untrackedHint') : undefined}
+            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
+          >
             {unknown ?? formatCost(num(d.costUsd))}
           </span>
         </span>
@@ -165,13 +170,13 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 12 }}>
           <Metric
-            label="Tokens"
+            label={t('common.trace.summary.tokens')}
             value={unknown ?? (tokens ? `${formatTokens(num(tokens.input))} / ${formatTokens(num(tokens.output))}` : '—')}
           />
-          {cached > 0 && <Metric label="Cached" value={formatTokens(cached)} accent="#38bdf8" />}
-          <Metric label="Latency" value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
-          <Metric label="TTFT" value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
-          <Metric label="Speed" value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
+          {cached > 0 && <Metric label={t('common.trace.summary.cached')} value={formatTokens(cached)} accent="#38bdf8" />}
+          <Metric label={t('common.trace.summary.latency')} value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
+          <Metric label={t('common.trace.summary.ttft')} value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
+          <Metric label={t('common.trace.summary.speed')} value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
         </div>
 
         {(guardrails || pii || optimizers || compactor || overhead) && (
@@ -182,11 +187,12 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.guardrails')}
                 color={guardrails.blockedBy ? '#ef4444' : '#fb923c'}
                 items={[
-                  ['rules', String(num(guardrails.rules) ?? 0)],
-                  ['triggered', String(num(guardrails.triggered) ?? 0)],
-                  ['skipped', String(num(guardrails.skipped) ?? 0)],
-                  ...((num(guardrails.injected) ?? 0) > 0 ? [['injected', String(guardrails.injected)] as [string, string]] : []),
-                  ...(guardrails.blockedBy ? [['blocked by', localizeRuleText(t, String(guardrails.blockedBy))] as [string, string]] : []),
+                  [t('common.trace.summary.rules'), String(num(guardrails.rules) ?? 0)],
+                  [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)],
+                  [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)],
+                  ...((num(guardrails.injected) ?? 0) > 0 ? [[t('common.trace.summary.injected'), String(guardrails.injected)] as [string, string]] : []),
+                  // `true` = blocked by a rule the recap does not name.
+                  ...(guardrails.blockedBy ? [[t('common.trace.summary.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')] as [string, string]] : []),
                 ]}
               />
             )}
@@ -196,8 +202,8 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.pii')}
                 color="#34d399"
                 items={[
-                  ['request', String(num(pii.request) ?? 0)],
-                  ['response', String(num(pii.response) ?? 0)],
+                  [t('common.trace.summary.request'), String(num(pii.request) ?? 0)],
+                  [t('common.trace.summary.response'), String(num(pii.response) ?? 0)],
                 ]}
               />
             )}
@@ -207,10 +213,10 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.optimizers')}
                 color="#a78bfa"
                 items={[
-                  ['steps', String(num(optimizers.steps) ?? 0)],
-                  ['applied', String(num(optimizers.applied) ?? 0)],
-                  ...((num(optimizers.rolledBack) ?? 0) > 0 ? [['rolled back', String(optimizers.rolledBack)] as [string, string]] : []),
-                  ['saved', `${formatTokens(num(optimizers.savedTokens) ?? 0)} tok`],
+                  [t('common.trace.summary.steps'), String(num(optimizers.steps) ?? 0)],
+                  [t('common.trace.summary.applied'), String(num(optimizers.applied) ?? 0)],
+                  ...((num(optimizers.rolledBack) ?? 0) > 0 ? [[t('common.trace.summary.rolledBack'), String(optimizers.rolledBack)] as [string, string]] : []),
+                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(optimizers.savedTokens) ?? 0) })],
                 ]}
               />
             )}
@@ -220,12 +226,13 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.compactor')}
                 color="#2dd4bf"
                 items={[
-                  ['outcome', str(compactor.outcome) ?? '—'],
-                  ['model', str(compactor.modelId) ?? '—'],
-                  ['tokens', `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
-                  ['steps', `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
-                  ['saved', `${formatTokens(num(compactor.savedTokens) ?? 0)} tok`],
-                  ...((num(compactor.checks) ?? 0) > 1 ? [['checks', String(compactor.checks)] as [string, string]] : []),
+                  [t('common.trace.summary.outcome'), str(compactor.outcome) ? traceWord(t, 'compactorOutcome', compactor.outcome) : '—'],
+                  [t('common.trace.summary.model'), str(compactor.modelId) ?? '—'],
+                  [t('common.trace.summary.tokens'), `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
+                  [t('common.trace.summary.steps'), `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
+                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(compactor.savedTokens) ?? 0) })],
+                  ...((num(compactor.checks) ?? 0) > 1 ? [[t('common.trace.summary.checks'), String(compactor.checks)] as [string, string]] : []),
+                  ...(compactor.cacheRewrite === true ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, string]] : []),
                 ]}
               />
             )}
@@ -235,8 +242,8 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 title={t('common.trace.summary.routerOverhead')}
                 color="#8b5cf6"
                 items={[
-                  ['calls', String(num(overhead.calls) ?? 0)],
-                  ['cost', formatCost(num(overhead.costUsd))],
+                  [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
+                  [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
                 ]}
               />
             )}
@@ -253,7 +260,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 fontSize: '0.78rem', color: 'var(--danger)', fontFamily: 'monospace',
               }}>
                 <XCircle size={12} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><strong>{str(err.model) ?? 'unknown'}</strong>: {str(err.error) ?? 'unknown'}</span>
+                <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><strong>{str(err.model) ?? t('common.trace.summary.unknown')}</strong>: {str(err.error) ?? t('common.trace.summary.unknown')}</span>
               </div>
             ))}
           </div>

@@ -184,17 +184,18 @@ The event name is the stable identifier: rules, cooldowns and filters all match 
 | Event | Category | Title | Severity | Description |
 |-------|----------|-------|----------|-------------|
 | `provider.error` | provider | Provider call failed | warning | The provider rejected the call or timed out; the provider's own message is kept in `details.error` |
-| `provider.degraded` | provider | Provider degraded | warning | Consecutive failures for a model crossed the threshold |
-| `provider.recovered` | provider | Provider recovered | info | A previously degraded model is healthy again |
+| `provider.degraded` | provider | Provider degraded | warning | The circuit breaker of the model's connection opened (a single rate limit does not count) |
+| `provider.recovered` | provider | Provider recovered | info | A previously degraded model is healthy again (its connection breaker closed) |
 | `provider.rate_limited` | provider | Provider rate limited | warning | 429 received; model entered cooldown |
 | `routing.no_candidates` | routing | No model could serve the request | critical | All models filtered out; request returned 503 |
-| `routing.fallback_used` | routing | Fallback model used | info | Primary model skipped; a fallback was used |
+| `routing.fallback_used` | routing | Fallback model used | info | Primary model skipped; a fallback answered. `details.quotaFallback` is `true` when the fallback is a [quota model](./routing.md#quota-models-last-quotalastresort) (a subscription connection such as `anthropic-oauth`, `openai-oauth` or `github-copilot`, a connection marked `quotaBased`, or a declared non-rolling quota window). Emitted by the OpenAI and the Anthropic lanes; never when the primary answers, and never when the fallback fails too |
 | `budget.threshold_reached` | budget | Budget threshold reached | warning | Budget reached its warning threshold (80% of a limit) |
 | `budget.exceeded` | budget | Budget exhausted | critical | Budget reached its limit |
 | `budget.reset` | budget | Budget period reset | info | Budget window reset |
 | `budget.quota_threshold_reached` | budget | Model quota near its limit | warning | A model's own usage limit (session, N days, provider quota), counted across routers or read from the provider, crossed 80%. Details: `modelId`, `metric`, `window`, `current`, `limit`, `pct`, `resetsAt`, `source` (`estimated` or `provider`) |
 | `budget.quota_exhausted` | budget | Model quota exhausted | critical | A model's own usage limit is used up: the model is excluded from routing until `resetsAt` |
 | `budget.quota_reset` | budget | Model quota reset | info | A model whose quota was exhausted is usable again (its window reset) |
+| `budget.quota_consumption_high` | budget | Quota consumption high | warning | A router consumed more tokens on quota models in one UTC hour than the threshold of its [alert](./routing.md#quota-consumption). Raised once per router and hour; the router's own recipients apply. Details: `routerId`, `hour`, `tokens`, `tokensPerHour`, `calls`, `unknownTokenCalls` |
 | `auth.login_failed` | security | Failed sign-in | warning | A dashboard login failed for an existing user (wrong password) |
 | `auth.token_invalid` | security | Invalid API token | warning | A router token that does not exist, or has expired, was used |
 | `config.model_added` / `config.model_deleted` | config | Model added / Model deleted | info | A model was created or deleted |

@@ -22,7 +22,7 @@ import { join, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
-import { CLIENT_REGISTRY } from '@routerly/shared';
+import { CLAUDE_CODE_ENV, CLIENT_REGISTRY } from '@routerly/shared';
 import type {
   ClientIntegration,
   ConfigPlan,
@@ -131,6 +131,7 @@ async function plan(target: ConfigTarget): Promise<ConfigPlan> {
     ...existingEnv,
     ANTHROPIC_BASE_URL: target.baseUrl.replace(/\/$/, ''),
     ANTHROPIC_AUTH_TOKEN: target.token,
+    ...CLAUDE_CODE_ENV,
   };
   const merged = { ...json, env };
   const after = `${JSON.stringify(merged, null, 2)}\n`;

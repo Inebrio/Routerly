@@ -1,4 +1,4 @@
-import type { QuotaUnit } from '@routerly/shared';
+import type { QuotaUnit, UsageQuotaReading } from '@routerly/shared';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -90,9 +90,27 @@ export function recordProviderQuota(connectionId: string, headers: Record<string
   store.set(connectionId, cur);
 }
 
+/** Quota windows of a response's headers, recorded for its connection (verbatim lanes, which do not go through the SDK). */
+export function recordQuotaFromHeaders(connectionId: string | undefined, headers: Headers): void {
+  if (connectionId) recordProviderQuota(connectionId, Object.fromEntries(headers.entries()));
+}
+
 /** Header readings of a connection (empty when none was recorded). */
 export function getProviderQuota(connectionId: string): ReadonlyMap<string, ProviderQuota> {
   return store.get(connectionId) ?? new Map();
+}
+
+/**
+ * The windows a connection's provider reported since `sinceMs` (epoch ms): the readings of the call
+ * that just finished (ROUT-1102). Empty when that call carried no quota header.
+ */
+export function quotaReadSince(connectionId: string, sinceMs: number): UsageQuotaReading[] {
+  const out: UsageQuotaReading[] = [];
+  for (const [window, q] of getProviderQuota(connectionId)) {
+    if (q.readAt < sinceMs) continue;
+    out.push({ window, unit: q.unit, used: q.used, limit: q.limit, resetsAt: q.resetsAt.toISOString(), readAt: new Date(q.readAt).toISOString() });
+  }
+  return out;
 }
 
 /** Test helper. */

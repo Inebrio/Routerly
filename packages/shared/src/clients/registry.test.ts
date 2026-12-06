@@ -68,6 +68,7 @@ describe('buildSnippet', () => {
 
     expect(parsed.env.ANTHROPIC_BASE_URL).toBe(BASE_URL);
     expect(parsed.env.ANTHROPIC_AUTH_TOKEN).toBe(TOKEN);
+    expect(parsed.env.CLAUDE_CODE_GATEWAY_HINT_HEADERS).toBe('1');
 
     // Regression guards: the old fabricated shape and wrong auth var must never come back.
     expect(parsed).not.toHaveProperty('claude_code');

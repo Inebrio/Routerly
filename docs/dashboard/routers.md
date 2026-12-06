@@ -61,8 +61,12 @@ Shows and lets you edit:
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
-- **Same model during tool use** — off by default (router kind only). When the model uses a tool (for example a web search) the client runs it and sends the result back as a new request, so one answer can take several rounds. On: every round goes to the model chosen at the first one, without routing again, so the answer does not change model halfway and is faster; if that model is no longer available, routing chooses again. Off: every round is routed again and a different model may answer. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
+- **Same model during tool use** — off by default (router kind only), always in view. Switch **Keep the same model for every tool step of a task**: keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses), keeping its prompt cache; off, every step is routed again. **Open documentation** leads to [how it works](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). Without `router:write` the switch is locked. The call detail says in a sentence what happened on each tool step, with the task fingerprint. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
+- **Send quota-based models last** — router kind only; new routers have it on. Quota models (subscriptions, connections marked as quota-based) are tried after the others: [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). Without `router:write` the switch is locked. CLI equivalent: `routerly router edit <router> --quota-last-resort`
+- **Cached part of the conversation** — under **Advanced settings** (router kind only), switch **Inhibit rewriting the cached part**, off by default: the optimizers and the compactor may rewrite what a provider with prompt cache has already received, and the lost cache is paid again on the whole context. On, the optimizers keep that part as sent ([Prompt cache](../concepts/optimizers.md#prompt-cache)) and the compactor waits for the context limit. Changing it needs `router:write` and `optimizers:manage`: without the second the switch is locked and the line under it names the missing permission, and saving the tab leaves the stored value as it is. Advanced settings opens by itself when a limit is on, and when the page is reached through a **Router cache settings** link. CLI equivalent: `routerly router edit <router> --inhibit-cache-rewrites` (`--no-inhibit-cache-rewrites` turns it off)
+- **Costlier models** — under **Advanced settings** (router kind only), switch **Inhibit serving a costlier model**, off by default. On, the requested model is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model): costlier models are left out, fallbacks included. Needs `router:write`. Both limits are also offered under **Advanced settings** when a router is created. CLI equivalent: `routerly router edit <router> --inhibit-costlier-models` (`--no-inhibit-costlier-models` turns it off)
 - **Moderation fallback** — off by default (router kind only). When a provider refuses a request for content-policy reasons, the router tries a model on a different provider instead of returning the refusal. The refused prompt **is sent to the substitute model**. How it works, what is detected and its limits: [Moderation fallback](../concepts/routing.md#moderation-fallback). CLI equivalent: `routerly router edit <router> --moderation-fallback`
+- **Quota token alert** — under **Advanced settings**, router kind only, off by default. The switch **Notify above the threshold** and the field **Tokens per hour** (a whole number, at least 1). A notification is raised once per router and UTC hour when input plus output tokens on quota models go over the threshold: [hourly alert](../concepts/routing.md#quota-consumption). A value that is not a threshold is refused under the field and nothing is saved; switching the alert off keeps the threshold, emptying the field with the alert off removes it. Without `router:write` it is shown locked. The current hour of each alert is read in [Usage](usage.md#quota-consumption). CLI equivalent: `routerly router edit <router> --quota-alert --quota-alert-tokens <n>`
 - **Notification channels** — optional per-router override: tick external notification channels (webhook, email, native…) that also receive this router's events, in addition to the channels matching globally. Shown only to users with the `notification:write` permission. CLI equivalent: `routerly router edit <router> --notification-channel <channel>`
 - **Budget** — router-level cost limit (daily / monthly)
 
@@ -165,9 +169,9 @@ persists it. A routing profile does not apply to an Orchestrator. Without
 
 ### Adding models
 
-Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order is only a display order: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)).
+Use the **+ Add model** button to pick from registered models. Models appear in a numbered list. The order does not change the scores: it does not give a model priority or a higher score (the weight belongs to the policies, see [Policy Ordering and Weights](../service/routing-engine.md#policy-ordering-and-weights)). Among models with equal scores, the ones after the chosen one are tried in this order.
 
-Drag and drop to reorder.
+Reorder a row with its handle (drag) or with the **Move up** and **Move down** buttons; the first row has no **Move up** and the last no **Move down**. A row moves whole: the model, its prompt and its intents go together. Models already in the list do not appear in the selector of another row, so a model cannot be added twice.
 
 **Passthrough routers** always show one additional, fixed row labelled
 **Pass-through (raw forward)** — it forwards the client's own credential to
@@ -249,7 +253,7 @@ The Playground trace show **Privacy filter**, **Privacy check** and **Privacy bl
 
 ---
 
-**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved and the cost of the compactor's own summary calls (a cached summary costs nothing). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
+**What the compactor did** is shown below the optimizer table when the router's compactor is on or has data in the period: calls compacted, tokens saved, the cost of the compactor's own summary calls (a cached summary costs nothing) and the **cache rewrites**, the compactions that rewrote the conversation sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache). With the compactor on and no compacted call in the period it shows one line instead of a table. The Usage page type filter has a **Compaction** button for the summary calls the compactor makes on its own behalf. See [compactor](../concepts/compactor.md).
 
 ## Optimizer tab
 
@@ -311,6 +315,15 @@ order:
   move it. Left empty it uses the built-in default, shown as the input's
   placeholder. `session-dedup`, `rtk` and `caveman` have no threshold field
   at all
+- **Prompt cache badge**: **New messages only** or **Moves the prefix**. A line
+  above the list explains it: on models with prompt cache, steps that move the
+  prefix are skipped when the router inhibits cache rewrites, off by default (see
+  [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache))
+- **Skipped steps notice**: on a router that inhibits cache rewrites, a notice
+  above the list counts the saved steps skipped on models with prompt cache, with
+  a **Router cache settings** link to the switch on the General tab. It reflects
+  what is saved, is not shown when nothing is skipped, and says that the status
+  is unavailable if it cannot be read
 - **Drag handle**: drag rows to reorder; the pipeline runs top to bottom
 
 Rows for optimizers not yet configured on the router appear disabled at the
@@ -403,6 +416,11 @@ them) with each one's context window on the label. Steps that trim to fit a
 window need to know which window: on **No model** they are skipped, exactly
 as they would be on a request naming a model Routerly has no window for.
 
+When a model with prompt cache can serve the sample and the router inhibits cache
+rewrites, steps that move the prefix read **skipped:** with that reason; otherwise
+(the default) they run, and a warning above the totals says the cached prefix may
+be lost.
+
 Click **Run preview** for tokens before, tokens after, tokens saved, and a
 per-step breakdown. Clicking anywhere on a step row expands it to a word-level
 diff of what that step changed: removed words struck through in red, added words in green,
@@ -438,7 +456,9 @@ There is no per-class switch: the policy list is the only control, and a policy 
 
 **Save** stores the compactor. Switching off and saving keeps the saved settings with the switch off; removing the compactor entirely is done from the CLI (`routerly router compactor clear`) or the API (`compactor: null`). A target outside 10 to 100, or an enabled LLM summary policy without a summary model, blocks the save with an inline message.
 
-The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy.
+On a router that inhibits cache rewrites, choosing **Over the target** or **Always** shows a notice under the selector, with a **Router cache settings** link: on models with prompt cache the compactor runs only over 90% of the context window (or over the target, when higher). It is not shown when no target model of the router has a prompt cache. See [Prompt cache](../concepts/compactor.md#prompt-cache).
+
+The Playground trace and the request log show the outcome under `compactor:check` and one `compactor:step` per policy. On a model with prompt cache the check also shows whether the prefix is kept or rewrites are allowed, the threshold, the messages sent as before and **cache rewrite**; the call detail shows **Prompt cache** and **Cache rewrite** in its Compactor block. In the call detail, outcomes, message classes, policy names and the reason codes of optimizer and compactor steps are written in the dashboard language; free error messages stay as the service wrote them.
 
 ---
 

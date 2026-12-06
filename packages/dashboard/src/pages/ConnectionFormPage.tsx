@@ -4,7 +4,7 @@ import { ProviderLogo } from '../components/ProviderLogo';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
-import { providersConf, suggestConnectionLabel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
+import { providersConf, suggestConnectionLabel, isQuotaModel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
   type ProviderDescriptor,
@@ -19,6 +19,8 @@ import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
 import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
+import { TriStateToggle, type TriState } from '../components/TriStateToggle';
+import { QuotaCostFields, quotaCostDraft, readQuotaCost } from '../components/QuotaCostFields';
 
 /**
  * The endpoint a provider is reached at unless the account overrides it. Read from the
@@ -80,6 +82,12 @@ export function ConnectionFormPage() {
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
   const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
+  // Explicit quota flag (ROUT-1059): undefined = decided by the provider and the declared windows.
+  const [quotaBased, setQuotaBased] = useState<TriState>(undefined);
+  // Equivalent price compared by Cheapest (ROUT-1061): empty fields = the public price of each model.
+  const [quotaCost, setQuotaCost] = useState(quotaCostDraft());
+  const [quotaCostStored, setQuotaCostStored] = useState(false);
+  const [quotaCostAttempt, setQuotaCostAttempt] = useState(0);
   const canManage = can('connections:manage');
   // Creating needs manage: a read-only role has nothing to look at in an empty create form.
   const createDenied = !isEditing && !canManage;
@@ -104,6 +112,9 @@ export function ConnectionFormPage() {
             setEnabled(conn.enabled);
             setPrivacy(conn.privacy);
             setQuota(conn.quota);
+            setQuotaBased(conn.quotaBased);
+            setQuotaCost(quotaCostDraft(conn.quotaCost));
+            setQuotaCostStored(conn.quotaCost !== undefined);
             setCatalogSyncChoice(conn.catalogSync ?? false);
             const c = conn.credentials ?? {};
             setValues({
@@ -163,6 +174,12 @@ export function ConnectionFormPage() {
     fields.reset();
     if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
+    const equivalent = readQuotaCost(quotaCost);
+    if (Object.keys(equivalent.problems).length > 0) {
+      setQuotaCostAttempt(n => n + 1);
+      setErr(t('connections.form.quotaCost.errors.invalid'));
+      return;
+    }
     setSaving(true);
     setErr('');
     const credentials: Record<string, string> = {
@@ -194,6 +211,8 @@ export function ConnectionFormPage() {
           enabled,
           privacy: privacyForSave(privacy),
           quota: quotaForSave(quota),
+          quotaBased: quotaBased ?? null,
+          quotaCost: equivalent.cost,
           catalogSync,
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
@@ -213,6 +232,8 @@ export function ConnectionFormPage() {
           credentials,
           ...(privacyForSave(privacy) ? { privacy: privacyForSave(privacy)! } : {}),
           ...(quotaForSave(quota) ? { quota: quotaForSave(quota)! } : {}),
+          ...(quotaBased !== undefined ? { quotaBased } : {}),
+          ...(equivalent.cost ? { quotaCost: equivalent.cost } : {}),
         });
         if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
         navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
@@ -225,6 +246,10 @@ export function ConnectionFormPage() {
       setSaving(false);
     }
   }
+
+  // Offered on a connection that draws on a quota as the form stands now; a stored or typed value stays reachable.
+  const showQuotaCost = quotaCostStored || quotaCost.input !== '' || quotaCost.output !== ''
+    || isQuotaModel({ providerId, quotaBased, quota: quotaForSave(quota) ?? undefined } as Parameters<typeof isQuotaModel>[0]);
 
   const backTo = id ? `/dashboard/connections/${encodeURIComponent(id)}` : '/dashboard/connections';
   const goBack = () => navigate(backTo);
@@ -377,6 +402,28 @@ export function ConnectionFormPage() {
               </label>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.catalogSync.hint')}</div>
             </div>
+
+            <div className="form-group">
+              <span className="form-label">{t('connections.form.quotaBased.label')}</span>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 6 }}>{t('connections.form.quotaBased.hint')}</div>
+              <TriStateToggle
+                label={t('connections.form.quotaBased.label')}
+                labels={{ unset: t('connections.form.quotaBased.auto'), yes: t('connections.form.quotaBased.yes'), no: t('connections.form.quotaBased.no') }}
+                value={quotaBased}
+                onChange={setQuotaBased}
+              />
+            </div>
+
+            {showQuotaCost && (
+              <QuotaCostFields
+                value={quotaCost}
+                onChange={(next, path) => { setQuotaCost(next); fields.clear(path); fields.clear('quotaCost'); }}
+                stored={quotaCostStored}
+                attempt={quotaCostAttempt}
+                serverErrors={fields.errors}
+                readOnly={!canManage}
+              />
+            )}
           </div>
 
           <div className="form-section">

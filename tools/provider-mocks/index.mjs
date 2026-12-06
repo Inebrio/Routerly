@@ -4,9 +4,11 @@
  *
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
  *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
- *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649).
+ *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649), Anthropic Messages (`/v1/messages`, API key and
+ *   OAuth token) and the Codex backend of openai-oauth (`/backend-api/codex/responses`) (ROUT-948).
  * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
  * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
+ * openai-oauth takes a static token shaped like a JWT: `--credentials-json '{"oauthPlain":"mock-ok.mock.jwt"}'`.
  *
  * The behaviour is picked by the credential, so each connection selects its own mode:
  *   mock-*        success          mock-429  rate limit (Retry-After: 30)
@@ -16,6 +18,12 @@
  *   mock-refusal  refusal as a 200 answer: finish_reason content_filter, no content (stream and non-stream)
  *   mock-refusal-late  stream only: one content chunk, then finish_reason content_filter
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
+ *
+ * `mock-cache` (Anthropic Messages only, ROUT-1076, used by tools/cache-bench --dry-run): the answer carries the
+ * usage of the simulated prompt cache (anthropic-cache.mjs) and, when the request offers a Glob, Grep or Read tool,
+ * asks for it twice before the final text, so a coding client runs a tool loop. `POST /__mock/clock {advanceMs}`
+ * moves the cache clock forward (to expire entries without waiting). `GET /__mock/cache?since=<n>` answers the
+ * number of requests served and the prefix violations among those from position n on.
  *
  * Limits: replies are canned; real credentials, sessions and anti-bot defences are NOT validated.
  * GitHub Copilot (ROUT-655): device flow, token exchange, `/models` and `/chat/completions`. Point the connection at the
@@ -29,6 +37,7 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { createPromptCache, prefixViolations } from './anthropic-cache.mjs';
 
 const REPLY = ['Hello', ' from', ' the', ' provider', ' mock'];
 const TEXT = REPLY.join('');
@@ -294,6 +303,92 @@ function bedrock(req, res, url, body) {
   res.end(eventFrame('metadata', { usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 } }));
 }
 
+// ── Anthropic Messages and Codex (openai-oauth) ───────────────────────────
+
+/** The tool calls a `mock-cache` task makes, in order of preference among the tools the client offers. */
+const CACHE_TOOLS = { Glob: { pattern: 'src/*.js' }, Grep: { pattern: 'tokenize' }, Read: { file_path: 'src/parser.js' } };
+const CACHE_TOOL_ROUNDS = 2;
+
+/** Tool rounds already made since the user last wrote something that is not a tool result. */
+function toolRounds(messages) {
+  let rounds = 0;
+  for (const message of messages ?? []) {
+    const blocks = Array.isArray(message.content) ? message.content : [{ type: 'text' }];
+    if (message.role === 'user' && !blocks.some((b) => b.type === 'tool_result')) rounds = 0;
+    if (message.role === 'assistant' && blocks.some((b) => b.type === 'tool_use')) rounds += 1;
+  }
+  return rounds;
+}
+
+/** The answer of a `mock-cache` call: a tool call while the loop lasts, then the text; usage from the cache. */
+function cacheAnswer(body, promptCache) {
+  const name = Object.keys(CACHE_TOOLS).find((n) => body?.tools?.some((t) => t.name === n));
+  const tool = name && toolRounds(body.messages) < CACHE_TOOL_ROUNDS;
+  const block = tool
+    ? { type: 'tool_use', id: `toolu_${randomUUID().replaceAll('-', '')}`, name, input: CACHE_TOOLS[name] }
+    : { type: 'text', text: TEXT };
+  const usage = promptCache(body);
+  return {
+    block,
+    stopReason: tool ? 'tool_use' : 'end_turn',
+    usage: { ...usage, cache_creation: { ephemeral_5m_input_tokens: usage.cache_creation_input_tokens, ephemeral_1h_input_tokens: 0 } },
+    outputTokens: Math.ceil(JSON.stringify(block).length / 4),
+  };
+}
+
+function anthropicMessages(req, res, body, promptCache) {
+  const cred = String(req.headers['x-api-key'] ?? '') || bearer(req);
+  const m = mode(cred);
+  const err = (status, type, message, h = {}) => json(res, status, { type: 'error', error: { type, message } }, h);
+  if (m === 'unauthorized' || m === '401') return err(401, 'authentication_error', 'invalid x-api-key (provider-mock)');
+  if (m === '403') return err(403, 'permission_error', 'Forbidden (provider-mock)');
+  if (m === '429') return err(429, 'rate_limit_error', 'Rate limit exceeded (provider-mock)', { 'retry-after': '30' });
+  if (m === '500') return err(500, 'api_error', 'Internal error (provider-mock)');
+  const message = { id: `msg_${randomUUID()}`, type: 'message', role: 'assistant', model: body?.model ?? 'claude-mock', stop_sequence: null };
+  if (cred.includes('mock-cache') && m === 'ok') {
+    const { block, stopReason, usage, outputTokens } = cacheAnswer(body, promptCache);
+    if (!body?.stream) return json(res, 200, { ...message, content: [block], stop_reason: stopReason, usage: { ...usage, output_tokens: outputTokens } });
+    sseStart(res);
+    const send = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+    const isTool = block.type === 'tool_use';
+    send('message_start', { message: { ...message, content: [], stop_reason: null, usage: { ...usage, output_tokens: 1 } } });
+    send('content_block_start', { index: 0, content_block: isTool ? { ...block, input: {} } : { type: 'text', text: '' } });
+    send('content_block_delta', { index: 0, delta: isTool ? { type: 'input_json_delta', partial_json: JSON.stringify(block.input) } : { type: 'text_delta', text: block.text } });
+    send('content_block_stop', { index: 0 });
+    send('message_delta', { delta: { stop_reason: stopReason, stop_sequence: null }, usage: { output_tokens: outputTokens } });
+    send('message_stop', {});
+    return res.end();
+  }
+  if (!body?.stream) {
+    return json(res, 200, { ...message, content: [{ type: 'text', text: TEXT }], stop_reason: 'end_turn', usage: { input_tokens: 7, output_tokens: 5 } });
+  }
+  sseStart(res);
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const delta = (text) => ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text } });
+  res.write(ev('message_start', { message: { ...message, content: [], stop_reason: null, usage: { input_tokens: 7, output_tokens: 1 } } }));
+  res.write(ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }));
+  res.write(delta(REPLY[0]));
+  if (m === 'cut') return cut(res);
+  for (const t of REPLY.slice(1)) res.write(delta(t));
+  res.write(ev('content_block_stop', { index: 0 }));
+  res.write(ev('message_delta', { delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } }));
+  res.end(ev('message_stop', {}));
+}
+
+/** The Responses stream of the Codex backend: it only streams, whatever the client asked of Routerly. */
+function codexResponses(req, res) {
+  const m = mode(bearer(req));
+  if (m !== 'ok' && m !== 'cut') return openAIError(res, m === 'refusal' || m === 'refusal-late' ? 'refuse' : m);
+  sseStart(res);
+  const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const delta = (text) => ev('response.output_text.delta', { delta: text, output_index: 0, content_index: 0 });
+  res.write(ev('response.created', {}));
+  res.write(delta(REPLY[0]));
+  if (m === 'cut') return cut(res);
+  for (const t of REPLY.slice(1)) res.write(delta(t));
+  res.end(ev('response.completed', { response: { usage: { input_tokens: 7, output_tokens: 5 } } }));
+}
+
 // ── GitHub Copilot ────────────────────────────────────────────────────────
 
 function githubAuth(res, url, state) {
@@ -354,6 +449,14 @@ function copilotChat(res, body, cred) {
 export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
   const log = [];
   const github = { device: 'ok', exchange: 'ok', ttl: 1800, exchanges: 0 };
+  const cache = createPromptCache();
+  const cacheSeen = [];
+  let clockOffset = 0;
+  const promptCache = (body) => {
+    const { units, keys, breakpoint, usage } = cache.use(body ?? {}, Date.now() + clockOffset);
+    cacheSeen.push({ model: String(body?.model), units, keys, breakpoint });
+    return usage;
+  };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://mock');
     if (url.pathname === '/__mock/requests') {
@@ -364,6 +467,14 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
     if (url.pathname === '/__mock/github') {
       Object.assign(github, typeof body === 'object' ? body : {});
       return json(res, 200, github);
+    }
+    if (url.pathname === '/__mock/clock') {
+      clockOffset += Number(body?.advanceMs ?? 0);
+      return json(res, 200, { offsetMs: clockOffset });
+    }
+    if (url.pathname === '/__mock/cache') {
+      const since = Number(url.searchParams.get('since') ?? 0);
+      return json(res, 200, { count: cacheSeen.length, violations: prefixViolations(cacheSeen.slice(since)) });
     }
     const entry = {
       method: req.method, path: url.pathname + url.search, body,
@@ -377,6 +488,8 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p === '/models') return copilotModels(res, bearer(req));
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
+      if (req.method === 'POST' && p === '/v1/messages') return anthropicMessages(req, res, body, promptCache);
+      if (req.method === 'POST' && p === '/backend-api/codex/responses') return codexResponses(req, res);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
@@ -408,6 +521,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
     '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
+    '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

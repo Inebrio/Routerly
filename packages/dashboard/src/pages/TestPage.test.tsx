@@ -762,11 +762,11 @@ describe('TestPage — blocked turn without trace entry', () => {
   });
 });
 
-// ── costEstimate — shown when response has inputTokens/outputTokens ───────────
+// ── turn cost — read from the trace recap, never estimated (ROUT-986) ───────
 
-describe('TestPage — costEstimate display', () => {
-  it('shows token count and cost estimate when response includes usage', async () => {
-    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+describe('TestPage — turn cost from the trace recap', () => {
+  it('shows the recap cost next to the tokens, and no estimate', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [{ panel: 'router-response', message: 'trace:recap', details: { outcome: 'ok', costUsd: 0.0013 } }] } as never);
     // SSE response includes usage chunk before final chunk
     const usageChunk = JSON.stringify({ usage: { prompt_tokens: 100, completion_tokens: 50 } });
     const finalChunk = JSON.stringify({
@@ -789,11 +789,35 @@ describe('TestPage — costEstimate display', () => {
       expect(screen.queryByText('Token reply')).not.toBeNull(),
     { timeout: 4000 });
 
-    // tokens: 150 | ~$0.0013 should be rendered
+    // tokens: 150 | $0.00130000 (the recap cost, the same figure as the trace card)
     await waitFor(() =>
       expect(screen.queryByText(/tokens:/)).not.toBeNull()
     );
-    expect(screen.queryByText(/~\$/)).not.toBeNull();
+    expect(screen.queryAllByText(/\$0\.00130000/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/~\$/)).toBeNull();
+  });
+
+  it('shows a dash, never $0.000, when the recap has no price for the model', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [{ panel: 'router-response', message: 'trace:recap', details: { outcome: 'ok', costUsd: null } }] } as never);
+    const usageChunk = JSON.stringify({ usage: { prompt_tokens: 100, completion_tokens: 50 } });
+    const finalChunk = JSON.stringify({
+      id: 'c2', object: 'chat.completion.chunk',
+      choices: [{ index: 0, delta: { content: 'Unpriced reply' }, finish_reason: 'stop' }],
+    });
+    const body = `data: ${usageChunk}\n\ndata: ${finalChunk}\n\ndata: [DONE]\n\n`;
+    global.fetch = vi.fn().mockResolvedValue(new Response(
+      new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(body)); c.close(); } }),
+      { status: 200, headers: { 'content-type': 'text/event-stream' } },
+    ));
+
+    await setupWithToken();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'count tokens');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.queryByText('Unpriced reply')).not.toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText(/tokens:/)).not.toBeNull());
+    expect(screen.queryByText(/\$0\.000/)).toBeNull();
+    expect(screen.queryAllByText('—').length).toBeGreaterThan(0);
   });
 });
 
@@ -1035,7 +1059,7 @@ describe('TestPage — debug sidebar trace entries rendered', () => {
 
     // Summary card rendered in debug sidebar for turn 1
     await waitFor(() => expect(screen.getAllByText('TURN #1').length).toBeGreaterThan(0));
-    expect(screen.getAllByText('ok').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('OK').length).toBeGreaterThan(0);
   });
 
   it('clicking the trace log summary expands the entries in debug', async () => {
@@ -3397,7 +3421,7 @@ describe('TestPage target models (ROUT-899)', () => {
 
   beforeEach(() => { canReadModels = true; vi.mocked(getModels).mockClear(); vi.mocked(getModels).mockResolvedValue(models as never); });
 
-  it('offers routable chat targets only and, with no choice, requests the first of them', async () => {
+  it('offers routable chat targets only and, with no choice, leaves the model to the router', async () => {
     vi.mocked(getRouters).mockResolvedValue([router(['off', 'emb', 'ok'])] as never);
     const f = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'x'));
     global.fetch = f;
@@ -3405,7 +3429,7 @@ describe('TestPage target models (ROUT-899)', () => {
     await waitFor(() => expect(Array.from(modelSelect().options).slice(1).map(o => o.value)).toEqual(['ok']));
     await send();
     await waitFor(() => expect(f).toHaveBeenCalled());
-    expect(sentModel(f)).toBe('ok');
+    expect(sentModel(f)).toBe('routerly/ada');
   });
 
   it('with no routable target: says so, Send is off and nothing is sent', async () => {
@@ -3419,7 +3443,7 @@ describe('TestPage target models (ROUT-899)', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
-  it('without model:read: no models request, the router targets as they are', async () => {
+  it('without model:read: no models request, the model is still left to the router', async () => {
     canReadModels = false;
     vi.mocked(getRouters).mockResolvedValue([router(['off', 'ok'])] as never);
     const f = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'x'));
@@ -3428,7 +3452,7 @@ describe('TestPage target models (ROUT-899)', () => {
     await send();
     await waitFor(() => expect(f).toHaveBeenCalled());
     expect(getModels).not.toHaveBeenCalled();
-    expect(sentModel(f)).toBe('off');
+    expect(sentModel(f)).toBe('routerly/ada');
   });
 });
 
@@ -3437,5 +3461,27 @@ describe('TestPage — accessible names (ROUT-879)', () => {
     await setupWithToken();
     expect(screen.getByLabelText('Token:')).toBe(screen.getByPlaceholderText('sk-rt-...'));
     expect(screen.getByRole('textbox', { name: 'Message' })).toBe(screen.getByPlaceholderText('Type a message...'));
+  });
+});
+
+// ── «Auto» asks for no model in particular (ROUT-1067) ────────────────────────
+
+describe('TestPage — model sent to the router', () => {
+  async function send(choose?: string) {
+    global.fetch = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Sent'));
+    await setupWithToken();
+    if (choose) await userEvent.selectOptions(screen.getAllByRole('combobox')[0]!, choose);
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hi');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(vi.mocked(global.fetch)).toHaveBeenCalled());
+    return JSON.parse((vi.mocked(global.fetch).mock.calls[0] as [string, { body: string }])[1].body).model as string;
+  }
+
+  it('sends the virtual model when no model is chosen, so no target caps the price', async () => {
+    expect(await send()).toBe('routerly/ada');
+  });
+
+  it('sends the chosen model', async () => {
+    expect(await send('openai/gpt-4o')).toBe('openai/gpt-4o');
   });
 });

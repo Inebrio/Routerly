@@ -19,6 +19,8 @@ import { readConfig } from '../config/loader.js'
 import { printTrace, setTraceLogLevel } from './console.js'
 import { contentSnapshots } from './snapshots.js'
 import { applyProfiles } from '../routing/profiles/store.js'
+import { requestReceivedDetails, type CallShape } from '../routing/call-config.js'
+import { estimateInputTokens } from '../routing/request-content.js'
 import { reversiblePiiActive } from '../pii/reversible.js'
 import { buildRecap } from './recap.js'
 import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceCaller, type TraceEvent } from './store.js'
@@ -139,6 +141,31 @@ function finishTrace(events: EventBus, origin: TraceOrigin, emit: (entry: TraceE
   events.publish(TRACE_COMPLETED_TOPIC, completed)
 }
 
+/**
+ * `request:received` (ROUT-1102): the client's request as it arrived, before any optimizer, compactor or
+ * routing step rewrites it. Only counts and the settings the client sent; the message text is not in it.
+ */
+function makeRequestReceived(): Processor<ProxyContext> {
+  return {
+    id: 'trace.request-received',
+    phase: 'ingress',
+    after: ['trace.ingress'],
+    run(ctx) {
+      if (!ctx.emit) return
+      const shape: CallShape = ctx.protocol === 'anthropic' ? 'anthropic' : ctx.responsesApi ? 'responses' : 'chat'
+      ctx.emit({
+        panel: 'request',
+        message: 'request:received',
+        details: requestReceivedDetails(ctx.original, shape, {
+          messageCount: ctx.request?.messages?.length ?? 0,
+          stream: ctx.stream === true,
+          estimatedInputTokens: estimateInputTokens(ctx.request ?? {}),
+        }),
+      })
+    },
+  }
+}
+
 function makeFinalize(events: EventBus): Processor<ProxyContext> {
   return {
     id: 'trace.finalize',
@@ -176,6 +203,7 @@ export const traceModule: RouterlyModule = defineModule({
     })
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makeIngress(events))
+    pipeline.contribute(makeRequestReceived())
     pipeline.contribute(makeFinalize(events))
     for (const p of contentSnapshots) pipeline.contribute(p)
 

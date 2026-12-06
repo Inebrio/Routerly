@@ -198,6 +198,7 @@ routerly connections add --provider-id <id> [options]
 | `--credentials-json <json>` | Full credentials object as JSON (advanced; merges over `--api-key` on conflict) |
 | `--enabled` / `--no-enabled` | Enable immediately (default: `true`) |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) (`retention`, `training`, `region`) as inline JSON or `@path` |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | [Equivalent price](../concepts/routing.md#quota-cost) (USD per 1M tokens) the `cheapest` and `decision` policies read for the quota models. Both or neither; numbers `>= 0`. Default: the public price of each model |
 | `--json` | Print the created connection as JSON (credentials omitted). It includes `sync` with `added`, `unavailable`, `restored`, `skipped` and `catalogAvailable` when catalog sync ran |
 
 ```bash
@@ -256,6 +257,8 @@ credentials are preserved.
 |--------|-------------|
 | `--privacy <json\|@file>` | Replace the connection's [privacy claims](../concepts/privacy.md#claims) |
 | `--clear-privacy` | Remove them. Mutually exclusive with `--privacy` (exit 1) |
+| `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | Replace the [equivalent price](../concepts/routing.md#quota-cost). Both together, numbers `>= 0` (exit 1 otherwise, nothing sent) |
+| `--clear-quota-cost` | Remove it: `cheapest` uses the public price of each model again. Cannot be used with the two flags above |
 
 ```bash
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
@@ -264,7 +267,11 @@ routerly connections edit c1 --api-key sk-new
 routerly connections edit c1 --no-enabled   # ALL models of c1 leave routing; nothing is deleted; --enabled undoes it
 routerly connections edit c1 --privacy @privacy.json
 routerly connections edit c1 --clear-privacy
+routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
+routerly connections edit c1 --clear-quota-cost
 ```
+
+`connections show` prints «Equivalent price (cheapest, decision)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
 
 ### `routerly connections sync`
 
@@ -276,7 +283,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -552,7 +559,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--limits-json <json>` | Limits array as JSON string |
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
-| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`, `reasoningEffort`, `verbosity`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. On `model edit`, `--capabilities ""` clears all declarations. `decision` and unknown keys are rejected |
+| `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`, `reasoningEffort`, `verbosity`, `decision`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. `decision` makes the model a [decision model](../concepts/decision-providers.md) (it answers the decision questions over chat and is never a chat candidate); `decision=false` turns it back into a chat model; on a TypeSafe connection it stays on. On `model edit`, `--capabilities ""` clears all declarations. Unknown keys are rejected |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000). On `model edit`, `0` resets to the default |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) overriding the connection's, per property: inline JSON or `@path` |
 
@@ -708,6 +715,8 @@ routerly router create [options]
 | `--kind <kind>` | Router kind: `router` (default), `orchestrator`, or `passthrough`. Budgets/limits do not apply to a passthrough router's fixed pass-through entry, but do apply to any real target model added to it, exactly like on a `router`-kind router. |
 | `--candidate <routerId>` | Candidate router for an orchestrator (repeatable). Order of repetition sets priority: the first `--candidate` given is highest priority. **Previously `--candidate <routerId>:<weight>`, now `--candidate <routerId>`** — the old colon-weight syntax is rejected with an error naming the new syntax; order of repetition on the command line replaces the numeric weight. |
 | `--candidate-limit <spec>` | Usage limit for a candidate router (repeatable), format `<routerId>:<metric>:period\|rolling:...:<value>`. Requires a matching `--candidate`. |
+| `--quota-alert` / `--quota-alert-tokens <n>` | Create the router with the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) enabled, above `n` tokens an hour. Without them the router has no alert. Kind `router` only |
+| `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
 
 ```bash
 # An orchestrator, routing to two candidate routers in priority order (first = highest priority)
@@ -718,6 +727,11 @@ routerly router create --name "Global" --kind orchestrator \
   --candidate <router-id-1> --candidate <router-id-2> \
   --candidate-limit <router-id-1>:cost:period:daily:50
 ```
+
+`--inhibit-cache-rewrites` / `--no-inhibit-cache-rewrites` and
+`--inhibit-costlier-models` / `--no-inhibit-costlier-models` set the two
+[inhibitions](#routerly-router-edit) at creation, with the same permissions as on
+`router edit`; both are off by default and nothing is sent without a flag.
 
 Candidate limit spec format (repeatable, requires a matching `--candidate`):
 ```
@@ -740,13 +754,22 @@ routerly router edit <router> [options]
 | `--no-trace-content` | Record metadata only: no prompts, no answers (default) |
 | `--quota-priority` | Priority router for the `quota-reserve` policy: keeps using a quota-based model below the reserve threshold. Routers of kind `router` only: the API rejects it on a passthrough or orchestrator router (see `routerly router routing policy enable <router> quota-reserve --config '{"reservePercent":20}'`) |
 | `--no-quota-priority` | Not a priority router: below the threshold the quota-based model goes last (default) |
+| `--quota-last-resort` | Quota models (subscriptions, connections with `quotaBased`, declared non-rolling windows) go after the other models, unless the request names one. Kind `router` only. New routers get it by default |
+| `--no-quota-last-resort` | Quota models are ranked like the others |
+| `--quota-alert` | Enable the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) (off by default). Needs a threshold, saved or given with `--quota-alert-tokens`. Kind `router` only |
+| `--no-quota-alert` | Disable the alert; the saved threshold is kept. Both flags together are an error |
+| `--quota-alert-tokens <n>` | Threshold of the alert: input plus output tokens on quota models in one UTC hour, a whole number of at least 1. Alone it saves the threshold and leaves the alert as it is |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
 | `--no-security` | Run no guardrail or PII on this router. On a router that is on, it shows how many rules and PII policies stop and asks to confirm (`--yes` skips the question; without a terminal and without `--yes` it fails and writes nothing). A refused question writes nothing, not even the other options of the command. Both flags together are an error |
 | `--yes` | With `--no-security`: confirm turning security off without asking |
-| `--keep-model-in-tool-loop` | Send every round of a tool-use exchange (the client sends back a tool result and asks again) to the model chosen at the first round, without routing again |
-| `--no-keep-model-in-tool-loop` | Route every round of a tool-use exchange again; the model may change between rounds (default) |
+| `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
+| `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
+| `--inhibit-cache-rewrites` | Inhibit cache rewrites: optimizers and compactor keep the part of the conversation already sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache) as it was. Rewriting it makes the provider write the whole context again, at 1.25x the input price. Needs `router:write` and `optimizers:manage` |
+| `--no-inhibit-cache-rewrites` | A cached prefix may be rewritten (default). Same permissions. Both flags together are an error |
+| `--inhibit-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for (routers of kind `router`). Needs `router:write` |
+| `--no-inhibit-costlier-models` | A costlier model may be served (default). Both flags together are an error |
 | `--moderation-fallback` | When a provider refuses a request for content-policy reasons, try another model of the router on a different provider (at most two) |
 | `--no-moderation-fallback` | Return the original refusal to the client (default) |
 | `--notification-channel <idOrName>` | Also send this router's events to a notification channel (repeatable, replaces the existing override). Requires `router:write` and `notification:write` |
@@ -758,8 +781,28 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
+leaves the stored value alone. `router show` prints the quota alert as `Quota token alert:` (`off (default)`, or the state and the threshold). To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
+
+`router show` prints both inhibitions and what they hold back, read from
+[`GET /api/routers/:id/cache-settings`](../api/management.md#router-cache-settings)
+(`--json` adds it as `cacheSettings`):
+
+```
+  Inhibit cache rewrites: on (optimizers and compactor keep the cached prefix as sent; lift with router edit --no-inhibit-cache-rewrites)
+  Inhibit costlier models: off (a costlier model may be served; inhibit with router edit --inhibit-costlier-models)
+  Cache risk: rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price
+  Models with prompt cache: 2 of 3
+  Skipped to keep the cache: ccr (optimizer step)
+  Compactor held back for the cache: runs only over 90% of the context window on models with prompt cache
+```
+
+One `Skipped to keep the cache` line per skipped optimizer step; the compactor
+line appears only while it waits. If the details cannot be read the command still
+succeeds and prints `Cache details unavailable: <reason>`. On an orchestrator or
+passthrough router the price ceiling reads `(no effect on a router of kind …)`.
+Without the permission, `router create` and `router edit` fail with
+`Error: Required permission: <permission>` and write nothing.
 
 ```bash
 routerly router edit my-api --trace-content
@@ -767,6 +810,9 @@ routerly router edit my-api --no-trace-content
 
 # Switch to another provider when one refuses a prompt for content-policy reasons
 routerly router edit my-api --moderation-fallback
+
+# Warn when the router consumes more than 200000 tokens on quota models in one hour
+routerly router edit my-api --quota-alert --quota-alert-tokens 200000
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -845,7 +891,7 @@ routerly router routing policy enable my-api window-pacing --config '{"kinds":["
 
 `window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
 
-The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served, see [`model-preference`](../concepts/routing.md#model-preference).
+The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served (by its connection id or by its upstream name, such as `claude-sonnet-5-5`), see [`model-preference`](../concepts/routing.md#model-preference).
 
 With a router bound to a routing profile, `enable` prints the same stderr warning as `disable` and `reorder` (see below).
 
@@ -971,12 +1017,14 @@ Compactor — my-api
   Mode:          over-threshold
   Context check: on
   Target:        70% of the context window
-  Classes:       lossless, recoverable, lossy
+  Prompt cache:  rewrites inhibited: on models with prompt cache, compacts only over 90% of the context window
   Policies:
     1. on  clear-tool-results (recoverable) keep=5
     2. on  condense (recoverable)
     3. on  truncate-oldest (lossy)
 ```
+
+`Prompt cache` says what a compaction does to a provider's [prompt cache](../concepts/compactor.md#prompt-cache) on this router: with rewrites inhibited (`router edit --inhibit-cache-rewrites`), the percent of the window that `always` and `over-threshold` wait for (90, or the target when higher); otherwise that a compaction drops the cached prefix. It is not printed while the mode is `never`.
 
 Without a compactor: `Compactor not configured (mode never, context check on)`.
 
@@ -1092,7 +1140,22 @@ If the router is bound to a routing profile, a warning goes to stderr: the profi
 routerly report call-config <usage-id> [--json]
 ```
 
-Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`).
+Shows how the call configuration decided one call: the tier and its source, each policy with its weight, answer (tier, or `failed` / `timeout` with the error) and, in values mode, its proposal with what was clamped, rejected or ignored; then the values combined (or the tier's values) and what reached the model. `--json` prints `{ applied, decision }` (the usage record `callConfig` and the `router:call-config` trace details). `routerly report calls` marks combined values in its Call config column (`low (values combined): ...`). When the provider compat rules turned thinking off for the call (ROUT-1057), each decision is printed first, one line with the model and the reason: a tool-call turn came back without its reasoning, or the provider refused the request about `reasoning_content` and was retried once. `--json` adds a `compat` array with the same decisions.
+
+#### `routerly report tool-loop <id>`
+
+```
+routerly report tool-loop <usage-id> [--json]
+```
+
+Shows what happened to the model of a task on one tool step, on a router with [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) on: one line per event (kept, released with the reason, fallback, failed), with the model and the task fingerprint. `<usage-id>` is the record id or the trace id. A call with no event says so (option off for its router, first step of a task, or trace not available). `--json` prints the trace events (`message`, `details`, `router`). Requires `report:read` (admin, operator and viewer among the built-in roles).
+
+```bash
+routerly report tool-loop 3f2b1c4d-8a51-4c0e-9d2a-5b7e6f1a2c3d
+```
+```
+task a1b2c3d4e5f6  kept: the step stays on openai/gpt-5-mini
+```
 
 #### `routerly router call-config clear <router>`
 
@@ -1165,7 +1228,10 @@ there is no prompt to set.
 Reorder target models: a comma-separated list of model IDs in the desired
 order. Any model not mentioned is appended at the end, in its current
 relative order. `__passthrough__` can appear anywhere in the list, including
-first or last.
+first or last. An ID that is not a model of the router, or that is repeated,
+is refused (exit 1) and the router is not changed; the message names the IDs.
+Each model keeps its prompt, `enabled` flag and limits. `router show` numbers
+the target models 1..n in this order.
 
 ```bash
 routerly router model reorder my-api openai/gpt-5.2,anthropic/claude-opus-4-6
@@ -1819,7 +1885,7 @@ Requires `audit:read` permission.
 
 ## `routerly resilience`
 
-View and manage circuit-breaker resilience state (per-provider, per-connection, and per-model fault tracking used to route around a degraded upstream).
+View and manage circuit-breaker resilience state (per-connection and per-model fault tracking used to route around a degraded upstream).
 
 ### `routerly resilience status`
 
@@ -1832,8 +1898,8 @@ routerly resilience status [options]
 | `--json` | Output raw JSON |
 
 **Table columns:**
-- **Level** - `provider` / `connection` / `model`
-- **ID** - the provider, connection, or model ID this entry tracks
+- **Level** - `connection` / `model`
+- **ID** - the connection or model ID this entry tracks
 - **State** - `closed` (green, healthy) / `open` (red, tripped) / `half-open` (yellow, probing recovery)
 - **Last fault** - most recent failure category (e.g. `rate-limit`, `timeout`, `server`), or `-`
 - **Failures** - failure count contributing to the current state
@@ -1855,7 +1921,7 @@ routerly resilience status --json
 {
   "entries": [
     {
-      "key": { "level": "provider", "id": "openai" },
+      "key": { "level": "connection", "id": "openai" },
       "state": "open",
       "lastFault": "rate-limit",
       "failureCount": 5,
@@ -1877,22 +1943,22 @@ routerly resilience reset [options]
 
 | Option | Description |
 |--------|-------------|
-| `--level <level>` | Resilience level: `provider`, `connection`, or `model` (requires `--id`) |
+| `--level <level>` | Resilience level: `connection` or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
 
-Resets circuit-breaker state back to `closed` and clears the `health` routing policy exclusion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
+Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
 Examples:
 
 ```
 routerly resilience reset
-routerly resilience reset --level provider --id openai
+routerly resilience reset --level connection --id openai
 routerly resilience reset --level model --id gpt-4
 ```
 
 **Output on success:**
 ```
-✓ Reset resilience state for provider "openai".
+✓ Reset resilience state for connection "openai".
 ```
 (or `✓ Reset all resilience state.` when both flags are omitted)
 
@@ -2186,6 +2252,9 @@ List the installed optimizer catalog (all 8 optimizer ids ship built-in;
 - **ID** - optimizer id
 - **Name** - display name
 - **Klass** - `lossless` / `recoverable` / `lossy`
+- **Prompt cache** - `new messages only` or `moves the prefix`: on a model with
+  prompt cache the second kind is skipped unless the router allows cache
+  rewrites (see [Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache))
 - **Installed** - `yes` / `no`
 - **Threshold** - accepted range and unit, and the value used when the step
   leaves it unset. `-` when the optimizer takes no threshold
@@ -2194,25 +2263,25 @@ List the installed optimizer catalog (all 8 optimizer ids ship built-in;
 routerly optimizers list
 ```
 ```
-┌───────────────┬────────────────────────────────┬─────────────┬───────────┬──────────────────────────────┐
-│ ID            │ Name                           │ Klass       │ Installed │ Threshold                    │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ session-dedup │ Session dedup                  │ lossless    │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ ccr           │ Conversation context reduction │ recoverable │ yes       │ 1-50 turns, default 3        │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ rtk           │ Redundant token killer         │ recoverable │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ headroom      │ Context headroom               │ lossless    │ yes       │ 0-32768 tokens, default 1024 │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ json-table    │ JSON table                     │ recoverable │ yes       │ 2-500 rows, default 5        │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ relevance     │ Relevance filter               │ lossy       │ yes       │ 0-1 ratio, default 0.1       │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ caveman       │ Caveman                        │ lossy       │ yes       │ -                            │
-├───────────────┼────────────────────────────────┼─────────────┼───────────┼──────────────────────────────┤
-│ llmlingua-2   │ LLMLingua-2                    │ lossy       │ yes       │ 0.05-0.95 ratio, default 0.5 │
-└───────────────┴────────────────────────────────┴─────────────┴───────────┴──────────────────────────────┘
+┌───────────────┬────────────────────────────────┬─────────────┬───────────────────┬───────────┬──────────────────────────────┐
+│ ID            │ Name                           │ Klass       │ Prompt cache      │ Installed │ Threshold                    │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ session-dedup │ Session dedup                  │ lossless    │ moves the prefix  │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ ccr           │ Conversation context reduction │ recoverable │ moves the prefix  │ yes       │ 1-50 turns, default 3        │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ rtk           │ Redundant token killer         │ recoverable │ new messages only │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ headroom      │ Context headroom               │ lossless    │ moves the prefix  │ yes       │ 0-32768 tokens, default 1024 │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ json-table    │ JSON table                     │ recoverable │ new messages only │ yes       │ 2-500 rows, default 5        │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ relevance     │ Relevance filter               │ lossy       │ moves the prefix  │ yes       │ 0-1 ratio, default 0.1       │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ caveman       │ Caveman                        │ lossy       │ new messages only │ yes       │ -                            │
+├───────────────┼────────────────────────────────┼─────────────┼───────────────────┼───────────┼──────────────────────────────┤
+│ llmlingua-2   │ LLMLingua-2                    │ lossy       │ new messages only │ yes       │ 0.05-0.95 ratio, default 0.5 │
+└───────────────┴────────────────────────────────┴─────────────┴───────────────────┴───────────┴──────────────────────────────┘
 ```
 
 `required` in the threshold column would mean an optimizer with no default,
@@ -2515,6 +2584,13 @@ routerly optimizers fixtures
 routerly optimizers preview Test --fixture support-chat-en
 routerly optimizers preview Test --fixture long-context-en --model ollama/qwen3:4b
 ```
+
+When a provider with prompt cache can serve the sample (the `--model`, or one
+of the router's candidates), a `Prompt cache:` line precedes the table:
+``protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --no-inhibit-cache-rewrites`)``
+or `rewrites not inhibited: the cached prefix may be lost` (the default). The skipped steps say so in **Note**, and
+`--json` carries `cacheMode` and `perStep[].skipCode`. See
+[Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache).
 
 The per-step table lists every configured step in pipeline order, including
 disabled ones (`Saved: 0` for a disabled or no-op step). **Note** carries the
@@ -3381,7 +3457,7 @@ routerly token revoke <token-id>
 |--------|-------------|
 | `--for <audience>` | `api` (management API and CLI, default) or `mcp` (the `/mcp` endpoint) |
 | `--all` | `list`: show tokens of both uses |
-| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions) |
+| `--scope <list>` | `create`: comma-separated permissions (a subset of yours, e.g. `model:read,router:read`), or the preset `read-only` / `full`. Required for `api`; optional for `mcp` (default: all your permissions, [read tools only](../concepts/mcp.md#write-scope)) |
 | `--days <n>` | `create`: validity in days. `api`: 1-365, default 90; `mcp`: optional |
 | `--expires <date>` | `create`: expiry date instead of `--days`, e.g. `2027-01-01` |
 | `--json` | Output raw JSON |
@@ -3400,7 +3476,8 @@ sk-rt-api-8f3c1d...
 
 `list` shows ID, name, use, scope, created, last used and expiry; a token
 expiring within 7 days is marked `(expires in Nd)` and an expired one
-`(expired)`. The raw value is returned once; Routerly stores only its SHA-256
+`(expired)`. An `mcp` token without a scope shows `all yours, read tools only`,
+plus `(+ create_router_token kept)` when it predates that rule. The raw value is returned once; Routerly stores only its SHA-256
 hash. Use an `api` token on another machine with
 `routerly auth login --url <url> --token sk-rt-api-…`, or send it as a Bearer
 token to the management API; it cannot create tokens or change credentials.
@@ -3420,8 +3497,9 @@ exposes to MCP clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, Ope
 OpenClaw, and similar) over `/mcp`, plus the personal tokens those clients
 authenticate with.
 
-MCP is per-user: a token acts as its owner and exposes exactly the tools that
-owner's role permits. `test` and `serve` need one, and resolve it in this
+MCP is per-user: a token acts as its owner, within its scope and the owner's
+role; tools that change configuration need a
+[token with an explicit scope](../concepts/mcp.md#write-scope). `test` and `serve` need one, and resolve it in this
 order:
 
 1. `--token <token>`
@@ -3431,46 +3509,79 @@ order:
 The third path exists because stored tokens are hashed and cannot be read
 back: the CLI can only use a token it has just created. Pass `--token` or
 export `ROUTERLY_MCP_TOKEN` to keep a long-lived token of your own instead.
+The `routerly-cli` token has no scope, so it can only read.
 
 ### `routerly mcp tools`
 
 ```
-routerly mcp tools [--json]
+routerly mcp tools [--token-id <id|name>] [--json]
 ```
 
-List the MCP tools your permissions expose (`GET /api/me/mcp-tools`). A tool
-is listed only when your role holds the permission gating it and its backing
-module is bootstrapped on this instance.
+| Option | Description |
+|--------|-------------|
+| `--token-id <id\|name>` | List exactly what this MCP token of yours can use (what `tools/list` answers to it) |
+| `--json` | Output raw JSON |
+
+Without options, list the tools your permissions open (`GET /api/me/mcp-tools`).
+The **Tokens** column says which of your MCP tokens can use each one: `any`, or
+`scoped only` for tools that change configuration. A tool is listed only when
+your role holds its permission and its backing module is bootstrapped.
 
 ```bash
 routerly mcp tools
 ```
 ```
-┌──────────────────────┬───────┬───────────────────────┬───────────────┐
-│ Name                 │ Scope │ Module                │ Permission    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_models          │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_model            │ read  │ catalog.registry      │ model:read    │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ route_preview        │ read  │ routing.router        │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_usage_summary    │ read  │ usage.tracker         │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_budget_status    │ read  │ cost.budget           │ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ get_metrics_snapshot │ read  │ observability.registry│ report:read   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ list_routers        │ read  │ config.store          │ router:read  │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ create_router_token │ write │ config.store          │ token:write   │
-├──────────────────────┼───────┼───────────────────────┼───────────────┤
-│ toggle_model         │ write │ config.store          │ router:write │
-└──────────────────────┴───────┴───────────────────────┴───────────────┘
+┌────────────────────────────────────┬───────┬────────────────────────┬────────────────────┬─────────────┐
+│ Name                               │ Scope │ Module                 │ Permission         │ Tokens      │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_models                        │ read  │ catalog.registry       │ model:read         │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model                          │ read  │ catalog.registry       │ model:read         │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ route_preview                      │ read  │ routing.router         │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_usage_summary                  │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_budget_status                  │ read  │ cost.budget            │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_metrics_snapshot               │ read  │ observability.registry │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_model_health                   │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_routers                       │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router                         │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_router_config                  │ read  │ config.store           │ router:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_profiles                      │ read  │ config.store           │ profiles:read      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_profile                        │ read  │ config.store           │ profiles:read      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_connections                   │ read  │ config.store           │ connections:read   │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_quota_consumption              │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ toggle_model                       │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_quota_last_resort       │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
+│ set_router_cache_settings          │ write │ config.store           │ router:write       │ scoped only │
+└────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
 A role holding none of these permissions gets
-`No MCP tool is available to your role.`
+`No MCP tool is available to your role.`; a token that can use nothing,
+`No MCP tool is available to this token.` An unknown `--token-id` exits 1 with
+`MCP token "<value>" not found.`
 
 ### `routerly mcp test`
 
@@ -3502,7 +3613,8 @@ routerly mcp test get_model --input '{"id":"openai/gpt-5.2"}'
 - `--input` is not valid JSON: `Error: --input must be valid JSON.` (checked before any network call or token minting)
 - Token unknown or revoked: `Error: Invalid MCP token.`
 - Token past its expiry: `Error: MCP token expired.`
-- Role lacks the tool's permission: `Error: Permission denied: <permission> is required to call <tool>.`
+- Role or scope lacks the tool's permission: `Error: Permission denied: <permission> is required to call <tool>.`
+- Write tool with a token without a scope (including the CLI's own): `Error: Permission denied: <tool> changes configuration and this token has no explicit permission scope. …`
 - Tool call fails (e.g. unknown id): the tool's `isError` message, printed to stderr
 
 ### `routerly mcp serve`
@@ -3516,6 +3628,8 @@ Resolves an MCP token, then spawns the Routerly service binary with
 `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>` set. See
 [Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 This is the command a client's MCP config points its `command`/`args` at.
+For tools that change configuration give it a
+[scoped token](../concepts/mcp.md#write-scope).
 
 | Option | Description |
 |--------|-------------|
@@ -3549,6 +3663,8 @@ Exit code: `0` on success, `1` on error (all subcommands).
 
 ## `routerly report`
 
+`routerly usage` is the same command group: `routerly usage quota-consumption` and `routerly report quota-consumption` are one command.
+
 ### `routerly report usage`
 
 Aggregated usage summary grouped by model.
@@ -3562,14 +3678,18 @@ routerly report usage [options]
 | `--period <period>` | `daily`, `weekly`, `monthly` (default: `monthly`) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
+| `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--session-id <id>` | Filter by session ID |
 | `--end-user <id>` | Filter by end-user ID |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 | `--tag <key=value>` | Filter by tag |
+| `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/d` when unknown) |
 | `--json` | JSON output |
 
 With no call in the period the command prints `No usage records for period: <period>` and, when the period is not `all`, a line suggesting `--period all`; with `--router` it adds how to connect a client (`routerly clients list`). `--json` is unchanged. `report savings` prints the same hints when the period had no call at all.
+
+The **Cached tokens** column is the part of **Input tokens** the provider read from its prompt cache (billed at the model's cache read price, `cachePerMillion`); `--json` carries it as `byModel.<model>.cachedInputTokens`.
 
 The footer line below the model table shows a summary and a **callType breakdown**:
 
@@ -3595,6 +3715,29 @@ The `--json` output includes these fields in `summary`:
 
 Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
 
+### `routerly report quota-consumption`
+
+Tokens consumed on [quota models](../concepts/routing.md#quota-consumption), per hour, router and router token, with the state of the hourly alerts.
+
+```
+routerly report quota-consumption [options]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--period <period>` | `daily` (default), `weekly`, `monthly`, `all`, or `custom` |
+| `--from <date>` / `--to <date>` | Range of `--period custom` |
+| `--router <name\|id>` | Filter to one router (an unknown router exits with an error) |
+| `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--json` | The response of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption) |
+
+Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A removed router or token is marked `(deleted)`. A window with only calls of deleted models or connections says that the consumption is unknown. The series over time of the response is shown by `--json`. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
+
+```bash
+routerly usage quota-consumption
+routerly report quota-consumption --period weekly --router my-api --json
+```
+
 ### `routerly report calls`
 
 Recent request log.
@@ -3608,15 +3751,22 @@ routerly report calls [options]
 | `--limit <n>` | Number of records to return (default: 20) |
 | `--router <name\|id>` | Filter to one router (name or ID; an unknown router exits with an error) |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
+| `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 | `--json` | Print the records as JSON, including `callConfig` |
 
 The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 
+A call of an accessory request carries its kind in the Type column (`Chat [Classifier]`). `report timeline` marks the request the same way, and `report usage` adds a line counting the accessory records of the period (`Accessory — Classifier: 4  |  Title: 2`), counted before `--auxiliary` is applied.
+
 The **Token** column shows the head of the router token the call came in on, the one identifier that separates two clients of the same router. It reads `-` on records written before 0.4.0 and on calls the gateway made on its own behalf. Pass the full token ID to `--token` to keep only that client's traffic.
 
+The **Cached** column is the part of **In tokens** the provider read from its prompt cache, priced at the model's cache read price (`cachePerMillion`): it explains why a call with a cache hit costs less than its input tokens suggest. It reads `0` when there was no cache read and `n/a` when the provider reported no token count; `--json` carries it as `cachedInputTokens` (absent when zero).
+
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
+
+On a call that moved its conversation to another model while the context was cached ([model changes](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)), the **Model** cell also carries `model change from <model id>`, the tokens written again with their cost (`rewritten: 11,700 tok · cost: $0.035100`, `n/d` when unknown) and the reason; `--json` carries it as `cacheSwitch`.
 
 The **Call config** column shows the [call configuration](../concepts/call-configuration.md) the call was served with (`low: effort=low max-output-tokens=300`), or `-` when none applied. Compare it across calls to the same model to explain cost differences; `--json` carries the full `callConfig` (`tier`, `source`, `applied`, `skipped`).
 
@@ -3643,6 +3793,7 @@ routerly report savings [options]
 | `--period <period>` | `daily`, `weekly`, `monthly`, `all` (default: `monthly`) |
 | `--router <name\|id>` | Filter by router name or ID |
 | `--type <type>` | Filter by request type: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio` |
+| `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--trend` | Add a per-bucket breakdown: one row per hour with `--period daily`, one per day otherwise |
 | `--json` | Output the raw savings block |
 
@@ -3691,6 +3842,7 @@ What the compactor did
 Calls compacted: 37
 Tokens saved:    412,880 (estimated, before/after compaction)
 Summary cost:    $0.000000
+Cache rewrites:  3 (compactions that dropped a provider's cached prefix)
 
 Costs are the observed tokens repriced, times are estimated from each model's own throughput in the period.
 ```
@@ -3699,7 +3851,7 @@ Reading the two tables:
 
 - **If everything had gone to one model** is a counterfactual, one row per enabled target model. `Saved` is positive when the routing came out cheaper than sending everything to that model and negative (red) when it did not, which is the expected shape for a cheap local model. `Would take` reads `no sample` when that model produced no output tokens in the period, so there is no throughput to estimate from, and `Time saved` then shows `-`. `Tokens saved` is an estimate from the ratio between tokenizer families, not a re-tokenization: Routerly does not retain prompts.
 - The lines under the table are the **summary**, the same figures the dashboard [Overview](../dashboard/overview.md#the-saving-cards) shows as cards. Each one is anchored on the costliest paid baseline, the worst case routing avoided, and names it. The second cost line repeats the comparison against the cheapest paid baseline, which is usually negative: sending everything to the cheapest model always costs less than routing, and costs quality. Free models are left out entirely: a saving measured against a local model that costs nothing says nothing about what routing avoided paying. Token savings are kept apart on purpose, what the optimizers really removed against what a different tokenizer would have counted.
-- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), and `Summary cost` is what the summary model calls cost. `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd }`, next to `optimizers`.
+- **What the compactor did** is printed only when the [compactor](../concepts/compactor.md) compacted at least one call or paid for a summary in the period. `Calls compacted` counts compared calls whose outcome is `compacted` or `target-missed`, `Tokens saved` is the compactor's own before/after estimate (kept apart from the optimizers' measured figure above), `Summary cost` is what the summary model calls cost, and `Cache rewrites` counts the compactions that rewrote the conversation sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache). `--json` carries the same numbers as `compactor: { calls, tokensSaved, summaryCostUsd, cacheRewrites }`, next to `optimizers`.
 - **What the optimizers removed** is measured on the calls as they were served, not repriced. It is printed only when at least one optimizer changed a call in the period, and stays empty for records written before 0.4.0, which carry no per-optimizer numbers. A non-zero `Rolled back` count is highlighted: those results were rejected by the safety gate, which means that optimizer's threshold is too aggressive for this traffic. Tune it with [`routerly optimizers config`](#routerly-optimizers-config).
 
 When nothing in the window can be compared, the command prints `No comparable calls for period: <period>` instead of a table of zeros. When the traffic belongs to routers with no enabled target model, the headline still prints and the counterfactual is replaced by `No target model to compare against.`
@@ -3745,6 +3897,14 @@ Show the captured prompt and response text of a request, phase by phase, marking
 routerly report trace-content <id> [--json]
 ```
 
+### `routerly report promotion-guard`
+
+Show which models one call left out because they cost more than the model it asked for ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)): the requested model, the price ceiling, each model left out with its price and the ones kept because their price is unknown. Under an orchestrator, one block per candidate router. `--json` prints the `router:promotion-guard` entries (an empty list when the call has none). Needs `report:read`.
+
+```
+routerly report promotion-guard <id> [--json]
+```
+
 ### `routerly report trace-content-delete`
 
 Delete captured text from stored traces on demand (needs `trace:capture`). `--router <name|id>` and `--trace <id>` narrow it. Retention: `routerly service configure --trace-content-retention-hours <n>` (default 24, 0 = never stored; lowering it deletes older text within a minute; needs `settings:write` and `trace:capture`).
@@ -3763,12 +3923,13 @@ routerly report timeline [id] [options]
 | `--router <name\|id>` | Filter by router |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
 | `--model <id>` / `--type <type>` / `--tag <key=value>` | Only requests that used this model (comma-separated for several), asked for this request type, or carry this tag |
+| `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `--outcome <o>` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded` |
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). With an `id` (first column of the list) the command prints that request's events in order. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Quota model chosen` line when the router [picked a quota model](../concepts/routing.md#quota-models-last-quotalastresort) (the model, the quota and why), one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking), one `Cache rewrite` line for each time the compactor rewrote the part a provider with [prompt cache](../concepts/optimizers.md#prompt-cache) had already received (the model and the tokens before and after) and one `Optimizer <id> skipped to keep the prompt cache` line for each step held back to protect it; under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error
@@ -3787,6 +3948,14 @@ routerly service status [--json]
 ```
 
 Same as `routerly status`. The output ends with one `Listening at:` line per address the service is reachable at (every IPv4 interface when bound to `0.0.0.0`, the single bind address otherwise).
+
+### `routerly service health`
+
+```
+routerly service health [--json]
+```
+
+Prints the provider health table: status, error rate, the tool error rate (requests that carried tools, five minutes; `no data` when there were none), p95 latency, requests in the last hour and the last success. `--json` returns the same fields as `GET /api/health/providers`, with `toolRequests` set to `null` when the model had no request with tools. Needs `report:read`.
 
 ### `routerly service configure`
 

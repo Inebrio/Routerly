@@ -80,7 +80,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
         expect(mockApplyRetention).toHaveBeenCalledWith({ maxAgeDays: 30 })
 
         await vi.advanceTimersByTimeAsync(60_000)
@@ -96,7 +96,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
 
         await usageModule.stop!()
         await vi.advanceTimersByTimeAsync(180_000)
@@ -112,8 +112,25 @@ describe('usage module', () => {
       mockApplyRetention.mockRejectedValueOnce(new Error('usage sweep failed'))
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy)
+        await vi.waitFor(() => expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy))
       } finally {
+        await usageModule.stop!()
+      }
+    })
+
+    it('logs a failing sweep instead of swallowing it, and start() does not wait for the sweep (ROUT-1005)', async () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
+      mockApplyRetention.mockRejectedValueOnce(new Error('usage boom'))
+      mockApplyActivityRetention.mockRejectedValueOnce(new Error('activity boom'))
+      let release!: () => void
+      mockApplyRetention.mockReturnValueOnce(new Promise<number>((r) => { release = () => r(0) }))
+      try {
+        await usageModule.start!({} as never) // resolves while the sweep is still pending
+        release()
+        await vi.waitFor(() => expect(err).toHaveBeenCalled())
+      } finally {
+        err.mockRestore()
         await usageModule.stop!()
       }
     })
@@ -122,6 +139,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({})
       try {
         await usageModule.start!({} as never)
+        await new Promise((r) => setTimeout(r, 10))
         expect(mockApplyRetention).not.toHaveBeenCalled()
       } finally {
         await usageModule.stop!()

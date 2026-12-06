@@ -118,6 +118,7 @@ describe('plan + apply', () => {
     expect(parsed.env.ANTHROPIC_BASE_URL).toBe('https://routerly.example.com');
     expect(parsed.env.ANTHROPIC_BASE_URL).not.toContain('/v1');
     expect(parsed.env.ANTHROPIC_AUTH_TOKEN).toBe('sk-rt-test');
+    expect(parsed.env.CLAUDE_CODE_GATEWAY_HINT_HEADERS).toBe('1');
   });
 
   it('plan never clobbers unrelated keys in an existing settings file', async () => {

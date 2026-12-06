@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
 
-vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock('../api', () => ({
   getModels: vi.fn(),
   createModel: vi.fn(),
@@ -1651,10 +1650,12 @@ describe('ModelFormPage — save edit', () => {
     denied.push('model:write');
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2' })]);
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
-    expect((await screen.findByRole('note', {}, { timeout: 30000 })).textContent).toContain('model:write');
+    // DOM selectors, not role queries: computing roles over this whole form took the test past 30 s on a loaded runner.
+    await waitFor(() => expect(document.querySelector('[role="note"]')?.textContent).toContain('model:write'), { timeout: 20000 });
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
-    expect(screen.queryByRole('button', { name: /Save changes/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Test/ })).not.toBeNull();
+    const buttons = [...document.querySelectorAll('button')].map((b) => b.textContent ?? '');
+    expect(buttons.some((t) => /Save changes/.test(t))).toBe(false);
+    expect(buttons.some((t) => /Test/.test(t))).toBe(true);
   }, 30000);
 
   it('opened from a connection: save returns to that connection page', async () => {
@@ -2002,7 +2003,9 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
     await screen.findByRole('radiogroup', { name: 'Vision' });
     expect(capState('Vision')).toBe('Not declared');
-    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared')).toBe(true);
+    // Decision has only Yes / No (absent = No = chat model).
+    expect(screen.queryAllByRole('radio', { checked: true }).every(r => r.textContent === 'Not declared' || r.closest('[role="radiogroup"]')?.getAttribute('aria-label') === 'Decision model')).toBe(true);
+    expect(capState('Decision model')).toBe('No');
   });
 
   it('shows the catalog source of a capability, or that it is not declared', async () => {

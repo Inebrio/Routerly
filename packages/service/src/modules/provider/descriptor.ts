@@ -10,17 +10,24 @@ export interface CompatProfile {
   /** JSON Schema keywords the provider rejects in tool `parameters`; removed before sending. */
   schemaDropKeywords?: string[];
   /**
-   * The provider wants the previous assistant turn's reasoning back in `field` (ROUT-704): it is restored
-   * from what the gateway remembered. If it is still missing and the provider rejects that (`disableWith`
-   * set), and the client asked for no reasoning mode (`clientFields` all unset), `disableWith` is merged in.
+   * The provider wants the earlier assistant turns' reasoning back in `field` (ROUT-704): it is restored
+   * from what the gateway remembered. If a turn with tool calls still lacks it, the request has tools and
+   * the provider rejects that (`disableWith` set), `disableWith` is merged in and the client's
+   * `clientFields` are removed, whatever the client asked for (ROUT-1057). A plain text turn without it
+   * is accepted (DeepSeek, real calls of ROUT-673) and changes nothing.
    */
   reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
   /**
    * Models (upstream id matching `modelPattern`) that reject function tools unless `set` is sent.
-   * Merged only when the request has tools and the client set none of `unlessClientFields`;
-   * a router-chosen effort still overrides it in the adapter.
+   * Applied by the OpenAI adapter, only when the request has tools, neither the router nor the client chose an
+   * effort (the client set none of `unlessClientFields`) and the model takes `reasoning_effort`.
    */
   toolsDefaults?: { modelPattern: string; unlessClientFields: string[]; set: Record<string, unknown> };
+  /**
+   * A 400 on chat completions that points a function-tool request to `/v1/responses` is retried there once,
+   * and the model is remembered (ROUT-998). No model list: the provider's own answer decides.
+   */
+  responsesFallback?: boolean;
   /** Top-level request params the provider rejects. */
   dropParams?: string[];
   /**
@@ -59,8 +66,9 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
-    // gpt-5.6+/gpt-6+ answer 400 to function tools on chat completions unless reasoning_effort is 'none' (ROUT-669)
-    compat: { toolsDefaults: { modelPattern: '^(gpt-5\\.[6-9]|gpt-[6-9])', unlessClientFields: ['reasoning_effort', 'reasoning'], set: { reasoning_effort: 'none' } } },
+    // gpt-5.6+/gpt-6+ answer 400 to function tools on chat completions unless reasoning_effort is 'none' (ROUT-669);
+    // with an effort, and for the models that reject 'none' too, the call goes to /v1/responses (ROUT-998)
+    compat: { responsesFallback: true, toolsDefaults: { modelPattern: '^(gpt-5\\.[6-9]|gpt-[6-9])', unlessClientFields: ['reasoning_effort', 'reasoning'], set: { reasoning_effort: 'none' } } },
   },
 });
 

@@ -1815,3 +1815,137 @@ describe('openai-oauth auth file on save (ROUT-699)', () => {
     expect(res.json().catalogSync).toBe(false)
   })
 })
+
+describe('connection quotaBased flag (ROUT-1059)', () => {
+  const stored = [{ id: 'c1', providerId: 'custom', label: 'Old', credentials: {}, enabled: true }]
+
+  it('PATCH sets the explicit flag and writes it to the connection', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return stored
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: true },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).quotaBased).toBe(true)
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'connections')
+    expect((written![1] as Array<{ quotaBased?: boolean }>)[0]!.quotaBased).toBe(true)
+  })
+
+  it('PATCH null clears the flag back to automatic (the key is absent afterwards)', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ ...stored[0]!, quotaBased: false }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: null },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).quotaBased).toBeUndefined()
+    expect('quotaBased' in (mockWriteConfig.mock.calls.find(c => c[0] === 'connections')![1] as object[])[0]!).toBe(false)
+  })
+
+  it('rejects a non-boolean quotaBased with 400', async () => {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return stored
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' },
+      payload: { quotaBased: 'yes' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+})
+
+describe('connection quotaCost (ROUT-1061)', () => {
+  const cost = { inputPerMillion: 12, outputPerMillion: 60 }
+  const stored = [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', credentials: { oauthEnc: 'x' }, enabled: true, quotaCost: cost }]
+  async function send(method: 'POST' | 'PATCH' | 'GET', payload?: object, permissions = ['connections:manage']) {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions }]
+      if (type === 'connections') return structuredClone(stored)
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({
+      method, url: method === 'PATCH' ? '/api/connections/c1' : '/api/connections',
+      headers: { authorization: 'Bearer valid-jwt-token' }, ...(payload ? { payload } : {}),
+    })
+    await app.close()
+    return res
+  }
+  const writtenList = () => mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as Array<Record<string, unknown>> | undefined
+  const create = (extra: object, permissions?: string[]) =>
+    send('POST', { providerId: 'openai', label: 'New', credentials: { apiKey: 'sk' }, enabled: true, ...extra }, permissions)
+
+  it('POST stores it and returns it; null on create means none', async () => {
+    const res = await create({ quotaCost: cost })
+    expect(res.statusCode).toBe(201)
+    expect(res.json().quotaCost).toEqual(cost)
+    expect(writtenList()!.at(-1)!['quotaCost']).toEqual(cost)
+    mockWriteConfig.mockClear()
+    expect((await create({ quotaCost: null })).statusCode).toBe(201)
+    expect(writtenList()!.at(-1)).not.toHaveProperty('quotaCost')
+  })
+
+  it('PATCH replaces it, keeps it when not named and removes it with null', async () => {
+    const next = { inputPerMillion: 0, outputPerMillion: 0 }
+    expect((await send('PATCH', { quotaCost: next })).json().quotaCost).toEqual(next)
+    expect(writtenList()![0]!['quotaCost']).toEqual(next)
+    mockWriteConfig.mockClear()
+    expect((await send('PATCH', { enabled: false })).json().quotaCost).toEqual(cost)
+    mockWriteConfig.mockClear()
+    const cleared = await send('PATCH', { quotaCost: null })
+    expect(cleared.statusCode).toBe(200)
+    expect(cleared.json()).not.toHaveProperty('quotaCost')
+    expect(writtenList()![0]).not.toHaveProperty('quotaCost')
+  })
+
+  it.each([
+    [{ inputPerMillion: 1 }, 'quotaCost.outputPerMillion'],
+    [{ inputPerMillion: -1, outputPerMillion: 1 }, 'quotaCost.inputPerMillion'],
+    [{ inputPerMillion: 1, outputPerMillion: '2' }, 'quotaCost.outputPerMillion'],
+    [{ inputPerMillion: 1, outputPerMillion: 2, cachePerMillion: 1 }, 'quotaCost'],
+    [12, 'quotaCost'],
+  ])('400 validation_failed naming the field for %j, on POST and PATCH', async (quotaCost, path) => {
+    for (const res of [await create({ quotaCost }), await send('PATCH', { quotaCost })]) {
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path }] })
+    }
+    expect(writtenList()).toBeUndefined()
+  })
+
+  it('403 without connections:manage (viewer holds only connections:read), nothing written', async () => {
+    expect((await create({ quotaCost: cost }, ['connections:read'])).statusCode).toBe(403)
+    expect((await send('PATCH', { quotaCost: null }, ['connections:read'])).statusCode).toBe(403)
+    expect(writtenList()).toBeUndefined()
+  })
+
+  it('GET returns it with connections:read, 403 without', async () => {
+    const res = await send('GET', undefined, ['connections:read'])
+    expect(res.json()[0].quotaCost).toEqual(cost)
+    expect((await send('GET', undefined, ['model:read'])).statusCode).toBe(403)
+  })
+})
+

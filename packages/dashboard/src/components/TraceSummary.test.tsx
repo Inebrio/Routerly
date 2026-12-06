@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
+import i18n from 'i18next';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TraceSummary } from './TraceSummary';
 import type { TraceEntry } from '../api';
 
@@ -46,7 +50,7 @@ describe('TraceSummary', () => {
       </TraceSummary>,
     );
     expect(screen.getByText('TURN #1')).toBeTruthy();
-    expect(screen.getByText('incomplete')).toBeTruthy();
+    expect(screen.getByText('Incomplete')).toBeTruthy();
     expect(screen.getByText('trace log')).toBeTruthy();
   });
 
@@ -57,7 +61,7 @@ describe('TraceSummary', () => {
     })} turn={3} />);
 
     expect(screen.getByText('TURN #3')).toBeTruthy();
-    expect(screen.getByText('ok')).toBeTruthy();
+    expect(screen.getByText('OK')).toBeTruthy();
     expect(screen.getByText('gpt-4o')).toBeTruthy();
     expect(screen.getByText('openai')).toBeTruthy();
     expect(screen.getByText('1.20s')).toBeTruthy();
@@ -80,12 +84,12 @@ describe('TraceSummary', () => {
 
   it('flags a retried request with the attempt count', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', attempts: 3, tokens: { input: 1, output: 1 } })} />);
-    expect(screen.getByText('3 attempts')).toBeTruthy();
+    expect(screen.getByText('attempts: 3')).toBeTruthy();
   });
 
   it('falls back to incomplete on an outcome it does not know', () => {
     render(<TraceSummary trace={recap({ outcome: 'something-else' })} />);
-    expect(screen.getByText('incomplete')).toBeTruthy();
+    expect(screen.getByText('Incomplete')).toBeTruthy();
   });
 
   it('shows the cached tokens only when the provider served some', () => {
@@ -113,7 +117,7 @@ describe('TraceSummary', () => {
       overhead: { calls: 2, costUsd: 0.0004 },
     })} />);
 
-    expect(screen.getByText('blocked')).toBeTruthy();
+    expect(screen.getByText('Blocked')).toBeTruthy();
     expect(screen.getByText('Guardrails')).toBeTruthy();
     expect(screen.getByText('Topic: gpt-4o-mini')).toBeTruthy();
     expect(screen.getByText('injected')).toBeTruthy();
@@ -133,6 +137,15 @@ describe('TraceSummary', () => {
     expect(screen.getByText('m1')).toBeTruthy();
     expect(screen.getByText('2/3')).toBeTruthy();
     expect(screen.queryByText('Optimizers')).toBeNull();
+  });
+
+  it('says when the compaction rewrote a provider prompt cache (ROUT-1069)', () => {
+    const compactor = { checks: 1, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 900, tokensAfter: 300, steps: 1, applied: 1, savedTokens: 600 };
+    const { unmount } = render(<TraceSummary trace={recap({ outcome: 'ok', compactor: { ...compactor, cacheRewrite: true } })} />);
+    expect(screen.getByText('cache rewrite')).toBeTruthy();
+    unmount();
+    render(<TraceSummary trace={recap({ outcome: 'ok', compactor })} />);
+    expect(screen.queryByText('cache rewrite')).toBeNull();
   });
 
   it('hides the Compactor block when the recap has none', () => {
@@ -171,5 +184,74 @@ describe('TraceSummary', () => {
     const row = screen.getByText('m').parentElement as HTMLElement;
     expect(row.style.overflowWrap).toBe('anywhere');
     expect(row.style.minWidth).toBe('0');
+  });
+});
+
+describe('TraceSummary cost (ROUT-986)', () => {
+  it('shows the recap cost in green when the price is known', () => {
+    const { container } = render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: 0.003 })} />);
+    const cost = screen.getByText('$0.00300000');
+    expect(cost.style.color).toBe('#4ade80');
+    expect(container).not.toBeNull();
+  });
+
+  it('shows a muted dash with the reason when the price is not tracked, never $0.000', () => {
+    render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: null })} />);
+    expect(screen.queryByText('$0.000')).toBeNull();
+    const dash = screen.getAllByText('—').find(el => el.getAttribute('title') !== null)!;
+    expect(dash.style.color).toBe('var(--text-muted)');
+    expect(dash.getAttribute('title')).not.toBeNull();
+  });
+});
+
+// ROUT-986 / L5: the card labels follow the dashboard language, never English on an Italian page.
+describe('TraceSummary labels are translated (ROUT-986)', () => {
+  afterEach(async () => { cleanup(); await i18n.changeLanguage('en'); });
+
+  it('translates the metric, Compactor and overhead labels in Italian', async () => {
+    await i18n.changeLanguage('it');
+    render(<TraceSummary trace={recap({
+      outcome: 'ok', costUsd: 0.001, tokens: { input: 10, output: 5, cachedInput: 2 }, latencyMs: 100, ttftMs: 20, tokensPerSec: 50,
+      compactor: { checks: 2, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 9000, tokensAfter: 4000, steps: 3, applied: 2, savedTokens: 5000 },
+      overhead: { calls: 1, costUsd: 0.0001 },
+    })} />);
+    for (const label of ['Token', 'In cache', 'Latenza', 'TTFT', 'Velocità', 'esito', 'modello', 'passi', 'risparmio', 'verifiche', 'chiamate', 'costo']) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
+    expect(screen.queryByText('Latency')).toBeNull();
+    expect(screen.queryByText('Speed')).toBeNull();
+    expect(screen.queryByText('outcome')).toBeNull();
+    expect(screen.queryByText('calls')).toBeNull();
+  });
+
+  it('every locale carries the card labels, none left empty', () => {
+    const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'locales');
+    const keys = ['tokens', 'cached', 'latency', 'ttft', 'speed', 'calls', 'cost', 'outcome', 'model', 'steps', 'saved', 'checks'];
+    for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.json'))) {
+      const summary = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).common.trace.summary;
+      for (const k of keys) expect(typeof summary[k] === 'string' && summary[k].length > 0, `${f} ${k}`).toBe(true);
+    }
+  });
+});
+
+describe('TraceSummary reads every label from the catalog (ROUT-1071)', () => {
+  afterEach(async () => { cleanup(); await i18n.changeLanguage('en'); });
+
+  it('has no English label left on an Italian page', async () => {
+    await i18n.changeLanguage('it');
+    const { container } = render(<TraceSummary turn={2} trace={recap({
+      outcome: 'blocked', attempts: 2,
+      guardrails: { rules: 4, triggered: 1, skipped: 1, injected: 2, blockedBy: 'topic:gpt-4o-mini' },
+      pii: { request: 3, response: 1 },
+      optimizers: { steps: 2, applied: 1, rolledBack: 1, savedTokens: 300 },
+      compactor: { checks: 1, skipped: 0, outcome: 'compacted', modelId: 'm1', tokensBefore: 9, tokensAfter: 4, steps: 1, applied: 1, savedTokens: 5 },
+      errors: [{ error: 'timeout' }],
+    })} />);
+    const text = container.textContent ?? '';
+    for (const english of ['TURN #', 'Blocked', 'attempts', 'rules', 'triggered', 'skipped', 'injected', 'blocked by', 'request', 'response', 'steps', 'applied', 'rolled back', 'saved', 'compacted', 'unknown']) {
+      expect(text).not.toContain(english);
+    }
+    expect(screen.getByText('Compattata')).toBeTruthy();
+    expect(screen.getByText('TURNO #2')).toBeTruthy();
   });
 });

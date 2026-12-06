@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { type ProviderConnection, type CatalogSyncSummary, type QuotaWindowStatus } from '@routerly/shared';
+import { isQuotaModel, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -60,6 +60,36 @@ function printQuota(q: ProviderConnection['quota']): void {
 }
 
 const catalogSyncLabel = (c: ProviderConnection) => (c.catalogSync ? chalk.green('on') : chalk.gray('off'));
+
+/** Quota-based flag (ROUT-1059): `auto` = decided by the provider and the declared windows. */
+const quotaBasedLabel = (c: ProviderConnection) => (c.quotaBased === true ? 'yes' : c.quotaBased === false ? 'no (pay-per-use)' : 'auto (by provider and declared windows)');
+
+/** Equivalent price the `cheapest` and `decision` policies read for a quota connection (ROUT-1061). */
+function quotaCostLabel(c: ProviderConnection): string {
+  if (c.quotaCost) return `$${c.quotaCost.inputPerMillion} input / $${c.quotaCost.outputPerMillion} output per 1M tokens${isQuotaModel(c) ? '' : ' (not used: pay-per-use connection)'}`;
+  return isQuotaModel(c) ? 'public list price of each model' : 'not used (pay-per-use connection: model prices apply)';
+}
+
+type QuotaCostOpts = { quotaCostInput?: string; quotaCostOutput?: string };
+
+/** `--quota-cost-input` and `--quota-cost-output` go together; undefined when neither is passed. Throws on bad input. */
+function readQuotaCost(opts: QuotaCostOpts): QuotaCost | undefined {
+  if (opts.quotaCostInput === undefined && opts.quotaCostOutput === undefined) return undefined;
+  if (opts.quotaCostInput === undefined || opts.quotaCostOutput === undefined) throw new Error('--quota-cost-input and --quota-cost-output must be given together.');
+  const price = (flag: string, raw: string): number => {
+    const n = raw.trim() === '' ? NaN : Number(raw);
+    if (!Number.isFinite(n) || n < 0) throw new Error(`${flag} must be a number >= 0 (USD per 1M tokens).`);
+    return n;
+  };
+  return { inputPerMillion: price('--quota-cost-input', opts.quotaCostInput), outputPerMillion: price('--quota-cost-output', opts.quotaCostOutput) };
+}
+
+/** The two price flags shared by `add` and `edit`. */
+function addQuotaCostOptions(c: Command): Command {
+  return c
+    .option('--quota-cost-input <usd>', 'Equivalent input price (USD per 1M tokens) the cheapest and decision policies read for the quota models; needs --quota-cost-output. Default: the public price of each model')
+    .option('--quota-cost-output <usd>', 'Equivalent output price (USD per 1M tokens); needs --quota-cost-input');
+}
 
 /** Attach the provider-aware credential flags shared by `add` and `edit`. */
 function addCredentialOptions(c: Command): Command {
@@ -134,7 +164,7 @@ Examples:
     });
 
   // ── connections add ──
-  addCredentialOptions(
+  addQuotaCostOptions(addCredentialOptions(
     cmd.command('add')
       .description('Add a provider connection')
       .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, ollama-cloud, minimax, bedrock, typesafe)')
@@ -143,7 +173,9 @@ Examples:
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
-  )
+  ))
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
     .option('--enabled', 'Enable immediately (default: true)')
     .option('--no-enabled', 'Add disabled')
     .option('--catalog-sync', 'Load the provider models from the catalog, disabled (default: on, except ollama, custom, omniroute and azure-openai)')
@@ -162,12 +194,13 @@ Examples:
     --credentials-json '{"apiKey":"sk-ant-..."}'
   routerly connections add --provider-id custom --provider-name deepseek --label "DeepSeek" \\
     --endpoint https://api.deepseek.com/v1 --api-key sk-...
+  routerly connections add --provider-id anthropic-oauth --api-key <setup token> --quota-cost-input 15 --quota-cost-output 75
   routerly connections add --provider-id omniroute --label "OmniRoute" --api-key sk-omni-...   # endpoint defaults to http://localhost:20128/v1
   routerly connections add --provider-id openai --api-key sk-... \\
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
-    .action(async (opts: CredentialOpts & {
-      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; json?: boolean;
+    .action(async (opts: CredentialOpts & QuotaCostOpts & {
+      providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; quotaBased?: boolean; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
       // opts.enabled undefined when neither flag is passed; the POST schema requires a boolean.
@@ -203,6 +236,15 @@ Examples:
         }
       }
 
+      let quotaCost: QuotaCost | undefined;
+      try {
+        quotaCost = readQuotaCost(opts);
+      } catch (err) {
+        console.error(chalk.red((err as Error).message));
+        process.exit(1);
+        return;
+      }
+
       const body = {
         providerId: opts.providerId,
         ...(opts.providerName ? { providerName: opts.providerName } : {}),
@@ -215,6 +257,8 @@ Examples:
         ...(quota !== undefined ? { quota } : {}),
         // Omitted when not given: the server picks the default for the provider.
         ...(opts.catalogSync !== undefined ? { catalogSync: opts.catalogSync } : {}),
+        ...(opts.quotaBased !== undefined ? { quotaBased: opts.quotaBased } : {}),
+        ...(quotaCost !== undefined ? { quotaCost } : {}),
       };
 
       try {
@@ -234,7 +278,7 @@ Examples:
     });
 
   // ── connections edit ──
-  addCredentialOptions(
+  addQuotaCostOptions(addCredentialOptions(
     cmd.command('edit <idOrLabel>')
       .description('Edit a provider connection (only the fields you pass are changed)')
       .option('--label <label>', 'Display label for this connection')
@@ -244,7 +288,11 @@ Examples:
       .option('--clear-privacy', 'Remove the privacy metadata')
       .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
       .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
-  )
+  ))
+    .option('--clear-quota-cost', 'Remove the equivalent price: the cheapest and decision policies use the public price of each model again')
+    .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
+    .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
+    .option('--clear-quota-based', 'Forget the explicit quota flag: decided by the provider and the declared windows again')
     .option('--enabled', 'Enable the connection: its enabled models return to routing')
     .option('--no-enabled', 'Disable the connection: ALL its models leave routing and execution (gateway, passthrough, compactor); nothing is deleted, --enabled brings everything back')
     .option('--catalog-sync', 'Track the provider catalog: load new models (disabled) and flag withdrawn ones')
@@ -260,11 +308,37 @@ Examples:
   routerly connections edit c1 --clear-privacy
   routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
   routerly connections edit c1 --clear-quota
+  routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
+  routerly connections edit c1 --clear-quota-cost
 `)
-    .action(async (idOrLabel: string, opts: CredentialOpts & {
-      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean;
+    .action(async (idOrLabel: string, opts: CredentialOpts & QuotaCostOpts & {
+      clearQuotaCost?: boolean;
+      label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean; quotaBased?: boolean; clearQuotaBased?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      if (opts.quotaBased !== undefined && opts.clearQuotaBased) {
+        console.error(chalk.red('--quota-based and --clear-quota-based are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuotaBased) body['quotaBased'] = null;
+      else if (opts.quotaBased !== undefined) body['quotaBased'] = opts.quotaBased;
+      if (opts.clearQuotaCost && (opts.quotaCostInput !== undefined || opts.quotaCostOutput !== undefined)) {
+        console.error(chalk.red('--clear-quota-cost cannot be used with --quota-cost-input or --quota-cost-output.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuotaCost) body['quotaCost'] = null;
+      else {
+        try {
+          const quotaCost = readQuotaCost(opts);
+          if (quotaCost) body['quotaCost'] = quotaCost;
+        } catch (err) {
+          console.error(chalk.red((err as Error).message));
+          process.exit(1);
+          return;
+        }
+      }
       if (opts.quota !== undefined && opts.clearQuota) {
         console.error(chalk.red('--quota and --clear-quota are mutually exclusive.'));
         process.exit(1);
@@ -374,6 +448,8 @@ Examples:
         printPrivacy(safe.privacy);
         console.log(chalk.bold('\nQuota sources:'));
         printQuota((safe as ProviderConnection).quota);
+        console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
+        console.log(`  Equivalent price (cheapest, decision): ${quotaCostLabel(safe as ProviderConnection)}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
