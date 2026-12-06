@@ -114,6 +114,27 @@ describe.each(['anthropic', 'anthropic-oauth'] as const)('%s verbatim forward fe
   })
 })
 
+describe('through an orchestrator (AC1)', () => {
+  it('flags the turn the orchestrator sends to a router with another model', async () => {
+    const a = model('anthropic'); const b = model('anthropic')
+    const one = await seed([a]); const two = await seed([b])
+    const id = uid('o')
+    const orchestrator: RouterConfig = { id, name: id, kind: 'orchestrator', tokens: [{ id: `tok-${id}`, token: `t-${id}`, createdAt: now }], members: [], models: [], candidates: [{ routerId: one.id }] }
+    await writeConfig('routers', [...(await readConfig('routers')), orchestrator])
+    const send = async (messages: unknown[], served: RouterConfig) => {
+      const count = async () => (await readConfig('usage')).filter((u) => u.routerId === served.id && u.callType === 'completion')
+      const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { authorization: `Bearer ${orchestrator.tokens[0]!.token}` }, payload: { model: 'any', max_tokens: 64, system: SYSTEM, messages } })
+      expect(res.statusCode).toBe(200)
+      await vi.waitFor(async () => expect((await count()).length).toBe(1), { timeout: 5000 })
+      return (await count())[0]!
+    }
+    const task = uid('task')
+    await send([first(task)], one)
+    await writeConfig('routers', (await readConfig('routers')).map((r) => (r.id === id ? { ...r, candidates: [{ routerId: two.id }] } : r)))
+    expect((await send(history(task, 'second'), two)).cacheSwitch).toMatchObject({ fromModel: a.id })
+  })
+})
+
 describe('openai-oauth forward feeds the conversation cache (AC1)', () => {
   it.each([false, true])('flags the turn that moves from Anthropic to it (stream=%s)', async (stream) => {
     const a = model('anthropic'); const b = model('openai-oauth')

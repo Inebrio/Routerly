@@ -251,11 +251,6 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // Conversation cache (ROUT-1108): what the conversation had cached, read before the call so the record can flag a model change.
-    if (ctx.router.kind !== 'passthrough') {
-      const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
-      if (turn) ctx.conversationTurn = turn
-    }
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return
     if (!ctx.conversationId) return
@@ -266,6 +261,20 @@ const memory: Processor<ProxyContext> = {
     )
     if (!memoryEnabled) return
     addRoutingDecision(ctx.router.id, ctx.conversationId, top.model)
+  },
+}
+
+/**
+ * Conversation cache (ROUT-1108): what the conversation had cached, read before the call so the record can flag a
+ * model change. At ingress for the same reason as the tool-loop key below: the history as the client sent it.
+ */
+const conversationCacheIngress: Processor<ProxyContext> = {
+  id: 'routing.conversation-cache.ingress',
+  phase: 'ingress',
+  run(ctx) {
+    if (ctx.router.kind === 'passthrough') return
+    const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
+    if (turn) ctx.conversationTurn = turn
   },
 }
 
@@ -344,6 +353,7 @@ export const routingModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
+    pipeline.contribute(conversationCacheIngress)
     pipeline.contribute(toolLoopIngress)
     pipeline.contribute(toolLoopMemory)
     pipeline.contribute(toolLoopFailed)

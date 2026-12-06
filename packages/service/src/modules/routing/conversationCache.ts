@@ -9,7 +9,7 @@
  * never produces a switch.
  *
  * The state is written by the usage tracker from the real counters of the answered call (cache
- * read plus cache write), and read at routing time (`beginConversationTurn`) so the record of a
+ * read plus cache write), and read when the request comes in (`beginConversationTurn`, `ingress`) so the record of a
  * call that switched can say what the previous model had cached.
  */
 import { createHash } from 'node:crypto';
@@ -45,7 +45,7 @@ interface ConversationState {
 
 const store = new Map<string, ConversationState>();
 
-/** What the routing step knows about the conversation before its call is made. */
+/** What is known about the conversation of a request before its call is made. */
 export interface ConversationTurn {
   /** Where the state is written after the call. */
   storeSlot: string;
