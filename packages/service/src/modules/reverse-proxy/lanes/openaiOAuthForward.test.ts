@@ -78,7 +78,7 @@ describe('resolveCodexToken', () => {
     vi.mocked(fs.readFile).mockRejectedValue(enoent)
     const err = await resolveCodexToken('/srv/secret/.codex/auth.json', makeLog()).catch((e) => e)
     expect(err.name).toBe('OpenAIOAuthCredentialError')
-    expect(err.message).toContain('Ricollega la connessione')
+    expect(err.message).toContain('Reconnect the account')
     expect(err.message).not.toContain('/srv')
     const { classifyUpstreamError } = await import('../../resilience/classifier.js')
     expect(classifyUpstreamError(err, undefined).category).toBe('auth')

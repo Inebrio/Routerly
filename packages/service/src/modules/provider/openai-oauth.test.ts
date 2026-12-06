@@ -340,3 +340,32 @@ describe('refreshOpenAIOAuthToken', () => {
     await expect(refreshOpenAIOAuthToken('old-refresh')).rejects.toThrow('openai oauth refresh failed');
   });
 });
+
+describe('resolveOpenAIOAuthCredential concurrency', () => {
+  it('serialises concurrent refreshes: one upstream call, all callers get the new token', async () => {
+    const jwt = (exp: number) => `h.${Buffer.from(JSON.stringify({ exp })).toString('base64url')}.s`;
+    const fresh = jwt(Math.floor(Date.now() / 1000) + 3600);
+    let stored: any = { id: 'c1', credentials: { oauthEnc: encryptCredential('old'), refreshEnc: encryptCredential('rt'), expiresAt: Date.now() - 1000 } };
+    mockReadConfig.mockImplementation((async () => [stored]) as never);
+    mockWriteConfig.mockImplementation((async (_k: string, v: any) => { stored = v[0]; }) as never);
+    const f = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response(JSON.stringify({ access_token: fresh, refresh_token: 'rt2' }), { status: 200 });
+    });
+    const conn = { id: 'c1', credentials: stored.credentials } as unknown as ProviderConnection;
+    const out = await Promise.all([1, 2, 3, 4].map(() => resolveOpenAIOAuthCredential(conn)));
+    expect(out).toEqual([fresh, fresh, fresh, fresh]);
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(decryptCredential(stored.credentials.refreshEnc)).toBe('rt2');
+    f.mockRestore();
+  });
+
+  it('a revoked refresh token yields a re-authenticate hint and does not overwrite the stored pair', async () => {
+    const stored = { id: 'c1', credentials: { oauthEnc: encryptCredential('old'), refreshEnc: encryptCredential('rt'), expiresAt: Date.now() - 1000 } };
+    mockReadConfig.mockImplementation((async () => [stored]) as never);
+    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 400 }));
+    await expect(resolveOpenAIOAuthCredential(stored as unknown as ProviderConnection)).rejects.toThrow(/reconnect the OpenAI account/);
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+    f.mockRestore();
+  });
+});

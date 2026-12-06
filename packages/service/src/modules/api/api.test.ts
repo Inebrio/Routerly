@@ -1147,6 +1147,21 @@ describe('POST /api/models', () => {
     expect(res.json().error).toMatch(/^id:/)
   })
 
+  it('refuses an openai-oauth model whose auth.json path does not exist, before saving (ROUT-699)', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'codex-x', provider: 'openai-oauth', apiKey: '/nonexistent-rout699/auth.json', inputPerMillion: 0, outputPerMillion: 0 }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('auth_file_invalid')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('persists timeout and rejects a non-numeric one with 400', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -14571,6 +14586,33 @@ describe('POST /api/test/openai-oauth — missing model:read permission (line 16
     })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+})
+
+describe('POST /api/test/openai-oauth with connectionId needs connections:manage (ROUT-699)', () => {
+  const call = async (permissions: string[]) => {
+    mockVerifyToken.mockReturnValue({ sub: 'limited-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...adminUser, id: 'limited-id', roleId: 'limited' }]
+      if (type === 'roles') return [{ id: 'limited', name: 'Limited', permissions }]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/test/openai-oauth',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ connectionId: 'missing-conn' }),
+    })
+    await app.close()
+    return res
+  }
+
+  it('a read-only role (model:read) gets 403', async () => {
+    expect((await call(['model:read'])).statusCode).toBe(403)
+  })
+
+  it('a role with connections:manage reaches the connection lookup (404 for an unknown id)', async () => {
+    expect((await call(['model:read', 'connections:manage'])).statusCode).toBe(404)
   })
 })
 

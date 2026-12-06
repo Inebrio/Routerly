@@ -569,13 +569,25 @@ An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": 
 
 They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
 
+### OpenAI account login
+
+```
+POST   /api/oauth/openai/login            { "label"?, "connectionId"? }
+GET    /api/oauth/openai/login/:loginId
+DELETE /api/oauth/openai/login/:loginId
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage`; admin and operator hold it, a viewer gets `403`).
+
+Device-code login for an `openai-oauth` connection. `POST` starts it and answers `{ loginId, status: "pending", verificationUrl, userCode, expiresAt, ... }`: the user opens `verificationUrl` on any device and enters `userCode`. `GET` reports the status (`pending`, `completed` with the `connectionId`, `denied`, `expired`, `cancelled`, `error`); `DELETE` cancels a pending login. Without `connectionId` a new connection is created on completion (named `label`); with it, that connection is re-authenticated. The credentials are stored encrypted in the Routerly data directory and refreshed automatically; they never appear in an answer, log or audit entry. `404` for an unknown `loginId` or a connection that is not `openai-oauth`. Audit `connection:oauth-login-start`, `connection:oauth-login`, `connection:oauth-login-cancel`. `POST /api/test/openai-oauth` also accepts `{ "connectionId" }` to test a connection's own credentials; that form refreshes the stored credentials, so it needs `connections:manage` on top of `model:read` (`403` otherwise).
+
 ### Catalog of a connection
 
 ```
 GET /api/connections/:id/catalog
 ```
 
-For `github-copilot` the entries are the chat models of the account's subscription (`GET /models` of its Copilot host), with catalog price and limits when the catalog knows the id, `pricing: null` otherwise. The import route uses the same list. Errors: `422 authorization_expired` (authorize the connection again), `502 github_unreachable`.
+For `github-copilot` the entries are the chat models of the account's subscription (`GET /models` of its Copilot host), with catalog price and limits when the catalog knows the id, `pricing: null` otherwise. For `openai-oauth` they are the models the ChatGPT account can use (read from the Codex backend with the connection's own login; usage counts against the subscription quota, so no per-token price is shown). The import route uses the same list. Errors: `422 authorization_expired` (connect the account again), `502 github_unreachable` for `github-copilot`, `502 account_unreachable` for `openai-oauth`.
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read` and `model:read`)
 

@@ -720,6 +720,53 @@ describe('ConnectionFormPage — OAuth token with spaces (ROUT-935)', () => {
   });
 });
 
+describe('ConnectionFormPage — openai-oauth auth.json import refused (ROUT-699)', () => {
+  const openai = makeDescriptor({ id: 'openai-oauth', label: 'OpenAI (OAuth)', supportLevel: 'oauth' });
+  const refused = (message: string) => Object.assign(new Error(message), { fields: [{ path: 'credentials.apiKey', message }] });
+  const cases = [
+    ['a missing file', 'The auth file does not exist on the host running Routerly'],
+    ['invalid JSON', 'The auth file is not valid JSON'],
+    ['an incomplete login', 'The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required)'],
+  ] as const;
+
+  it.each(cases)('create with %s shows the server message under the path field and opens nothing', async (_case, message) => {
+    mockGetDescriptors.mockResolvedValue([openai]);
+    mockCreateConnection.mockRejectedValue(refused(message));
+    const user = userEvent.setup();
+    const { container } = renderNew();
+    const path = await waitFor(() => {
+      const input = container.querySelector('input[name="apiKey"]') as HTMLInputElement | null;
+      if (!input) throw new Error('not yet');
+      return input;
+    });
+    await user.type(path, '/tmp/t699/auth.json');
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+
+    await waitFor(() => expect(screen.getByText(message)).not.toBeNull());
+    expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ credentials: expect.objectContaining({ apiKey: '/tmp/t699/auth.json' }) }));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each(cases)('edit with %s shows the server message and stays on the form', async (_case, message) => {
+    mockGetDescriptors.mockResolvedValue([openai]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'openai-oauth', label: 'chatgpt' })]);
+    mockUpdateConnection.mockRejectedValue(refused(message));
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+    const path = await waitFor(() => {
+      const input = container.querySelector('input[name="apiKey"]') as HTMLInputElement | null;
+      if (!input) throw new Error('not yet');
+      return input;
+    });
+    await user.type(path, '/tmp/t699/auth.json');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    await waitFor(() => expect(screen.getByText(message)).not.toBeNull());
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
   const copilot = makeDescriptor({ id: 'github-copilot', label: 'GitHub Copilot', supportLevel: 'oauth' });
   const device = { deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 };

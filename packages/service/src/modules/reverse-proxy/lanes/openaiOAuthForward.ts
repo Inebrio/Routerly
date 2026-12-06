@@ -13,7 +13,7 @@ import { toolUsageFlags } from '../../routing/request-content.js';
 import { calculateCost } from '../../../lib/cost.js';
 import { readConfig } from '../../config/loader.js';
 import { decryptCredential } from '../../../lib/crypto-cred.js';
-import { resolveOpenAIOAuthCredential } from '../../provider/openai-oauth.js';
+import { resolveOpenAIOAuthCredential, withRefreshLock } from '../../provider/openai-oauth.js';
 import { normalizeForModel } from '../../provider/compat/normalize.js';
 import { readCacheUsage, promptTokensDetails, type CacheUsage } from '../../../lib/cache-usage.js';
 import { contentText, createResponsesEventMapper, toResponsesInput, toResponsesToolChoice, toResponsesTools } from '../../provider/responses-compat.js';
@@ -68,7 +68,7 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
     body: body.toString(),
   });
   if (!res.ok) {
-    throw new Error(`token refresh failed: HTTP ${res.status}`);
+    throw new Error(`token refresh failed: HTTP ${res.status}${res.status === 400 || res.status === 401 ? ' — the login in the auth file was revoked or already rotated, sign in again' : ''}`);
   }
   const data = (await res.json()) as Record<string, unknown>;
   return {
@@ -79,12 +79,43 @@ async function refreshTokens(tokens: CodexTokens): Promise<CodexTokens> {
   };
 }
 
-/** User-facing: the auth file path stays in the service log, never in the response. */
+/** Auth-file failure. `message` is user-facing and never carries the path: the path stays in the service log. */
 export class OpenAIOAuthCredentialError extends Error {
   readonly code = 'auth_file_unreadable';
-  constructor() {
-    super('openai-oauth: credenziali OAuth non disponibili (file di autenticazione assente o illeggibile). Ricollega la connessione.');
+  constructor(detail: string) {
+    super(`openai-oauth: credentials unavailable. ${detail} Reconnect the account.`);
     this.name = 'OpenAIOAuthCredentialError';
+  }
+}
+
+/** Maps a read or parse failure on an imported auth.json to an actionable, path-free error. */
+export function describeAuthFileError(err: unknown): OpenAIOAuthCredentialError {
+  if (err instanceof OpenAIOAuthCredentialError) return err;
+  const code = (err as NodeJS.ErrnoException)?.code;
+  if (code === 'ENOENT') return new OpenAIOAuthCredentialError('The auth file does not exist on the host running Routerly: mount it there, or use the built-in login.');
+  if (code === 'EACCES' || code === 'EPERM') return new OpenAIOAuthCredentialError('The auth file is not readable by the Routerly service user: provide a copy owned by that user, or use the built-in login.');
+  if (err instanceof SyntaxError) return new OpenAIOAuthCredentialError('The auth file is not valid JSON.');
+  return new OpenAIOAuthCredentialError('The auth file could not be read.');
+}
+
+/** Parses an auth.json and checks it carries a refreshable ChatGPT login. */
+export function parseCodexAuth(raw: string): CodexAuth {
+  let auth: CodexAuth;
+  try { auth = JSON.parse(raw) as CodexAuth; } catch (e) { throw describeAuthFileError(e); }
+  const t = auth?.tokens;
+  if (!t || typeof t.access_token !== 'string' || typeof t.refresh_token !== 'string' || !t.access_token || !t.refresh_token) {
+    throw new OpenAIOAuthCredentialError('The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required): run `codex login` on that host, or use the built-in login.');
+  }
+  return auth;
+}
+
+/** Reads and validates an imported auth.json without refreshing it: used when a connection is saved (AC3). */
+export async function checkCodexAuthFile(authFilePath: string): Promise<void> {
+  const resolved = resolvePath(authFilePath);
+  try {
+    parseCodexAuth(await readFile(resolved, 'utf-8'));
+  } catch (err) {
+    throw describeAuthFileError(err);
   }
 }
 
@@ -93,31 +124,37 @@ export async function resolveCodexToken(
   log: FastifyBaseLogger,
 ): Promise<{ accessToken: string; accountId: string }> {
   const resolved = resolvePath(authFilePath);
-  let auth: CodexAuth;
-  try {
-    auth = JSON.parse(await readFile(resolved, 'utf-8')) as CodexAuth;
-    if (!auth?.tokens?.access_token) throw new Error('missing tokens');
-  } catch (err) {
-    log.warn({ err, authFile: resolved }, 'openai-oauth auth file unavailable');
-    throw new OpenAIOAuthCredentialError();
-  }
-  let tokens = auth.tokens;
-
-  const exp = jwtExp(tokens.access_token);
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (exp > 0 && exp - nowSec < REFRESH_BUFFER_SECONDS) {
-    log.info({ expires_in: exp - nowSec }, 'openai-oauth token expiring, refreshing');
+  return withRefreshLock(`file:${resolved}`, async () => {
+    let auth: CodexAuth;
     try {
-      tokens = await refreshTokens(tokens);
-      const updated: CodexAuth = { ...auth, tokens, last_refresh: new Date().toISOString() };
-      await writeFile(resolved, JSON.stringify(updated, null, 2), 'utf-8');
-      log.info('openai-oauth token refreshed and saved');
+      auth = parseCodexAuth(await readFile(resolved, 'utf-8'));
     } catch (err) {
-      log.warn({ err }, 'openai-oauth token refresh failed, using existing token');
+      log.warn({ err, authFile: resolved }, 'openai-oauth auth file unavailable');
+      throw describeAuthFileError(err);
     }
-  }
+    let tokens = auth.tokens;
 
-  return { accessToken: tokens.access_token, accountId: tokens.account_id };
+    const exp = jwtExp(tokens.access_token);
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (exp > 0 && exp - nowSec < REFRESH_BUFFER_SECONDS) {
+      log.info({ expires_in: exp - nowSec }, 'openai-oauth token expiring, refreshing');
+      try {
+        tokens = await refreshTokens(tokens);
+        const updated: CodexAuth = { ...auth, tokens, last_refresh: new Date().toISOString() };
+        try {
+          await writeFile(resolved, JSON.stringify(updated, null, 2), 'utf-8');
+        } catch (e) {
+          // The refresh token was rotated but cannot be saved: surface it, never silently lose it.
+          throw new Error(`token refreshed but auth file ${resolved} is not writable (${(e as NodeJS.ErrnoException).code ?? 'write error'}): the login will break at next refresh; use a writable copy or the built-in login`);
+        }
+        log.info('openai-oauth token refreshed and saved');
+      } catch (err) {
+        if (String((err as Error).message).startsWith('token refreshed but')) throw err; // already expired: nothing usable
+        log.warn({ err }, 'openai-oauth token refresh failed, using existing token');
+      }
+    }
+    return { accessToken: tokens.access_token, accountId: tokens.account_id || accountIdFromJwt(tokens.access_token) };
+  });
 }
 
 function accountIdFromJwt(token: string): string {
@@ -152,7 +189,28 @@ export async function resolveOpenAICodexAuth(
     if (stored.split('.').length === 3) return { accessToken: stored, accountId: accountIdFromJwt(stored) };
     return resolveCodexToken(stored, log);
   }
-  return resolveCodexToken(DEFAULT_AUTH_PATH, log);
+  return resolveCodexToken(DEFAULT_AUTH_PATH, log); // legacy connections saved with a blank path
+}
+
+/**
+ * Models the ChatGPT/Codex backend offers to THIS account (not the paid-API catalog).
+ * Billing note: usage counts against the subscription quota, not per-token API billing.
+ */
+export async function listCodexAccountModels(accessToken: string, accountId: string): Promise<Array<{ id: string; displayName?: string }>> {
+  const res = await fetch(`${CHATGPT_BASE}/backend-api/codex/models?client_version=1.0.0`, {
+    headers: { Authorization: `Bearer ${accessToken}`, originator: 'codex_cli_rs', ...(accountId ? { 'chatgpt-account-id': accountId } : {}) },
+  });
+  if (!res.ok) {
+    const authFailed = res.status === 401 || res.status === 403;
+    throw Object.assign(
+      new Error(`account model listing failed: HTTP ${res.status}${authFailed ? ' — the account login is no longer valid, reconnect it' : ''}`),
+      { code: authFailed ? 'authorization_expired' : 'account_unreachable' },
+    );
+  }
+  const data = (await res.json()) as { models?: Array<Record<string, unknown>> };
+  return (data.models ?? [])
+    .filter((m) => typeof m['slug'] === 'string' && m['visibility'] !== 'hide')
+    .map((m) => ({ id: m['slug'] as string, ...(typeof m['display_name'] === 'string' ? { displayName: m['display_name'] } : {}) }));
 }
 
 export function buildCodexPayload(

@@ -257,11 +257,9 @@ export function ConnectionCredentialsFields(props: Props) {
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input className="form-input" type="text"
                   name="apiKey" autoComplete="off"
+                  aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
                   value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
-                  placeholder={
-                    editing ? 'Leave blank to keep existing path'
-                    : '~/.codex/auth.json (default)'
-                  }
+                  placeholder={editing ? 'Leave blank to keep existing path' : '/path/to/auth.json'}
                   style={{ flex: 1 }} />
                 <button type="button"
                   onClick={oauthTest.onTest}
@@ -271,6 +269,7 @@ export function ConnectionCredentialsFields(props: Props) {
                   Test
                 </button>
               </div>
+              {tokenMessage && <div id="err-token" className="form-error" style={{ marginTop: 4 }}>{tokenMessage}</div>}
               {oauthTest.status === 'ok' && (
                 <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#4ade80' }}>
                   {oauthTest.msg}
@@ -289,7 +288,8 @@ export function ConnectionCredentialsFields(props: Props) {
                 aria-invalid={tokenMessage ? true : undefined} aria-describedby={tokenMessage ? 'err-token' : undefined}
                 value={values.apiKey} onChange={e => onChange({ apiKey: e.target.value })}
                 placeholder={
-                  editing ? 'Leave blank to keep existing key'
+                  provider === 'openai-oauth' ? (editing ? 'Leave blank to keep existing path' : '/path/to/auth.json')
+                  : editing ? 'Leave blank to keep existing key'
                   : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
                   : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
                   : provider === 'ollama' ? 'not required for local models'

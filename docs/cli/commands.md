@@ -220,6 +220,28 @@ An OpenAI-compatible service that has no dedicated provider ID is registered wit
 created on that connection is addressed as `<provider-name>/<model>`, e.g.
 `deepseek/deepseek-r1`.
 
+### `routerly connections login`
+
+Connect an OpenAI (ChatGPT) account with the device-code login. Prints a URL and a code; authorize on any device. The credentials are stored in the Routerly data directory and refreshed automatically. Usage counts against the ChatGPT subscription quota.
+
+```bash
+routerly connections login --label "My ChatGPT"
+routerly connections login --connection c1          # re-authenticate an existing connection
+routerly connections login --no-wait --json         # print the code and exit
+routerly connections login-status <loginId> [--json]
+routerly connections login-cancel <loginId>
+```
+
+Without `--no-wait` the command waits and exits 0 once the account is connected (1 if denied, expired or cancelled; Ctrl-C cancels the login). To import an existing Codex login file instead: `routerly connections add --provider-id openai-oauth --api-key /path/to/auth.json`. The file is checked before the connection is saved: a missing or unreadable file, invalid JSON or a file without a ChatGPT login (access and refresh token) is refused with `auth_file_invalid` and exit 1, and nothing is saved; `connections edit --api-key` checks a new path the same way.
+
+### `routerly connections test` and the account models
+
+```bash
+routerly connections test <id> [--json]     # check that an openai-oauth connection's credentials work
+routerly connections catalog <id> [--json]  # models available to that account (same list as the dashboard)
+routerly connections import <id> <model...> # add them to the connection
+```
+
 ### `routerly connections edit`
 
 ```
