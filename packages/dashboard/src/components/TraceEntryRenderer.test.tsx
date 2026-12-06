@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
@@ -1371,6 +1371,19 @@ describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
     expect(screen.getByText('judge me')).toBeTruthy();
   });
 
+  it('collapses each captured text by default and expands one block independently', () => {
+    const long = 'x'.repeat(400);
+    render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {}, content: { messages: [{ role: 'system', content: long }, { role: 'user', content: 'second ' + long }] } }} />);
+    const [first, second] = screen.getAllByRole('button') as [HTMLElement, HTMLElement];
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText(long)).toBeNull();
+    fireEvent.click(first);
+    expect(screen.getByText(long)).toBeTruthy();
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(first);
+    expect(screen.queryByText(long)).toBeNull();
+  });
+
   it('shows no captured text block when the entry carries no content', () => {
     render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {} }} />);
     expect(screen.queryByText('Captured text')).toBeNull();
@@ -1439,7 +1452,7 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
 
   it('renders no <details> and no toggle for any entry type', () => {
     const { container } = render(<>{entries.map((e, i) => <TraceEntryRenderer key={i} entry={e} />)}</>);
-    expect(container.querySelector('details, summary, [aria-expanded]')).toBeNull();
+    expect(container.querySelector('details, summary, [aria-expanded]:not([data-captured-toggle])')).toBeNull();
   });
 
   it('shows the full long text and the labelled values', () => {
