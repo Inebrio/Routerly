@@ -215,6 +215,8 @@
       "removeIntent": "インテントを削除",
       "removeExample": "例を削除",
       "routingModels": "ルーティングモデル",
+      "llmReservesHint": "最初のモデルがメインです。残りは予備で、メインが失敗した場合、使えない応答を返した場合、または遅すぎる場合に順番に試されます。",
+      "llmInherited": "モデルと予備はルーターから引き継がれています。このポリシーに設定するには、ここでリストを変更してください。",
       "embeddingModels": "埋め込みモデル",
       "maxCompletionTokens": "最大補完トークン",
       "maxPromptChars": "最大プロンプト文字数",
@@ -777,6 +779,10 @@
           "no_intent": "リクエストはいずれのインテントにも該当しません。",
           "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "判断したモデル",
+        "unavailable": "使える回答を返したルーティングモデルがなく、ポリシーは動作しませんでした。"
       },
       "panel": {
         "routerRequest": "ルーターへのリクエスト",

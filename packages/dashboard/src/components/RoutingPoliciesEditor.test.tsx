@@ -353,3 +353,43 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
     expect((captured[0]!.config as typeof incomplete).intents.refunds.candidate_models).toEqual(['p/chat']);
   });
 });
+
+describe('AI routing policy: inherited reserves and time budget (ROUT-1120)', () => {
+  const models = [{ id: 'a', provider: 'p' }, { id: 'b', provider: 'p' }, { id: 'c', provider: 'p' }] as never;
+  function Inherit({ initial }: { initial: PolicyItem[] }) {
+    const [policies, setPolicies] = useState(initial);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: 'a', fallbackModelIds: ['b', 'c'] }} />;
+  }
+  const llm = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'llm', enabled: true, ...(config && { config }) });
+
+  it('a policy with no list of its own shows the router list as inherited and saves nothing until it is edited', () => {
+    render(<Inherit initial={[llm({ autoRouting: true })]} />);
+    expect(screen.getByTestId('llm-inherited')).toBeTruthy();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(3);
+    expect(latest[0]!.config).toEqual({ autoRouting: true });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove model' })[2]!);
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'a', fallbackModelIds: ['b'] });
+  });
+
+  it('a policy with its own list does not claim to inherit', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-inherited')).toBeNull();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
+  });
+
+  it('the time budget lives in Advanced settings, is stored in ms and emptied back to the per-model timeouts', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-timeout')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '8000' } });
+    expect(latest[0]!.config).toMatchObject({ timeoutMs: 8000 });
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '' } });
+    expect(latest[0]!.config!.timeoutMs).toBeUndefined();
+  });
+
+  it('opens the advanced settings by itself when a time budget is set', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [], timeoutMs: 5000 })]} />);
+    expect((screen.getByTestId('llm-timeout') as HTMLInputElement).value).toBe('5000');
+  });
+});

@@ -215,6 +215,8 @@
       "removeIntent": "删除意图",
       "removeExample": "删除示例",
       "routingModels": "路由模型",
+      "llmReservesHint": "第一个模型是主模型，其余为备用模型。主模型失败、返回无法使用的结果或太慢时，会按顺序尝试备用模型。",
+      "llmInherited": "模型和备用模型继承自路由器。在此更改列表，即可在此策略上单独设置。",
       "embeddingModels": "嵌入模型",
       "maxCompletionTokens": "最大完成令牌",
       "maxPromptChars": "最大提示字符",
@@ -777,6 +779,10 @@
           "no_intent": "该请求不符合任何意图。",
           "no_candidate": "此路由器上没有已识别意图的活跃模型。"
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "决策模型",
+        "unavailable": "没有路由模型给出可用的答案：该策略未生效。"
       },
       "panel": {
         "routerRequest": "路由器请求",

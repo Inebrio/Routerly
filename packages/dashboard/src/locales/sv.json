@@ -215,6 +215,8 @@
       "removeIntent": "Ta bort avsikt",
       "removeExample": "Ta bort exempel",
       "routingModels": "Routningsmodeller",
+      "llmReservesHint": "Den första modellen är huvudmodellen. De övriga är reserver som prövas i ordning om huvudmodellen misslyckas, svarar något oanvändbart eller är för långsam.",
+      "llmInherited": "Modell och reserver kommer från routern. Ändra listan här för att ange dem på den här policyn.",
       "embeddingModels": "Inbäddningsmodeller",
       "maxCompletionTokens": "Max completiontoken",
       "maxPromptChars": "Max prompttecken",
@@ -777,6 +779,10 @@
           "no_intent": "Begäran matchar ingen intent.",
           "no_candidate": "Ingen modell för den igenkända intenten är aktiv på denna router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Avgjordes av",
+        "unavailable": "Ingen routingmodell gav ett användbart svar: policyn ingrep inte."
       },
       "panel": {
         "routerRequest": "Routerförfrågan",

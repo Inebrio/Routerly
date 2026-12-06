@@ -215,6 +215,8 @@
       "removeIntent": "Elimină intenție",
       "removeExample": "Elimină exemplu",
       "routingModels": "Modele de rutare",
+      "llmReservesHint": "Primul model este cel principal. Celelalte sunt rezerve, încercate în ordine dacă cel principal eșuează, răspunde ceva inutilizabil sau este prea lent.",
+      "llmInherited": "Modelul și rezervele vin de la router. Schimbă lista aici pentru a le seta pe această politică.",
       "embeddingModels": "Modele de încorporare",
       "maxCompletionTokens": "Jetoane de completare maxime",
       "maxPromptChars": "Caractere maxime în instrucțiune",
@@ -777,6 +779,10 @@
           "no_intent": "Cererea nu se potrivește cu nicio intenție.",
           "no_candidate": "Niciun model al intenției recunoscute nu este activ pe acest router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Decis de",
+        "unavailable": "Niciun model de rutare nu a dat un răspuns utilizabil: politica nu a acționat."
       },
       "panel": {
         "routerRequest": "Cerere către router",

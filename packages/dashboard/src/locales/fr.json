@@ -215,6 +215,8 @@
       "removeIntent": "Supprimer l'intention",
       "removeExample": "Supprimer l'exemple",
       "routingModels": "Modèles de routage",
+      "llmReservesHint": "Le premier modèle est le modèle principal. Les autres sont des réserves, essayées dans l'ordre si le principal échoue, répond quelque chose d'inutilisable ou est trop lent.",
+      "llmInherited": "Le modèle et les réserves viennent du routeur. Modifiez la liste ici pour les définir sur cette politique.",
       "embeddingModels": "Modèles d'incorporation",
       "maxCompletionTokens": "Jetons de complétion max",
       "maxPromptChars": "Caractères de prompt max",
@@ -777,6 +779,10 @@
           "no_intent": "La requête ne correspond à aucune intention.",
           "no_candidate": "Aucun modèle de l'intention reconnue n'est actif sur ce routeur."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Décidé par",
+        "unavailable": "Aucun modèle de routage n'a donné de réponse exploitable : la politique n'a pas agi."
       },
       "panel": {
         "routerRequest": "Requête vers le routeur",

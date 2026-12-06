@@ -215,6 +215,8 @@
       "removeIntent": "Hapus intent",
       "removeExample": "Hapus contoh",
       "routingModels": "Model routing",
+      "llmReservesHint": "Model pertama adalah model utama. Sisanya cadangan, dicoba berurutan jika model utama gagal, menjawab sesuatu yang tidak dapat dipakai, atau terlalu lambat.",
+      "llmInherited": "Model dan cadangan berasal dari router. Ubah daftar di sini untuk menetapkannya pada kebijakan ini.",
       "embeddingModels": "Model embedding",
       "maxCompletionTokens": "Token penyelesaian maksimal",
       "maxPromptChars": "Karakter prompt maksimal",
@@ -777,6 +779,10 @@
           "no_intent": "Permintaan tidak cocok dengan intent mana pun.",
           "no_candidate": "Tidak ada model dari intent yang dikenali yang aktif di router ini."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Diputuskan oleh",
+        "unavailable": "Tidak ada model routing yang memberi jawaban yang dapat dipakai: kebijakan tidak bertindak."
       },
       "panel": {
         "routerRequest": "Permintaan ke router",

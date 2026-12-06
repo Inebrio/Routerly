@@ -215,6 +215,8 @@
       "removeIntent": "Niyyəti sil",
       "removeExample": "Nümunəni sil",
       "routingModels": "Yönləndirmə modelləri",
+      "llmReservesHint": "Birinci model əsas olandır. Qalanları ehtiyat modellərdir: əsas model xəta verərsə, yararsız cavab qaytararsa və ya çox yavaş olarsa ardıcıllıqla sınanır.",
+      "llmInherited": "Model və ehtiyatlar marşrutlaşdırıcıdan gəlir. Onları bu siyasətdə təyin etmək üçün siyahını burada dəyişin.",
       "embeddingModels": "Embedding modelləri",
       "maxCompletionTokens": "Maks. tamamlama tokeni",
       "maxPromptChars": "Maks. sorğu simvolu",
@@ -777,6 +779,10 @@
           "no_intent": "Sorğu heç bir intentə uyğun gəlmir.",
           "no_candidate": "Tanınan intentin heç bir modeli bu router-də aktiv deyil."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Qərar verən",
+        "unavailable": "Heç bir marşrutlaşdırma modeli yararlı cavab vermədi: siyasət işləmədi."
       },
       "panel": {
         "routerRequest": "Router sorğusu",

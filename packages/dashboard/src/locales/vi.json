@@ -215,6 +215,8 @@
       "removeIntent": "Xóa ý định",
       "removeExample": "Xóa ví dụ",
       "routingModels": "Mô hình định tuyến",
+      "llmReservesHint": "Mô hình đầu tiên là mô hình chính. Các mô hình còn lại là dự phòng, được thử lần lượt nếu mô hình chính lỗi, trả lời không dùng được hoặc quá chậm.",
+      "llmInherited": "Mô hình và dự phòng lấy từ router. Đổi danh sách tại đây để đặt chúng cho chính sách này.",
       "embeddingModels": "Mô hình nhúng",
       "maxCompletionTokens": "Token hoàn thành tối đa",
       "maxPromptChars": "Ký tự nhắc tối đa",
@@ -777,6 +779,10 @@
           "no_intent": "Yêu cầu không khớp với intent nào.",
           "no_candidate": "Không có mô hình nào của intent được nhận diện đang hoạt động trên router này."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Quyết định bởi",
+        "unavailable": "Không mô hình định tuyến nào trả lời dùng được: chính sách không hoạt động."
       },
       "panel": {
         "routerRequest": "Yêu cầu tới router",

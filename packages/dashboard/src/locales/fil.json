@@ -215,6 +215,8 @@
       "removeIntent": "Alisin ang intent",
       "removeExample": "Alisin ang halimbawa",
       "routingModels": "Mga routing model",
+      "llmReservesHint": "Ang unang model ang pangunahin. Ang iba ay mga reserba na sinusubukan nang magkakasunod kung pumalya ang pangunahin, magbigay ng hindi magagamit na sagot, o masyadong mabagal.",
+      "llmInherited": "Ang model at mga reserba ay galing sa router. Baguhin ang listahan dito para itakda ang mga ito sa patakarang ito.",
       "embeddingModels": "Mga embedding model",
       "maxCompletionTokens": "Max na completion tokens",
       "maxPromptChars": "Max na prompt chars",
@@ -777,6 +779,10 @@
           "no_intent": "Walang intent na tugma sa kahilingan.",
           "no_candidate": "Walang aktibong modelo ng nakilalang intent sa router na ito."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Nagpasya",
+        "unavailable": "Walang routing model na nagbigay ng magagamit na sagot: hindi kumilos ang patakaran."
       },
       "panel": {
         "routerRequest": "Kahilingan sa router",

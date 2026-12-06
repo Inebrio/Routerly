@@ -215,6 +215,8 @@
       "removeIntent": "Fjern intensjon",
       "removeExample": "Fjern eksempel",
       "routingModels": "Rutingmodeller",
+      "llmReservesHint": "Den første modellen er hovedmodellen. De andre er reserver som prøves i rekkefølge hvis hovedmodellen feiler, svarer noe ubrukelig eller er for treg.",
+      "llmInherited": "Modell og reserver kommer fra ruteren. Endre listen her for å sette dem på denne policyen.",
       "embeddingModels": "Innbyggingsmodeller",
       "maxCompletionTokens": "Maks ferdigstillelsestokens",
       "maxPromptChars": "Maks meldingstegn",
@@ -777,6 +779,10 @@
           "no_intent": "Forespørselen passer til ingen intent.",
           "no_candidate": "Ingen modell fra den gjenkjente intenten er aktiv på denne ruteren."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Avgjort av",
+        "unavailable": "Ingen rutingmodell ga et brukbart svar: policyen grep ikke inn."
       },
       "panel": {
         "routerRequest": "Routerforespørsel",

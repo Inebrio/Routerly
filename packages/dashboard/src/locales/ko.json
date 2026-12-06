@@ -215,6 +215,8 @@
       "removeIntent": "의도 제거",
       "removeExample": "예시 제거",
       "routingModels": "라우팅 모델",
+      "llmReservesHint": "첫 번째 모델이 기본 모델입니다. 나머지는 예비 모델이며, 기본 모델이 실패하거나 쓸 수 없는 응답을 하거나 너무 느리면 순서대로 시도됩니다.",
+      "llmInherited": "모델과 예비 모델은 라우터에서 가져옵니다. 이 정책에 설정하려면 여기서 목록을 변경하세요.",
       "embeddingModels": "임베딩 모델",
       "maxCompletionTokens": "최대 완료 토큰",
       "maxPromptChars": "최대 프롬프트 문자",
@@ -777,6 +779,10 @@
           "no_intent": "요청이 어떤 인텐트에도 해당하지 않습니다.",
           "no_candidate": "인식된 인텐트의 모델 중 이 라우터에서 활성화된 모델이 없습니다."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "결정한 모델",
+        "unavailable": "사용할 수 있는 응답을 준 라우팅 모델이 없어 정책이 작동하지 않았습니다."
       },
       "panel": {
         "routerRequest": "라우터 요청",

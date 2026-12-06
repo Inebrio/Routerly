@@ -215,6 +215,8 @@
       "removeIntent": "Eliminar intención",
       "removeExample": "Eliminar ejemplo",
       "routingModels": "Modelos de enrutamiento",
+      "llmReservesHint": "El primer modelo es el principal. Los demás son reservas y se prueban en orden si el principal falla, responde algo inutilizable o es demasiado lento.",
+      "llmInherited": "El modelo y las reservas vienen del router. Cambia la lista aquí para fijarlos en esta política.",
       "embeddingModels": "Modelos de incrustación",
       "maxCompletionTokens": "Rombos máximos de finalización",
       "maxPromptChars": "Caracteres máximos de la solicitud",
@@ -777,6 +779,10 @@
           "no_intent": "La solicitud no encaja en ninguna intención.",
           "no_candidate": "Ningún modelo de la intención reconocida está activo en este router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Decidido por",
+        "unavailable": "Ningún modelo de enrutamiento dio una respuesta utilizable: la política no actuó."
       },
       "panel": {
         "routerRequest": "Solicitud al router",

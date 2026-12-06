@@ -215,6 +215,8 @@
       "removeIntent": "Poista aikomus",
       "removeExample": "Poista esimerkki",
       "routingModels": "Reititysmallit",
+      "llmReservesHint": "Ensimmäinen malli on pääasiallinen. Muut ovat varamalleja, joita kokeillaan järjestyksessä, jos päämalli epäonnistuu, vastaa käyttökelvottomasti tai on liian hidas.",
+      "llmInherited": "Malli ja varamallit tulevat reitittimeltä. Muuta luetteloa tässä asettaaksesi ne tälle käytännölle.",
       "embeddingModels": "Upotusmallit",
       "maxCompletionTokens": "Enimmäismäärä täydennystokeneita",
       "maxPromptChars": "Enimmäismäärä kehotteen merkkejä",
@@ -777,6 +779,10 @@
           "no_intent": "Pyyntö ei sovi mihinkään intentioon.",
           "no_candidate": "Yksikään tunnistetun intention malli ei ole aktiivinen tässä reitittimessä."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Päättäjä",
+        "unavailable": "Mikään reititysmalli ei antanut käyttökelpoista vastausta: käytäntö ei toiminut."
       },
       "panel": {
         "routerRequest": "Reitittimen pyyntö",

@@ -215,6 +215,8 @@
       "removeIntent": "Remove intent",
       "removeExample": "Remove example",
       "routingModels": "Routing models",
+      "llmReservesHint": "The first model is the main one. The others are reserves, tried in order if the main one fails, answers something unusable or is too slow.",
+      "llmInherited": "Model and reserves come from the router. Change the list here to set them on this policy.",
       "embeddingModels": "Embedding models",
       "maxCompletionTokens": "Max completion tokens",
       "maxPromptChars": "Max prompt chars",
@@ -777,6 +779,10 @@
           "no_intent": "The request fits no intent.",
           "no_candidate": "No model of the recognised intent is active on this router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Decided by",
+        "unavailable": "No routing model gave a usable answer: the policy did not act."
       },
       "panel": {
         "routerRequest": "Router request",

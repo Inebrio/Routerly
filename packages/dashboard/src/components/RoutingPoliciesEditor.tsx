@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, GripVertical, X } from 'lucide-react';
+import { Trash2, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
@@ -101,13 +101,18 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
   }
 
   // --- LLM Routing Model Helpers ---
+  // The service reads the policy's own model and reserves first, the router's as defaults (llmRoutingModels):
+  // the list shown is the list that runs, and the router's values stay untouched until the operator edits the list.
   function getLlmModelIds(policy: PolicyItem): string[] {
-    const primary = policy.config?.routingModelId;
-    /* v8 ignore next */
-    const fallbacks: string[] = policy.config?.fallbackModelIds ?? [];
+    const own = policy.config?.routingModelId || undefined;
+    const primary = own ?? llmDefaults?.routingModelId;
+    const fallbacks: string[] = Array.isArray(policy.config?.fallbackModelIds) ? policy.config.fallbackModelIds : (llmDefaults?.fallbackModelIds ?? []);
     const ids = primary ? [primary, ...fallbacks] : fallbacks;
     return ids.length === 0 ? [''] : ids;
   }
+  const llmInherits = (policy: PolicyItem) => !policy.config?.routingModelId || !Array.isArray(policy.config?.fallbackModelIds)
+    ? !!llmDefaults?.routingModelId || !!llmDefaults?.fallbackModelIds?.length
+    : false;
 
   function setLlmModelIds(policyIdx: number, newIds: string[]) {
     updatePolicyConfig(policyIdx, {
@@ -225,7 +230,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
                       <div>
                         <label className="form-label">{t('common.routingPolicies.routingModels')}</label>
-                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" hint={t('common.routingPolicies.llmReservesHint')} />
+                        {llmInherits(policy) && <p className="field-hint" data-testid="llm-inherited" style={{ margin: '8px 0 0' }}>{t('common.routingPolicies.llmInherited')}</p>}
                       </div>
 
                       <div>
@@ -254,7 +260,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         )}
                       </div>
 
-                      <AdvancedSettings testId={`policy-advanced-${idx}`}>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.timeoutMs !== undefined}>
                         <div className="stack" style={{ gap: 16 }}>
                           <div>
                             <Toggle
@@ -329,6 +335,19 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                               onMouseDown={e => e.stopPropagation()}
                             />,
                             t('common.routingPolicies.maxPromptCharsHint'))}
+                          {numberField(t('common.routingPolicies.settings.timeoutMs'),
+                            <input
+                              type="number"
+                              className="form-input"
+                              data-testid="llm-timeout"
+                              min={500}
+                              max={120000}
+                              step={100}
+                              value={policy.config?.timeoutMs ?? ''}
+                              onChange={e => updatePolicyConfig(idx, { timeoutMs: e.target.value === '' ? undefined : Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('callConfig.policies.timeoutHint'))}
                         </div>
                       </AdvancedSettings>
                     </div>

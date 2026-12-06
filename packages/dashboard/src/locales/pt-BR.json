@@ -215,6 +215,8 @@
       "removeIntent": "Remover intenção",
       "removeExample": "Remover exemplo",
       "routingModels": "Modelos de roteamento",
+      "llmReservesHint": "O primeiro modelo é o principal. Os demais são reservas, tentados em ordem se o principal falhar, responder algo inutilizável ou for lento demais.",
+      "llmInherited": "O modelo e as reservas vêm do roteador. Altere a lista aqui para defini-los nesta política.",
       "embeddingModels": "Modelos de embedding",
       "maxCompletionTokens": "Tokens de conclusão máximos",
       "maxPromptChars": "Caracteres de prompt máximos",
@@ -777,6 +779,10 @@
           "no_intent": "A requisição não corresponde a nenhum intent.",
           "no_candidate": "Nenhum modelo do intent reconhecido está ativo neste router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Decidido por",
+        "unavailable": "Nenhum modelo de roteamento deu uma resposta utilizável: a política não atuou."
       },
       "panel": {
         "routerRequest": "Requisição ao router",
