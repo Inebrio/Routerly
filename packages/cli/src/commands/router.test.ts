@@ -2378,6 +2378,17 @@ describe('model list', () => {
     expect(out).toContain('…');
   });
 
+  it('numbers the models in their saved order', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, models: [{ modelId: 'openai/gpt-3.5' }, { modelId: 'openai/gpt-4' }] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'list', 'my-api']);
+    const rows = lines.join('\n').split('\n');
+    expect(rows.findIndex(r => r.includes('openai/gpt-3.5'))).toBeLessThan(rows.findIndex(r => r.includes('openai/gpt-4')));
+    expect(rows.find(r => r.includes('openai/gpt-3.5'))).toMatch(/1/);
+    expect(rows.find(r => r.includes('openai/gpt-4'))).toMatch(/2/);
+  });
+
   it('shows empty state when no models', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     const lines: string[] = [];
