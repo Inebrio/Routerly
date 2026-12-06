@@ -128,6 +128,9 @@ export function EffectiveProfiles({ eff, className }: { eff: RouterEffectiveRout
   else if (eff.unresolvedProfileId) rows.push({ key: 'ru', label: t('routers.effective.routingProfile'), value: t('routers.effective.unresolved', { id: eff.unresolvedProfileId }), warn: true });
   if (eff.optimizerProfile) rows.push({ key: 'o', label: t('routers.effective.optimizerProfile'), value: ref(eff.optimizerProfile) });
   else if (eff.unresolvedOptimizerProfileId) rows.push({ key: 'ou', label: t('routers.effective.optimizerProfile'), value: t('routers.effective.unresolved', { id: eff.unresolvedOptimizerProfileId }), warn: true });
+  // What the AI routing policy really asks, read from the service (ROUT-1118), never recomputed here (ROUT-1120).
+  const llm = eff.llmRouting;
+  if (llm) rows.push({ key: 'l', label: t('common.routingPolicies.labels.llm'), value: `${[llm.model, ...llm.fallbackModelIds].join(' → ')}${llm.timeoutMs !== undefined ? ` · ${t('common.routingPolicies.settings.timeoutMs')}: ${llm.timeoutMs}` : ''}` });
   if (rows.length === 0) return null;
   return (
     <div className={`effective-profiles ${className ?? ''}`.trim()} data-testid="effective-profiles">
