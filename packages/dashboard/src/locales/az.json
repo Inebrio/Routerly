@@ -3743,13 +3743,11 @@
         "loadFailed": "Qeydi yükləmək alınmadı"
       },
       "sections": {
-        "identity": "Kimlik",
         "tokensUnknown": "yoxdur",
-        "tokensAndCost": "Tokenlər və dəyər",
-        "performanceAndOutcome": "Performans və nəticə",
         "traceLog": "İz jurnalı",
         "compactor": "Compactor",
-        "cacheSwitch": "Model dəyişikliyi"
+        "cacheSwitch": "Model dəyişikliyi",
+        "details": "Təfərrüatlar"
       },
       "fields": {
         "recordId": "Qeyd ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Sessiya ID",
         "endUser": "Son istifadəçi",
         "tags": "Tags",
-        "routedBy": "Yönləndirən",
         "auxiliary": "Köməkçi sorğu"
       },
       "errorMessage": "Xəta mesajı",
       "eventCount": "{{count}} hadisə",
       "eventCount_other": "{{count}} hadisə",
       "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır.",
-      "routedByException": "Passthrough istisnası",
       "compactor": {
         "outcome": "Nəticə",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Səbəb",
         "reasonModelChange": "Söhbət keş ömrü ərzində başqa modelə keçdi.",
         "unknown": "mövcud deyil"
-      }
+      },
+      "noPermission": "Çağırışlara baxmaq icazəniz yoxdur."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Token sayı olmayan çağırışlar: {{count}}. Qrafikdə deyillər; boşluq heç nəyin ölçülmədiyini bildirir."
       },
       "onlyUnclassified": "İstehlak naməlumdur. Silinmiş model və ya bağlantıdan istifadə edən çağırışlar: {{count}}."
+    },
+    "summary": {
+      "title": "Çağırışın xülasəsi",
+      "rows": {
+        "request": "Sorğu",
+        "decision": "Qərar",
+        "response": "Cavab",
+        "cost": "Xərc və qənaət",
+        "parent": "Aid olduğu"
+      },
+      "notRecorded": "qeyd olunmayıb",
+      "askedFor": "İstənilən",
+      "askedNone": "Model istənilməyib",
+      "auto": "marşrutlaşdırıcı modeli seçdi",
+      "messages": "Mesajlar",
+      "tools": "Alətlər",
+      "maxOutput": "Maks. çıxış",
+      "thinking": "Əsaslandırma",
+      "inputProvider": "Giriş tokenləri (provayder saydı)",
+      "fromCache": "bunlardan keşdən",
+      "estimateBefore": "optimizer-lərdən əvvəl Routerly təxmini",
+      "estimateAfterOptimizers": "optimizer-lərdən sonra Routerly təxmini",
+      "estimateAfterCompactor": "compactor-dan sonra Routerly təxmini",
+      "served": "Xidmət göstərildi",
+      "differs": "İstənilən modeldən fərqli ({{model}})",
+      "reason": {
+        "exception": "istisna qaydası çağırışı bura göndərdi",
+        "client_model_required": "müştəri bu modeli göstərdi və marşrutlaşdırıcı onu tələb edir",
+        "tool_loop_model_kept": "davam edən alət dövrəsinin modeli saxlanıldı",
+        "single_candidate": "cavab verə bilən yeganə model",
+        "experiment": "təcrübə seçdi",
+        "orchestrator": "orkestrator seçdi",
+        "ranking_decision_model": "qərar modeli seçdi",
+        "policy": "{{policy}} siyasəti qərar verdi",
+        "tie": "siyasətlər arasında bərabərlik, marşrutlaşdırıcı həll etdi",
+        "selector": "model seçici seçdi",
+        "fallback_after_error": "əvvəlki modelin xətasından sonra ehtiyat",
+        "not_recorded": "qərar qeyd olunmayıb (çağırış marşrut izlərindən əvvəl yazılıb)"
+      },
+      "attempts": "Cəhdlər",
+      "tie": "Bərabər modellər",
+      "applied": "Çağırış parametrləri",
+      "toolCalls": "Alət çağırışları",
+      "stopReason": "Dayanma səbəbi",
+      "providerTime": "Provayderin vaxtı",
+      "routingTime": "Marşrutlaşdırma vaxtı (cəm)",
+      "subscription": "Abunə: kvota ilə ödənilir, çağırış üçün qiymət yoxdur",
+      "costUnknown": "Xərc mövcud deyil",
+      "routingCost": "marşrutlaşdırma {{cost}}",
+      "quotaAfter": "Çağırışdan sonra kvota (bütün hesab)",
+      "resets": "{{at}} sıfırlanır",
+      "optimizersSaved": "optimizer-lərin qənaəti (təxmini)",
+      "optimizersCost": "optimizer-lərin xərc qənaəti (təxmini)",
+      "tokens": "token",
+      "compactorSaved": "compactor-un qənaəti (təxmini)",
+      "compactorWindow": "compactor pəncərəsi",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "compactor xülasəsinin xərci",
+      "cacheRead": "Keşdən oxunub",
+      "cacheSaved": "Keşin qənaəti (təxmini)",
+      "comparisonTitle": "İstənilən modellə müqayisə",
+      "comparison": "Eyni tokenlər {{model}} qiyməti ilə (təxmini): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "az",
+      "dearer": "çox",
+      "gap": {
+        "auto": "marşrutlaşdırıcı modeli seçdi, müqayisə ediləcək heç nə yoxdur",
+        "same_model": "istənilən model cavab verdi",
+        "subscription": "abunə çağırışlarının müqayisə üçün qiyməti yoxdur",
+        "cost_unknown": "bu çağırışın xərci naməlumdur",
+        "tokens_unknown": "provayder token sayını vermədi",
+        "not_answered": "çağırış cavab almadı",
+        "requested_model_unknown": "istənilən model kataloqda yoxdur",
+        "requested_model_unpriced": "istənilən modelin qiyməti yoxdur",
+        "not_comparable": "iki model müqayisə oluna bilməz"
+      },
+      "ownCall": "Routerly-nin müştəri sorğusu üçün özünün etdiyi çağırış.",
+      "openRequest": "Sorğunu aç",
+      "routingCalls": {
+        "purpose": "Marşrutlaşdırma çağırışı",
+        "tokens": "Token daxil / çıxış",
+        "cost": "Xərc"
+      },
+      "stopReasons": {
+        "stop": "Tamamlandı",
+        "end_turn": "Tamamlandı",
+        "tool_calls": "Alətləri çağırdı",
+        "tool_use": "Alətləri çağırdı",
+        "max_tokens": "Çıxış limitinə çatdı",
+        "length": "Çıxış limitinə çatdı",
+        "content_filter": "Məzmun filtri dayandırdı",
+        "refusal": "Rədd edildi",
+        "stop_sequence": "Dayanma ardıcıllığına çatdı"
+      }
     }
   },
   "timeline": {

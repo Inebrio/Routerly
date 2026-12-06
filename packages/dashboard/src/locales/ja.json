@@ -3743,13 +3743,11 @@
         "loadFailed": "レコードの読み込みに失敗しました"
       },
       "sections": {
-        "identity": "ID",
         "tokensUnknown": "なし",
-        "tokensAndCost": "トークン & コスト",
-        "performanceAndOutcome": "パフォーマンス & 結果",
         "traceLog": "トレースログ",
         "compactor": "Compactor",
-        "cacheSwitch": "モデル変更"
+        "cacheSwitch": "モデル変更",
+        "details": "詳細"
       },
       "fields": {
         "recordId": "レコードID",
@@ -3777,14 +3775,12 @@
         "sessionId": "セッションID",
         "endUser": "エンドユーザー",
         "tags": "Tags",
-        "routedBy": "ルーティング元",
         "auxiliary": "付随リクエスト"
       },
       "errorMessage": "エラーメッセージ",
       "eventCount": "{{count}}イベント",
       "eventCount_other": "{{count}}イベント",
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外",
       "compactor": {
         "outcome": "結果",
         "model": "モデル",
@@ -3806,7 +3802,8 @@
         "reason": "理由",
         "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
         "unknown": "該当なし"
-      }
+      },
+      "noPermission": "呼び出しを表示する権限がありません。"
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
       },
       "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
+    },
+    "summary": {
+      "title": "呼び出しの概要",
+      "rows": {
+        "request": "リクエスト",
+        "decision": "判断",
+        "response": "レスポンス",
+        "cost": "コストと節約",
+        "parent": "所属"
+      },
+      "notRecorded": "未記録",
+      "askedFor": "要求",
+      "askedNone": "モデルの指定なし",
+      "auto": "ルーターがモデルを選択",
+      "messages": "メッセージ",
+      "tools": "ツール",
+      "maxOutput": "最大出力",
+      "thinking": "思考",
+      "inputProvider": "入力トークン(プロバイダー計測)",
+      "fromCache": "うちキャッシュから",
+      "estimateBefore": "optimizer 前の Routerly 推定",
+      "estimateAfterOptimizers": "optimizer 後の Routerly 推定",
+      "estimateAfterCompactor": "compactor 後の Routerly 推定",
+      "served": "提供",
+      "differs": "要求したモデル({{model}})と異なります",
+      "reason": {
+        "exception": "例外ルールによりこの呼び出しが振り分けられました",
+        "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
+        "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "single_candidate": "応答できる唯一のモデル",
+        "experiment": "実験が選択",
+        "orchestrator": "オーケストレーターが選択",
+        "ranking_decision_model": "判断モデルが選択",
+        "policy": "ポリシー {{policy}} が決定",
+        "tie": "ポリシー間で同点、ルーターが決定",
+        "selector": "モデルセレクターが選択",
+        "fallback_after_error": "前のモデルのエラー後のフォールバック",
+        "not_recorded": "判断は未記録(ルーティングトレース導入前に書かれた呼び出し)"
+      },
+      "attempts": "試行回数",
+      "tie": "同点のモデル",
+      "applied": "呼び出し設定",
+      "toolCalls": "ツール呼び出し",
+      "stopReason": "停止理由",
+      "providerTime": "プロバイダー時間",
+      "routingTime": "ルーティング時間(合計)",
+      "subscription": "サブスクリプション:クォータで支払い、呼び出しごとの価格なし",
+      "costUnknown": "コストは利用できません",
+      "routingCost": "ルーティング {{cost}}",
+      "quotaAfter": "呼び出し後のクォータ(アカウント全体)",
+      "resets": "{{at}} にリセット",
+      "optimizersSaved": "optimizer の節約(推定)",
+      "optimizersCost": "optimizer のコスト節約(推定)",
+      "tokens": "トークン",
+      "compactorSaved": "compactor の節約(推定)",
+      "compactorWindow": "compactor のウィンドウ",
+      "compactorWindowOf": "{{model}}、{{window}} トークン",
+      "compactorSummaryCost": "compactor 要約のコスト",
+      "cacheRead": "キャッシュから読み取り",
+      "cacheSaved": "キャッシュの節約(推定)",
+      "comparisonTitle": "要求したモデルとの比較",
+      "comparison": "同じトークンを {{model}} の価格で(推定):{{cost}}、{{delta}}({{percent}}%)",
+      "cheaper": "少ない",
+      "dearer": "多い",
+      "gap": {
+        "auto": "ルーターがモデルを選択、比較対象なし",
+        "same_model": "要求したモデルが応答",
+        "subscription": "サブスクリプションの呼び出しには比較する価格がありません",
+        "cost_unknown": "この呼び出しのコストは不明です",
+        "tokens_unknown": "プロバイダーがトークン数を返しませんでした",
+        "not_answered": "呼び出しに応答がありませんでした",
+        "requested_model_unknown": "要求したモデルがカタログにありません",
+        "requested_model_unpriced": "要求したモデルに価格がありません",
+        "not_comparable": "2つのモデルは比較できません"
+      },
+      "ownCall": "クライアントのリクエストのために Routerly 自身が行った呼び出し。",
+      "openRequest": "リクエストを開く",
+      "routingCalls": {
+        "purpose": "ルーティング呼び出し",
+        "tokens": "トークン 入 / 出",
+        "cost": "コスト"
+      },
+      "stopReasons": {
+        "stop": "完了",
+        "end_turn": "完了",
+        "tool_calls": "ツールを呼び出し",
+        "tool_use": "ツールを呼び出し",
+        "max_tokens": "出力上限に到達",
+        "length": "出力上限に到達",
+        "content_filter": "コンテンツフィルターで停止",
+        "refusal": "拒否",
+        "stop_sequence": "停止シーケンスに到達"
+      }
     }
   },
   "timeline": {

@@ -3743,13 +3743,11 @@
         "loadFailed": "ریکارڈ لوڈ کرنے میں ناکام"
       },
       "sections": {
-        "identity": "شناخت",
         "tokensUnknown": "دستیاب نہیں",
-        "tokensAndCost": "ٹوکنز اور لاگت",
-        "performanceAndOutcome": "کارکردگی اور نتیجہ",
         "traceLog": "نشان لاگ",
         "compactor": "Compactor",
-        "cacheSwitch": "ماڈل کی تبدیلی"
+        "cacheSwitch": "ماڈل کی تبدیلی",
+        "details": "تفصیلات"
       },
       "fields": {
         "recordId": "ریکارڈ ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "سیشن آئی ڈی",
         "endUser": "اختتامی صارف",
         "tags": "Tags",
-        "routedBy": "روٹ کرنے والا",
         "auxiliary": "ضمنی درخواست"
       },
       "errorMessage": "خرابی کا پیغام",
       "eventCount": "{{count}} واقعہ",
       "eventCount_other": "{{count}} واقعات",
       "noTrace": "کوئی نشان دستیاب نہیں۔ نشان کا ڈیٹا نئی کالوں کے لیے ہی حاصل کیا جاتا ہے۔",
-      "routedByException": "Passthrough استثنا",
       "compactor": {
         "outcome": "نتیجہ",
         "model": "ماڈل",
@@ -3806,7 +3802,8 @@
         "reason": "وجہ",
         "reasonModelChange": "کیش کی مدت کے اندر گفتگو دوسرے ماڈل پر گئی۔",
         "unknown": "دستیاب نہیں"
-      }
+      },
+      "noPermission": "آپ کو کالز دیکھنے کی اجازت نہیں ہے۔"
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "ٹوکن گنتی کے بغیر کالیں: {{count}}۔ یہ چارٹ میں نہیں ہیں؛ خالی جگہ کا مطلب ہے کہ کچھ ناپا نہیں گیا۔"
       },
       "onlyUnclassified": "استعمال نامعلوم ہے۔ حذف شدہ ماڈل یا کنکشن استعمال کرنے والی کالیں: {{count}}۔"
+    },
+    "summary": {
+      "title": "کال کا خلاصہ",
+      "rows": {
+        "request": "درخواست",
+        "decision": "فیصلہ",
+        "response": "جواب",
+        "cost": "لاگت اور بچت",
+        "parent": "کا حصہ"
+      },
+      "notRecorded": "درج نہیں",
+      "askedFor": "مانگا گیا",
+      "askedNone": "کوئی ماڈل نہیں مانگا گیا",
+      "auto": "روٹر نے ماڈل منتخب کیا",
+      "messages": "پیغامات",
+      "tools": "ٹولز",
+      "maxOutput": "زیادہ سے زیادہ آؤٹ پٹ",
+      "thinking": "استدلال",
+      "inputProvider": "ان پٹ ٹوکنز (فراہم کنندہ نے گنے)",
+      "fromCache": "جن میں سے کیش سے",
+      "estimateBefore": "optimizers سے پہلے Routerly کا اندازہ",
+      "estimateAfterOptimizers": "optimizers کے بعد Routerly کا اندازہ",
+      "estimateAfterCompactor": "compactor کے بعد Routerly کا اندازہ",
+      "served": "فراہم کیا گیا",
+      "differs": "مانگے گئے ماڈل ({{model}}) سے مختلف",
+      "reason": {
+        "exception": "ایک استثنائی اصول نے کال یہاں بھیجی",
+        "client_model_required": "کلائنٹ نے یہ ماڈل بتایا اور روٹر اسے لازمی کرتا ہے",
+        "tool_loop_model_kept": "جاری ٹول لوپ کا ماڈل برقرار رکھا گیا",
+        "single_candidate": "واحد ماڈل جو جواب دے سکتا تھا",
+        "experiment": "ایک تجربے نے منتخب کیا",
+        "orchestrator": "ایک آرکسٹریٹر نے منتخب کیا",
+        "ranking_decision_model": "فیصلہ ساز ماڈل نے منتخب کیا",
+        "policy": "پالیسی {{policy}} نے فیصلہ کیا",
+        "tie": "پالیسیوں میں برابری، روٹر نے حل کی",
+        "selector": "ماڈل سلیکٹر نے منتخب کیا",
+        "fallback_after_error": "پچھلے ماڈل کی خرابی کے بعد متبادل",
+        "not_recorded": "فیصلہ درج نہیں (کال روٹنگ ٹریس سے پہلے لکھی گئی)"
+      },
+      "attempts": "کوششیں",
+      "tie": "برابر ماڈلز",
+      "applied": "کال کی ترتیبات",
+      "toolCalls": "ٹول کالز",
+      "stopReason": "رکنے کی وجہ",
+      "providerTime": "فراہم کنندہ کا وقت",
+      "routingTime": "روٹنگ کا وقت (مجموعہ)",
+      "subscription": "سبسکرپشن: کوٹے سے ادائیگی، فی کال کوئی قیمت نہیں",
+      "costUnknown": "لاگت دستیاب نہیں",
+      "routingCost": "روٹنگ {{cost}}",
+      "quotaAfter": "کال کے بعد کوٹہ (پورا اکاؤنٹ)",
+      "resets": "{{at}} ری سیٹ ہوگا",
+      "optimizersSaved": "optimizers کی بچت (اندازہ)",
+      "optimizersCost": "optimizers کی لاگت کی بچت (اندازہ)",
+      "tokens": "ٹوکنز",
+      "compactorSaved": "compactor کی بچت (اندازہ)",
+      "compactorWindow": "compactor کی ونڈو",
+      "compactorWindowOf": "{{model}}، {{window}} ٹوکنز",
+      "compactorSummaryCost": "compactor کے خلاصے کی لاگت",
+      "cacheRead": "کیش سے پڑھا گیا",
+      "cacheSaved": "کیش کی بچت (اندازہ)",
+      "comparisonTitle": "مانگے گئے ماڈل سے موازنہ",
+      "comparison": "وہی ٹوکنز {{model}} کی قیمت پر (اندازہ): {{cost}}، {{delta}} ({{percent}}%)",
+      "cheaper": "کم",
+      "dearer": "زیادہ",
+      "gap": {
+        "auto": "روٹر نے ماڈل منتخب کیا، موازنے کو کچھ نہیں",
+        "same_model": "مانگے گئے ماڈل نے جواب دیا",
+        "subscription": "سبسکرپشن کالز کی موازنے کے لیے کوئی قیمت نہیں",
+        "cost_unknown": "اس کال کی لاگت نامعلوم ہے",
+        "tokens_unknown": "فراہم کنندہ نے ٹوکن کی گنتی نہیں دی",
+        "not_answered": "کال کو جواب نہیں ملا",
+        "requested_model_unknown": "مانگا گیا ماڈل کیٹلاگ میں نہیں",
+        "requested_model_unpriced": "مانگے گئے ماڈل کی کوئی قیمت نہیں",
+        "not_comparable": "دونوں ماڈل قابلِ موازنہ نہیں"
+      },
+      "ownCall": "وہ کال جو Routerly نے خود کلائنٹ کی درخواست کے لیے کی۔",
+      "openRequest": "درخواست کھولیں",
+      "routingCalls": {
+        "purpose": "روٹنگ کال",
+        "tokens": "ٹوکنز اندر / باہر",
+        "cost": "لاگت"
+      },
+      "stopReasons": {
+        "stop": "مکمل",
+        "end_turn": "مکمل",
+        "tool_calls": "ٹولز کال کیے",
+        "tool_use": "ٹولز کال کیے",
+        "max_tokens": "آؤٹ پٹ کی حد تک پہنچا",
+        "length": "آؤٹ پٹ کی حد تک پہنچا",
+        "content_filter": "مواد کے فلٹر نے روکا",
+        "refusal": "مسترد",
+        "stop_sequence": "اسٹاپ سیکوئنس تک پہنچا"
+      }
     }
   },
   "timeline": {

@@ -3743,13 +3743,11 @@
         "loadFailed": "રેકોર્ડ લોડ નિષ્ફળ"
       },
       "sections": {
-        "identity": "ઓળખ",
         "tokensUnknown": "ઉપલબ્ધ નથી",
-        "tokensAndCost": "ટોકન્સ અને ખર્ચ",
-        "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
         "traceLog": "ટ્રેસ લોગ",
         "compactor": "Compactor",
-        "cacheSwitch": "મોડેલ બદલાયું"
+        "cacheSwitch": "મોડેલ બદલાયું",
+        "details": "વિગતો"
       },
       "fields": {
         "recordId": "રેકોર્ડ ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "સેશન ID",
         "endUser": "અંતિમ વપરાશકર્તા",
         "tags": "Tags",
-        "routedBy": "રૂટ કર્યું",
         "auxiliary": "સહાયક વિનંતી"
       },
       "errorMessage": "ભૂલ સંદેશ",
       "eventCount": "{{count}} ઇવેન્ટ",
       "eventCount_other": "{{count}} ઇવેન્ટ્સ",
       "noTrace": "ટ્રેસ ઉપલબ્ધ નથી. ટ્રેસ ડેટા માત્ર નવી કૉલ્સ માટે કેપ્ચર કરવામાં આવે છે.",
-      "routedByException": "Passthrough અપવાદ",
       "compactor": {
         "outcome": "પરિણામ",
         "model": "મોડેલ",
@@ -3806,7 +3802,8 @@
         "reason": "કારણ",
         "reasonModelChange": "કૅશના જીવનકાળ દરમિયાન વાતચીત બીજા મોડેલ પર ગઈ.",
         "unknown": "ઉપલબ્ધ નથી"
-      }
+      },
+      "noPermission": "તમને કૉલ જોવાની પરવાનગી નથી."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "ટોકન ગણતરી વિનાના કૉલ: {{count}}. તે ચાર્ટમાં નથી; ખાલી જગ્યાનો અર્થ છે કે કંઈ માપવામાં આવ્યું નથી."
       },
       "onlyUnclassified": "વપરાશ અજ્ઞાત છે. કાઢી નાખેલા મોડલ અથવા કનેક્શનનો ઉપયોગ કરનારા કૉલ: {{count}}."
+    },
+    "summary": {
+      "title": "કૉલનો સારાંશ",
+      "rows": {
+        "request": "વિનંતી",
+        "decision": "નિર્ણય",
+        "response": "પ્રતિસાદ",
+        "cost": "ખર્ચ અને બચત",
+        "parent": "નો ભાગ"
+      },
+      "notRecorded": "નોંધાયેલ નથી",
+      "askedFor": "માંગેલ",
+      "askedNone": "કોઈ મોડેલ માંગ્યો નથી",
+      "auto": "રાઉટરે મોડેલ પસંદ કર્યો",
+      "messages": "સંદેશા",
+      "tools": "ટૂલ્સ",
+      "maxOutput": "મહત્તમ આઉટપુટ",
+      "thinking": "તર્ક",
+      "inputProvider": "ઇનપુટ ટોકન (પ્રદાતાએ ગણેલા)",
+      "fromCache": "જેમાંથી કેશમાંથી",
+      "estimateBefore": "optimizers પહેલાં Routerly નો અંદાજ",
+      "estimateAfterOptimizers": "optimizers પછી Routerly નો અંદાજ",
+      "estimateAfterCompactor": "compactor પછી Routerly નો અંદાજ",
+      "served": "સેવા આપી",
+      "differs": "માંગેલા મોડેલ ({{model}}) કરતાં અલગ",
+      "reason": {
+        "exception": "અપવાદ નિયમે કૉલ અહીં મોકલ્યો",
+        "client_model_required": "ક્લાયન્ટે આ મોડેલ જણાવ્યો અને રાઉટર તેને ફરજિયાત કરે છે",
+        "tool_loop_model_kept": "ચાલુ ટૂલ લૂપનો મોડેલ જાળવ્યો",
+        "single_candidate": "જવાબ આપી શકે તેવો એકમાત્ર મોડેલ",
+        "experiment": "પ્રયોગે પસંદ કર્યો",
+        "orchestrator": "ઓર્કેસ્ટ્રેટરે પસંદ કર્યો",
+        "ranking_decision_model": "નિર્ણય મોડેલે પસંદ કર્યો",
+        "policy": "{{policy}} નીતિએ નક્કી કર્યું",
+        "tie": "નીતિઓ વચ્ચે બરાબરી, રાઉટરે ઉકેલી",
+        "selector": "મોડેલ પસંદકર્તાએ પસંદ કર્યો",
+        "fallback_after_error": "અગાઉના મોડેલની ભૂલ પછી વિકલ્પ",
+        "not_recorded": "નિર્ણય નોંધાયેલ નથી (રૂટિંગ ટ્રેસ પહેલાં લખાયેલ કૉલ)"
+      },
+      "attempts": "પ્રયાસો",
+      "tie": "બરાબરીના મોડેલ",
+      "applied": "કૉલની સેટિંગ્સ",
+      "toolCalls": "ટૂલ કૉલ",
+      "stopReason": "અટકવાનું કારણ",
+      "providerTime": "પ્રદાતાનો સમય",
+      "routingTime": "રૂટિંગ સમય (સરવાળો)",
+      "subscription": "સબ્સ્ક્રિપ્શન: ક્વોટાથી ચુકવણી, પ્રતિ કૉલ કિંમત નથી",
+      "costUnknown": "ખર્ચ ઉપલબ્ધ નથી",
+      "routingCost": "રૂટિંગ {{cost}}",
+      "quotaAfter": "કૉલ પછી ક્વોટા (આખું એકાઉન્ટ)",
+      "resets": "{{at}} રીસેટ થશે",
+      "optimizersSaved": "optimizers ની બચત (અંદાજ)",
+      "optimizersCost": "optimizers એ બચાવેલ ખર્ચ (અંદાજ)",
+      "tokens": "ટોકન",
+      "compactorSaved": "compactor ની બચત (અંદાજ)",
+      "compactorWindow": "compactor ની વિન્ડો",
+      "compactorWindowOf": "{{model}}, {{window}} ટોકન",
+      "compactorSummaryCost": "compactor સારાંશનો ખર્ચ",
+      "cacheRead": "કેશમાંથી વાંચ્યું",
+      "cacheSaved": "કેશની બચત (અંદાજ)",
+      "comparisonTitle": "માંગેલા મોડેલ સાથે સરખામણી",
+      "comparison": "એ જ ટોકન {{model}} ની કિંમતે (અંદાજ): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "ઓછું",
+      "dearer": "વધુ",
+      "gap": {
+        "auto": "રાઉટરે મોડેલ પસંદ કર્યો, સરખાવવા કંઈ નથી",
+        "same_model": "માંગેલા મોડેલે જવાબ આપ્યો",
+        "subscription": "સબ્સ્ક્રિપ્શન કૉલની સરખાવવા કિંમત નથી",
+        "cost_unknown": "આ કૉલનો ખર્ચ અજ્ઞાત છે",
+        "tokens_unknown": "પ્રદાતાએ ટોકન ગણતરી આપી નથી",
+        "not_answered": "કૉલને જવાબ મળ્યો નથી",
+        "requested_model_unknown": "માંગેલો મોડેલ કેટલોગમાં નથી",
+        "requested_model_unpriced": "માંગેલા મોડેલની કિંમત નથી",
+        "not_comparable": "બંને મોડેલ સરખાવી શકાય તેમ નથી"
+      },
+      "ownCall": "ક્લાયન્ટની વિનંતી માટે Routerly એ પોતે કરેલો કૉલ.",
+      "openRequest": "વિનંતી ખોલો",
+      "routingCalls": {
+        "purpose": "રૂટિંગ કૉલ",
+        "tokens": "ટોકન અંદર / બહાર",
+        "cost": "ખર્ચ"
+      },
+      "stopReasons": {
+        "stop": "પૂર્ણ",
+        "end_turn": "પૂર્ણ",
+        "tool_calls": "ટૂલ્સ કૉલ કર્યા",
+        "tool_use": "ટૂલ્સ કૉલ કર્યા",
+        "max_tokens": "આઉટપુટ મર્યાદાએ પહોંચ્યો",
+        "length": "આઉટપુટ મર્યાદાએ પહોંચ્યો",
+        "content_filter": "કન્ટેન્ટ ફિલ્ટરે અટકાવ્યું",
+        "refusal": "નકારાયું",
+        "stop_sequence": "સ્ટોપ સિક્વન્સ પર પહોંચ્યો"
+      }
     }
   },
   "timeline": {

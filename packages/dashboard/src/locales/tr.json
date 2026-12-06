@@ -3743,13 +3743,11 @@
         "loadFailed": "Kaydı yüklemek başarısız oldu"
       },
       "sections": {
-        "identity": "Kimlik",
         "tokensUnknown": "yok",
-        "tokensAndCost": "Jetonlar ve maliyet",
-        "performanceAndOutcome": "Performans ve sonuç",
         "traceLog": "İzleme günlüğü",
         "compactor": "Compactor",
-        "cacheSwitch": "Model değişikliği"
+        "cacheSwitch": "Model değişikliği",
+        "details": "Ayrıntılar"
       },
       "fields": {
         "recordId": "Kayıt kimliği",
@@ -3777,14 +3775,12 @@
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
         "tags": "Tags",
-        "routedBy": "Yönlendiren",
         "auxiliary": "Yardımcı istek"
       },
       "errorMessage": "Hata mesajı",
       "eventCount": "{{count}} olay",
       "eventCount_other": "{{count}} olaylar",
       "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır.",
-      "routedByException": "Passthrough istisnası",
       "compactor": {
         "outcome": "Sonuç",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Neden",
         "reasonModelChange": "Konuşma, önbelleğin ömrü içinde başka bir modele geçti.",
         "unknown": "yok"
-      }
+      },
+      "noPermission": "Çağrıları görüntüleme izniniz yok."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Token sayımı olmayan çağrılar: {{count}}. Grafikte yer almazlar; boşluk hiçbir şeyin ölçülmediği anlamına gelir."
       },
       "onlyUnclassified": "Tüketim bilinmiyor. Silinmiş bir model veya bağlantı kullanan çağrılar: {{count}}."
+    },
+    "summary": {
+      "title": "Çağrı özeti",
+      "rows": {
+        "request": "İstek",
+        "decision": "Karar",
+        "response": "Yanıt",
+        "cost": "Maliyet ve tasarruf",
+        "parent": "Parçası olduğu istek"
+      },
+      "notRecorded": "kaydedilmedi",
+      "askedFor": "İstenen",
+      "askedNone": "Model istenmedi",
+      "auto": "modeli yönlendirici seçti",
+      "messages": "Mesajlar",
+      "tools": "Araçlar",
+      "maxOutput": "Maks. çıktı",
+      "thinking": "Akıl yürütme",
+      "inputProvider": "Giriş token'ları (sağlayıcı saydı)",
+      "fromCache": "bunun önbellekten gelen kısmı",
+      "estimateBefore": "Optimizer'lardan önce Routerly tahmini",
+      "estimateAfterOptimizers": "Optimizer'lardan sonra Routerly tahmini",
+      "estimateAfterCompactor": "Compactor'dan sonra Routerly tahmini",
+      "served": "Sunulan",
+      "differs": "İstenen modelden farklı ({{model}})",
+      "reason": {
+        "exception": "bir istisna kuralı çağrıyı buraya yönlendirdi",
+        "client_model_required": "istemci bu modeli belirtti ve yönlendirici bunu zorunlu tutuyor",
+        "tool_loop_model_kept": "devam eden araç döngüsünün modeli korundu",
+        "single_candidate": "yanıt verebilen tek model",
+        "experiment": "bir deney seçti",
+        "orchestrator": "bir orkestratör seçti",
+        "ranking_decision_model": "karar modeli seçti",
+        "policy": "{{policy}} politikası karar verdi",
+        "tie": "politikalar arasında eşitlik, yönlendirici çözdü",
+        "selector": "model seçici seçti",
+        "fallback_after_error": "önceki modelin hatasından sonra yedek",
+        "not_recorded": "karar kaydedilmedi (çağrı yönlendirme izlerinden önce yazıldı)"
+      },
+      "attempts": "Denemeler",
+      "tie": "Eşit modeller",
+      "applied": "Çağrı ayarları",
+      "toolCalls": "Araç çağrıları",
+      "stopReason": "Durma nedeni",
+      "providerTime": "Sağlayıcı süresi",
+      "routingTime": "Yönlendirme süresi (toplam)",
+      "subscription": "Abonelik: kota ile ödenir, çağrı başına fiyat yok",
+      "costUnknown": "Maliyet yok",
+      "routingCost": "yönlendirme {{cost}}",
+      "quotaAfter": "Çağrıdan sonra kota (tüm hesap)",
+      "resets": "{{at}} sıfırlanır",
+      "optimizersSaved": "Optimizer'ların tasarrufu (tahmin)",
+      "optimizersCost": "Optimizer'ların maliyet tasarrufu (tahmin)",
+      "tokens": "token",
+      "compactorSaved": "Compactor'un tasarrufu (tahmin)",
+      "compactorWindow": "Compactor penceresi",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Compactor özetinin maliyeti",
+      "cacheRead": "Önbellekten okunan",
+      "cacheSaved": "Önbelleğin tasarrufu (tahmin)",
+      "comparisonTitle": "İstenen modelle karşılaştırma",
+      "comparison": "Aynı token'lar {{model}} fiyatıyla (tahmin): {{cost}}, {{delta}} (%{{percent}})",
+      "cheaper": "daha az",
+      "dearer": "daha fazla",
+      "gap": {
+        "auto": "modeli yönlendirici seçti, karşılaştıracak bir şey yok",
+        "same_model": "istenen model yanıt verdi",
+        "subscription": "abonelik çağrılarının karşılaştırılacak fiyatı yok",
+        "cost_unknown": "bu çağrının maliyeti bilinmiyor",
+        "tokens_unknown": "sağlayıcı token sayısı vermedi",
+        "not_answered": "çağrı yanıt almadı",
+        "requested_model_unknown": "istenen model katalogda yok",
+        "requested_model_unpriced": "istenen modelin fiyatı yok",
+        "not_comparable": "iki model karşılaştırılamaz"
+      },
+      "ownCall": "Routerly'nin bir istemci isteği için kendisinin yaptığı çağrı.",
+      "openRequest": "İsteği aç",
+      "routingCalls": {
+        "purpose": "Yönlendirme çağrısı",
+        "tokens": "Token giriş / çıkış",
+        "cost": "Maliyet"
+      },
+      "stopReasons": {
+        "stop": "Tamamlandı",
+        "end_turn": "Tamamlandı",
+        "tool_calls": "Araçları çağırdı",
+        "tool_use": "Araçları çağırdı",
+        "max_tokens": "Çıktı sınırına ulaştı",
+        "length": "Çıktı sınırına ulaştı",
+        "content_filter": "İçerik filtresi durdurdu",
+        "refusal": "Reddedildi",
+        "stop_sequence": "Durdurma dizisine ulaştı"
+      }
     }
   },
   "timeline": {

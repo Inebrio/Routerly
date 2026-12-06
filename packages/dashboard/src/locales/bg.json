@@ -3743,13 +3743,11 @@
         "loadFailed": "Зареждането на записа е неуспешно"
       },
       "sections": {
-        "identity": "Идентичност",
         "tokensUnknown": "н/д",
-        "tokensAndCost": "Токени и разход",
-        "performanceAndOutcome": "Производителност и резултат",
         "traceLog": "Дневник на трасето",
         "compactor": "Compactor",
-        "cacheSwitch": "Смяна на модел"
+        "cacheSwitch": "Смяна на модел",
+        "details": "Подробности"
       },
       "fields": {
         "recordId": "ID на записа",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID на сесията",
         "endUser": "Краен потребител",
         "tags": "Tags",
-        "routedBy": "Маршрутизирано от",
         "auxiliary": "Помощна заявка"
       },
       "errorMessage": "Съобщение за грешка",
       "eventCount": "{{count}} събитие",
       "eventCount_other": "{{count}} събития",
       "noTrace": "Няма наличено трасе. Данните за трасето се записват само за нови заявки.",
-      "routedByException": "Изключение passthrough",
       "compactor": {
         "outcome": "Резултат",
         "model": "Модел",
@@ -3806,7 +3802,8 @@
         "reason": "Причина",
         "reasonModelChange": "Разговорът премина към друг модел в рамките на живота на кеша.",
         "unknown": "н/п"
-      }
+      },
+      "noPermission": "Нямате разрешение да виждате заявките."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Извиквания без отчетени токени: {{count}}. Не са в графиката; празнина означава, че нищо не е измерено."
       },
       "onlyUnclassified": "Потреблението е неизвестно. Извиквания с изтрит модел или връзка: {{count}}."
+    },
+    "summary": {
+      "title": "Обобщение на обаждането",
+      "rows": {
+        "request": "Заявка",
+        "decision": "Решение",
+        "response": "Отговор",
+        "cost": "Цена и спестяване",
+        "parent": "Част от"
+      },
+      "notRecorded": "не е записано",
+      "askedFor": "Поискан",
+      "askedNone": "Не е поискан модел",
+      "auto": "моделът е избран от рутера",
+      "messages": "Съобщения",
+      "tools": "Инструменти",
+      "maxOutput": "Макс. изход",
+      "thinking": "Разсъждение",
+      "inputProvider": "Входни токени (преброени от доставчика)",
+      "fromCache": "от които от кеша",
+      "estimateBefore": "Оценка на Routerly преди optimizers",
+      "estimateAfterOptimizers": "Оценка на Routerly след optimizers",
+      "estimateAfterCompactor": "Оценка на Routerly след compactor",
+      "served": "Обслужено",
+      "differs": "Различен от поискания модел ({{model}})",
+      "reason": {
+        "exception": "правило за изключение изпрати обаждането тук",
+        "client_model_required": "клиентът посочи този модел и рутерът го изисква",
+        "tool_loop_model_kept": "запазен е моделът на текущия цикъл с инструменти",
+        "single_candidate": "единственият модел, който можеше да отговори",
+        "experiment": "избран от експеримент",
+        "orchestrator": "избран от оркестратор",
+        "ranking_decision_model": "избран от модела за решения",
+        "policy": "реши политиката {{policy}}",
+        "tie": "равенство между политики, решено от рутера",
+        "selector": "избран от селектора на модели",
+        "fallback_after_error": "резерва след грешка на предишния модел",
+        "not_recorded": "решението не е записано (обаждането е записано преди следите на маршрутизацията)"
+      },
+      "attempts": "Опити",
+      "tie": "Модели с равен резултат",
+      "applied": "Настройки на обаждането",
+      "toolCalls": "Извиквания на инструменти",
+      "stopReason": "Причина за спиране",
+      "providerTime": "Време на доставчика",
+      "routingTime": "Време за маршрутизация (сума)",
+      "subscription": "Абонамент: плаща се с квота, без цена на обаждане",
+      "costUnknown": "Цената не е налична",
+      "routingCost": "маршрутизация {{cost}}",
+      "quotaAfter": "Квота след обаждането (целият акаунт)",
+      "resets": "нулира се {{at}}",
+      "optimizersSaved": "Спестено от optimizers (оценка)",
+      "optimizersCost": "Цена, спестена от optimizers (оценка)",
+      "tokens": "токена",
+      "compactorSaved": "Спестено от compactor (оценка)",
+      "compactorWindow": "Прозорец на compactor",
+      "compactorWindowOf": "{{model}}, {{window}} токена",
+      "compactorSummaryCost": "Цена на обобщението на compactor",
+      "cacheRead": "Прочетени от кеша",
+      "cacheSaved": "Спестено от кеша (оценка)",
+      "comparisonTitle": "Сравнение с поискания модел",
+      "comparison": "Същите токени на цената на {{model}} (оценка): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "по-малко",
+      "dearer": "повече",
+      "gap": {
+        "auto": "моделът е избран от рутера, няма какво да се сравнява",
+        "same_model": "отговори поисканият модел",
+        "subscription": "обажданията по абонамент нямат цена за сравнение",
+        "cost_unknown": "цената на това обаждане е неизвестна",
+        "tokens_unknown": "доставчикът не даде брой токени",
+        "not_answered": "обаждането не получи отговор",
+        "requested_model_unknown": "поисканият модел не е в каталога",
+        "requested_model_unpriced": "поисканият модел няма цена",
+        "not_comparable": "двата модела не могат да се сравняват"
+      },
+      "ownCall": "Обаждане, направено от самия Routerly за заявка на клиент.",
+      "openRequest": "Отвори заявката",
+      "routingCalls": {
+        "purpose": "Обаждане за маршрутизация",
+        "tokens": "Токени вход / изход",
+        "cost": "Цена"
+      },
+      "stopReasons": {
+        "stop": "Завършено",
+        "end_turn": "Завършено",
+        "tool_calls": "Извика инструменти",
+        "tool_use": "Извика инструменти",
+        "max_tokens": "Достигнат лимит на изхода",
+        "length": "Достигнат лимит на изхода",
+        "content_filter": "Спряно от филтър за съдържание",
+        "refusal": "Отказано",
+        "stop_sequence": "Достигната стоп последователност"
+      }
     }
   },
   "timeline": {

@@ -24,6 +24,13 @@ describe('buildCallSummary', () => {
     expect(s.cost.optimizers).toBeUndefined();
   });
 
+  it('a model named by the client that the router does not serve counts as changed (ignored), the virtual model does not', () => {
+    const ignored = buildCallSummary(rec({ modelId: 'small', trace: [received, intake([]), attempt('small'), te('router:result', { note: 'single_candidate' })] }), [], models);
+    expect(ignored.decision).toMatchObject({ changed: true });
+    const ada = te('router:intake', { model: 'routerly/ada', messageCount: 4, resolvedModels: [] }, 'router-request');
+    expect(buildCallSummary(rec({ modelId: 'small', trace: [received, ada, attempt('small')] }), [], models).decision).toMatchObject({ changed: false });
+  });
+
   it('a model changed by the router: decisive policy from the weighted advantage, comparison equal to computeSavings', () => {
     const trace = [received, intake(['big']), attempt('cheap'), recap([
       { type: 'cheapest', weight: 0.6, scores: [{ model: 'cheap', point: 0.9 }, { model: 'big', point: 0.3 }] },

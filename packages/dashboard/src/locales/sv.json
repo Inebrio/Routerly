@@ -3743,13 +3743,11 @@
         "loadFailed": "Misslyckades att ladda post"
       },
       "sections": {
-        "identity": "Identitet",
         "tokensUnknown": "saknas",
-        "tokensAndCost": "Tokens & kostnad",
-        "performanceAndOutcome": "Prestanda & resultat",
         "traceLog": "Spårlogg",
         "compactor": "Compactor",
-        "cacheSwitch": "Modellbyte"
+        "cacheSwitch": "Modellbyte",
+        "details": "Detaljer"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Sessions-ID",
         "endUser": "Slutanvändare",
         "tags": "Tags",
-        "routedBy": "Dirigerad av",
         "auxiliary": "Hjälpförfrågan"
       },
       "errorMessage": "Felmeddelande",
       "eventCount": "{{count}} händelse",
       "eventCount_other": "{{count}} händelser",
       "noTrace": "Inget spår tillgängligt. Spårdata är endast kapterad för nya samtal.",
-      "routedByException": "Passthrough-undantag",
       "compactor": {
         "outcome": "Resultat",
         "model": "Modell",
@@ -3806,7 +3802,8 @@
         "reason": "Orsak",
         "reasonModelChange": "Konversationen bytte till en annan modell inom cachens livstid.",
         "unknown": "ej tillgänglig"
-      }
+      },
+      "noPermission": "Du har inte behörighet att se anrop."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Anrop utan tokenräkning: {{count}}. De finns inte i diagrammet; en lucka betyder att inget mättes."
       },
       "onlyUnclassified": "Förbrukningen är okänd. Anrop som använde en borttagen modell eller anslutning: {{count}}."
+    },
+    "summary": {
+      "title": "Sammanfattning av anropet",
+      "rows": {
+        "request": "Begäran",
+        "decision": "Beslut",
+        "response": "Svar",
+        "cost": "Kostnad och besparing",
+        "parent": "Del av"
+      },
+      "notRecorded": "inte registrerat",
+      "askedFor": "Begärde",
+      "askedNone": "Ingen modell begärd",
+      "auto": "routern valde modellen",
+      "messages": "Meddelanden",
+      "tools": "Verktyg",
+      "maxOutput": "Max utdata",
+      "thinking": "Resonemang",
+      "inputProvider": "Indatatokens (räknade av leverantören)",
+      "fromCache": "varav från cachen",
+      "estimateBefore": "Routerly-uppskattning före optimizers",
+      "estimateAfterOptimizers": "Routerly-uppskattning efter optimizers",
+      "estimateAfterCompactor": "Routerly-uppskattning efter compactorn",
+      "served": "Levererad",
+      "differs": "Annan än den begärda modellen ({{model}})",
+      "reason": {
+        "exception": "en undantagsregel skickade anropet hit",
+        "client_model_required": "klienten angav den här modellen och routern kräver den",
+        "tool_loop_model_kept": "behöll modellen för den pågående verktygsloopen",
+        "single_candidate": "den enda modell som kunde svara",
+        "experiment": "vald av ett experiment",
+        "orchestrator": "vald av en orkestrerare",
+        "ranking_decision_model": "vald av beslutsmodellen",
+        "policy": "beslutad av policyn {{policy}}",
+        "tie": "lika mellan policyer, avgjort av routern",
+        "selector": "vald av modellväljaren",
+        "fallback_after_error": "reserv efter ett fel från föregående modell",
+        "not_recorded": "beslut inte registrerat (anropet skrevs före routingspåren)"
+      },
+      "attempts": "Försök",
+      "tie": "Modeller med lika poäng",
+      "applied": "Anropsinställningar",
+      "toolCalls": "Verktygsanrop",
+      "stopReason": "Orsak till stopp",
+      "providerTime": "Leverantörens tid",
+      "routingTime": "Routingtid (summa)",
+      "subscription": "Prenumeration: betalas via kvot, inget pris per anrop",
+      "costUnknown": "Kostnad inte tillgänglig",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Kvot efter anropet (hela kontot)",
+      "resets": "återställs {{at}}",
+      "optimizersSaved": "Sparat av optimizers (uppskattning)",
+      "optimizersCost": "Kostnad sparad av optimizers (uppskattning)",
+      "tokens": "tokens",
+      "compactorSaved": "Sparat av compactorn (uppskattning)",
+      "compactorWindow": "Compactorns fönster",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Kostnad för compactorns sammanfattning",
+      "cacheRead": "Läst från cachen",
+      "cacheSaved": "Sparat av cachen (uppskattning)",
+      "comparisonTitle": "Jämförelse med den begärda modellen",
+      "comparison": "Samma tokens till priset för {{model}} (uppskattning): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "mindre",
+      "dearer": "mer",
+      "gap": {
+        "auto": "routern valde modellen, inget att jämföra",
+        "same_model": "den begärda modellen svarade",
+        "subscription": "prenumerationsanrop har inget pris att jämföra",
+        "cost_unknown": "kostnaden för det här anropet är okänd",
+        "tokens_unknown": "leverantören gav inga tokenantal",
+        "not_answered": "anropet fick inget svar",
+        "requested_model_unknown": "den begärda modellen finns inte i katalogen",
+        "requested_model_unpriced": "den begärda modellen har inget pris",
+        "not_comparable": "de två modellerna är inte jämförbara"
+      },
+      "ownCall": "Ett anrop som Routerly självt gjorde för en klientbegäran.",
+      "openRequest": "Öppna begäran",
+      "routingCalls": {
+        "purpose": "Routinganrop",
+        "tokens": "Tokens in / ut",
+        "cost": "Kostnad"
+      },
+      "stopReasons": {
+        "stop": "Slutförd",
+        "end_turn": "Slutförd",
+        "tool_calls": "Anropade verktyg",
+        "tool_use": "Anropade verktyg",
+        "max_tokens": "Nådde utdatagränsen",
+        "length": "Nådde utdatagränsen",
+        "content_filter": "Stoppad av ett innehållsfilter",
+        "refusal": "Avvisad",
+        "stop_sequence": "Nådde en stoppsekvens"
+      }
     }
   },
   "timeline": {

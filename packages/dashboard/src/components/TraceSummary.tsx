@@ -76,6 +76,107 @@ function Section({ icon: Icon, title, color, items }: {
   );
 }
 
+/** The counters of the pipeline concerns (guardrails, PII, optimizers, compactor, router overhead) and the errors, read from the recap. Shared by the Playground card and the call detail. */
+export function TraceCounters({ d }: { d: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  const guardrails = obj(d.guardrails);
+  const pii = obj(d.pii);
+  const optimizers = obj(d.optimizers);
+  const compactor = obj(d.compactor);
+  const overhead = obj(d.overhead);
+  const errors = Array.isArray(d.errors) ? (d.errors as Array<Record<string, unknown>>) : [];
+  return (
+    <>
+    {(guardrails || pii || optimizers || compactor || overhead) && (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
+        {guardrails && (
+          <Section
+            icon={guardrails.blockedBy ? ShieldAlert : ShieldCheck}
+            title={t('common.trace.summary.guardrails')}
+            color={guardrails.blockedBy ? '#ef4444' : '#fb923c'}
+            items={[
+              [t('common.trace.summary.rules'), String(num(guardrails.rules) ?? 0)],
+              [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)],
+              [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)],
+              ...((num(guardrails.injected) ?? 0) > 0 ? [[t('common.trace.summary.injected'), String(guardrails.injected)] as [string, string]] : []),
+              // `true` = blocked by a rule the recap does not name.
+              ...(guardrails.blockedBy ? [[t('common.trace.summary.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')] as [string, string]] : []),
+            ]}
+          />
+        )}
+        {pii && (
+          <Section
+            icon={ShieldCheck}
+            title={t('common.trace.summary.pii')}
+            color="#34d399"
+            items={[
+              [t('common.trace.summary.request'), String(num(pii.request) ?? 0)],
+              [t('common.trace.summary.response'), String(num(pii.response) ?? 0)],
+            ]}
+          />
+        )}
+        {optimizers && (
+          <Section
+            icon={Sparkles}
+            title={t('common.trace.summary.optimizers')}
+            color="#a78bfa"
+            items={[
+              [t('common.trace.summary.steps'), String(num(optimizers.steps) ?? 0)],
+              [t('common.trace.summary.applied'), String(num(optimizers.applied) ?? 0)],
+              ...((num(optimizers.rolledBack) ?? 0) > 0 ? [[t('common.trace.summary.rolledBack'), String(optimizers.rolledBack)] as [string, string]] : []),
+              [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(optimizers.savedTokens) ?? 0) })],
+            ]}
+          />
+        )}
+        {compactor && (
+          <Section
+            icon={Minimize2}
+            title={t('common.trace.summary.compactor')}
+            color="#2dd4bf"
+            items={[
+              [t('common.trace.summary.outcome'), str(compactor.outcome) ? traceWord(t, 'compactorOutcome', compactor.outcome) : '—'],
+              [t('common.trace.summary.model'), str(compactor.modelId) ?? '—'],
+              [t('common.trace.summary.tokens'), `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
+              [t('common.trace.summary.steps'), `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
+              [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(compactor.savedTokens) ?? 0) })],
+              ...((num(compactor.checks) ?? 0) > 1 ? [[t('common.trace.summary.checks'), String(compactor.checks)] as [string, string]] : []),
+              ...(compactor.cacheRewrite === true ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, string]] : []),
+            ]}
+          />
+        )}
+        {overhead && (
+          <Section
+            icon={Route}
+            title={t('common.trace.summary.routerOverhead')}
+            color="#8b5cf6"
+            items={[
+              [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
+              [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
+            ]}
+          />
+        )}
+      </div>
+    )}
+
+    {errors.length > 0 && (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {errors.map((err, i) => (
+          <div key={i} style={{
+            display: 'flex', alignItems: 'flex-start', gap: 6,
+            background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.25)',
+            borderRadius: 'var(--radius-sm)', padding: '6px 10px',
+            fontSize: '0.78rem', color: 'var(--danger)', fontFamily: 'monospace',
+          }}>
+            <XCircle size={12} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><strong>{str(err.model) ?? t('common.trace.summary.unknown')}</strong>: {str(err.error) ?? t('common.trace.summary.unknown')}</span>
+          </div>
+        ))}
+      </div>
+    )}
+    </>
+  );
+}
+
 /**
  * @param collapsible turn the card into the turn itself: the header stays visible
  *   and clicking it folds everything below, `children` included. A turn still
@@ -103,12 +204,6 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
   // Web providers report no usage: the recap marks it and the card says "n/a", never 0 (ROUT-663).
   const unknown = d.tokensUnknown === true ? t('usage.record.sections.tokensUnknown') : null;
   const cached = num(tokens?.cachedInput) ?? 0;
-  const guardrails = obj(d.guardrails);
-  const pii = obj(d.pii);
-  const optimizers = obj(d.optimizers);
-  const compactor = obj(d.compactor);
-  const overhead = obj(d.overhead);
-  const errors = Array.isArray(d.errors) ? (d.errors as Array<Record<string, unknown>>) : [];
   const attempts = num(d.attempts) ?? 0;
 
   const frame = {
@@ -179,92 +274,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <Metric label={t('common.trace.summary.speed')} value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
         </div>
 
-        {(guardrails || pii || optimizers || compactor || overhead) && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
-            {guardrails && (
-              <Section
-                icon={guardrails.blockedBy ? ShieldAlert : ShieldCheck}
-                title={t('common.trace.summary.guardrails')}
-                color={guardrails.blockedBy ? '#ef4444' : '#fb923c'}
-                items={[
-                  [t('common.trace.summary.rules'), String(num(guardrails.rules) ?? 0)],
-                  [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)],
-                  [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)],
-                  ...((num(guardrails.injected) ?? 0) > 0 ? [[t('common.trace.summary.injected'), String(guardrails.injected)] as [string, string]] : []),
-                  // `true` = blocked by a rule the recap does not name.
-                  ...(guardrails.blockedBy ? [[t('common.trace.summary.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')] as [string, string]] : []),
-                ]}
-              />
-            )}
-            {pii && (
-              <Section
-                icon={ShieldCheck}
-                title={t('common.trace.summary.pii')}
-                color="#34d399"
-                items={[
-                  [t('common.trace.summary.request'), String(num(pii.request) ?? 0)],
-                  [t('common.trace.summary.response'), String(num(pii.response) ?? 0)],
-                ]}
-              />
-            )}
-            {optimizers && (
-              <Section
-                icon={Sparkles}
-                title={t('common.trace.summary.optimizers')}
-                color="#a78bfa"
-                items={[
-                  [t('common.trace.summary.steps'), String(num(optimizers.steps) ?? 0)],
-                  [t('common.trace.summary.applied'), String(num(optimizers.applied) ?? 0)],
-                  ...((num(optimizers.rolledBack) ?? 0) > 0 ? [[t('common.trace.summary.rolledBack'), String(optimizers.rolledBack)] as [string, string]] : []),
-                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(optimizers.savedTokens) ?? 0) })],
-                ]}
-              />
-            )}
-            {compactor && (
-              <Section
-                icon={Minimize2}
-                title={t('common.trace.summary.compactor')}
-                color="#2dd4bf"
-                items={[
-                  [t('common.trace.summary.outcome'), str(compactor.outcome) ? traceWord(t, 'compactorOutcome', compactor.outcome) : '—'],
-                  [t('common.trace.summary.model'), str(compactor.modelId) ?? '—'],
-                  [t('common.trace.summary.tokens'), `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
-                  [t('common.trace.summary.steps'), `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
-                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(compactor.savedTokens) ?? 0) })],
-                  ...((num(compactor.checks) ?? 0) > 1 ? [[t('common.trace.summary.checks'), String(compactor.checks)] as [string, string]] : []),
-                  ...(compactor.cacheRewrite === true ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, string]] : []),
-                ]}
-              />
-            )}
-            {overhead && (
-              <Section
-                icon={Route}
-                title={t('common.trace.summary.routerOverhead')}
-                color="#8b5cf6"
-                items={[
-                  [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
-                  [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
-                ]}
-              />
-            )}
-          </div>
-        )}
-
-        {errors.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {errors.map((err, i) => (
-              <div key={i} style={{
-                display: 'flex', alignItems: 'flex-start', gap: 6,
-                background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.25)',
-                borderRadius: 'var(--radius-sm)', padding: '6px 10px',
-                fontSize: '0.78rem', color: 'var(--danger)', fontFamily: 'monospace',
-              }}>
-                <XCircle size={12} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><strong>{str(err.model) ?? t('common.trace.summary.unknown')}</strong>: {str(err.error) ?? t('common.trace.summary.unknown')}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <TraceCounters d={d} />
 
         {children}
 

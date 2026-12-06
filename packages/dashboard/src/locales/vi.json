@@ -3743,13 +3743,11 @@
         "loadFailed": "Không thể tải bản ghi"
       },
       "sections": {
-        "identity": "Danh tính",
         "tokensUnknown": "không có",
-        "tokensAndCost": "Token & chi phí",
-        "performanceAndOutcome": "Hiệu suất & kết quả",
         "traceLog": "Nhật ký vết",
         "compactor": "Compactor",
-        "cacheSwitch": "Đổi mô hình"
+        "cacheSwitch": "Đổi mô hình",
+        "details": "Chi tiết"
       },
       "fields": {
         "recordId": "ID bản ghi",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
         "tags": "Tags",
-        "routedBy": "Định tuyến bởi",
         "auxiliary": "Yêu cầu phụ"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",
       "eventCount_other": "{{count}} sự kiện",
       "noTrace": "Không có vết sẵn. Dữ liệu vết được chụp cho các cuộc gọi mới chỉ.",
-      "routedByException": "Ngoại lệ passthrough",
       "compactor": {
         "outcome": "Kết quả",
         "model": "Mô hình",
@@ -3806,7 +3802,8 @@
         "reason": "Lý do",
         "reasonModelChange": "Cuộc trò chuyện đã chuyển sang mô hình khác trong thời gian lưu đệm.",
         "unknown": "không có"
-      }
+      },
+      "noPermission": "Bạn không có quyền xem các lệnh gọi."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Lượt gọi không có số token: {{count}}. Chúng không nằm trong biểu đồ; khoảng trống nghĩa là không đo được gì."
       },
       "onlyUnclassified": "Không rõ mức tiêu thụ. Lượt gọi dùng mô hình hoặc kết nối đã xóa: {{count}}."
+    },
+    "summary": {
+      "title": "Tóm tắt lệnh gọi",
+      "rows": {
+        "request": "Yêu cầu",
+        "decision": "Quyết định",
+        "response": "Phản hồi",
+        "cost": "Chi phí và tiết kiệm",
+        "parent": "Thuộc về"
+      },
+      "notRecorded": "chưa ghi nhận",
+      "askedFor": "Đã yêu cầu",
+      "askedNone": "Không yêu cầu mô hình",
+      "auto": "bộ định tuyến đã chọn mô hình",
+      "messages": "Tin nhắn",
+      "tools": "Công cụ",
+      "maxOutput": "Đầu ra tối đa",
+      "thinking": "Suy luận",
+      "inputProvider": "Token đầu vào (do nhà cung cấp đếm)",
+      "fromCache": "trong đó từ bộ nhớ đệm",
+      "estimateBefore": "Ước tính của Routerly trước optimizer",
+      "estimateAfterOptimizers": "Ước tính của Routerly sau optimizer",
+      "estimateAfterCompactor": "Ước tính của Routerly sau compactor",
+      "served": "Đã phục vụ",
+      "differs": "Khác với mô hình đã yêu cầu ({{model}})",
+      "reason": {
+        "exception": "một quy tắc ngoại lệ đã chuyển lệnh gọi đến đây",
+        "client_model_required": "máy khách chỉ định mô hình này và bộ định tuyến bắt buộc",
+        "tool_loop_model_kept": "giữ mô hình của vòng lặp công cụ đang chạy",
+        "single_candidate": "mô hình duy nhất có thể trả lời",
+        "experiment": "do một thử nghiệm chọn",
+        "orchestrator": "do một bộ điều phối chọn",
+        "ranking_decision_model": "do mô hình quyết định chọn",
+        "policy": "do chính sách {{policy}} quyết định",
+        "tie": "hòa giữa các chính sách, bộ định tuyến phân xử",
+        "selector": "do bộ chọn mô hình chọn",
+        "fallback_after_error": "dự phòng sau lỗi của mô hình trước",
+        "not_recorded": "quyết định chưa được ghi (lệnh gọi được ghi trước các dấu vết định tuyến)"
+      },
+      "attempts": "Lần thử",
+      "tie": "Mô hình hòa nhau",
+      "applied": "Cài đặt lệnh gọi",
+      "toolCalls": "Lệnh gọi công cụ",
+      "stopReason": "Lý do dừng",
+      "providerTime": "Thời gian nhà cung cấp",
+      "routingTime": "Thời gian định tuyến (tổng)",
+      "subscription": "Gói đăng ký: trả bằng hạn mức, không có giá mỗi lệnh gọi",
+      "costUnknown": "Không có chi phí",
+      "routingCost": "định tuyến {{cost}}",
+      "quotaAfter": "Hạn mức sau lệnh gọi (toàn tài khoản)",
+      "resets": "đặt lại {{at}}",
+      "optimizersSaved": "Optimizer tiết kiệm (ước tính)",
+      "optimizersCost": "Chi phí optimizer tiết kiệm (ước tính)",
+      "tokens": "token",
+      "compactorSaved": "Compactor tiết kiệm (ước tính)",
+      "compactorWindow": "Cửa sổ của compactor",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Chi phí bản tóm tắt của compactor",
+      "cacheRead": "Đọc từ bộ nhớ đệm",
+      "cacheSaved": "Bộ nhớ đệm tiết kiệm (ước tính)",
+      "comparisonTitle": "So sánh với mô hình đã yêu cầu",
+      "comparison": "Cùng số token theo giá của {{model}} (ước tính): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "ít hơn",
+      "dearer": "nhiều hơn",
+      "gap": {
+        "auto": "bộ định tuyến đã chọn mô hình, không có gì để so sánh",
+        "same_model": "mô hình đã yêu cầu đã trả lời",
+        "subscription": "lệnh gọi gói đăng ký không có giá để so sánh",
+        "cost_unknown": "chưa biết chi phí của lệnh gọi này",
+        "tokens_unknown": "nhà cung cấp không cung cấp số token",
+        "not_answered": "lệnh gọi không nhận được phản hồi",
+        "requested_model_unknown": "mô hình đã yêu cầu không có trong danh mục",
+        "requested_model_unpriced": "mô hình đã yêu cầu không có giá",
+        "not_comparable": "hai mô hình không thể so sánh"
+      },
+      "ownCall": "Lệnh gọi do chính Routerly thực hiện cho một yêu cầu của máy khách.",
+      "openRequest": "Mở yêu cầu",
+      "routingCalls": {
+        "purpose": "Lệnh gọi định tuyến",
+        "tokens": "Token vào / ra",
+        "cost": "Chi phí"
+      },
+      "stopReasons": {
+        "stop": "Hoàn tất",
+        "end_turn": "Hoàn tất",
+        "tool_calls": "Đã gọi công cụ",
+        "tool_use": "Đã gọi công cụ",
+        "max_tokens": "Đạt giới hạn đầu ra",
+        "length": "Đạt giới hạn đầu ra",
+        "content_filter": "Bị bộ lọc nội dung dừng",
+        "refusal": "Bị từ chối",
+        "stop_sequence": "Đạt chuỗi dừng"
+      }
     }
   },
   "timeline": {

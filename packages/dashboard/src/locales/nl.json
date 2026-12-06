@@ -3743,13 +3743,11 @@
         "loadFailed": "Kan record niet laden"
       },
       "sections": {
-        "identity": "Identiteit",
         "tokensUnknown": "n.v.t.",
-        "tokensAndCost": "Tokens & kosten",
-        "performanceAndOutcome": "Prestatie & uitkomst",
         "traceLog": "Tracelogboek",
         "compactor": "Compactor",
-        "cacheSwitch": "Modelwijziging"
+        "cacheSwitch": "Modelwijziging",
+        "details": "Details"
       },
       "fields": {
         "recordId": "Record-ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Sessie-ID",
         "endUser": "Eindgebruiker",
         "tags": "Tags",
-        "routedBy": "Gerouteerd door",
         "auxiliary": "Bijkomend verzoek"
       },
       "errorMessage": "Foutbericht",
       "eventCount": "{{count}} gebeurtenis",
       "eventCount_other": "{{count}} gebeurtenissen",
       "noTrace": "Geen trace beschikbaar. Tracegegevens worden vastgelegd voor nieuwe oproepen.",
-      "routedByException": "Passthrough-uitzondering",
       "compactor": {
         "outcome": "Resultaat",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Reden",
         "reasonModelChange": "Het gesprek ging binnen de levensduur van de cache naar een ander model.",
         "unknown": "n.v.t."
-      }
+      },
+      "noPermission": "Je hebt geen toestemming om aanroepen te bekijken."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Aanroepen zonder tokentelling: {{count}}. Ze staan niet in de grafiek; een gat betekent dat niets is gemeten."
       },
       "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
+    },
+    "summary": {
+      "title": "Samenvatting van de aanroep",
+      "rows": {
+        "request": "Verzoek",
+        "decision": "Beslissing",
+        "response": "Antwoord",
+        "cost": "Kosten en besparing",
+        "parent": "Onderdeel van"
+      },
+      "notRecorded": "niet vastgelegd",
+      "askedFor": "Gevraagd",
+      "askedNone": "Geen model gevraagd",
+      "auto": "de router koos het model",
+      "messages": "Berichten",
+      "tools": "Tools",
+      "maxOutput": "Max. uitvoer",
+      "thinking": "Redeneren",
+      "inputProvider": "Invoertokens (geteld door de provider)",
+      "fromCache": "waarvan uit de cache",
+      "estimateBefore": "Routerly-schatting vóór de optimizers",
+      "estimateAfterOptimizers": "Routerly-schatting na de optimizers",
+      "estimateAfterCompactor": "Routerly-schatting na de compactor",
+      "served": "Geleverd",
+      "differs": "Anders dan het gevraagde model ({{model}})",
+      "reason": {
+        "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
+        "client_model_required": "de client noemde dit model en de router eist het",
+        "tool_loop_model_kept": "model van de lopende toollus behouden",
+        "single_candidate": "het enige model dat kon antwoorden",
+        "experiment": "gekozen door een experiment",
+        "orchestrator": "gekozen door een orchestrator",
+        "ranking_decision_model": "gekozen door het beslismodel",
+        "policy": "beslist door de policy {{policy}}",
+        "tie": "gelijkspel tussen policies, beslecht door de router",
+        "selector": "gekozen door de modelkiezer",
+        "fallback_after_error": "terugval na een fout van het vorige model",
+        "not_recorded": "beslissing niet vastgelegd (aanroep geschreven vóór de routeringstraces)"
+      },
+      "attempts": "Pogingen",
+      "tie": "Modellen met gelijke stand",
+      "applied": "Aanroepinstellingen",
+      "toolCalls": "Toolaanroepen",
+      "stopReason": "Reden van stoppen",
+      "providerTime": "Tijd van de provider",
+      "routingTime": "Routeringstijd (som)",
+      "subscription": "Abonnement: betaald via quotum, geen prijs per aanroep",
+      "costUnknown": "Kosten niet beschikbaar",
+      "routingCost": "routering {{cost}}",
+      "quotaAfter": "Quotum na de aanroep (hele account)",
+      "resets": "reset {{at}}",
+      "optimizersSaved": "Bespaard door de optimizers (schatting)",
+      "optimizersCost": "Kostenbesparing door de optimizers (schatting)",
+      "tokens": "tokens",
+      "compactorSaved": "Bespaard door de compactor (schatting)",
+      "compactorWindow": "Venster van de compactor",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Kosten van de samenvatting van de compactor",
+      "cacheRead": "Uit de cache gelezen",
+      "cacheSaved": "Bespaard door de cache (schatting)",
+      "comparisonTitle": "Vergelijking met het gevraagde model",
+      "comparison": "Dezelfde tokens tegen de prijs van {{model}} (schatting): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "minder",
+      "dearer": "meer",
+      "gap": {
+        "auto": "de router koos het model, niets te vergelijken",
+        "same_model": "het gevraagde model heeft geantwoord",
+        "subscription": "abonnementsaanroepen hebben geen prijs om te vergelijken",
+        "cost_unknown": "de kosten van deze aanroep zijn onbekend",
+        "tokens_unknown": "de provider gaf geen tokenaantallen",
+        "not_answered": "de aanroep kreeg geen antwoord",
+        "requested_model_unknown": "het gevraagde model staat niet in de catalogus",
+        "requested_model_unpriced": "het gevraagde model heeft geen prijs",
+        "not_comparable": "de twee modellen zijn niet vergelijkbaar"
+      },
+      "ownCall": "Een aanroep die Routerly zelf deed voor een verzoek van de client.",
+      "openRequest": "Verzoek openen",
+      "routingCalls": {
+        "purpose": "Routeringsaanroep",
+        "tokens": "Tokens in / uit",
+        "cost": "Kosten"
+      },
+      "stopReasons": {
+        "stop": "Voltooid",
+        "end_turn": "Voltooid",
+        "tool_calls": "Tools aangeroepen",
+        "tool_use": "Tools aangeroepen",
+        "max_tokens": "Uitvoerlimiet bereikt",
+        "length": "Uitvoerlimiet bereikt",
+        "content_filter": "Gestopt door een inhoudsfilter",
+        "refusal": "Geweigerd",
+        "stop_sequence": "Stopreeks bereikt"
+      }
     }
   },
   "timeline": {

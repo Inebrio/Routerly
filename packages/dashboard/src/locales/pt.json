@@ -3743,13 +3743,11 @@
         "loadFailed": "Falha ao carregar registo"
       },
       "sections": {
-        "identity": "Identidade",
         "tokensUnknown": "n/d",
-        "tokensAndCost": "Tokens & custo",
-        "performanceAndOutcome": "Desempenho & resultado",
         "traceLog": "Registo de rastreamento",
         "compactor": "Compactor",
-        "cacheSwitch": "Mudança de modelo"
+        "cacheSwitch": "Mudança de modelo",
+        "details": "Detalhes"
       },
       "fields": {
         "recordId": "ID do registo",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID da sessão",
         "endUser": "Utilizador final",
         "tags": "Tags",
-        "routedBy": "Encaminhado por",
         "auxiliary": "Pedido acessório"
       },
       "errorMessage": "Mensagem de erro",
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventos",
       "noTrace": "Sem rastreamento disponível. Dados de rastreamento são capturados apenas para novas chamadas.",
-      "routedByException": "Exceção passthrough",
       "compactor": {
         "outcome": "Resultado",
         "model": "Modelo",
@@ -3806,7 +3802,8 @@
         "reason": "Motivo",
         "reasonModelChange": "A conversa passou para outro modelo durante a validade da cache.",
         "unknown": "n/d"
-      }
+      },
+      "noPermission": "Não tem permissão para ver as chamadas."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
       },
       "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma ligação eliminados: {{count}}."
+    },
+    "summary": {
+      "title": "Resumo da chamada",
+      "rows": {
+        "request": "Pedido",
+        "decision": "Decisão",
+        "response": "Resposta",
+        "cost": "Custo e poupança",
+        "parent": "Parte de"
+      },
+      "notRecorded": "não registado",
+      "askedFor": "Pediu",
+      "askedNone": "Nenhum modelo pedido",
+      "auto": "o router escolheu o modelo",
+      "messages": "Mensagens",
+      "tools": "Ferramentas",
+      "maxOutput": "Saída máxima",
+      "thinking": "Raciocínio",
+      "inputProvider": "Tokens de entrada (contados pelo fornecedor)",
+      "fromCache": "dos quais da cache",
+      "estimateBefore": "Estimativa do Routerly antes dos optimizers",
+      "estimateAfterOptimizers": "Estimativa do Routerly depois dos optimizers",
+      "estimateAfterCompactor": "Estimativa do Routerly depois do compactor",
+      "served": "Servido",
+      "differs": "Diferente do modelo pedido ({{model}})",
+      "reason": {
+        "exception": "uma regra de exceção enviou a chamada para aqui",
+        "client_model_required": "o cliente indicou este modelo e o router exige-o",
+        "tool_loop_model_kept": "mantido o modelo do ciclo de ferramentas em curso",
+        "single_candidate": "o único modelo que podia responder",
+        "experiment": "escolhido por uma experiência",
+        "orchestrator": "escolhido por um orquestrador",
+        "ranking_decision_model": "escolhido pelo modelo de decisão",
+        "policy": "decidido pela política {{policy}}",
+        "tie": "empate entre políticas, resolvido pelo router",
+        "selector": "escolhido pelo seletor de modelos",
+        "fallback_after_error": "reserva após um erro do modelo anterior",
+        "not_recorded": "decisão não registada (chamada escrita antes dos traços de encaminhamento)"
+      },
+      "attempts": "Tentativas",
+      "tie": "Modelos empatados",
+      "applied": "Definições da chamada",
+      "toolCalls": "Chamadas a ferramentas",
+      "stopReason": "Motivo de paragem",
+      "providerTime": "Tempo do fornecedor",
+      "routingTime": "Tempo de encaminhamento (soma)",
+      "subscription": "Subscrição: paga por quota, sem preço por chamada",
+      "costUnknown": "Custo não disponível",
+      "routingCost": "encaminhamento {{cost}}",
+      "quotaAfter": "Quota após a chamada (conta inteira)",
+      "resets": "repõe {{at}}",
+      "optimizersSaved": "Poupado pelos optimizers (estimativa)",
+      "optimizersCost": "Poupança de custo dos optimizers (estimativa)",
+      "tokens": "tokens",
+      "compactorSaved": "Poupado pelo compactor (estimativa)",
+      "compactorWindow": "Janela do compactor",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Custo do resumo do compactor",
+      "cacheRead": "Lidos da cache",
+      "cacheSaved": "Poupado pela cache (estimativa)",
+      "comparisonTitle": "Comparação com o modelo pedido",
+      "comparison": "Os mesmos tokens ao preço de {{model}} (estimativa): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "a menos",
+      "dearer": "a mais",
+      "gap": {
+        "auto": "o router escolheu o modelo, nada a comparar",
+        "same_model": "respondeu o modelo pedido",
+        "subscription": "as chamadas de subscrição não têm preço a comparar",
+        "cost_unknown": "o custo desta chamada é desconhecido",
+        "tokens_unknown": "o fornecedor não deu a contagem de tokens",
+        "not_answered": "a chamada não teve resposta",
+        "requested_model_unknown": "o modelo pedido não está no catálogo",
+        "requested_model_unpriced": "o modelo pedido não tem preço",
+        "not_comparable": "os dois modelos não são comparáveis"
+      },
+      "ownCall": "Uma chamada feita pelo próprio Routerly para um pedido do cliente.",
+      "openRequest": "Abrir o pedido",
+      "routingCalls": {
+        "purpose": "Chamada de encaminhamento",
+        "tokens": "Tokens entrada / saída",
+        "cost": "Custo"
+      },
+      "stopReasons": {
+        "stop": "Terminou",
+        "end_turn": "Terminou",
+        "tool_calls": "Chamou ferramentas",
+        "tool_use": "Chamou ferramentas",
+        "max_tokens": "Atingiu o limite de saída",
+        "length": "Atingiu o limite de saída",
+        "content_filter": "Parado por um filtro de conteúdo",
+        "refusal": "Recusado",
+        "stop_sequence": "Atingiu uma sequência de paragem"
+      }
     }
   },
   "timeline": {

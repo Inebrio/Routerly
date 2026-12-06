@@ -3743,13 +3743,11 @@
         "loadFailed": "A rekord betöltése sikertelen"
       },
       "sections": {
-        "identity": "Identitás",
         "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokenek és költség",
-        "performanceAndOutcome": "Teljesítmény és eredmény",
         "traceLog": "Nyom napló",
         "compactor": "Compactor",
-        "cacheSwitch": "Modellváltás"
+        "cacheSwitch": "Modellváltás",
+        "details": "Részletek"
       },
       "fields": {
         "recordId": "Rekord azonosítója",
@@ -3777,14 +3775,12 @@
         "sessionId": "Munkamenet-azonosító",
         "endUser": "Végfelhasználó",
         "tags": "Tags",
-        "routedBy": "Irányította",
         "auxiliary": "Kiegészítő kérés"
       },
       "errorMessage": "Hibaüzenet",
       "eventCount": "{{count}} esemény",
       "eventCount_other": "{{count}} esemény",
       "noTrace": "Nincs elérhető nyom. A nyom adatok az új hívások rögzítésre kerülnek.",
-      "routedByException": "Passthrough kivétel",
       "compactor": {
         "outcome": "Eredmény",
         "model": "Modell",
@@ -3806,7 +3802,8 @@
         "reason": "Ok",
         "reasonModelChange": "A beszélgetés a gyorsítótár élettartamán belül másik modellre került.",
         "unknown": "nincs adat"
-      }
+      },
+      "noPermission": "Nincs jogosultsága a hívások megtekintéséhez."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Tokenszám nélküli hívások: {{count}}. Nem szerepelnek a diagramon; a hézag azt jelenti, hogy semmit sem mértek."
       },
       "onlyUnclassified": "A fogyasztás ismeretlen. Törölt modellt vagy kapcsolatot használó hívások: {{count}}."
+    },
+    "summary": {
+      "title": "A hívás összegzése",
+      "rows": {
+        "request": "Kérés",
+        "decision": "Döntés",
+        "response": "Válasz",
+        "cost": "Költség és megtakarítás",
+        "parent": "Része"
+      },
+      "notRecorded": "nincs rögzítve",
+      "askedFor": "Kért",
+      "askedNone": "Nem kértek modellt",
+      "auto": "a router választotta a modellt",
+      "messages": "Üzenetek",
+      "tools": "Eszközök",
+      "maxOutput": "Max. kimenet",
+      "thinking": "Gondolkodás",
+      "inputProvider": "Bemeneti tokenek (a szolgáltató számolta)",
+      "fromCache": "ebből gyorsítótárból",
+      "estimateBefore": "Routerly-becslés az optimizerek előtt",
+      "estimateAfterOptimizers": "Routerly-becslés az optimizerek után",
+      "estimateAfterCompactor": "Routerly-becslés a compactor után",
+      "served": "Kiszolgálva",
+      "differs": "Eltér a kért modelltől ({{model}})",
+      "reason": {
+        "exception": "egy kivételszabály ide irányította a hívást",
+        "client_model_required": "a kliens ezt a modellt nevezte meg, és a router megköveteli",
+        "tool_loop_model_kept": "a folyamatban lévő eszközciklus modellje megmaradt",
+        "single_candidate": "az egyetlen modell, amely válaszolhatott",
+        "experiment": "kísérlet választotta",
+        "orchestrator": "orkesztrátor választotta",
+        "ranking_decision_model": "a döntési modell választotta",
+        "policy": "a(z) {{policy}} szabályzat döntött",
+        "tie": "szabályzatok közti döntetlen, a router döntötte el",
+        "selector": "a modellválasztó választotta",
+        "fallback_after_error": "tartalék az előző modell hibája után",
+        "not_recorded": "a döntés nincs rögzítve (a hívás az útválasztási nyomok előtt készült)"
+      },
+      "attempts": "Próbálkozások",
+      "tie": "Döntetlen modellek",
+      "applied": "A hívás beállításai",
+      "toolCalls": "Eszközhívások",
+      "stopReason": "Leállás oka",
+      "providerTime": "A szolgáltató ideje",
+      "routingTime": "Útválasztási idő (összeg)",
+      "subscription": "Előfizetés: kvótából fizetve, hívásonként nincs ár",
+      "costUnknown": "A költség nem érhető el",
+      "routingCost": "útválasztás {{cost}}",
+      "quotaAfter": "Kvóta a hívás után (teljes fiók)",
+      "resets": "visszaáll: {{at}}",
+      "optimizersSaved": "Az optimizerek megtakarítása (becslés)",
+      "optimizersCost": "Az optimizerek költségmegtakarítása (becslés)",
+      "tokens": "token",
+      "compactorSaved": "A compactor megtakarítása (becslés)",
+      "compactorWindow": "A compactor ablaka",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "A compactor-összegzés költsége",
+      "cacheRead": "Gyorsítótárból olvasva",
+      "cacheSaved": "A gyorsítótár megtakarítása (becslés)",
+      "comparisonTitle": "Összevetés a kért modellel",
+      "comparison": "Ugyanennyi token a(z) {{model}} áráért (becslés): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "kevesebb",
+      "dearer": "több",
+      "gap": {
+        "auto": "a router választotta a modellt, nincs mit összevetni",
+        "same_model": "a kért modell válaszolt",
+        "subscription": "az előfizetéses hívásoknak nincs összevethető áruk",
+        "cost_unknown": "ennek a hívásnak a költsége ismeretlen",
+        "tokens_unknown": "a szolgáltató nem adott tokenszámot",
+        "not_answered": "a hívás nem kapott választ",
+        "requested_model_unknown": "a kért modell nincs a katalógusban",
+        "requested_model_unpriced": "a kért modellnek nincs ára",
+        "not_comparable": "a két modell nem összevethető"
+      },
+      "ownCall": "Maga a Routerly által egy kliens kéréséhez indított hívás.",
+      "openRequest": "A kérés megnyitása",
+      "routingCalls": {
+        "purpose": "Útválasztási hívás",
+        "tokens": "Tokenek be / ki",
+        "cost": "Költség"
+      },
+      "stopReasons": {
+        "stop": "Befejezve",
+        "end_turn": "Befejezve",
+        "tool_calls": "Eszközöket hívott",
+        "tool_use": "Eszközöket hívott",
+        "max_tokens": "Elérte a kimeneti korlátot",
+        "length": "Elérte a kimeneti korlátot",
+        "content_filter": "Tartalomszűrő leállította",
+        "refusal": "Elutasítva",
+        "stop_sequence": "Leállító sorozatot ért el"
+      }
     }
   },
   "timeline": {

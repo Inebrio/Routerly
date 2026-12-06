@@ -37,6 +37,9 @@ function decisivePolicy(recap: Details | undefined, served: string): { type: str
   return best;
 }
 
+// A model the client named that this router does not serve is ignored: the call is served by another one (the virtual model `routerly/ada` names none).
+const namedIgnored = (named: unknown, served: string): boolean => typeof named === 'string' && named !== '' && named !== 'routerly/ada' && named !== served;
+
 function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefined, result: Details | undefined, attempts: Details[], tie: string[]): CallDecisionReason {
   const first = str(attempts[0]?.modelId);
   if (attempts.length > 1 && first !== undefined && first !== r.modelId) return 'fallback_after_error';
@@ -128,7 +131,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
   const requested = resolved && resolved.length > 0 ? resolved[0] : undefined;
   const hasIntake = intake !== undefined;
   const auto: boolean | 'unknown' = hasIntake ? resolved === undefined || resolved.length === 0 : 'unknown';
-  const changed: boolean | 'unknown' = !hasIntake ? 'unknown' : resolved && resolved.length > 0 ? !resolved.includes(record.modelId) : false;
+  const changed: boolean | 'unknown' = !hasIntake ? 'unknown' : resolved && resolved.length > 0 ? !resolved.includes(record.modelId) : namedIgnored(intake?.model, record.modelId);
   const tiedModels = list([routerRecap?.tie]).flatMap((t) => (Array.isArray(t.models) ? (t.models as string[]) : []));
 
   const optimizers = record.optimizers ?? [];

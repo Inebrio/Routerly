@@ -3743,13 +3743,11 @@
         "loadFailed": "Kushindwa kupakia kukamatia"
       },
       "sections": {
-        "identity": "Utambulisho",
         "tokensUnknown": "haipatikani",
-        "tokensAndCost": "Tokens & gharama",
-        "performanceAndOutcome": "Utendaji & matokeo",
         "traceLog": "Goria la kuchukuza",
         "compactor": "Compactor",
-        "cacheSwitch": "Mabadiliko ya modeli"
+        "cacheSwitch": "Mabadiliko ya modeli",
+        "details": "Maelezo"
       },
       "fields": {
         "recordId": "Kukamatia kitambulisho",
@@ -3777,14 +3775,12 @@
         "sessionId": "Kitambulisho cha kipindi",
         "endUser": "Mtumiaji wa mwisho",
         "tags": "Tags",
-        "routedBy": "Imeelekezwa na",
         "auxiliary": "Ombi la ziada"
       },
       "errorMessage": "Ujumbe wa hitilafu",
       "eventCount": "{{count}} tukio",
       "eventCount_other": "{{count}} matukio",
       "noTrace": "Hakuna kuchukuza kinapatikana. Data ya kuchukuza inakamatia kwa simu jipya tu.",
-      "routedByException": "Kighairi cha passthrough",
       "compactor": {
         "outcome": "Matokeo",
         "model": "Modeli",
@@ -3806,7 +3802,8 @@
         "reason": "Sababu",
         "reasonModelChange": "Mazungumzo yalihamia modeli nyingine ndani ya muda wa hifadhi.",
         "unknown": "haipatikani"
-      }
+      },
+      "noPermission": "Huna ruhusa ya kuona miito."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Miito isiyo na hesabu ya tokeni: {{count}}. Haimo kwenye chati; pengo linamaanisha hakuna kilichopimwa."
       },
       "onlyUnclassified": "Matumizi hayajulikani. Miito iliyotumia modeli au muunganisho uliofutwa: {{count}}."
+    },
+    "summary": {
+      "title": "Muhtasari wa mwito",
+      "rows": {
+        "request": "Ombi",
+        "decision": "Uamuzi",
+        "response": "Jibu",
+        "cost": "Gharama na akiba",
+        "parent": "Sehemu ya"
+      },
+      "notRecorded": "haijarekodiwa",
+      "askedFor": "Iliyoombwa",
+      "askedNone": "Hakuna modeli iliyoombwa",
+      "auto": "kipanga njia kilichagua modeli",
+      "messages": "Ujumbe",
+      "tools": "Zana",
+      "maxOutput": "Pato la juu",
+      "thinking": "Kufikiri",
+      "inputProvider": "Tokeni za ingizo (zilizohesabiwa na mtoa huduma)",
+      "fromCache": "kati yake kutoka kwenye akiba",
+      "estimateBefore": "Makadirio ya Routerly kabla ya optimizers",
+      "estimateAfterOptimizers": "Makadirio ya Routerly baada ya optimizers",
+      "estimateAfterCompactor": "Makadirio ya Routerly baada ya compactor",
+      "served": "Imehudumiwa",
+      "differs": "Tofauti na modeli iliyoombwa ({{model}})",
+      "reason": {
+        "exception": "kanuni ya kipekee ilituma mwito hapa",
+        "client_model_required": "mteja alitaja modeli hii na kipanga njia kinaihitaji",
+        "tool_loop_model_kept": "modeli ya mzunguko wa zana unaoendelea ilidumishwa",
+        "single_candidate": "modeli pekee iliyoweza kujibu",
+        "experiment": "iliyochaguliwa na jaribio",
+        "orchestrator": "iliyochaguliwa na kiratibu",
+        "ranking_decision_model": "iliyochaguliwa na modeli ya uamuzi",
+        "policy": "iliamuliwa na sera ya {{policy}}",
+        "tie": "sare kati ya sera, kipanga njia kiliamua",
+        "selector": "iliyochaguliwa na kichagua modeli",
+        "fallback_after_error": "akiba baada ya hitilafu ya modeli iliyotangulia",
+        "not_recorded": "uamuzi haukurekodiwa (mwito uliandikwa kabla ya athari za uelekezaji)"
+      },
+      "attempts": "Majaribio",
+      "tie": "Modeli zenye sare",
+      "applied": "Mipangilio ya mwito",
+      "toolCalls": "Miito ya zana",
+      "stopReason": "Sababu ya kusimama",
+      "providerTime": "Muda wa mtoa huduma",
+      "routingTime": "Muda wa uelekezaji (jumla)",
+      "subscription": "Usajili: hulipwa kwa kiwango, hakuna bei kwa kila mwito",
+      "costUnknown": "Gharama haipatikani",
+      "routingCost": "uelekezaji {{cost}}",
+      "quotaAfter": "Kiwango baada ya mwito (akaunti nzima)",
+      "resets": "huwekwa upya {{at}}",
+      "optimizersSaved": "Kilichookolewa na optimizers (makadirio)",
+      "optimizersCost": "Gharama iliyookolewa na optimizers (makadirio)",
+      "tokens": "tokeni",
+      "compactorSaved": "Kilichookolewa na compactor (makadirio)",
+      "compactorWindow": "Dirisha la compactor",
+      "compactorWindowOf": "{{model}}, tokeni {{window}}",
+      "compactorSummaryCost": "Gharama ya muhtasari wa compactor",
+      "cacheRead": "Kilichosomwa kutoka kwenye akiba",
+      "cacheSaved": "Kilichookolewa na akiba (makadirio)",
+      "comparisonTitle": "Ulinganisho na modeli iliyoombwa",
+      "comparison": "Tokeni zilezile kwa bei ya {{model}} (makadirio): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "chini",
+      "dearer": "zaidi",
+      "gap": {
+        "auto": "kipanga njia kilichagua modeli, hakuna cha kulinganisha",
+        "same_model": "modeli iliyoombwa ilijibu",
+        "subscription": "miito ya usajili haina bei ya kulinganisha",
+        "cost_unknown": "gharama ya mwito huu haijulikani",
+        "tokens_unknown": "mtoa huduma hakutoa idadi ya tokeni",
+        "not_answered": "mwito haukupata jibu",
+        "requested_model_unknown": "modeli iliyoombwa haipo kwenye katalogi",
+        "requested_model_unpriced": "modeli iliyoombwa haina bei",
+        "not_comparable": "modeli hizo mbili haziwezi kulinganishwa"
+      },
+      "ownCall": "Mwito uliofanywa na Routerly yenyewe kwa ombi la mteja.",
+      "openRequest": "Fungua ombi",
+      "routingCalls": {
+        "purpose": "Mwito wa uelekezaji",
+        "tokens": "Tokeni ndani / nje",
+        "cost": "Gharama"
+      },
+      "stopReasons": {
+        "stop": "Imekamilika",
+        "end_turn": "Imekamilika",
+        "tool_calls": "Iliita zana",
+        "tool_use": "Iliita zana",
+        "max_tokens": "Imefikia kikomo cha pato",
+        "length": "Imefikia kikomo cha pato",
+        "content_filter": "Ilisimamishwa na kichujio cha maudhui",
+        "refusal": "Imekataliwa",
+        "stop_sequence": "Imefikia mfuatano wa kusimama"
+      }
     }
   },
   "timeline": {

@@ -3743,13 +3743,11 @@
         "loadFailed": "Gagal memuat catatan"
       },
       "sections": {
-        "identity": "Identitas",
         "tokensUnknown": "t/a",
-        "tokensAndCost": "Token & biaya",
-        "performanceAndOutcome": "Performa & hasil",
         "traceLog": "Jejak log",
         "compactor": "Compactor",
-        "cacheSwitch": "Perubahan model"
+        "cacheSwitch": "Perubahan model",
+        "details": "Detail"
       },
       "fields": {
         "recordId": "ID catatan",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID sesi",
         "endUser": "Pengguna akhir",
         "tags": "Tags",
-        "routedBy": "Dirutekan oleh",
         "auxiliary": "Permintaan pendukung"
       },
       "errorMessage": "Pesan kesalahan",
       "eventCount": "{{count}} acara",
       "eventCount_other": "{{count}} acara",
       "noTrace": "Tidak ada jejak yang tersedia. Data jejak ditangkap untuk panggilan baru saja.",
-      "routedByException": "Pengecualian passthrough",
       "compactor": {
         "outcome": "Hasil",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Alasan",
         "reasonModelChange": "Percakapan berpindah ke model lain dalam masa berlaku cache.",
         "unknown": "tidak tersedia"
-      }
+      },
+      "noPermission": "Anda tidak memiliki izin untuk melihat panggilan."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Panggilan tanpa hitungan token: {{count}}. Tidak ada di grafik; celah berarti tidak ada yang terukur."
       },
       "onlyUnclassified": "Konsumsi tidak diketahui. Panggilan yang memakai model atau koneksi yang dihapus: {{count}}."
+    },
+    "summary": {
+      "title": "Ringkasan panggilan",
+      "rows": {
+        "request": "Permintaan",
+        "decision": "Keputusan",
+        "response": "Respons",
+        "cost": "Biaya dan penghematan",
+        "parent": "Bagian dari"
+      },
+      "notRecorded": "tidak tercatat",
+      "askedFor": "Meminta",
+      "askedNone": "Tidak ada model yang diminta",
+      "auto": "router memilih modelnya",
+      "messages": "Pesan",
+      "tools": "Alat",
+      "maxOutput": "Output maks.",
+      "thinking": "Penalaran",
+      "inputProvider": "Token input (dihitung oleh penyedia)",
+      "fromCache": "di antaranya dari cache",
+      "estimateBefore": "Estimasi Routerly sebelum optimizer",
+      "estimateAfterOptimizers": "Estimasi Routerly setelah optimizer",
+      "estimateAfterCompactor": "Estimasi Routerly setelah compactor",
+      "served": "Dilayani",
+      "differs": "Berbeda dari model yang diminta ({{model}})",
+      "reason": {
+        "exception": "aturan pengecualian mengirim panggilan ke sini",
+        "client_model_required": "klien menyebut model ini dan router mewajibkannya",
+        "tool_loop_model_kept": "model dari loop alat yang sedang berjalan dipertahankan",
+        "single_candidate": "satu-satunya model yang bisa menjawab",
+        "experiment": "dipilih oleh eksperimen",
+        "orchestrator": "dipilih oleh orkestrator",
+        "ranking_decision_model": "dipilih oleh model keputusan",
+        "policy": "diputuskan oleh kebijakan {{policy}}",
+        "tie": "seri antar kebijakan, diputuskan oleh router",
+        "selector": "dipilih oleh pemilih model",
+        "fallback_after_error": "cadangan setelah error dari model sebelumnya",
+        "not_recorded": "keputusan tidak tercatat (panggilan ditulis sebelum jejak routing)"
+      },
+      "attempts": "Percobaan",
+      "tie": "Model seri",
+      "applied": "Pengaturan panggilan",
+      "toolCalls": "Panggilan alat",
+      "stopReason": "Alasan berhenti",
+      "providerTime": "Waktu penyedia",
+      "routingTime": "Waktu routing (jumlah)",
+      "subscription": "Langganan: dibayar dengan kuota, tanpa harga per panggilan",
+      "costUnknown": "Biaya tidak tersedia",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Kuota setelah panggilan (seluruh akun)",
+      "resets": "direset {{at}}",
+      "optimizersSaved": "Dihemat oleh optimizer (estimasi)",
+      "optimizersCost": "Biaya yang dihemat optimizer (estimasi)",
+      "tokens": "token",
+      "compactorSaved": "Dihemat oleh compactor (estimasi)",
+      "compactorWindow": "Jendela compactor",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Biaya ringkasan compactor",
+      "cacheRead": "Dibaca dari cache",
+      "cacheSaved": "Dihemat oleh cache (estimasi)",
+      "comparisonTitle": "Perbandingan dengan model yang diminta",
+      "comparison": "Token yang sama dengan harga {{model}} (estimasi): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "lebih sedikit",
+      "dearer": "lebih banyak",
+      "gap": {
+        "auto": "router memilih modelnya, tidak ada yang dibandingkan",
+        "same_model": "model yang diminta menjawab",
+        "subscription": "panggilan langganan tidak punya harga untuk dibandingkan",
+        "cost_unknown": "biaya panggilan ini tidak diketahui",
+        "tokens_unknown": "penyedia tidak memberikan jumlah token",
+        "not_answered": "panggilan tidak mendapat jawaban",
+        "requested_model_unknown": "model yang diminta tidak ada di katalog",
+        "requested_model_unpriced": "model yang diminta tidak punya harga",
+        "not_comparable": "kedua model tidak dapat dibandingkan"
+      },
+      "ownCall": "Panggilan yang dibuat Routerly sendiri untuk permintaan klien.",
+      "openRequest": "Buka permintaan",
+      "routingCalls": {
+        "purpose": "Panggilan routing",
+        "tokens": "Token masuk / keluar",
+        "cost": "Biaya"
+      },
+      "stopReasons": {
+        "stop": "Selesai",
+        "end_turn": "Selesai",
+        "tool_calls": "Memanggil alat",
+        "tool_use": "Memanggil alat",
+        "max_tokens": "Mencapai batas output",
+        "length": "Mencapai batas output",
+        "content_filter": "Dihentikan oleh filter konten",
+        "refusal": "Ditolak",
+        "stop_sequence": "Mencapai urutan henti"
+      }
     }
   },
   "timeline": {

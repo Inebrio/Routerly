@@ -3743,13 +3743,11 @@
         "loadFailed": "Nepodarilo sa načítať záznam"
       },
       "sections": {
-        "identity": "Identita",
         "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokeny a náklady",
-        "performanceAndOutcome": "Výkon a výsledok",
         "traceLog": "Stopa záznam",
         "compactor": "Compactor",
-        "cacheSwitch": "Zmena modelu"
+        "cacheSwitch": "Zmena modelu",
+        "details": "Podrobnosti"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID relácie",
         "endUser": "Koncový používateľ",
         "tags": "Tags",
-        "routedBy": "Smerované cez",
         "auxiliary": "Pomocná požiadavka"
       },
       "errorMessage": "Chybová správa",
       "eventCount": "{{count}} udalosť",
       "eventCount_other": "{{count}} udalostí",
       "noTrace": "Žiadna stopa nie je dostupná. Údaje stopy sú zachytené len pre nové volania.",
-      "routedByException": "Výnimka passthrough",
       "compactor": {
         "outcome": "Výsledok",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Dôvod",
         "reasonModelChange": "Konverzácia prešla na iný model počas platnosti cache.",
         "unknown": "n/a"
-      }
+      },
+      "noPermission": "Nemáte oprávnenie zobraziť volania."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Volania bez počtu tokenov: {{count}}. V grafe nie sú; medzera znamená, že nič nebolo zmerané."
       },
       "onlyUnclassified": "Spotreba neznáma. Volania, ktoré použili odstránený model alebo pripojenie: {{count}}."
+    },
+    "summary": {
+      "title": "Súhrn volania",
+      "rows": {
+        "request": "Požiadavka",
+        "decision": "Rozhodnutie",
+        "response": "Odpoveď",
+        "cost": "Náklady a úspora",
+        "parent": "Súčasť"
+      },
+      "notRecorded": "nezaznamenané",
+      "askedFor": "Požadované",
+      "askedNone": "Nebol požadovaný žiadny model",
+      "auto": "router zvolil model",
+      "messages": "Správy",
+      "tools": "Nástroje",
+      "maxOutput": "Max. výstup",
+      "thinking": "Uvažovanie",
+      "inputProvider": "Vstupné tokeny (spočítané poskytovateľom)",
+      "fromCache": "z toho z vyrovnávacej pamäte",
+      "estimateBefore": "Odhad Routerly pred optimizermi",
+      "estimateAfterOptimizers": "Odhad Routerly po optimizeroch",
+      "estimateAfterCompactor": "Odhad Routerly po compactore",
+      "served": "Obslúžené",
+      "differs": "Iný ako požadovaný model ({{model}})",
+      "reason": {
+        "exception": "výnimočné pravidlo poslalo volanie sem",
+        "client_model_required": "klient uviedol tento model a router ho vyžaduje",
+        "tool_loop_model_kept": "ponechaný model prebiehajúcej slučky nástrojov",
+        "single_candidate": "jediný model, ktorý mohol odpovedať",
+        "experiment": "vybral experiment",
+        "orchestrator": "vybral orchestrátor",
+        "ranking_decision_model": "vybral rozhodovací model",
+        "policy": "rozhodla politika {{policy}}",
+        "tie": "remíza medzi politikami, vyriešil router",
+        "selector": "vybral volič modelov",
+        "fallback_after_error": "záloha po chybe predchádzajúceho modelu",
+        "not_recorded": "rozhodnutie nezaznamenané (volanie zapísané pred stopami smerovania)"
+      },
+      "attempts": "Pokusy",
+      "tie": "Modely s remízou",
+      "applied": "Nastavenia volania",
+      "toolCalls": "Volania nástrojov",
+      "stopReason": "Dôvod zastavenia",
+      "providerTime": "Čas poskytovateľa",
+      "routingTime": "Čas smerovania (súčet)",
+      "subscription": "Predplatné: platené z kvóty, žiadna cena za volanie",
+      "costUnknown": "Náklady nie sú k dispozícii",
+      "routingCost": "smerovanie {{cost}}",
+      "quotaAfter": "Kvóta po volaní (celý účet)",
+      "resets": "obnoví sa {{at}}",
+      "optimizersSaved": "Ušetrené optimizermi (odhad)",
+      "optimizersCost": "Náklady ušetrené optimizermi (odhad)",
+      "tokens": "tokenov",
+      "compactorSaved": "Ušetrené compactorom (odhad)",
+      "compactorWindow": "Okno compactora",
+      "compactorWindowOf": "{{model}}, {{window}} tokenov",
+      "compactorSummaryCost": "Náklady na súhrn compactora",
+      "cacheRead": "Načítané z vyrovnávacej pamäte",
+      "cacheSaved": "Ušetrené vyrovnávacou pamäťou (odhad)",
+      "comparisonTitle": "Porovnanie s požadovaným modelom",
+      "comparison": "Rovnaké tokeny za cenu {{model}} (odhad): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "menej",
+      "dearer": "viac",
+      "gap": {
+        "auto": "router zvolil model, nie je čo porovnávať",
+        "same_model": "odpovedal požadovaný model",
+        "subscription": "volania v predplatnom nemajú cenu na porovnanie",
+        "cost_unknown": "náklady tohto volania nie sú známe",
+        "tokens_unknown": "poskytovateľ neuviedol počty tokenov",
+        "not_answered": "volanie nedostalo odpoveď",
+        "requested_model_unknown": "požadovaný model nie je v katalógu",
+        "requested_model_unpriced": "požadovaný model nemá cenu",
+        "not_comparable": "modely nemožno porovnať"
+      },
+      "ownCall": "Volanie, ktoré uskutočnilo samotné Routerly pre požiadavku klienta.",
+      "openRequest": "Otvoriť požiadavku",
+      "routingCalls": {
+        "purpose": "Volanie smerovania",
+        "tokens": "Tokeny vstup / výstup",
+        "cost": "Náklady"
+      },
+      "stopReasons": {
+        "stop": "Dokončené",
+        "end_turn": "Dokončené",
+        "tool_calls": "Volal nástroje",
+        "tool_use": "Volal nástroje",
+        "max_tokens": "Dosiahnutý limit výstupu",
+        "length": "Dosiahnutý limit výstupu",
+        "content_filter": "Zastavené filtrom obsahu",
+        "refusal": "Odmietnuté",
+        "stop_sequence": "Dosiahnutá zastavovacia sekvencia"
+      }
     }
   },
   "timeline": {

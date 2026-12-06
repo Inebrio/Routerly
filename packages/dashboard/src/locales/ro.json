@@ -3743,13 +3743,11 @@
         "loadFailed": "Nu s-a putut încărca înregistrare"
       },
       "sections": {
-        "identity": "Identitate",
         "tokensUnknown": "n/d",
-        "tokensAndCost": "Jetoane și cost",
-        "performanceAndOutcome": "Performanță și rezultat",
         "traceLog": "Jurnal trasă",
         "compactor": "Compactor",
-        "cacheSwitch": "Schimbare de model"
+        "cacheSwitch": "Schimbare de model",
+        "details": "Detalii"
       },
       "fields": {
         "recordId": "ID înregistrare",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID sesiune",
         "endUser": "Utilizator final",
         "tags": "Tags",
-        "routedBy": "Direcționat de",
         "auxiliary": "Cerere accesorie"
       },
       "errorMessage": "Mesaj eroare",
       "eventCount": "{{count}} eveniment",
       "eventCount_other": "{{count}} evenimente",
       "noTrace": "Nicio trasă disponibilă. Date de trasă sunt capturate doar pentru apeluri noi.",
-      "routedByException": "Excepție passthrough",
       "compactor": {
         "outcome": "Rezultat",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Motiv",
         "reasonModelChange": "Conversația a trecut pe alt model în durata de viață a cache-ului.",
         "unknown": "n/a"
-      }
+      },
+      "noPermission": "Nu aveți permisiunea de a vedea apelurile."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Apeluri fără numărare de tokenuri: {{count}}. Nu apar în grafic; un gol înseamnă că nu s-a măsurat nimic."
       },
       "onlyUnclassified": "Consum necunoscut. Apeluri care au folosit un model sau o conexiune șterse: {{count}}."
+    },
+    "summary": {
+      "title": "Rezumatul apelului",
+      "rows": {
+        "request": "Cerere",
+        "decision": "Decizie",
+        "response": "Răspuns",
+        "cost": "Cost și economie",
+        "parent": "Parte din"
+      },
+      "notRecorded": "neînregistrat",
+      "askedFor": "A cerut",
+      "askedNone": "Niciun model cerut",
+      "auto": "routerul a ales modelul",
+      "messages": "Mesaje",
+      "tools": "Instrumente",
+      "maxOutput": "Ieșire maximă",
+      "thinking": "Raționament",
+      "inputProvider": "Tokeni de intrare (numărați de furnizor)",
+      "fromCache": "din care din cache",
+      "estimateBefore": "Estimarea Routerly înainte de optimizers",
+      "estimateAfterOptimizers": "Estimarea Routerly după optimizers",
+      "estimateAfterCompactor": "Estimarea Routerly după compactor",
+      "served": "Servit",
+      "differs": "Diferit de modelul cerut ({{model}})",
+      "reason": {
+        "exception": "o regulă de excepție a trimis apelul aici",
+        "client_model_required": "clientul a indicat acest model, iar routerul îl impune",
+        "tool_loop_model_kept": "s-a păstrat modelul buclei de instrumente în curs",
+        "single_candidate": "singurul model care putea răspunde",
+        "experiment": "ales de un experiment",
+        "orchestrator": "ales de un orchestrator",
+        "ranking_decision_model": "ales de modelul de decizie",
+        "policy": "decis de politica {{policy}}",
+        "tie": "egalitate între politici, tranșată de router",
+        "selector": "ales de selectorul de modele",
+        "fallback_after_error": "rezervă după o eroare a modelului anterior",
+        "not_recorded": "decizie neînregistrată (apel scris înainte de urmele de rutare)"
+      },
+      "attempts": "Încercări",
+      "tie": "Modele la egalitate",
+      "applied": "Setările apelului",
+      "toolCalls": "Apeluri de instrumente",
+      "stopReason": "Motivul opririi",
+      "providerTime": "Timpul furnizorului",
+      "routingTime": "Timp de rutare (sumă)",
+      "subscription": "Abonament: plătit din cotă, fără preț per apel",
+      "costUnknown": "Cost indisponibil",
+      "routingCost": "rutare {{cost}}",
+      "quotaAfter": "Cota după apel (tot contul)",
+      "resets": "se resetează {{at}}",
+      "optimizersSaved": "Economisit de optimizers (estimare)",
+      "optimizersCost": "Cost economisit de optimizers (estimare)",
+      "tokens": "tokeni",
+      "compactorSaved": "Economisit de compactor (estimare)",
+      "compactorWindow": "Fereastra compactorului",
+      "compactorWindowOf": "{{model}}, {{window}} tokeni",
+      "compactorSummaryCost": "Costul rezumatului compactorului",
+      "cacheRead": "Citiți din cache",
+      "cacheSaved": "Economisit de cache (estimare)",
+      "comparisonTitle": "Comparație cu modelul cerut",
+      "comparison": "Aceiași tokeni la prețul {{model}} (estimare): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "mai puțin",
+      "dearer": "mai mult",
+      "gap": {
+        "auto": "routerul a ales modelul, nimic de comparat",
+        "same_model": "a răspuns modelul cerut",
+        "subscription": "apelurile din abonament nu au un preț de comparat",
+        "cost_unknown": "costul acestui apel este necunoscut",
+        "tokens_unknown": "furnizorul nu a dat numărul de tokeni",
+        "not_answered": "apelul nu a primit răspuns",
+        "requested_model_unknown": "modelul cerut nu este în catalog",
+        "requested_model_unpriced": "modelul cerut nu are preț",
+        "not_comparable": "cele două modele nu sunt comparabile"
+      },
+      "ownCall": "Un apel făcut de Routerly însuși pentru o cerere a clientului.",
+      "openRequest": "Deschide cererea",
+      "routingCalls": {
+        "purpose": "Apel de rutare",
+        "tokens": "Tokeni intrare / ieșire",
+        "cost": "Cost"
+      },
+      "stopReasons": {
+        "stop": "Încheiat",
+        "end_turn": "Încheiat",
+        "tool_calls": "A apelat instrumente",
+        "tool_use": "A apelat instrumente",
+        "max_tokens": "A atins limita de ieșire",
+        "length": "A atins limita de ieșire",
+        "content_filter": "Oprit de un filtru de conținut",
+        "refusal": "Refuzat",
+        "stop_sequence": "A atins o secvență de oprire"
+      }
     }
   },
   "timeline": {

@@ -3743,13 +3743,11 @@
         "loadFailed": "بارگذاری رکورد ناموفق بود"
       },
       "sections": {
-        "identity": "هویت",
         "tokensUnknown": "در دسترس نیست",
-        "tokensAndCost": "توکن‌ها و هزینه",
-        "performanceAndOutcome": "عملکرد و نتیجه",
         "traceLog": "گزارش ردیابی",
         "compactor": "Compactor",
-        "cacheSwitch": "تغییر مدل"
+        "cacheSwitch": "تغییر مدل",
+        "details": "جزئیات"
       },
       "fields": {
         "recordId": "شناسه رکورد",
@@ -3777,14 +3775,12 @@
         "sessionId": "شناسه نشست",
         "endUser": "کاربر نهایی",
         "tags": "Tags",
-        "routedBy": "مسیریابی‌شده توسط",
         "auxiliary": "درخواست جانبی"
       },
       "errorMessage": "پیام خطا",
       "eventCount": "{{count}} رویداد",
       "eventCount_other": "{{count}} رویداد",
       "noTrace": "ردیابی‌ای در دسترس نیست. داده ردیابی فقط برای فراخوانی‌های جدید ثبت می‌شود.",
-      "routedByException": "استثنای passthrough",
       "compactor": {
         "outcome": "نتیجه",
         "model": "مدل",
@@ -3806,7 +3802,8 @@
         "reason": "دلیل",
         "reasonModelChange": "گفتگو در طول عمر حافظهٔ پنهان به مدل دیگری رفت.",
         "unknown": "موجود نیست"
-      }
+      },
+      "noPermission": "اجازهٔ دیدن فراخوانی‌ها را ندارید."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "فراخوانی‌های بدون شمارش توکن: {{count}}. در نمودار نیستند؛ جای خالی یعنی چیزی اندازه‌گیری نشده است."
       },
       "onlyUnclassified": "مصرف نامشخص است. فراخوانی‌هایی که از مدل یا اتصال حذف‌شده استفاده کرده‌اند: {{count}}."
+    },
+    "summary": {
+      "title": "خلاصهٔ فراخوانی",
+      "rows": {
+        "request": "درخواست",
+        "decision": "تصمیم",
+        "response": "پاسخ",
+        "cost": "هزینه و صرفه‌جویی",
+        "parent": "بخشی از"
+      },
+      "notRecorded": "ثبت نشده",
+      "askedFor": "درخواست‌شده",
+      "askedNone": "مدلی درخواست نشده",
+      "auto": "مسیریاب مدل را انتخاب کرد",
+      "messages": "پیام‌ها",
+      "tools": "ابزارها",
+      "maxOutput": "حداکثر خروجی",
+      "thinking": "استدلال",
+      "inputProvider": "توکن‌های ورودی (شمارش‌شده توسط ارائه‌دهنده)",
+      "fromCache": "که از کش",
+      "estimateBefore": "برآورد Routerly پیش از optimizers",
+      "estimateAfterOptimizers": "برآورد Routerly پس از optimizers",
+      "estimateAfterCompactor": "برآورد Routerly پس از compactor",
+      "served": "سرویس‌دهی شد",
+      "differs": "متفاوت از مدل درخواستی ({{model}})",
+      "reason": {
+        "exception": "یک قاعدهٔ استثنا فراخوانی را به اینجا فرستاد",
+        "client_model_required": "کلاینت این مدل را نام برد و مسیریاب آن را الزامی می‌کند",
+        "tool_loop_model_kept": "مدل حلقهٔ ابزار در جریان حفظ شد",
+        "single_candidate": "تنها مدلی که می‌توانست پاسخ دهد",
+        "experiment": "توسط یک آزمایش انتخاب شد",
+        "orchestrator": "توسط یک ارکستراتور انتخاب شد",
+        "ranking_decision_model": "توسط مدل تصمیم انتخاب شد",
+        "policy": "سیاست {{policy}} تصمیم گرفت",
+        "tie": "تساوی بین سیاست‌ها، مسیریاب حل کرد",
+        "selector": "توسط انتخاب‌گر مدل انتخاب شد",
+        "fallback_after_error": "پشتیبان پس از خطای مدل قبلی",
+        "not_recorded": "تصمیم ثبت نشده (فراخوانی پیش از ردهای مسیریابی نوشته شده)"
+      },
+      "attempts": "تلاش‌ها",
+      "tie": "مدل‌های هم‌رده",
+      "applied": "تنظیمات فراخوانی",
+      "toolCalls": "فراخوانی ابزارها",
+      "stopReason": "دلیل توقف",
+      "providerTime": "زمان ارائه‌دهنده",
+      "routingTime": "زمان مسیریابی (مجموع)",
+      "subscription": "اشتراک: با سهمیه پرداخت می‌شود، بدون قیمت برای هر فراخوانی",
+      "costUnknown": "هزینه در دسترس نیست",
+      "routingCost": "مسیریابی {{cost}}",
+      "quotaAfter": "سهمیه پس از فراخوانی (کل حساب)",
+      "resets": "{{at}} بازنشانی می‌شود",
+      "optimizersSaved": "صرفه‌جویی optimizers (برآورد)",
+      "optimizersCost": "صرفه‌جویی هزینهٔ optimizers (برآورد)",
+      "tokens": "توکن",
+      "compactorSaved": "صرفه‌جویی compactor (برآورد)",
+      "compactorWindow": "پنجرهٔ compactor",
+      "compactorWindowOf": "{{model}}، {{window}} توکن",
+      "compactorSummaryCost": "هزینهٔ خلاصهٔ compactor",
+      "cacheRead": "خوانده‌شده از کش",
+      "cacheSaved": "صرفه‌جویی کش (برآورد)",
+      "comparisonTitle": "مقایسه با مدل درخواستی",
+      "comparison": "همان توکن‌ها به قیمت {{model}} (برآورد): {{cost}}، {{delta}} ({{percent}}٪)",
+      "cheaper": "کمتر",
+      "dearer": "بیشتر",
+      "gap": {
+        "auto": "مسیریاب مدل را انتخاب کرد، چیزی برای مقایسه نیست",
+        "same_model": "مدل درخواستی پاسخ داد",
+        "subscription": "فراخوانی‌های اشتراکی قیمتی برای مقایسه ندارند",
+        "cost_unknown": "هزینهٔ این فراخوانی نامشخص است",
+        "tokens_unknown": "ارائه‌دهنده تعداد توکن‌ها را نداد",
+        "not_answered": "فراخوانی پاسخی نگرفت",
+        "requested_model_unknown": "مدل درخواستی در فهرست نیست",
+        "requested_model_unpriced": "مدل درخواستی قیمت ندارد",
+        "not_comparable": "دو مدل قابل‌مقایسه نیستند"
+      },
+      "ownCall": "فراخوانی‌ای که خود Routerly برای یک درخواست کلاینت انجام داده است.",
+      "openRequest": "باز کردن درخواست",
+      "routingCalls": {
+        "purpose": "فراخوانی مسیریابی",
+        "tokens": "توکن ورودی / خروجی",
+        "cost": "هزینه"
+      },
+      "stopReasons": {
+        "stop": "تمام شد",
+        "end_turn": "تمام شد",
+        "tool_calls": "ابزارها را فراخوانی کرد",
+        "tool_use": "ابزارها را فراخوانی کرد",
+        "max_tokens": "به سقف خروجی رسید",
+        "length": "به سقف خروجی رسید",
+        "content_filter": "فیلتر محتوا متوقف کرد",
+        "refusal": "رد شد",
+        "stop_sequence": "به دنبالهٔ توقف رسید"
+      }
     }
   },
   "timeline": {

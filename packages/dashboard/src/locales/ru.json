@@ -3743,13 +3743,11 @@
         "loadFailed": "Не удалось загрузить запись"
       },
       "sections": {
-        "identity": "Идентификация",
         "tokensUnknown": "н/д",
-        "tokensAndCost": "Токены и стоимость",
-        "performanceAndOutcome": "Производительность и результат",
         "traceLog": "Лог трассировки",
         "compactor": "Compactor",
-        "cacheSwitch": "Смена модели"
+        "cacheSwitch": "Смена модели",
+        "details": "Подробности"
       },
       "fields": {
         "recordId": "ID записи",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID сессии",
         "endUser": "Конечный пользователь",
         "tags": "Tags",
-        "routedBy": "Маршрутизировано",
         "auxiliary": "Вспомогательный запрос"
       },
       "errorMessage": "Сообщение об ошибке",
       "eventCount": "{{count}} событие",
       "eventCount_other": "{{count}} событий",
       "noTrace": "Трассировка недоступна. Данные трассировки захватываются только для новых вызовов.",
-      "routedByException": "Исключение passthrough",
       "compactor": {
         "outcome": "Результат",
         "model": "Модель",
@@ -3806,7 +3802,8 @@
         "reason": "Причина",
         "reasonModelChange": "Диалог перешёл на другую модель в пределах времени жизни кэша.",
         "unknown": "н/д"
-      }
+      },
+      "noPermission": "У вас нет разрешения просматривать вызовы."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Вызовы без подсчёта токенов: {{count}}. Их нет на графике; разрыв означает, что ничего не измерено."
       },
       "onlyUnclassified": "Расход неизвестен. Вызовы с удалённой моделью или подключением: {{count}}."
+    },
+    "summary": {
+      "title": "Сводка вызова",
+      "rows": {
+        "request": "Запрос",
+        "decision": "Решение",
+        "response": "Ответ",
+        "cost": "Стоимость и экономия",
+        "parent": "Часть запроса"
+      },
+      "notRecorded": "не записано",
+      "askedFor": "Запрошена",
+      "askedNone": "Модель не запрошена",
+      "auto": "модель выбрал роутер",
+      "messages": "Сообщения",
+      "tools": "Инструменты",
+      "maxOutput": "Макс. вывод",
+      "thinking": "Рассуждение",
+      "inputProvider": "Входные токены (посчитал провайдер)",
+      "fromCache": "из них из кэша",
+      "estimateBefore": "Оценка Routerly до optimizers",
+      "estimateAfterOptimizers": "Оценка Routerly после optimizers",
+      "estimateAfterCompactor": "Оценка Routerly после compactor",
+      "served": "Обслужено",
+      "differs": "Отличается от запрошенной модели ({{model}})",
+      "reason": {
+        "exception": "правило-исключение направило вызов сюда",
+        "client_model_required": "клиент указал эту модель, и роутер её требует",
+        "tool_loop_model_kept": "сохранена модель текущего цикла инструментов",
+        "single_candidate": "единственная модель, которая могла ответить",
+        "experiment": "выбрана экспериментом",
+        "orchestrator": "выбрана оркестратором",
+        "ranking_decision_model": "выбрана моделью решений",
+        "policy": "решила политика {{policy}}",
+        "tie": "ничья между политиками, решил роутер",
+        "selector": "выбрана селектором моделей",
+        "fallback_after_error": "резерв после ошибки предыдущей модели",
+        "not_recorded": "решение не записано (вызов записан до трассировки маршрутизации)"
+      },
+      "attempts": "Попытки",
+      "tie": "Модели с равным результатом",
+      "applied": "Настройки вызова",
+      "toolCalls": "Вызовы инструментов",
+      "stopReason": "Причина остановки",
+      "providerTime": "Время провайдера",
+      "routingTime": "Время маршрутизации (сумма)",
+      "subscription": "Подписка: оплачивается квотой, цены за вызов нет",
+      "costUnknown": "Стоимость недоступна",
+      "routingCost": "маршрутизация {{cost}}",
+      "quotaAfter": "Квота после вызова (весь аккаунт)",
+      "resets": "сброс {{at}}",
+      "optimizersSaved": "Сэкономлено optimizers (оценка)",
+      "optimizersCost": "Стоимость, сэкономленная optimizers (оценка)",
+      "tokens": "токенов",
+      "compactorSaved": "Сэкономлено compactor (оценка)",
+      "compactorWindow": "Окно compactor",
+      "compactorWindowOf": "{{model}}, {{window}} токенов",
+      "compactorSummaryCost": "Стоимость сводки compactor",
+      "cacheRead": "Прочитано из кэша",
+      "cacheSaved": "Сэкономлено кэшем (оценка)",
+      "comparisonTitle": "Сравнение с запрошенной моделью",
+      "comparison": "Те же токены по цене {{model}} (оценка): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "меньше",
+      "dearer": "больше",
+      "gap": {
+        "auto": "модель выбрал роутер, сравнивать нечего",
+        "same_model": "ответила запрошенная модель",
+        "subscription": "у вызовов по подписке нет цены для сравнения",
+        "cost_unknown": "стоимость этого вызова неизвестна",
+        "tokens_unknown": "провайдер не сообщил число токенов",
+        "not_answered": "вызов не получил ответа",
+        "requested_model_unknown": "запрошенной модели нет в каталоге",
+        "requested_model_unpriced": "у запрошенной модели нет цены",
+        "not_comparable": "две модели несопоставимы"
+      },
+      "ownCall": "Вызов, сделанный самим Routerly для запроса клиента.",
+      "openRequest": "Открыть запрос",
+      "routingCalls": {
+        "purpose": "Вызов маршрутизации",
+        "tokens": "Токены вход / выход",
+        "cost": "Стоимость"
+      },
+      "stopReasons": {
+        "stop": "Завершён",
+        "end_turn": "Завершён",
+        "tool_calls": "Вызвал инструменты",
+        "tool_use": "Вызвал инструменты",
+        "max_tokens": "Достигнут лимит вывода",
+        "length": "Достигнут лимит вывода",
+        "content_filter": "Остановлен фильтром контента",
+        "refusal": "Отказ",
+        "stop_sequence": "Достигнута стоп-последовательность"
+      }
     }
   },
   "timeline": {

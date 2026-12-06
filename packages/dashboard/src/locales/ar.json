@@ -3743,13 +3743,11 @@
         "loadFailed": "تعذّر تحميل السجل"
       },
       "sections": {
-        "identity": "الهوية",
         "tokensUnknown": "غير متاح",
-        "tokensAndCost": "الرموز والتكلفة",
-        "performanceAndOutcome": "الأداء والنتيجة",
         "traceLog": "سجل التتبّع",
         "compactor": "Compactor",
-        "cacheSwitch": "تغيير النموذج"
+        "cacheSwitch": "تغيير النموذج",
+        "details": "التفاصيل"
       },
       "fields": {
         "recordId": "معرّف السجل",
@@ -3777,14 +3775,12 @@
         "sessionId": "معرّف الجلسة",
         "endUser": "المستخدم النهائي",
         "tags": "Tags",
-        "routedBy": "تم التوجيه بواسطة",
         "auxiliary": "طلب ملحق"
       },
       "errorMessage": "رسالة الخطأ",
       "eventCount": "{{count}} حدث",
       "eventCount_other": "{{count}} أحداث",
       "noTrace": "لا يوجد تتبّع متاح. تُلتقط بيانات التتبّع للطلبات الجديدة فقط.",
-      "routedByException": "استثناء passthrough",
       "compactor": {
         "outcome": "النتيجة",
         "model": "النموذج",
@@ -3806,7 +3802,8 @@
         "reason": "السبب",
         "reasonModelChange": "انتقلت المحادثة إلى نموذج آخر خلال مدة صلاحية الذاكرة المؤقتة.",
         "unknown": "غير متاح"
-      }
+      },
+      "noPermission": "ليست لديك صلاحية عرض المكالمات."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "استدعاءات بلا عدد رموز: {{count}}. ليست في الرسم البياني؛ والفجوة تعني أنه لم يُقَس شيء."
       },
       "onlyUnclassified": "الاستهلاك غير معروف. استدعاءات استخدمت نموذجًا أو اتصالًا محذوفًا: {{count}}."
+    },
+    "summary": {
+      "title": "ملخص المكالمة",
+      "rows": {
+        "request": "الطلب",
+        "decision": "القرار",
+        "response": "الاستجابة",
+        "cost": "التكلفة والتوفير",
+        "parent": "جزء من"
+      },
+      "notRecorded": "غير مسجّل",
+      "askedFor": "المطلوب",
+      "askedNone": "لم يُطلب أي نموذج",
+      "auto": "اختار الموجّه النموذج",
+      "messages": "الرسائل",
+      "tools": "الأدوات",
+      "maxOutput": "أقصى إخراج",
+      "thinking": "الاستدلال",
+      "inputProvider": "رموز الإدخال (حسبها المزوّد)",
+      "fromCache": "منها من الذاكرة المؤقتة",
+      "estimateBefore": "تقدير Routerly قبل optimizers",
+      "estimateAfterOptimizers": "تقدير Routerly بعد optimizers",
+      "estimateAfterCompactor": "تقدير Routerly بعد compactor",
+      "served": "تمت الخدمة",
+      "differs": "يختلف عن النموذج المطلوب ({{model}})",
+      "reason": {
+        "exception": "قاعدة استثناء وجّهت المكالمة إلى هنا",
+        "client_model_required": "حدّد العميل هذا النموذج ويشترطه الموجّه",
+        "tool_loop_model_kept": "أُبقي نموذج حلقة الأدوات الجارية",
+        "single_candidate": "النموذج الوحيد الذي كان يمكنه الرد",
+        "experiment": "اختارته تجربة",
+        "orchestrator": "اختاره منسّق",
+        "ranking_decision_model": "اختاره نموذج القرار",
+        "policy": "قررته سياسة {{policy}}",
+        "tie": "تعادل بين السياسات، حسمه الموجّه",
+        "selector": "اختاره محدّد النماذج",
+        "fallback_after_error": "احتياطي بعد خطأ من النموذج السابق",
+        "not_recorded": "القرار غير مسجّل (كُتبت المكالمة قبل آثار التوجيه)"
+      },
+      "attempts": "المحاولات",
+      "tie": "النماذج المتعادلة",
+      "applied": "إعدادات المكالمة",
+      "toolCalls": "استدعاءات الأدوات",
+      "stopReason": "سبب التوقف",
+      "providerTime": "وقت المزوّد",
+      "routingTime": "وقت التوجيه (المجموع)",
+      "subscription": "اشتراك: يُدفع بالحصة، بلا سعر لكل مكالمة",
+      "costUnknown": "التكلفة غير متاحة",
+      "routingCost": "التوجيه {{cost}}",
+      "quotaAfter": "الحصة بعد المكالمة (الحساب كاملاً)",
+      "resets": "تُصفَّر {{at}}",
+      "optimizersSaved": "وفّرته optimizers (تقدير)",
+      "optimizersCost": "التكلفة التي وفّرتها optimizers (تقدير)",
+      "tokens": "رموز",
+      "compactorSaved": "وفّره compactor (تقدير)",
+      "compactorWindow": "نافذة compactor",
+      "compactorWindowOf": "{{model}}، {{window}} رمز",
+      "compactorSummaryCost": "تكلفة ملخص compactor",
+      "cacheRead": "المقروء من الذاكرة المؤقتة",
+      "cacheSaved": "وفّرته الذاكرة المؤقتة (تقدير)",
+      "comparisonTitle": "مقارنة بالنموذج المطلوب",
+      "comparison": "الرموز نفسها بسعر {{model}} (تقدير): {{cost}}، {{delta}} ({{percent}}٪)",
+      "cheaper": "أقل",
+      "dearer": "أكثر",
+      "gap": {
+        "auto": "اختار الموجّه النموذج، لا شيء للمقارنة",
+        "same_model": "أجاب النموذج المطلوب",
+        "subscription": "مكالمات الاشتراك ليس لها سعر للمقارنة",
+        "cost_unknown": "تكلفة هذه المكالمة غير معروفة",
+        "tokens_unknown": "لم يعطِ المزوّد عدد الرموز",
+        "not_answered": "لم تتلقَّ المكالمة ردًا",
+        "requested_model_unknown": "النموذج المطلوب غير موجود في الفهرس",
+        "requested_model_unpriced": "النموذج المطلوب بلا سعر",
+        "not_comparable": "النموذجان غير قابلين للمقارنة"
+      },
+      "ownCall": "مكالمة أجراها Routerly نفسه لطلب من العميل.",
+      "openRequest": "فتح الطلب",
+      "routingCalls": {
+        "purpose": "مكالمة توجيه",
+        "tokens": "الرموز دخل / خرج",
+        "cost": "التكلفة"
+      },
+      "stopReasons": {
+        "stop": "اكتملت",
+        "end_turn": "اكتملت",
+        "tool_calls": "استدعى أدوات",
+        "tool_use": "استدعى أدوات",
+        "max_tokens": "بلغ حد الإخراج",
+        "length": "بلغ حد الإخراج",
+        "content_filter": "أوقفه مرشّح المحتوى",
+        "refusal": "مرفوض",
+        "stop_sequence": "بلغ تسلسل التوقف"
+      }
     }
   },
   "timeline": {

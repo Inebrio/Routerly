@@ -3743,13 +3743,11 @@
         "loadFailed": "Nabigong i-load ang record"
       },
       "sections": {
-        "identity": "Pagkakakilanlan",
         "tokensUnknown": "wala",
-        "tokensAndCost": "Tokens at gastos",
-        "performanceAndOutcome": "Performance at kinalabasan",
         "traceLog": "Trace log",
         "compactor": "Compactor",
-        "cacheSwitch": "Pagbabago ng modelo"
+        "cacheSwitch": "Pagbabago ng modelo",
+        "details": "Mga detalye"
       },
       "fields": {
         "recordId": "Record ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "routedBy": "Na-route ng",
         "auxiliary": "Pantulong na kahilingan"
       },
       "errorMessage": "Mensahe ng error",
       "eventCount": "{{count}} kaganapan",
       "eventCount_other": "{{count}} kaganapan",
       "noTrace": "Walang available na trace. Ang trace data ay naitatala lamang para sa mga bagong tawag.",
-      "routedByException": "Passthrough exception",
       "compactor": {
         "outcome": "Resulta",
         "model": "Modelo",
@@ -3806,7 +3802,8 @@
         "reason": "Dahilan",
         "reasonModelChange": "Lumipat ang usapan sa ibang modelo sa loob ng buhay ng cache.",
         "unknown": "wala"
-      }
+      },
+      "noPermission": "Wala kang pahintulot na tingnan ang mga tawag."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Mga tawag na walang bilang ng token: {{count}}. Wala ang mga ito sa tsart; ang puwang ay nangangahulugang walang nasukat."
       },
       "onlyUnclassified": "Hindi alam ang konsumo. Mga tawag na gumamit ng binurang modelo o koneksyon: {{count}}."
+    },
+    "summary": {
+      "title": "Buod ng tawag",
+      "rows": {
+        "request": "Kahilingan",
+        "decision": "Desisyon",
+        "response": "Tugon",
+        "cost": "Gastos at tipid",
+        "parent": "Bahagi ng"
+      },
+      "notRecorded": "hindi naitala",
+      "askedFor": "Hiniling",
+      "askedNone": "Walang hiniling na model",
+      "auto": "pinili ng router ang model",
+      "messages": "Mga mensahe",
+      "tools": "Mga tool",
+      "maxOutput": "Max na output",
+      "thinking": "Pangangatwiran",
+      "inputProvider": "Mga input token (binilang ng provider)",
+      "fromCache": "kung saan mula sa cache",
+      "estimateBefore": "Tantiya ng Routerly bago ang mga optimizer",
+      "estimateAfterOptimizers": "Tantiya ng Routerly pagkatapos ng mga optimizer",
+      "estimateAfterCompactor": "Tantiya ng Routerly pagkatapos ng compactor",
+      "served": "Naibigay",
+      "differs": "Iba sa hiniling na model ({{model}})",
+      "reason": {
+        "exception": "ipinadala rito ng isang exception rule ang tawag",
+        "client_model_required": "pinangalanan ng client ang model na ito at kinakailangan ito ng router",
+        "tool_loop_model_kept": "pinanatili ang model ng kasalukuyang tool loop",
+        "single_candidate": "ang tanging model na makakasagot",
+        "experiment": "pinili ng isang eksperimento",
+        "orchestrator": "pinili ng isang orchestrator",
+        "ranking_decision_model": "pinili ng decision model",
+        "policy": "napagpasyahan ng policy na {{policy}}",
+        "tie": "tabla ang mga policy, nagpasya ang router",
+        "selector": "pinili ng model selector",
+        "fallback_after_error": "backup pagkatapos ng error ng nakaraang model",
+        "not_recorded": "hindi naitala ang desisyon (naisulat ang tawag bago ang mga routing trace)"
+      },
+      "attempts": "Mga pagsubok",
+      "tie": "Mga model na tabla",
+      "applied": "Mga setting ng tawag",
+      "toolCalls": "Mga tawag sa tool",
+      "stopReason": "Dahilan ng paghinto",
+      "providerTime": "Oras ng provider",
+      "routingTime": "Oras ng routing (kabuuan)",
+      "subscription": "Subscription: binabayaran sa quota, walang presyo bawat tawag",
+      "costUnknown": "Hindi available ang gastos",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota pagkatapos ng tawag (buong account)",
+      "resets": "magre-reset {{at}}",
+      "optimizersSaved": "Natipid ng mga optimizer (tantiya)",
+      "optimizersCost": "Gastos na natipid ng mga optimizer (tantiya)",
+      "tokens": "mga token",
+      "compactorSaved": "Natipid ng compactor (tantiya)",
+      "compactorWindow": "Window ng compactor",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Gastos ng buod ng compactor",
+      "cacheRead": "Nabasa mula sa cache",
+      "cacheSaved": "Natipid ng cache (tantiya)",
+      "comparisonTitle": "Paghahambing sa hiniling na model",
+      "comparison": "Parehong mga token sa presyo ng {{model}} (tantiya): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "mas kaunti",
+      "dearer": "mas marami",
+      "gap": {
+        "auto": "pinili ng router ang model, walang ikukumpara",
+        "same_model": "sumagot ang hiniling na model",
+        "subscription": "walang presyong maikukumpara ang mga tawag sa subscription",
+        "cost_unknown": "hindi alam ang gastos ng tawag na ito",
+        "tokens_unknown": "hindi nagbigay ng bilang ng token ang provider",
+        "not_answered": "walang nakuhang sagot ang tawag",
+        "requested_model_unknown": "wala sa catalog ang hiniling na model",
+        "requested_model_unpriced": "walang presyo ang hiniling na model",
+        "not_comparable": "hindi maikukumpara ang dalawang model"
+      },
+      "ownCall": "Tawag na ginawa mismo ng Routerly para sa kahilingan ng client.",
+      "openRequest": "Buksan ang kahilingan",
+      "routingCalls": {
+        "purpose": "Tawag sa routing",
+        "tokens": "Mga token pasok / labas",
+        "cost": "Gastos"
+      },
+      "stopReasons": {
+        "stop": "Tapos na",
+        "end_turn": "Tapos na",
+        "tool_calls": "Tumawag ng mga tool",
+        "tool_use": "Tumawag ng mga tool",
+        "max_tokens": "Naabot ang limitasyon ng output",
+        "length": "Naabot ang limitasyon ng output",
+        "content_filter": "Pinahinto ng content filter",
+        "refusal": "Tinanggihan",
+        "stop_sequence": "Naabot ang stop sequence"
+      }
     }
   },
   "timeline": {

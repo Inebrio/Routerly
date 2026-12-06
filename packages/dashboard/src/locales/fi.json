@@ -3743,13 +3743,11 @@
         "loadFailed": "Tietueen lataaminen epäonnistui"
       },
       "sections": {
-        "identity": "Tunnistetiedot",
         "tokensUnknown": "ei tietoa",
-        "tokensAndCost": "Tokenit ja kustannus",
-        "performanceAndOutcome": "Suorituskyky ja tulos",
         "traceLog": "Jäljitysloki",
         "compactor": "Compactor",
-        "cacheSwitch": "Mallinvaihto"
+        "cacheSwitch": "Mallinvaihto",
+        "details": "Tiedot"
       },
       "fields": {
         "recordId": "Tietueen ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Istunnon tunnus",
         "endUser": "Loppukäyttäjä",
         "tags": "Tags",
-        "routedBy": "Reitittänyt",
         "auxiliary": "Apupyyntö"
       },
       "errorMessage": "Virheviesti",
       "eventCount": "{{count}} tapahtuma",
       "eventCount_other": "{{count}} tapahtumaa",
       "noTrace": "Jäljitystä ei ole saatavilla. Jäljitystiedot tallennetaan vain uusille kutsuille.",
-      "routedByException": "Passthrough-poikkeus",
       "compactor": {
         "outcome": "Tulos",
         "model": "Malli",
@@ -3806,7 +3802,8 @@
         "reason": "Syy",
         "reasonModelChange": "Keskustelu siirtyi toiseen malliin välimuistin voimassaoloaikana.",
         "unknown": "ei saatavilla"
-      }
+      },
+      "noPermission": "Sinulla ei ole oikeutta nähdä kutsuja."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Kutsut ilman tokenlaskentaa: {{count}}. Ne eivät ole kaaviossa; aukko tarkoittaa, ettei mitään mitattu."
       },
       "onlyUnclassified": "Kulutus tuntematon. Kutsut, jotka käyttivät poistettua mallia tai yhteyttä: {{count}}."
+    },
+    "summary": {
+      "title": "Kutsun yhteenveto",
+      "rows": {
+        "request": "Pyyntö",
+        "decision": "Päätös",
+        "response": "Vastaus",
+        "cost": "Kustannus ja säästö",
+        "parent": "Osa kohdetta"
+      },
+      "notRecorded": "ei tallennettu",
+      "askedFor": "Pyydetty",
+      "askedNone": "Mallia ei pyydetty",
+      "auto": "reititin valitsi mallin",
+      "messages": "Viestit",
+      "tools": "Työkalut",
+      "maxOutput": "Maksimituloste",
+      "thinking": "Päättely",
+      "inputProvider": "Syöttötokenit (palveluntarjoajan laskemat)",
+      "fromCache": "josta välimuistista",
+      "estimateBefore": "Routerlyn arvio ennen optimizereita",
+      "estimateAfterOptimizers": "Routerlyn arvio optimizerien jälkeen",
+      "estimateAfterCompactor": "Routerlyn arvio compactorin jälkeen",
+      "served": "Palveltu",
+      "differs": "Eri kuin pyydetty malli ({{model}})",
+      "reason": {
+        "exception": "poikkeussääntö ohjasi kutsun tänne",
+        "client_model_required": "asiakas nimesi tämän mallin ja reititin vaatii sen",
+        "tool_loop_model_kept": "säilytettiin käynnissä olevan työkaluluupin malli",
+        "single_candidate": "ainoa malli, joka pystyi vastaamaan",
+        "experiment": "kokeilun valitsema",
+        "orchestrator": "orkestraattorin valitsema",
+        "ranking_decision_model": "päätösmallin valitsema",
+        "policy": "päättänyt käytäntö {{policy}}",
+        "tie": "käytäntöjen tasapeli, reitittimen ratkaisema",
+        "selector": "mallinvalitsimen valitsema",
+        "fallback_after_error": "varamalli edellisen mallin virheen jälkeen",
+        "not_recorded": "päätöstä ei tallennettu (kutsu kirjoitettu ennen reitityslokeja)"
+      },
+      "attempts": "Yritykset",
+      "tie": "Tasapelimallit",
+      "applied": "Kutsun asetukset",
+      "toolCalls": "Työkalukutsut",
+      "stopReason": "Pysähtymisen syy",
+      "providerTime": "Palveluntarjoajan aika",
+      "routingTime": "Reitityksen aika (summa)",
+      "subscription": "Tilaus: maksetaan kiintiöllä, ei hintaa kutsua kohti",
+      "costUnknown": "Kustannus ei saatavilla",
+      "routingCost": "reititys {{cost}}",
+      "quotaAfter": "Kiintiö kutsun jälkeen (koko tili)",
+      "resets": "nollautuu {{at}}",
+      "optimizersSaved": "Optimizerien säästämä (arvio)",
+      "optimizersCost": "Optimizerien säästämä kustannus (arvio)",
+      "tokens": "tokenia",
+      "compactorSaved": "Compactorin säästämä (arvio)",
+      "compactorWindow": "Compactorin ikkuna",
+      "compactorWindowOf": "{{model}}, {{window}} tokenia",
+      "compactorSummaryCost": "Compactorin tiivistelmän kustannus",
+      "cacheRead": "Luettu välimuistista",
+      "cacheSaved": "Välimuistin säästämä (arvio)",
+      "comparisonTitle": "Vertailu pyydettyyn malliin",
+      "comparison": "Samat tokenit mallin {{model}} hinnalla (arvio): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "vähemmän",
+      "dearer": "enemmän",
+      "gap": {
+        "auto": "reititin valitsi mallin, ei vertailtavaa",
+        "same_model": "pyydetty malli vastasi",
+        "subscription": "tilauskutsuilla ei ole vertailtavaa hintaa",
+        "cost_unknown": "tämän kutsun kustannus on tuntematon",
+        "tokens_unknown": "palveluntarjoaja ei antanut tokenmääriä",
+        "not_answered": "kutsu ei saanut vastausta",
+        "requested_model_unknown": "pyydettyä mallia ei ole luettelossa",
+        "requested_model_unpriced": "pyydetyllä mallilla ei ole hintaa",
+        "not_comparable": "mallit eivät ole vertailukelpoisia"
+      },
+      "ownCall": "Routerlyn itse tekemä kutsu asiakkaan pyynnölle.",
+      "openRequest": "Avaa pyyntö",
+      "routingCalls": {
+        "purpose": "Reitityskutsu",
+        "tokens": "Tokenit sisään / ulos",
+        "cost": "Kustannus"
+      },
+      "stopReasons": {
+        "stop": "Valmis",
+        "end_turn": "Valmis",
+        "tool_calls": "Kutsui työkaluja",
+        "tool_use": "Kutsui työkaluja",
+        "max_tokens": "Saavutti tulostusrajan",
+        "length": "Saavutti tulostusrajan",
+        "content_filter": "Sisältösuodatin pysäytti",
+        "refusal": "Hylätty",
+        "stop_sequence": "Saavutti pysäytysjonon"
+      }
     }
   },
   "timeline": {

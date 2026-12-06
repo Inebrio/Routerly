@@ -3743,13 +3743,11 @@
         "loadFailed": "రికార్డ్ లోడ్ చేయడం విఫలమైంది"
       },
       "sections": {
-        "identity": "గుర్తింపు",
         "tokensUnknown": "అందుబాటులో లేదు",
-        "tokensAndCost": "టోకెన్‌లు & ధర",
-        "performanceAndOutcome": "పనితీరు & ఫలితం",
         "traceLog": "ట్రేస్ లాగ్",
         "compactor": "Compactor",
-        "cacheSwitch": "మోడల్ మార్పు"
+        "cacheSwitch": "మోడల్ మార్పు",
+        "details": "వివరాలు"
       },
       "fields": {
         "recordId": "రికార్డ్ ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "సెషన్ ID",
         "endUser": "తుది వినియోగదారు",
         "tags": "Tags",
-        "routedBy": "రూట్ చేసింది",
         "auxiliary": "అనుబంధ అభ్యర్థన"
       },
       "errorMessage": "ఉద్దాటన సందేశం",
       "eventCount": "{{count}} ఈవెంట్",
       "eventCount_other": "{{count}} ఈవెంట్‌లు",
       "noTrace": "ఎటువంటి ట్రేస్ అందుబాటులో లేదు. ట్రేస్ డేటా కేవలం నవీన కాల్‌ల కోసం సంగ్రహించిన.",
-      "routedByException": "Passthrough మినహాయింపు",
       "compactor": {
         "outcome": "ఫలితం",
         "model": "మోడల్",
@@ -3806,7 +3802,8 @@
         "reason": "కారణం",
         "reasonModelChange": "కాష్ జీవితకాలంలో సంభాషణ మరో మోడల్‌కు మారింది.",
         "unknown": "అందుబాటులో లేదు"
-      }
+      },
+      "noPermission": "కాల్స్‌ను చూడటానికి మీకు అనుమతి లేదు."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "టోకెన్ లెక్క లేని కాల్స్: {{count}}. అవి చార్ట్‌లో లేవు; ఖాళీ అంటే ఏమీ కొలవలేదని అర్థం."
       },
       "onlyUnclassified": "వినియోగం తెలియదు. తొలగించిన మోడల్ లేదా కనెక్షన్‌ను వాడిన కాల్స్: {{count}}."
+    },
+    "summary": {
+      "title": "కాల్ సారాంశం",
+      "rows": {
+        "request": "అభ్యర్థన",
+        "decision": "నిర్ణయం",
+        "response": "ప్రతిస్పందన",
+        "cost": "ఖర్చు మరియు ఆదా",
+        "parent": "దీని భాగం"
+      },
+      "notRecorded": "నమోదు కాలేదు",
+      "askedFor": "అడిగినది",
+      "askedNone": "మోడల్ అడగలేదు",
+      "auto": "రూటర్ మోడల్‌ను ఎంచుకుంది",
+      "messages": "సందేశాలు",
+      "tools": "టూల్స్",
+      "maxOutput": "గరిష్ట అవుట్‌పుట్",
+      "thinking": "తర్కం",
+      "inputProvider": "ఇన్‌పుట్ టోకెన్లు (ప్రొవైడర్ లెక్కించినవి)",
+      "fromCache": "వీటిలో కాష్ నుండి",
+      "estimateBefore": "optimizers కంటే ముందు Routerly అంచనా",
+      "estimateAfterOptimizers": "optimizers తర్వాత Routerly అంచనా",
+      "estimateAfterCompactor": "compactor తర్వాత Routerly అంచనా",
+      "served": "సేవ అందించబడింది",
+      "differs": "అడిగిన మోడల్ ({{model}}) కంటే భిన్నమైనది",
+      "reason": {
+        "exception": "ఒక మినహాయింపు నియమం కాల్‌ను ఇక్కడికి పంపింది",
+        "client_model_required": "క్లయింట్ ఈ మోడల్‌ను పేర్కొంది మరియు రూటర్ దాన్ని తప్పనిసరి చేస్తుంది",
+        "tool_loop_model_kept": "కొనసాగుతున్న టూల్ లూప్ మోడల్ ఉంచబడింది",
+        "single_candidate": "సమాధానం ఇవ్వగల ఏకైక మోడల్",
+        "experiment": "ఒక ప్రయోగం ఎంచుకుంది",
+        "orchestrator": "ఒక ఆర్కెస్ట్రేటర్ ఎంచుకుంది",
+        "ranking_decision_model": "నిర్ణయ మోడల్ ఎంచుకుంది",
+        "policy": "{{policy}} విధానం నిర్ణయించింది",
+        "tie": "విధానాల మధ్య సమానత, రూటర్ పరిష్కరించింది",
+        "selector": "మోడల్ సెలెక్టర్ ఎంచుకుంది",
+        "fallback_after_error": "మునుపటి మోడల్ లోపం తర్వాత బ్యాకప్",
+        "not_recorded": "నిర్ణయం నమోదు కాలేదు (రూటింగ్ ట్రేస్‌ల ముందు రాసిన కాల్)"
+      },
+      "attempts": "ప్రయత్నాలు",
+      "tie": "సమాన మోడల్స్",
+      "applied": "కాల్ సెట్టింగ్‌లు",
+      "toolCalls": "టూల్ కాల్స్",
+      "stopReason": "ఆగిపోవడానికి కారణం",
+      "providerTime": "ప్రొవైడర్ సమయం",
+      "routingTime": "రూటింగ్ సమయం (మొత్తం)",
+      "subscription": "సబ్‌స్క్రిప్షన్: కోటాతో చెల్లింపు, కాల్‌కు ధర లేదు",
+      "costUnknown": "ఖర్చు అందుబాటులో లేదు",
+      "routingCost": "రూటింగ్ {{cost}}",
+      "quotaAfter": "కాల్ తర్వాత కోటా (మొత్తం ఖాతా)",
+      "resets": "{{at}} రీసెట్ అవుతుంది",
+      "optimizersSaved": "optimizers ఆదా చేసింది (అంచనా)",
+      "optimizersCost": "optimizers ఆదా చేసిన ఖర్చు (అంచనా)",
+      "tokens": "టోకెన్లు",
+      "compactorSaved": "compactor ఆదా చేసింది (అంచనా)",
+      "compactorWindow": "compactor విండో",
+      "compactorWindowOf": "{{model}}, {{window}} టోకెన్లు",
+      "compactorSummaryCost": "compactor సారాంశం ఖర్చు",
+      "cacheRead": "కాష్ నుండి చదివింది",
+      "cacheSaved": "కాష్ ఆదా చేసింది (అంచనా)",
+      "comparisonTitle": "అడిగిన మోడల్‌తో పోలిక",
+      "comparison": "అవే టోకెన్లు {{model}} ధరతో (అంచనా): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "తక్కువ",
+      "dearer": "ఎక్కువ",
+      "gap": {
+        "auto": "రూటర్ మోడల్‌ను ఎంచుకుంది, పోల్చడానికి ఏమీ లేదు",
+        "same_model": "అడిగిన మోడల్ సమాధానమిచ్చింది",
+        "subscription": "సబ్‌స్క్రిప్షన్ కాల్స్‌కు పోల్చడానికి ధర లేదు",
+        "cost_unknown": "ఈ కాల్ ఖర్చు తెలియదు",
+        "tokens_unknown": "ప్రొవైడర్ టోకెన్ల సంఖ్య ఇవ్వలేదు",
+        "not_answered": "కాల్‌కు సమాధానం రాలేదు",
+        "requested_model_unknown": "అడిగిన మోడల్ కేటలాగ్‌లో లేదు",
+        "requested_model_unpriced": "అడిగిన మోడల్‌కు ధర లేదు",
+        "not_comparable": "రెండు మోడల్స్‌ను పోల్చలేము"
+      },
+      "ownCall": "క్లయింట్ అభ్యర్థన కోసం Routerly స్వయంగా చేసిన కాల్.",
+      "openRequest": "అభ్యర్థనను తెరవండి",
+      "routingCalls": {
+        "purpose": "రూటింగ్ కాల్",
+        "tokens": "టోకెన్లు లోపలికి / బయటకు",
+        "cost": "ఖర్చు"
+      },
+      "stopReasons": {
+        "stop": "పూర్తయింది",
+        "end_turn": "పూర్తయింది",
+        "tool_calls": "టూల్స్‌ను పిలిచింది",
+        "tool_use": "టూల్స్‌ను పిలిచింది",
+        "max_tokens": "అవుట్‌పుట్ పరిమితిని చేరింది",
+        "length": "అవుట్‌పుట్ పరిమితిని చేరింది",
+        "content_filter": "కంటెంట్ ఫిల్టర్ ఆపింది",
+        "refusal": "తిరస్కరించబడింది",
+        "stop_sequence": "స్టాప్ సీక్వెన్స్‌ను చేరింది"
+      }
     }
   },
   "timeline": {

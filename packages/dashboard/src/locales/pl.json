@@ -3743,13 +3743,11 @@
         "loadFailed": "Nie udało się załadować rekord"
       },
       "sections": {
-        "identity": "Tożsamość",
         "tokensUnknown": "b/d",
-        "tokensAndCost": "Tokeny i koszt",
-        "performanceAndOutcome": "Wydajność i wynik",
         "traceLog": "Dziennik śladu",
         "compactor": "Compactor",
-        "cacheSwitch": "Zmiana modelu"
+        "cacheSwitch": "Zmiana modelu",
+        "details": "Szczegóły"
       },
       "fields": {
         "recordId": "Identyfikator rekordu",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID sesji",
         "endUser": "Użytkownik końcowy",
         "tags": "Tags",
-        "routedBy": "Skierowane przez",
         "auxiliary": "Żądanie pomocnicze"
       },
       "errorMessage": "Komunikat o błędzie",
       "eventCount": "{{count}} zdarzenie",
       "eventCount_other": "{{count}} zdarzeń",
       "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń.",
-      "routedByException": "Wyjątek passthrough",
       "compactor": {
         "outcome": "Wynik",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Powód",
         "reasonModelChange": "Rozmowa przeszła na inny model w okresie ważności pamięci podręcznej.",
         "unknown": "brak danych"
-      }
+      },
+      "noPermission": "Nie masz uprawnień do przeglądania wywołań."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Wywołania bez liczby tokenów: {{count}}. Nie ma ich na wykresie; luka oznacza, że nic nie zmierzono."
       },
       "onlyUnclassified": "Zużycie nieznane. Wywołania, które użyły usuniętego modelu lub połączenia: {{count}}."
+    },
+    "summary": {
+      "title": "Podsumowanie wywołania",
+      "rows": {
+        "request": "Żądanie",
+        "decision": "Decyzja",
+        "response": "Odpowiedź",
+        "cost": "Koszt i oszczędność",
+        "parent": "Część"
+      },
+      "notRecorded": "nie zapisano",
+      "askedFor": "Zażądano",
+      "askedNone": "Nie zażądano modelu",
+      "auto": "router wybrał model",
+      "messages": "Wiadomości",
+      "tools": "Narzędzia",
+      "maxOutput": "Maks. wyjście",
+      "thinking": "Rozumowanie",
+      "inputProvider": "Tokeny wejściowe (policzone przez dostawcę)",
+      "fromCache": "w tym z pamięci podręcznej",
+      "estimateBefore": "Szacunek Routerly przed optimizerami",
+      "estimateAfterOptimizers": "Szacunek Routerly po optimizerach",
+      "estimateAfterCompactor": "Szacunek Routerly po compactorze",
+      "served": "Obsłużono",
+      "differs": "Inny niż zażądany model ({{model}})",
+      "reason": {
+        "exception": "reguła wyjątku skierowała wywołanie tutaj",
+        "client_model_required": "klient podał ten model, a router go wymaga",
+        "tool_loop_model_kept": "zachowano model trwającej pętli narzędzi",
+        "single_candidate": "jedyny model, który mógł odpowiedzieć",
+        "experiment": "wybrany przez eksperyment",
+        "orchestrator": "wybrany przez orkiestrator",
+        "ranking_decision_model": "wybrany przez model decyzyjny",
+        "policy": "zdecydowała polityka {{policy}}",
+        "tie": "remis między politykami, rozstrzygnięty przez router",
+        "selector": "wybrany przez selektor modeli",
+        "fallback_after_error": "zapasowy po błędzie poprzedniego modelu",
+        "not_recorded": "decyzja niezapisana (wywołanie zapisane przed śladami routingu)"
+      },
+      "attempts": "Próby",
+      "tie": "Modele z remisem",
+      "applied": "Ustawienia wywołania",
+      "toolCalls": "Wywołania narzędzi",
+      "stopReason": "Powód zatrzymania",
+      "providerTime": "Czas dostawcy",
+      "routingTime": "Czas routingu (suma)",
+      "subscription": "Subskrypcja: płatna z limitu, bez ceny za wywołanie",
+      "costUnknown": "Koszt niedostępny",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Limit po wywołaniu (całe konto)",
+      "resets": "zeruje się {{at}}",
+      "optimizersSaved": "Zaoszczędzone przez optimizery (szacunek)",
+      "optimizersCost": "Koszt zaoszczędzony przez optimizery (szacunek)",
+      "tokens": "tokenów",
+      "compactorSaved": "Zaoszczędzone przez compactor (szacunek)",
+      "compactorWindow": "Okno compactora",
+      "compactorWindowOf": "{{model}}, {{window}} tokenów",
+      "compactorSummaryCost": "Koszt podsumowania compactora",
+      "cacheRead": "Odczytane z pamięci podręcznej",
+      "cacheSaved": "Zaoszczędzone przez pamięć podręczną (szacunek)",
+      "comparisonTitle": "Porównanie z zażądanym modelem",
+      "comparison": "Te same tokeny w cenie {{model}} (szacunek): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "mniej",
+      "dearer": "więcej",
+      "gap": {
+        "auto": "router wybrał model, nie ma czego porównywać",
+        "same_model": "odpowiedział zażądany model",
+        "subscription": "wywołania subskrypcyjne nie mają ceny do porównania",
+        "cost_unknown": "koszt tego wywołania jest nieznany",
+        "tokens_unknown": "dostawca nie podał liczby tokenów",
+        "not_answered": "wywołanie nie dostało odpowiedzi",
+        "requested_model_unknown": "zażądanego modelu nie ma w katalogu",
+        "requested_model_unpriced": "zażądany model nie ma ceny",
+        "not_comparable": "modele nie są porównywalne"
+      },
+      "ownCall": "Wywołanie wykonane przez samo Routerly dla żądania klienta.",
+      "openRequest": "Otwórz żądanie",
+      "routingCalls": {
+        "purpose": "Wywołanie routingu",
+        "tokens": "Tokeny wej. / wyj.",
+        "cost": "Koszt"
+      },
+      "stopReasons": {
+        "stop": "Zakończono",
+        "end_turn": "Zakończono",
+        "tool_calls": "Wywołał narzędzia",
+        "tool_use": "Wywołał narzędzia",
+        "max_tokens": "Osiągnięto limit wyjścia",
+        "length": "Osiągnięto limit wyjścia",
+        "content_filter": "Zatrzymano filtrem treści",
+        "refusal": "Odmówiono",
+        "stop_sequence": "Osiągnięto sekwencję zatrzymania"
+      }
     }
   },
   "timeline": {

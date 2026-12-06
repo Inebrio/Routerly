@@ -3743,13 +3743,11 @@
         "loadFailed": "Kunne ikke indlæse post"
       },
       "sections": {
-        "identity": "Identitet",
         "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokens og omkostning",
-        "performanceAndOutcome": "Ydelse og udfald",
         "traceLog": "Trace-log",
         "compactor": "Compactor",
-        "cacheSwitch": "Modelskift"
+        "cacheSwitch": "Modelskift",
+        "details": "Detaljer"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
         "tags": "Tags",
-        "routedBy": "Dirigeret af",
         "auxiliary": "Hjælpeforespørgsel"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",
       "eventCount_other": "{{count}} hændelser",
       "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
-      "routedByException": "Passthrough-undtagelse",
       "compactor": {
         "outcome": "Resultat",
         "model": "Model",
@@ -3806,7 +3802,8 @@
         "reason": "Årsag",
         "reasonModelChange": "Samtalen skiftede til en anden model inden for cachens levetid.",
         "unknown": "n/a"
-      }
+      },
+      "noPermission": "Du har ikke tilladelse til at se kald."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,99 @@
         "unknown": "Kald uden tokentælling: {{count}}. De er ikke med i diagrammet; et hul betyder, at intet blev målt."
       },
       "onlyUnclassified": "Forbrug ukendt. Kald, der brugte en slettet model eller forbindelse: {{count}}."
+    },
+    "summary": {
+      "title": "Opsummering af kaldet",
+      "rows": {
+        "request": "Anmodning",
+        "decision": "Beslutning",
+        "response": "Svar",
+        "cost": "Omkostning og besparelse",
+        "parent": "Del af"
+      },
+      "notRecorded": "ikke registreret",
+      "askedFor": "Bad om",
+      "askedNone": "Ingen model anmodet",
+      "auto": "routeren valgte modellen",
+      "messages": "Beskeder",
+      "tools": "Værktøjer",
+      "maxOutput": "Maks. output",
+      "thinking": "Ræsonnement",
+      "inputProvider": "Input-tokens (talt af udbyderen)",
+      "fromCache": "heraf fra cachen",
+      "estimateBefore": "Routerly-estimat før optimizers",
+      "estimateAfterOptimizers": "Routerly-estimat efter optimizers",
+      "estimateAfterCompactor": "Routerly-estimat efter compactoren",
+      "served": "Leveret",
+      "differs": "Anderledes end den ønskede model ({{model}})",
+      "reason": {
+        "exception": "en undtagelsesregel sendte kaldet hertil",
+        "client_model_required": "klienten angav denne model, og routeren kræver den",
+        "tool_loop_model_kept": "beholdt modellen fra den igangværende værktøjsløkke",
+        "single_candidate": "den eneste model, der kunne svare",
+        "experiment": "valgt af et eksperiment",
+        "orchestrator": "valgt af en orkestrator",
+        "ranking_decision_model": "valgt af beslutningsmodellen",
+        "policy": "besluttet af politikken {{policy}}",
+        "tie": "uafgjort mellem politikker, afgjort af routeren",
+        "selector": "valgt af modelvælgeren",
+        "fallback_after_error": "reserve efter en fejl fra den forrige model",
+        "not_recorded": "beslutning ikke registreret (kaldet skrevet før routing-sporene)"
+      },
+      "attempts": "Forsøg",
+      "tie": "Modeller uden forskel",
+      "applied": "Kaldindstillinger",
+      "toolCalls": "Værktøjskald",
+      "stopReason": "Årsag til stop",
+      "providerTime": "Udbyderens tid",
+      "routingTime": "Routingtid (sum)",
+      "subscription": "Abonnement: betalt via kvote, ingen pris pr. kald",
+      "costUnknown": "Omkostning ikke tilgængelig",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Kvote efter kaldet (hele kontoen)",
+      "resets": "nulstilles {{at}}",
+      "optimizersSaved": "Sparet af optimizers (estimat)",
+      "optimizersCost": "Omkostning sparet af optimizers (estimat)",
+      "tokens": "tokens",
+      "compactorSaved": "Sparet af compactoren (estimat)",
+      "compactorWindow": "Compactorens vindue",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Omkostning ved compactorens opsummering",
+      "cacheRead": "Læst fra cachen",
+      "cacheSaved": "Sparet af cachen (estimat)",
+      "comparisonTitle": "Sammenligning med den ønskede model",
+      "comparison": "Samme tokens til prisen for {{model}} (estimat): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "mindre",
+      "dearer": "mere",
+      "gap": {
+        "auto": "routeren valgte modellen, intet at sammenligne",
+        "same_model": "den ønskede model svarede",
+        "subscription": "abonnementskald har ingen pris at sammenligne",
+        "cost_unknown": "omkostningen ved dette kald er ukendt",
+        "tokens_unknown": "udbyderen gav ingen token-tal",
+        "not_answered": "kaldet fik intet svar",
+        "requested_model_unknown": "den ønskede model er ikke i kataloget",
+        "requested_model_unpriced": "den ønskede model har ingen pris",
+        "not_comparable": "de to modeller kan ikke sammenlignes"
+      },
+      "ownCall": "Et kald, Routerly selv foretog for en klientanmodning.",
+      "openRequest": "Åbn anmodningen",
+      "routingCalls": {
+        "purpose": "Routingkald",
+        "tokens": "Tokens ind / ud",
+        "cost": "Omkostning"
+      },
+      "stopReasons": {
+        "stop": "Afsluttet",
+        "end_turn": "Afsluttet",
+        "tool_calls": "Kaldte værktøjer",
+        "tool_use": "Kaldte værktøjer",
+        "max_tokens": "Nåede outputgrænsen",
+        "length": "Nåede outputgrænsen",
+        "content_filter": "Stoppet af et indholdsfilter",
+        "refusal": "Afvist",
+        "stop_sequence": "Nåede en stopsekvens"
+      }
     }
   },
   "timeline": {

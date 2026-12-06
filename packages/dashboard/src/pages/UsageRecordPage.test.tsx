@@ -12,6 +12,9 @@ vi.mock('../api', () => ({
   streamTraces: vi.fn(async () => () => {}),
 }));
 
+let denied: string[] = [];
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));
+
 vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../components/TraceEntryRenderer')>()),
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
@@ -25,7 +28,7 @@ const mockGetGroup = vi.mocked(getTimelineGroup as (id: string) => Promise<unkno
 const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 
 function makeRecord(overrides: Record<string, unknown> = {}) {
-  return {
+  const rec = {
     id: 'rec-1',
     timestamp: new Date('2024-01-15T10:00:00Z').toISOString(),
     routerId: 'proj-1',
@@ -36,6 +39,16 @@ function makeRecord(overrides: Record<string, unknown> = {}) {
     latencyMs: 800,
     outcome: 'success',
     ...overrides,
+  };
+  // The service always returns the summary (ROUT-1103); the served model and the outcome are named there.
+  return {
+    summary: {
+      recordId: rec.id, callType: 'completion',
+      decision: { servedModel: rec.modelId, changed: false, reason: 'single_candidate', attempts: 1 },
+      response: { outcome: rec.outcome, outputTokens: 50, providerMs: 800, routingMs: null, modelId: rec.modelId },
+      cost: { billing: 'pay_per_use', costUsd: 0.00123456, routing: { calls: [], costUsd: null } },
+    },
+    ...rec,
   };
 }
 
@@ -50,6 +63,7 @@ function renderPage(id = 'rec-1') {
 }
 
 beforeEach(() => {
+  denied = [];
   mockGetRouters.mockResolvedValue([]);
   mockGetTrace.mockRejectedValue(http(404));
   mockGetGroup.mockRejectedValue(http(404));
@@ -334,7 +348,7 @@ describe('UsageRecordPage — TracePanel', () => {
     });
   });
 
-  it('summarises the request from trace:recap, above the log', async () => {
+  it('keeps the recap counters in the Details card, above the log', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ trace: [
       { message: 'trace:recap', panel: 'response', details: {
         outcome: 'blocked', model: 'openai/gpt-4o', provider: 'openai', attempts: 2,
@@ -344,9 +358,9 @@ describe('UsageRecordPage — TracePanel', () => {
       { message: 'msg1', panel: 'request' },
     ]}));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Blocked')).toBeTruthy());
-    expect(screen.getByText('attempts: 2')).toBeTruthy();
-    expect(screen.getByText('no-secrets')).toBeTruthy();
+    // The counters of the old summary strip live in the Details card (ROUT-1104)
+    await waitFor(() => expect(screen.getByText('no-secrets')).toBeTruthy());
+    expect(screen.getByTestId('call-details')).toBeTruthy();
     // The recap itself never appears in the log below
     expect(screen.getAllByTestId('trace-entry').length).toBe(1);
   });
@@ -685,7 +699,7 @@ describe('UsageRecordPage — resolution of the id', () => {
 
 describe('UsageRecordPage — call configuration combined by the policies (ROUT-841)', () => {
   it('says the values were combined by the policies', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true } }));
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true }, summary: { recordId: 'rec-1', callType: 'completion', decision: { servedModel: 'openai/gpt-4o', changed: false, reason: 'policy', attempts: 1, applied: { effort: 'medium', maxOutputTokens: 1675 } }, response: { outcome: 'success', outputTokens: 50, providerMs: 800, routingMs: null, modelId: 'openai/gpt-4o' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null } } } }));
     renderPage();
     expect(await screen.findByTestId('usage-call-config-combined')).toHaveTextContent('values combined from the policies');
     expect(screen.getByText(/Max output tokens 1675/)).toBeTruthy();
@@ -693,7 +707,7 @@ describe('UsageRecordPage — call configuration combined by the policies (ROUT-
   it('tier-only records say nothing about a combination', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }));
     renderPage();
-    await screen.findByText(/Effort low/);
+    await screen.findByTestId('summary-decision');
     expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
   });
 });
@@ -754,5 +768,25 @@ describe('UsageRecordPage — model change (ROUT-1108)', () => {
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
     expect(screen.queryByTestId('cache-switch-block')).toBeNull();
+  });
+});
+
+// ── Permissions (ROUT-1104) ────────────────────────────────────────────────────
+
+describe('UsageRecordPage — permissions', () => {
+  it('without report:read it shows no data and asks for nothing', async () => {
+    denied = ['report:read'];
+    renderPage();
+    expect(screen.getByTestId('record-no-permission')).toBeTruthy();
+    expect(mockGetRecord).not.toHaveBeenCalled();
+    expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+
+  it('with report:read but no router:read it loads the call and does not ask for routers', async () => {
+    denied = ['router:read'];
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('Record ID'));
+    expect(mockGetRouters).not.toHaveBeenCalled();
   });
 });
