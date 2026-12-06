@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- Dashboard shows the routing warnings of the API on the router's Routing tab (ROUT-1114): one warning notice per advice (routing model on the same subscription as the targets, no reserve for the routing model, all targets on one subscription), always visible, in plain words with the provider name and model ids, plus the reserve suggested on another provider; nothing is changed by itself. Updates from the save and profile-assignment responses; shown also to read-only users.
 - CLI shows the routing warnings of the API (ROUT-1113): `router show` and `router routing show` print them in yellow with model, provider and suggested reserve, `--json` carries `routingWarnings`, and the commands that save a router print them on stderr.
 
 ### Fixed

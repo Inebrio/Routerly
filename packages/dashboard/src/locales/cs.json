@@ -2232,6 +2232,17 @@
         "empty": "Žádné embedding modely pro klienty.",
         "add": "Přidat embedding model",
         "remove": "Odebrat embedding model"
+      },
+      "warnings": {
+        "title": "O uložené konfiguraci",
+        "sharesLlm": "Model, který vybírá trasu, používá stejné předplatné {{provider}} jako některé modely tohoto routeru. Až se předplatné vyčerpá, výběr i odpovědi přestanou fungovat společně.",
+        "sharesCall": "Model konfigurace volání používá stejné předplatné {{provider}} jako některé modely tohoto routeru. Až se předplatné vyčerpá, oba přestanou fungovat společně.",
+        "noReserveNone": "Model, který vybírá trasu, je na předplatném {{provider}} a nemá záložní model. Až se předplatné vyčerpá, směrování se zastaví.",
+        "noReserveSame": "Model, který vybírá trasu, je na předplatném {{provider}} a všechny jeho záložní modely používají stejné připojení. Až se předplatné vyčerpá, směrování se zastaví.",
+        "single": "Všechny modely tohoto routeru jsou na jednom předplatném {{provider}}. Až se vyčerpá, nezbyde nic, co by odpovědělo.",
+        "models": "Modely",
+        "suggested": "Záloha, kterou můžete přidat u jiného poskytovatele",
+        "profile": "Politika pochází z přiřazeného profilu: mění se v profilu."
       }
     },
     "optimizer": {

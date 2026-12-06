@@ -2232,6 +2232,17 @@
         "empty": "Niciun model de embedding pentru clienți.",
         "add": "Adaugă model de embedding",
         "remove": "Elimină modelul de embedding"
+      },
+      "warnings": {
+        "title": "Despre configurația salvată",
+        "sharesLlm": "Modelul care alege ruta folosește același abonament {{provider}} ca unele modele ale acestui router. Când abonamentul se epuizează, alegerea și răspunsurile se opresc împreună.",
+        "sharesCall": "Modelul configurației apelului folosește același abonament {{provider}} ca unele modele ale acestui router. Când abonamentul se epuizează, ambele se opresc împreună.",
+        "noReserveNone": "Modelul care alege ruta este pe un abonament {{provider}} și nu are model de rezervă. Când abonamentul se epuizează, rutarea se oprește.",
+        "noReserveSame": "Modelul care alege ruta este pe un abonament {{provider}} și toate modelele sale de rezervă folosesc aceeași conexiune. Când abonamentul se epuizează, rutarea se oprește.",
+        "single": "Toate modelele acestui router sunt pe un singur abonament {{provider}}. Când se epuizează, nu mai rămâne nimic care să răspundă.",
+        "models": "Modele",
+        "suggested": "Rezerva pe care o poți adăuga la alt furnizor",
+        "profile": "Politica vine din profilul atribuit: se schimbă în profil."
       }
     },
     "optimizer": {

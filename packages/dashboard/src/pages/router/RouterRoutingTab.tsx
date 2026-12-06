@@ -22,6 +22,7 @@ import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../compon
 import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
@@ -396,6 +397,8 @@ export function RouterRoutingTab() {
             onDiscard={draft.discard}
           />
         )}
+
+        <RoutingWarnings warnings={router?.routingWarnings} profileAssigned={profileAssigned} />
 
         <ReadOnlyFieldset readOnly={!canWrite}>
         <div className="form-group">
