@@ -3962,6 +3962,20 @@
         "refusal": "Rədd edildi",
         "stop_sequence": "Dayanma ardıcıllığına çatdı"
       }
+    },
+    "breakdown": {
+      "label": "Sıralama:",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Əvvəlki dövrlə müqayisə et",
+      "compareNeedsWindow": "Müqayisə üçün başlanğıc tarixi olan dövr seçin.",
+      "previousEmpty": "Əvvəlki dövrdə çağırış yoxdur: dəyişikliklər n/a kimi göstərilir.",
+      "loadFailed": "Sıralamanı oxumaq mümkün olmadı ({{error}}): dəyərlər məlum deyil.",
+      "empty": "Bu dövrdə çağırış yoxdur.",
+      "tokenRemoved": "Silinmiş token"
     }
   },
   "timeline": {

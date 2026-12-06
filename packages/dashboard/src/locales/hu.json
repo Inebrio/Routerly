@@ -3962,6 +3962,20 @@
         "refusal": "Elutasítva",
         "stop_sequence": "Leállító sorozatot ért el"
       }
+    },
+    "breakdown": {
+      "label": "Rangsor eszerint:",
+      "by": {
+        "model": "Modell",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Összehasonlítás az előző időszakkal",
+      "compareNeedsWindow": "Az összehasonlításhoz válasszon kezdő dátummal rendelkező időszakot.",
+      "previousEmpty": "Az előző időszakban nem volt hívás: a változások n/a-ként jelennek meg.",
+      "loadFailed": "A rangsor nem olvasható ({{error}}): az értékek ismeretlenek.",
+      "empty": "Ebben az időszakban nincs hívás.",
+      "tokenRemoved": "Eltávolított token"
     }
   },
   "timeline": {

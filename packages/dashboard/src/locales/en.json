@@ -3962,6 +3962,20 @@
         "refusal": "Refused",
         "stop_sequence": "Reached a stop sequence"
       }
+    },
+    "breakdown": {
+      "label": "Ranking by",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Compare with the previous period",
+      "compareNeedsWindow": "Pick a period with a start date to compare.",
+      "previousEmpty": "No calls in the previous period: changes are shown as n/a.",
+      "loadFailed": "The ranking could not be read ({{error}}): the figures are unknown.",
+      "empty": "No calls in this window.",
+      "tokenRemoved": "Removed token"
     }
   },
   "timeline": {

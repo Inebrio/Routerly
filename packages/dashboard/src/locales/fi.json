@@ -3962,6 +3962,20 @@
         "refusal": "Hylätty",
         "stop_sequence": "Saavutti pysäytysjonon"
       }
+    },
+    "breakdown": {
+      "label": "Sijoitus kohteittain",
+      "by": {
+        "model": "Malli",
+        "token": "Token",
+        "router": "Reititin"
+      },
+      "compare": "Vertaa edelliseen jaksoon",
+      "compareNeedsWindow": "Valitse jakso, jolla on alkupäivä, jotta voit vertailla.",
+      "previousEmpty": "Edellisellä jaksolla ei ole kutsuja: muutokset näytetään arvona ei saatavilla.",
+      "loadFailed": "Sijoitusta ei voitu lukea ({{error}}): arvot ovat tuntemattomia.",
+      "empty": "Ei kutsuja tällä jaksolla.",
+      "tokenRemoved": "Poistettu token"
     }
   },
   "timeline": {

@@ -3962,6 +3962,20 @@
         "refusal": "Abgelehnt",
         "stop_sequence": "Stoppsequenz erreicht"
       }
+    },
+    "breakdown": {
+      "label": "Rangliste nach",
+      "by": {
+        "model": "Modell",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Mit dem vorherigen Zeitraum vergleichen",
+      "compareNeedsWindow": "Wähle einen Zeitraum mit Startdatum, um zu vergleichen.",
+      "previousEmpty": "Keine Aufrufe im vorherigen Zeitraum: Änderungen werden als n/v angezeigt.",
+      "loadFailed": "Die Rangliste konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
+      "empty": "Keine Aufrufe in diesem Zeitraum.",
+      "tokenRemoved": "Entfernter Token"
     }
   },
   "timeline": {

@@ -3962,6 +3962,20 @@
         "refusal": "Reddedildi",
         "stop_sequence": "Durdurma dizisine ulaştı"
       }
+    },
+    "breakdown": {
+      "label": "Şuna göre sıralama",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Yönlendirici"
+      },
+      "compare": "Önceki dönemle karşılaştır",
+      "compareNeedsWindow": "Karşılaştırmak için başlangıç tarihi olan bir dönem seçin.",
+      "previousEmpty": "Önceki dönemde çağrı yok: değişiklikler yok olarak gösterilir.",
+      "loadFailed": "Sıralama okunamadı ({{error}}): değerler bilinmiyor.",
+      "empty": "Bu dönemde çağrı yok.",
+      "tokenRemoved": "Kaldırılmış token"
     }
   },
   "timeline": {

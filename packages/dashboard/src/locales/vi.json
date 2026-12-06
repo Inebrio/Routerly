@@ -3962,6 +3962,20 @@
         "refusal": "Bị từ chối",
         "stop_sequence": "Đạt chuỗi dừng"
       }
+    },
+    "breakdown": {
+      "label": "Xếp hạng theo",
+      "by": {
+        "model": "Mô hình",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "So sánh với kỳ trước",
+      "compareNeedsWindow": "Chọn một kỳ có ngày bắt đầu để so sánh.",
+      "previousEmpty": "Không có lệnh gọi nào trong kỳ trước: các thay đổi hiển thị là n/a.",
+      "loadFailed": "Không đọc được bảng xếp hạng ({{error}}): các giá trị chưa xác định.",
+      "empty": "Không có lệnh gọi nào trong kỳ này.",
+      "tokenRemoved": "Token đã gỡ"
     }
   },
   "timeline": {

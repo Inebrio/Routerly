@@ -3962,6 +3962,20 @@
         "refusal": "拒否",
         "stop_sequence": "停止シーケンスに到達"
       }
+    },
+    "breakdown": {
+      "label": "ランキングの基準",
+      "by": {
+        "model": "モデル",
+        "token": "トークン",
+        "router": "ルーター"
+      },
+      "compare": "前の期間と比較",
+      "compareNeedsWindow": "比較するには開始日のある期間を選んでください。",
+      "previousEmpty": "前の期間に呼び出しがありません: 変化は n/a と表示されます。",
+      "loadFailed": "ランキングを読み込めませんでした ({{error}}): 値は不明です。",
+      "empty": "この期間に呼び出しはありません。",
+      "tokenRemoved": "削除されたトークン"
     }
   },
   "timeline": {

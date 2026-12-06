@@ -140,6 +140,10 @@ The standalone Timeline page was merged into the [Calls list](#calls). `/dashboa
 
 ---
 
+### Ranking by model, token or router {#ranking-by}
+
+Above the table a switch chooses what is ranked: **Model** (the table above, with rank and performance columns), **Token** or **Router**. Token and Router show calls, errors, input and output tokens and cost per group, ten rows per page, with the page's window and filters, read from [`GET /api/usage/aggregate`](../api/management.md) (the same figures as the CLI and the MCP usage tools). A token is shown by its label, calls without a router token as **No token** and a token that no longer exists as **Removed token**. The **Compare with the previous period** switch (off by default) adds, under each figure, the change in percent against the window just before; it needs a window with a start date, so it is disabled for all time. Where there is nothing to divide by (no calls before) or a figure is unknown, the change reads **n/a**, never 0%. If the figures cannot be read the section shows the error and no number. It needs `report:read`, like the whole page; a viewer can use it. With Model selected and no comparison the page makes no extra request.
+
 ## Quota model consumption {#quota-consumption}
 
 Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router and token filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.

@@ -3962,6 +3962,20 @@
         "refusal": "Odmówiono",
         "stop_sequence": "Osiągnięto sekwencję zatrzymania"
       }
+    },
+    "breakdown": {
+      "label": "Ranking według",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Porównaj z poprzednim okresem",
+      "compareNeedsWindow": "Wybierz okres z datą początkową, aby porównać.",
+      "previousEmpty": "Brak wywołań w poprzednim okresie: zmiany są pokazane jako brak danych.",
+      "loadFailed": "Nie udało się odczytać rankingu ({{error}}): wartości są nieznane.",
+      "empty": "Brak wywołań w tym okresie.",
+      "tokenRemoved": "Usunięty token"
     }
   },
   "timeline": {

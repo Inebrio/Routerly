@@ -3962,6 +3962,20 @@
         "refusal": "Refuzat",
         "stop_sequence": "A atins o secvență de oprire"
       }
+    },
+    "breakdown": {
+      "label": "Clasament după",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Compară cu perioada anterioară",
+      "compareNeedsWindow": "Alege o perioadă cu dată de început pentru a compara.",
+      "previousEmpty": "Niciun apel în perioada anterioară: modificările apar ca n/d.",
+      "loadFailed": "Clasamentul nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
+      "empty": "Niciun apel în această perioadă.",
+      "tokenRemoved": "Token eliminat"
     }
   },
   "timeline": {

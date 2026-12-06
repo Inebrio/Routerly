@@ -3962,6 +3962,20 @@
         "refusal": "Imekataliwa",
         "stop_sequence": "Imefikia mfuatano wa kusimama"
       }
+    },
+    "breakdown": {
+      "label": "Orodha kwa",
+      "by": {
+        "model": "Modeli",
+        "token": "Tokeni",
+        "router": "Kipanga njia"
+      },
+      "compare": "Linganisha na kipindi kilichopita",
+      "compareNeedsWindow": "Chagua kipindi chenye tarehe ya kuanza ili kulinganisha.",
+      "previousEmpty": "Hakuna miito katika kipindi kilichopita: mabadiliko yanaonyeshwa kama n/a.",
+      "loadFailed": "Orodha haikuweza kusomwa ({{error}}): thamani hazijulikani.",
+      "empty": "Hakuna miito katika kipindi hiki.",
+      "tokenRemoved": "Tokeni iliyoondolewa"
     }
   },
   "timeline": {

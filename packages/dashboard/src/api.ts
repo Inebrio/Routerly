@@ -769,7 +769,7 @@ export interface UsageRecord {
   summary?: CallSummary;
 }
 
-import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries, UsageAggregateResponse, UsageGroupBy } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
@@ -834,13 +834,8 @@ export interface GetUsageOptions {
   series?: boolean;
 }
 
-export const getUsage = (period = 'monthly', routerId?: string, from?: string, to?: string, page?: number, pageSize?: number, opts?: GetUsageOptions) => {
-  const params = new URLSearchParams({ period });
-  if (routerId) params.set('routerId', routerId);
-  if (from) params.set('from', from);
-  if (to)   params.set('to', to);
-  if (page != null) params.set('page', String(page));
-  if (pageSize != null) params.set('pageSize', String(pageSize));
+/** The filters of the Usage page as query parameters: one definition for /usage and /usage/aggregate. */
+function setUsageFilters(params: URLSearchParams, opts?: GetUsageOptions): void {
   if (opts?.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts?.modelIds?.length)   params.set('modelIds',   opts.modelIds.join(','));
   if (opts?.tokenIds?.length)   params.set('tokenIds',   opts.tokenIds.join(','));
@@ -853,9 +848,29 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.cacheSwitch) params.set('cacheSwitch', 'true');
   const eq = opts?.tag?.indexOf('=') ?? -1;
   if (opts?.tag && eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
+}
+
+export const getUsage = (period = 'monthly', routerId?: string, from?: string, to?: string, page?: number, pageSize?: number, opts?: GetUsageOptions) => {
+  const params = new URLSearchParams({ period });
+  if (routerId) params.set('routerId', routerId);
+  if (from) params.set('from', from);
+  if (to)   params.set('to', to);
+  if (page != null) params.set('page', String(page));
+  if (pageSize != null) params.set('pageSize', String(pageSize));
+  setUsageFilters(params, opts);
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
+};
+
+/** Usage grouped by model, router token or router, optionally against the window just before (ROUT-1100). */
+export const getUsageAggregate = (groupBy: UsageGroupBy, opts: GetUsageOptions & { compare?: boolean }) => {
+  const params = new URLSearchParams({ groupBy, period: opts.from || opts.to ? 'custom' : 'all' });
+  if (opts.from) params.set('from', opts.from);
+  if (opts.to) params.set('to', opts.to);
+  if (opts.compare) params.set('compare', 'previous');
+  setUsageFilters(params, opts);
+  return request<UsageAggregateResponse>(`/usage/aggregate?${params.toString()}`);
 };
 
 /** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */

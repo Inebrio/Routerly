@@ -3962,6 +3962,20 @@
         "refusal": "Tinanggihan",
         "stop_sequence": "Naabot ang stop sequence"
       }
+    },
+    "breakdown": {
+      "label": "Ranggo ayon sa",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Ihambing sa nakaraang panahon",
+      "compareNeedsWindow": "Pumili ng panahon na may petsa ng simula para maihambing.",
+      "previousEmpty": "Walang tawag sa nakaraang panahon: ipinapakita ang mga pagbabago bilang n/a.",
+      "loadFailed": "Hindi mabasa ang ranggo ({{error}}): hindi alam ang mga halaga.",
+      "empty": "Walang tawag sa panahong ito.",
+      "tokenRemoved": "Inalis na token"
     }
   },
   "timeline": {

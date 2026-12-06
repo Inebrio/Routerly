@@ -11,6 +11,7 @@ import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
+import { UsageBreakdownSection, type BreakdownView } from '../components/UsageBreakdownSection';
 import { QuotaConsumptionSection } from '../components/QuotaConsumptionSection';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
@@ -99,6 +100,8 @@ export function UsagePage() {
   // while the page was really polling every 2s.
   const [liveMode, setLiveMode]         = useFilterState<boolean>({ key: 'usage-filters-liveMode', defaultValue: true });
   const [refreshing, setRefreshing]     = useState(false);
+  const [breakdownView, setBreakdownView] = useFilterState<BreakdownView>({ key: 'usage-filters-breakdownView', defaultValue: 'model' });
+  const [breakdownCompare, setBreakdownCompare] = useFilterState<boolean>({ key: 'usage-filters-breakdownCompare', defaultValue: false });
   const [modelSortKey, setModelSortKey] = useFilterState<ModelSortKey>({ key: 'usage-filters-modelSortKey', defaultValue: 'rank' });
   const [modelSortDir, setModelSortDir] = useFilterState<SortDir>({ key: 'usage-filters-modelSortDir', defaultValue: 'asc' });
   // A gateway with many models makes this ranking longer than the page: it opens
@@ -721,7 +724,11 @@ export function UsagePage() {
               />
             )}
 
-            {/* Per-model table — enriched with performance columns + Rank */}
+            {/* Ranking by model, token or router (ROUT-1101); the model view keeps the table with performance columns + Rank. */}
+            <UsageBreakdownSection view={breakdownView} onView={setBreakdownView} compare={breakdownCompare} onCompare={setBreakdownCompare}
+              resolveWindow={resolveWindow} routers={routers} deletedModelIds={deletedModelIds} refreshKey={quotaRefresh} pollInterval={pollInterval}
+              filters={{ routerIds, modelIds, tokenIds, callType: apiCallType, requestType: requestTypeFilter, auxiliary: auxiliaryFilter,
+                outcome: outcomeFilter, cacheSwitch: cacheSwitchFilter === 'switch', sessionId: sessionId.trim(), endUserId: endUserId.trim(), tag: tagFilter.trim() }}>
             {sortedModelRows.length > 0 && (() => {
               const modelPages = Math.ceil(sortedModelRows.length / MODEL_ROWS_PER_PAGE);
               const currentPage = Math.min(modelPage, modelPages);
@@ -793,6 +800,7 @@ export function UsagePage() {
                 </div>
               );
             })()}
+            </UsageBreakdownSection>
 
             {/* Token consumption on quota models (ROUT-1062): router and token filters apply, model and call filters do not. */}
             <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} routers={routers}
