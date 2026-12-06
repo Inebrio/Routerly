@@ -4568,7 +4568,8 @@
     "reason": {
       "client_kept": "valore client mantenuto",
       "unsupported": "non supportato dal modello",
-      "invalid": "valore non valido"
+      "invalid": "valore non valido",
+      "tools_unsupported": "il modello non accetta l'effort con i tool"
     },
     "trace": {
       "title": "CONFIGURAZIONE DELLA CHIAMATA",

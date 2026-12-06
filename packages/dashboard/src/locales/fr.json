@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "valeur du client conservée",
       "unsupported": "non pris en charge par le modèle",
-      "invalid": "valeur invalide"
+      "invalid": "valeur invalide",
+      "tools_unsupported": "le modèle n'accepte pas l'effort avec des outils"
     },
     "trace": {
       "title": "CONFIGURATION DE L'APPEL",

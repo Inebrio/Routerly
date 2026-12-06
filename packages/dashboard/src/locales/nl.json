@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "waarde van de client behouden",
       "unsupported": "niet door het model ondersteund",
-      "invalid": "ongeldige waarde"
+      "invalid": "ongeldige waarde",
+      "tools_unsupported": "het model accepteert geen effort met tools"
     },
     "trace": {
       "title": "OPROEPCONFIGURATIE",

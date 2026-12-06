@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "ग्राहक का मान रखा गया",
       "unsupported": "मॉडल द्वारा समर्थित नहीं",
-      "invalid": "अमान्य मान"
+      "invalid": "अमान्य मान",
+      "tools_unsupported": "मॉडल टूल के साथ effort स्वीकार नहीं करता"
     },
     "trace": {
       "title": "कॉल विन्यास",

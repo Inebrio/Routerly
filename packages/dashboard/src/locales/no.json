@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "klientverdi beholdt",
       "unsupported": "ikke støttet av modellen",
-      "invalid": "ugyldig verdi"
+      "invalid": "ugyldig verdi",
+      "tools_unsupported": "modellen godtar ikke effort med verktøy"
     },
     "trace": {
       "title": "SAMTALEKONFIGURASJON",

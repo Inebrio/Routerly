@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "保留客户端值",
       "unsupported": "模型不支持",
-      "invalid": "无效值"
+      "invalid": "无效值",
+      "tools_unsupported": "该模型在使用工具时不接受 effort"
     },
     "trace": {
       "title": "调用配置",

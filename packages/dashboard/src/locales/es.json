@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "valor del cliente mantenido",
       "unsupported": "no compatible con el modelo",
-      "invalid": "valor inválido"
+      "invalid": "valor inválido",
+      "tools_unsupported": "el modelo no admite el esfuerzo con herramientas"
     },
     "trace": {
       "title": "CONFIGURACIÓN DE LA LLAMADA",

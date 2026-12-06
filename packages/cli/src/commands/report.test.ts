@@ -1287,6 +1287,22 @@ describe('report call-config (ROUT-841)', () => {
     expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
     expect(text).not.toContain('No call configuration decision');
   });
+  it('ROUT-1127: names an effort adjustment, by reason, and the skip reason of the call', async () => {
+    mockApi.mockResolvedValue({
+      callConfig: { tier: 'high', source: 'router', applied: { maxOutputTokens: 4096 }, skipped: [{ setting: 'effort', reason: 'tools_unsupported' }] },
+      trace: [
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', reason: 'tools_unsupported', requested: 'high', sent: 'none' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-5.5', reason: 'tools_unsupported', requested: 'low' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'azure/x', reason: 'upstream_400_retry', requested: 'low', sent: 'none' } },
+        { message: 'router:call-config', details: { tier: 'high', source: 'router', policies: [], desired: {} } },
+      ],
+    });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain('Effort adjusted (openai/gpt-6-luna): asked effort high, sent none; the model takes no reasoning effort in a request with tools');
+    expect(text).toContain('Effort adjusted (openai/gpt-5.5): asked effort low, sent none (field removed);');
+    expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
+    expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
+  });
   it('ROUT-1057: --json carries the compat decisions', async () => {
     const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };
     mockApi.mockResolvedValue({ trace: [{ message: 'compat:thinking-disabled', details: compatDetails }] });

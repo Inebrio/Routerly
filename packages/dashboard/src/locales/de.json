@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "Clientwert beibehalten",
       "unsupported": "wird vom Modell nicht unterstützt",
-      "invalid": "ungültiger Wert"
+      "invalid": "ungültiger Wert",
+      "tools_unsupported": "Das Modell akzeptiert mit Tools keinen Effort"
     },
     "trace": {
       "title": "AUFRUFKONFIGURATION",

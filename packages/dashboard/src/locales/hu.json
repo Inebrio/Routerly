@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "kliens érték megtartva",
       "unsupported": "a modell nem támogatja",
-      "invalid": "érvénytelen érték"
+      "invalid": "érvénytelen érték",
+      "tools_unsupported": "a modell eszközökkel nem fogad el erőfeszítést"
     },
     "trace": {
       "title": "HÍVÁS KONFIGURÁCIÓ",

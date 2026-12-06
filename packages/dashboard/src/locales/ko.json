@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "클라이언트 값 유지됨",
       "unsupported": "모델에서 지원하지 않음",
-      "invalid": "잘못된 값"
+      "invalid": "잘못된 값",
+      "tools_unsupported": "이 모델은 도구와 함께 effort를 받지 않습니다"
     },
     "trace": {
       "title": "호출 구성",

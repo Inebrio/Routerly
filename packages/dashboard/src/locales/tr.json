@@ -4529,7 +4529,8 @@
     "reason": {
       "client_kept": "istemci değeri korundu",
       "unsupported": "model tarafından desteklenmiyor",
-      "invalid": "geçersiz değer"
+      "invalid": "geçersiz değer",
+      "tools_unsupported": "model araçlarla birlikte effort kabul etmez"
     },
     "trace": {
       "title": "ÇAĞRI YAPILANDIRMASI",

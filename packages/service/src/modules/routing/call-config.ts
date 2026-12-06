@@ -21,6 +21,7 @@ import {
   type RoutingProfile,
   callConfigInactiveReason,
 } from '@routerly/shared';
+import { toolsEffortApplies } from '../provider/compat/tools-effort.js';
 import { estimateInputTokens } from './request-content.js';
 import type { CallPolicyOutcome } from './call-config-policies.js';
 
@@ -252,6 +253,7 @@ export function resolveForModel(
   decision: CallDecision,
   clientSent: ClientSent,
   model: ModelConfig,
+  request?: unknown,
 ): { applied: CallSettings; skipped?: CallSettingSkip[] } {
   const applied: Record<string, unknown> = {};
   const skipped: CallSettingSkip[] = [];
@@ -260,6 +262,8 @@ export function resolveForModel(
     if (value === undefined) continue;
     if (!validValue(setting, value)) skipped.push({ setting, reason: 'invalid' });
     else if (!supports(setting, model)) skipped.push({ setting, reason: 'unsupported' });
+    // The model takes no effort with tools (compat rule, ROUT-1127): the call goes without it, whatever the client sent.
+    else if (setting === 'effort' && toolsEffortApplies(model, request)) skipped.push({ setting, reason: 'tools_unsupported' });
     else if (clientSent[setting] && (decision.config.clientValues?.[setting] ?? 'keep') === 'keep') {
       skipped.push({ setting, reason: 'client_kept' });
     } else applied[setting] = value;
@@ -284,7 +288,7 @@ export function resolveAttemptCallConfig(ctx: CallDecisionContext): AppliedCallC
   return {
     tier: decision.tier,
     source: decision.source,
-    ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model),
+    ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model, ctx.original),
     ...(decision.valuesCombined ? { valuesCombined: true as const } : {}),
   };
 }
@@ -309,7 +313,7 @@ export function callConfigTraceDetails(
     ...(decision.warnings ? { warnings: decision.warnings } : {}),
     desired: decision.desired,
     perModel: ranked.flatMap(({ id, model }) =>
-      model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],
+      model ? [{ model: id, ...resolveForModel(decision, sent, model, request) }] : [],
     ),
   };
 }

@@ -267,6 +267,37 @@ describe('resolveAttemptCallConfig', () => {
   });
 });
 
+describe('effort with tools (ROUT-1127)', () => {
+  const decision = decideCallTier(req('hi'), ALL, 'router');
+  const tools = [{ type: 'function', function: { name: 'f', parameters: { type: 'object' } } }];
+  const at = (id: string, original: Record<string, unknown>, over: Partial<ModelConfig> = {}) =>
+    resolveAttemptCallConfig({ callDecision: decision, original, protocol: 'openai', attempt: { model: model('openai', id, over) } })!;
+
+  it.each(['gpt-6-luna', 'gpt-6.1-sol', 'gpt-5.6-terra', 'gpt-5.5'])('%s with tools: the effort is not applied, reason tools_unsupported', (id) => {
+    const r = at(id, { tools });
+    expect(r.applied.effort).toBeUndefined();
+    expect(r.skipped).toEqual([{ setting: 'effort', reason: 'tools_unsupported' }]);
+    expect(r.applied.maxOutputTokens).toBe(256);
+  });
+  it('the reason wins over the client value: the effort is not sent either way', () => {
+    expect(at('gpt-6-luna', { tools, reasoning_effort: 'high' }).skipped).toEqual([{ setting: 'effort', reason: 'tools_unsupported' }]);
+  });
+  it('without tools, or with an empty list, the effort is applied; so for gpt-5.2 with tools', () => {
+    expect(at('gpt-6-luna', {}).applied.effort).toBe('low');
+    expect(at('gpt-6-luna', { tools: [] }).applied.effort).toBe('low');
+    expect(at('gpt-5.2', { tools }).applied.effort).toBe('low');
+  });
+  it('a model declared without effort stays unsupported, not tools_unsupported', () => {
+    expect(at('gpt-6-luna', { tools }, { capabilities: { reasoningEffort: false } } as Partial<ModelConfig>).skipped).toEqual(expect.arrayContaining([{ setting: 'effort', reason: 'unsupported' }]));
+  });
+  it('the per-model preview of the trace carries the reason, as the request does', () => {
+    const out = callConfigTraceDetails(decision, [{ id: 'openai/gpt-6-luna', model: model('openai', 'gpt-6-luna') }, { id: 'openai/gpt-5.2', model: model('openai', 'gpt-5.2') }], req('hi', { tools } as never));
+    const perModel = out.perModel as { model: string; applied: { effort?: string }; skipped?: unknown }[];
+    expect(perModel[0]!.skipped).toEqual([{ setting: 'effort', reason: 'tools_unsupported' }]);
+    expect(perModel[1]!.applied.effort).toBe('low');
+  });
+});
+
 describe('callConfigTraceDetails', () => {
   it('lists the decision and a per-model preview in ranked order, skipping unknown models', () => {
     const d = decideCallTier(req('hi'), ALL, 'profile');
