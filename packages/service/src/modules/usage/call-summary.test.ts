@@ -91,7 +91,7 @@ describe('buildCallSummary', () => {
   });
 
   it('a record written before the facts existed: no error, unknown values absent', () => {
-    const s = buildCallSummary(rec({ trace: undefined }), [], models);
+    const s = buildCallSummary(rec(), [], models);
     expect(s.request).toMatchObject({ auto: 'unknown', messages: null, tools: null, stream: null });
     expect(s.request?.model).toBeUndefined();
     expect(s.decision).toMatchObject({ changed: 'unknown', reason: 'not_recorded' });

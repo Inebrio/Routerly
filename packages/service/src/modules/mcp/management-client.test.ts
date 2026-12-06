@@ -518,3 +518,145 @@ describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', 
     untouched()
   })
 })
+
+describe('list_requests and get_request (ROUT-1097)', () => {
+  const iso = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 1, h, m)).toISOString()
+  const TRACE = [
+    { type: 'router:scores', scores: { 'openai/gpt-4o': 0.8, 'openai/gpt-4o-mini': 0.3 } },
+    { type: 'model:call', content: { messages: 'SECRET PROMPT TEXT' } },
+  ]
+  const rec = (id: string, over: Record<string, unknown> = {}) => ({
+    id, routerId: 'support', modelId: 'openai/gpt-4o', timestamp: iso(10), inputTokens: 100, outputTokens: 10, outcome: 'success',
+    cost: 0.01, latencyMs: 50, callType: 'completion', requestType: 'chat', ...over,
+  })
+  const usage = [
+    rec('a', { timestamp: iso(9), traceId: 't-a', trace: TRACE, cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, sessionId: 's1', endUserId: 'u1' }),
+    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1' }),
+    rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
+    rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
+    rec('d', { timestamp: iso(12) }),
+    rec('e', { timestamp: iso(13) }),
+  ]
+  const DAY = { from: '2026-12-01', to: '2026-12-01' }
+  const list = async (name: string, args: object = {}) => {
+    const res = await call(name, 'list_requests', { ...DAY, ...args })
+    return { ...res, body: res.isError ? null : JSON.parse(res.text) }
+  }
+  const ids = (b: { records: Array<{ id: string }> }) => b.records.map((r) => r.id)
+
+  beforeEach(() => {
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation((async (key: string) =>
+      key === 'usage' ? structuredClone(usage) : key === 'instances' ? [] : base(key as never)) as never)
+  })
+
+  it('lists newest first with the cache fields, unknown values as null and never a 0 cost', async () => {
+    const { body } = await list('viewer')
+    expect(ids(body)).toEqual(['e', 'd', 'c', 'b2', 'b', 'a'])
+    const byId = Object.fromEntries(body.records.map((r: { id: string }) => [r.id, r]))
+    expect(byId.a).toMatchObject({ cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, cost: 0.01, traceId: 't-a', uncachedInputTokens: 60 })
+    expect(byId.b).toMatchObject({ cost: null, cachedInputTokens: null, cacheCreationInputTokens: null, ttftMs: null, outcome: 'error' })
+    expect(byId.c.traceId).toBeNull()
+    expect(body.records[0]).not.toHaveProperty('trace')
+  })
+
+  it.each([
+    [{ routerId: 'research' }, ['c']],
+    [{ routerId: 'support', modelIds: ['openai/gpt-4o-mini'] }, ['b2', 'b']],
+    [{ tokenIds: ['rt1'] }, ['b']],
+    [{ callType: 'routing' }, ['b2']],
+    [{ requestType: 'embedding' }, ['c']],
+    [{ outcome: 'error' }, ['b']],
+    [{ sessionId: 's1' }, ['a']],
+    [{ endUserId: 'u1' }, ['a']],
+  ])('filters %j like the API', async (args, expected) => {
+    const { body } = await list('viewer', args)
+    expect(ids(body)).toEqual(expected)
+  })
+
+  it('reads an exact hour: a date-time without zone is UTC', async () => {
+    const { body } = await list('viewer', { from: '2026-12-01T10:00:00', to: '2026-12-01T10:59:59' })
+    expect(ids(body)).toEqual(['b2', 'b'])
+    expect(ids((await list('viewer', { from: '2026-12-01T10:00:00Z', to: '2026-12-01T10:30:30+00:00' })).body)).toEqual(['b'])
+  })
+
+  it('pages without a duplicate and returns an empty page past the end', async () => {
+    const seen: string[] = []
+    for (const page of [1, 2, 3]) seen.push(...ids((await list('viewer', { page, pageSize: 2 })).body))
+    expect(seen).toEqual(['e', 'd', 'c', 'b2', 'b', 'a'])
+    const past = (await list('viewer', { page: 4, pageSize: 2 })).body
+    expect(past.records).toEqual([])
+    expect(past.pagination).toMatchObject({ page: 4, totalPages: 3, totalRecords: 6 })
+  })
+
+  it('never shows a router the owner is not assigned to', async () => {
+    expect(ids((await list('assigned')).body)).toEqual(['c'])
+    const res = await list('assigned', { routerId: 'support' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('not found or not accessible')
+  })
+
+  it('refuses a malformed or inverted window', async () => {
+    expect((await list('viewer', { from: 'yesterday' })).text).toContain('from must be an ISO 8601')
+    expect((await list('viewer', { from: '2026-12-02', to: '2026-12-01' })).text).toContain('from must not be after to')
+  })
+
+  it.each(['admin', 'operator', 'viewer'])('%s lists and gets a request', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(['list_requests', 'get_request']))
+    expect((await call(name, 'get_request', { id: 'a' })).isError).toBe(false)
+  })
+
+  it.each(['list_requests', 'get_request'])('%s is neither listed nor callable without report:read', async (tool) => {
+    expect(await listed('blind')).not.toContain(tool)
+    expect((await call('blind', tool, { id: 'a' })).text).toContain('report:read')
+    expect(actions(`mcp:${tool}`)[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it('get_request by record id or traceId returns the trace with the router decision and all events of the request', async () => {
+    const one = JSON.parse((await call('viewer', 'get_request', { id: 'a' })).text)
+    expect(one.record.trace[0]).toMatchObject({ type: 'router:scores', scores: { 'openai/gpt-4o': 0.8 } })
+    expect(one).toMatchObject({ hasTrace: true, includeContent: false, contentReturned: false })
+    const byTrace = JSON.parse((await call('viewer', 'get_request', { id: 't-b' })).text)
+    expect(byTrace.record.id).toBe('b')
+    expect(byTrace.events.map((e: { recordId?: string }) => e.recordId).sort()).toEqual(['b', 'b2'])
+    expect(byTrace.record).toMatchObject({ cost: null })
+  })
+
+  it('declares a call without trace and answers a clear error for an unknown id', async () => {
+    const none = JSON.parse((await call('viewer', 'get_request', { id: 'c' })).text)
+    expect(none).toMatchObject({ hasTrace: false, record: { traceId: null } })
+    expect(none.note).toContain('No trace was captured')
+    const missing = await call('viewer', 'get_request', { id: 'nope' })
+    expect(missing).toMatchObject({ isError: true })
+    expect(missing.text).toContain('404')
+    expect((await call('viewer', 'get_request', { id: '..' })).isError).toBe(true)
+    expect((await call('assigned', 'get_request', { id: 'a' })).text).toContain('404')
+  })
+
+  it('leaves the captured text out by default, also for an admin, and writes no audit', async () => {
+    for (const args of [{ id: 'a' }, { id: 'a', includeContent: false }]) {
+      const res = await call('admin', 'get_request', args)
+      expect(res.text).not.toContain('SECRET PROMPT TEXT')
+    }
+    expect(actions('trace:content-view')).toEqual([])
+  })
+
+  it('a viewer asking for the text gets the trace without it and a reason', async () => {
+    const res = await call('viewer', 'get_request', { id: 'a', includeContent: true })
+    expect(res.text).not.toContain('SECRET PROMPT TEXT')
+    expect(JSON.parse(res.text)).toMatchObject({ includeContent: true, contentReturned: false, contentWithheld: "this token does not hold 'trace:read'" })
+    expect(actions('trace:content-view')).toEqual([])
+  })
+
+  it('an admin with includeContent sees the text and the view is audited; a token without trace:read does not', async () => {
+    const res = JSON.parse((await call('admin', 'get_request', { id: 'a', includeContent: true })).text)
+    expect(res.contentReturned).toBe(true)
+    expect(JSON.stringify(res.record.trace)).toContain('SECRET PROMPT TEXT')
+    expect(actions('trace:content-view')).toHaveLength(1)
+    // The timeline events never carry the text.
+    expect(JSON.stringify(res.events)).not.toContain('SECRET PROMPT TEXT')
+    const scoped = await call('admin-read', 'get_request', { id: 'a', includeContent: true })
+    expect(scoped.isError).toBe(true)
+    expect(scoped.text).toContain('report:read')
+  })
+})

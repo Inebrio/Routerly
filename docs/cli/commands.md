@@ -3572,6 +3572,10 @@ routerly mcp tools
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ get_quota_consumption              │ read  │ usage.tracker          │ report:read        │ any         │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ list_requests                      │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ get_request                        │ read  │ usage.tracker          │ report:read        │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ toggle_model                       │ write │ config.store           │ router:write       │ scoped only │
@@ -3768,6 +3772,8 @@ routerly report calls [options]
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--from <iso>` | Only calls from this instant, ISO 8601 (`2026-12-01T10:00:00Z`); a date-time without a zone is UTC, a bare date starts that day |
+| `--to <iso>` | Only calls up to this instant, ISO 8601; a bare date ends that day |
 | `--json` | Print the records as JSON, including `callConfig` |
 
 **Cache read** and **Cache write** are the parts of **In tokens** the provider read from and wrote to its prompt cache, priced at the model's cache read and cache write prices: they explain why a call with a cache hit costs less than its input tokens suggest. A reported zero reads `0`; `n/a` when the provider did not report them. `--json` also carries `uncachedInputTokens` and `taskId` (the same on every round of a tool loop).

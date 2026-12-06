@@ -2456,8 +2456,8 @@ Query parameters:
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `from` | ISO date | Start of range |
-| `to` | ISO date | End of range |
+| `from` | ISO date or date-time | Start of range. A date-time without a zone (`2026-12-01T10:00:00`) is UTC; a bare date starts that day in the server's time zone |
+| `to` | ISO date or date-time | End of range, same rules; a bare date ends that day |
 | `router` | string | Filter by router slug |
 | `routerIds` | string | Comma-separated router IDs to filter by |
 | `model` | string | Filter by model ID |
@@ -2846,6 +2846,8 @@ The response adds `summary` (ROUT-1103), computed by the service on every read f
 | `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
 
 A record that is not a client call (`callType` routing, guardrail, judge, compaction, rewrite) has `purpose` and `parent` (`traceId`, `recordId`) instead of `request` and `decision`, and describes only that call. The same summary is returned by the MCP tool `get_call` and printed by `routerly report call`.
+
+The captured prompt and answer text of the trace leaves only for a holder of `trace:read`, and each view is audited (`trace:content-view`). `?includeContent=false` asks for the trace without the text even for such a caller: nothing is read from disk and nothing is audited. Absent or `true`, the behaviour is unchanged. The MCP tool [`get_request`](../concepts/mcp.md#read-tools) always sends it explicitly.
 
 **Errors**: `404` record not found · `403` missing `report:read`
 
