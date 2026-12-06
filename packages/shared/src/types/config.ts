@@ -2391,6 +2391,12 @@ export interface UsageRecord {
   outcome: CallOutcome;
   errorMessage?: string;
   /**
+   * HTTP status of the attempt: the provider's, or the one Routerly answered when it refused itself
+   * (503 no model, budget). Absent = unknown (success records, records written before 0.6.2, errors
+   * that carry no status); never inferred from the message (ROUT-1098).
+   */
+  errorStatus?: number;
+  /**
    * Set on an `error` record when the provider refused the request for content policy
    * (classifier category `content-safety`). A refusal is an outcome of the request, not a
    * model fault: health scoring and the health report do not count it as an error (ROUT-630).

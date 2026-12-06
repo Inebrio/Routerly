@@ -290,6 +290,15 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
 }
 
 /**
+ * HTTP status an upstream error carries, for the usage record (ROUT-1098). Undefined when it carries none
+ * (dropped connection, SSE error event without status): the record then says "unknown", never a guess.
+ */
+export function errorStatusOf(err: unknown): { errorStatus: number } | Record<string, never> {
+  const status = upstreamResponseFromError(err)?.status;
+  return typeof status === 'number' ? { errorStatus: status } : {};
+}
+
+/**
  * The OpenAI/Azure SDK exposes only the inner error object (`{message,type,code}`) and Bedrock's
  * JSON carries `{message}` at top level: restore the `{error: {...}}` envelope every consumer
  * (classifier, moderation fallback, upstreamErrorBody) reads. Anthropic bodies already have it.
@@ -688,6 +697,7 @@ export async function llmChat(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -799,6 +809,7 @@ export async function llmStream(
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -818,6 +829,7 @@ export async function llmStream(
     let contentAccum = '';
     let usageSeen = false;
     let outcome: 'success' | 'error' = 'success';
+    let streamErrorStatus: { errorStatus?: number } = {};
     let errorMessage: string | undefined;
     let moderationRefusal = false;
     const streamOutcome = new StreamCallOutcome();
@@ -887,6 +899,7 @@ export async function llmStream(
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
       const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      streamErrorStatus = errorStatusOf(err);
       if (fault.category === 'content-safety') moderationRefusal = true;
       handleProviderResult(model, false, fault, routerId, log);
       throw err;
@@ -947,6 +960,7 @@ export async function llmStream(
         ...cache,
         outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
+        ...streamErrorStatus,
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
@@ -1081,6 +1095,7 @@ export async function llmMessages(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       callType,
       ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
       ...(traceId !== undefined ? { traceId } : {}),

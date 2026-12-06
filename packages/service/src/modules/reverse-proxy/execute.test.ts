@@ -2329,3 +2329,55 @@ describe('callerUsageFields (ROUT-1121)', () => {
     expect(fields).toHaveProperty('token', undefined)
   })
 })
+
+// ─── errorStatus on the usage record (ROUT-1098) ──────────────────────────────
+
+describe('errorStatus on usage records (ROUT-1098)', () => {
+  const apiError = (status: number) => Object.assign(new Error(`${status} upstream said no`), { status, headers: {} })
+
+  it.each([429, 400, 503])('llmChat records the provider status %i', async (status) => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(apiError(status)) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: status }))
+  })
+
+  it.each([429, 400, 503])('llmStream records %i when the stream fails before the first chunk', async (status) => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* failStream() { throw apiError(status) }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(failStream()) } as any)
+    await expect(llmStream({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: status }))
+  })
+
+  it('llmStream records the status carried by a mid-stream error, never the 200 of the header', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* midFail() {
+      yield { choices: [{ delta: { content: 'a' } }] }
+      throw apiError(429)
+    }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(midFail()) } as any)
+    const result = await llmStream({ messages: [] } as any, makeModel(), makeCtx())
+    await expect(async () => { for await (const _ of result.chunks) { /* consume */ } }).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: 429 }))
+  })
+
+  it('leaves the status unknown when the error carries none, and on success', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('socket hang up')) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('errorStatus')
+
+    mockTrackUsage.mockClear()
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx())
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('errorStatus')
+  })
+
+  it('llmMessages records the provider status', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ messages: vi.fn().mockRejectedValue(apiError(503)) } as any)
+    await expect(llmMessages({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: 503 }))
+  })
+})

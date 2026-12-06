@@ -270,7 +270,7 @@ export async function forwardPassthroughRaw(
       emit('passthrough:error', { error: 'upstream_error', status: 502, durationMs: Date.now() - startedAt });
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
-        latencyMs: Date.now() - startedAt, outcome: 'error', errorMessage: message, requestType, ...toolFlag,
+        latencyMs: Date.now() - startedAt, outcome: 'error', errorMessage: message, errorStatus: 502, requestType, ...toolFlag,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
       });
       reply.code(502).send({ error: 'upstream_error', message });
@@ -304,7 +304,7 @@ export async function forwardPassthroughRaw(
     const finalizeUsage = (outcome: 'success' | 'error' | 'blocked', extra?: { redacted?: string[]; blockedBy?: string }) => {
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0,
-        latencyMs: Date.now() - startedAt, outcome, requestType, ...(outcome === 'error' ? failedFlag : toolFlag),
+        latencyMs: Date.now() - startedAt, outcome, requestType, ...(outcome === 'error' ? { errorStatus: upstream.status, ...failedFlag } : toolFlag),
         ...(extra?.blockedBy ? { blockedBy: extra.blockedBy } : {}),
         ...(!extra?.blockedBy && guardrailTriggeredName ? { guardrailTriggered: guardrailTriggeredName } : {}),
         ...((piiRedactedRequest.length || extra?.redacted?.length)
