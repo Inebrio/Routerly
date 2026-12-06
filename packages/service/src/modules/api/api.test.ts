@@ -8422,6 +8422,42 @@ describe('GET /api/usage/:id — router:promotion-guard entry', () => {
   })
 })
 
+// ─── GET /api/usage/:id — thinking-disabled and quota fallback entries (ROUT-1048) ──
+
+describe('GET /api/usage/:id — compat:thinking-disabled and quota fallback entries', () => {
+  const trace = [
+    { panel: 'router-request', message: 'compat:thinking-disabled', details: { modelId: 'ds/flash', reason: 'missing_reasoning' } },
+    { panel: 'router-request', message: 'compat:thinking-disabled', details: { modelId: 'ds/flash', reason: 'upstream_400_retry' } },
+    { panel: 'router-response', message: 'router:fallback', details: { strategy: 'default', action: 'next', model: 'ds/flash', reason: 'http_500', quotaModel: true } },
+  ]
+  const record = { id: 't1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'claude/haiku', cost: 0, outcome: 'success', callType: 'completion', inputTokens: 1, outputTokens: 1, latencyMs: 1, trace }
+
+  async function read(roleId: string, customRoles: unknown[] = []) {
+    const user = { id: 'td-id', email: 'td@example.com', passwordHash: 'h', roleId, routerIds: ['p1'] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'td-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return customRoles
+      if (t === 'usage') return [record]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage/t1', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it.each([['viewer'], ['operator']])('are returned to the built-in %s role (report:read)', async (roleId) => {
+    const res = await read(roleId)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().trace).toEqual(trace)
+  })
+
+  it('are refused to a role without report:read', async () => {
+    expect((await read('noreport', [{ id: 'noreport', name: 'NoReport', permissions: ['router:read', 'model:read'] }])).statusCode).toBe(403)
+  })
+})
+
 // ─── GET /api/usage — compactor cache rewrite (ROUT-1069) ────────────────────
 
 describe('GET /api/usage — compactor cache rewrite', () => {
