@@ -1,4 +1,4 @@
-import { cacheTotals } from '@routerly/shared'
+import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import {
@@ -29,7 +29,9 @@ import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
 import type { McpToolEntry } from '../registry.js'
-import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+import { badInstant, csv } from './requests.js'
+import { knownCost, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
 
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
@@ -217,45 +219,82 @@ export const routePreviewTool: McpToolEntry = {
 }
 
 /**
- * get_usage_summary: aggregate call count / cost / tokens for one accessible
- * router over a trailing window (default 24h). Reads usage directly via
- * readUsageRecords because the USAGE_TRACKER token exposes only trackUsage, not
- * read access (documented spec gap). Filtered to the resolved router, never to
- * routers the token owner cannot reach.
+ * get_usage_summary: aggregate call count / cost / tokens over a trailing window (default 24h) or a from/to
+ * window, for one router or for every router the token reaches. Without groupBy, tokenIds and compare it reads
+ * the usage store directly (the USAGE_TRACKER token exposes only trackUsage); with them it is a thin view over
+ * GET /api/usage/aggregate (ROUT-1100) with the identity and permissions of the token. Never reads a router the
+ * token owner cannot reach. A cost that is unknown is null, never summed as 0.
  */
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' }, auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] } },
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      windowHours: { type: 'number' },
+      from: { type: 'string', description: 'Start of the window, ISO 8601. Replaces windowHours.' },
+      to: { type: 'string', description: 'End of the window, ISO 8601. Default now.' },
+      auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] },
+      groupBy: { type: 'string', enum: [...USAGE_GROUP_BY], description: 'One row per UTC hour, UTC day, model, router token (calls without a token in a group of their own, key null) or router.' },
+      tokenIds: { type: 'array', items: { type: 'string' }, description: 'Only the calls that came in on these router tokens.' },
+      compare: { type: 'string', enum: ['previous'], description: 'Add the window just before this one (same length) and the difference per row.' },
+    },
     additionalProperties: false,
   },
   scope: 'read',
   permission: 'report:read',
   requires: USAGE_TRACKER,
-  async handler(input, authCtx) {
-    const { routerId, windowHours = 24, auxiliary } = (input ?? {}) as {
-      routerId?: string
-      windowHours?: number
-      auxiliary?: string
+  async handler(input, authCtx, api) {
+    const a = (input ?? {}) as Record<string, unknown>
+    const { routerId, windowHours = 24, auxiliary, from, to } = a as { routerId?: string; windowHours?: number; auxiliary?: string; from?: string; to?: string }
+    let routerIds: string[]
+    if (routerId) {
+      const resolved = resolveRouter(authCtx, routerId)
+      if ('error' in resolved) return resolved.error
+      routerIds = [resolved.router.id]
+    } else {
+      routerIds = authCtx.routers.map((r) => r.id)
+      if (routerIds.length === 0) return errorResult('This token has access to no router.')
     }
-    const resolved = resolveRouter(authCtx, routerId)
-    if ('error' in resolved) return resolved.error
     if (auxiliary !== undefined && !isAuxiliaryFilter(auxiliary)) {
       return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_FILTERS.join(', ')}`)
     }
+    const bad = (from !== undefined && badInstant('from', from)) || (to !== undefined && badInstant('to', to))
+    if (bad) return errorResult(bad)
+    if (from !== undefined && to !== undefined && Date.parse(from) > Date.parse(to)) return errorResult('from must not be after to.')
+    const owned = { routerId: routerIds.length === 1 ? { routerId: routerIds[0] } : { routerIds } }
 
-    const since = Date.now() - windowHours * 3_600_000
+    const tokenIds = csv(a['tokenIds'])
+    if (a['groupBy'] !== undefined || a['compare'] !== undefined || tokenIds !== undefined) {
+      const windowed = from !== undefined || to !== undefined
+      const res = await api.request('GET', '/api/usage/aggregate', {
+        query: {
+          groupBy: String(a['groupBy'] ?? 'router'), compare: a['compare'] === undefined ? undefined : String(a['compare']),
+          routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
+          tokenIds, auxiliary,
+          period: 'custom', from: windowed ? from : new Date(Date.now() - windowHours * 3_600_000).toISOString(), to,
+        },
+      })
+      return apiResult(res)
+    }
+
+    const since = from !== undefined ? Date.parse(from) : Date.now() - windowHours * 3_600_000
+    const until = to !== undefined ? Date.parse(to) : Infinity
+    const mine = new Set(routerIds)
     const records = await readUsageRecords({ sinceMs: since })
-    const inWindow = records.filter((r) => r.routerId === resolved.router.id)
+    const inWindow = records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until))
     const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
+    const cost = knownCost(scoped)
     return jsonResult({
-      routerId: resolved.router.id,
-      windowHours,
+      ...(routerIds.length === 1 ? { routerId: routerIds[0] } : { routerIds }),
+      ...(from !== undefined ? { from, ...(to !== undefined ? { to } : {}) } : { windowHours }),
       count: scoped.length,
-      cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
+      // Unknown stays unknown (ROUT-1100): a call without a price is counted in unpricedCalls, not summed as 0.
+      cost: cost === null ? null : +cost.toFixed(6),
+      unpricedCalls: unpricedCalls(scoped),
+      unknownTokenCalls: unknownTokenCalls(scoped),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
       ...cacheTotals(scoped),

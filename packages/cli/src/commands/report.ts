@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
@@ -158,6 +158,14 @@ function parseCallType(value: string): string {
     process.exit(1);
   }
   return value;
+}
+
+function parseGroupBy(value: string): UsageGroupBy {
+  if (!(USAGE_GROUP_BY as readonly string[]).includes(value)) {
+    console.error(chalk.red(`Error: unknown group '${value}'. Expected one of: ${USAGE_GROUP_BY.join(', ')}`));
+    process.exit(1);
+  }
+  return value as UsageGroupBy;
 }
 
 function parseAuxiliary(value: string): string {
@@ -319,6 +327,32 @@ function quotaAlertLine(alert: QuotaAlertStatus, name: string): string {
   return `  ${name}: ${state}, ${measured} this hour, threshold ${threshold}${missing.length ? ` (${missing.join(', ')})` : ''}`;
 }
 
+const n = (v: number | null | undefined) => (v == null ? '-' : v.toLocaleString('en-US'));
+const signed = (v: number | null | undefined, f: (x: number) => string = x => String(x)) =>
+  v == null ? '-' : v > 0 ? chalk.red(`+${f(v)}`) : v < 0 ? chalk.green(f(v)) : '0';
+
+/** `report usage --group-by`: one row per UTC hour/day, model, router token or router (GET /api/usage/aggregate, ROUT-1100). */
+function printAggregate(data: UsageAggregateResponse): void {
+  const compare = !!data.compareWindow;
+  const head = [data.groupBy === 'token' ? 'Router token' : data.groupBy[0]!.toUpperCase() + data.groupBy.slice(1), 'Calls', 'Errors', 'Input', 'Output', 'Cache read', 'Latency p50 / p95 (ms)', 'Cost (USD)'];
+  if (compare) head.push('Δ calls', 'Δ cost');
+  const table = new Table({ head: head.map(h => chalk.cyan(h)) });
+  const row = (label: string, r: UsageAggregateRow | UsageAggregateResponse['totals']) => [
+    label, n(r.calls), r.errors > 0 ? chalk.red(String(r.errors)) : '0', n(r.inputTokens), n(r.outputTokens), n(r.cachedInputTokens),
+    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtUsd(r.cost, 6),
+    ...(compare ? [signed(r.delta?.calls), signed(r.delta?.cost, x => fmtUsd(x, 6))] : []),
+  ];
+  for (const r of data.rows) table.push(row(r.key === null ? '(no router token)' : r.label ? `${r.label} (${r.key})` : r.key, r));
+  table.push(row(chalk.bold('Total'), data.totals));
+  console.log(chalk.bold(`\nUsage by ${data.groupBy} — ${data.window.from} → ${data.window.to} (UTC)\n`));
+  console.log(table.toString());
+  if (data.compareWindow) console.log(chalk.gray(`Compared with ${data.compareWindow.from} → ${data.compareWindow.to}`));
+  const t = data.totals;
+  if (t.unknownTokenCalls) console.log(chalk.gray(`${t.unknownTokenCalls} call${t.unknownTokenCalls === 1 ? '' : 's'} without token count: not in the token columns or the cost.`));
+  if (t.unpricedCalls) console.log(chalk.gray(`${t.unpricedCalls} successful call${t.unpricedCalls === 1 ? '' : 's'} without a price: not in the cost.`));
+  if (t.unknownCacheCalls) console.log(chalk.gray(`${t.unknownCacheCalls} call${t.unknownCacheCalls === 1 ? '' : 's'} without cache data: not in the cache column.`));
+}
+
 export function makeReportCommand(): Command {
   // `routerly usage …` is the same group under the name of the API it reads (ROUT-1062).
   const cmd = new Command('report').alias('usage').description('View usage and cost reports');
@@ -350,8 +384,18 @@ Examples:
 
   # Only the traffic that came in on one router token
   routerly report usage --token 3f2b1c4d-...
+
+  # Today by UTC hour, against the same length just before
+  routerly report usage --period daily --group-by hour --compare
+
+  # One row per router token (client), last week
+  routerly report usage --period weekly --group-by token
 `)
     .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')
+    .option('--from <date>', 'Start of a custom window, ISO 8601 (UTC when no zone); replaces --period')
+    .option('--to <date>', 'End of a custom window, ISO 8601')
+    .option('--group-by <group>', `One row per: ${USAGE_GROUP_BY.join(' | ')} (UTC hours and days)`, parseGroupBy)
+    .option('--compare', 'With --group-by: add the window just before this one (same length) and the difference')
     .option('--router <name|id>', 'Filter by router name or ID')
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option(...AUXILIARY_OPTION, parseAuxiliary)
@@ -362,9 +406,12 @@ Examples:
     .option('--tag <key=value>', 'Filter by tag (key=value)')
     .option('--cache-switch', 'Only calls that moved their conversation to another model and rewrote its cached context')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
+    .action(async (opts: { period: string; from?: string; to?: string; groupBy?: UsageGroupBy; compare?: boolean; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
       try {
-        const params = new URLSearchParams({ period: opts.period });
+        if (opts.compare && !opts.groupBy) throw new Error('--compare needs --group-by');
+        const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : opts.period });
+        if (opts.from) params.set('from', opts.from);
+        if (opts.to) params.set('to', opts.to);
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
         if (opts.type) params.set('requestType', opts.type);
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);
@@ -377,6 +424,14 @@ Examples:
           if (key && value) params.set(`tag[${key}]`, value);
         }
         if (opts.cacheSwitch) params.set('cacheSwitch', 'true');
+
+        if (opts.groupBy) {
+          params.set('groupBy', opts.groupBy);
+          if (opts.compare) params.set('compare', 'previous');
+          const grouped = await api<UsageAggregateResponse>('GET', `/api/usage/aggregate?${params.toString()}`);
+          if (opts.json) console.log(JSON.stringify(grouped, null, 2)); else printAggregate(grouped);
+          return;
+        }
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
 
