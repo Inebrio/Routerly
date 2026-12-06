@@ -416,6 +416,7 @@ Examples:
   routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
+  # the call dialect follows the registered embedding model, e.g. "embedding_model":"ollama/nomic-embed-text" calls Ollama /api/embed
 `)
     .option('--config <json>', 'Policy-specific configuration as JSON')
     .action(async (nameOrId: string, type: string, opts: { config?: string }) => {

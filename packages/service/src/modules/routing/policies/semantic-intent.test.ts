@@ -46,14 +46,14 @@ import type { SemanticIntentConfig } from '@routerly/shared';
  * Test fixtures only carry {id, apiKey?, endpoint?}; fill in the ModelConfig fields the
  * split helper requires with inert defaults.
  */
-function mockModelsRegistry(entries: Array<{ id: string; apiKey?: string; endpoint?: string; inputPerMillion?: number }>): void {
+function mockModelsRegistry(entries: Array<{ id: string; provider?: 'ollama'; apiKey?: string; endpoint?: string; inputPerMillion?: number }>): void {
   const { instances, connections } = splitModelsIntoInstancesConnections(
     entries.map((e) => ({
       id: e.id,
       ...(e.apiKey ? { apiKey: e.apiKey } : {}),
       ...(e.endpoint ? { endpoint: e.endpoint } : {}),
       name: e.id,
-      provider: 'openai' as const,
+      provider: e.provider ?? ('openai' as const),
       cost: { inputPerMillion: e.inputPerMillion ?? 0, outputPerMillion: 0 },
     })),
   );
@@ -121,6 +121,18 @@ describe('semanticIntentPolicy', () => {
   });
 
   afterEach(() => vi.clearAllMocks());
+
+  it('derives the embedding dialect from the registered model, not the saved embedding_provider', async () => {
+    mockModelsRegistry([{ id: 'ollama/nomic-embed-text', provider: 'ollama', endpoint: 'http://localhost:11434' }]);
+    mockProvider.embed.mockResolvedValue({ embeddings: [[1, 0, 0]], inputTokens: 0 });
+    await semanticIntentPolicy({
+      request: makeRequest('some text'),
+      candidates: [makeCandidate('coder-model')],
+      config: { ...baseConfig, embedding_provider: 'openai', embedding_model: 'ollama/nomic-embed-text' },
+    });
+    const { getEmbeddingProvider } = await import('../../embeddings/dispatch.js');
+    expect(vi.mocked(getEmbeddingProvider).mock.calls[0]?.[0]).toBe('ollama');
+  });
 
   it('passes all candidates when config is missing required fields', async () => {
     const emitMock = vi.fn();
