@@ -73,6 +73,7 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { localLoginDisabled } from '../sso/local-login.js';
+import { diffConfig, recordChange, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
 import { authenticateToken, authenticateTokenById, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
 import { consumeInternalKey, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
@@ -357,6 +358,23 @@ function applyCatalogReset(
   }
 }
 
+/** The router an audit entry is about, when it is a router action (details.id), else undefined. */
+function auditRouterId(e: AuditEntry): string | undefined {
+  const id = e.details?.['id'] ?? e.details?.['routerId'];
+  return typeof id === 'string' && e.action.startsWith('router:') ? id : undefined;
+}
+
+function auditChangesVisible(req: FastifyRequest, e: AuditEntry): boolean {
+  const rid = auditRouterId(e);
+  return rid === undefined || inRouterScope(req, rid);
+}
+
+function withoutChanges(e: AuditEntry): AuditEntry {
+  if (!e.details || !('changes' in e.details)) return e;
+  const { changes: _c, ...details } = e.details;
+  return { ...e, details };
+}
+
 function auditActor(req: FastifyRequest): { id: string; email: string; endpoint: string } {
   return { id: req.dashUser?.id ?? 'unknown', email: req.dashUser?.email ?? 'unknown', endpoint: `${req.method} ${req.url}` };
 }
@@ -501,6 +519,8 @@ declare module 'fastify' {
     dashUser: { id: string; email: string; roleId: string; permissions: Permission[]; routerIds: Set<string> | null } | null;
     /** Set only when the request authenticated with a management-API token. */
     tokenExpiresAt?: string;
+    /** How the caller authenticated, for the audit trail (ROUT-1204). Absent = a dashboard session. */
+    authVia?: AuthVia;
   }
 }
 
@@ -961,7 +981,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // It acts with scope ∩ owner's role and may not mint tokens, change credentials or touch 2FA.
     // Answers true when the request may go on; otherwise the refusal has been sent.
     const refused = (auth: { reason: string }) => (auth.reason === 'suspended' ? suspended() : unauth());
-    const actAsToken = async (auth: Extract<TokenAuth, { ok: true }>): Promise<boolean> => {
+    const actAsToken = async (auth: Extract<TokenAuth, { ok: true }>, via: AuthVia['via']): Promise<boolean> => {
       const path = req.url.split('?')[0]!;
       if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
         reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
@@ -974,6 +994,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         return false;
       }
       if (auth.token.expiresAt) req.tokenExpiresAt = auth.token.expiresAt;
+      req.authVia = { via, tokenId: auth.token.id };
       return true;
     };
 
@@ -983,13 +1004,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (!call) return unauth();
       const auth = await authenticateTokenById(call.userId, call.tokenId);
       if (!auth.ok) return refused(auth);
-      return (await actAsToken(auth)) ? undefined : reply;
+      return (await actAsToken(auth, 'mcp')) ? undefined : reply;
     }
 
     if (audienceOf(jwtToken) === 'api') {
       const auth = await authenticateToken(jwtToken, 'api');
       if (!auth.ok) return refused(auth);
-      if (!(await actAsToken(auth))) return reply;
+      if (!(await actAsToken(auth, 'api_token'))) return reply;
       void recordTokenUse(`${req.method} ${req.url}`, auth.user, auth.token);
       return;
     }
@@ -2183,11 +2204,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // update itself — runs against one single fresh read, inside one lock
     // hold, so a concurrent write can never be missed or silently lost (B2/EC4).
     let updated!: RouterConfig;
+    let before!: RouterConfig;
     let traceCaptureChange: boolean | undefined;
     let securityChange: boolean | undefined;
     const finalRouters = await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      before = routers[index]!;
       // Security switch (ROUT-924): turning it off from on needs confirmation; checked here, inside the
       // lock and before any write, so a refused request leaves the stored router untouched.
       const securityWasOn = routers[index]!.securityEnabled === true;
@@ -2375,11 +2398,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       next[index] = updated;
       return next;
     });
-    audit(req, 'router:update', 'success', { id: req.params.id });
+    const changeId = await recordChange(req, 'router:update', { id: req.params.id }, diffConfig(before, updated, ROUTER_CHANGE_FIELDS));
     if (traceCaptureChange !== undefined) audit(req, traceCaptureChange ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: updated.kind ?? 'router' });
     if (securityChange !== undefined) audit(req, securityChange ? 'security:enable' : 'security:disable', 'success', { id: req.params.id });
     const warnings = await unknownModelWarnings(updated.models ?? []);
-    return reply.send({ ...(await toRouterResponse(updated, finalRouters, await routerResponseContext(req))), ...(warnings ? { warnings } : {}) });
+    return reply.send({ ...(await toRouterResponse(updated, finalRouters, await routerResponseContext(req))), ...(warnings ? { warnings } : {}), ...(changeId ? { changeId } : {}) });
   });
 
   fastify.patch<{
@@ -2408,10 +2431,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       piiParsed = parsed.data as PiiConfig;
     }
     let updated!: RouterConfig;
+    let before!: RouterConfig;
     await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
       const router = routers[index]!;
+      before = router;
       const guardrailsUpdate: { guardrails?: GuardrailConfig } = guardrailsParsed !== undefined ? { guardrails: guardrailsParsed } : router.guardrails ? { guardrails: router.guardrails } : {};
       const piiUpdate: { pii?: PiiConfig } = piiParsed !== undefined ? { pii: piiParsed } : router.pii ? { pii: router.pii } : {};
       updated = { ...router, ...guardrailsUpdate, ...piiUpdate };
@@ -2419,8 +2444,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       next[index] = updated;
       return next;
     });
-    audit(req, 'router:update', 'success', { id: req.params.id });
-    return reply.send({ ...updated, securityEnabled: updated.securityEnabled === true, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [] });
+    const changeId = await recordChange(req, 'router:update', { id: req.params.id }, diffConfig(before, updated, ROUTER_CHANGE_FIELDS));
+    return reply.send({ ...updated, securityEnabled: updated.securityEnabled === true, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [], ...(changeId ? { changeId } : {}) });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
@@ -3727,8 +3752,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if ((req.body as Partial<Settings>).providerRepos !== undefined) {
       catalogFetcher.setRepos((updated as Settings).providerRepos ?? []);
     }
-    audit(req, 'settings:update', 'success');
-    return reply.send(settingsResponse(updated));
+    const changeId = await recordChange(req, 'settings:update', {}, diffConfig(current, updated, SETTINGS_CHANGE_FIELDS));
+    return reply.send({ ...settingsResponse(updated), ...(changeId ? { changeId } : {}) });
   });
 
   // ─── POST /api/notifications/test ─────────────────────────────────────────
@@ -4538,11 +4563,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════════
 
   fastify.get<{
-    Querystring: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: string; pageSize?: string };
+    Querystring: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: string; pageSize?: string; withChanges?: string; routerId?: string };
   }>('/api/audit', async (req, reply) => {
     if (!requirePerm(req, 'audit:read', reply)) return;
     const entries = await readConfig('audit');
-    const { userId, action, result, from, to, page, pageSize } = req.query;
+    const { userId, action, result, from, to, page, pageSize, withChanges, routerId } = req.query;
     const size = Math.min(200, Math.max(1, parseInt(pageSize ?? '50', 10) || 50));
     const p    = Math.max(1, parseInt(page ?? '1', 10) || 1);
 
@@ -4553,16 +4578,26 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (from) filtered = filtered.filter(e => e.timestamp >= from);
     // date-only `to` includes the whole day (UTC), as in /api/usage
     if (to) { const end = to.length <= 10 ? `${to}T23:59:59.999Z` : to; filtered = filtered.filter(e => e.timestamp <= end); }
+    if (withChanges === 'true') filtered = filtered.filter(e => Array.isArray(e.details?.['changes']) && auditChangesVisible(req, e));
+    if (routerId) filtered = filtered.filter(e => auditRouterId(e) === routerId);
 
     const totalRecords = filtered.length;
     const totalPages   = Math.max(1, Math.ceil(totalRecords / size));
     const clampedPage  = Math.min(p, totalPages);
-    const data         = filtered.slice((clampedPage - 1) * size, clampedPage * size);
+    // A user assigned to some routers sees what changed only on those (ROUT-1204); the entry itself stays listed.
+    const data         = filtered.slice((clampedPage - 1) * size, clampedPage * size).map(e => (auditChangesVisible(req, e) ? e : withoutChanges(e)));
 
     return reply.send({
       entries: data,
       pagination: { page: clampedPage, pageSize: size, totalRecords, totalPages },
     });
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/audit/:id', async (req, reply) => {
+    if (!requirePerm(req, 'audit:read', reply)) return;
+    const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
+    if (!entry || !auditChangesVisible(req, entry)) return reply.status(404).send({ error: 'Not found' });
+    return reply.send(entry);
   });
 
 };

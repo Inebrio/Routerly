@@ -4059,6 +4059,8 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 | `to` | string | End timestamp (ISO 8601) |
 | `page` | number | Page number (default: 1) |
 | `pageSize` | number | Entries per page (default: 50, max: 200) |
+| `withChanges` | `true` | Only entries that carry `details.changes` |
+| `routerId` | string | Only router entries (`router:*`) about this router |
 
 **Response** `200`
 
@@ -4086,6 +4088,39 @@ Returns paginated audit log entries. Requires `audit:read` permission.
 ```
 
 **Errors**: `403` insufficient permissions
+
+A user assigned to some routers sees `details.changes` only on entries of those routers; the other router entries stay listed without `changes`.
+
+### Get one audit entry
+
+```
+GET /api/audit/:id
+```
+
+**Auth**: requires `audit:read` (admin and read-only roles; operator gets `403`; an API token needs the scope). A user assigned to some routers gets `404` for entries of other routers.
+
+The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardrails`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id` and `PUT /api/settings` record what changed and answer with `changeId` (the entry id) when something did; a save with no differences has neither.
+
+```json
+{
+  "id": "uuid",
+  "timestamp": "2026-12-06T10:00:00.000Z",
+  "email": "admin@example.com",
+  "endpoint": "PUT /api/routers/r1",
+  "action": "router:update",
+  "result": "success",
+  "details": {
+    "id": "r1",
+    "via": "api_token",
+    "tokenId": "token-id",
+    "changes": [{ "field": "timeoutMs", "before": 30000, "after": 60000 }]
+  }
+}
+```
+
+`via` is `session`, `api_token` or `mcp`; `tokenId` is the token's id, never its value. Secret settings (`notifications`, `integrations`, `prometheusAuthToken`, `sso`) appear as `{ "field": "notifications", "redacted": true }` with no values; router tokens and members are never recorded.
+
+**Errors**: `403` insufficient permissions, `404` unknown entry or not in the caller's router scope
 
 ---
 
