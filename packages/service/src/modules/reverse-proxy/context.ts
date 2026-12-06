@@ -49,6 +49,9 @@ export interface ProxyContext {
   /** Token the request authenticated with, with its experiment attribution when it has one (ROUT-1121). */
   token?: RequestToken
 
+  /** Turn of this client request (`turnTaskId`), computed once from the request as received; every usage record of a client call carries it. */
+  taskId?: string
+
   // trace
   traceId: string
   /**

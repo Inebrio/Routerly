@@ -1,3 +1,4 @@
+import { cacheTotals } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
 import {
@@ -224,7 +225,7 @@ export const routePreviewTool: McpToolEntry = {
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, the input tokens served from the provider's prompt cache, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
+    "Summarize a router's usage over a trailing window (default 24 hours): call count, cost (USD), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY, windowHours: { type: 'number' }, auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] } },
@@ -255,9 +256,8 @@ export const usageSummaryTool: McpToolEntry = {
       count: scoped.length,
       cost: +scoped.reduce((s, r) => s + (r.cost ?? 0), 0).toFixed(6),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
-      // Subset of inputTokens read from the provider's prompt cache (billed at the cache rate).
-      cachedInputTokens: scoped.reduce((s, r) => s + (r.cachedInputTokens ?? 0), 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
+      ...cacheTotals(scoped),
       byAuxiliary: countAuxiliary(inWindow),
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),

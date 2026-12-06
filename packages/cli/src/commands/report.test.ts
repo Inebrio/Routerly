@@ -80,11 +80,12 @@ describe('report usage', () => {
   it('shows the cached input tokens of each model (ROUT-998)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
-      byModel: { 'openai/gpt-6-luna': { calls: 2, inputTokens: 19770, cachedInputTokens: 7330, outputTokens: 240, cost: 0.0006, errors: 0 } },
+      byModel: { 'openai/gpt-6-luna': { calls: 2, inputTokens: 19770, cachedInputTokens: 7330, cacheCreationInputTokens: null, uncachedInputTokens: 12440, unknownCacheCalls: 0, outputTokens: 240, cost: 0.0006, errors: 0 } },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toMatch(/Input tokens\s*│\s*Cached tokens\s*│\s*Output tokens/);
-    expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*240/);
+    // Reads and writes in their own columns (ROUT-1135): writes not reported read n/a.
+    expect(text).toMatch(/Input tokens\s*│\s*Cache read\s*│\s*Cache write\s*│\s*Output tokens/);
+    expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*n\/a\s*│\s*240/);
   });
 
   it('prints usage table with model breakdown', async () => {
@@ -468,10 +469,10 @@ describe('report calls', () => {
       ],
     });
     const text = stripAnsi((await run('calls')).out.join('\n'));
-    expect(text).toMatch(/In tokens\s*│\s*Cached\s*│\s*Out tokens/);
-    expect(text).toMatch(/9885\s*│\s*7330\s*│\s*120/);
-    // No cache read reported: a measured 0, not a blank.
-    expect(text).toMatch(/400\s*│\s*0\s*│\s*20/);
+    expect(text).toMatch(/In tokens\s*│\s*Cache read\s*│\s*Cache write\s*│\s*Out tokens/);
+    expect(text).toMatch(/9885\s*│\s*7330\s*│\s*n\/a\s*│\s*120/);
+    // No cache field reported: unknown (n/a), never a measured 0 (ROUT-1135).
+    expect(text).toMatch(/400\s*│\s*n\/a\s*│\s*n\/a\s*│\s*20/);
   });
 
   it('prints n/a in the cached column when the provider reported no token count', async () => {
@@ -1417,5 +1418,40 @@ describe('report quota-consumption (ROUT-1062)', () => {
 
   it('the report group also answers to `usage`', () => {
     expect(makeReportCommand().aliases()).toContain('usage');
+  });
+});
+
+// ── prompt cache (ROUT-1135) ─────────────────────────────────────────────────
+
+describe('report: prompt cache', () => {
+  const fixture = {
+    ...usageFixture,
+    summary: { ...usageFixture.summary, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 2 },
+    byModel: {
+      'claude': { calls: 2, inputTokens: 1000, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 0 },
+      'old': { calls: 2, inputTokens: 50, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: null, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 2 },
+    },
+    records: [
+      { timestamp: '2026-01-01T00:00:00Z', routerId: 'proj-abc', modelId: 'claude', inputTokens: 1000, cachedInputTokens: 600, cacheCreationInputTokens: 0, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+      { timestamp: '2026-01-01T00:01:00Z', routerId: 'proj-abc', modelId: 'old', inputTokens: 50, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+    ],
+  };
+  const text = (out: string[]) => out.join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+  const row = (out: string[], model: string) => text(out).split('\n').find(l => l.includes(model))!.split('│').map(c => c.trim()).filter(Boolean);
+
+  it('report usage shows reads, writes and the input not cached, n/a when not measured', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('usage');
+    expect(text(out)).toContain('Cache read');
+    expect(row(out, 'claude').slice(3, 6)).toEqual(['1,000', '600', '300']);
+    expect(row(out, 'old').slice(3, 6)).toEqual(['50', 'n/a', 'n/a']);
+    expect(text(out)).toContain('read: 600  |  written: 300  |  input not cached: 100 (2 calls without cache data not included)');
+  });
+
+  it('report calls keeps a reported 0 apart from n/a', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('calls');
+    expect(row(out, 'claude')).toEqual(expect.arrayContaining(['1000', '600', '0']));
+    expect(row(out, 'old').filter(c => c === 'n/a')).toHaveLength(2);
   });
 });

@@ -83,6 +83,7 @@ export const usageModule: RouterlyModule = defineModule({
             errorMessage: ctx.noModelsError,
             callType: 'completion',
             traceId: ctx.traceId,
+            ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
             token: ctx.token,
           }).catch(() => {})
           return
@@ -105,6 +106,7 @@ export const usageModule: RouterlyModule = defineModule({
           outcome: 'blocked',
           callType: isBudget ? 'completion' : 'guardrail',
           traceId: ctx.traceId,
+          ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
           ...(isBudget ? {} : { guardrailTriggered: blockedBy }),
           blockedBy,
           token: ctx.token,

@@ -1087,8 +1087,7 @@ describe('llmMessages — additional branches', () => {
     expect(successEntry?.details?.tokensPerSec).toBe(0)
   })
 
-  it('emits cachedInputTokens as undefined in messages success when cachedInputTokens is 0 (line 499)', async () => {
-    // Line 499: cachedInputTokens > 0 ? cachedInputTokens : undefined — false branch
+  it('keeps a reported cachedInputTokens of 0 in the messages success entry', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
     // makeMessagesResponse has cache_read_input_tokens: 0 → cachedInputTokens = 0
@@ -1096,7 +1095,7 @@ describe('llmMessages — additional branches', () => {
     const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
     await llmMessages({ messages: [] } as any, makeModel(), ctx)
     const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.cachedInputTokens).toBeUndefined()
+    expect(successEntry?.details?.cachedInputTokens).toBe(0)
   })
 
   it('uses model.cost.cachePerMillion in messages cost calculation when set (line 489)', async () => {

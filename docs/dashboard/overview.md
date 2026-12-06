@@ -59,7 +59,7 @@ Below the summary cards, a strip shows aggregate token counts for the period:
 |--------|-------------|
 | **Input tokens** | Total prompt tokens sent to providers |
 | **Output tokens** | Total completion tokens received |
-| **Cached tokens** | Tokens served from the provider's prompt cache (counted at the reduced cached rate) |
+| **Cache** | Tokens read from the provider's prompt cache, written to it and not cached; `n/a` for a value no call reported, with the number of calls that carry no cache data |
 
 ---
 

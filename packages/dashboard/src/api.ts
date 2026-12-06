@@ -732,7 +732,7 @@ export interface TraceEntry {
 
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
-  inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; cachedInputTokens?: number; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; /** Cache reads and writes; absent = not measured (ROUT-1135). */ cachedInputTokens?: number; cacheCreationInputTokens?: number; uncachedInputTokens?: number; taskId?: string; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   callType?: CallType;
   requestType?: RequestType;
   /** Kind of an accessory request (ROUT-1110); absent = work. */
@@ -767,11 +767,11 @@ export interface UsageRecord {
   toolCalls?: number;
 }
 
-import type { AuxiliaryKind, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
-  summary: {
+  summary: Partial<CacheTotals> & {
     /** USD; null when no successful call in the window has a known cost (ROUT-778). Same for the per-caller costs. */
     totalCost: number | null;
     /** Successful calls with no known price, left out of totalCost. */

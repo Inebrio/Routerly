@@ -389,7 +389,8 @@ describe('openAIChunksToAnthropicSSE', () => {
       { choices: [], usage: { prompt_tokens: 17840, completion_tokens: 4, prompt_tokens_details: { cached_tokens: 100 } } },
     ]), 'msg_1', 'm'))
     const usage = events.find((e) => e.event === 'message_delta')!.data.usage
-    expect(usage).toEqual({ input_tokens: 17840, cache_read_input_tokens: 100, output_tokens: 4 })
+    // The Anthropic shape counts the cached tokens apart from input_tokens.
+    expect(usage).toEqual({ input_tokens: 17740, cache_read_input_tokens: 100, output_tokens: 4 })
   })
 
   it('emits a well-formed empty message when the upstream stream yields nothing', async () => {

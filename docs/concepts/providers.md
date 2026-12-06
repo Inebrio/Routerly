@@ -99,6 +99,23 @@ Models not found in any catalog (local Ollama instances, custom endpoints) do no
 
 ---
 
+## Prompt-cache accounting {#cache-accounting}
+
+Every usage record counts the whole prompt in `inputTokens`. Of those, `cachedInputTokens` were read from the provider's prompt cache and `cacheCreationInputTokens` were written to it; the rest is the input not cached. A field is present, `0` included, only when the provider reported it. An absent field means *not measured*: it is shown as `n/a` and is never counted as `0`.
+
+| Provider | Cache reads | Cache writes | Source of the values |
+|----------|-------------|--------------|----------------------|
+| `anthropic` (API key), `anthropic-oauth` | yes | yes | `cache_read_input_tokens`, `cache_creation_input_tokens`; streaming and non-streaming, on `/v1/messages` and `/v1/chat/completions` |
+| `bedrock` | yes | yes | Converse `cacheReadInputTokens`, `cacheWriteInputTokens`, added to the input count; streaming reads them from the `metadata` event |
+| `openai-oauth` | yes | no | `input_tokens_details.cached_tokens` of the Codex backend |
+| `openai`, `azure-openai` and the other OpenAI-compatible providers (`custom`, `github-copilot`, `mistral`, `xai`, ...) | when reported | no | `prompt_tokens_details.cached_tokens` |
+| `deepseek` | yes | no | `prompt_cache_hit_tokens` (or `prompt_tokens_details.cached_tokens`) |
+| `gemini`, `vertex` | when reported | no | Called through their OpenAI-compatible endpoint: only `prompt_tokens_details.cached_tokens` is read. The native `cachedContentTokenCount` does not reach Routerly |
+| `anthropic-web`, `openai-web` | no | no | No token counts at all |
+| Passthrough routers and the pass-through proxy | no | no | The usage block of the answer is not read |
+
+These shapes are covered by tests against the provider mocks (`tools/provider-mocks`); they have not been checked with a real call to every provider. With streaming on `/v1/chat/completions`, an OpenAI-compatible provider reports usage only when the client asks for it (`stream_options.include_usage`); without it the token counts are estimated and the cache fields are absent.
+
 ## Privacy metadata
 
 A connection can declare whether its plan retains prompts, trains on them and where it processes them, so routers can require it. Routerly assumes nothing from the provider name, aggregators included. See [Concepts: Privacy](./privacy.md).

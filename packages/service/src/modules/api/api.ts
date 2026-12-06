@@ -15,6 +15,8 @@ import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRe
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -157,6 +159,12 @@ async function parseCompactor(raw: unknown): Promise<{ data: CompactorConfig } |
   return { data: cfg };
 }
 
+
+/** A usage record as the API returns it: the input outside the cache is derived here, absent when the cache was not measured (ROUT-1135). */
+function withUncachedInput<T extends Pick<StoredUsageRecord, 'inputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens'>>(r: T): T & { uncachedInputTokens?: number } {
+  const uncached = uncachedInputTokens(r);
+  return uncached === undefined ? r : { ...r, uncachedInputTokens: uncached };
+}
 
 export function listeningAddresses(host: string, port: number): string[] {
   if (host !== '0.0.0.0' && host !== '::' && host !== '') return [`http://${host}:${port}`];
@@ -3140,7 +3148,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const byModel: Record<string, UsageByModelEntry> = {};
     for (const [modelId, { tokens, latencies, records, errors, success }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...tokens, errors, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
+      byModel[modelId] = { ...tokens, ...cacheTotals(records), errors, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -3238,7 +3246,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
@@ -3251,7 +3259,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       byAuxiliary,
       timeline: Object.entries(timeline).sort(([a], [b]) => a.localeCompare(b)).slice(-30),
       // Strip trace from list response to keep payload small
-      records: paged.map(({ trace: _trace, ...r }) => r),
+      records: paged.map(({ trace: _trace, ...r }) => withUncachedInput(r)),
       // Requests still being served: shown above the finished ones, never counted in the totals.
       // Same router/model/caller filters as the records; a pending request has no outcome, type, caller kind or tags yet, so those filters leave it out.
       inFlight: (outcome && outcome !== 'all') || (callType && callType !== 'all') || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 ? [] : listInFlight().filter(f =>
@@ -3305,7 +3313,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // The mirror holds no captured text (ROUT-1005): it is read from disk only for a viewer who may see it.
     const full = req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
     const trace = traceForViewer(req, full.trace, record.id);
-    return reply.send(trace ? { ...full, trace } : full);
+    return reply.send(withUncachedInput(trace ? { ...full, trace } : full));
   });
 
   // ─── GET /api/timeline, /api/timeline/:id (ROUT-563) ──────────────────────

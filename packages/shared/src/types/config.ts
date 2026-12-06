@@ -2364,10 +2364,19 @@ export interface UsageRecord {
   modelId: string;
   inputTokens: number;
   outputTokens: number;
-  /** Input tokens served from prompt cache read (subset of inputTokens, charged at cachePerMillion rate) */
+  /**
+   * Input tokens READ from the provider prompt cache (subset of inputTokens, charged at cachePerMillion rate).
+   * Present, 0 included, when the provider reported it; absent = not measured, never an invented 0 (ROUT-1135).
+   */
   cachedInputTokens?: number;
-  /** Input tokens written to prompt cache (Anthropic only; charged at cacheWritePerMillion rate) */
+  /** Input tokens WRITTEN to the provider prompt cache (subset of inputTokens, charged at cacheWritePerMillion rate). Same presence rule. */
   cacheCreationInputTokens?: number;
+  /**
+   * Turn of a client call: a truncated hash of router, caller token and the conversation up to the last
+   * user message with new input, so every round of a tool loop carries the same value. No text is stored.
+   * Absent on internal calls, on requests without a message history and on records written before 0.6.2.
+   */
+  taskId?: string;
   /** True when the provider reported no token counts (web providers): the two token fields are 0 only as a placeholder, show "n/a" (ROUT-663). */
   tokensUnknown?: true;
   /** Cost in USD. Null when no ModelConfig was resolved to price against (e.g. Passthrough traffic). */
@@ -2490,9 +2499,14 @@ export interface UsageByModelEntry {
   calls: number;
   inputTokens: number;
   outputTokens: number;
-  cachedInputTokens: number;
-  /** Input tokens written to the prompt cache, part of `inputTokens` (ROUT-1062). */
-  cacheCreationInputTokens?: number;
+  /** Cache reads over the model's calls. Null when none of them reported it (ROUT-1135). */
+  cachedInputTokens: number | null;
+  /** Cache writes. Null when no call reported them. */
+  cacheCreationInputTokens: number | null;
+  /** Input tokens outside the cache, over the calls that reported cache data. */
+  uncachedInputTokens: number | null;
+  /** Answered calls with no cache data: the three cache sums leave them out. */
+  unknownCacheCalls: number;
   /** Calls whose provider reported no token counts (ROUT-663): the token sums above leave them out, they are not zero. */
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */

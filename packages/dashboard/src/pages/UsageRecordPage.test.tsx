@@ -140,25 +140,27 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    // input, cached, output, total, cost, speed: one word for the same cause on the page.
-    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(6);
+    // input, output, total, cost, speed and the three cache values (none measured): one word on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(8);
     expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
   });
 
-  it('shows the input tokens read from the prompt cache (ROUT-998)', async () => {
+  it('shows the input tokens read from the prompt cache (ROUT-998, ROUT-1135)', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    const label = screen.getByText(/^(Cache read tokens|usage\.record\.fields\.cacheRead)$/);
     expect(label.parentElement?.textContent).toContain((7330).toLocaleString());
   });
 
-  it('shows 0 cached tokens when the provider served none from cache', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord());
+  it('shows 0 cache reads when the provider reported 0, n/a when it reported nothing (ROUT-1135)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ cachedInputTokens: 0 }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
-    expect(label.parentElement?.textContent).toContain('0');
+    const read = screen.getByText(/^(Cache read tokens|usage\.record\.fields\.cacheRead)$/);
+    expect(read.parentElement?.textContent).toContain('0');
+    const write = screen.getByText(/^(Cache write tokens|usage\.record\.fields\.cacheWrite)$/);
+    expect(write.parentElement?.textContent).toMatch(/n\/a|tokensUnknown/);
   });
 
   it('shows router name when router matches routerId', async () => {

@@ -280,6 +280,10 @@ export type {
   RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
 } from './types/usage.js';
 
+// Prompt-cache accounting of usage records (ROUT-1135)
+export { hasCacheData, uncachedInputTokens, cacheTotals, mergeCacheTotals, emptyCacheTotals } from './types/cache-usage.js';
+export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
+
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {

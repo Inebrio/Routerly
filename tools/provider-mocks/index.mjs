@@ -5,7 +5,8 @@
  * One HTTP server, path-routed, imitating the upstream endpoints Routerly's adapters call:
  *   claude.ai (anthropic-web), chatgpt.com (openai-web), Azure OpenAI, AWS Bedrock Converse, Vertex AI (OpenAI-compatible),
  *   Ollama Cloud (`/v1/chat/completions`, `/api/embed`, ROUT-649), Anthropic Messages (`/v1/messages`, API key and
- *   OAuth token) and the Codex backend of openai-oauth (`/backend-api/codex/responses`) (ROUT-948).
+ *   OAuth token) and the Codex backend of openai-oauth (`/backend-api/codex/responses`) (ROUT-948),
+ *   with their cache fields (ROUT-1135).
  * Point a connection at it with `--endpoint http://127.0.0.1:4010` and a credential starting with `mock-`
  * (Ollama Cloud: `--endpoint http://127.0.0.1:4010/v1`, the endpoint its default ends with).
  * openai-oauth takes a static token shaped like a JWT: `--credentials-json '{"oauthPlain":"mock-ok.mock.jwt"}'`.
@@ -119,6 +120,10 @@ function eventFrame(eventType, payload) {
  * exactly that usage, so tests can place a call above or below a tier; any other name gets 7 in / 5 out.
  */
 function chatUsage(name) {
+  // `cache-deepseek` (ROUT-1135): DeepSeek's cache fields, no `prompt_tokens_details`.
+  if (String(name ?? '').includes('cache-deepseek')) {
+    return { prompt_tokens: 1000, completion_tokens: 5, total_tokens: 1005, prompt_cache_hit_tokens: 600, prompt_cache_miss_tokens: 400 };
+  }
   const u = /usage-(\d+)(?:-(\d+))?/.exec(String(name ?? ''));
   if (!u) return { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 };
   const prompt = Number(u[1]);
@@ -272,6 +277,11 @@ function vertex(req, res, url, body) {
   openAIChat(res, body, m, body?.model ?? 'google/gemini-mock');
 }
 
+/** A Bedrock model id with `cache` reads 600 and writes 300 tokens, reported apart from `inputTokens`. */
+const bedrockUsage = (id) => (decodeURIComponent(id).includes('cache')
+  ? { inputTokens: 100, outputTokens: 5, totalTokens: 1005, cacheReadInputTokens: 600, cacheWriteInputTokens: 300 }
+  : { inputTokens: 7, outputTokens: 5, totalTokens: 12 });
+
 function bedrock(req, res, url, body) {
   const route = /^\/model\/([^/]+)\/(converse|converse-stream)$/.exec(url.pathname);
   if (req.method !== 'POST' || !route) return json(res, 404, { message: 'Not found (provider-mock)' });
@@ -286,7 +296,7 @@ function bedrock(req, res, url, body) {
   if (route[2] === 'converse') {
     return json(res, 200, {
       output: { message: { role: 'assistant', content: [{ text: TEXT }] } },
-      stopReason: 'end_turn', usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 },
+      stopReason: 'end_turn', usage: bedrockUsage(route[1]), metrics: { latencyMs: 12 },
     });
   }
   res.writeHead(200, { 'content-type': 'application/vnd.amazon.eventstream', 'x-amzn-requestid': randomUUID() });
@@ -300,7 +310,7 @@ function bedrock(req, res, url, body) {
   for (const t of REPLY.slice(1)) res.write(eventFrame('contentBlockDelta', { contentBlockIndex: 0, delta: { text: t } }));
   res.write(eventFrame('contentBlockStop', { contentBlockIndex: 0 }));
   res.write(eventFrame('messageStop', { stopReason: 'end_turn' }));
-  res.end(eventFrame('metadata', { usage: { inputTokens: 7, outputTokens: 5, totalTokens: 12 }, metrics: { latencyMs: 12 } }));
+  res.end(eventFrame('metadata', { usage: bedrockUsage(route[1]), metrics: { latencyMs: 12 } }));
 }
 
 // ── Anthropic Messages and Codex (openai-oauth) ───────────────────────────
@@ -336,6 +346,18 @@ function cacheAnswer(body, promptCache) {
   };
 }
 
+/**
+ * Usage of a plain Anthropic answer (ROUT-1135): a model whose name holds `cache` reports 100 tokens outside the
+ * cache plus, by name, `cache-zero` 0 reads and 0 writes, `cache-none` no cache field, otherwise 600 reads and 300 writes.
+ * Any other model: 7 input tokens, no cache field.
+ */
+function fixedCacheUsage(model) {
+  if (!model.includes('cache')) return { input_tokens: 7 };
+  if (model.includes('cache-none')) return { input_tokens: 100 };
+  if (model.includes('cache-zero')) return { input_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  return { input_tokens: 100, cache_read_input_tokens: 600, cache_creation_input_tokens: 300 };
+}
+
 function anthropicMessages(req, res, body, promptCache) {
   const cred = String(req.headers['x-api-key'] ?? '') || bearer(req);
   const m = mode(cred);
@@ -359,13 +381,14 @@ function anthropicMessages(req, res, body, promptCache) {
     send('message_stop', {});
     return res.end();
   }
+  const usage = fixedCacheUsage(String(message.model));
   if (!body?.stream) {
-    return json(res, 200, { ...message, content: [{ type: 'text', text: TEXT }], stop_reason: 'end_turn', usage: { input_tokens: 7, output_tokens: 5 } });
+    return json(res, 200, { ...message, content: [{ type: 'text', text: TEXT }], stop_reason: 'end_turn', usage: { ...usage, output_tokens: 5 } });
   }
   sseStart(res);
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const delta = (text) => ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text } });
-  res.write(ev('message_start', { message: { ...message, content: [], stop_reason: null, usage: { input_tokens: 7, output_tokens: 1 } } }));
+  res.write(ev('message_start', { message: { ...message, content: [], stop_reason: null, usage: { ...usage, output_tokens: 1 } } }));
   res.write(ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }));
   res.write(delta(REPLY[0]));
   if (m === 'cut') return cut(res);
@@ -375,8 +398,11 @@ function anthropicMessages(req, res, body, promptCache) {
   res.end(ev('message_stop', {}));
 }
 
-/** The Responses stream of the Codex backend: it only streams, whatever the client asked of Routerly. */
-function codexResponses(req, res) {
+/**
+ * The Responses stream of the Codex backend: it only streams, whatever the client asked of Routerly.
+ * A model whose name holds `cache` reports 1000 input tokens, 600 of them cached (ROUT-1135).
+ */
+function codexResponses(req, res, body) {
   const m = mode(bearer(req));
   if (m !== 'ok' && m !== 'cut') return openAIError(res, m === 'refusal' || m === 'refusal-late' ? 'refuse' : m);
   sseStart(res);
@@ -386,7 +412,10 @@ function codexResponses(req, res) {
   res.write(delta(REPLY[0]));
   if (m === 'cut') return cut(res);
   for (const t of REPLY.slice(1)) res.write(delta(t));
-  res.end(ev('response.completed', { response: { usage: { input_tokens: 7, output_tokens: 5 } } }));
+  const usage = String(body?.model ?? '').includes('cache')
+    ? { input_tokens: 1000, input_tokens_details: { cached_tokens: 600 }, output_tokens: 5 }
+    : { input_tokens: 7, output_tokens: 5 };
+  res.end(ev('response.completed', { response: { usage } }));
 }
 
 // ── GitHub Copilot ────────────────────────────────────────────────────────
@@ -489,7 +518,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
       if (req.method === 'POST' && p === '/v1/messages') return anthropicMessages(req, res, body, promptCache);
-      if (req.method === 'POST' && p === '/backend-api/codex/responses') return codexResponses(req, res);
+      if (req.method === 'POST' && p === '/backend-api/codex/responses') return codexResponses(req, res, body);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);

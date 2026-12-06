@@ -1,3 +1,4 @@
+import { mergeCacheTotals } from '@routerly/shared';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -348,7 +349,7 @@ export function UsagePage() {
     return {
       input: rows.reduce((sum, v) => sum + (v.inputTokens ?? 0), 0),
       output: rows.reduce((sum, v) => sum + (v.outputTokens ?? 0), 0),
-      cached: rows.reduce((sum, v) => sum + (v.cachedInputTokens ?? 0), 0),
+      cache: mergeCacheTotals(rows),
       unknownCalls: stats?.summary.unknownTokenCalls ?? 0,
     };
   }, [stats]);
@@ -636,7 +637,7 @@ export function UsagePage() {
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
               <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
-              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cachedTokens={tokenTotals.cached} unknownCalls={tokenTotals.unknownCalls}
+              <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cache={tokenTotals.cache} unknownCalls={tokenTotals.unknownCalls}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">
                 <div className="stat-label">{t('usage.page.stats.totalCalls')}</div>
