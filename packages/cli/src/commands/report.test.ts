@@ -1468,3 +1468,27 @@ describe('report: prompt cache', () => {
     expect(row(out, 'old').filter(c => c === 'n/a')).toHaveLength(2);
   });
 });
+
+describe('report call (ROUT-1103)', () => {
+  const summary = {
+    recordId: 'r1', callType: 'completion',
+    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null }, stream: true },
+    decision: { servedModel: 'm1', changed: false, reason: 'single_candidate', attempts: 1 },
+    response: { outcome: 'success', outputTokens: 7, providerMs: 120, routingMs: null, modelId: 'm1' },
+    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 } },
+  };
+  it('prints the summary computed by the service, with the id URL-encoded', async () => {
+    mockApi.mockResolvedValue({ summary });
+    const { out } = await run('call', 'a/b');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/a%2Fb');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('Model asked: automatic');
+    expect(text).toContain('reason: single_candidate');
+    expect(text).toContain('Subscription: paid by quota');
+  });
+  it('--json prints the summary as the service sent it', async () => {
+    mockApi.mockResolvedValue({ summary });
+    const { out } = await run('call', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual(summary);
+  });
+});

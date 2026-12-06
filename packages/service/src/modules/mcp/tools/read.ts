@@ -24,6 +24,7 @@ import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
+import { buildCallSummary } from '../../usage/call-summary.js'
 import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
@@ -261,6 +262,39 @@ export const usageSummaryTool: McpToolEntry = {
       byAuxiliary: countAuxiliary(inWindow),
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),
+    })
+  },
+}
+
+/**
+ * get_call (ROUT-1103): the summary of one call, by record id or trace id. The same CallSummary as GET /api/usage/:id,
+ * with the essential record fields and no prompt, response or trace content. Limited to the token's routers: a call of
+ * another router is reported as not found.
+ */
+export const getCallTool: McpToolEntry = {
+  name: 'get_call',
+  description:
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx) {
+    const { id } = (input ?? {}) as { id?: string }
+    if (typeof id !== 'string' || id === '') return errorResult('id is required')
+    const reachable = new Set(authCtx.routers.map((r) => r.id))
+    const records = (await readUsageRecords()).filter((r) => reachable.has(r.routerId))
+    const record = records.find((r) => r.id === id) ?? records.find((r) => r.traceId === id)
+    if (!record) return errorResult(`Call not found: ${id}`)
+    const { id: recordId, timestamp, routerId, modelId, callType, outcome, traceId } = record
+    return jsonResult({
+      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}) },
+      summary: buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled()),
     })
   },
 }

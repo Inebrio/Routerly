@@ -2836,6 +2836,17 @@ Requires `report:read`. Returns the full usage record, with `uncachedInputTokens
 
 `:id` is matched against the record id first, then against its `traceId`. That second lookup is what makes a notification carrying only a trace id link straight to the request that produced it.
 
+The response adds `summary` (ROUT-1103), computed by the service on every read from the record, its trace and the records with the same `traceId`; it is never stored, and it carries codes and numbers, not sentences. An unknown value is absent or `null`, never `0`. It has no prompt or response text, whoever reads it (`trace:read` changes only the `trace` entries). Records written before 0.6.2 return a summary with the unknown values empty.
+
+| Section | Content |
+|---|---|
+| `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, a different measure from `inputTokens`, never to be subtracted from it); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
+| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped` |
+| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs`, `ttftMs`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId` |
+| `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
+
+A record that is not a client call (`callType` routing, guardrail, judge, compaction, rewrite) has `purpose` and `parent` (`traceId`, `recordId`) instead of `request` and `decision`, and describes only that call. The same summary is returned by the MCP tool `get_call` and printed by `routerly report call`.
+
 The captured prompt and answer text of the trace leaves only for a holder of `trace:read`, and each view is audited (`trace:content-view`). `?includeContent=false` asks for the trace without the text even for such a caller: nothing is read from disk and nothing is audited. Absent or `true`, the behaviour is unchanged. The MCP tool [`get_request`](../concepts/mcp.md#read-tools) always sends it explicitly.
 
 **Errors**: `404` record not found · `403` missing `report:read`

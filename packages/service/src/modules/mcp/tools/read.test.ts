@@ -33,6 +33,7 @@ import {
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
   modelHealthTool,
@@ -787,5 +788,33 @@ describe('getRouterTool (ROUT-1075)', () => {
     const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }), noApi)
     expect(several.isError).toBe(true)
     expect(several.content[0]!.text).toContain('routerId is required')
+  })
+})
+
+describe('getCallTool (ROUT-1103)', () => {
+  beforeEach(() => mockReadUsageRecords.mockReset())
+  const call = { id: 'c1', routerId: 'proj-1', timestamp: new Date().toISOString(), modelId: 'm', inputTokens: 10, outputTokens: 1, cost: 0.1, latencyMs: 5, outcome: 'success', traceId: 't1', trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, toolCount: 0 }, content: { prompt: 'SECRET-PROMPT' } }] }
+  const run = async (input: object) => getCallTool.handler(input, authCtx, noApi)
+
+  it('is a read tool needing report:read and the usage tracker', () => {
+    expect([getCallTool.name, getCallTool.scope, getCallTool.permission, getCallTool.requires.key]).toEqual(['get_call', 'read', 'report:read', 'usage.tracker'])
+  })
+
+  it('returns the essential record and the summary, by record id or trace id, with no content', async () => {
+    mockReadUsageRecords.mockResolvedValue([call] as never)
+    for (const id of ['c1', 't1']) {
+      const out = JSON.parse((await run({ id })).content[0]!.text)
+      expect(out.record).toMatchObject({ id: 'c1', routerId: 'proj-1', callType: 'completion' })
+      expect(out.summary).toMatchObject({ recordId: 'c1', request: { messages: 1 } })
+      expect(JSON.stringify(out)).not.toContain('SECRET-PROMPT')
+      expect(out).not.toHaveProperty('trace')
+    }
+  })
+
+  it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
+    expect((await run({ id: 'c1' })).isError).toBe(true)
+    expect((await run({ id: 'zzz' })).isError).toBe(true)
+    expect((await run({})).isError).toBe(true)
   })
 })
