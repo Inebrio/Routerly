@@ -365,7 +365,7 @@ Examples:
           }
         }
         const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
-        printRoutingWarnings(saved.routingWarnings, 'stderr');
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Routing updated for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -461,7 +461,7 @@ Examples:
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
-        printRoutingWarnings(saved.routingWarnings, 'stderr');
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" enabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -491,7 +491,7 @@ Examples:
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
-        printRoutingWarnings(saved.routingWarnings, 'stderr');
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" disabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -525,7 +525,7 @@ Examples:
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies: reordered,
         });
-        printRoutingWarnings(saved.routingWarnings, 'stderr');
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policies reordered for "${router.name}".`));
         reordered.forEach((p, i) => console.log(chalk.gray(`  ${i + 1}. ${p.type} (${p.enabled ? 'enabled' : 'disabled'})`)));
       } catch (err) {
@@ -2463,7 +2463,7 @@ Units:    second | minute | hour | day | week | month
 
         const router = await api<RouterConfig & { token: string }>('POST', '/api/routers', body);
 
-        printRoutingWarnings(router.routingWarnings, 'stderr');
+        printRoutingWarnings(router?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${opts.name}" created.`));
         console.log(chalk.gray(`  ID: ${router.id}`));
         if ((router.kind ?? 'router') !== 'router') {
@@ -2665,7 +2665,7 @@ Units:    second | minute | hour | day | week | month
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
-        printRoutingWarnings(saved.routingWarnings, 'stderr');
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
         const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
         if (editWarn) console.log(chalk.yellow(editWarn));

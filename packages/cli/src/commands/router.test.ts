@@ -1690,6 +1690,22 @@ describe('routing show', () => {
     expect(out).toContain('health');
   });
 
+  it('prints routing warnings in routing show and carries them in --json (ROUT-1113)', async () => {
+    const w = { code: 'targets_single_subscription', providerId: 'p', connectionId: 'c', targetModelIds: ['t1'], suggestedModelIds: ['r1'] };
+    mockApi.mockResolvedValue([{ ...baseRouter, routingWarnings: [w] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
+    expect(lines.join('\n')).toContain('Suggested reserve: r1.');
+    lines.length = 0;
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api', '--json']);
+    expect(JSON.parse(lines.join('\n')).routingWarnings).toEqual([w]);
+    lines.length = 0;
+    mockApi.mockResolvedValue([baseRouter]);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('warning:');
+  });
+
   it('shows no-policies state', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     const lines: string[] = [];

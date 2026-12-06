@@ -391,7 +391,7 @@ Examples:
         });
         // ROUT-923/924: a bound profile saved on a switched-off router acts only once the switch is on. --none applies nothing, so no warning.
         if (!opts.none && kind !== 'routing') warnIfFeatureOff(router, kind === 'security' ? 'security' : 'optimizers');
-        printRoutingWarnings(result.routingWarnings, 'stderr');
+        printRoutingWarnings(result?.routingWarnings, 'stderr');
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;
