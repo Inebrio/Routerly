@@ -1150,6 +1150,11 @@ describe('report timeline', () => {
     expect(JSON.parse(out.join('\n')).id).toBe('trace-1');
   });
 
+  it('names the reserve routing model that made a routing call', async () => {
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map((e: any) => ({ ...e, routingReserve: 2 })) });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
+  });
+
   it('says when the client disconnected, in the list and in the detail', async () => {
     const cut = { ...timelineGroup, clientAborted: true, events: timelineGroup.events.map((e: any) => ({ ...e, clientAborted: true })) };
     mockApi.mockResolvedValue({ groups: [cut], totals: { groups: 1, events: 1, cost: 0.01, eventsByKind: {} }, pagination: { page: 1, pageSize: 20, totalRecords: 1, totalPages: 1 } });

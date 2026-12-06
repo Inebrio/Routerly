@@ -1745,6 +1745,14 @@ describe('routing update', () => {
     expect(putCall![2]).toMatchObject({ autoRouting: true, routingModelId: 'gpt-4' });
   });
 
+  it('writes reserves and timeout on the llm policy of the router, not on its default', async () => {
+    const policy = { id: 'p1', type: 'llm', enabled: true, config: { routingModelId: 'm' } };
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, policies: [policy] }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--fallback-models', 'a,b', '--routing-timeout-ms', '3000']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT');
+    expect(putCall![2]).toMatchObject({ policies: [{ type: 'llm', config: { routingModelId: 'm', fallbackModelIds: ['a', 'b'], timeoutMs: 3000 } }] });
+  });
+
   it('disables auto-routing', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, autoRouting: true }]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--no-auto-routing']);
