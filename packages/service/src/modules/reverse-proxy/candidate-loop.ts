@@ -14,7 +14,8 @@ import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { UPSTREAM_PASSTHROUGH_STATUS } from '../../lib/protocol-errors.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
-import type { FallbackStrategyType } from '@routerly/shared';
+import { timedBlock } from '../resilience/routing.js';
+import type { FallbackStrategyType, ModelConfig } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
 import { drawsOnQuota } from './fallback-used.js';
 
@@ -65,6 +66,8 @@ export interface RunCandidateLoopOptions {
   strategy?: FallbackStrategyType;
   /** Health gate for `retry-after-cooldown`, evaluated after the wait: false = go to the next candidate instead. */
   canRetry?: (candidate: unknown) => boolean;
+  /** A cooldown or lockout started during the request: once something was already tried, a blocked candidate is skipped without a call (ROUT-999). */
+  isBlocked?: (candidate: unknown) => boolean;
   /** Called, and awaited, on every failed attempt with what the strategy decided (traced by the lanes). */
   onFallback?: (event: FallbackEvent<unknown>) => unknown;
 }
@@ -87,8 +90,14 @@ export async function runCandidateLoop<T>(
   const ordered = options?.presorted ? candidates : [...candidates].sort((a, b) => weightOf(b) - weightOf(a));
   const strategy = options?.strategy ?? 'next-best';
   let retries = 0;
+  let attempted = false;
   for (const [index, candidate] of ordered.entries()) {
     for (;;) {
+      if (attempted && options?.isBlocked?.(candidate)) {
+        await options.onFallback?.({ strategy, action: index < ordered.length - 1 ? 'next' : 'exhausted', candidate, reason: 'cooldown' });
+        break;
+      }
+      attempted = true;
       const outcome = await attempt(candidate);
       if (outcome === true) return;
       if (outcome === 'skip') break;
@@ -164,8 +173,13 @@ export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ i
       if (!store || !model) return true;
       return Object.values(resilienceKeys(model)).every((key) => store.isAvailable(key));
     },
+    isBlocked: (candidate) => {
+      const model = models.find((m) => m.id === (candidate as { model?: string }).model);
+      return model !== undefined && timedBlock(getResilienceStore(), model as ModelConfig) !== undefined;
+    },
     onFallback: async (e) => {
-      const modelId = ctx.attempt?.model.id;
+      // A cooldown skip reports the skipped candidate; a failed attempt reports the one that failed.
+      const modelId = e.reason === 'cooldown' ? (e.candidate as { model?: string }).model : ctx.attempt?.model.id;
       const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
       const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
       const quota = next ? { quotaModel: await drawsOnQuota(ctx, next) } : {};
