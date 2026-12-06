@@ -46,7 +46,7 @@ const kindError = (message: string, code?: KindError['code']): { error: KindErro
  */
 export function resolveModelKind(input: {
   kind: unknown;
-  declared?: { embedding?: boolean; decision?: boolean } | null | undefined;
+  declared?: { embedding?: boolean | undefined; decision?: boolean | undefined } | null | undefined;
   base: ModelCapabilities | undefined;
   upstreamId: string;
   provider: string | undefined;

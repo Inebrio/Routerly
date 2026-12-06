@@ -35,12 +35,14 @@ export function kindFromId(id: string): ModelKind | undefined {
   return undefined;
 }
 
+type KindFlags = { embedding?: boolean | undefined; decision?: boolean | undefined };
+
 /**
  * Kind of a model. Sources in order: catalog capabilities, provider metadata (`methods`, e.g. Gemini
  * `supportedGenerationMethods`), family rules on the id. No source: `unknown`. A declared `embedding: false`
  * is the operator's choice (ROUT-1106): no other source turns the model into an embedding model.
  */
-export function modelKind(m: { id: string; capabilities?: { embedding?: boolean; decision?: boolean } | null | undefined; methods?: string[] | undefined }): ModelKind {
+export function modelKind(m: { id: string; capabilities?: KindFlags | null | undefined; methods?: string[] | undefined }): ModelKind {
   if (m.capabilities?.decision === true) return 'decision';
   if (m.capabilities?.embedding === true) return 'embedding';
   const k = kindFromSources(m.id, m.methods);
@@ -61,7 +63,15 @@ function kindFromSources(id: string, methods: string[] | undefined): ModelKind {
 export const SELECTABLE_KINDS = ['chat', 'embedding', 'decision'] as const;
 export type SelectableKind = (typeof SELECTABLE_KINDS)[number];
 
-type KindFlags = { embedding?: boolean; decision?: boolean };
+
+/**
+ * The kind a configured model is served as, the `kind` every surface answers (ROUT-1106): decision, embedding, or
+ * chat for any other kind (routing treats `unknown` as chat; a kind no router serves is marked by the model status).
+ */
+export function servingKind(m: { id: string; capabilities?: KindFlags | null | undefined; methods?: string[] | undefined }): SelectableKind {
+  const k = modelKind(m);
+  return k === 'decision' || k === 'embedding' ? k : 'chat';
+}
 
 /** True when declared capabilities say the opposite of the kind (e.g. `kind: chat` with `embedding: true`). */
 export function kindConflict(kind: SelectableKind, declared: KindFlags | null | undefined): boolean {

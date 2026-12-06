@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { modelKind, suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
+import { servingKind, suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -404,7 +404,7 @@ const instanceSchema = z.object({
 const instancePatchSchema = instanceSchema.partial();
 
 /** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
-const withKindField = (i: ModelInstance) => ({ ...i, kind: modelKind({ id: i.upstreamModelId || i.id, capabilities: i.capabilities }) });
+const withKindField = (i: ModelInstance) => ({ ...i, kind: servingKind({ id: i.upstreamModelId || i.id, capabilities: i.capabilities }) });
 
 export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════

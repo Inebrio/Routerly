@@ -1,4 +1,4 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
@@ -86,7 +86,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
     local: provider === 'ollama',
     // `kind` is the one answer (ROUT-1106); `embedding` and `decision` stay for older clients.
-    kind: modelKind(m),
+    kind: servingKind(m),
     embedding: m.capabilities?.embedding === true,
     decision: isDecisionModel(m),
   };

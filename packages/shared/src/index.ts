@@ -328,7 +328,7 @@ export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
 export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';
-export { MODEL_KINDS, MODEL_TEST_CODES, SELECTABLE_KINDS, isUsableKind, kindFromId, modelKind, kindConflict, capabilitiesForKind, classifyById } from './types/model-kind.js';
+export { MODEL_KINDS, MODEL_TEST_CODES, SELECTABLE_KINDS, isUsableKind, kindFromId, modelKind, servingKind, kindConflict, capabilitiesForKind, classifyById } from './types/model-kind.js';
 export type { ModelKind, ModelTestCode, ModelTestResult, SelectableKind } from './types/model-kind.js';
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';

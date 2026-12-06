@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capabilitiesForKind, classifyById, kindConflict, modelKind } from './model-kind.js';
+import { capabilitiesForKind, classifyById, kindConflict, modelKind, servingKind } from './model-kind.js';
 import { isEmbeddingModel, type ModelCapabilities } from './config.js';
 
 const caps = (c: ModelCapabilities): ModelCapabilities => c;
@@ -78,5 +78,14 @@ describe('classifyById', () => {
     expect(classifyById({ decision: true }, 'text-embedding-3-small')).toEqual({ decision: true });
     expect(classifyById(undefined, 'gpt-4o')).toBeUndefined();
     expect(classifyById(caps({ tools: true }), 'gpt-4o')).toEqual({ tools: true });
+  });
+});
+
+describe('servingKind', () => {
+  it('answers chat for every kind that is not decision or embedding', () => {
+    expect(servingKind({ id: 'my-model' })).toBe('chat');
+    expect(servingKind({ id: 'gpt-4o' })).toBe('chat');
+    expect(servingKind({ id: 'text-embedding-3-small' })).toBe('embedding');
+    expect(servingKind({ id: 'x', capabilities: { decision: true } })).toBe('decision');
   });
 });

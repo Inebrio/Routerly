@@ -18,7 +18,7 @@ export async function migrateModelKind(): Promise<{ changed: string[]; usages: M
   const changed: string[] = [];
   const migrated = instances.map((i) => {
     const caps = classifyById(i.capabilities, i.upstreamModelId || i.id);
-    if (caps === i.capabilities) return i;
+    if (!caps || caps === i.capabilities) return i;
     changed.push(i.id);
     return { ...i, capabilities: caps };
   });
