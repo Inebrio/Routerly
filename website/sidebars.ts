@@ -192,6 +192,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Contributing',
       items: [
+        'contributing/cache-bench',
         'contributing/releasing',
         'contributing/secret-scanning',
       ],

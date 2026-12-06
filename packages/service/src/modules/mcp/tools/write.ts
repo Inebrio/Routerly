@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import type { RouterToken } from '@routerly/shared'
+import type { ProviderConnection, RouterConfig, RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
-import { updateConfig } from '../../config/loader.js'
+import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
-import { errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+import { connectionView } from './connection-view.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
 /**
  * create_router_token: mint a new router token on an accessible router and
@@ -126,5 +127,242 @@ export const toggleModelTool: McpToolEntry = {
     if (error) return errorResult(error)
 
     return jsonResult({ modelId, enabled })
+  },
+}
+
+/**
+ * reorder_router_models: set the routing order of a router's target models
+ * (ROUT-1116, the twin of `router model reorder` in the CLI). `modelIds` must be
+ * an exact permutation of the router's models, the pass-through entry included;
+ * anything else is refused with nothing written. The whole rows are kept (enabled,
+ * limits, prompt), only their order changes.
+ */
+export const reorderRouterModelsTool: McpToolEntry = {
+  name: 'reorder_router_models',
+  description:
+    "Set the routing order of a router's target models. modelIds must list every model of the router exactly once (the pass-through entry included); the order is kept as given. Each model keeps its prompt, enabled flag and limits. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      modelIds: { type: 'array', items: { type: 'string' } },
+    },
+    required: ['modelIds'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx) {
+    const { routerId, modelIds } = (input ?? {}) as { routerId?: string; modelIds?: unknown }
+    if (!Array.isArray(modelIds) || !modelIds.every((id) => typeof id === 'string')) {
+      return errorResult('modelIds must be an array of model ids')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    let error: string | undefined
+    let ordered: { modelId: string; prompt?: string }[] = []
+    await updateConfig('routers', (routers) => {
+      const index = routers.findIndex((p) => p.id === resolved.router.id)
+      if (index === -1) {
+        error = 'Router not found'
+        return routers
+      }
+      const router = routers[index]!
+      const current = router.models ?? []
+      const wanted = modelIds as string[]
+      const unknown = wanted.filter((id) => !current.some((m) => m.modelId === id))
+      const repeated = [...new Set(wanted.filter((id, i) => wanted.indexOf(id) !== i))]
+      const missing = current.map((m) => m.modelId).filter((id) => !wanted.includes(id))
+      if (unknown.length || repeated.length || missing.length) {
+        const parts: string[] = []
+        if (unknown.length) parts.push(`not in the router: ${unknown.join(', ')}`)
+        if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`)
+        if (missing.length) parts.push(`missing: ${missing.join(', ')}`)
+        error = `modelIds must list every model of the router exactly once (${parts.join('; ')}). Nothing was changed.`
+        return routers
+      }
+      // Whole rows move; only their order changes.
+      const rows = wanted.map((id) => current.find((m) => m.modelId === id)!)
+      ordered = rows.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) }))
+      const next = [...routers]
+      next[index] = { ...router, models: rows }
+      return next
+    })
+    if (error) return errorResult(error)
+
+    return jsonResult({ routerId: resolved.router.id, models: ordered })
+  },
+}
+
+/**
+ * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the same write as
+ * PUT /api/routers/:id. Only kind `router` routes models, so other kinds are refused. Absent stays absent
+ * until somebody writes it; this tool always writes a boolean.
+ */
+export const setRouterQuotaLastResortTool: McpToolEntry = {
+  name: 'set_router_quota_last_resort',
+  description:
+    "Set whether a router sends quota-based models (subscriptions, declared quota windows) last. Only routers of kind router. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' } },
+    required: ['enabled'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx) {
+    const { routerId, enabled } = (input ?? {}) as { routerId?: string; enabled?: unknown }
+    if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    let error: string | undefined
+    await updateConfig('routers', (routers) => {
+      const index = routers.findIndex((p) => p.id === resolved.router.id)
+      if (index === -1) {
+        error = 'Router not found'
+        return routers
+      }
+      const router = routers[index]!
+      if ((router.kind ?? 'router') !== 'router') {
+        error = 'quotaLastResort only applies to routers of kind router'
+        return routers
+      }
+      const next = [...routers]
+      next[index] = { ...router, quotaLastResort: enabled }
+      return next
+    })
+    if (error) return errorResult(error)
+
+    return jsonResult({ routerId: resolved.router.id, quotaLastResort: enabled })
+  },
+}
+
+/**
+ * set_connection_quota_cost: sets or clears a connection's `quotaCost` (ROUT-1061) through
+ * PATCH /api/connections/:id, so validation, permission and audit are the route's own.
+ */
+export const setConnectionQuotaCostTool: McpToolEntry = {
+  name: 'set_connection_quota_cost',
+  description:
+    "Set the equivalent price (USD per 1M tokens) the cheapest and decision routing policies read for the quota models of a provider connection, or remove it with clear: true (back to the public price of each model). Give both inputPerMillion and outputPerMillion; 0 and 0 makes the cheapest policy treat them as free. It never changes recorded costs or budgets. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      inputPerMillion: { type: 'number', minimum: 0 },
+      outputPerMillion: { type: 'number', minimum: 0 },
+      clear: { type: 'boolean' },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { connection, inputPerMillion, outputPerMillion, clear } = (input ?? {}) as {
+      connection?: unknown; inputPerMillion?: unknown; outputPerMillion?: unknown; clear?: unknown
+    }
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const priced = inputPerMillion !== undefined || outputPerMillion !== undefined
+    if (clear === true ? priced : !priced) {
+      return errorResult('Give inputPerMillion and outputPerMillion, or clear: true to remove the equivalent price. Nothing was changed.')
+    }
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quotaCost: clear === true ? null : { inputPerMillion, outputPerMillion } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
+/**
+ * set_router_quota_consumption_alert: sets, switches or removes a router's `quotaConsumptionAlert`
+ * (ROUT-1062) through PUT /api/routers/:id, so validation, permission and audit are the route's own.
+ */
+export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
+  name: 'set_router_quota_consumption_alert',
+  description:
+    "Set the hourly token alert of a router on its quota models: enabled and tokensPerHour (input + output tokens of one UTC hour), or clear: true to remove it. A value not given keeps the saved one; enabling needs a threshold, given or saved. Only routers of kind router. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      enabled: { type: 'boolean' },
+      tokensPerHour: { type: 'integer', minimum: 1 },
+      clear: { type: 'boolean' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, enabled, tokensPerHour, clear } = (input ?? {}) as {
+      routerId?: string; enabled?: unknown; tokensPerHour?: unknown; clear?: unknown
+    }
+    const given = enabled !== undefined || tokensPerHour !== undefined
+    if (clear === true ? given : !given) {
+      return errorResult('Give enabled and/or tokensPerHour, or clear: true to remove the alert. Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    // Read from the store, not through GET: a token scoped to router:write alone can still write.
+    const router = (await readConfig('routers')).find((r) => r.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    if ((router.kind ?? 'router') !== 'router') return errorResult('quotaConsumptionAlert only applies to routers of kind router. Nothing was changed.')
+    const saved = router.quotaConsumptionAlert
+    const threshold = tokensPerHour ?? saved?.tokensPerHour
+    if (clear !== true && threshold === undefined) {
+      return errorResult('tokensPerHour is required: this router has no saved threshold. Nothing was changed.')
+    }
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+      body: { quotaConsumptionAlert: clear === true ? null : { tokensPerHour: threshold, enabled: enabled ?? saved?.enabled === true } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null })
+  },
+}
+
+/** set_router_cache_settings: the two cache inhibitions of a router (ROUT-1070) through PUT /api/routers/:id. */
+export const setRouterCacheSettingsTool: McpToolEntry = {
+  name: 'set_router_cache_settings',
+  description:
+    "Inhibit or allow again two things on a router: inhibitCacheRewrites (optimizers and compactor keep the cached prefix as sent; rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price) and inhibitCostlierModels (the requested model is a price ceiling; it acts only on routers of kind router). A value not given is kept. Requires the 'router:write' permission; inhibitCacheRewrites also requires 'optimizers:manage', and without it nothing is written.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, inhibitCacheRewrites: { type: 'boolean' }, inhibitCostlierModels: { type: 'boolean' } },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, inhibitCacheRewrites, inhibitCostlierModels } = (input ?? {}) as {
+      routerId?: string; inhibitCacheRewrites?: unknown; inhibitCostlierModels?: unknown
+    }
+    if (inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined) {
+      return errorResult('Give inhibitCacheRewrites and/or inhibitCostlierModels. Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    // No GET first: a token scoped to router:write alone can still write. Type and permission are the route's.
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, {
+      body: { inhibitCacheRewrites, inhibitCostlierModels },
+    })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as RouterConfig
+    return jsonResult({ routerId: saved.id, inhibitCacheRewrites: saved.inhibitCacheRewrites, inhibitCostlierModels: saved.inhibitCostlierModels })
   },
 }

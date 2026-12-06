@@ -126,8 +126,15 @@ export interface ChartSeries {
   hidden?: boolean;
 }
 
+/** One point of a time series. A null value is a gap: nothing was measured there. */
+export type ChartPoint = Record<string, string | number | null>;
+
+/** True when the value at `i` is the only one of its stretch: an area needs two points, so it would not show. */
+export const isLonePoint = (data: ChartPoint[], i: number, key: string): boolean =>
+  data[i]?.[key] != null && data[i - 1]?.[key] == null && data[i + 1]?.[key] == null;
+
 export interface TimeSeriesChartProps {
-  data: Array<Record<string, string | number>>;
+  data: ChartPoint[];
   series: ChartSeries[];
   /** Key of the x label in each data point. */
   xKey?: string;
@@ -138,6 +145,8 @@ export interface TimeSeriesChartProps {
   formatAxis?: (value: number) => string;
   /** Tooltip header. */
   formatLabel?: (label: string) => string;
+  /** X axis ticks, when the x value is a key rather than the text to read. */
+  formatTick?: (label: string) => string;
   /** Makes the legend clickable: called with the key of the entry that was clicked. */
   onToggleSeries?: (key: string) => void;
 }
@@ -148,7 +157,7 @@ export interface TimeSeriesChartProps {
  * cursor and tooltip, which is exactly the drift this module exists to stop.
  */
 export function TimeSeriesChart({
-  data, series, xKey = 'label', height = 200, formatValue, formatAxis, formatLabel, onToggleSeries,
+  data, series, xKey = 'label', height = 200, formatValue, formatAxis, formatLabel, formatTick, onToggleSeries,
 }: TimeSeriesChartProps) {
   const theme = useChartTheme();
   // Gradient ids are document-global: two charts on one page would otherwise
@@ -202,7 +211,8 @@ export function TimeSeriesChart({
             ))}
           </defs>
           <CartesianGrid stroke={theme.grid} strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey={xKey} tick={{ fill: theme.tick, fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={16} />
+          <XAxis dataKey={xKey} tick={{ fill: theme.tick, fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={16}
+            {...(formatTick ? { tickFormatter: (v: unknown) => formatTick(String(v)) } : {})} />
           <YAxis
             tick={{ fill: theme.tick, fontSize: 11 }}
             axisLine={false}
@@ -224,7 +234,11 @@ export function TimeSeriesChart({
               strokeWidth={2}
               {...(s.dashed ? { strokeDasharray: '4 3' } : {})}
               fill={`url(#${uid}-${s.key})`}
-              dot={false}
+              dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => (
+                isLonePoint(data, index ?? -1, s.key)
+                  ? <circle key={`${s.key}-${index}`} cx={cx} cy={cy} r={3} fill={s.color} />
+                  : <g key={`${s.key}-${index}`} />
+              )}
               activeDot={{ r: 3, strokeWidth: 0 }}
             />
           ))}

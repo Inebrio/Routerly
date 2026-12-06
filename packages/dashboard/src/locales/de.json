@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} ist nicht heruntergeladen, daher wird dieser Schritt bei jeder Anfrage übersprungen. Laden Sie ihn herunter oder wählen Sie einen, der es ist.",
       "progressOf": "{{loaded}} von {{total}} MB",
       "retry": "Erneut versuchen",
-      "startFailed": "Download konnte nicht gestartet werden"
+      "startFailed": "Download konnte nicht gestartet werden",
+      "cacheSafety": {
+        "tail-only": "Nur neue Nachrichten",
+        "moves-prefix": "Verschiebt das Präfix"
+      },
+      "cacheHint": "Bei Modellen mit Prompt-Cache werden Schritte, die das Präfix verschieben, übersprungen, wenn der Router das Neuschreiben des Caches unterbindet."
     },
     "routingPolicies": {
       "title": "Routing-Richtlinien",
@@ -553,7 +558,25 @@
         "model": "Modell",
         "steps": "Schritte",
         "saved": "Eingespart",
-        "checks": "Prüfungen"
+        "checks": "Prüfungen",
+        "rules": "Regeln",
+        "triggered": "ausgelöst",
+        "injected": "eingefügt",
+        "blockedBy": "blockiert durch",
+        "request": "Anfrage",
+        "response": "Antwort",
+        "status": {
+          "blocked": "Blockiert",
+          "error": "Fehler",
+          "incomplete": "Unvollständig",
+          "ok": "OK"
+        },
+        "unknown": "unbekannt",
+        "turn": "RUNDE #{{n}}",
+        "attempts": "Versuche: {{n}}",
+        "applied": "angewendet",
+        "rolledBack": "zurückgenommen",
+        "skipped": "übersprungen"
       },
       "systemPrompt": "System-Prompt",
       "responseText": "Antworttext",
@@ -573,10 +596,6 @@
       "cacheMiss": "CACHE-FEHLTREFFER",
       "excludedByLimits": "DURCH LIMITS AUSGESCHLOSSEN",
       "finalRanking": "ENDGÜLTIGES RANKING",
-      "toolLoopKept": {
-        "title": "Gleiches Modell bei der Tool-Nutzung",
-        "text": "Tool-Ergebnisse dieses Durchlaufs gehen an das Modell, das in der ersten Runde gewählt wurde: {{model}}."
-      },
       "noRankingData": "Keine Ranking-Daten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
       "policyScores": "RICHTLINIENBEWERTUNGEN",
       "weight": "Gewichtung {{value}}",
@@ -626,16 +645,18 @@
       "orchestratorRecap": "Orchestrator-Ranking",
       "capturedText": "Erfasster Text",
       "compactor": {
-        "check": "KOMPATKTOR-PRÜFUNG",
+        "check": "COMPACTOR-PRÜFUNG",
         "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "model": "Modell",
+        "window": "Fenster",
+        "target": "Ziel",
+        "estimated": "geschätzt",
+        "triggerTokens": "läuft ab mehr als (Token)",
+        "cacheRewrite": "Cache-Neuschreibung",
         "thinkingStripped": "Denken reduziert",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "cached": "cached"
+        "cached": "zwischengespeichert"
       },
       "piiMasked": "PII MASKIERT (umkehrbar)",
       "rewrite": {
@@ -668,6 +689,9 @@
         "skipped": "Das Entscheidungsmodell wurde nicht befragt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Anfrage mit Tools",
+        "toolCalls": "Aufrufe mit Tools",
+        "toolErrorRate": "Fehlerrate mit Tools",
         "window": "Fenster",
         "expected": "Erwartete Nutzung",
         "used": "Genutzt",
@@ -681,20 +705,27 @@
           "no_usable_window": "kein Fenster zum Vergleichen"
         },
         "score": "Bewertung",
-        "confidence": "Konfidenz"
+        "confidence": "Konfidenz",
+        "comparedPrice": "Verglichener Preis",
+        "priceFrom": "Herkunft des Preises",
+        "fromQuotaCost": "äquivalente Kosten der Verbindung",
+        "fromModel": "Preis des Modells",
+        "fromProvider": "öffentlicher Preis bei {{provider}}"
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",
         "not_found": "Modell nicht gefunden",
         "not_decision_model": "das Modell ist kein Entscheidungsmodell",
         "privacy_ineligible": "durch die Datenschutzanforderungen ausgeschlossen",
+        "budget_exhausted": "Budget oder Limit erreicht",
         "timeout": "Zeitlimit erreicht",
         "unreachable": "Dienst nicht erreichbar",
         "upstream_error": "der Anbieter hat mit einem Fehler geantwortet",
         "unusable_answer": "die Antwort war nicht verwendbar",
         "few_candidates": "weniger als zwei Kandidaten, nichts zu entscheiden",
         "too_many_candidates": "mehr als {{max}} Kandidaten",
-        "no_signal": "keine Policy unterscheidet die Kandidaten"
+        "no_signal": "keine Policy unterscheidet die Kandidaten",
+        "cooldown": "das Modell pausiert"
       },
       "providerError": "Antwort des Anbieters",
       "quota": {
@@ -713,7 +744,24 @@
         "sourceDeclared": "Deklariert",
         "demoted": "Zuletzt verschoben",
         "priority": "Prioritätsrouter",
-        "sourceHeader": "Anbieter-Header"
+        "sourceHeader": "Anbieter-Header",
+        "lastResortTitle": "Kontingentmodelle zuletzt",
+        "lastResortBy": "Verbraucht ein Kontingent: {{reason}}",
+        "lastResortLabel": "Kontingentmodelle zuletzt",
+        "reason": {
+          "subscription": "Abo",
+          "flag": "als Kontingentmodell markiert",
+          "declared-window": "angegebenes Kontingentfenster"
+        },
+        "chosenTitle": "Kontingentmodell gewählt",
+        "chosenBecause": "Gewählt, weil: {{cause}}",
+        "cause": {
+          "requested": "der Client hat es namentlich angefordert",
+          "tool-loop": "für die Werkzeugschritte der Aufgabe beibehalten",
+          "only-candidate": "einziges Modell, das die Anfrage bedienen kann",
+          "no-alternative": "kein anderes Modell vor ihm verfügbar",
+          "ranked": "vom Router auf Platz eins gesetzt, „Kontingentmodelle zuletzt“ ist aus"
+        }
       },
       "decisionPolicy": {
         "abstained": "Nicht eingegriffen",
@@ -739,6 +787,102 @@
         "byHeader": "Vom Client über den Header für die Anfrageklasse angegeben.",
         "bySignature": "Am Anfang des System-Prompts erkannt.",
         "semanticSkipped": "Nicht ausgeführt: Der Text einer Nebenanfrage wird an kein Modell gesendet."
+      },
+      "resolvedModel": "Aufgelöst zu",
+      "toolLoop": {
+        "task": "Fingerabdruck der Aufgabe",
+        "kept": "Der Schritt bleibt bei {{model}}.",
+        "releasedNoMemory": "Für die Aufgabe ist kein Modell gemerkt (nichts gespeichert oder seit über 1 Stunde ungenutzt): neu geroutet.",
+        "releasedNotEligible": "{{model}} kann nicht bedienen (entfernt oder durch Datenschutz, Resilienz, Limits oder die Preisobergrenze ausgeschlossen): neu geroutet.",
+        "releasedNoAnchor": "Die Benutzernachricht, die die Aufgabe eröffnet, fehlt: Es wird nichts gemerkt.",
+        "fallback": "{{pinned}} ist fehlgeschlagen; {{served}} hat geantwortet und behält die Aufgabe.",
+        "failedError": "{{model}} hat einen Fehler zurückgegeben.",
+        "failedBudget": "{{model}} hat sein Budget überschritten."
+      },
+      "compat": {
+        "title": "Schlussfolgerung deaktiviert",
+        "reason": {
+          "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
+          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+        }
+      },
+      "optimizerCache": {
+        "title": "Prompt-Zwischenspeicher",
+        "mode": {
+          "protected": "Präfix beibehalten",
+          "rewrite": "Umschreiben erlaubt"
+        },
+        "reused": "Wie zuvor gesendete Nachrichten",
+        "fresh": "Neue Nachrichten",
+        "mayBeLost": "Dieser Router unterbindet das Neuschreiben des Caches nicht: Das zwischengespeicherte Präfix kann verloren gehen."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Übersprungen, um den Prompt-Cache zu erhalten: Dieser Schritt schreibt den Anfang der Unterhaltung um.",
+        "no-new-messages": "Keine neuen Nachrichten: Alles wurde bereits gesendet.",
+        "disabled": "Schritt ausgeschaltet.",
+        "not-registered": "Dieser Optimierer ist in dieser Version nicht verfügbar.",
+        "unsupported-request": "Diese Anfrage enthält nichts, woran der Schritt arbeiten kann.",
+        "safety-gate": "Das Ergebnis hat zu viel entfernt, daher wurde das Original behalten.",
+        "invalid-result": "Das Ergebnis war ungültig, daher wurde das Original behalten."
+      },
+      "promotionGuard": {
+        "title": "Kein Upgrade",
+        "requested": "Angefordertes Modell",
+        "matched": "Modell dieses Routers",
+        "ceiling": "Preisobergrenze (Mittel aus Eingabe und Ausgabe)",
+        "perMillion": "{{price}} pro 1M Tokens",
+        "unknown": "Preis unbekannt",
+        "noCeiling": "Das angeforderte Modell hat keinen Preis: Kein Modell wurde ausgeschlossen.",
+        "excluded": "Ausgeschlossen, weil sie mehr kosten",
+        "keptUnknown": "Beibehalten, Preis unbekannt (nicht vergleichbar)"
+      },
+      "fallback": {
+        "title": "Modellwechsel",
+        "failedModel": "Fehlgeschlagenes Modell",
+        "decision": "Nächster Schritt",
+        "strategy": "Strategie",
+        "reason": "Grund",
+        "retry": "Wiederholungsversuch Nr.",
+        "wait": "Wartezeit",
+        "unspecified": "nicht angegeben",
+        "quota": "Wechsel auf ein Kontingentmodell",
+        "action": {
+          "retry": "Dasselbe Modell erneut versuchen",
+          "next": "Nächstes Modell versuchen",
+          "abort": "Hier anhalten",
+          "exhausted": "Kein weiteres Modell verfügbar"
+        }
+      },
+      "optimizerOutcome": {
+        "applied": "Angewendet",
+        "unchanged": "Unverändert",
+        "skipped": "Übersprungen",
+        "rolled-back": "Zurückgenommen"
+      },
+      "compactorOutcome": {
+        "fits": "Passt",
+        "compacted": "Verdichtet",
+        "target-missed": "Ziel verfehlt",
+        "unchecked": "Nicht geprüft",
+        "disabled": "Prüfung aus",
+        "noop": "Keine Änderung",
+        "skipped-class": "Nach Klasse übersprungen",
+        "failed": "Fehlgeschlagen",
+        "applied": "Angewendet",
+        "skipped": "Übersprungen"
+      },
+      "compactorReason": {
+        "last-candidate": "Nach diesem ist kein Kandidat mehr übrig, daher wird die Anfrage unverändert gesendet.",
+        "exceeds-context-window": "Die Anfrage passt nicht in das Kontextfenster dieses Modells, daher wird der nächste Kandidat versucht.",
+        "no-context-window": "Das Kontextfenster dieses Modells ist nicht angegeben.",
+        "over-window": "Nach der Verdichtung noch über dem Kontextfenster.",
+        "disabled": "Richtlinie ausgeschaltet.",
+        "not-implemented": "Diese Richtlinie ist in dieser Version nicht verfügbar.",
+        "no-gain": "Das Ergebnis war nicht kürzer, daher wurde es verworfen.",
+        "summary-model-not-configured": "Kein Zusammenfassungsmodell gewählt.",
+        "summary-timeout": "Das Zusammenfassungsmodell hat nicht rechtzeitig geantwortet.",
+        "empty-summary": "Das Zusammenfassungsmodell hat eine leere Zusammenfassung geliefert.",
+        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden."
       }
     },
     "rankingAlgorithm": {
@@ -828,6 +972,11 @@
       "output-tokens": "Ausgabe-Tokens pro Minute",
       "input-tokens": "Eingabe-Tokens pro Minute",
       "unified-7d": "Wöchentlich (7 Tage)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Zum Schutz des Caches übersprungene Schritte bei Modellen mit Prompt-Cache: {{count}}.",
+      "unavailable": "Status des Cache-Schutzes nicht verfügbar.",
+      "settingsLink": "Cache-Einstellungen des Routers"
     }
   },
   "profile": {
@@ -977,7 +1126,17 @@
           "scope": "Geltungsbereich",
           "description": "Beschreibung",
           "sourceModule": "Quellmodul",
-          "permission": "Berechtigung"
+          "permission": "Berechtigung",
+          "availableTo": "Verfügbar für"
+        },
+        "forLabel": "Werkzeuge für",
+        "forPlaceholder": "Alle Werkzeuge deiner Rolle",
+        "emptyToken": "Dieses Token stellt kein Werkzeug bereit.",
+        "tokenExpired": "Dieses Token ist abgelaufen: Es kann kein Werkzeug mehr verwenden.",
+        "loadFailed": "Die Werkzeuge dieses Tokens konnten nicht geladen werden",
+        "access": {
+          "every-token": "Jedes MCP-Token",
+          "scoped-token": "Nur Tokens mit der Berechtigung im Umfang"
         }
       },
       "connect": {
@@ -1055,6 +1214,8 @@
       "scopeCount_one": "{{count}} Berechtigung",
       "scopeCount_other": "{{count}} Berechtigungen",
       "scopeAll": "Alle deine Berechtigungen",
+      "scopeAllReadOnly": "Alle deine Berechtigungen, nur Lesewerkzeuge",
+      "legacyRouterTokens": "Kann auch Router-Tokens erstellen (Token von vor der Änderung)",
       "neverUsed": "Noch nie verwendet",
       "noExpiry": "Kein Ablauf",
       "expired": "Abgelaufen",
@@ -1098,7 +1259,7 @@
         "scopeLabel": "Berechtigungen",
         "limitScope": "Auf einige meiner Berechtigungen beschränken",
         "scopeHint": "Wählen Sie mindestens eine. Das Token kann niemals mehr als Sie selbst und verliert eine Berechtigung, sobald Sie sie verlieren.",
-        "scopeAllHint": "Das Token hat alle Berechtigungen Ihrer Rolle und folgt deren Änderungen.",
+        "scopeMcpReadOnlyHint": "Ohne Auswahl kann das Token nur lesen. Damit es etwas ändern darf, beschränke das Token und nimm die Schreibrechte auf.",
         "noPermissions": "Ihre Rolle hat keine Berechtigung, um ein Token zu vergeben. Fragen Sie einen Administrator.",
         "creatingButton": "Wird erstellt…",
         "createButton": "Token erstellen",
@@ -1252,7 +1413,8 @@
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
         "quotaThresholdReached": "Budget – Model Quota near Limit",
         "quotaExhausted": "Budget – Model Quota exhausted",
-        "quotaReset": "Budget – Modellkontingent zurückgesetzt"
+        "quotaReset": "Budget – Modellkontingent zurückgesetzt",
+        "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -1857,7 +2019,8 @@
         "columns": {
           "calls": "Verkleinerte Aufrufe",
           "tokensSaved": "Gesparte Tokens",
-          "summaryCost": "Zusammenfassungskosten"
+          "summaryCost": "Zusammenfassungskosten",
+          "cacheRewrites": "Cache-Neuschreibungen"
         },
         "hint": "Tokens, die aus Anfragen entfernt wurden, welche nicht ins Modellfenster passten. Die Zusammenfassungskosten sind die Kosten der eigenen Zusammenfassungsaufrufe des Kompaktierers; eine zwischengespeicherte Zusammenfassung kostet nichts."
       },
@@ -1934,8 +2097,8 @@
         "moderationFallbackHint": "Wenn ein Anbieter eine Anfrage aus Gründen der Inhaltsrichtlinien ablehnt (mit einem Fehler oder einer Ablehnungsmarkierung in der Antwort), wird ein anderes Modell dieses Routers bei einem anderen Anbieter versucht (höchstens zwei). Aus: Der Client erhält die ursprüngliche Ablehnung. Der abgelehnte Prompt wird an das Ersatzmodell gesendet.",
         "moderationFallbackToggle": "Modell bei Moderationsablehnung wechseln",
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
-        "keepModelInToolLoopHint": "Wenn das Modell ein Tool verwendet (z. B. eine Websuche), führt der Client es aus und sendet das Ergebnis als neue Anfrage zurück, sodass eine Antwort mehrere Runden dauern kann. Ein: Jede Runde geht an das zu Beginn gewählte Modell, ohne erneut geroutet zu werden, sodass das Modell nicht mitten in der Antwort wechselt und die Antwort schneller ist. Falls dieses Modell nicht mehr verfügbar ist, wählt das Routing erneut. Aus: Jede Runde wird wieder geroutet und ein anderes Modell kann antworten.",
-        "keepModelInToolLoopToggle": "Dasselbe Modell für jede Runde beibehalten",
+        "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
+        "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -1944,7 +2107,22 @@
         "createPassthrough": "Passthrough erstellen",
         "quotaPriorityHint": "Ein Prioritätsrouter verwendet ein kontingentbasiertes Modell auch unterhalb der Reserve von „$t(common.routingPolicies.labels.quota-reserve)“ weiter; unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle. Das ist nur relevant, wenn der Router diese Richtlinie verwendet.",
         "quotaPriority": "Kontingentpriorität",
-        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent"
+        "quotaPriorityToggle": "Prioritätsrouter für das Kontingent",
+        "quotaLastResort": "Kontingentmodelle zuletzt",
+        "quotaLastResortHint": "Ein Modell, das ein Kontingent verbraucht (ein Abo oder ein angegebenes Kontingentfenster), kommt in diesem Router nach den anderen Modellen. Nichts wird entfernt: Sind nur noch Kontingentmodelle übrig, werden sie trotzdem bedient. Ein Modell, das die Anfrage ausdrücklich nennt, wird nicht verschoben.",
+        "quotaLastResortToggle": "Kontingentmodelle zuletzt verwenden",
+        "quotaAlert": "Token-Warnung für Kontingentmodelle",
+        "quotaAlertHint": "Benachrichtigt einmal pro UTC-Stunde, wenn die Tokens auf Kontingentmodellen den Schwellenwert überschreiten.",
+        "quotaAlertToggle": "Über dem Schwellenwert benachrichtigen",
+        "quotaAlertTokens": "Tokens pro Stunde",
+        "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1.",
+        "inhibitCacheRewrites": "Zwischengespeicherter Teil der Unterhaltung",
+        "inhibitCacheRewritesHint": "Aus: Optimierer und Compactor dürfen umschreiben, was ein Anbieter mit Prompt-Cache bereits erhalten hat; ein verlorener Cache wird auf den gesamten Kontext zum 1,25-Fachen des Eingabepreises erneut bezahlt.",
+        "inhibitCacheRewritesToggle": "Umschreiben des zwischengespeicherten Teils unterbinden",
+        "inhibitCacheRewritesNoPermission": "Zum Ändern wird die Berechtigung „{{permission}}“ benötigt.",
+        "inhibitCostlierModels": "Teurere Modelle",
+        "inhibitCostlierModelsHint": "Ein: Modelle, die teurer sind als das vom Client angefragte, werden ausgeschlossen, Ausweichmodelle eingeschlossen.",
+        "inhibitCostlierModelsToggle": "Ausliefern eines teureren Modells unterbinden"
       }
     },
     "orchestrator": {
@@ -1991,6 +2169,7 @@
       "targetModels": {
         "heading": "Zielmodelle",
         "hint": "Definiere den Pool von Modellen, aus dem die Richtlinien filtern und auswählen. Optionale Prompts weisen den KI-Router an, wann welches Modell zu wählen ist.",
+        "orderHint": "Die Reihenfolge ändert die Bewertungen nicht. Modelle mit gleicher Bewertung werden nach dem zuerst gewählten in dieser Reihenfolge probiert; bei einem Passthrough-Router bestimmt die Position des Passthrough-Eintrags das Standardverhalten.",
         "endpointModel": "Endpunkt-Modell",
         "selectModel": "Modell auswählen",
         "promptDefinition": "Prompt-Definition",
@@ -2088,7 +2267,8 @@
           "rolledBack": "Die von diesem Schritt erzeugte Änderung wurde zurückgenommen, sodass der Prompt den nächsten Schritt unverändert erreichte.",
           "skipped": "Dieser Schritt wurde nicht ausgeführt: {{reason}}",
           "unchanged": "Dieser Schritt hat den Prompt unverändert gelassen."
-        }
+        },
+        "skipPromptCache": "er würde den Anfang der Unterhaltung umschreiben und den Prompt-Cache verlieren"
       },
       "errors": {
         "assignFailed": "Zuweisen des Optimizer-Profils fehlgeschlagen",
@@ -2344,6 +2524,7 @@
         "always": "Richtlinien laufen bei jeder Anfrage."
       },
       "modeDefault": "Standard: Nur falls nötig.",
+      "cacheHint": "Dieser Router unterbindet das Neuschreiben des Caches: Bei Modellen mit Prompt-Cache läuft der Compactor erst über {{value}} % des Kontextfensters.",
       "targetHint": "Standard {{value}}. Die Kompaktierung endet, sobald die Anfrage unter diesem Anteil des Fensters liegt.",
       "policy": {
         "clear-tool-results": {
@@ -2589,6 +2770,25 @@
         "authorizeFirst": "Autorisieren Sie vor dem Speichern mit GitHub.",
         "noAccess": "Dieses Konto hat keinen Zugriff auf GitHub Copilot.",
         "unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+      },
+      "quotaBased": {
+        "label": "Kontingentmodelle",
+        "hint": "Ja: die Modelle verbrauchen ein Kontingent (Tarif oder Abo). Nein: nutzungsabhängig, auch bei einem Abo-Anbieter. Automatisch: entscheiden Anbieter und angegebene Kontingentfenster.",
+        "auto": "Automatisch",
+        "yes": "Ja",
+        "no": "Nein"
+      },
+      "quotaCost": {
+        "title": "Äquivalente Kosten",
+        "hint": "Wird von der Günstigste-Richtlinie und der Entscheidungsrichtlinie gelesen. Leer: der öffentliche API-Preis jedes Modells.",
+        "input": "Eingabe, USD pro 1M Tokens",
+        "output": "Ausgabe, USD pro 1M Tokens",
+        "placeholder": "Listenpreis",
+        "errors": {
+          "both": "Beide Preise angeben oder beide leer lassen.",
+          "number": "Eine Zahl ab 0 eingeben.",
+          "invalid": "Prüfen Sie die äquivalenten Kosten in den erweiterten Einstellungen."
+        }
       }
     },
     "tree": {
@@ -2777,6 +2977,10 @@
         "legendYes": "das Modell kann es",
         "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
         "items": {
+          "decision": {
+            "label": "Entscheidungsmodell",
+            "hint": "Beantwortet Routing-Entscheidungen per Chat, bedient aber keine Chat-Anfragen"
+          },
           "tools": {
             "label": "Tool-Aufrufe",
             "hint": "Funktions- und Tool-Aufrufe"
@@ -2951,6 +3155,7 @@
           "status": "Status",
           "circuit": "Schutzschalter",
           "errorRate": "Fehlerrate (5min)",
+          "toolErrorRate": "Fehlerrate mit Tools (5 Min)",
           "p95Latency": "P95-Latenz (1h)",
           "requests": "Anfragen (1h)",
           "lastSuccess": "Letzter Erfolg",
@@ -3448,7 +3653,9 @@
         "tagPlaceholder": "key=value",
         "accessory": "Nebenanfragen",
         "workOnly": "Nur Arbeit",
-        "accessoryOnly": "Nur Nebenanfragen"
+        "accessoryOnly": "Nur Nebenanfragen",
+        "cacheSwitch": "Modellwechsel",
+        "cacheSwitchOn": "Nur Modellwechsel"
       },
       "caller": {
         "all": "Alle",
@@ -3479,7 +3686,9 @@
         "routerCallsHint": "Modellaufrufe, die Routerly zur Entscheidung über das Routing macht, nicht die weitergeleiteten Anfragen",
         "guardrailCalls": "Guardrail-Aufrufe",
         "blockedCalls": "Blockierte Aufrufe",
-        "errors": "Fehler"
+        "errors": "Fehler",
+        "cacheSwitch": "Modellwechsel",
+        "cacheSwitchRewritten": "{{tokens}} Tokens im Cache neu geschrieben"
       },
       "table": {
         "rank": "Rang",
@@ -3495,7 +3704,7 @@
         "costPer1k": "Kosten / 1K",
         "cost": "Kosten (USD)",
         "bestCostPerformance": "Bestes Preis-Leistungs-Verhältnis",
-        "deleted": "deleted"
+        "deleted": "gelöscht"
       },
       "recentCalls": {
         "title": "Letzte Aufrufe",
@@ -3525,7 +3734,8 @@
         "tokensAndCost": "Tokens & Kosten",
         "performanceAndOutcome": "Leistung & Ergebnis",
         "traceLog": "Spurprotokoll",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modellwechsel"
       },
       "fields": {
         "recordId": "Datensatz-ID",
@@ -3559,16 +3769,26 @@
       "noTrace": "Keine Spur verfügbar. Spurdaten werden nur für neue Aufrufe erfasst.",
       "routedByException": "Passthrough-Ausnahme",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Ergebnis",
+        "model": "Modell",
         "window": "Kontextfenster",
-        "target": "Target",
+        "target": "Ziel",
         "tokens": "Tokens vorher → nachher",
-        "step": "Step",
+        "cacheRewrite": "Cache-Neuschreibung",
+        "step": "Schritt",
         "noSteps": "Kein Kompaktierungsschritt ausgeführt.",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "summaryCached": "cached"
+        "summaryCached": "zwischengespeichert"
+      },
+      "cacheSwitch": {
+        "from": "Vorheriges Modell",
+        "context": "Zuvor gecachter Kontext",
+        "rewritten": "Neu geschriebene Tokens",
+        "cost": "Kosten des Wechsels",
+        "reason": "Grund",
+        "reasonModelChange": "Die Unterhaltung wechselte innerhalb der Cache-Laufzeit auf ein anderes Modell.",
+        "unknown": "k. A."
       }
     },
     "auxiliary": {
@@ -3580,6 +3800,43 @@
       },
       "badge": "Nebenanfrage: {{kind}}",
       "badgeHint": "Verwaltungsaufgaben, die ein Programmier-Client neben deiner Arbeit sendet"
+    },
+    "quota": {
+      "title": "Verbrauch der Kontingentmodelle",
+      "hint": "Tokens auf Kontingentmodellen pro UTC-Stunde, Router und Token. Modell- und Aufruffilter gelten hier nicht.",
+      "loadFailed": "Kontingentverbrauch konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
+      "empty": "Keine Aufrufe auf Kontingentmodellen in diesem Zeitraum.",
+      "alertThreshold": "Diese Stunde, Schwelle {{tokens}}",
+      "alertUnknownCalls": "{{count}} Aufruf ohne Token-Zählung",
+      "alertUnknownCalls_other": "{{count}} Aufrufe ohne Token-Zählung",
+      "state": {
+        "ok": "Unter der Schwelle",
+        "high": "Über der Schwelle",
+        "unknown": "Unbekannt",
+        "off": "Aus"
+      },
+      "table": {
+        "hour": "Stunde (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Kein Token",
+        "cacheRead": "Cache gelesen",
+        "cacheWrite": "Cache geschrieben"
+      },
+      "rowCount": "{{count}} Zeile",
+      "rowCount_other": "{{count}} Zeilen",
+      "unclassified": "{{count}} Aufruf nutzte ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "unclassified_other": "{{count}} Aufrufe nutzten ein gelöschtes Modell oder eine gelöschte Verbindung: nicht in den Summen.",
+      "cards": {
+        "callsSub": "Auf Kontingentmodellen, in diesem Zeitraum",
+        "cacheWriteSub": "Teil der Eingabe-Token"
+      },
+      "chart": {
+        "titleHour": "Token pro Stunde (UTC)",
+        "titleDay": "Token pro Tag (UTC)",
+        "unknown": "Aufrufe ohne Token-Zählung: {{count}}. Sie fehlen im Diagramm; eine Lücke bedeutet, dass nichts gemessen wurde."
+      },
+      "onlyUnclassified": "Verbrauch unbekannt. Aufrufe mit gelöschtem Modell oder gelöschter Verbindung: {{count}}."
     }
   },
   "timeline": {
@@ -3621,7 +3878,10 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Persönliches Token"
+      "byUser": "Persönliches Token",
+      "cacheSwitch": "Modellwechsel",
+      "cacheSwitchHint": "Dieser Aufruf hat die Unterhaltung auf ein anderes Modell verschoben: Der im Cache von {{model}} gespeicherte Kontext wurde neu geschrieben.",
+      "quotaFallback": "Kontingent-Ausweichmodell"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4029,7 +4289,7 @@
             "description": "Warten Sie 2 Sekunden und versuchen Sie dasselbe Modell erneut, höchstens zweimal pro Anfrage, dann wechseln Sie zum nächsten Modell. Modelle, die von „$t(common.routingPolicies.labels.health)“ auf Cooldown gesetzt wurden, werden nicht erneut versucht."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Abbrechen",
             "description": "Bei einem Fehler sofort abbrechen und den Anbieterfehler zurückgeben."
           }
         }
@@ -4985,6 +5245,18 @@
       "testNeedsPassword": "Speichern Sie oder geben Sie das Bind-Passwort erneut ein, um die Verbindung zu testen.",
       "groupsAttribute": "Gruppenattribut",
       "groupsAttributeHint": "Benutzerattribut, das die Gruppen auflistet. Für memberOf leer lassen. Wird ignoriert, wenn ein Basis-DN für Gruppen festgelegt ist."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modell pausiert",
+      "excludedTitle": "Während der Pause ausgeschlossen",
+      "until": "Bis",
+      "level": "Ebene",
+      "levels": {
+        "connection": "Verbindung",
+        "model": "Modell"
+      }
     }
   }
 }

@@ -11,6 +11,7 @@ vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn(async () => 
 const { openaiAttempt } = await import('./openai.js')
 const { anthropicAttempt } = await import('./anthropic.js')
 const { recallUpstreamError, forgetUpstreamError } = await import('../last-upstream-error.js')
+const { exhaustionOf } = await import('../exhaustion.js')
 
 function ctxFor(protocol: 'openai' | 'anthropic', status: number, body: unknown): ProxyContext {
   const ctx = {
@@ -41,6 +42,14 @@ describe('attempt loops when every candidate fails upstream', () => {
     const ctx = ctxFor('anthropic', 401, { error: { message: 'Incorrect API key' } })
     await anthropicAttempt.run(ctx)
     expect(ctx.result).toEqual({ kind: 'block', status: 401, body: { type: 'error', error: { type: 'authentication_error', message: 'Incorrect API key' } } })
+    forgetUpstreamError('r-x')
+  })
+
+  it.each(['openai', 'anthropic'] as const)('%s lane: a cooldown that removed a candidate makes the last 400 a retriable 429 (ROUT-1002)', async (protocol) => {
+    const ctx = ctxFor(protocol, 400, { error: { message: 'bad mapping' } })
+    exhaustionOf(ctx).recordCooldowns([{ modelId: 'other/m', level: 'connection', reason: 'cooldown', until: Date.now() + 5_000 }])
+    await (protocol === 'openai' ? openaiAttempt : anthropicAttempt).run(ctx)
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, headers: { 'retry-after': '5' } })
     forgetUpstreamError('r-x')
   })
 

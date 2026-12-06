@@ -130,7 +130,7 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
   if (items.every(it => it.signals.length === 0)) return skip('no_signal', 'no policy tells the candidates apart: nothing to arbitrate');
   const { emit, log, deps, router, token, traceId, privacy, orchestratorId, request, auxiliary } = env;
   const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], rankingState(request, items, auxiliary), rankingQuestions(items), {
-    router, token, traceId, privacy, orchestratorId, emit, log, deps,
+    router, token, traceId, privacy, orchestratorId, emit, log, deps, purpose: 'ranking',
     timeoutMs: config.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS,
     interpret: result => {
       const value = readPairs(result.answers, items.length);

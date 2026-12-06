@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} não está baixado, então esta etapa é ignorada em cada solicitação. Faça o download ou escolha um que esteja.",
       "progressOf": "{{loaded}} de {{total}} MB",
       "retry": "Tentar novamente",
-      "startFailed": "Falha ao iniciar o download"
+      "startFailed": "Falha ao iniciar o download",
+      "cacheSafety": {
+        "tail-only": "Apenas as mensagens novas",
+        "moves-prefix": "Desloca o prefixo"
+      },
+      "cacheHint": "Em modelos com cache de prompt, as etapas que deslocam o prefixo são puladas quando o roteador impede a reescrita do cache."
     },
     "routingPolicies": {
       "title": "Políticas de roteamento",
@@ -553,7 +558,25 @@
         "model": "modelo",
         "steps": "etapas",
         "saved": "economizado",
-        "checks": "verificações"
+        "checks": "verificações",
+        "rules": "regras",
+        "triggered": "acionadas",
+        "injected": "injetadas",
+        "blockedBy": "bloqueada por",
+        "request": "requisição",
+        "response": "resposta",
+        "status": {
+          "blocked": "Bloqueada",
+          "error": "Erro",
+          "incomplete": "Incompleta",
+          "ok": "OK"
+        },
+        "unknown": "desconhecido",
+        "turn": "TURNO #{{n}}",
+        "attempts": "tentativas: {{n}}",
+        "applied": "aplicado",
+        "rolledBack": "revertido",
+        "skipped": "pulado"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto de resposta",
@@ -573,10 +596,6 @@
       "cacheMiss": "FALHA DE CACHE",
       "excludedByLimits": "EXCLUÍDO POR LIMITES",
       "finalRanking": "RANKING FINAL",
-      "toolLoopKept": {
-        "title": "Mesmo modelo durante o uso de ferramentas",
-        "text": "Os resultados das ferramentas deste turno vão para o modelo escolhido na primeira rodada: {{model}}."
-      },
       "noRankingData": "Nenhum dado de ranking (registro pode estar corrompido ou de versão anterior)",
       "policyScores": "PONTUAÇÕES DE POLÍTICA",
       "weight": "peso {{value}}",
@@ -627,15 +646,17 @@
       "capturedText": "Texto capturado",
       "compactor": {
         "check": "VERIFICAÇÃO DO COMPACTADOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "COMPACTADOR {{id}}",
+        "model": "modelo",
+        "window": "janela",
+        "target": "meta",
+        "estimated": "estimados",
+        "triggerTokens": "atua acima de (tokens)",
+        "cacheRewrite": "reescrita do cache",
         "thinkingStripped": "pensando removido",
         "summaryModel": "modelo de resumo",
         "summaryCost": "custo do resumo",
-        "cached": "cached"
+        "cached": "em cache"
       },
       "piiMasked": "PII MASCARADA (reversível)",
       "rewrite": {
@@ -668,6 +689,9 @@
         "skipped": "o modelo de decisão não foi consultado ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Requisição com ferramentas",
+        "toolCalls": "Chamadas com ferramentas",
+        "toolErrorRate": "Taxa de erro com ferramentas",
         "window": "Janela",
         "expected": "Uso esperado",
         "used": "Usado",
@@ -681,20 +705,27 @@
           "no_usable_window": "nenhuma janela para comparar"
         },
         "score": "Pontuação",
-        "confidence": "Confiança"
+        "confidence": "Confiança",
+        "comparedPrice": "Preço comparado",
+        "priceFrom": "Origem do preço",
+        "fromQuotaCost": "custo equivalente da conexão",
+        "fromModel": "preço do modelo",
+        "fromProvider": "preço público em {{provider}}"
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
         "not_found": "modelo não encontrado",
         "not_decision_model": "o modelo não é um modelo de decisão",
         "privacy_ineligible": "excluído pelos requisitos de privacidade",
+        "budget_exhausted": "orçamento ou limite esgotado",
         "timeout": "tempo esgotado",
         "unreachable": "serviço inacessível",
         "upstream_error": "o provedor respondeu com um erro",
         "unusable_answer": "não foi possível usar a resposta",
         "few_candidates": "menos de dois candidatos, nada a arbitrar",
         "too_many_candidates": "mais de {{max}} candidatos",
-        "no_signal": "nenhuma política diferencia os candidatos"
+        "no_signal": "nenhuma política diferencia os candidatos",
+        "cooldown": "o modelo está em pausa"
       },
       "providerError": "Resposta do provedor",
       "quota": {
@@ -713,7 +744,24 @@
         "sourceDeclared": "Declarado",
         "demoted": "movido para o último",
         "priority": "Roteador prioritário",
-        "sourceHeader": "Cabeçalho do provedor"
+        "sourceHeader": "Cabeçalho do provedor",
+        "lastResortTitle": "Modelos com cota por último",
+        "lastResortBy": "Consome uma cota: {{reason}}",
+        "lastResortLabel": "modelos com cota por último",
+        "reason": {
+          "subscription": "assinatura",
+          "flag": "marcado como com cota",
+          "declared-window": "janela de cota declarada"
+        },
+        "chosenTitle": "Modelo com cota escolhido",
+        "chosenBecause": "Escolhido porque: {{cause}}",
+        "cause": {
+          "requested": "o cliente pediu pelo nome",
+          "tool-loop": "mantido para as etapas com ferramentas da tarefa",
+          "only-candidate": "único modelo capaz de atender à requisição",
+          "no-alternative": "nenhum outro modelo disponível à frente dele",
+          "ranked": "ficou em primeiro no router e “modelos com cota por último” está desligado"
+        }
       },
       "decisionPolicy": {
         "abstained": "Não agiu",
@@ -739,6 +787,102 @@
         "byHeader": "Declarada pelo cliente no cabeçalho de classe da requisição.",
         "bySignature": "Reconhecida pelo início do prompt de sistema.",
         "semanticSkipped": "Não executada: o texto de uma requisição acessória não é enviado a nenhum modelo."
+      },
+      "resolvedModel": "Resolvido para",
+      "toolLoop": {
+        "task": "Impressão digital da tarefa",
+        "kept": "A etapa continua em {{model}}.",
+        "releasedNoMemory": "Nenhum modelo lembrado para a tarefa (nada salvo ou sem uso há mais de 1 hora): roteada de novo.",
+        "releasedNotEligible": "{{model}} não pode atender (removido ou excluído por privacidade, resiliência, limites ou o teto de preço): roteada de novo.",
+        "releasedNoAnchor": "Falta a mensagem do usuário que abre a tarefa: nada é lembrado.",
+        "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
+        "failedError": "{{model}} retornou um erro.",
+        "failedBudget": "{{model}} ultrapassou o orçamento."
+      },
+      "compat": {
+        "title": "Raciocínio desativado",
+        "reason": {
+          "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
+          "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
+        }
+      },
+      "optimizerCache": {
+        "title": "Cache de prompt",
+        "mode": {
+          "protected": "Prefixo mantido",
+          "rewrite": "Reescrita permitida"
+        },
+        "reused": "Mensagens enviadas como antes",
+        "fresh": "Mensagens novas",
+        "mayBeLost": "Este roteador não impede a reescrita do cache: o prefixo em cache pode ser perdido."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Ignorado para manter o cache de prompt: esta etapa reescreve o início da conversa.",
+        "no-new-messages": "Nenhuma mensagem nova: tudo já havia sido enviado.",
+        "disabled": "Etapa desligada.",
+        "not-registered": "Este otimizador não está disponível nesta versão.",
+        "unsupported-request": "Esta requisição não tem nada em que a etapa possa atuar.",
+        "safety-gate": "O resultado removia demais, então o original foi mantido.",
+        "invalid-result": "O resultado não era válido, então o original foi mantido."
+      },
+      "promotionGuard": {
+        "title": "Sem promoção",
+        "requested": "Modelo solicitado",
+        "matched": "Modelo deste roteador",
+        "ceiling": "Teto de preço (média de entrada e saída)",
+        "perMillion": "{{price}} por 1M de tokens",
+        "unknown": "Preço desconhecido",
+        "noCeiling": "O modelo solicitado não tem preço: nenhum modelo foi excluído.",
+        "excluded": "Excluídos porque custam mais",
+        "keptUnknown": "Mantidos, preço desconhecido (não comparáveis)"
+      },
+      "fallback": {
+        "title": "Troca de reserva",
+        "failedModel": "Modelo que falhou",
+        "decision": "Próximo passo",
+        "strategy": "Estratégia",
+        "reason": "Motivo",
+        "retry": "Número da nova tentativa",
+        "wait": "Espera",
+        "unspecified": "não informado",
+        "quota": "Troca para um modelo com cota",
+        "action": {
+          "retry": "Tentar o mesmo modelo de novo",
+          "next": "Tentar o próximo modelo",
+          "abort": "Parar aqui",
+          "exhausted": "Não há outro modelo para tentar"
+        }
+      },
+      "optimizerOutcome": {
+        "applied": "Aplicado",
+        "unchanged": "Inalterado",
+        "skipped": "Pulado",
+        "rolled-back": "Revertido"
+      },
+      "compactorOutcome": {
+        "fits": "Cabe",
+        "compacted": "Compactada",
+        "target-missed": "Meta não atingida",
+        "unchecked": "Não verificada",
+        "disabled": "Verificação desligada",
+        "noop": "Sem alteração",
+        "skipped-class": "Pulada pela classe",
+        "failed": "Falhou",
+        "applied": "Aplicado",
+        "skipped": "Pulado"
+      },
+      "compactorReason": {
+        "last-candidate": "Não resta nenhum candidato depois deste, então a requisição é enviada como está.",
+        "exceeds-context-window": "A requisição não cabe na janela de contexto deste modelo, então o próximo candidato é tentado.",
+        "no-context-window": "A janela de contexto deste modelo não está declarada.",
+        "over-window": "Ainda acima da janela de contexto após a compactação.",
+        "disabled": "Política desligada.",
+        "not-implemented": "Esta política não está disponível nesta versão.",
+        "no-gain": "O resultado não ficou mais curto, então foi descartado.",
+        "summary-model-not-configured": "Nenhum modelo de resumo escolhido.",
+        "summary-timeout": "O modelo de resumo não respondeu a tempo.",
+        "empty-summary": "O modelo de resumo devolveu um resumo vazio.",
+        "no-valid-splice": "Não foi possível inserir o resumo na conversa."
       }
     },
     "rankingAlgorithm": {
@@ -828,6 +972,11 @@
       "output-tokens": "Tokens de saída por minuto",
       "input-tokens": "Tokens de entrada por minuto",
       "unified-7d": "Semanal (7 dias)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Etapas puladas em modelos com cache de prompt para proteger o cache: {{count}}.",
+      "unavailable": "Status da proteção do cache indisponível.",
+      "settingsLink": "Configurações de cache do roteador"
     }
   },
   "profile": {
@@ -977,7 +1126,17 @@
           "scope": "Escopo",
           "description": "Descrição",
           "sourceModule": "Módulo de origem",
-          "permission": "Permissão"
+          "permission": "Permissão",
+          "availableTo": "Disponível para"
+        },
+        "forLabel": "Ferramentas para",
+        "forPlaceholder": "Todas as ferramentas da sua função",
+        "emptyToken": "Este token não expõe nenhuma ferramenta.",
+        "tokenExpired": "Este token expirou: não pode mais usar nenhuma ferramenta.",
+        "loadFailed": "Falha ao carregar as ferramentas deste token",
+        "access": {
+          "every-token": "Qualquer token MCP",
+          "scoped-token": "Somente tokens com a permissão no escopo"
         }
       },
       "connect": {
@@ -1055,6 +1214,8 @@
       "scopeCount_one": "{{count}} permissão",
       "scopeCount_other": "{{count}} permissões",
       "scopeAll": "Todas as suas permissões",
+      "scopeAllReadOnly": "Todas as suas permissões, somente ferramentas de leitura",
+      "legacyRouterTokens": "Também pode criar tokens de roteador (token anterior à mudança)",
       "neverUsed": "Nunca usado",
       "noExpiry": "Sem expiração",
       "expired": "Expirado",
@@ -1098,7 +1259,7 @@
         "scopeLabel": "Permissões",
         "limitScope": "Limitar a algumas das minhas permissões",
         "scopeHint": "Escolha pelo menos uma. O token nunca pode fazer mais que você, e perde uma permissão assim que você a perde.",
-        "scopeAllHint": "O token tem todas as permissões do seu papel e segue suas alterações.",
+        "scopeMcpReadOnlyHint": "Sem uma seleção, o token apenas lê. Para permitir que ele altere algo, limite o token e inclua as permissões de escrita.",
         "noPermissions": "Seu papel não tem permissões para conceder a um token. Peça a um administrador.",
         "creatingButton": "Criando…",
         "createButton": "Criar token",
@@ -1252,7 +1413,8 @@
         "systemPermissionsUnsafe": "Sistema – Permissões de arquivo não seguras",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Orçamento - consumo de cota alto"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -1857,7 +2019,8 @@
         "columns": {
           "calls": "Chamadas compactadas",
           "tokensSaved": "Tokens economizados",
-          "summaryCost": "Custo do resumo"
+          "summaryCost": "Custo do resumo",
+          "cacheRewrites": "Reescritas do cache"
         },
         "hint": "Tokens removidos de requisições que não cabiam na janela do modelo. O custo do resumo é referente às chamadas de sumarização feitas pelo próprio compactador; resumos em cache não custam nada."
       },
@@ -1934,8 +2097,8 @@
         "moderationFallbackHint": "Quando um provedor recusa uma solicitação por motivos de política de conteúdo (com um erro ou uma marca de recusa na resposta), outro modelo deste router em um provedor diferente é tentado (no máximo dois). Desligado: o cliente recebe a recusa original. O prompt recusado é enviado ao modelo substituto.",
         "moderationFallbackToggle": "Trocar de modelo em caso de recusa de moderação",
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
-        "keepModelInToolLoopHint": "Quando o modelo usa uma ferramenta (por exemplo uma busca na web), o cliente a executa e envia o resultado de volta como uma nova requisição, então uma resposta pode levar várias rodadas. Ativado: cada rodada é enviada para o modelo escolhido na primeira, sem rotear novamente, então a resposta não troca de modelo no meio do processo e fica mais rápida. Se esse modelo não estiver mais disponível, o roteamento escolhe novamente. Desativado: cada rodada é roteada novamente e um modelo diferente pode responder.",
-        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as rodadas",
+        "keepModelInToolLoopHint": "As etapas com ferramentas de uma tarefa ficam em um só modelo, em todos os protocolos, mantendo o cache de prompt dele. Desligado: cada etapa é roteada de novo.",
+        "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as etapas com ferramentas de uma tarefa",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também envie eventos deste router para esses canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Salvar alterações",
@@ -1944,7 +2107,22 @@
         "createPassthrough": "Criar passthrough",
         "quotaPriorityHint": "Um router prioritário continua usando um modelo com cota mesmo abaixo da reserva da política «$t(common.routingPolicies.labels.quota-reserve)»; abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use. Só conta quando o router usa essa política.",
         "quotaPriority": "Prioridade de quota",
-        "quotaPriorityToggle": "Roteador prioritário para a quota"
+        "quotaPriorityToggle": "Roteador prioritário para a quota",
+        "quotaLastResort": "Modelos com cota por último",
+        "quotaLastResortHint": "Um modelo que consome uma cota (uma assinatura ou uma janela de cota declarada) fica depois dos outros modelos deste roteador. Nada é removido: se restarem só modelos com cota, eles continuam atendendo. Um modelo que a requisição nomeia explicitamente não é movido.",
+        "quotaLastResortToggle": "Enviar modelos com cota por último",
+        "quotaAlert": "Alerta de tokens em cota",
+        "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de cota passam do limite.",
+        "quotaAlertToggle": "Notificar acima do limite",
+        "quotaAlertTokens": "Tokens por hora",
+        "quotaAlertTokensInvalid": "Digite um número inteiro de tokens por hora, no mínimo 1.",
+        "inhibitCacheRewrites": "Parte da conversa em cache",
+        "inhibitCacheRewritesHint": "Desligado: os otimizadores e o compactador podem reescrever o que um provedor com cache de prompt já recebeu; um cache perdido é pago de novo sobre todo o contexto a 1,25 vez o preço de entrada.",
+        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
+        "inhibitCacheRewritesNoPermission": "Para alterar isto é preciso a permissão «{{permission}}».",
+        "inhibitCostlierModels": "Modelos mais caros",
+        "inhibitCostlierModelsHint": "Ligado: modelos mais caros que o pedido pelo cliente são excluídos, inclusive as alternativas.",
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
       }
     },
     "orchestrator": {
@@ -1991,6 +2169,7 @@
       "targetModels": {
         "heading": "Modelos de destino",
         "hint": "Defina o pool de modelos que as políticas filtrarão e selecionarão. Prompts opcionais instruem o roteador de IA sobre quando escolher cada modelo.",
+        "orderHint": "A ordem não altera as pontuações. Modelos com pontuação igual são testados nesta ordem depois do primeiro escolhido; em um roteador passthrough, a posição da entrada passthrough define o comportamento padrão.",
         "endpointModel": "Modelo de endpoint",
         "selectModel": "Selecionar modelo",
         "promptDefinition": "Definição de prompt",
@@ -2088,7 +2267,8 @@
           "rolledBack": "A mudança que este passo produziu foi revertida, então o prompt chegou ao próximo passo intocado.",
           "skipped": "Este passo não foi executado: {{reason}}",
           "unchanged": "Este passo deixou o prompt inalterado."
-        }
+        },
+        "skipPromptCache": "reescreveria o início da conversa e o cache de prompt seria perdido"
       },
       "errors": {
         "assignFailed": "Falha ao atribuir perfil de otimizador",
@@ -2344,6 +2524,7 @@
         "always": "As políticas são executadas em toda requisição."
       },
       "modeDefault": "Padrão: Somente se necessário.",
+      "cacheHint": "Este roteador impede a reescrita do cache: nos modelos com cache de prompt o compactador só atua acima de {{value}}% da janela de contexto.",
       "targetHint": "Padrão {{value}}. A compactação para quando a requisição fica abaixo desta parte da janela.",
       "policy": {
         "clear-tool-results": {
@@ -2589,6 +2770,25 @@
         "authorizeFirst": "Autorize com o GitHub antes de salvar.",
         "noAccess": "Esta conta não tem acesso ao GitHub Copilot.",
         "unreachable": "Não foi possível acessar o GitHub. Tente novamente."
+      },
+      "quotaBased": {
+        "label": "Modelos com cota",
+        "hint": "Sim: os modelos consomem uma cota (plano ou assinatura). Não: pago por uso, mesmo em um provedor de assinatura. Automático: decidido pelo provedor e pelas janelas de cota declaradas.",
+        "auto": "Automático",
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "quotaCost": {
+        "title": "Custo equivalente",
+        "hint": "Lido pelas políticas de mais barato e de decisão. Vazio: o preço público da API de cada modelo.",
+        "input": "Entrada, USD por 1M de tokens",
+        "output": "Saída, USD por 1M de tokens",
+        "placeholder": "preço de tabela",
+        "errors": {
+          "both": "Informe os dois preços ou deixe ambos vazios.",
+          "number": "Informe um número igual ou maior que 0.",
+          "invalid": "Verifique o custo equivalente nas configurações avançadas."
+        }
       }
     },
     "tree": {
@@ -2777,6 +2977,10 @@
         "legendYes": "o modelo consegue fazer",
         "legendNo": "requisições que precisam disso pulam este modelo",
         "items": {
+          "decision": {
+            "label": "Modelo de decisão",
+            "hint": "Responde às decisões de roteamento por chat, sem atender requisições de chat"
+          },
           "tools": {
             "label": "Chamada de ferramentas",
             "hint": "Chamadas de funções e ferramentas"
@@ -2951,6 +3155,7 @@
           "status": "Status",
           "circuit": "Disjuntor",
           "errorRate": "Taxa de erro (5m)",
+          "toolErrorRate": "Taxa de erro com ferramentas (5 min)",
           "p95Latency": "Latência P95 (1h)",
           "requests": "Solicitações (1h)",
           "lastSuccess": "Último sucesso",
@@ -3448,7 +3653,9 @@
         "tagPlaceholder": "key=value",
         "accessory": "Requisições acessórias",
         "workOnly": "Só trabalho",
-        "accessoryOnly": "Só acessórias"
+        "accessoryOnly": "Só acessórias",
+        "cacheSwitch": "Troca de modelo",
+        "cacheSwitchOn": "Apenas trocas de modelo"
       },
       "caller": {
         "all": "Tudo",
@@ -3479,7 +3686,9 @@
         "routerCallsHint": "Chamadas a modelos feitas pelo Routerly para decidir o roteamento, não as requisições roteadas",
         "guardrailCalls": "Chamadas de guardrail",
         "blockedCalls": "Chamadas bloqueadas",
-        "errors": "Erros"
+        "errors": "Erros",
+        "cacheSwitch": "Trocas de modelo",
+        "cacheSwitchRewritten": "{{tokens}} tokens regravados no cache"
       },
       "table": {
         "rank": "Classificação",
@@ -3495,7 +3704,7 @@
         "costPer1k": "Custo / 1K",
         "cost": "Custo (USD)",
         "bestCostPerformance": "Melhor custo-performance",
-        "deleted": "deleted"
+        "deleted": "excluído"
       },
       "recentCalls": {
         "title": "Chamadas recentes",
@@ -3525,7 +3734,8 @@
         "tokensAndCost": "Tokens e custo",
         "performanceAndOutcome": "Desempenho e resultado",
         "traceLog": "Log de rastreamento",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Troca de modelo"
       },
       "fields": {
         "recordId": "ID do registro",
@@ -3559,16 +3769,26 @@
       "noTrace": "Nenhum rastreamento disponível. Os dados de rastreamento são capturados apenas para novas chamadas.",
       "routedByException": "Exceção passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Resultado",
+        "model": "Modelo",
         "window": "Janela de contexto",
-        "target": "Target",
+        "target": "Meta",
         "tokens": "Tokens antes → depois",
-        "step": "Step",
+        "cacheRewrite": "Reescrita do cache",
+        "step": "Etapa",
         "noSteps": "Nenhuma etapa de compactação executada.",
         "summaryModel": "Modelo de resumo",
         "summaryCost": "Custo do resumo",
-        "summaryCached": "cached"
+        "summaryCached": "em cache"
+      },
+      "cacheSwitch": {
+        "from": "Modelo anterior",
+        "context": "Contexto em cache antes",
+        "rewritten": "Tokens regravados",
+        "cost": "Custo da troca",
+        "reason": "Motivo",
+        "reasonModelChange": "A conversa passou para outro modelo durante a validade do cache.",
+        "unknown": "n/d"
       }
     },
     "auxiliary": {
@@ -3580,6 +3800,43 @@
       },
       "badge": "Acessória: {{kind}}",
       "badgeHint": "Tarefas auxiliares que um cliente de programação envia junto com o seu trabalho"
+    },
+    "quota": {
+      "title": "Consumo de modelos de cota",
+      "hint": "Tokens em modelos de cota por hora UTC, roteador e token. Os filtros de modelo e chamada não se aplicam.",
+      "loadFailed": "Não foi possível ler o consumo de cota ({{error}}): os valores são desconhecidos.",
+      "empty": "Nenhuma chamada a modelos de cota neste período.",
+      "alertThreshold": "Esta hora, limite {{tokens}}",
+      "alertUnknownCalls": "{{count}} chamada sem contagem de tokens",
+      "alertUnknownCalls_other": "{{count}} chamadas sem contagem de tokens",
+      "state": {
+        "ok": "Abaixo do limite",
+        "high": "Acima do limite",
+        "unknown": "Desconhecido",
+        "off": "Desligado"
+      },
+      "table": {
+        "hour": "Hora (UTC)",
+        "router": "Roteador",
+        "token": "Token",
+        "noToken": "Sem token",
+        "cacheRead": "Cache lido",
+        "cacheWrite": "Cache gravado"
+      },
+      "rowCount": "{{count}} linha",
+      "rowCount_other": "{{count}} linhas",
+      "unclassified": "{{count}} chamada usou um modelo ou conexão excluídos: fora das somas.",
+      "unclassified_other": "{{count}} chamadas usaram um modelo ou conexão excluídos: fora das somas.",
+      "cards": {
+        "callsSub": "Em modelos com cota, neste intervalo",
+        "cacheWriteSub": "Parte dos tokens de entrada"
+      },
+      "chart": {
+        "titleHour": "Tokens por hora (UTC)",
+        "titleDay": "Tokens por dia (UTC)",
+        "unknown": "Chamadas sem contagem de tokens: {{count}}. Não estão no gráfico; uma lacuna significa que nada foi medido."
+      },
+      "onlyUnclassified": "Consumo desconhecido. Chamadas que usaram um modelo ou uma conexão excluídos: {{count}}."
     }
   },
   "timeline": {
@@ -3621,7 +3878,10 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anônimo",
-      "byUser": "Token pessoal"
+      "byUser": "Token pessoal",
+      "cacheSwitch": "Troca de modelo",
+      "cacheSwitchHint": "Esta chamada levou a conversa para outro modelo: o contexto em cache de {{model}} foi gravado novamente.",
+      "quotaFallback": "Reserva com cota"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4029,7 +4289,7 @@
             "description": "Aguardar 2 segundos e tentar o mesmo modelo, no máximo duas vezes por requisição, depois passar para o próximo modelo. Modelos em cooldown pela política «$t(common.routingPolicies.labels.health)» não são tentados novamente."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Interromper",
             "description": "Parar na primeira falha e retornar o erro do provedor."
           }
         }
@@ -4985,6 +5245,18 @@
       "testNeedsPassword": "Salve, ou digite novamente a senha de bind, para testar a conexão.",
       "groupsAttribute": "Atributo de grupos",
       "groupsAttributeHint": "Atributo do usuário que lista os grupos. Deixe vazio para memberOf. Ignorado quando há um DN base de grupos."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Modelo em pausa",
+      "excludedTitle": "Excluídos durante a pausa",
+      "until": "Até",
+      "level": "Escopo",
+      "levels": {
+        "connection": "Conexão",
+        "model": "Modelo"
+      }
     }
   }
 }

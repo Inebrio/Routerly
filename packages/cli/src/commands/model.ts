@@ -33,16 +33,16 @@ function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
 
 /**
  * Parse `--capabilities tools,vision=false,streaming`: a bare key means true, `key=false` excludes the
- * model for requests that need it, an empty string clears every declaration. `decision` is derived, not settable.
+ * model for requests that need it, an empty string clears every declaration. `decision=true` makes the model a decision
+ * model (ROUT-1105): it answers the decision questions over chat and is never a chat candidate; `decision=false` turns it back into a chat model.
  * Legacy `functionCalling` is accepted as an alias of `tools`.
  */
 export function parseCapabilitiesOpt(raw: string): ModelCapabilities {
   const out: Record<string, boolean> = {};
   for (const part of raw.split(',').map(p => p.trim()).filter(Boolean)) {
     const [key, value = 'true', ...extra] = part.split('=');
-    const settable = CAPABILITY_KEYS.filter(k => k !== 'decision');
-    if (!(settable.includes(key as never) || key === 'functionCalling') || extra.length || !['true', 'false'].includes(value)) {
-      console.error(chalk.red(`--capabilities: invalid entry "${part}" (keys: ${settable.join(', ')}; values: true|false)`));
+    if (!(CAPABILITY_KEYS.includes(key as never) || key === 'functionCalling') || extra.length || !['true', 'false'].includes(value)) {
+      console.error(chalk.red(`--capabilities: invalid entry "${part}" (keys: ${CAPABILITY_KEYS.join(', ')}; values: true|false)`));
       process.exit(1);
     }
     out[key!] = value === 'true';
@@ -600,7 +600,7 @@ Examples:
     .option('--vertex-sa-key <path>', 'Path to service account JSON key file (vertex provider)')
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
@@ -819,7 +819,7 @@ Examples:
     .option('--cache-price <usd>', 'Cache read cost per 1M tokens in USD')
     .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (empty string resets to the catalog value)')
     .option('--context-window <tokens>', 'Context window size in tokens')
-    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity; key=false excludes the model from requests needing it); empty string clears them)')
+    .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it); empty string clears them)')
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')

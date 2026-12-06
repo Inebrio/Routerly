@@ -97,7 +97,7 @@ describe('marking the request', () => {
 
     const { closeTrace } = await import('../trace/store.js')
     closeTrace('t-aux'); closeTrace('t-work')
-    const base = { routerId: 'r-aux', inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success' as const }
+    const base = { routerId: 'r-aux', inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success' as const, token: undefined }
     await trackUsage({ ...base, traceId: 't-aux', callType: 'completion' })
     await trackUsage({ ...base, traceId: 't-aux', callType: 'routing' })
     await trackUsage({ ...base, traceId: 't-work' })

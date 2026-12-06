@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -310,7 +310,7 @@ export interface ModelCapabilities {
   reasoningEffort?: boolean;
   /** Accepts a verbosity setting (call configuration). Absent = built-in default applies. */
   verbosity?: boolean;
-  /** Decision model (derived from the provider): answers questions, cannot serve chat. */
+  /** Decision model (forced by a decision provider, or declared on a chat model): answers questions, cannot serve chat. */
   decision?: boolean;
 }
 
@@ -491,6 +491,7 @@ import type {
   RouterModelRef,
   CallConfig,
   AppliedCallConfig,
+  RouterCacheSettings,
 } from '@routerly/shared';
 export type { RouterKind } from '@routerly/shared';
 
@@ -590,6 +591,10 @@ export const createRouter = (data: {
   models: { modelId: string; prompt?: string }[];
   timeoutMs?: number;
   privacyRequirements?: PrivacyRequirements | null;
+  quotaLastResort?: boolean;
+  /** Needs optimizers:manage on top of router:write (ROUT-1149). */
+  inhibitCacheRewrites?: boolean;
+  inhibitCostlierModels?: boolean;
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
@@ -618,11 +623,17 @@ export const updateRouter = (id: string, data: {
   traceContent?: boolean;
   moderationFallback?: boolean;
   quotaPriority?: boolean;
+  quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** Needs optimizers:manage; omit it from the body when the caller lacks that permission. Absent = keep the saved value. */
+  inhibitCacheRewrites?: boolean;
+  inhibitCostlierModels?: boolean;
   callConfig?: CallConfig;
   privacyRequirements?: PrivacyRequirements | null;
   exceptions?: { id?: string; match: string; targetModelId: string }[];
 }) => request<Router>(`/routers/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+/** What the cache inhibitions of a router hold back (ROUT-1070). */
+export const getRouterCacheSettings = (id: string) => request<RouterCacheSettings>(`/routers/${encodeURIComponent(id)}/cache-settings`);
 export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy`);
 export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
@@ -742,9 +753,21 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** What the compactor did to this attempt. Absent on passthrough and on records written before the compactor. */
   compactor?: CompactorCallStat;
+  /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). */
+  cacheSwitch?: CacheSwitchStat;
+  /** Subscription connection (ROUT-1102); absent on pay-per-use connections. */
+  billing?: 'subscription';
+  /** Quota windows the provider reported on this call (subscription connections only, when it sent them). */
+  quota?: UsageQuotaReading[];
+  /** Routing calls only: the kind of routing policy that made the call. */
+  purpose?: RoutingPurpose;
+  /** The provider's stop value for the answer, when the provider gave one. */
+  stopReason?: string;
+  /** Tool calls in the answer, when the provider gave the count. */
+  toolCalls?: number;
 }
 
-import type { AuxiliaryKind, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries } from '@routerly/shared';
+import type { AuxiliaryKind, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
@@ -758,6 +781,8 @@ export interface UsageStats {
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
+    /** Prompt-cache cost of model changes over the filtered window (ROUT-1108). */
+    cacheSwitch?: CacheSwitchSummary;
     latencyMedianMs?: number; latencyP95Ms?: number;
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
   };
@@ -797,6 +822,8 @@ export interface GetUsageOptions {
   outcome?: string;
   sessionId?: string;
   endUserId?: string;
+  /** Only calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: boolean;
   /** `key=value`, same syntax as the CLI `--tag`. Anything without both parts is ignored. */
   tag?: string;
   /** Ask the service for the counterfactual block. Costs a config read, so opt in. */
@@ -821,11 +848,22 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.outcome  && opts.outcome  !== 'all') params.set('outcome',  opts.outcome);
   if (opts?.sessionId) params.set('sessionId', opts.sessionId);
   if (opts?.endUserId) params.set('endUserId', opts.endUserId);
+  if (opts?.cacheSwitch) params.set('cacheSwitch', 'true');
   const eq = opts?.tag?.indexOf('=') ?? -1;
   if (opts?.tag && eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
+};
+
+/** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */
+export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[] }) => {
+  const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : 'all' });
+  if (opts.from) params.set('from', opts.from);
+  if (opts.to) params.set('to', opts.to);
+  if (opts.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
+  if (opts.tokenIds?.length) params.set('tokenIds', opts.tokenIds.join(','));
+  return request<QuotaConsumptionResponse>(`/usage/quota-consumption?${params.toString()}`);
 };
 
 export interface TimelineFilters {
@@ -840,6 +878,8 @@ export interface TimelineFilters {
   modelIds?: string[];
   requestType?: string;
   auxiliary?: string;
+  /** `'true'` keeps only the calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: string;
   /** `key=value`, as the Usage tag filter */
   tag?: string;
   page?: number;
@@ -951,6 +991,8 @@ export interface ProviderHealth {
   circuitState: ResilienceState;
   cooldownUntil: number | null;
   lockoutUntil: number | null;
+  /** Requests with tools over five minutes; null = none (no data, not 0%) (ROUT-1128). */
+  toolRequests: ToolRequestHealth | null;
 }
 
 export const getProviderHealth = () =>
@@ -1328,6 +1370,10 @@ export interface Connection {
   privacy?: PrivacyMetadata;
   /** Models of this connection are loaded from the provider catalog (absent = off). */
   catalogSync?: boolean;
+  /** Explicit quota flag (ROUT-1059): absent = decided by the provider and declared windows. */
+  quotaBased?: boolean;
+  /** Equivalent price read by the Cheapest and Decision policies; absent = the public price of each model. */
+  quotaCost?: QuotaCost;
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
@@ -1341,11 +1387,11 @@ export const getConnections = () => request<Connection[]>('/connections');
 /** `label` omitted or blank: the server names the connection after its provider. */
 export const createConnection = (data: {
   providerId: string; providerName?: string; label?: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota;
+  endpoint?: string; enabled: boolean; catalogSync?: boolean; privacy?: PrivacyMetadata; quota?: ConnectionQuota; quotaBased?: boolean; quotaCost?: QuotaCost;
 }) => request<Connection & { sync?: CatalogSyncSummary }>('/connections', { method: 'POST', body: JSON.stringify(data) });
 export const updateConnection = (id: string, data: Partial<{
   providerId: string; providerName: string; label: string; credentials: Record<string, string>;
-  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null;
+  endpoint?: string; enabled: boolean; catalogSync: boolean; privacy: PrivacyMetadata | null; quota: ConnectionQuota | null; quotaBased: boolean | null; quotaCost: QuotaCost | null;
 }>) => request<Connection & { sync?: CatalogSyncSummary }>(`/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const syncConnection = (id: string) =>
   request<CatalogSyncSummary>(`/connections/${encodeURIComponent(id)}/sync`, { method: 'POST' });
@@ -1359,21 +1405,26 @@ export const deleteConnection = (id: string) => request<void>(`/connections/${en
 
 // ── Personal MCP tools and access tokens of the signed-in user ───────────────
 
-import type { AccessToken } from '@routerly/shared';
+import type { AccessToken, McpToolAccessKind } from '@routerly/shared';
 
 export interface McpToolRow {
   name: string;
   scope: 'read' | 'write';
   description: string;
   sourceModule: string;
-  /** Permission the caller must hold for this tool; always one the caller has. */
+  /** Permission the tool is gated on. */
   permission: Permission;
+  alsoAllowed?: Permission[];
+  /** Which MCP tokens can use the tool. */
+  access: McpToolAccessKind;
 }
 
 /** A stored token as the API returns it: everything but the hash. */
 export type AccessTokenRow = Omit<AccessToken, 'tokenHash'>;
 
-export const getMyMcpTools = () => request<McpToolRow[]>('/me/mcp-tools');
+/** Without a token: the tools the user's permissions open. With one of their MCP tokens: exactly what it can use. */
+export const getMyMcpTools = (tokenId?: string) =>
+  request<McpToolRow[]>(`/me/mcp-tools${tokenId ? `?tokenId=${encodeURIComponent(tokenId)}` : ''}`);
 export const getMyAccessTokens = () => request<AccessTokenRow[]>('/me/access-tokens');
 /** The raw `token` is returned once, here, and never again. */
 export const createMyAccessToken = (body: { name: string; audience: AccessToken['audience']; expiresAt?: string; permissions?: string[] }) =>
@@ -1403,7 +1454,7 @@ export const updateInstance = (id: string, data: Partial<{
 export const deleteInstance = (id: string) => request<void>(`/instances/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Resilience ───────────────────────────────────────────────────────────
-import type { ResilienceLevel, ResilienceState } from '@routerly/shared';
+import type { ResilienceLevel, ResilienceState, ToolRequestHealth } from '@routerly/shared';
 export type { ResilienceLevel, ResilienceState } from '@routerly/shared';
 
 export const resetResilience = (body?: { level: ResilienceLevel; id: string }) =>
@@ -1518,7 +1569,7 @@ export const deleteExperiment = (id: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ── Optimizers ────────────────────────────────────────────────────────────
-import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
+import type { LlmLinguaCheckpoint, Message, OptimizerConfig, OptimizerCacheMode, OptimizerId, OptimizerStep } from '@routerly/shared';
 export type { OptimizerConfig, OptimizerId, OptimizerStep } from '@routerly/shared';
 
 export interface InstalledOptimizer {
@@ -1539,6 +1590,8 @@ export interface OptimizerPreviewStep {
   rolledBack?: boolean;
   /** Why a step that saved nothing never ran, in the operator's words. */
   skipReason?: string;
+  /** Set when the step is skipped to keep a provider's prompt cache. */
+  skipCode?: 'prompt-cache';
 }
 
 export interface OptimizerPreviewResult {
@@ -1549,6 +1602,8 @@ export interface OptimizerPreviewResult {
   pipeline?: { kind: 'profile' | 'custom' | 'none' | 'disabled'; profileId?: string; label: string };
   /** The prompt the whole pipeline would forward. */
   messages: Message[];
+  /** How prompt cache affects the pipeline for this model or router. */
+  cacheMode?: OptimizerCacheMode;
 }
 
 export const previewOptimizers = (body: {

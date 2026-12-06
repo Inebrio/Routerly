@@ -197,7 +197,12 @@
       "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "再試行",
-      "startFailed": "ダウンロードの開始に失敗しました"
+      "startFailed": "ダウンロードの開始に失敗しました",
+      "cacheSafety": {
+        "tail-only": "新しいメッセージのみ",
+        "moves-prefix": "プレフィックスを変える"
+      },
+      "cacheHint": "プロンプトキャッシュ対応モデルでは、ルーターがキャッシュの書き換えを禁止している場合、プレフィックスをずらすステップはスキップされます。"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -553,7 +558,25 @@
         "model": "モデル",
         "steps": "ステップ",
         "saved": "節約",
-        "checks": "チェック"
+        "checks": "チェック",
+        "rules": "ルール",
+        "triggered": "発動",
+        "injected": "挿入",
+        "blockedBy": "ブロック元",
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "status": {
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了",
+          "ok": "OK"
+        },
+        "unknown": "不明",
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "applied": "適用",
+        "rolledBack": "ロールバック",
+        "skipped": "スキップ"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -573,10 +596,6 @@
       "cacheMiss": "キャッシュミス",
       "excludedByLimits": "制限により除外",
       "finalRanking": "最終ランキング",
-      "toolLoopKept": {
-        "title": "ツール使用中も同じモデル",
-        "text": "このターンのツール結果は、最初のラウンドで選ばれたモデルに送られます: {{model}}"
-      },
       "noRankingData": "ランキングデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "policyScores": "ポリシースコア",
       "weight": "重み{{value}}",
@@ -627,15 +646,17 @@
       "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "コンパクター {{id}}",
+        "model": "モデル",
+        "window": "ウィンドウ",
+        "target": "目標",
+        "estimated": "推定",
+        "triggerTokens": "実行しきい値（トークン）",
+        "cacheRewrite": "キャッシュの書き換え",
         "thinkingStripped": "思考が除去されました",
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
-        "cached": "cached"
+        "cached": "キャッシュ"
       },
       "piiMasked": "PII マスク済み (可逆)",
       "rewrite": {
@@ -668,6 +689,9 @@
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ツール付きリクエスト",
+        "toolCalls": "ツール付き呼び出し",
+        "toolErrorRate": "ツール付きのエラー率",
         "window": "ウィンドウ",
         "expected": "想定使用量",
         "used": "使用量",
@@ -681,20 +705,27 @@
           "no_usable_window": "比較するウィンドウがありません"
         },
         "score": "スコア",
-        "confidence": "信頼度"
+        "confidence": "信頼度",
+        "comparedPrice": "比較した価格",
+        "priceFrom": "価格の出どころ",
+        "fromQuotaCost": "接続の換算コスト",
+        "fromModel": "モデルの価格",
+        "fromProvider": "{{provider}} の公開価格"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
         "not_found": "モデルが見つかりません",
         "not_decision_model": "このモデルは意思決定モデルではありません",
         "privacy_ineligible": "プライバシー要件により除外",
+        "budget_exhausted": "予算または上限に到達",
         "timeout": "時間切れ",
         "unreachable": "サービスに接続できません",
         "upstream_error": "プロバイダーがエラーを返しました",
         "unusable_answer": "回答を利用できませんでした",
         "few_candidates": "候補が2つ未満のため判定不要",
         "too_many_candidates": "候補が{{max}}件を超えています",
-        "no_signal": "候補を区別するポリシーがありません"
+        "no_signal": "候補を区別するポリシーがありません",
+        "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
       "quota": {
@@ -713,7 +744,24 @@
         "sourceDeclared": "宣言済み",
         "demoted": "最後に移動",
         "priority": "優先 router",
-        "sourceHeader": "提供元ヘッダ"
+        "sourceHeader": "提供元ヘッダ",
+        "lastResortTitle": "クォータ対象のモデルを最後に",
+        "lastResortBy": "クォータを消費: {{reason}}",
+        "lastResortLabel": "クォータ対象のモデルを最後に",
+        "reason": {
+          "subscription": "サブスクリプション",
+          "flag": "クォータ対象としてマーク済み",
+          "declared-window": "申告されたクォータ枠"
+        },
+        "chosenTitle": "クォータ対象のモデルを選択",
+        "chosenBecause": "選択理由: {{cause}}",
+        "cause": {
+          "requested": "クライアントが名前を指定した",
+          "tool-loop": "タスクのツール手順のために維持した",
+          "only-candidate": "リクエストに対応できる唯一のモデル",
+          "no-alternative": "これより先に利用できるモデルがない",
+          "ranked": "ルーターの順位で1位（「クォータ対象のモデルを最後に」はオフ）"
+        }
       },
       "decisionPolicy": {
         "abstained": "動作しませんでした",
@@ -739,6 +787,102 @@
         "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
         "bySignature": "システムプロンプトの冒頭で認識しました。",
         "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
+      },
+      "resolvedModel": "解決先",
+      "toolLoop": {
+        "task": "タスクのフィンガープリント",
+        "kept": "このステップは {{model}} のままです。",
+        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
+        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
+        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
+        "failedError": "{{model}} がエラーを返しました。",
+        "failedBudget": "{{model}} は予算を超えています。"
+      },
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。"
+        }
+      },
+      "optimizerCache": {
+        "title": "プロンプトキャッシュ",
+        "mode": {
+          "protected": "プレフィックスを保持",
+          "rewrite": "書き換えを許可"
+        },
+        "reused": "以前と同じ内容で送信したメッセージ",
+        "fresh": "新しいメッセージ",
+        "mayBeLost": "このルーターはキャッシュの書き換えを禁止していません。キャッシュ済みのプレフィックスが失われる可能性があります。"
+      },
+      "optimizerReason": {
+        "prompt-cache": "プロンプトキャッシュを保つためにスキップしました。このステップは会話の冒頭を書き換えます。",
+        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。",
+        "disabled": "ステップはオフです。",
+        "not-registered": "このオプティマイザーはこのバージョンでは使用できません。",
+        "unsupported-request": "このリクエストには、このステップが処理できる内容がありません。",
+        "safety-gate": "結果の削除が多すぎるため、元の内容を保持しました。",
+        "invalid-result": "結果が無効なため、元の内容を保持しました。"
+      },
+      "promotionGuard": {
+        "title": "格上げなし",
+        "requested": "要求されたモデル",
+        "matched": "このルーターのモデル",
+        "ceiling": "価格上限（入力と出力の平均）",
+        "perMillion": "100 万トークンあたり {{price}}",
+        "unknown": "価格不明",
+        "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
+        "excluded": "より高価なため除外",
+        "keptUnknown": "価格不明のため残したモデル（比較できません）"
+      },
+      "fallback": {
+        "title": "フォールバック処理",
+        "failedModel": "失敗したモデル",
+        "decision": "次の対応",
+        "strategy": "方式",
+        "reason": "理由",
+        "retry": "再試行回数",
+        "wait": "待機時間",
+        "unspecified": "指定なし",
+        "quota": "クォータモデルへのフォールバック",
+        "action": {
+          "retry": "同じモデルを再試行",
+          "next": "次のモデルを試行",
+          "abort": "ここで停止",
+          "exhausted": "試せるモデルは他にありません"
+        }
+      },
+      "optimizerOutcome": {
+        "applied": "適用",
+        "unchanged": "変更なし",
+        "skipped": "スキップ",
+        "rolled-back": "ロールバック"
+      },
+      "compactorOutcome": {
+        "fits": "収まる",
+        "compacted": "圧縮済み",
+        "target-missed": "目標未達",
+        "unchecked": "未確認",
+        "disabled": "確認オフ",
+        "noop": "変更なし",
+        "skipped-class": "クラスによりスキップ",
+        "failed": "失敗",
+        "applied": "適用",
+        "skipped": "スキップ"
+      },
+      "compactorReason": {
+        "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
+        "exceeds-context-window": "リクエストがこのモデルのコンテキストウィンドウに収まらないため、次の候補を試します。",
+        "no-context-window": "このモデルのコンテキストウィンドウは宣言されていません。",
+        "over-window": "圧縮後もコンテキストウィンドウを超えています。",
+        "disabled": "ポリシーはオフです。",
+        "not-implemented": "このポリシーはこのバージョンでは使用できません。",
+        "no-gain": "結果が短くならなかったため、破棄しました。",
+        "summary-model-not-configured": "要約モデルが選択されていません。",
+        "summary-timeout": "要約モデルが時間内に応答しませんでした。",
+        "empty-summary": "要約モデルが空の要約を返しました。",
+        "no-valid-splice": "要約を会話に挿入できませんでした。"
       }
     },
     "rankingAlgorithm": {
@@ -828,6 +972,11 @@
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
       "unified-7d": "週次（7日間）"
+    },
+    "cacheProtection": {
+      "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
+      "unavailable": "キャッシュ保護の状態を取得できません。",
+      "settingsLink": "ルーターのキャッシュ設定"
     }
   },
   "profile": {
@@ -977,7 +1126,17 @@
           "scope": "スコープ",
           "description": "説明",
           "sourceModule": "ソースモジュール",
-          "permission": "権限"
+          "permission": "権限",
+          "availableTo": "利用できるトークン"
+        },
+        "forLabel": "ツールの対象",
+        "forPlaceholder": "あなたのロールのすべてのツール",
+        "emptyToken": "このトークンで使えるツールはありません。",
+        "tokenExpired": "このトークンは期限切れのため、どのツールも使えません。",
+        "loadFailed": "このトークンのツールを読み込めませんでした",
+        "access": {
+          "every-token": "すべての MCP トークン",
+          "scoped-token": "スコープに権限を含むトークンのみ"
         }
       },
       "connect": {
@@ -1055,6 +1214,8 @@
       "scopeCount_one": "{{count}} の権限",
       "scopeCount_other": "{{count}} の権限",
       "scopeAll": "すべての権限",
+      "scopeAllReadOnly": "あなたのすべての権限（読み取りツールのみ）",
+      "legacyRouterTokens": "ルーターのトークンも作成できます（変更前に作成されたトークン）",
       "neverUsed": "未使用",
       "noExpiry": "期限なし",
       "expired": "期限切れ",
@@ -1098,7 +1259,7 @@
         "scopeLabel": "権限",
         "limitScope": "自分の権限の一部に制限する",
         "scopeHint": "少なくとも一つ選択してください。トークンはあなたの権限以上のことはできず、あなたが権限を失うと同時にトークンも失います。",
-        "scopeAllHint": "トークンはあなたのロールのすべての権限を持ち、変更に追従します。",
+        "scopeMcpReadOnlyHint": "何も選択しない場合、トークンは読み取りのみ行います。変更を許可するには、トークンを制限して書き込み権限を含めてください。",
         "noPermissions": "あなたのロールはトークンに付与できる権限を持っていません。管理者に問い合わせてください。",
         "creatingButton": "作成中…",
         "createButton": "トークンを作成",
@@ -1252,7 +1413,8 @@
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1857,7 +2019,8 @@
         "columns": {
           "calls": "圧縮された呼び出し",
           "tokensSaved": "節約されたトークン",
-          "summaryCost": "要約コスト"
+          "summaryCost": "要約コスト",
+          "cacheRewrites": "キャッシュ書き換え回数"
         },
         "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
       },
@@ -1934,8 +2097,8 @@
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
-        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
-        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
+        "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
+        "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -1944,7 +2107,22 @@
         "createPassthrough": "パススルーを作成",
         "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
-        "quotaPriorityToggle": "クォータの優先 router"
+        "quotaPriorityToggle": "クォータの優先 router",
+        "quotaLastResort": "クォータ対象のモデルを最後に",
+        "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る",
+        "quotaAlert": "クォータモデルのトークンアラート",
+        "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
+        "quotaAlertToggle": "しきい値を超えたら通知",
+        "quotaAlertTokens": "1 時間あたりのトークン",
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
       }
     },
     "orchestrator": {
@@ -1991,6 +2169,7 @@
       "targetModels": {
         "heading": "ターゲットモデル",
         "hint": "ポリシーがフィルターと選択する対象のモデルプールを定義します。オプションのプロンプトはAIルーターに各モデルをいつ選択するかを指示します。",
+        "orderHint": "並び順はスコアを変えません。同点のモデルは、最初に選ばれたモデルの後にこの順で試されます。passthroughルーターでは、passthroughの項目の位置が既定の動作を決めます。",
         "endpointModel": "エンドポイントモデル",
         "selectModel": "モデルを選択",
         "promptDefinition": "プロンプト定義",
@@ -2088,7 +2267,8 @@
           "rolledBack": "このステップが生成した変更はロールバックされたため、プロンプトは次のステップに変更されずに到達しました。",
           "skipped": "このステップは実行されませんでした: {{reason}}",
           "unchanged": "このステップはプロンプトを変更されないままにしました。"
-        }
+        },
+        "skipPromptCache": "会話の冒頭を書き換えてプロンプトキャッシュが失われるためです"
       },
       "errors": {
         "assignFailed": "オプティマイザープロファイル割り当てに失敗しました",
@@ -2344,6 +2524,7 @@
         "always": "すべてのリクエストでポリシーを実行します。"
       },
       "modeDefault": "デフォルト: 必要な場合のみ。",
+      "cacheHint": "このルーターはキャッシュの書き換えを禁止しています。プロンプトキャッシュを持つモデルでは、コンテキストウィンドウの{{value}}%を超えた場合にのみコンパクターが実行されます。",
       "targetHint": "デフォルトは{{value}}。リクエストがウィンドウのこの割合を下回ると圧縮を停止します。",
       "policy": {
         "clear-tool-results": {
@@ -2589,6 +2770,25 @@
         "authorizeFirst": "保存する前に GitHub で認可してください。",
         "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
         "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+      },
+      "quotaBased": {
+        "label": "クォータ対象のモデル",
+        "hint": "はい: モデルはクォータを消費します（プランまたはサブスクリプション）。いいえ: サブスクリプション提供元でも従量課金です。自動: 提供元と申告されたクォータ枠で決まります。",
+        "auto": "自動",
+        "yes": "はい",
+        "no": "いいえ"
+      },
+      "quotaCost": {
+        "title": "換算コスト",
+        "hint": "最安値ポリシーと判定ポリシーが参照します。空欄の場合は各モデルの公開 API 価格です。",
+        "input": "入力（100 万トークンあたり USD）",
+        "output": "出力（100 万トークンあたり USD）",
+        "placeholder": "定価",
+        "errors": {
+          "both": "両方の価格を入力するか、両方とも空欄にしてください。",
+          "number": "0 以上の数値を入力してください。",
+          "invalid": "詳細設定の換算コストを確認してください。"
+        }
       }
     },
     "tree": {
@@ -2777,6 +2977,10 @@
         "legendYes": "モデルが対応している",
         "legendNo": "これが必要なリクエストはこのモデルをスキップ",
         "items": {
+          "decision": {
+            "label": "判断モデル",
+            "hint": "チャットでルーティングの判断に答えます。チャットのリクエストは処理しません"
+          },
           "tools": {
             "label": "ツール呼び出し",
             "hint": "関数とツールの呼び出し"
@@ -2951,6 +3155,7 @@
           "status": "ステータス",
           "circuit": "サーキット",
           "errorRate": "エラー率(5m)",
+          "toolErrorRate": "ツール付きリクエストのエラー率（5分）",
           "p95Latency": "P95遅延(1h)",
           "requests": "リクエスト(1h)",
           "lastSuccess": "最後の成功",
@@ -3448,7 +3653,9 @@
         "tagPlaceholder": "key=value",
         "accessory": "付随リクエスト",
         "workOnly": "作業のみ",
-        "accessoryOnly": "付随のみ"
+        "accessoryOnly": "付随のみ",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchOn": "モデル変更のみ"
       },
       "caller": {
         "all": "すべて",
@@ -3479,7 +3686,9 @@
         "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
-        "errors": "エラー"
+        "errors": "エラー",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchRewritten": "キャッシュで書き直された {{tokens}} トークン"
       },
       "table": {
         "rank": "ランク",
@@ -3495,7 +3704,7 @@
         "costPer1k": "コスト / 1K",
         "cost": "コスト(USD)",
         "bestCostPerformance": "最高のコスト性能",
-        "deleted": "deleted"
+        "deleted": "削除済み"
       },
       "recentCalls": {
         "title": "最近の呼び出し",
@@ -3525,7 +3734,8 @@
         "tokensAndCost": "トークン & コスト",
         "performanceAndOutcome": "パフォーマンス & 結果",
         "traceLog": "トレースログ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "モデル変更"
       },
       "fields": {
         "recordId": "レコードID",
@@ -3559,16 +3769,26 @@
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
       "routedByException": "Passthrough 例外",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "結果",
+        "model": "モデル",
         "window": "コンテキストウィンドウ",
-        "target": "Target",
+        "target": "目標",
         "tokens": "トークン前 → 後",
-        "step": "Step",
+        "cacheRewrite": "キャッシュの書き換え",
+        "step": "ステップ",
         "noSteps": "圧縮ステップは実行されませんでした。",
         "summaryModel": "要約モデル",
         "summaryCost": "要約コスト",
-        "summaryCached": "cached"
+        "summaryCached": "キャッシュ"
+      },
+      "cacheSwitch": {
+        "from": "前のモデル",
+        "context": "変更前にキャッシュされていたコンテキスト",
+        "rewritten": "書き直されたトークン",
+        "cost": "変更のコスト",
+        "reason": "理由",
+        "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
+        "unknown": "該当なし"
       }
     },
     "auxiliary": {
@@ -3580,6 +3800,43 @@
       },
       "badge": "付随: {{kind}}",
       "badgeHint": "コーディングクライアントが作業の合間に送る補助的な処理"
+    },
+    "quota": {
+      "title": "クォータモデルの消費",
+      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
+      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
+      "empty": "この期間にクォータモデルへの呼び出しはありません。",
+      "alertThreshold": "この時間、しきい値 {{tokens}}",
+      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
+      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
+      "state": {
+        "ok": "しきい値未満",
+        "high": "しきい値超過",
+        "unknown": "不明",
+        "off": "オフ"
+      },
+      "table": {
+        "hour": "時間 (UTC)",
+        "router": "ルーター",
+        "token": "トークン",
+        "noToken": "トークンなし",
+        "cacheRead": "キャッシュ読み取り",
+        "cacheWrite": "キャッシュ書き込み"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "cards": {
+        "callsSub": "この期間のクォータモデル",
+        "cacheWriteSub": "入力トークンの一部"
+      },
+      "chart": {
+        "titleHour": "1 時間ごとのトークン (UTC)",
+        "titleDay": "1 日ごとのトークン (UTC)",
+        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
+      },
+      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
     }
   },
   "timeline": {
@@ -3621,7 +3878,10 @@
       "cost": "Cost",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン"
+      "byUser": "個人トークン",
+      "cacheSwitch": "モデル変更",
+      "cacheSwitchHint": "この呼び出しで会話が別のモデルに移りました。{{model}} でキャッシュされていたコンテキストが書き直されました。",
+      "quotaFallback": "クォータへのフォールバック"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4029,7 +4289,7 @@
             "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "最初の失敗で停止しプロバイダーエラーを返します。"
           }
         }
@@ -4985,6 +5245,18 @@
       "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
       "groupsAttribute": "グループ属性",
       "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "モデルは待機中",
+      "excludedTitle": "待機中のため除外",
+      "until": "終了時刻",
+      "level": "範囲",
+      "levels": {
+        "connection": "接続",
+        "model": "モデル"
+      }
     }
   }
 }

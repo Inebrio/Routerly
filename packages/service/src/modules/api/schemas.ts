@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
 import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues } from '@routerly/shared';
 
 /**
@@ -177,6 +178,29 @@ export const quotaReserveConfigSchema = z.object({
   reservePercent: z.number().int().min(0).max(100).optional(),
 });
 
+/** Router field `quotaConsumptionAlert` (ROUT-1062). `enabled` is stored explicitly, false when absent. */
+export const quotaConsumptionAlertSchema = z.strictObject({
+  tokensPerHour: z.number().int().min(1),
+  enabled: z.boolean().default(false),
+});
+
+const dateQuery = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'expected a date');
+
+/** Query of `GET /api/usage/quota-consumption` (ROUT-1062): the periods of /api/usage. */
+export const quotaConsumptionQuerySchema = z.object({
+  period: z.enum(['daily', 'weekly', 'monthly', 'all', 'custom']).default('daily'),
+  from: dateQuery.optional(),
+  to: dateQuery.optional(),
+  routerId: z.string().optional(),
+  routerIds: z.string().optional(),
+  tokenIds: z.string().optional(),
+});
+
+/** `llm` routing policy: the whole time budget of the policy (ROUT-1118); the models live in `routingModelId` / `fallbackModelIds`. */
+export const llmPolicyConfigSchema = z.object({
+  timeoutMs: z.number().int().min(LLM_ROUTING_TIMEOUT_MIN_MS).max(LLM_ROUTING_TIMEOUT_MAX_MS).optional(),
+});
+
 /**
  * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`, `quota-reserve`), as
  * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
@@ -190,6 +214,9 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
     const base = `policies[${i}].config`;
     if (p.type === 'context') {
       const r = contextPolicyConfigSchema.safeParse(p.config);
+      if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
+    } else if (p.type === 'llm') {
+      const r = llmPolicyConfigSchema.safeParse(p.config);
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
     } else if (p.type === 'quota-reserve') {
       const r = quotaReserveConfigSchema.safeParse(p.config);

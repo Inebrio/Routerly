@@ -135,7 +135,7 @@ describe('llm-summary policy', () => {
 
     expect(trackUsage).toHaveBeenCalledTimes(1)
     const rec = vi.mocked(trackUsage).mock.calls[0]![0]
-    expect(rec).toMatchObject({ callType: 'compaction', routerId: 'r', outcome: 'success', inputTokens: 1000, outputTokens: 200, traceId: 'trace-1', tokenId: 'tok' })
+    expect(rec).toMatchObject({ callType: 'compaction', routerId: 'r', outcome: 'success', inputTokens: 1000, outputTokens: 200, traceId: 'trace-1', token: { id: 'tok' } })
     expect(rec).not.toHaveProperty('compactor') // no recursion: the summary call carries no compactor stat of its own
 
     const cost = calculateCost(1000, 200, SUMMARY_MODEL, 0, 0)
@@ -250,6 +250,24 @@ describe('llm-summary session cache', () => {
     await compactorApply.run(mk({ conversationId: 'conv-1', messages: edited }))
     expect(chatCompletion).toHaveBeenCalledTimes(3)
   })
+
+  it.each([['with a conversation id', 'conv-1'], ['keyed by the first message', undefined]])(
+    'a switch of summary model is not served the summary of the old one (%s)',
+    async (_name, conversationId) => {
+      vi.mocked(listEffectiveModels).mockResolvedValue([SUMMARY_MODEL, { ...(SUMMARY_MODEL as object), id: 'sum-2', name: 'sum-2' } as never])
+      await compactorApply.run(mk(conversationId ? { conversationId } : {}))
+      chatCompletion.mockResolvedValue(reply('NEW-MODEL-SUMMARY'))
+      const switched = mk({ ...(conversationId ? { conversationId } : {}), compactor: cfg({ summaryModelId: 'sum-2' }) })
+      await compactorApply.run(switched)
+
+      expect(chatCompletion).toHaveBeenCalledTimes(2)
+      expect(chatCompletion.mock.calls[1]![0].model).toBe('sum-2')
+      expect(steps(switched)[0]).toMatchObject({ outcome: 'applied', cached: false })
+      expect(switched.compactor!.summary).toMatchObject({ modelId: 'sum-2', cached: false })
+      expect(text(msgs(switched)[1]!)).toContain('NEW-MODEL-SUMMARY')
+      expect(text(msgs(switched)[1]!)).not.toContain('SUMMARY-TEXT')
+    },
+  )
 
   it('rolling: when the cached summary is not enough, only the messages after it go to the model, on top of it', async () => {
     await compactorApply.run(mk({ conversationId: 'conv-1' })) // covers turns 0-4

@@ -4,11 +4,12 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import { OPTIMIZER_CATALOG, OPTIMIZER_FIXTURES, optimizerFixture, optimizerLabel, optimizerThreshold } from '@routerly/shared';
-import type { RouterConfig, OptimizerStep, OptimizerId, Message } from '@routerly/shared';
+import type { RouterConfig, OptimizerStep, OptimizerId, OptimizerCacheMode, OptimizerCacheSafety, Message } from '@routerly/shared';
 
 interface InstalledOptimizer {
   id: string;
   klass: string;
+  cacheSafety?: OptimizerCacheSafety;
   installed: boolean;
 }
 
@@ -18,6 +19,7 @@ interface PreviewResult {
   perStep: { id: string; before: number; after: number; messages?: Message[]; rolledBack?: boolean; skipReason?: string }[];
   pipeline?: { kind: 'profile' | 'custom' | 'none'; profileId?: string; label: string };
   messages?: Message[];
+  cacheMode?: OptimizerCacheMode;
 }
 
 /** One installable checkpoint as the service reports it. */
@@ -64,6 +66,18 @@ function thresholdCell(id: string): string {
   return spec.default != null ? `${range}, default ${spec.default}` : `${range}, required`;
 }
 
+/** What the step does to a provider's prompt cache, as one cell. */
+function cacheCell(safety: OptimizerCacheSafety | undefined): string {
+  if (!safety) return '-';
+  return safety === 'tail-only' ? 'new messages only' : 'moves the prefix';
+}
+
+/** What prompt cache does to a previewed pipeline, or nothing to say. */
+const CACHE_MODE_LINE: Partial<Record<OptimizerCacheMode, string>> = {
+  protected: 'protected: the router inhibits cache rewrites, steps that move the prefix are skipped (lift it with `routerly router edit <router> --no-inhibit-cache-rewrites`)',
+  rewrite: 'rewrites not inhibited: the cached prefix may be lost',
+};
+
 // ─── Helper: resolve router by name or ID ────────────────────────────────────
 
 async function resolveRouter(nameOrId: string): Promise<RouterConfig> {
@@ -98,6 +112,11 @@ export function makeOptimizersCommand(): Command {
 Examples:
   routerly optimizers list
   routerly optimizers list --json
+
+Prompt cache: on a model with prompt cache, a router that inhibits cache
+rewrites skips the steps that move the prefix; the others then work on the new
+messages only and leave what was already sent as it was. By default nothing is
+inhibited and every step works on the whole conversation.
 `)
     .action(async (opts: { json?: boolean }) => {
       try {
@@ -120,9 +139,9 @@ Examples:
           console.log(chalk.yellow('No optimizers installed.'));
           return;
         }
-        const table = new Table({ head: ['ID', 'Name', 'Klass', 'Installed', 'Threshold'].map(h => chalk.cyan(h)) });
+        const table = new Table({ head: ['ID', 'Name', 'Klass', 'Prompt cache', 'Installed', 'Threshold'].map(h => chalk.cyan(h)) });
         for (const o of described) {
-          table.push([o.id, o.label, o.klass, o.installed ? 'yes' : 'no', thresholdCell(o.id)]);
+          table.push([o.id, o.label, o.klass, cacheCell(o.cacheSafety), o.installed ? 'yes' : 'no', thresholdCell(o.id)]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -377,6 +396,8 @@ it has no context window to size against instead of trimming.
         console.log(chalk.gray('Tokens before: ') + result.estimatedTokensBefore);
         console.log(chalk.gray('Tokens after:  ') + result.estimatedTokensAfter);
         console.log(chalk.gray('Saved:         ') + (result.estimatedTokensBefore - result.estimatedTokensAfter));
+        const cacheLine = result.cacheMode ? CACHE_MODE_LINE[result.cacheMode] : undefined;
+        if (cacheLine) console.log(chalk.gray('Prompt cache:  ') + cacheLine);
         if (result.perStep.length === 0) {
           console.log(chalk.yellow('\nNo optimizer steps configured on this router.'));
           return;

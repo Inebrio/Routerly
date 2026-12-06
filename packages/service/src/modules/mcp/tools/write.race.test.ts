@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import type { RouterConfig } from '@routerly/shared'
 import { initConfigDirs, readConfig, writeConfig } from '../../config/loader.js'
 import { createRouterTokenTool, toggleModelTool } from './write.js'
-import { mcpAuthContext } from '../../../test-support/mcp-auth.js'
+import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
 // Real-filesystem proof (ROUT-364): concurrent write tools must not lose updates.
 describe('MCP write tools - concurrent calls', () => {
@@ -13,8 +13,8 @@ describe('MCP write tools - concurrent calls', () => {
     const ctx = mcpAuthContext({ routers: [router] })
 
     const results = await Promise.all([
-      toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, ctx),
-      toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, ctx),
+      toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, ctx, noApi),
+      toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, ctx, noApi),
     ])
 
     const flags = results.map((r) => JSON.parse(r.content[0]!.text).enabled).sort()
@@ -29,8 +29,8 @@ describe('MCP write tools - concurrent calls', () => {
     const ctx = mcpAuthContext({ routers: [router] })
 
     await Promise.all([
-      createRouterTokenTool.handler({}, ctx),
-      createRouterTokenTool.handler({}, ctx),
+      createRouterTokenTool.handler({}, ctx, noApi),
+      createRouterTokenTool.handler({}, ctx, noApi),
     ])
 
     expect((await readConfig('routers'))[0]!.tokens).toHaveLength(2)

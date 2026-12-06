@@ -36,8 +36,11 @@ Use the **Single** / **Compare** toggle (top right) to switch between a single-m
 
 ### Model selector
 
-Offers the chat targets of the token's router that receive traffic. With no choice, the request names
-the first of them. When none receives traffic the page says so and **Send** is disabled.
+Offers the chat targets of the token's router that receive traffic. With no choice (**Auto**), the request
+asks for `routerly/ada` on a router, so the router chooses; on a passthrough router it names the first
+target. Choosing a model makes it the request's model, and so the
+[price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model) of a router that inhibits
+costlier models. When no target receives traffic the page says so and **Send** is disabled.
 
 ### Model display
 

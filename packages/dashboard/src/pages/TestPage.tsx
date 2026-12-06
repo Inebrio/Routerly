@@ -8,7 +8,7 @@ import {
   ChevronLeft, ChevronRight, Code, Trash2, Save, BookOpen,
   SplitSquareHorizontal, MessageSquare,
 } from 'lucide-react';
-import { blocksResponseStreaming } from '@routerly/shared';
+import { AUTO_MODEL, blocksResponseStreaming } from '@routerly/shared';
 import { getRouters, getPlaygroundPresets, createPlaygroundPreset, deletePlaygroundPreset, getTrace, streamTraces, getPlaygroundDebugLayout, setPlaygroundDebugLayout, type Router, type PlaygroundPreset, type TraceEntry } from '../api.js';
 import { TraceLog } from '../components/TraceLog.js';
 import { TraceSummary } from '../components/TraceSummary.js';
@@ -608,7 +608,9 @@ export function TestPage() {
     });
 
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
-    const modelToUse = selectedModelId || (models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
+    // «Auto» on a plain router asks for no model in particular: naming a target would cap the price at it (ROUT-1067).
+    const routerChooses = !!matchedRouter && (matchedRouter.kind ?? 'router') === 'router' && targetIds.length > 0;
+    const modelToUse = selectedModelId || (routerChooses ? AUTO_MODEL : models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
 
     const payload = {
       model: modelToUse,

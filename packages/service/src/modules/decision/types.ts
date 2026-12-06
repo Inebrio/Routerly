@@ -1,3 +1,4 @@
+import type { ResilienceFault } from '@routerly/shared';
 /** A question a decision model answers with one of predefined outcomes. */
 export type DecisionQuestion =
   | { type: 'noul'; instructions: string; criteria?: { true?: string; false?: string } }
@@ -25,4 +26,5 @@ export interface DecisionOptions {
 
 export type SafeDecision =
   | { ok: true; result: DecisionResult }
-  | { ok: false; error: string; latencyMs: number; timedOut: boolean };
+  /** `fault` is set for a failure the provider caused (not for our own deadline): it feeds the resilience store (ROUT-1086). */
+  | { ok: false; error: string; latencyMs: number; timedOut: boolean; fault?: ResilienceFault };

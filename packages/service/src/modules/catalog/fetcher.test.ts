@@ -99,6 +99,27 @@ describe('CatalogFetcher', () => {
     });
   });
 
+  describe('peek (ROUT-1061)', () => {
+    it('is null before the first get, then the held catalog even after invalidate, null after setRepos, and never fetches', async () => {
+      const fetchSpy = vi.fn(async (url: string) => {
+        if (url.endsWith('index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
+        return { ok: true, status: 200, json: async () => JSON.parse(CATALOG), text: async () => CATALOG };
+      });
+      vi.stubGlobal('fetch', fetchSpy);
+      const fetcher = await freshFetcher();
+      fetcher.setRepos([{ url: 'https://example.com/', enabled: true }]);
+      expect(fetcher.peek()).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      await fetcher.get('0.2.0');
+      const calls = fetchSpy.mock.calls.length;
+      fetcher.invalidate();
+      expect(fetcher.peek()).toHaveProperty('openai');
+      expect(fetchSpy.mock.calls.length).toBe(calls);
+      fetcher.setRepos([{ url: 'https://other.example/', enabled: true }]);
+      expect(fetcher.peek()).toBeNull();
+    });
+  });
+
   describe('cache TTL', () => {
     it('returns cached data on second call within TTL without re-fetching', async () => {
       const fetchSpy = vi.fn(async (url: string) => {

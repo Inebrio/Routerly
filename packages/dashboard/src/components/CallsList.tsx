@@ -37,6 +37,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       <span className={`badge ${KIND_BADGE[ev.kind] ?? 'badge-neutral'}`}>{label}</span>
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
       {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
+      {ev.cacheSwitch && <span className="badge badge-warning" title={t('timeline.list.cacheSwitchHint', { model: ev.cacheSwitch.fromModel })} data-testid="event-cache-switch">{t('timeline.list.cacheSwitch')}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
       {ev.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{ev.gatewayId}</span>}
       {ev.kind === 'mcp' && ev.gatewayId && (
@@ -82,7 +83,8 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.auxiliary && <AuxiliaryBadge kind={g.auxiliary} />}
-        {g.fallback && <span className="badge badge-warning">{t('timeline.list.fallback')}</span>}
+        {/* One badge: a fallback that ended on a quota model says so in words (ROUT-1066). */}
+        {(g.fallback || g.quotaFallback) && <span className="badge badge-warning">{t(g.quotaFallback ? 'timeline.list.quotaFallback' : 'timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
@@ -142,6 +144,8 @@ export interface CallsListProps {
   endUserId: string;
   requestType: string;
   auxiliary?: string;
+  /** Only the calls that moved their conversation to another model (ROUT-1108). */
+  cacheSwitch?: boolean;
   tag: string;
   kind: string;
   outcome: string;
@@ -152,7 +156,7 @@ export interface CallsListProps {
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary = 'all', tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
   // The page is in the URL: "Back" from a call's page returns to the page of the list it left.
@@ -172,11 +176,12 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
       routerIds, modelIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, auxiliary, tag: tag.trim(), kind, outcome,
+      ...(cacheSwitch ? { cacheSwitch: 'true' } : {}),
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, tag, kind, outcome, page]);
+  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, page]);
 
   useEffect(() => {
     setLoading(true);
@@ -185,7 +190,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
 
   // A changed filter starts from page 1; the first run keeps the page the URL came with.
   // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
-  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, tag, kind, outcome]);
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome]);
   const lastFilterKey = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKey.current === filterKey) return;

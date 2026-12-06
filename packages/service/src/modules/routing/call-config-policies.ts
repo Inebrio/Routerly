@@ -26,8 +26,8 @@ import {
   type TraceEntry,
 } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
-import { decideSafe, decisionTraceEntry } from '../decision/dispatch.js';
-import { trackDecisionCall } from '../decision/reserves.js';
+import { decideSafe, decisionTraceEntry, recordDecisionOutcome } from '../decision/dispatch.js';
+import { checkDecisionLimits, trackDecisionCall } from '../decision/reserves.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { isReasoningModel, REASONING_HEADROOM_TOKENS } from '../provider/judge-sampling.js';
 import { llmChat, type LLMCallContext } from '../reverse-proxy/execute.js';
@@ -36,6 +36,9 @@ import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirement
 import { weightedPolicyMean } from './ranking/index.js';
 import { trackUsage } from '../usage/tracker.js';
 import { requestDigest } from './request-content.js';
+import { getResilienceStore } from '../resilience/index.js';
+import { routingChain, timedBlock } from '../resilience/routing.js';
+import { emitResilienceBlocked } from '../resilience/trace.js';
 
 /**
  * Call-configuration policies (ROUT-841). Same model as the routing policies: an ordered list, positional
@@ -48,6 +51,8 @@ import { requestDigest } from './request-content.js';
 export interface CallPolicyAttempt {
   model: string;
   status: 'ok' | 'failed' | 'timeout' | 'skipped';
+  /** `cooldown`: the model was not called, its connection or instance is cooling down or locked out (ROUT-1086). */
+  code?: 'cooldown';
   reason?: string;
   latencyMs: number;
 }
@@ -97,6 +102,8 @@ export interface CallPolicyDeps {
   requirements: (router: RouterConfig) => Promise<PrivacyRequirements>;
   /** Records a decision call; the llm policy is recorded by `llmChat`. */
   track: typeof trackUsage;
+  /** The model's limits (budget, privacy) judge a decision call before it is sent (ROUT-1105). */
+  limits: typeof checkDecisionLimits;
 }
 
 /** 1 for the recommended tier, 0.4 for the next one, 0 for the farthest: a near miss still counts. */
@@ -196,6 +203,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       routerId: env.router.id,
       router: env.router,
       callType: 'routing',
+      purpose: 'call-config',
       ...(env.token !== undefined ? { token: env.token } : {}),
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
       ...(env.emit !== undefined ? { emit: env.emit } : {}),
@@ -259,11 +267,11 @@ const LEVEL_CRITERIA: Record<'effort' | 'verbosity', Record<string, string>> = {
 };
 const LENGTH_CRITERIA = ['a line or two', 'a short paragraph', 'a few paragraphs', 'a long answer', 'a very long, structured answer'];
 
-/** Score s (1..5, possibly fractional) of the length question to an output cap: linear between the range ends. */
-export function capFromScore(score: number, range: [number, number]): number {
+/** Score s (0..N-1, the TypeSafe spec and the decision policy: index of the criterion) to an output cap: linear between the range ends. */
+export function capFromScore(score: number, range: [number, number], maxScore = LENGTH_CRITERIA.length - 1): number {
   // ponytail: linear scale, a logarithmic one if the model proves imprecise on high caps.
-  const s = Math.min(5, Math.max(1, score));
-  return Math.round(range[0] + ((s - 1) / 4) * (range[1] - range[0]));
+  const s = Math.min(maxScore, Math.max(0, score));
+  return Math.round(range[0] + (s / maxScore) * (range[1] - range[0]));
 }
 
 function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: CallPolicyDeps, modelId: string | undefined, mode: CallPolicyMode, ranges: CallValueRanges): PolicyRun {
@@ -272,6 +280,8 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
     if (!model) throw new Error(`model ${modelId ?? '(none)'} not found`);
     if (!isDecisionModel(model)) throw new Error(`model ${model.id} is not a decision model`);
     await assertPrivacyEligible(model, env, deps);
+    // A refused call is recorded by the budget check itself, so it is not tracked again below.
+    await deps.limits(model, { router: env.router, ...(env.token ? { token: env.token } : {}), traceId: env.traceId, emit: env.emit });
     const questions: Parameters<CallPolicyDeps['decide']>[2] = {
       complexity: { type: 'choice', instructions: 'How much reasoning effort does answering this request need?', criteria: { low: 'simple, factual or mechanical request', medium: 'some reasoning or several steps', high: 'hard problem, deep multi-step reasoning or long structured output' } },
     };
@@ -283,10 +293,11 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       if (ranges.maxOutputTokens) questions['length'] = { type: 'score', instructions: 'How long should the answer be?', criteria: LENGTH_CRITERIA };
     }
     const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
-    env.emit?.(decisionTraceEntry(model, outcome));
+    env.emit?.(decisionTraceEntry(model, outcome, 'call-config'));
+    recordDecisionOutcome(model, outcome, env.router.id);
     // Recorded before the outcome is judged (also an aborted or unusable call was sent), and never awaited:
     // this runner races the attempt's deadline.
-    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId }, deps.track);
+    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, purpose: 'call-config' }, deps.track);
     if (!outcome.ok) throw Object.assign(new Error(outcome.error), outcome.timedOut ? { name: 'TimeoutError' } : {});
     const answer = outcome.result.answers['complexity'];
     if (answer?.type !== 'choice' || !(CALL_TIERS as readonly string[]).includes(answer.choice)) throw new Error('unusable answer (no tier)');
@@ -337,8 +348,12 @@ export async function decideCallConfig(
     decide: decideSafe,
     requirements: resolvePrivacyRequirements,
     track: trackUsage,
+    limits: checkDecisionLimits,
     ...env.deps,
   };
+  const store = getResilienceStore();
+  // The resilience state is per connection and model: the catalogue is read once for the whole decision.
+  const catalog = store ? await deps.models() : [];
 
   const outcomes: CallPolicyOutcome[] = await Promise.all(
     weighted.map(async ({ policy, weight }): Promise<CallPolicyOutcome> => {
@@ -356,13 +371,31 @@ export async function decideCallConfig(
       const models = [policy.config?.model, ...(policy.config?.fallbackModelIds ?? [])];
       const attempts: CallPolicyAttempt[] = [];
       let lastError = '';
+      // Resilience (ROUT-1086): a model in cooldown or lockout is not called, the next reserve is tried at once; a model
+      // whose breaker is open goes last. Re-checked before each attempt. The budget is shared among the callable models only.
+      const chain = routingChain(store, models.map(id => ({ id })), x => catalog.find(m => m.id === x.id));
+      for (const { item, block } of chain.blocked) {
+        const blockedId = item.id ?? '';
+        emitResilienceBlocked(env.emit, blockedId, 'routing', block);
+        attempts.push({ model: blockedId, status: 'skipped', code: 'cooldown', latencyMs: 0 });
+        lastError = `${blockedId} cooling down`;
+      }
+      const queue = chain.callable;
       // `timeoutMs` is the policy's whole budget (the client never waits longer than with one model); each attempt gets
       // an equal share of what is left (at least 500 ms) and is aborted when it runs out, then the next model is tried.
-      for (let i = 0; i < models.length; i++) {
+      for (let i = 0; i < queue.length; i++) {
         const remaining = timeoutMs - (Date.now() - t0);
         if (remaining <= 0) break;
-        const modelId = models[i];
-        const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));
+        const modelId = queue[i]!.id;
+        const model = catalog.find(m => m.id === modelId);
+        const block = model ? timedBlock(store, model) : undefined;
+        if (model && block) {
+          emitResilienceBlocked(env.emit, modelId ?? '', 'routing', block);
+          attempts.push({ model: modelId ?? '', status: 'skipped', code: 'cooldown', latencyMs: 0 });
+          lastError = `${modelId} cooling down`;
+          continue;
+        }
+        const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (queue.length - i))));
         const a0 = Date.now();
         const controller = new AbortController();
         const limit = timeoutAfter(attemptMs);

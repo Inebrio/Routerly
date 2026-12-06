@@ -324,7 +324,7 @@ async function checkRule(
             callType: 'guardrail',
             requestType: 'embedding',
             ...(pctx.auxiliary ? { auxiliary: pctx.auxiliary } : {}),
-            ...(pctx.token?.id ? { tokenId: pctx.token.id } : {}),
+            token: pctx.token,
           }).catch(() => {}); // ponytail: fire-and-forget error suppressor
         }
         const similarity = classification.topScore ?? 0;

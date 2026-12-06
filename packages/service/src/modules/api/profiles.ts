@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
-import type { Permission, Profile, ProfileKind, RoutingPolicy } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import type { Permission, Profile, ProfileKind, RouterConfig, RoutingPolicy } from '@routerly/shared';
+import { ConfigUpdateAbort, readConfig, updateConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
@@ -14,7 +14,7 @@ import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -50,8 +50,8 @@ const routingPolicySchema = z.object({
     windowPacingConfigIssues(p.config).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
     return;
   }
-  if (p.type !== 'context' && p.type !== 'quota-reserve') return;
-  const r = (p.type === 'context' ? contextPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
+  if (p.type !== 'context' && p.type !== 'quota-reserve' && p.type !== 'llm') return;
+  const r = (p.type === 'context' ? contextPolicyConfigSchema : p.type === 'llm' ? llmPolicyConfigSchema : quotaReserveConfigSchema).safeParse(p.config);
   if (!r.success) r.error.issues.forEach(i => ctx.addIssue({ ...i, path: ['config', ...i.path] }));
 });
 /** Policy that expresses what each removed selector used to apply; named in the 400 so a client knows how to migrate. */
@@ -165,13 +165,17 @@ const assignSchema = z.object({
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
 
-/** 400 body: an invalid callConfig gets the same contract as on routers (`invalid_call_config` + fields). */
+/**
+ * 400 body of the error contract for a body the schema refuses: an invalid callConfig gets the same code as on
+ * routers (`invalid_call_config`), anything else `validation_failed`. The sentence names the fields, as on routers.
+ */
 function profileBodyError(error: z.ZodError) {
   const cc = error.issues.filter((i) => i.path[0] === 'callConfig');
   if (cc.length > 0 && cc.length === error.issues.length) {
     return invalidCallConfigBody(new z.ZodError(cc.map((i) => ({ ...i, path: i.path.slice(1) }))));
   }
-  return { error: error.flatten() };
+  const body = validationFailedBody('Invalid profile', error);
+  return { ...body, message: `${body.message}: ${body.fields.map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ')}` };
 }
 
 export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
@@ -186,6 +190,13 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: 'invalid_kind' });
     }
     return reply.send(await listProfiles(kind as ProfileKind | undefined));
+  });
+
+  fastify.get<{ Params: { id: string } }>('/api/profiles/:id', async (req, reply) => {
+    if (!requirePerm(req, 'profiles:read', reply)) return;
+    const profile = (await listProfiles()).find(p => p.id === req.params.id);
+    if (!profile) return reply.status(404).send({ error: 'profile_not_found', message: 'Profile not found' });
+    return reply.send(profile);
   });
 
   fastify.post<{ Body: unknown }>('/api/profiles', async (req, reply) => {
@@ -342,36 +353,54 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
 
-    const routers = await readConfig('routers');
-    const idx = routers.findIndex(p => p.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
+    if (!(await readConfig('routers')).some(p => p.id === req.params.id)) return reply.status(404).send({ error: 'Not found' });
 
-    // exactOptionalPropertyTypes: clear by omitting the key, never by setting it
-    // to undefined. profileId is the pre-0.4.0 name, dropped on any assignment so
-    // a router cannot end up bound through two different fields.
-    const { profileId: _legacy, ...router } = routers[idx]!;
-    const next = { ...router };
+    // undefined removes the key, null clears it to null, a value sets it. Checked
+    // against the profiles that exist now; the router itself is changed under the lock below.
+    const changes: Array<{ field: string; value: string | null | undefined }> = [];
     for (const kind of ['routing', 'optimizer', 'security'] as const) {
       const value = body[kind];
       if (value === undefined) continue;
       const field = ROUTER_FIELD[kind];
       if (value === null) {
-        (next as Record<string, unknown>)[field] = null;
+        changes.push({ field, value: null });
         continue;
       }
       if (typeof value === 'object') {
-        delete next[field];
+        changes.push({ field, value: undefined });
         continue;
       }
       const available = await listProfiles(kind);
       if (!available.some(p => p.id === value)) {
         return reply.status(404).send({ error: 'profile_not_found', kind });
       }
-      next[field] = value;
+      changes.push({ field, value });
     }
 
-    routers[idx] = next;
-    await writeConfig('routers', routers);
+    let saved: RouterConfig[];
+    try {
+      saved = await updateConfig('routers', (routers) => {
+        const idx = routers.findIndex(p => p.id === req.params.id);
+        if (idx === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        // exactOptionalPropertyTypes: clear by omitting the key, never by setting it
+        // to undefined. profileId is the pre-0.4.0 name, dropped on any assignment so
+        // a router cannot end up bound through two different fields.
+        // Applied to the copy read under the lock, so a token or edit saved meanwhile is kept.
+        const { profileId: _legacy, ...router } = routers[idx]!;
+        const next: Record<string, unknown> = { ...router };
+        for (const { field, value } of changes) {
+          if (value === undefined) delete next[field];
+          else next[field] = value;
+        }
+        const out = [...routers];
+        out[idx] = next as unknown as RouterConfig;
+        return out;
+      });
+    } catch (err) {
+      if (err instanceof ConfigUpdateAbort) return reply.status(err.status).send(err.body);
+      throw err;
+    }
+    const next = saved.find(p => p.id === req.params.id)!;
     audit(req, 'router:profiles:update', 'success', { id: req.params.id, ...body });
     return reply.send({
       ...next,

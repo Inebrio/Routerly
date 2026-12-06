@@ -1,5 +1,5 @@
 import type { ModelUsage } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { isLabelEntry, mentions } from './model-refs.js';
 
 export type InstanceDeleteResult =
@@ -78,34 +78,24 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
 
   const remaining = instances.filter(i => !want.has(i.id));
   const writes: (() => Promise<() => Promise<void>>)[] = [];
-  const stage = <K extends 'routers' | 'profiles' | 'experiments'>(key: K) => writes.push(async () => {
-    const before = await readConfig(key);
+  const stage = (key: 'routers' | 'profiles' | 'experiments') => writes.push(() => editEntries(key, (list) => list.map((x): Row => {
+    if (!mentions(x, want)) return x;
     // An experiment judge cannot work without its model: it goes, the verdicts already given stay.
-    const after = before.map(x => {
-      if (!mentions(x, want)) return x;
-      const judge = (x as { judge?: { modelId?: string } }).judge;
-      const y = judge?.modelId && want.has(judge.modelId) ? (({ judge: _j, ...rest }) => rest)(x as { judge?: unknown }) : x;
-      return stripModelRefs(y, want);
-    });
-    if (after.some((x, i) => x !== before[i])) await writeConfig(key, after as typeof before);
-    return () => writeConfig(key, before);
-  });
+    const judge = (x as { judge?: { modelId?: string } }).judge;
+    const y = judge?.modelId && want.has(judge.modelId) ? (({ judge: _j, ...rest }) => rest)(x as { judge?: unknown }) : x;
+    return stripModelRefs(y, want) as Row;
+  })));
   if (usages.some(u => u.type !== 'profile' && u.type !== 'experiment')) stage('routers');
   if (usages.some(u => u.type === 'profile')) stage('profiles');
   if (usages.some(u => u.type === 'experiment')) stage('experiments');
-  writes.push(async () => {
-    await writeConfig('instances', remaining);
-    return () => writeConfig('instances', instances);
-  });
+  writes.push(() => editEntries('instances', (list) => list.filter(i => !want.has(i.id))));
   // A deleted instance's dedicated conn-for-<id> connection goes with it when nothing else uses it.
   const dedicated = new Set(targets.map(t => `conn-for-${t.id}`).filter(c => targets.some(t => t.connectionId === c) && !remaining.some(i => i.connectionId === c)));
-  if (dedicated.size) writes.push(async () => {
-    const connections = await readConfig('connections');
-    await writeConfig('connections', connections.filter(c => !dedicated.has(c.id)));
-    return () => writeConfig('connections', connections);
-  });
+  if (dedicated.size) writes.push(() => editEntries('connections', (list) => list.filter(c => !dedicated.has(c.id))));
 
-  // ponytail: rollback across files, not a lock across files; a concurrent edit between read and write can be overwritten.
+  // Each file is changed under its own lock. There is no lock across files: if a later file fails,
+  // the earlier ones are rolled back entry by entry (see editEntries), so an edit made meanwhile to
+  // any other entry survives. This is the one place where a cascade spans files (QUALITY-DEBT.md).
   const undo: (() => Promise<void>)[] = [];
   try {
     for (const w of writes) undo.unshift(await w());
@@ -114,6 +104,35 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
     throw err;
   }
   return { ok: true, detached: usages };
+}
+
+type Row = { id: string };
+type CascadeKey = 'routers' | 'profiles' | 'experiments' | 'instances' | 'connections';
+
+/**
+ * Changes some entries of one file under its lock. Returns the undo: it puts back, by id,
+ * only the entries this change touched (an entry removed by the change is re-added).
+ */
+async function editEntries(key: CascadeKey, edit: (list: Row[]) => Row[]): Promise<() => Promise<void>> {
+  const originals = new Map<string, Row>();
+  await updateConfig(key, (current) => {
+    const list = current as unknown as Row[];
+    const next = edit(list);
+    const byId = new Map(next.map(x => [x.id, x] as const));
+    for (const x of list) if (byId.get(x.id) !== x) originals.set(x.id, x);
+    if (originals.size === 0) return current;
+    return next as unknown as typeof current;
+  });
+  return async () => {
+    if (originals.size === 0) return;
+    await updateConfig(key, (current) => {
+      const list = current as unknown as Row[];
+      const present = new Set(list.map(x => x.id));
+      const restored = list.map(x => originals.get(x.id) ?? x);
+      for (const [id, x] of originals) if (!present.has(id)) restored.push(x);
+      return restored as unknown as typeof current;
+    });
+  };
 }
 
 export async function deleteInstance(id: string, cascade = false): Promise<InstanceDeleteResult> {

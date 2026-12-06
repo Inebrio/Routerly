@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterCompactorTab } from './RouterCompactorTab';
 
-vi.mock('../../api', () => ({ updateRouter: vi.fn(), getModels: vi.fn() }));
+vi.mock('../../api', () => ({ updateRouter: vi.fn(), getModels: vi.fn(), getRouterCacheSettings: vi.fn() }));
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 
 // Plain <select> so onChange fires on selectOptions.
@@ -19,12 +19,17 @@ vi.mock('../../components/SearchableSelect', () => ({
   ),
 }));
 
-import { updateRouter, getModels } from '../../api';
+import { updateRouter, getModels, getRouterCacheSettings } from '../../api';
 import { useAuth } from '../../AuthContext';
 
 const mockUpdate = vi.mocked(updateRouter as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
+const mockCacheSettings = vi.mocked(getRouterCacheSettings as (...a: unknown[]) => Promise<unknown>);
+const cacheSettings = (...hasPromptCache: (boolean | null)[]) => ({
+  inhibitCacheRewrites: true, inhibitCostlierModels: false,
+  models: hasPromptCache.map((v, i) => ({ modelId: `m${i}`, hasPromptCache: v })),
+});
 const setRouter = vi.fn();
 
 const base = { id: 'r1', name: 'Test', kind: 'router', models: [{ modelId: 'openai/gpt-4o' }] };
@@ -74,6 +79,7 @@ beforeEach(() => {
   setAuth(['optimizers:read', 'optimizers:manage', 'router:write', 'model:read']);
   mockGetModels.mockResolvedValue([{ id: 'openai/gpt-4o-mini', name: 'mini', provider: 'openai', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 128000 }]);
   mockUpdate.mockResolvedValue({ ...withCompactor });
+  mockCacheSettings.mockResolvedValue(cacheSettings(false, true));
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -288,5 +294,59 @@ describe('RouterCompactorTab summary model (ROUT-899)', () => {
     expect(await screen.findByDisplayValue('70')).toBeInTheDocument();
     expect(mockGetModels).not.toHaveBeenCalled();
     expect(offered()).toEqual(['off']);
+  });
+});
+
+describe('RouterCompactorTab prompt cache hint (ROUT-1069)', () => {
+  const at = (mode: string, over: Record<string, unknown> = {}, targetPercent = 70) =>
+    ({ ...base, inhibitCacheRewrites: true, compactor: { ...withCompactor.compactor, mode, targetPercent }, ...over });
+
+  it.each([['always', 70, '90%'], ['over-threshold', 95, '95%']])('on a router that inhibits cache rewrites, mode %s says it waits for %s of the window', async (mode, target, shown) => {
+    renderTab(at(mode as string, {}, target as number));
+    expect(await screen.findByTestId('compactor-cache-hint')).toHaveTextContent(`only over ${shown as string} of the context window`);
+  });
+
+  it('is a notice that links the cache settings of the router', async () => {
+    renderTab(at('always'));
+    expect(await screen.findByTestId('compactor-cache-hint')).toHaveClass('notice-info');
+    expect(screen.getByRole('link', { name: 'Router cache settings' })).toHaveAttribute('href', '/dashboard/routers/r1/general#cache-price');
+  });
+
+  it('says nothing when no model of the router has prompt cache', async () => {
+    mockCacheSettings.mockResolvedValue(cacheSettings(false, false));
+    renderTab(at('always'));
+    await screen.findByDisplayValue('70');
+    await waitFor(() => expect(mockCacheSettings).toHaveBeenCalled());
+    await new Promise(r => setTimeout(r, 0));
+    expect(screen.queryByTestId('compactor-cache-hint')).toBeNull();
+  });
+
+  it('stays when a model is unknown or the read fails (the sentence is conditional)', async () => {
+    mockCacheSettings.mockResolvedValue(cacheSettings(false, null));
+    renderTab(at('always'));
+    expect(await screen.findByTestId('compactor-cache-hint')).toBeInTheDocument();
+    cleanup();
+    mockCacheSettings.mockRejectedValue(new Error('boom'));
+    renderTab(at('always'));
+    expect(await screen.findByTestId('compactor-cache-hint')).toBeInTheDocument();
+  });
+
+  it('waits for the read before saying anything', async () => {
+    mockCacheSettings.mockReturnValue(new Promise(() => {}));
+    renderTab(at('always'));
+    await screen.findByDisplayValue('70');
+    expect(screen.queryByTestId('compactor-cache-hint')).toBeNull();
+  });
+
+  it('stays visible to a reader who cannot edit', async () => {
+    setAuth(['optimizers:read']);
+    renderTab(at('always'));
+    expect(await screen.findByTestId('compactor-cache-hint')).toBeInTheDocument();
+  });
+
+  it.each([['if-needed', {}], ['never', {}], ['always', { inhibitCacheRewrites: false }]])('says nothing for mode %s %o', async (mode, over) => {
+    renderTab(at(mode as string, over as Record<string, unknown>));
+    await screen.findByDisplayValue('70');
+    expect(screen.queryByTestId('compactor-cache-hint')).toBeNull();
   });
 });

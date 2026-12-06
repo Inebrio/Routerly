@@ -3,7 +3,7 @@ import type { Transport, TransportSendOptions } from '@modelcontextprotocol/sdk/
 import type { JSONRPCMessage, MessageExtraInfo } from '@modelcontextprotocol/sdk/types.js'
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import type { McpAuthContext } from '@routerly/shared'
-import type { ServiceContainer } from '../../core/index.js'
+import type { McpDispatch } from './management-client.js'
 import type { McpToolRegistry } from './registry.js'
 import { buildMcpServer } from './server.js'
 import { buildAuthContext } from './auth-context.js'
@@ -56,26 +56,28 @@ class FixedAuthTransport implements Transport {
 
 /**
  * Start the local stdio MCP server. Opt-in local tooling gated by
- * `ROUTERLY_MCP_STDIO=1` (see index.ts). Identity comes from the personal
+ * `ROUTERLY_MCP_STDIO=1`: startServer calls it once routes and upgrade
+ * migrations are in place, instead of binding the port. Identity comes from the personal
  * `ROUTERLY_MCP_TOKEN`, resolved through the same `buildAuthContext` the HTTP
  * transport uses per-request; here it runs once, at startup, because the process
  * serves exactly one user. A missing, invalid or expired token makes this mode
  * pointless, so it fails loudly (throws) rather than starting a dead server.
  *
- * The resulting context is fixed for the process lifetime: permissions are read
- * at startup, so a role change requires a restart. That matches the single-user,
- * short-lived nature of a stdio session.
+ * The resulting context is fixed for the process lifetime: the tool list and its
+ * gate are read at startup, so a role change requires a restart. Tools that go
+ * through the management API resolve the token again on every call, so a
+ * revocation reaches them at once.
  *
  * `server.connect(transport)` resolves once `transport.start()` resolves (for
  * stdio: immediately, after attaching stdin listeners), NOT when the session
- * closes, so awaiting this does not block module boot.
+ * closes, so awaiting this does not block boot.
  *
  * `resolveAuth` and `baseTransport` are injectable for tests (an
- * `InMemoryTransport`); the 2-arg call site in index.ts uses the defaults.
+ * `InMemoryTransport`); the 2-arg call site in server.ts uses the defaults.
  */
 export async function startStdioServer(
   registry: McpToolRegistry,
-  container: ServiceContainer,
+  dispatch: McpDispatch,
   resolveAuth: ResolveAuth = buildAuthContext,
   baseTransport: Transport = new StdioServerTransport(),
 ): Promise<void> {
@@ -96,6 +98,6 @@ export async function startStdioServer(
     extra: { mcpContext: resolved.context },
   }
 
-  const server = buildMcpServer(registry, container)
+  const server = buildMcpServer(registry, dispatch)
   await server.connect(new FixedAuthTransport(baseTransport, authInfo))
 }

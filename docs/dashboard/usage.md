@@ -68,6 +68,7 @@ change, not every two seconds.
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
 | **End user** | Filter to requests of one end-user ID |
 | **Tag** | Filter by one tag as `key=value` (e.g., `environment=production`); same syntax as `routerly report usage --tag` |
+| **Model change** | `All`, or `Model changes only`: the calls that moved their conversation to another model while its context was cached (see [Model changes and the prompt cache](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)). The card **Model changes** counts them and their rewritten tokens (`n/a` when no change has a token count), says how many have none, and a click on it applies the filter |
 
 **Token** lists every token of the selected routers, or of all routers when no
 router is picked, and appears only when there is more than one to choose from.
@@ -139,11 +140,24 @@ The standalone Timeline page was merged into the [Calls list](#calls). `/dashboa
 
 ---
 
+## Quota model consumption {#quota-consumption}
+
+Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router and token filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.
+
+- **Totals of the window**: **Calls**, **Tokens** (input, output and the part read from the prompt cache) and **Cache write**.
+- **Alerts**: one card per router with a [quota token alert](routers.md#general-tab): tokens of the current UTC hour, state (**Under threshold**, **Over threshold**, **Unknown**, **Off**) and threshold. The card opens the router's General tab.
+- **Chart**: input and output tokens per hour when the range drawn is two days or less, per day otherwise; at most the last 60 hours or days. It starts with the window, or with the first call you can see if that is later. An hour or day without quota calls is zero; where nothing could be measured the line has a gap.
+- **Table**: one row per hour, router and router token, newest first, ten rows per page. A router or token that has since been removed carries a **deleted** badge.
+
+What is not known is never shown as zero: a value with no measured call reads **n/a**, a partial one says how many calls it leaves out, and a window with only calls of deleted models or connections says that the consumption is unknown. A window with no quota call says so, without totals or chart. If the figures cannot be read, the section shows the error and no number.
+
+---
+
 ## Calls {#calls}
 
 **Calls** is the one list of what went through your routers, newest first. Each row is a client request: the routing call, guardrail and judge calls, every upstream attempt (fallbacks included), plus MCP tool calls and proxied routes that are not model calls. It needs `report:read`.
 
-Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** link on each event (the page of that call). Nothing needs to be opened to read the list; the page of the list is in the address (`?page=N`), so **Back** from a call returns to the same page.
+Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed (**Quota fallback** instead when a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) the fallback moved to answered the request), duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** link on each event (the page of that call). Nothing needs to be opened to read the list; the page of the list is in the address (`?page=N`), so **Back** from a call returns to the same page.
 
 ### Live
 
@@ -158,6 +172,12 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 
 **Details** on an event opens the page of that call (`/dashboard/usage/<record id>`): summary, identity, tokens and cost, performance, call settings and the trace log, one section after the other, all visible. Nothing in the page folds: every phase of the trace shows its entries, and prompts, model thinking, judge answers and injected text are shown in full in a block that scrolls when it is long. The values an event reported (provider, stream, token counts, prices per million, and so on) are listed with their labels, not as raw JSON. An entry published by an orchestrator's candidate shows a **Router** line with the candidate's name above it (ROUT-945); entries of the router that was called show none. **Back** returns to the list where you left it.
 
+The **Tokens & cost** section shows input, **Cached tokens**, output and total tokens, and the cost. **Cached tokens** is the part of the input tokens the provider read from its prompt cache (OpenAI `cached_tokens`, Anthropic cache reads), also when OpenAI served the call through `/v1/responses`; those tokens are billed at the model's cache read price (`cachePerMillion`, the input price when none is set), so the cost of a call with a cache hit is lower than the input tokens alone suggest. `0` means no cache read; **n/a** means the provider reported no token count.
+
+Each time a model failed, the trace log has a **Fallback** box: the model that failed, what happened next, the [fallback strategy](../concepts/routing.md#fallback-strategies), the reason (an HTTP status or an error name) and, for a retry, its number and wait. A **Fallback onto a quota model** badge marks a move to a model that draws on a quota. When the reasoning mode of a model had to be turned off, a **Reasoning turned off** box names the model and says why ([reasoning compatibility](../reference/provider-compatibility.md#3-reasoning--thinking)). Both show on the page of a call, on a request in progress and in the Playground. CLI: `routerly report timeline <id>`. Reading them needs `report:read`.
+
+When a router left models out because they cost more than the model the client asked for, the trace log has a **No promotion** box: the requested model, the price ceiling, each model left out with its price and the models kept because their price is unknown ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)). CLI: `routerly report promotion-guard <usage-id>`. Reading it needs `report:read`.
+
 A request still in progress has **Details** too: it opens the request's own page (`/dashboard/usage/<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the page moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
 A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
@@ -168,6 +188,8 @@ A cost of **—** means the cost is unknown; it is never shown as zero. Events w
 | `blocked` | Amber |
 | `error` / other | Red |
 | In progress | Amber, with the current step |
+
+A call that moved its conversation to another model shows a **Model change** mark on its row and, in its own page, a **Model change** section with the previous model, the cached context before, the tokens rewritten, the cost of the change and the reason. An unknown value reads `n/a`.
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 

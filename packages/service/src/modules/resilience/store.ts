@@ -132,7 +132,9 @@ export class InMemoryResilienceStore implements ResilienceStore {
   private recordCooldown(entry: InternalEntry, fault: ResilienceFault): void {
     const now = Date.now();
     const computedUntil = now + (fault.retryAfterMs ?? DEFAULT_COOLDOWN_MS);
-    entry.cooldownUntil = fault.resetAt !== undefined && fault.resetAt > computedUntil ? fault.resetAt : computedUntil;
+    const until = fault.resetAt !== undefined && fault.resetAt > computedUntil ? fault.resetAt : computedUntil;
+    // The longest cooldown wins: a shorter retry-after from a later response never shortens a running one (ROUT-1086).
+    entry.cooldownUntil = Math.max(entry.cooldownUntil ?? 0, until);
   }
 
   private recordLockout(entry: InternalEntry): void {
