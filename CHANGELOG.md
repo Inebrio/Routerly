@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- Installers and in-app update default to the stable release (ROUT-979): `install.sh`, `install.ps1` and the update checker resolve the `latest` and `current` channels to the release GitHub marks Latest, so a prerelease is never installed or offered by default. This also fixes `install.ps1` failing on Windows PowerShell 5.1 with "Could not fetch channel 'current'".
+
 ### Added
 - Trace log (ROUT-997): every captured text block (prompt messages, answer, response JSON) is collapsed by default, showing the role, a short preview and the length; a click opens it in a scrollable area of limited height and a click closes it. Dashboard only.
 - **Effort adjusted in the call trace** (ROUT-1129, part of ROUT-1050): the page of a call shows the `compat:effort-adjusted` entry in an always-visible **Effort adjusted** box (model, effort asked, effort sent or field removed, and the reason), translated in every language, in the same renderer as **Reasoning turned off**. The CLI already prints it in `routerly report call-config`.

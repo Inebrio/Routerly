@@ -425,6 +425,7 @@ describe('UpdateChecker channel resolution', () => {
         { tag_name: 'v0.6.1', name: 'v0.6.1', html_url: 'u1', draft: false, prerelease: false },
         { tag_name: 'v0.6.0', name: 'v0.6.0', html_url: 'u0', draft: false, prerelease: false },
       ] as unknown as object,
+      [`${R}/latest`]: { tag_name: 'v0.6.1', name: 'v0.6.1', html_url: 'u1', draft: false, prerelease: false },
       [`${R}/tags/channel-stable`]: { tag_name: 'channel-stable', name: 'Routerly stable (→ v0.6.0)', html_url: 'ps', draft: false, prerelease: true },
     });
 
@@ -519,23 +520,15 @@ describe('UpdateChecker channel resolution against pre-releases and legacy point
   const REPO_PATH = '/repos/Inebrio/Routerly';
   const rel = (tag: string, extra: object = {}) => ({ tag_name: tag, name: tag, html_url: `https://x/${tag}`, prerelease: true, draft: false, ...extra });
 
-  it.each(['latest', 'current'])('"%s" picks the highest plain vX.Y.Z including pre-releases, not /releases/latest', async (channel) => {
+  it.each(['latest', 'current'])('"%s" follows /releases/latest, ignoring prereleases in the list', async (channel) => {
     stubGithubRoutes({
-      [`${REPO_PATH}/releases?per_page=100`]: [rel('next'), rel('v0.5.3'), rel('v0.10.0'), rel('v0.2.0', { prerelease: false }), rel('v9.9.9', { draft: true })],
-      [`${REPO_PATH}/releases/latest`]: rel('v0.2.0', { prerelease: false }),
+      [`${REPO_PATH}/releases?per_page=100`]: [rel('v0.10.0')],
+      [`${REPO_PATH}/releases/latest`]: rel('v0.6.0', { prerelease: false }),
     });
     prime(checker, '0.4.0', channel);
     const result = await checker.check();
-    expect(result.latestVersion).toBe('0.10.0');
-    expect(result.status).toBe('ok');
-    expect(requestedPaths).not.toContain(`${REPO_PATH}/releases/latest`);
-  });
-
-  it('"current" falls back to /releases/latest when the release list is unavailable', async () => {
-    stubGithubRoutes({ [`${REPO_PATH}/releases/latest`]: rel('v0.2.0', { prerelease: false }) });
-    prime(checker, '0.1.0', 'current');
-    const result = await checker.check();
-    expect(result.latestVersion).toBe('0.2.0');
+    expect(result.latestVersion).toBe('0.6.0');
+    expect(requestedPaths).toEqual([`${REPO_PATH}/releases/latest`]);
   });
 
   it('"next" falls back to the legacy "next" release and reads the version from its title', async () => {

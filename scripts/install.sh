@@ -311,17 +311,8 @@ resolve_download_url() {
     case "$INSTALL_CHANNEL" in
       latest|current)
         info "Resolving channel ${BOLD}${INSTALL_CHANNEL}${RESET}..."
-        # /releases/latest skips pre-releases, which hides every 0.3+ build, so
-        # pick the highest plain vX.Y.Z tag from the release list instead.
-        local newest
-        newest="$(http_get "${api_base}?per_page=100" | \
-          grep -o '"tag_name": *"v[0-9]*\.[0-9]*\.[0-9]*"' | \
-          sed 's/.*"\(v[^"]*\)"$/\1/' | sort -V | tail -1 || true)"
-        if [ -n "$newest" ]; then
-          release_json="$(http_get "${api_base}/tags/${newest}")"
-        else
-          release_json="$(http_get "${api_base}/latest")"
-        fi
+        # GitHub's Latest release: never a prerelease or draft.
+        release_json="$(http_get "${api_base}/latest")"
         ;;
       next|stable|develop)
         info "Resolving channel ${BOLD}${INSTALL_CHANNEL}${RESET}..."
