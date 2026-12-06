@@ -20,7 +20,7 @@ describe('aggregateUsage', () => {
   }, 30_000)
 
   it('keeps unknown values unknown: no latency sample is null, not 0', () => {
-    const out = aggregateUsage({ records: [{ ...rec(1), latencyMs: undefined } as UsageRecord], groupBy: 'model', window: { since: new Date(0), until: new Date() }, routers: [] })
+    const out = aggregateUsage({ records: [{ ...rec(1), latencyMs: undefined } as unknown as UsageRecord], groupBy: 'model', window: { since: new Date(0), until: new Date() }, routers: [] })
     expect(out.totals).toMatchObject({ latencyMedianMs: null, latencyP95Ms: null })
   })
 })

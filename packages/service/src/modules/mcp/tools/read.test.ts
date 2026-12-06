@@ -559,7 +559,7 @@ describe('usageSummaryTool', () => {
     request.mockResolvedValue({ status: 403, body: { error: 'Forbidden', message: 'Required permission: report:read' } })
     expect((await usageSummaryTool.handler({ groupBy: 'model' }, authCtx, { request } as never)).isError).toBe(true)
     expect((await usageSummaryTool.handler({ groupBy: 'model', from: 'nope' }, authCtx, { request } as never)).isError).toBe(true)
-    expect(usageSummaryTool.inputSchema.properties).toHaveProperty('compare')
+    expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
   it('defaults to a 24h window and leaks no secrets', async () => {
