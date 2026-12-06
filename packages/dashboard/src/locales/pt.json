@@ -3687,7 +3687,9 @@
         "workOnly": "Só trabalho",
         "accessoryOnly": "Só acessórios",
         "cacheSwitch": "Mudança de modelo",
-        "cacheSwitchOn": "Apenas mudanças de modelo"
+        "cacheSwitchOn": "Apenas mudanças de modelo",
+        "httpStatus": "estado HTTP",
+        "httpStatusUnknown": "Desconhecido"
       },
       "caller": {
         "all": "Todos",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID da sessão",
         "endUser": "Utilizador final",
         "tags": "Tags",
-        "auxiliary": "Pedido acessório"
+        "auxiliary": "Pedido acessório",
+        "httpStatus": "estado HTTP",
+        "httpStatusUnknown": "Desconhecido"
       },
       "errorMessage": "Mensagem de erro",
       "eventCount": "{{count}} evento",

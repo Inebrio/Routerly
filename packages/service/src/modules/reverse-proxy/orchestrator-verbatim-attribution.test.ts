@@ -105,7 +105,7 @@ describe.each(['anthropic', 'anthropic-oauth'] as const)('%s verbatim through an
 
 describe('failures keep the attribution (AC3)', () => {
   // A transient upstream status exhausts the candidates: the client gets a retriable answer (ROUT-1002).
-  it.each([['mock-500', 503], ['mock-429', 429]] as const)('upstream %s is recorded on the candidate', async (mode, status) => {
+  it.each([['mock-500', 503, 500], ['mock-503', 503, 503], ['mock-429', 429, 429]] as const)('upstream %s is recorded on the candidate with its HTTP status (ROUT-1098)', async (mode, status, errorStatus) => {
     const m = model('anthropic', { mode })
     const a = router([m]); const o = orchestratorOf([a])
     await seed([a, o], [m])
@@ -113,7 +113,7 @@ describe('failures keep the attribution (AC3)', () => {
     expect((await call(o)).statusCode).toBe(status)
 
     const [rec] = await records(1, a, o)
-    expect(rec).toMatchObject({ routerId: a.id, orchestratorId: o.id, tokenId: o.tokens[0]!.id, outcome: 'error' })
+    expect(rec).toMatchObject({ routerId: a.id, orchestratorId: o.id, tokenId: o.tokens[0]!.id, outcome: 'error', errorStatus })
   })
 
   it('an unreachable provider is recorded on the candidate', async () => {

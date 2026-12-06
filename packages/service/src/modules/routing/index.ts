@@ -202,6 +202,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
           ctx.noModelsError = noModels ? 'no_models_available' : 'all_models_excluded_by_policies' // usage.finalize records it (ROUT-794)
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
+          ctx.noModelsStatus = lastErr?.status ?? 503
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
             ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }

@@ -3687,7 +3687,9 @@
         "workOnly": "வேலை மட்டும்",
         "accessoryOnly": "துணை மட்டும்",
         "cacheSwitch": "மாடல் மாற்றம்",
-        "cacheSwitchOn": "மாடல் மாற்றங்கள் மட்டும்"
+        "cacheSwitchOn": "மாடல் மாற்றங்கள் மட்டும்",
+        "httpStatus": "HTTP स्थिति",
+        "httpStatusUnknown": "अज्ञात"
       },
       "caller": {
         "all": "सभी",
@@ -3793,7 +3795,9 @@
         "sessionId": "அமர்வு ஐடி",
         "endUser": "இறுதிப் பயனர்",
         "tags": "Tags",
-        "auxiliary": "துணைக் கோரிக்கை"
+        "auxiliary": "துணைக் கோரிக்கை",
+        "httpStatus": "HTTP स्थिति",
+        "httpStatusUnknown": "अज्ञात"
       },
       "errorMessage": "त्रुटि संदेश",
       "eventCount": "{{count}} घटना",

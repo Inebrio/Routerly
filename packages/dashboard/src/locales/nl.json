@@ -3687,7 +3687,9 @@
         "workOnly": "Alleen werk",
         "accessoryOnly": "Alleen bijkomende",
         "cacheSwitch": "Modelwijziging",
-        "cacheSwitchOn": "Alleen modelwijzigingen"
+        "cacheSwitchOn": "Alleen modelwijzigingen",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Onbekend"
       },
       "caller": {
         "all": "Alles",
@@ -3793,7 +3795,9 @@
         "sessionId": "Sessie-ID",
         "endUser": "Eindgebruiker",
         "tags": "Tags",
-        "auxiliary": "Bijkomend verzoek"
+        "auxiliary": "Bijkomend verzoek",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Onbekend"
       },
       "errorMessage": "Foutbericht",
       "eventCount": "{{count}} gebeurtenis",

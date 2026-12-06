@@ -3687,7 +3687,9 @@
         "workOnly": "Kerja sahaja",
         "accessoryOnly": "Sampingan sahaja",
         "cacheSwitch": "Perubahan model",
-        "cacheSwitchOn": "Perubahan model sahaja"
+        "cacheSwitchOn": "Perubahan model sahaja",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Tidak diketahui"
       },
       "caller": {
         "all": "Semua",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID sesi",
         "endUser": "Pengguna akhir",
         "tags": "Tags",
-        "auxiliary": "Permintaan sampingan"
+        "auxiliary": "Permintaan sampingan",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Tidak diketahui"
       },
       "errorMessage": "Pesan kesalahan",
       "eventCount": "{{count}} acara",

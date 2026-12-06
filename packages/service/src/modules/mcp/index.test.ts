@@ -104,6 +104,7 @@ describe('mcp module', () => {
         'set_model_kind',
         'get_quota_consumption',
         'list_requests',
+        'list_errors',
         'get_request',
         'set_router_quota_consumption_alert',
         'get_router_cache_settings',

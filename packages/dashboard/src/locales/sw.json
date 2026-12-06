@@ -3687,7 +3687,9 @@
         "workOnly": "Kazi pekee",
         "accessoryOnly": "Ya ziada pekee",
         "cacheSwitch": "Mabadiliko ya modeli",
-        "cacheSwitchOn": "Mabadiliko ya modeli pekee"
+        "cacheSwitchOn": "Mabadiliko ya modeli pekee",
+        "httpStatus": "HTTP hali",
+        "httpStatusUnknown": "Yasiyojulikana"
       },
       "caller": {
         "all": "Zote",
@@ -3793,7 +3795,9 @@
         "sessionId": "Kitambulisho cha kipindi",
         "endUser": "Mtumiaji wa mwisho",
         "tags": "Tags",
-        "auxiliary": "Ombi la ziada"
+        "auxiliary": "Ombi la ziada",
+        "httpStatus": "HTTP hali",
+        "httpStatusUnknown": "Yasiyojulikana"
       },
       "errorMessage": "Ujumbe wa hitilafu",
       "eventCount": "{{count}} tukio",

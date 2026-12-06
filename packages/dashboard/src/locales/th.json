@@ -3687,7 +3687,9 @@
         "workOnly": "เฉพาะงาน",
         "accessoryOnly": "เฉพาะคำขอเสริม",
         "cacheSwitch": "เปลี่ยนโมเดล",
-        "cacheSwitchOn": "เฉพาะการเปลี่ยนโมเดล"
+        "cacheSwitchOn": "เฉพาะการเปลี่ยนโมเดล",
+        "httpStatus": "HTTP สถานะ",
+        "httpStatusUnknown": "ไม่รู้จัก"
       },
       "caller": {
         "all": "ทั้งหมด",
@@ -3793,7 +3795,9 @@
         "sessionId": "รหัสเซสชัน",
         "endUser": "ผู้ใช้ปลายทาง",
         "tags": "Tags",
-        "auxiliary": "คำขอเสริม"
+        "auxiliary": "คำขอเสริม",
+        "httpStatus": "HTTP สถานะ",
+        "httpStatusUnknown": "ไม่รู้จัก"
       },
       "errorMessage": "ข้อความข้อผิดพลาด",
       "eventCount": "{{count}} เหตุการณ์",

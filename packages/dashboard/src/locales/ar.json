@@ -3687,7 +3687,9 @@
         "workOnly": "العمل فقط",
         "accessoryOnly": "الملحقة فقط",
         "cacheSwitch": "تغيير النموذج",
-        "cacheSwitchOn": "تغييرات النموذج فقط"
+        "cacheSwitchOn": "تغييرات النموذج فقط",
+        "httpStatus": "HTTP الحالة",
+        "httpStatusUnknown": "غير معروف"
       },
       "caller": {
         "all": "الكل",
@@ -3793,7 +3795,9 @@
         "sessionId": "معرّف الجلسة",
         "endUser": "المستخدم النهائي",
         "tags": "Tags",
-        "auxiliary": "طلب ملحق"
+        "auxiliary": "طلب ملحق",
+        "httpStatus": "HTTP الحالة",
+        "httpStatusUnknown": "غير معروف"
       },
       "errorMessage": "رسالة الخطأ",
       "eventCount": "{{count}} حدث",

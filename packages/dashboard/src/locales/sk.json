@@ -3687,7 +3687,9 @@
         "workOnly": "Len práca",
         "accessoryOnly": "Len pomocné",
         "cacheSwitch": "Zmena modelu",
-        "cacheSwitchOn": "Iba zmeny modelu"
+        "cacheSwitchOn": "Iba zmeny modelu",
+        "httpStatus": "HTTP stav",
+        "httpStatusUnknown": "Neznáme"
       },
       "caller": {
         "all": "Všetky",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID relácie",
         "endUser": "Koncový používateľ",
         "tags": "Tags",
-        "auxiliary": "Pomocná požiadavka"
+        "auxiliary": "Pomocná požiadavka",
+        "httpStatus": "HTTP stav",
+        "httpStatusUnknown": "Neznáme"
       },
       "errorMessage": "Chybová správa",
       "eventCount": "{{count}} udalosť",

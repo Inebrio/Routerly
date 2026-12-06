@@ -3687,7 +3687,9 @@
         "workOnly": "Само работа",
         "accessoryOnly": "Само помощни",
         "cacheSwitch": "Смяна на модел",
-        "cacheSwitchOn": "Само смени на модел"
+        "cacheSwitchOn": "Само смени на модел",
+        "httpStatus": "HTTP статус",
+        "httpStatusUnknown": "Неизвестен"
       },
       "caller": {
         "all": "Всички",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID на сесията",
         "endUser": "Краен потребител",
         "tags": "Tags",
-        "auxiliary": "Помощна заявка"
+        "auxiliary": "Помощна заявка",
+        "httpStatus": "HTTP статус",
+        "httpStatusUnknown": "Неизвестен"
       },
       "errorMessage": "Съобщение за грешка",
       "eventCount": "{{count}} събитие",

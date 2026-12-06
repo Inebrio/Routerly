@@ -3687,7 +3687,9 @@
         "workOnly": "작업만",
         "accessoryOnly": "보조 요청만",
         "cacheSwitch": "모델 변경",
-        "cacheSwitchOn": "모델 변경만"
+        "cacheSwitchOn": "모델 변경만",
+        "httpStatus": "HTTP 상태",
+        "httpStatusUnknown": "알 수 없음"
       },
       "caller": {
         "all": "모두",
@@ -3793,7 +3795,9 @@
         "sessionId": "세션 ID",
         "endUser": "최종 사용자",
         "tags": "Tags",
-        "auxiliary": "보조 요청"
+        "auxiliary": "보조 요청",
+        "httpStatus": "HTTP 상태",
+        "httpStatusUnknown": "알 수 없음"
       },
       "errorMessage": "오류 메시지",
       "eventCount": "{{count}}개 이벤트",
