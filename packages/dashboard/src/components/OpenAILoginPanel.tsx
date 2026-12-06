@@ -57,7 +57,7 @@ export function OpenAILoginPanel({ label, connectionId, onConnected }: Props) {
   return (
     <div className="form-group" data-testid="openai-login-panel">
       <label className="form-label">{t('connections.form.oauth.connectTitle')}</label>
-      <p className="section-desc">{t('connections.form.oauth.connectDesc')}</p>
+      <p className="form-hint" style={{ marginBottom: 8 }}>{t('connections.form.oauth.connectDesc')}</p>
       {err && <div className="form-error">{err}</div>}
       {login?.status === 'pending' && (
         <div style={{ marginBottom: 8 }}>
