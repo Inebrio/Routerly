@@ -217,6 +217,7 @@
       "routingModels": "Modelos de encaminhamento",
       "llmReservesHint": "O primeiro modelo é o principal. Os restantes são reservas, tentados por ordem se o principal falhar, responder algo inutilizável ou for demasiado lento.",
       "llmInherited": "O modelo e as reservas vêm do router. Altere a lista aqui para os definir nesta política.",
+      "llmTimeoutRange": "Introduza um número inteiro de milissegundos entre 500 e 120000.",
       "embeddingModels": "Modelos de incorporação",
       "maxCompletionTokens": "Tokens de conclusão máximos",
       "maxPromptChars": "Caracteres de prompt máximos",

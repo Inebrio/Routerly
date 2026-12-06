@@ -217,6 +217,7 @@
       "routingModels": "라우팅 모델",
       "llmReservesHint": "첫 번째 모델이 기본 모델입니다. 나머지는 예비 모델이며, 기본 모델이 실패하거나 쓸 수 없는 응답을 하거나 너무 느리면 순서대로 시도됩니다.",
       "llmInherited": "모델과 예비 모델은 라우터에서 가져옵니다. 이 정책에 설정하려면 여기서 목록을 변경하세요.",
+      "llmTimeoutRange": "500에서 120000 사이의 정수(밀리초)를 입력하세요.",
       "embeddingModels": "임베딩 모델",
       "maxCompletionTokens": "최대 완료 토큰",
       "maxPromptChars": "최대 프롬프트 문자",

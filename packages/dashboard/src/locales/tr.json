@@ -217,6 +217,7 @@
       "routingModels": "Yönlendirme modelleri",
       "llmReservesHint": "İlk model ana modeldir. Diğerleri yedektir; ana model başarısız olursa, kullanılamaz bir yanıt verirse veya çok yavaşsa sırayla denenir.",
       "llmInherited": "Model ve yedekler yönlendiriciden gelir. Bu ilkeye ayarlamak için listeyi burada değiştirin.",
+      "llmTimeoutRange": "500 ile 120000 arasında tam sayı milisaniye girin.",
       "embeddingModels": "Gömme modelleri",
       "maxCompletionTokens": "Maksimum tamamlama jetonları",
       "maxPromptChars": "Maksimum istem karakterleri",

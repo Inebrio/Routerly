@@ -217,6 +217,7 @@
       "routingModels": "Modele de rutare",
       "llmReservesHint": "Primul model este cel principal. Celelalte sunt rezerve, încercate în ordine dacă cel principal eșuează, răspunde ceva inutilizabil sau este prea lent.",
       "llmInherited": "Modelul și rezervele vin de la router. Schimbă lista aici pentru a le seta pe această politică.",
+      "llmTimeoutRange": "Introdu un număr întreg de milisecunde între 500 și 120000.",
       "embeddingModels": "Modele de încorporare",
       "maxCompletionTokens": "Jetoane de completare maxime",
       "maxPromptChars": "Caractere maxime în instrucțiune",

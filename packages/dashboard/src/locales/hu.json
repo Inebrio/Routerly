@@ -217,6 +217,7 @@
       "routingModels": "Útválasztási modellek",
       "llmReservesHint": "Az első modell a fő modell. A többi tartalék: sorrendben próbálja őket, ha a fő modell hibázik, használhatatlan választ ad vagy túl lassú.",
       "llmInherited": "A modell és a tartalékok az útválasztótól származnak. A lista itt módosításával állíthatja be őket ezen a szabályon.",
+      "llmTimeoutRange": "Adjon meg egész számú ezredmásodpercet 500 és 120000 között.",
       "embeddingModels": "Beágyazási modellek",
       "maxCompletionTokens": "Maximális befejezési tokenek",
       "maxPromptChars": "Maximális üzenetkarakterek",

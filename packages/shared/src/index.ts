@@ -348,3 +348,4 @@ export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, sso
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
+export * from './llm-routing-models.js';

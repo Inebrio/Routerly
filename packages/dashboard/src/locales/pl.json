@@ -217,6 +217,7 @@
       "routingModels": "Modele routingu",
       "llmReservesHint": "Pierwszy model jest głównym. Pozostałe to rezerwy, próbowane po kolei, jeśli główny zawiedzie, odpowie czymś bezużytecznym lub będzie za wolny.",
       "llmInherited": "Model i rezerwy pochodzą z routera. Zmień listę tutaj, aby ustawić je w tej polityce.",
+      "llmTimeoutRange": "Podaj całkowitą liczbę milisekund z zakresu 500–120000.",
       "embeddingModels": "Modele osadzania",
       "maxCompletionTokens": "Maksymalne tokeny uzupełnienia",
       "maxPromptChars": "Maksymalne znaki prompta",

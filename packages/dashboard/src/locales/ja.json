@@ -217,6 +217,7 @@
       "routingModels": "ルーティングモデル",
       "llmReservesHint": "最初のモデルがメインです。残りは予備で、メインが失敗した場合、使えない応答を返した場合、または遅すぎる場合に順番に試されます。",
       "llmInherited": "モデルと予備はルーターから引き継がれています。このポリシーに設定するには、ここでリストを変更してください。",
+      "llmTimeoutRange": "500〜120000 の整数（ミリ秒）を入力してください。",
       "embeddingModels": "埋め込みモデル",
       "maxCompletionTokens": "最大補完トークン",
       "maxPromptChars": "最大プロンプト文字数",

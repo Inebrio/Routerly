@@ -217,6 +217,7 @@
       "routingModels": "Mga routing model",
       "llmReservesHint": "Ang unang model ang pangunahin. Ang iba ay mga reserba na sinusubukan nang magkakasunod kung pumalya ang pangunahin, magbigay ng hindi magagamit na sagot, o masyadong mabagal.",
       "llmInherited": "Ang model at mga reserba ay galing sa router. Baguhin ang listahan dito para itakda ang mga ito sa patakarang ito.",
+      "llmTimeoutRange": "Maglagay ng buong bilang ng millisecond sa pagitan ng 500 at 120000.",
       "embeddingModels": "Mga embedding model",
       "maxCompletionTokens": "Max na completion tokens",
       "maxPromptChars": "Max na prompt chars",

@@ -217,6 +217,7 @@
       "routingModels": "Směrovací modely",
       "llmReservesHint": "První model je hlavní. Ostatní jsou záložní a zkouší se v pořadí, pokud hlavní selže, odpoví nepoužitelně nebo je příliš pomalý.",
       "llmInherited": "Model a záložní modely se přebírají z routeru. Chcete-li je nastavit u této politiky, změňte zde seznam.",
+      "llmTimeoutRange": "Zadejte celé číslo milisekund mezi 500 a 120000.",
       "embeddingModels": "Embedding modely",
       "maxCompletionTokens": "Max. tokenů odpovědi",
       "maxPromptChars": "Max. znaků promptu",

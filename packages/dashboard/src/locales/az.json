@@ -217,6 +217,7 @@
       "routingModels": "Yönləndirmə modelləri",
       "llmReservesHint": "Birinci model əsas olandır. Qalanları ehtiyat modellərdir: əsas model xəta verərsə, yararsız cavab qaytararsa və ya çox yavaş olarsa ardıcıllıqla sınanır.",
       "llmInherited": "Model və ehtiyatlar marşrutlaşdırıcıdan gəlir. Onları bu siyasətdə təyin etmək üçün siyahını burada dəyişin.",
+      "llmTimeoutRange": "500 ilə 120000 arasında tam milisaniyə sayı daxil edin.",
       "embeddingModels": "Embedding modelləri",
       "maxCompletionTokens": "Maks. tamamlama tokeni",
       "maxPromptChars": "Maks. sorğu simvolu",

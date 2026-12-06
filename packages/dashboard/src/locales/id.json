@@ -217,6 +217,7 @@
       "routingModels": "Model routing",
       "llmReservesHint": "Model pertama adalah model utama. Sisanya cadangan, dicoba berurutan jika model utama gagal, menjawab sesuatu yang tidak dapat dipakai, atau terlalu lambat.",
       "llmInherited": "Model dan cadangan berasal dari router. Ubah daftar di sini untuk menetapkannya pada kebijakan ini.",
+      "llmTimeoutRange": "Masukkan bilangan bulat milidetik antara 500 dan 120000.",
       "embeddingModels": "Model embedding",
       "maxCompletionTokens": "Token penyelesaian maksimal",
       "maxPromptChars": "Karakter prompt maksimal",

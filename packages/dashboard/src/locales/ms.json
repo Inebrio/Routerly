@@ -217,6 +217,7 @@
       "routingModels": "Model routing",
       "llmReservesHint": "Model pertama ialah model utama. Yang lain ialah simpanan, dicuba mengikut urutan jika model utama gagal, memberi jawapan yang tidak boleh digunakan atau terlalu perlahan.",
       "llmInherited": "Model dan simpanan datang daripada penghala. Tukar senarai di sini untuk menetapkannya pada dasar ini.",
+      "llmTimeoutRange": "Masukkan nombor bulat milisaat antara 500 dan 120000.",
       "embeddingModels": "Model embedding",
       "maxCompletionTokens": "Token penyelesaian maksimal",
       "maxPromptChars": "Karakter prompt maksimal",

@@ -217,6 +217,7 @@
       "routingModels": "Routningsmodeller",
       "llmReservesHint": "Den första modellen är huvudmodellen. De övriga är reserver som prövas i ordning om huvudmodellen misslyckas, svarar något oanvändbart eller är för långsam.",
       "llmInherited": "Modell och reserver kommer från routern. Ändra listan här för att ange dem på den här policyn.",
+      "llmTimeoutRange": "Ange ett heltal millisekunder mellan 500 och 120000.",
       "embeddingModels": "Inbäddningsmodeller",
       "maxCompletionTokens": "Max completiontoken",
       "maxPromptChars": "Max prompttecken",

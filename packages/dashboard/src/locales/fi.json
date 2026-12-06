@@ -217,6 +217,7 @@
       "routingModels": "Reititysmallit",
       "llmReservesHint": "Ensimmäinen malli on pääasiallinen. Muut ovat varamalleja, joita kokeillaan järjestyksessä, jos päämalli epäonnistuu, vastaa käyttökelvottomasti tai on liian hidas.",
       "llmInherited": "Malli ja varamallit tulevat reitittimeltä. Muuta luetteloa tässä asettaaksesi ne tälle käytännölle.",
+      "llmTimeoutRange": "Anna kokonaisluku millisekunteina väliltä 500–120000.",
       "embeddingModels": "Upotusmallit",
       "maxCompletionTokens": "Enimmäismäärä täydennystokeneita",
       "maxPromptChars": "Enimmäismäärä kehotteen merkkejä",

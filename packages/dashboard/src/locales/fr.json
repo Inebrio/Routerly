@@ -217,6 +217,7 @@
       "routingModels": "Modèles de routage",
       "llmReservesHint": "Le premier modèle est le modèle principal. Les autres sont des réserves, essayées dans l'ordre si le principal échoue, répond quelque chose d'inutilisable ou est trop lent.",
       "llmInherited": "Le modèle et les réserves viennent du routeur. Modifiez la liste ici pour les définir sur cette politique.",
+      "llmTimeoutRange": "Saisissez un nombre entier de millisecondes entre 500 et 120000.",
       "embeddingModels": "Modèles d'incorporation",
       "maxCompletionTokens": "Jetons de complétion max",
       "maxPromptChars": "Caractères de prompt max",

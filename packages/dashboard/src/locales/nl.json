@@ -217,6 +217,7 @@
       "routingModels": "Routeringsmodellen",
       "llmReservesHint": "Het eerste model is het hoofdmodel. De overige zijn reserves, die op volgorde worden geprobeerd als het hoofdmodel faalt, iets onbruikbaars antwoordt of te traag is.",
       "llmInherited": "Model en reserves komen van de router. Wijzig de lijst hier om ze op dit beleid in te stellen.",
+      "llmTimeoutRange": "Voer een geheel aantal milliseconden in tussen 500 en 120000.",
       "embeddingModels": "Insluitingsmodellen",
       "maxCompletionTokens": "Max voltooi tokens",
       "maxPromptChars": "Max prompttekens",

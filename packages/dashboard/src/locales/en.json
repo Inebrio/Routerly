@@ -217,6 +217,7 @@
       "routingModels": "Routing models",
       "llmReservesHint": "The first model is the main one. The others are reserves, tried in order if the main one fails, answers something unusable or is too slow.",
       "llmInherited": "Model and reserves come from the router. Change the list here to set them on this policy.",
+      "llmTimeoutRange": "Enter a whole number of milliseconds between 500 and 120000.",
       "embeddingModels": "Embedding models",
       "maxCompletionTokens": "Max completion tokens",
       "maxPromptChars": "Max prompt chars",
