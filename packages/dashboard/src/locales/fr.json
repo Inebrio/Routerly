@@ -3743,13 +3743,11 @@
         "loadFailed": "Impossible de charger l'enregistrement"
       },
       "sections": {
-        "identity": "Identité",
         "tokensUnknown": "n/d",
-        "tokensAndCost": "Jetons & coût",
-        "performanceAndOutcome": "Performance & résultat",
         "traceLog": "Journal de trace",
         "compactor": "Compactor",
-        "cacheSwitch": "Changement de modèle"
+        "cacheSwitch": "Changement de modèle",
+        "details": "Details"
       },
       "fields": {
         "recordId": "ID d'enregistrement",
@@ -3777,14 +3775,12 @@
         "sessionId": "ID de session",
         "endUser": "Utilisateur final",
         "tags": "Tags",
-        "routedBy": "Routé par",
         "auxiliary": "Requête accessoire"
       },
       "errorMessage": "Message d'erreur",
       "eventCount": "{{count}} événement",
       "eventCount_other": "{{count}} événements",
       "noTrace": "Aucune trace disponible. Les données de trace sont capturées pour les nouveaux appels uniquement.",
-      "routedByException": "Exception passthrough",
       "compactor": {
         "outcome": "Résultat",
         "model": "Modèle",
@@ -3806,7 +3802,8 @@
         "reason": "Motif",
         "reasonModelChange": "La conversation est passée sur un autre modèle pendant la durée de vie du cache.",
         "unknown": "n/d"
-      }
+      },
+      "noPermission": "You don't have permission to view calls."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,88 @@
         "unknown": "Appels sans décompte de tokens : {{count}}. Ils ne figurent pas dans le graphique ; un trou signifie que rien n’a été mesuré."
       },
       "onlyUnclassified": "Consommation inconnue. Appels ayant utilisé un modèle ou une connexion supprimés : {{count}}."
+    },
+    "summary": {
+      "title": "Call summary",
+      "rows": {
+        "request": "Request",
+        "decision": "Decision",
+        "response": "Response",
+        "cost": "Cost and savings",
+        "parent": "Part of"
+      },
+      "notRecorded": "not recorded",
+      "askedFor": "Asked for",
+      "askedNone": "No model requested",
+      "auto": "the router chose the model",
+      "messages": "Messages",
+      "tools": "Tools",
+      "maxOutput": "Max output",
+      "thinking": "Thinking",
+      "inputProvider": "Input tokens (counted by the provider)",
+      "fromCache": "of which from cache",
+      "estimateBefore": "Routerly estimate before optimizers",
+      "estimateAfterOptimizers": "Routerly estimate after optimizers",
+      "estimateAfterCompactor": "Routerly estimate after compactor",
+      "served": "Served",
+      "differs": "Different from the model requested ({{model}})",
+      "reason": {
+        "exception": "an exception rule sent the call here",
+        "client_model_required": "the client named this model and the router requires it",
+        "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "single_candidate": "the only model that could answer",
+        "experiment": "chosen by an experiment",
+        "orchestrator": "chosen by an orchestrator",
+        "ranking_decision_model": "chosen by the decision model",
+        "policy": "decided by the {{policy}} policy",
+        "tie": "tie between policies, broken by the router",
+        "selector": "chosen by the model selector",
+        "fallback_after_error": "fallback after an error from the previous model",
+        "not_recorded": "decision not recorded (call written before routing traces)"
+      },
+      "attempts": "Attempts",
+      "tie": "Tied models",
+      "applied": "Call settings",
+      "toolCalls": "Tool calls",
+      "stopReason": "Stop reason",
+      "providerTime": "Provider time",
+      "routingTime": "Routing time (sum)",
+      "subscription": "Subscription: paid by quota, no price per call",
+      "costUnknown": "Cost not available",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota after the call (whole account)",
+      "resets": "resets {{at}}",
+      "optimizersSaved": "Optimizers saved (estimate)",
+      "optimizersCost": "Optimizers saved in cost (estimate)",
+      "tokens": "tokens",
+      "compactorSaved": "Compactor saved (estimate)",
+      "compactorWindow": "Compactor window",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Compactor summary cost",
+      "cacheRead": "Read from cache",
+      "cacheSaved": "Cache saved (estimate)",
+      "comparisonTitle": "Compared with the requested model",
+      "comparison": "Same tokens at the price of {{model}} (estimate): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "less",
+      "dearer": "more",
+      "gap": {
+        "auto": "the router chose the model, nothing to compare",
+        "same_model": "the requested model served the call",
+        "subscription": "subscription calls have no price to compare",
+        "cost_unknown": "the cost of this call is unknown",
+        "tokens_unknown": "the provider gave no token counts",
+        "not_answered": "the call got no answer",
+        "requested_model_unknown": "the requested model is not in the catalog",
+        "requested_model_unpriced": "the requested model has no price",
+        "not_comparable": "the two models are not comparable"
+      },
+      "ownCall": "A call made by Routerly itself for a client request.",
+      "openRequest": "Open the request",
+      "routingCalls": {
+        "purpose": "Routing call",
+        "tokens": "Tokens in / out",
+        "cost": "Cost"
+      }
     }
   },
   "timeline": {

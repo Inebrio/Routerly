@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ShieldOff } from 'lucide-react';
 import { getRouters, getTimelineGroup, getTrace, getUsageRecord, type ApiError, type Router, type TraceEntry, type UsageRecord } from '../api';
 import { TraceLog } from '../components/TraceLog';
 import { UsageRecordDetail } from '../components/UsageRecordDetail';
 import { useLiveTraces } from '../hooks/useLiveTraces';
+import { useAuth } from '../AuthContext';
 
 /**
  * What an id on this page stands for (ROUT-855). The page is the one place that shows a call in full, and it is
@@ -51,14 +52,17 @@ export function UsageRecordPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // The call, its trace and the router names each need their own read permission: nothing is asked without it.
+  const canRead = can('report:read');
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [routers, setRouters] = useState<Router[]>([]);
   const pending = useRef({ n: 0 });
 
-  useEffect(() => { getRouters().then(setRouters).catch(console.error); }, []);
+  useEffect(() => { if (canRead && can('router:read')) getRouters().then(setRouters).catch(console.error); }, [canRead, can]);
 
   const load = useCallback(async (): Promise<void> => {
-    if (!id) return;
+    if (!id || !canRead) return;
     try {
       const next = await resolve(id, pending.current);
       if (next.kind === 'redirect') navigate(`/dashboard/usage/${next.recordId}`, { replace: true });
@@ -66,7 +70,7 @@ export function UsageRecordPage() {
     } catch (e) {
       setView({ kind: 'error', message: e instanceof Error ? e.message : t('usage.record.errors.loadFailed') });
     }
-  }, [id, navigate, t]);
+  }, [id, navigate, t, canRead]);
 
   useEffect(() => {
     pending.current = { n: 0 };
@@ -74,7 +78,7 @@ export function UsageRecordPage() {
     void load();
   }, [load]);
 
-  useLiveTraces(view.kind === 'live', load, id);
+  useLiveTraces(canRead && view.kind === 'live', load, id);
 
   const header = (title: string, sub?: string) => (
     <div className="page-header" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -87,6 +91,10 @@ export function UsageRecordPage() {
       </div>
     </div>
   );
+
+  if (!canRead) {
+    return <>{header(t('usage.record.title'))}<div className="page-body"><div className="empty-state" data-testid="record-no-permission"><ShieldOff size={40} /><p>{t('usage.record.noPermission')}</p></div></div></>;
+  }
 
   if (view.kind === 'loading' || view.kind === 'redirect') {
     return <>{header(t('usage.record.title'))}<div className="page-body"><div className="loading-center"><div className="spinner" /></div></div></>;

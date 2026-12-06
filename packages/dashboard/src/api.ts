@@ -765,9 +765,11 @@ export interface UsageRecord {
   stopReason?: string;
   /** Tool calls in the answer, when the provider gave the count. */
   toolCalls?: number;
+  /** The call in words-ready numbers and codes, computed by the service when the record is read (ROUT-1103). */
+  summary?: CallSummary;
 }
 
-import type { AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {

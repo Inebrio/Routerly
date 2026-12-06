@@ -3743,13 +3743,11 @@
         "loadFailed": "રેકોર્ડ લોડ નિષ્ફળ"
       },
       "sections": {
-        "identity": "ઓળખ",
         "tokensUnknown": "ઉપલબ્ધ નથી",
-        "tokensAndCost": "ટોકન્સ અને ખર્ચ",
-        "performanceAndOutcome": "કર્મક્ષમતા અને પરિણામ",
         "traceLog": "ટ્રેસ લોગ",
         "compactor": "Compactor",
-        "cacheSwitch": "મોડેલ બદલાયું"
+        "cacheSwitch": "મોડેલ બદલાયું",
+        "details": "Details"
       },
       "fields": {
         "recordId": "રેકોર્ડ ID",
@@ -3777,14 +3775,12 @@
         "sessionId": "સેશન ID",
         "endUser": "અંતિમ વપરાશકર્તા",
         "tags": "Tags",
-        "routedBy": "રૂટ કર્યું",
         "auxiliary": "સહાયક વિનંતી"
       },
       "errorMessage": "ભૂલ સંદેશ",
       "eventCount": "{{count}} ઇવેન્ટ",
       "eventCount_other": "{{count}} ઇવેન્ટ્સ",
       "noTrace": "ટ્રેસ ઉપલબ્ધ નથી. ટ્રેસ ડેટા માત્ર નવી કૉલ્સ માટે કેપ્ચર કરવામાં આવે છે.",
-      "routedByException": "Passthrough અપવાદ",
       "compactor": {
         "outcome": "પરિણામ",
         "model": "મોડેલ",
@@ -3806,7 +3802,8 @@
         "reason": "કારણ",
         "reasonModelChange": "કૅશના જીવનકાળ દરમિયાન વાતચીત બીજા મોડેલ પર ગઈ.",
         "unknown": "ઉપલબ્ધ નથી"
-      }
+      },
+      "noPermission": "You don't have permission to view calls."
     },
     "auxiliary": {
       "kinds": {
@@ -3854,6 +3851,88 @@
         "unknown": "ટોકન ગણતરી વિનાના કૉલ: {{count}}. તે ચાર્ટમાં નથી; ખાલી જગ્યાનો અર્થ છે કે કંઈ માપવામાં આવ્યું નથી."
       },
       "onlyUnclassified": "વપરાશ અજ્ઞાત છે. કાઢી નાખેલા મોડલ અથવા કનેક્શનનો ઉપયોગ કરનારા કૉલ: {{count}}."
+    },
+    "summary": {
+      "title": "Call summary",
+      "rows": {
+        "request": "Request",
+        "decision": "Decision",
+        "response": "Response",
+        "cost": "Cost and savings",
+        "parent": "Part of"
+      },
+      "notRecorded": "not recorded",
+      "askedFor": "Asked for",
+      "askedNone": "No model requested",
+      "auto": "the router chose the model",
+      "messages": "Messages",
+      "tools": "Tools",
+      "maxOutput": "Max output",
+      "thinking": "Thinking",
+      "inputProvider": "Input tokens (counted by the provider)",
+      "fromCache": "of which from cache",
+      "estimateBefore": "Routerly estimate before optimizers",
+      "estimateAfterOptimizers": "Routerly estimate after optimizers",
+      "estimateAfterCompactor": "Routerly estimate after compactor",
+      "served": "Served",
+      "differs": "Different from the model requested ({{model}})",
+      "reason": {
+        "exception": "an exception rule sent the call here",
+        "client_model_required": "the client named this model and the router requires it",
+        "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "single_candidate": "the only model that could answer",
+        "experiment": "chosen by an experiment",
+        "orchestrator": "chosen by an orchestrator",
+        "ranking_decision_model": "chosen by the decision model",
+        "policy": "decided by the {{policy}} policy",
+        "tie": "tie between policies, broken by the router",
+        "selector": "chosen by the model selector",
+        "fallback_after_error": "fallback after an error from the previous model",
+        "not_recorded": "decision not recorded (call written before routing traces)"
+      },
+      "attempts": "Attempts",
+      "tie": "Tied models",
+      "applied": "Call settings",
+      "toolCalls": "Tool calls",
+      "stopReason": "Stop reason",
+      "providerTime": "Provider time",
+      "routingTime": "Routing time (sum)",
+      "subscription": "Subscription: paid by quota, no price per call",
+      "costUnknown": "Cost not available",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota after the call (whole account)",
+      "resets": "resets {{at}}",
+      "optimizersSaved": "Optimizers saved (estimate)",
+      "optimizersCost": "Optimizers saved in cost (estimate)",
+      "tokens": "tokens",
+      "compactorSaved": "Compactor saved (estimate)",
+      "compactorWindow": "Compactor window",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Compactor summary cost",
+      "cacheRead": "Read from cache",
+      "cacheSaved": "Cache saved (estimate)",
+      "comparisonTitle": "Compared with the requested model",
+      "comparison": "Same tokens at the price of {{model}} (estimate): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "less",
+      "dearer": "more",
+      "gap": {
+        "auto": "the router chose the model, nothing to compare",
+        "same_model": "the requested model served the call",
+        "subscription": "subscription calls have no price to compare",
+        "cost_unknown": "the cost of this call is unknown",
+        "tokens_unknown": "the provider gave no token counts",
+        "not_answered": "the call got no answer",
+        "requested_model_unknown": "the requested model is not in the catalog",
+        "requested_model_unpriced": "the requested model has no price",
+        "not_comparable": "the two models are not comparable"
+      },
+      "ownCall": "A call made by Routerly itself for a client request.",
+      "openRequest": "Open the request",
+      "routingCalls": {
+        "purpose": "Routing call",
+        "tokens": "Tokens in / out",
+        "cost": "Cost"
+      }
     }
   },
   "timeline": {

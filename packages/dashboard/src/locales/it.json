@@ -3782,13 +3782,11 @@
         "loadFailed": "Impossibile caricare il record"
       },
       "sections": {
-        "identity": "Identità",
         "tokensUnknown": "n/d",
-        "tokensAndCost": "Token e costo",
-        "performanceAndOutcome": "Performance ed esito",
         "traceLog": "Log di traccia",
         "compactor": "Compactor",
-        "cacheSwitch": "Cambio di modello"
+        "cacheSwitch": "Cambio di modello",
+        "details": "Dettagli"
       },
       "fields": {
         "recordId": "ID record",
@@ -3816,14 +3814,12 @@
         "sessionId": "ID sessione",
         "endUser": "Utente finale",
         "tags": "Tag",
-        "routedBy": "Instradato da",
         "auxiliary": "Richiesta accessoria"
       },
       "errorMessage": "Messaggio di errore",
       "eventCount": "{{count}} evento",
       "eventCount_other": "{{count}} eventi",
       "noTrace": "Nessuna traccia disponibile. I dati di traccia vengono catturati solo per le nuove chiamate.",
-      "routedByException": "Eccezione passthrough",
       "compactor": {
         "outcome": "Esito",
         "model": "Modello",
@@ -3845,7 +3841,8 @@
         "reason": "Motivo",
         "reasonModelChange": "La conversazione è passata a un altro modello entro la durata della cache.",
         "unknown": "n/d"
-      }
+      },
+      "noPermission": "Non hai il permesso di vedere le chiamate."
     },
     "auxiliary": {
       "kinds": {
@@ -3893,6 +3890,88 @@
         "unknown": "Chiamate senza conteggio dei token: {{count}}. Non sono nel grafico; un buco significa che nulla è stato misurato."
       },
       "onlyUnclassified": "Consumo sconosciuto. Chiamate che hanno usato un modello o una connessione eliminati: {{count}}."
+    },
+    "summary": {
+      "title": "Riepilogo della chiamata",
+      "rows": {
+        "request": "Richiesta",
+        "decision": "Decisione",
+        "response": "Risposta",
+        "cost": "Costo e risparmio",
+        "parent": "Parte di"
+      },
+      "notRecorded": "non registrato",
+      "askedFor": "Chiesto",
+      "askedNone": "Nessun modello richiesto",
+      "auto": "ha scelto il router",
+      "messages": "Messaggi",
+      "tools": "Tool",
+      "maxOutput": "Output massimo",
+      "thinking": "Ragionamento",
+      "inputProvider": "Token in ingresso (contati dal provider)",
+      "fromCache": "di cui da cache",
+      "estimateBefore": "Stima Routerly prima degli optimizer",
+      "estimateAfterOptimizers": "Stima Routerly dopo gli optimizer",
+      "estimateAfterCompactor": "Stima Routerly dopo il compactor",
+      "served": "Servito",
+      "differs": "Diverso dal modello richiesto ({{model}})",
+      "reason": {
+        "exception": "una regola di eccezione ha mandato qui la chiamata",
+        "client_model_required": "il client ha indicato questo modello e il router lo impone",
+        "tool_loop_model_kept": "mantenuto il modello del ciclo di tool in corso",
+        "single_candidate": "l'unico modello che poteva rispondere",
+        "experiment": "scelto da un esperimento",
+        "orchestrator": "scelto da un orchestratore",
+        "ranking_decision_model": "scelto dal modello decisionale",
+        "policy": "ha deciso la policy {{policy}}",
+        "tie": "parità tra le policy, risolta dal router",
+        "selector": "scelto dal selettore di modelli",
+        "fallback_after_error": "riserva dopo un errore del modello precedente",
+        "not_recorded": "decisione non registrata (chiamata scritta prima delle tracce di routing)"
+      },
+      "attempts": "Tentativi",
+      "tie": "Modelli a pari merito",
+      "applied": "Impostazioni di chiamata",
+      "toolCalls": "Chiamate a tool",
+      "stopReason": "Motivo di arresto",
+      "providerTime": "Tempo del provider",
+      "routingTime": "Tempo di routing (somma)",
+      "subscription": "Abbonamento: pagato a quota, nessun prezzo per chiamata",
+      "costUnknown": "Costo non disponibile",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Quota dopo la chiamata (intero account)",
+      "resets": "si azzera {{at}}",
+      "optimizersSaved": "Risparmiato dagli optimizer (stima)",
+      "optimizersCost": "Risparmio in costo dagli optimizer (stima)",
+      "tokens": "token",
+      "compactorSaved": "Risparmiato dal compactor (stima)",
+      "compactorWindow": "Finestra del compactor",
+      "compactorWindowOf": "{{model}}, {{window}} token",
+      "compactorSummaryCost": "Costo del riassunto del compactor",
+      "cacheRead": "Letti da cache",
+      "cacheSaved": "Risparmiato dalla cache (stima)",
+      "comparisonTitle": "Confronto con il modello richiesto",
+      "comparison": "Stessi token al prezzo di {{model}} (stima): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "in meno",
+      "dearer": "in più",
+      "gap": {
+        "auto": "ha scelto il router, niente da confrontare",
+        "same_model": "ha risposto il modello richiesto",
+        "subscription": "le chiamate in abbonamento non hanno un prezzo da confrontare",
+        "cost_unknown": "il costo di questa chiamata non è noto",
+        "tokens_unknown": "il provider non ha dato i token",
+        "not_answered": "la chiamata non ha avuto risposta",
+        "requested_model_unknown": "il modello richiesto non è nel catalogo",
+        "requested_model_unpriced": "il modello richiesto non ha un prezzo",
+        "not_comparable": "i due modelli non sono confrontabili"
+      },
+      "ownCall": "Chiamata fatta da Routerly stesso per una richiesta del client.",
+      "openRequest": "Apri la richiesta",
+      "routingCalls": {
+        "purpose": "Chiamata di routing",
+        "tokens": "Token in / out",
+        "cost": "Costo"
+      }
     }
   },
   "timeline": {
