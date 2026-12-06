@@ -2210,3 +2210,32 @@ describe('policy:result:cheapest on quota models (ROUT-1061)', () => {
   });
 });
 
+
+describe('TraceEntryRenderer — llm-policy verdict (ROUT-1120)', () => {
+  it('names the reserve that decided and every model tried, with the cause in words', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'deepseek/flash', reserve: 1, attempts: [{ model: 'anthropic/haiku', status: 'failed', code: 'upstream_error', reason: '429 rate limit' }, { model: 'deepseek/flash', status: 'ok' }] } }} />);
+    expect(screen.getByText('deepseek/flash')).toBeTruthy();
+    expect(screen.getByText('reserve 1')).toBeTruthy();
+    const attempts = screen.getByTestId('trace-llm-policy-attempts').textContent!;
+    expect(attempts).toContain('anthropic/haiku (failed: the provider answered with an error)');
+    expect(attempts).toContain('deepseek/flash (answered)');
+    expect(attempts).not.toContain('429');
+  });
+
+  it('the main model deciding reads main', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a', reserve: 0, attempts: [{ model: 'a', status: 'ok' }] } }} />);
+    expect(screen.getByText('main')).toBeTruthy();
+  });
+
+  it('all models failed reads in words, with each attempt', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:unavailable', details: { attempts: [{ model: 'a', status: 'timeout', code: 'timeout' }, { model: 'b', status: 'failed', code: 'unusable_answer' }] } }} />);
+    expect(screen.getByTestId('trace-llm-policy-failed').textContent).toContain('No routing model gave a usable answer');
+    expect(screen.getByTestId('trace-llm-policy-attempts').textContent).toBe('a (too slow) → b (failed: the answer could not be used)');
+  });
+
+  it('an older verdict with no attempts still renders', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a' } }} />);
+    expect(screen.getByText('a')).toBeTruthy();
+    expect(screen.queryByTestId('trace-llm-policy-attempts')).toBeNull();
+  });
+});

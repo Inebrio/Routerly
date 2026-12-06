@@ -215,6 +215,9 @@
       "removeIntent": "Szándék eltávolítása",
       "removeExample": "Példa eltávolítása",
       "routingModels": "Útválasztási modellek",
+      "llmReservesHint": "Az első modell a fő modell. A többi tartalék: sorrendben próbálja őket, ha a fő modell hibázik, használhatatlan választ ad vagy túl lassú.",
+      "llmInherited": "A modell és a tartalékok az útválasztótól származnak. A lista itt módosításával állíthatja be őket ezen a szabályon.",
+      "llmTimeoutRange": "Adjon meg egész számú ezredmásodpercet 500 és 120000 között.",
       "embeddingModels": "Beágyazási modellek",
       "maxCompletionTokens": "Maximális befejezési tokenek",
       "maxPromptChars": "Maximális üzenetkarakterek",
@@ -777,6 +780,10 @@
           "no_intent": "A kérés egyik szándékhoz sem illik.",
           "no_candidate": "A felismert szándék egyetlen modellje sem aktív ezen a routeren."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Döntött",
+        "unavailable": "Egyetlen útválasztó modell sem adott használható választ: a szabály nem lépett működésbe."
       },
       "panel": {
         "routerRequest": "Router-kérés",

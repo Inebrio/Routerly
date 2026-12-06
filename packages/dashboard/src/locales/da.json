@@ -215,6 +215,9 @@
       "removeIntent": "Fjern hensigt",
       "removeExample": "Fjern eksempel",
       "routingModels": "Routingmodeller",
+      "llmReservesHint": "Den første model er hovedmodellen. De øvrige er reserver, som prøves i rækkefølge, hvis hovedmodellen fejler, svarer noget ubrugeligt eller er for langsom.",
+      "llmInherited": "Model og reserver kommer fra routeren. Ændr listen her for at sætte dem på denne politik.",
+      "llmTimeoutRange": "Angiv et helt antal millisekunder mellem 500 og 120000.",
       "embeddingModels": "Embedding-modeller",
       "maxCompletionTokens": "Maks. completion-tokens",
       "maxPromptChars": "Maks. prompt-tegn",
@@ -777,6 +780,10 @@
           "no_intent": "Anmodningen passer til ingen hensigt.",
           "no_candidate": "Ingen model af den genkendte hensigt er aktiv på denne router."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Afgjort af",
+        "unavailable": "Ingen routingmodel gav et brugbart svar: politikken greb ikke ind."
       },
       "panel": {
         "routerRequest": "Routerforespørgsel",

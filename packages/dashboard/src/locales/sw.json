@@ -215,6 +215,9 @@
       "removeIntent": "Ondoa mujibu",
       "removeExample": "Ondoa mfano",
       "routingModels": "Modeli za njia",
+      "llmReservesHint": "Modeli ya kwanza ndiyo kuu. Zingine ni akiba, zinazojaribiwa kwa mpangilio ikiwa kuu itashindwa, itajibu kitu kisichoweza kutumika au ni polepole sana.",
+      "llmInherited": "Modeli na akiba zinatoka kwa kipanga njia. Badilisha orodha hapa ili kuziweka kwenye sera hii.",
+      "llmTimeoutRange": "Weka nambari kamili ya milisekunde kati ya 500 na 120000.",
       "embeddingModels": "Modeli za kuingiza",
       "maxCompletionTokens": "Tokens ya kamatafu ya juu",
       "maxPromptChars": "Herufi za onyo za juu",
@@ -777,6 +780,10 @@
           "no_intent": "Ombi haliendani na nia yoyote.",
           "no_candidate": "Hakuna modeli ya nia iliyotambuliwa inayotumika kwenye router hii."
         }
+      },
+      "llmPolicy": {
+        "decidedBy": "Iliamuliwa na",
+        "unavailable": "Hakuna modeli ya uelekezaji iliyotoa jibu linaloweza kutumika: sera haikuchukua hatua."
       },
       "panel": {
         "routerRequest": "Ombi kwa router",

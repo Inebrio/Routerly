@@ -143,7 +143,10 @@ function PhaseSection({ phase, entries, startedAt, foldable, diffs }: {
  */
 export function TraceLog({ entries, collapsed = false }: { entries: TraceEntry[]; collapsed?: boolean }) {
   const { t } = useTranslation();
-  const detail = entries.filter(e => e.message !== 'trace:recap');
+  // The AI routing verdict lists every model tried: its raw skip / error / fallback rows would say it twice.
+  // A trace recorded before the verdict carried the attempts still shows them.
+  const llmVerdict = entries.some(e => (e.message === 'llm-policy:result' || e.message === 'llm-policy:unavailable') && Array.isArray(e.details?.attempts));
+  const detail = entries.filter(e => e.message !== 'trace:recap' && !(llmVerdict && /^llm-policy:(skip|error|fallback|repair)$/.test(e.message)));
   if (detail.length === 0) return null;
 
   // Phases in the order the pipeline walked them. Traces recorded before 0.4.0
