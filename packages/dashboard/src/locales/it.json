@@ -3971,6 +3971,17 @@
         "purpose": "Chiamata di routing",
         "tokens": "Token in / out",
         "cost": "Costo"
+      },
+      "stopReasons": {
+        "stop": "Terminata",
+        "end_turn": "Terminata",
+        "tool_calls": "Ha chiamato dei tool",
+        "tool_use": "Ha chiamato dei tool",
+        "max_tokens": "Limite di output raggiunto",
+        "length": "Limite di output raggiunto",
+        "content_filter": "Fermata da un filtro di contenuto",
+        "refusal": "Rifiutata",
+        "stop_sequence": "Sequenza di stop raggiunta"
       }
     }
   },

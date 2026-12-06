@@ -3932,6 +3932,17 @@
         "purpose": "Routing call",
         "tokens": "Tokens in / out",
         "cost": "Cost"
+      },
+      "stopReasons": {
+        "stop": "Finished",
+        "end_turn": "Finished",
+        "tool_calls": "Called tools",
+        "tool_use": "Called tools",
+        "max_tokens": "Hit the output limit",
+        "length": "Hit the output limit",
+        "content_filter": "Stopped by a content filter",
+        "refusal": "Refused",
+        "stop_sequence": "Reached a stop sequence"
       }
     }
   },

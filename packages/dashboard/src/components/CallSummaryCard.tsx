@@ -93,13 +93,13 @@ function responseRow(t: TFunction, s: CallSummary) {
   const items: Array<[string, ReactNode]> = [];
   if (r.outputTokens != null) items.push([t('usage.record.fields.outputTokens'), n(r.outputTokens)]);
   if (r.toolCalls != null) items.push([t('usage.summary.toolCalls'), n(r.toolCalls)]);
-  if (r.stopReason) items.push([t('usage.summary.stopReason'), r.stopReason]);
+  if (r.stopReason) items.push([t('usage.summary.stopReason'), t(`usage.summary.stopReasons.${r.stopReason}`, { defaultValue: r.stopReason })]);
   items.push([t('usage.summary.providerTime'), formatDuration(r.providerMs)]);
   if (r.routingMs != null) items.push([t('usage.summary.routingTime'), formatDuration(r.routingMs)]);
   return (
     <>
       <Sentence>
-        <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>{r.outcome}</span>{' '}
+        <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>{t(`timeline.outcomes.${r.outcome}`, { defaultValue: r.outcome })}</span>{' '}
         {r.provider && <span className="text-muted">{r.provider}</span>}
       </Sentence>
       {r.error && <span style={{ fontSize: '0.82rem', color: 'var(--danger)', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{r.error}</span>}
@@ -177,7 +177,7 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
               <td style={{ textAlign: 'right' }}>{formatTokens(c.inputTokens)} / {formatTokens(c.outputTokens)}</td>
               <td style={{ textAlign: 'right' }}>{formatCallCost(c.costUsd)}</td>
               <td style={{ textAlign: 'right' }}>{formatDuration(c.latencyMs)}</td>
-              <td>{c.outcome}</td>
+              <td>{t(`timeline.outcomes.${c.outcome}`, { defaultValue: c.outcome })}</td>
             </tr>
           ))}
         </tbody>

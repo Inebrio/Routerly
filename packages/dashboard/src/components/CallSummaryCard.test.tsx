@@ -27,7 +27,8 @@ describe('CallSummaryCard (ROUT-1104)', () => {
     expect(within(screen.getByTestId('summary-request')).getByText('gpt-4o')).toBeTruthy();
     expect(screen.getByTestId('summary-request').textContent).toContain('Routerly estimate before optimizers');
     expect(screen.getByTestId('summary-decision').textContent).toContain('the only model that could answer');
-    expect(screen.getByTestId('summary-response').textContent).toContain('success');
+    expect(screen.getByTestId('summary-response').textContent).toContain('Success');
+    expect(screen.getByTestId('summary-response').textContent).toContain('Called tools');
     expect(screen.getByTestId('summary-cost').textContent).toContain('$0.0123');
     expect(screen.queryByTestId('summary-changed')).toBeNull();
   });
