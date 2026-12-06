@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Fixed
 - Installers and in-app update default to the stable release (ROUT-979): `install.sh`, `install.ps1` and the update checker resolve the `latest` and `current` channels to the release GitHub marks Latest, so a prerelease is never installed or offered by default. This also fixes `install.ps1` failing on Windows PowerShell 5.1 with "Could not fetch channel 'current'".
+- Model selectors no longer hide the models they cannot offer (ROUT-1035): a model of a disabled connection, a disabled model or a model without a price stays listed in every selector (routing targets, playground, optimizer preview, token targets, decision policy, fallback lists), marked as not selectable with its reason and a link to the page that can fix it; a selector whose whole pool is blocked says so instead of showing an empty list.
 
 ### Added
 - Trace log (ROUT-997): every captured text block (prompt messages, answer, response JSON) is collapsed by default, showing the role, a short preview and the length; a click opens it in a scrollable area of limited height and a click closes it. Dashboard only.
