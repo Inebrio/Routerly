@@ -666,3 +666,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1070 (cache settings on CLI and MCP, 05/12/2026)
 - `route_preview` refusals — only the price ceiling is answered as a result (`models: []`, `refused`); every other routing refusal (privacy, limits, no model) is a thrown tool error without its trace. Good looks like: one shape for a refused preview. Where: `modules/mcp/tools/read.ts`. Status: open.
+
+## Seen during ROUT-1071 (cache and price limits in the dashboard, 06/12/2026)
+- `routerly report timeline <id>` prints the router and token ids, not their names. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/cli-report-timeline.txt`. Good looks like: names, as in the dashboard call detail. Status: open.
+- Router General tab in a right-to-left language: **Delete captured text** sits on the line of the trace content switch instead of under it. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/generale-limiti-ar-light.png`. Good looks like: its own line, as in left-to-right. Status: open.
+- Call detail on an Italian page: the **Esito** field of the performance block shows the raw `success`. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/detail-text-it.txt`. Good looks like: the translated outcome word. Status: open.
