@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokeny na godzinę",
         "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1.",
         "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
-        "inhibitCacheRewritesHint": "Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
+        "inhibitCacheRewritesHint": "Włączone: optymalizatory i kompaktor pozostawiają bez zmian to, co już wysłano. Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
         "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
         "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
         "inhibitCostlierModels": "Droższe modele",

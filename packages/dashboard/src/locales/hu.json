@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Token óránként",
         "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et.",
         "inhibitCacheRewrites": "A beszélgetés gyorsítótárazott része",
-        "inhibitCacheRewritesHint": "Ki: az optimalizálók és a tömörítő átírhatják, amit egy promptgyorsítótárral rendelkező szolgáltató már megkapott; az elveszett gyorsítótárat a teljes kontextusra újra ki kell fizetni a bemeneti ár 1,25-szörösén.",
+        "inhibitCacheRewritesHint": "Be: az optimalizálók és a tömörítő változatlanul hagyják a már elküldött részt. Ki: az optimalizálók és a tömörítő átírhatják, amit egy promptgyorsítótárral rendelkező szolgáltató már megkapott; az elveszett gyorsítótárat a teljes kontextusra újra ki kell fizetni a bemeneti ár 1,25-szörösén.",
         "inhibitCacheRewritesToggle": "A gyorsítótárazott rész átírásának tiltása",
         "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
         "inhibitCostlierModels": "Drágább modellek",

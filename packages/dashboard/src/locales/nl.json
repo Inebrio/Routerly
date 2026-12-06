@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens per uur",
         "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
         "inhibitCacheRewrites": "Deel van het gesprek in de cache",
-        "inhibitCacheRewritesHint": "Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
+        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
         "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
         "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
         "inhibitCostlierModels": "Duurdere modellen",

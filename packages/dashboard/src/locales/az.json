@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Saatda token",
         "quotaAlertTokensInvalid": "Saatda tam ədəd token daxil edin, ən azı 1.",
         "inhibitCacheRewrites": "Söhbətin keşdəki hissəsi",
-        "inhibitCacheRewritesHint": "Söndürülüb: optimallaşdırıcılar və sıxıcı prompt keşi olan provayderin artıq aldığını yenidən yaza bilər; itirilmiş keş bütün kontekst üzrə giriş qiymətinin 1,25 misli ilə yenidən ödənilir.",
+        "inhibitCacheRewritesHint": "Yandırılıb: optimallaşdırıcılar və sıxıcı artıq göndərilmiş hissəni dəyişmədən saxlayır. Söndürülüb: optimallaşdırıcılar və sıxıcı prompt keşi olan provayderin artıq aldığını yenidən yaza bilər; itirilmiş keş bütün kontekst üzrə giriş qiymətinin 1,25 misli ilə yenidən ödənilir.",
         "inhibitCacheRewritesToggle": "Keşdəki hissənin yenidən yazılmasını qadağan et",
         "inhibitCacheRewritesNoPermission": "Bunu dəyişmək üçün «{{permission}}» icazəsi lazımdır.",
         "inhibitCostlierModels": "Daha bahalı modellər",

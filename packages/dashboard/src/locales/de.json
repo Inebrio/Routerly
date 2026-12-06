@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens pro Stunde",
         "quotaAlertTokensInvalid": "Gib eine ganze Zahl an Tokens pro Stunde ein, mindestens 1.",
         "inhibitCacheRewrites": "Zwischengespeicherter Teil der Unterhaltung",
-        "inhibitCacheRewritesHint": "Aus: Optimierer und Compactor dürfen umschreiben, was ein Anbieter mit Prompt-Cache bereits erhalten hat; ein verlorener Cache wird auf den gesamten Kontext zum 1,25-Fachen des Eingabepreises erneut bezahlt.",
+        "inhibitCacheRewritesHint": "Ein: Optimierer und Compactor lassen das bereits Gesendete unverändert. Aus: Optimierer und Compactor dürfen umschreiben, was ein Anbieter mit Prompt-Cache bereits erhalten hat; ein verlorener Cache wird auf den gesamten Kontext zum 1,25-Fachen des Eingabepreises erneut bezahlt.",
         "inhibitCacheRewritesToggle": "Umschreiben des zwischengespeicherten Teils unterbinden",
         "inhibitCacheRewritesNoPermission": "Zum Ändern wird die Berechtigung „{{permission}}“ benötigt.",
         "inhibitCostlierModels": "Teurere Modelle",

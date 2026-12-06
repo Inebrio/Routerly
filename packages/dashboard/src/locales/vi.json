@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Token mỗi giờ",
         "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1.",
         "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
-        "inhibitCacheRewritesHint": "Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
+        "inhibitCacheRewritesHint": "Bật: các bộ tối ưu và bộ nén giữ nguyên phần đã gửi. Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
         "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
         "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
         "inhibitCostlierModels": "Mô hình đắt hơn",

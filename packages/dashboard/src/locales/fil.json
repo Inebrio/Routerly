@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Token bawat oras",
         "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
         "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
-        "inhibitCacheRewritesHint": "Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
+        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
         "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
         "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
         "inhibitCostlierModels": "Mas mahal na mga modelo",

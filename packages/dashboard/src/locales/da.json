@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokens pr. time",
         "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1.",
         "inhibitCacheRewrites": "Cachelagret del af samtalen",
-        "inhibitCacheRewritesHint": "Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
+        "inhibitCacheRewritesHint": "Til: optimeringer og komprimeringen lader det allerede sendte være uændret. Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
         "inhibitCacheRewritesToggle": "Forhindr omskrivning af den cachelagrede del",
         "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
         "inhibitCostlierModels": "Dyrere modeller",

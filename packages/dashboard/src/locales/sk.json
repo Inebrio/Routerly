@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokeny za hodinu",
         "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1.",
         "inhibitCacheRewrites": "Časť konverzácie v cache",
-        "inhibitCacheRewritesHint": "Vypnuté: optimalizátory a kompaktor smú prepísať to, čo poskytovateľ s cache promptov už dostal; stratená cache sa znova platí za celý kontext 1,25-násobkom vstupnej ceny.",
+        "inhibitCacheRewritesHint": "Zapnuté: optimalizátory a kompaktor ponechajú už odoslanú časť bez zmeny. Vypnuté: optimalizátory a kompaktor smú prepísať to, čo poskytovateľ s cache promptov už dostal; stratená cache sa znova platí za celý kontext 1,25-násobkom vstupnej ceny.",
         "inhibitCacheRewritesToggle": "Zakázať prepisovanie časti v cache",
         "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
         "inhibitCostlierModels": "Drahšie modely",

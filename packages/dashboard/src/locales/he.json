@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "טוקנים לשעה",
         "quotaAlertTokensInvalid": "הזינו מספר שלם של טוקנים לשעה, לפחות 1.",
         "inhibitCacheRewrites": "החלק השמור במטמון של השיחה",
-        "inhibitCacheRewritesHint": "כבוי: המייעלים והדחסן רשאים לשכתב את מה שספק עם מטמון הנחיות כבר קיבל; מטמון שאבד משולם שוב על כל ההקשר לפי פי 1.25 ממחיר הקלט.",
+        "inhibitCacheRewritesHint": "פעיל: המייעלים והדחסן משאירים ללא שינוי את מה שכבר נשלח. כבוי: המייעלים והדחסן רשאים לשכתב את מה שספק עם מטמון הנחיות כבר קיבל; מטמון שאבד משולם שוב על כל ההקשר לפי פי 1.25 ממחיר הקלט.",
         "inhibitCacheRewritesToggle": "מניעת שכתוב החלק השמור במטמון",
         "inhibitCacheRewritesNoPermission": "כדי לשנות זאת נדרשת ההרשאה „{{permission}}”.",
         "inhibitCostlierModels": "מודלים יקרים יותר",

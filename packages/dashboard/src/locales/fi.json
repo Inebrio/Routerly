@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Tokeneita tunnissa",
         "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
         "inhibitCacheRewrites": "Keskustelun välimuistissa oleva osa",
-        "inhibitCacheRewritesHint": "Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
+        "inhibitCacheRewritesHint": "Päällä: optimoijat ja tiivistin jättävät jo lähetetyn ennalleen. Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
         "inhibitCacheRewritesToggle": "Estä välimuistissa olevan osan uudelleenkirjoitus",
         "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
         "inhibitCostlierModels": "Kalliimmat mallit",

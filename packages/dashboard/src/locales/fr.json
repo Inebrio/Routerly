@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "Jetons par heure",
         "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1.",
         "inhibitCacheRewrites": "Partie en cache de la conversation",
-        "inhibitCacheRewritesHint": "Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
+        "inhibitCacheRewritesHint": "Activé : les optimiseurs et le compacteur laissent inchangé ce qui a déjà été envoyé. Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
         "inhibitCacheRewritesToggle": "Interdire la réécriture de la partie en cache",
         "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
         "inhibitCostlierModels": "Modèles plus chers",

@@ -2111,7 +2111,7 @@
         "quotaAlertTokens": "1 時間あたりのトークン",
         "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
         "inhibitCacheRewrites": "会話のキャッシュ済み部分",
-        "inhibitCacheRewritesHint": "オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
         "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
         "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
         "inhibitCostlierModels": "より高価なモデル",
