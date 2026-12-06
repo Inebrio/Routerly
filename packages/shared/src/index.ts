@@ -252,7 +252,7 @@ export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
   CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterRoutingWarning, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Privacy metadata and routing requirements

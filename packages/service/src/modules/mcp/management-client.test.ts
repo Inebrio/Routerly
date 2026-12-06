@@ -35,7 +35,10 @@ const FULL_ROUTER = {
   callConfig: { timeoutMs: 5000 },
 }
 const ROUTERS = [FULL_ROUTER, { id: 'research', name: 'research', members: [], models: [], tokens: [] }]
-const ROLES = [{ id: 'blind', name: 'blind', permissions: ['model:read'] as Permission[] }]
+const ROLES = [
+  { id: 'blind', name: 'blind', permissions: ['model:read'] as Permission[] },
+  { id: 'routeronly', name: 'routeronly', permissions: ['router:read'] as Permission[] },
+]
 
 const raw = (name: string) => `sk-rt-mcp-${name}`
 const CONNECTIONS = [
@@ -69,6 +72,7 @@ const freshUsers = () => [
   user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
   user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
+  user('routeronly', 'routeronly', [token('routeronly')]),
   user('assigned', 'viewer', [token('assigned')], ['research']),
 ]
 
@@ -788,5 +792,49 @@ describe('model kind on MCP: list_models, get_model, set_model_kind (ROUT-1106)'
     expect(res.isError).toBe(true)
     expect(res.text).toContain('model:write')
     expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+  })
+})
+
+describe('list_routers routingWarnings (ROUT-1112)', () => {
+  const SUB = [{ id: 'sub/m1', connectionId: 'c-sub', upstreamModelId: 'm1', contextWindow: 0 }, { id: 'sub/m2', connectionId: 'c-sub', upstreamModelId: 'm2', contextWindow: 0 }]
+  const WR = [
+    { id: 'wr-single', name: 'wr-single', members: [], tokens: [], models: [{ modelId: 'sub/m1' }, { modelId: 'sub/m2' }] },
+    { id: 'wr-ok', name: 'wr-ok', members: [], tokens: [], models: [{ modelId: 'sub/m1' }, { modelId: 'ds-chat' }] },
+    { id: 'research', name: 'research', members: [], tokens: [], models: [{ modelId: 'sub/m1' }, { modelId: 'sub/m2' }] },
+    { id: 'wr-orch', name: 'wr-orch', kind: 'orchestrator', members: [], tokens: [], models: [], candidates: [] },
+  ]
+  beforeEach(() => {
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation((async (key: string) => key === 'routers' ? WR : key === 'instances' ? [...INSTANCES, ...SUB] : base(key as never)) as never)
+  })
+  const warningsOf = async (name: string) => {
+    const res = await call(name, 'list_routers')
+    expect(res.isError).toBe(false)
+    return Object.fromEntries((JSON.parse(res.text) as Array<{ id: string; routingWarnings?: unknown[] }>).map((r) => [r.id, r.routingWarnings]))
+  }
+  const single = (suggestedModelIds: string[]) => [{ code: 'targets_single_subscription', providerId: 'anthropic-oauth', connectionId: 'c-sub', targetModelIds: ['sub/m1', 'sub/m2'], suggestedModelIds }]
+
+  it.each(['admin', 'operator', 'viewer'])('%s gets the same warnings as the API, with registry suggestions', async (name) => {
+    const w = await warningsOf(name)
+    expect(w['wr-single']).toEqual(single(['ds-chat']))
+    expect(w['wr-ok']).toEqual([])
+    expect(w['wr-orch']).toBeUndefined()
+  })
+
+  it('without model:read (role, or token scope) the registry gives no suggestion', async () => {
+    expect((await warningsOf('routeronly'))['wr-single']).toEqual(single([]))
+    expect((await warningsOf('admin-read'))['wr-single']).toEqual(single([]))
+  })
+
+  it('a user limited to one router sees only that one', async () => {
+    const res = await call('assigned', 'list_routers')
+    const routers = JSON.parse(res.text) as Array<{ id: string; routingWarnings: unknown[] }>
+    expect(routers.map((r) => r.id)).toEqual(['research'])
+    expect(routers[0]!.routingWarnings).toEqual(single(['ds-chat']))
+  })
+
+  it('the tool is neither listed nor callable without router:read', async () => {
+    expect(await listed('blind')).not.toContain('list_routers')
+    expect((await call('blind', 'list_routers')).isError).toBe(true)
   })
 })

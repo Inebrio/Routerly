@@ -1614,6 +1614,32 @@ that no longer exists (the default policies then apply). `llmRouting` (`{ model,
 `profiles:read`: the profile's full content stays behind `GET /api/profiles`. Orchestrators
 have no `effectiveRouting`.
 
+Every router of kind `router` or `passthrough` also carries a read-only `routingWarnings`
+array (ROUT-1112): advice about the routing set-up, derived by the service from what the routing
+really applies, never stored (a `routingWarnings` sent in a `POST` or `PUT` body is ignored).
+`[]` means nothing to say; orchestrators have no field. It is on `GET /api/routers`,
+`GET /api/routers/:id`, `POST /api/routers`, `PUT /api/routers/:id` and
+`PUT /api/routers/:id/profiles`, which all answer with the same router shape (the profiles
+answer now also carries `effectiveRouting` and the explicit switches, as the other routes do). A
+*subscription* is a connection of an OAuth or web provider, or one the quota rule treats as quota-based
+(`quotaBased`); `quotaBased: false` always means pay-per-use. Each warning has a `code`:
+
+| `code` | Fields | When |
+|---|---|---|
+| `routing_model_shares_subscription` | `source` (`llm-policy` or `call-config`), `modelId`, `providerId`, `connectionId`, `targetModelIds`, `suggestedModelIds` | The model that routes (the first usable one of the routing chain: the `llm` policy's model and reserves, or the call configuration's `llm` policy model and reserves) is on a subscription that also serves at least one target of the router. |
+| `routing_model_no_reserve` | `modelId`, `providerId`, `connectionId`, `reserves` (`none` or `same_connection`), `suggestedModelIds` | `llm` routing policy only: its model is on a subscription and no usable reserve is on another connection. |
+| `targets_single_subscription` | `providerId`, `connectionId`, `targetModelIds`, `suggestedModelIds` | The router has targets and all of them are on one subscription. Never on a router with the passthrough entry: the client's own credential is not known. |
+
+Targets are the router's enabled models that can be routed to and are chat models (not the
+passthrough entry, not embedding or decision models). A model of the chain that cannot be routed
+to (disabled, unavailable) is skipped, so the first usable reserve becomes the one that routes.
+`suggestedModelIds` holds at most three routable chat models of another provider (`custom` is any endpoint, so a `custom` model on another connection counts as another provider), outside the
+chain: first the router's own targets in their order, then, only for a caller with `model:read`, the
+registry by known average price (input + output) / 2 ascending, unknown prices last, then by id.
+A suggestion changes nothing: no model is added and no policy is switched on. Permissions: `router:read`
+(admin, operator and viewer among the built-in roles; a user limited to some routers only gets those);
+without `model:read` the suggestions come only from the router's own targets.
+
 `keepModelInToolLoop`, `quotaPriority`, `inhibitCacheRewrites`, `inhibitCostlierModels`,
 their deprecated aliases `allowCacheRewrites` and `allowCostlierModels`,
 `optimizersEnabled` and `securityEnabled` are always `true` or `false`, also on a
