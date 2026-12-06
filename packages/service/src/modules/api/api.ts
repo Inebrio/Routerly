@@ -350,6 +350,11 @@ function auditActor(req: FastifyRequest): { id: string; email: string; endpoint:
   return { id: req.dashUser?.id ?? 'unknown', email: req.dashUser?.email ?? 'unknown', endpoint: `${req.method} ${req.url}` };
 }
 
+/** A date-time without a zone (`2026-12-01T10:00:00`) is UTC, like every other instant of the API, not the server's local time (ROUT-1097). Date-only values are left alone. */
+function withZone(value: string): string {
+  return value.length > 10 && /T\d{2}:\d{2}/.test(value) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? `${value}Z` : value;
+}
+
 /**
  * The [since, until] window of a `period` query (daily|weekly|monthly|custom|anything else = all time).
  * Shared by /api/usage and /api/timeline so both read the same window for the same query.
@@ -362,12 +367,12 @@ function periodWindow(period: string, from?: string, to?: string): { since: Date
   if (period === 'daily' || period === 'weekly' || period === 'monthly') since = startOfPeriod(period, now);
   else if (period === 'custom') {
     if (from) {
-      since = new Date(from);
+      since = new Date(withZone(from));
       // Only normalize to day boundary for date-only strings (YYYY-MM-DD)
       if (from.length <= 10) since.setHours(0, 0, 0, 0);
     }
     if (to) {
-      until = new Date(to);
+      until = new Date(withZone(to));
       if (to.length <= 10) until.setHours(23, 59, 59, 999);
     }
   }
@@ -3308,15 +3313,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── GET /api/usage/:id ────────────────────────────────────────────────────
-  fastify.get<{ Params: { id: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await scopedUsage(req);
+  fastify.get<{ Params: { id: string }; Querystring: { includeContent?: string } }>('/api/usage/:id', async (req, reply) => {    if (!requirePerm(req, 'report:read', reply)) return;    const records = await scopedUsage(req);
     // Also resolvable by trace id, so a notification carrying only `traceId` can
     // link straight to the request that produced it (T53).
     const record = records.find(r => r.id === req.params.id) ??
       records.find(r => r.traceId === req.params.id);
     if (!record) return reply.status(404).send({ error: 'Record not found' });
     // The mirror holds no captured text (ROUT-1005): it is read from disk only for a viewer who may see it.
-    const full = req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
-    const trace = traceForViewer(req, full.trace, record.id);
+    // `includeContent=false` asks for the trace without it (MCP default): nothing is read from disk and no view is audited (ROUT-1097).
+    const wantsContent = req.query.includeContent !== 'false';
+    const full = wantsContent && req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
+    const trace = wantsContent ? traceForViewer(req, full.trace, record.id) : full.trace?.map(({ content: _content, ...e }) => e as typeof e);
     return reply.send(withUncachedInput(trace ? { ...full, trace } : full));
   });
 

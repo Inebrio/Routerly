@@ -2456,8 +2456,8 @@ Query parameters:
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `from` | ISO date | Start of range |
-| `to` | ISO date | End of range |
+| `from` | ISO date or date-time | Start of range. A date-time without a zone (`2026-12-01T10:00:00`) is UTC; a bare date starts that day in the server's time zone |
+| `to` | ISO date or date-time | End of range, same rules; a bare date ends that day |
 | `router` | string | Filter by router slug |
 | `routerIds` | string | Comma-separated router IDs to filter by |
 | `model` | string | Filter by model ID |
@@ -2835,6 +2835,8 @@ GET /api/usage/:id
 Requires `report:read`. Returns the full usage record, with `uncachedInputTokens` when the cache was measured (see [Query usage records](#usage)).
 
 `:id` is matched against the record id first, then against its `traceId`. That second lookup is what makes a notification carrying only a trace id link straight to the request that produced it.
+
+The captured prompt and answer text of the trace leaves only for a holder of `trace:read`, and each view is audited (`trace:content-view`). `?includeContent=false` asks for the trace without the text even for such a caller: nothing is read from disk and nothing is audited. Absent or `true`, the behaviour is unchanged. The MCP tool [`get_request`](../concepts/mcp.md#read-tools) always sends it explicitly.
 
 **Errors**: `404` record not found · `403` missing `report:read`
 

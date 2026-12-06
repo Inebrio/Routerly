@@ -7972,6 +7972,19 @@ describe('GET /api/usage — additional branches', () => {
     expect(res.statusCode).toBe(200)
   })
 
+  it('reads a date-time without zone as UTC and keeps the bounds exact (ROUT-1097)', async () => {
+    setupAdminAuth()
+    const rec = (id: string, ts: string) => ({ id, timestamp: ts, routerId: 'p1', modelId: 'm1', inputTokens: 1, outputTokens: 1, cost: 0, outcome: 'success', callType: 'completion', latencyMs: 1 })
+    const usage = [rec('in', '2026-12-01T10:30:00.000Z'), rec('before', '2026-12-01T09:59:59.000Z'), rec('after', '2026-12-01T11:00:01.000Z')]
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'usage' ? usage : []))
+    const app = await buildApp()
+    const ids = async (q: string) => (await app.inject({ method: 'GET', url: `/api/usage?period=custom&${q}`, headers: adminAuthHeaders() })).json().records.map((r: { id: string }) => r.id)
+    expect(await ids('from=2026-12-01T10:00:00&to=2026-12-01T11:00:00')).toEqual(['in'])
+    expect(await ids('from=2026-12-01T10:00:00Z&to=2026-12-01T11:00:00%2B00:00')).toEqual(['in'])
+    expect(await ids('from=2026-12-01T12:00:00%2B02:00&to=2026-12-01T13:00:00%2B02:00')).toEqual(['in'])
+    await app.close()
+  })
+
   it('supports pagination with page and pageSize', async () => {
     setupAdminAuth()
     const records = Array.from({ length: 5 }, (_, i) => ({
@@ -17089,6 +17102,25 @@ describe('trace content capture (ROUT-439)', () => {
     res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
     await app.close()
     expect(res.body).toContain('secret')
+  })
+
+  it('GET /api/usage/:id?includeContent=false leaves the text out for trace:read too and audits nothing (ROUT-1097)', async () => {
+    const rec = { id: 'u-1', traceId: 't1', timestamp: new Date().toISOString(), trace: withText }
+    asRole(['report:read', 'trace:read'], { usage: [rec] })
+    vi.mocked(logAudit).mockClear()
+    const app = await buildApp()
+    const off = await app.inject({ method: 'GET', url: '/api/usage/u-1?includeContent=false', headers: adminAuthHeaders() })
+    expect(off.statusCode).toBe(200)
+    expect(off.body).not.toContain('secret')
+    expect(off.json().trace[0]).toMatchObject({ message: 'content:received' })
+    expect(audited('trace:content-view')).toBe(false)
+    // Absent or true: the text stays with the holders of trace:read (the dashboard).
+    for (const q of ['', '?includeContent=true']) {
+      const on = await app.inject({ method: 'GET', url: `/api/usage/u-1${q}`, headers: adminAuthHeaders() })
+      expect(on.body).toContain('secret')
+    }
+    await app.close()
+    expect(audited('trace:content-view')).toBe(true)
   })
 
   it('PUT router: changing traceContent needs trace:capture (403 without), audited with', async () => {
