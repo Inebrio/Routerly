@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
           "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+        },
+        "effort": {
+          "title": "Inayos ang effort",
+          "requested": "Hiniling na effort",
+          "sent": "Ipinadalang effort",
+          "none": "walang hiniling",
+          "removed": "wala (inalis ang field)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Hindi tumatanggap ang model ng reasoning effort sa request na may tools.",
+          "upstream_400_retry": "Tinanggihan ng provider ang mga tool na may reasoning effort: inulit nang isang beses ang tawag na may effort none."
         }
       },
       "optimizerCache": {

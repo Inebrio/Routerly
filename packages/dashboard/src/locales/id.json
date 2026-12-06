@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Giliran sebelumnya dengan pemanggilan alat tidak punya penalaran untuk dikirim balik, jadi mode penalaran mati untuk panggilan ini.",
           "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati."
+        },
+        "effort": {
+          "title": "Upaya disesuaikan",
+          "requested": "Upaya yang diminta",
+          "sent": "Upaya yang dikirim",
+          "none": "tidak diminta",
+          "removed": "tidak ada (kolom dihapus)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Model tidak menerima upaya penalaran dalam permintaan dengan alat.",
+          "upstream_400_retry": "Penyedia menolak alat dengan upaya penalaran: panggilan diulang satu kali dengan upaya none."
         }
       },
       "optimizerCache": {

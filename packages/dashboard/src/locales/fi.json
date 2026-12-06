@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
           "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+        },
+        "effort": {
+          "title": "Vaivannäkö säädetty",
+          "requested": "Pyydetty vaivannäkö",
+          "sent": "Lähetetty vaivannäkö",
+          "none": "ei pyydetty",
+          "removed": "ei (kenttä poistettu)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Malli ei hyväksy päättelyn vaivannäköä pyynnössä, jossa on työkaluja.",
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi työkalut päättelyn vaivannäön kanssa: kutsu toistettiin kerran vaivannäöllä none."
         }
       },
       "optimizerCache": {

@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
           "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
+        },
+        "effort": {
+          "title": "Đã điều chỉnh mức nỗ lực",
+          "requested": "Mức nỗ lực được yêu cầu",
+          "sent": "Mức nỗ lực đã gửi",
+          "none": "không yêu cầu",
+          "removed": "không có (đã gỡ trường)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Mô hình không nhận mức nỗ lực suy luận trong yêu cầu có công cụ.",
+          "upstream_400_retry": "Nhà cung cấp từ chối công cụ kèm mức nỗ lực suy luận: lệnh gọi được thử lại một lần với mức none."
         }
       },
       "optimizerCache": {

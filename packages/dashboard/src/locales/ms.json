@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Giliran terdahulu dengan panggilan alat tidak mempunyai penaakulan untuk dihantar semula, jadi mod penaakulan dimatikan untuk panggilan ini.",
           "upstream_400_retry": "Pembekal menolak permintaan kerana penaakulan hilang: panggilan dicuba semula sekali dengan mod penaakulan dimatikan."
+        },
+        "effort": {
+          "title": "Usaha diselaraskan",
+          "requested": "Usaha diminta",
+          "sent": "Usaha dihantar",
+          "none": "tiada diminta",
+          "removed": "tiada (medan dialih keluar)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Model tidak menerima usaha penaakulan dalam permintaan dengan alat.",
+          "upstream_400_retry": "Penyedia menolak alat dengan usaha penaakulan: panggilan diulang sekali dengan usaha none."
         }
       },
       "optimizerCache": {

@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
           "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+        },
+        "effort": {
+          "title": "Aufwand angepasst",
+          "requested": "Angeforderter Aufwand",
+          "sent": "Gesendeter Aufwand",
+          "none": "keiner angefordert",
+          "removed": "keiner (Feld entfernt)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Das Modell akzeptiert in einer Anfrage mit Werkzeugen keinen Denkaufwand.",
+          "upstream_400_retry": "Der Anbieter hat Werkzeuge mit einem Denkaufwand abgelehnt: der Aufruf wurde einmal mit Aufwand none wiederholt."
         }
       },
       "optimizerCache": {

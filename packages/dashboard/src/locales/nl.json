@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
           "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+        },
+        "effort": {
+          "title": "Inspanning aangepast",
+          "requested": "Gevraagde inspanning",
+          "sent": "Verzonden inspanning",
+          "none": "geen gevraagd",
+          "removed": "geen (veld verwijderd)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Het model accepteert geen redeneerinspanning in een verzoek met tools.",
+          "upstream_400_retry": "De provider weigerde tools met een redeneerinspanning: de aanroep is één keer herhaald met inspanning none."
         }
       },
       "optimizerCache": {

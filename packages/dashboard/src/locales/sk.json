@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
           "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+        },
+        "effort": {
+          "title": "Úsilie upravené",
+          "requested": "Požadované úsilie",
+          "sent": "Odoslané úsilie",
+          "none": "žiadne nevyžiadané",
+          "removed": "žiadne (pole odstránené)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Model pri požiadavke s nástrojmi neprijíma úsilie uvažovania.",
+          "upstream_400_retry": "Poskytovateľ odmietol nástroje s úsilím uvažovania: volanie sa raz zopakovalo s úsilím none."
         }
       },
       "optimizerCache": {

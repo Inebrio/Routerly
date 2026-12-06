@@ -813,6 +813,17 @@
         "reason": {
           "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
           "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
+        },
+        "effort": {
+          "title": "Səy tənzimləndi",
+          "requested": "Tələb olunan səy",
+          "sent": "Göndərilən səy",
+          "none": "tələb olunmayıb",
+          "removed": "yoxdur (sahə silindi)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Model alətli sorğuda əsaslandırma səyini qəbul etmir.",
+          "upstream_400_retry": "Provayder əsaslandırma səyi ilə alətləri rədd etdi: çağırış səy none ilə bir dəfə təkrarlandı."
         }
       },
       "optimizerCache": {
