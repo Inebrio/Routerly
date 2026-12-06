@@ -68,6 +68,16 @@ describe('resolveEffectiveModel', () => {
     expect(eff.awsRegion).toBe('us-east-1');
   });
 
+  describe('quotaHeader (ROUT-1199)', () => {
+    const inst = { id: 'anthropic/claude', connectionId: 'c1', upstreamModelId: 'claude', contextWindow: 1000 } as ModelInstance;
+    const conn = (quota?: object) => ({ id: 'c1', providerId: 'anthropic', label: 'C', credentials: { apiKey: 'k' }, ...(quota ? { quota } : {}) }) as unknown as ProviderConnection;
+    it('is derived only when the connection turned the header source off', () => {
+      expect(resolveEffectiveModel(inst, conn({ header: false })).quotaHeader).toBe(false);
+      expect(resolveEffectiveModel(inst, conn({ header: true })).quotaHeader).toBeUndefined();
+      expect(resolveEffectiveModel(inst, conn()).quotaHeader).toBeUndefined();
+    });
+  });
+
   describe('upstreamModelId (ROUT-283)', () => {
     const conn = { id: 'c1', providerId: 'openai', label: 'A', credentials: {}, enabled: true } as ProviderConnection;
     const mk = (id: string, upstreamModelId: string) =>

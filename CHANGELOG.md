@@ -16,6 +16,7 @@ the change itself — never reconstructed after the fact. See
 - CLI shows the routing warnings of the API (ROUT-1113): `router show` and `router routing show` print them in yellow with model, provider and suggested reserve, `--json` carries `routingWarnings`, and the commands that save a router print them on stderr.
 
 ### Fixed
+- **Anthropic quota: pause until the limit is restored** (ROUT-1199, part of ROUT-1088): after a 429 the connection (or only the called model for a family window such as `unified-7d_opus`) is no longer called until the reset the provider declared (rejected window, `Retry-After`, last reading at 100%); without data the pause is 30 s doubled up to 15 minutes. Quota headers are now recorded on error answers too, on the adapter and OAuth paths. `GET /api/resilience` entries carry `reason`, `window` and `origin`; `quota.header=false` ignores the unified headers for the pause.
 - MCP `get_usage_summary` no longer sums a cost nobody knows as 0 (ROUT-1100): `cost` is `null` when no call has a known price, with `unpricedCalls` and `unknownTokenCalls`.
 - Installers and in-app update default to the stable release (ROUT-979): `install.sh`, `install.ps1` and the update checker resolve the `latest` and `current` channels to the release GitHub marks Latest, so a prerelease is never installed or offered by default. This also fixes `install.ps1` failing on Windows PowerShell 5.1 with "Could not fetch channel 'current'".
 

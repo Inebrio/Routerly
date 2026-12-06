@@ -290,3 +290,79 @@ describe('InMemoryResilienceStore', () => {
     expect(store.snapshot().entries[0]!.cooldownUntil).toBe(Date.now() + 60_000);
   });
 });
+
+describe('InMemoryResilienceStore: pause until the provider restores (ROUT-1199)', () => {
+  const k = { level: 'connection', id: 'c1' } as const;
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(Date.parse('2026-03-01T12:00:00Z')); });
+  afterEach(() => { vi.useRealTimers(); });
+  const entry = (s: InMemoryResilienceStore) => s.snapshot().entries.find((e) => e.key.id === 'c1')!;
+  const rl = { category: 'rate-limit' } as const;
+
+  it('429 without data: 30s, 60s, 120s ... capped at 15 min, back to 30s after a success', () => {
+    const s = new InMemoryResilienceStore();
+    const waits: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      s.record(k, rl);
+      waits.push(entry(s).cooldownUntil! - Date.now());
+      vi.advanceTimersByTime(waits[i]! + 1);
+    }
+    expect(waits).toEqual([30_000, 60_000, 120_000, 240_000, 480_000, 900_000, 900_000, 900_000]);
+    expect(entry(s)).toMatchObject({ origin: 'backoff', reason: 'provider-limit' });
+    s.recordSuccess(k);
+    s.record(k, rl);
+    expect(entry(s).cooldownUntil! - Date.now()).toBe(30_000);
+  });
+
+  it('N simultaneous 429 without data = one 30s step', () => {
+    const s = new InMemoryResilienceStore();
+    for (let i = 0; i < 5; i++) s.record(k, rl);
+    expect(entry(s).cooldownUntil! - Date.now()).toBe(30_000);
+    vi.advanceTimersByTime(30_001);
+    s.record(k, rl);
+    expect(entry(s).cooldownUntil! - Date.now()).toBe(60_000);
+  });
+
+  it('a 429 without data never shortens a known pause', () => {
+    const s = new InMemoryResilienceStore();
+    const reset = Date.now() + 600_000;
+    s.record(k, { ...rl, resetAt: reset, window: 'unified-5h', origin: 'provider', reason: 'provider-limit' });
+    s.record(k, rl);
+    expect(entry(s)).toMatchObject({ cooldownUntil: reset, window: 'unified-5h', origin: 'provider', reason: 'provider-limit' });
+  });
+
+  it('origin is retry-after when it is longer than the provider reset, provider otherwise', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(k, { ...rl, resetAt: Date.now() + 60_000, retryAfterMs: 120_000, window: 'unified-5h', origin: 'provider' });
+    expect(entry(s)).toMatchObject({ cooldownUntil: Date.now() + 120_000, origin: 'retry-after' });
+    s.reset();
+    s.record(k, { ...rl, resetAt: Date.now() + 180_000, retryAfterMs: 120_000, window: 'unified-5h', origin: 'provider' });
+    expect(entry(s)).toMatchObject({ cooldownUntil: Date.now() + 180_000, origin: 'provider', window: 'unified-5h' });
+  });
+
+  it('retry-after alone: origin retry-after', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(k, { ...rl, retryAfterMs: 45_000 });
+    expect(entry(s)).toMatchObject({ cooldownUntil: Date.now() + 45_000, origin: 'retry-after' });
+  });
+
+  it('a success resets the step but keeps a running pause', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(k, rl);
+    const until = entry(s).cooldownUntil;
+    s.recordSuccess(k);
+    expect(entry(s).cooldownUntil).toBe(until);
+    vi.advanceTimersByTime(30_001);
+    s.record(k, rl);
+    expect(entry(s).cooldownUntil! - Date.now()).toBe(30_000);
+  });
+
+  it('reset() clears pause, step, reason, window and origin', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(k, rl); vi.advanceTimersByTime(30_001); s.record(k, rl);
+    s.reset(k);
+    s.record(k, rl);
+    expect(entry(s).cooldownUntil! - Date.now()).toBe(30_000);
+    s.reset();
+    expect(s.snapshot().entries).toEqual([]);
+  });
+});

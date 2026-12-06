@@ -220,6 +220,8 @@ export type {
   ResilienceEntry,
   ResilienceSnapshot,
   ResilienceStore,
+  ResiliencePauseReason,
+  ResiliencePauseOrigin,
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
