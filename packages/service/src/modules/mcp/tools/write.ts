@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import type { ProviderConnection, RouterConfig, RouterToken } from '@routerly/shared'
+import { SELECTABLE_KINDS, type ProviderConnection, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -424,5 +424,35 @@ export const setRoutingModelsTool: McpToolEntry = {
     const saved = res.body as RouterConfig
     const llm = llmRoutingModels((saved.policies ?? []).find((p) => p.type === 'llm')?.config, saved)
     return jsonResult({ routerId: saved.id, enabled: policy.enabled, model: llm.model, fallbackModelIds: llm.fallbackModelIds, timeoutMs: llm.timeoutMs, source: llm.source })
+  },
+}
+
+/**
+ * set_model_kind: sets what a model is for (ROUT-1106) through PUT /api/models/:id with `kind`, so validation
+ * (conflicts, decision providers), the catalog pin, the audit and the in-use warnings are the route's own.
+ */
+export const setModelKindTool: McpToolEntry = {
+  name: 'set_model_kind',
+  description:
+    "Set the kind of a configured model: chat (serves chat requests), embedding (serves /v1/embeddings) or decision (answers the routing decision questions). The catalog sync keeps the choice. A model in use by routers, profiles or experiments is still changed; warnings name them. A decision provider (TypeSafe) only accepts decision. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Model id (see list_models).' },
+      kind: { type: 'string', enum: [...SELECTABLE_KINDS] },
+    },
+    required: ['id', 'kind'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, kind } = (input ?? {}) as { id?: unknown; kind?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    const res = await api.request('PUT', `/api/models/${encodeURIComponent(id)}`, { body: { kind } })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as { id: string; kind: string; warnings?: unknown[] }
+    return jsonResult({ id: body.id, kind: body.kind, ...(body.warnings ? { warnings: body.warnings } : {}) })
   },
 }

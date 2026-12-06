@@ -10,10 +10,11 @@ describe('modelsOfKind', () => {
   it('chat excludes embedding and decision models', () => {
     expect(modelsOfKind([chat, emb, dec], 'chat')).toEqual([chat]);
   });
-  it('embedding keeps flagged models only: an id that only looks like one stays chat, as routing treats it', () => {
+  it('embedding: the flag, or an embedding id with no declared flag, as routing treats it; embedding:false stays chat (ROUT-1106)', () => {
     const byName = { id: 'openai/text-embedding-3', provider: 'openai' } as Model;
-    expect(modelsOfKind([chat, emb, dec, byName], 'embedding')).toEqual([emb]);
-    expect(modelsOfKind([byName], 'chat')).toEqual([byName]);
+    const declaredChat = { id: 'openai/text-embedding-3-large', provider: 'openai', capabilities: { embedding: false } } as Model;
+    expect(modelsOfKind([chat, emb, dec, byName, declaredChat], 'embedding')).toEqual([emb, byName]);
+    expect(modelsOfKind([byName, declaredChat], 'chat')).toEqual([declaredChat]);
   });
   it('decision keeps decision models only', () => {
     expect(modelsOfKind([chat, emb, dec], 'decision')).toEqual([dec]);

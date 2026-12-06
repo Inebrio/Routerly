@@ -101,6 +101,7 @@ describe('mcp module', () => {
         'set_router_quota_last_resort',
         'list_connections',
         'set_connection_quota_cost',
+        'set_model_kind',
         'get_quota_consumption',
         'list_requests',
         'get_request',

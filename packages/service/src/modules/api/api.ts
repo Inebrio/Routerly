@@ -26,8 +26,8 @@ import { parseRouterSwitches, routerSwitchView } from './router-switches.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
-import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
+import { isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
@@ -277,6 +277,11 @@ function inferFieldOverrides(
   return { ...existing?.fieldOverrides, ...pinned };
 }
 
+/** A write that sets the model kind pins its capabilities, even when the client manages its own pins (ROUT-1106). */
+function pinKind(overrides: Partial<Record<CatalogField, boolean>> | undefined, pin: boolean): Partial<Record<CatalogField, boolean>> | undefined {
+  return pin ? { ...overrides, capabilities: true } : overrides;
+}
+
 /**
  * Non-secret EffectiveModel/ModelConfig fields safe to serialize in /api/models responses.
  * resolveEffectiveModel spreads connection.credentials verbatim into the model (adapters
@@ -302,6 +307,8 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
   out['enabled'] = model.enabled !== false;
   // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
   out['capabilities'] = model.capabilities ?? null;
+  // What the model is for (ROUT-1106), read from the capability flags and the upstream id: never stored.
+  out['kind'] = servingKind({ id: model.upstreamModelId || model.id, capabilities: model.capabilities });
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
   if (model.conformance) {
     out.verifiedCapabilities = model.conformance.verified;
@@ -1145,6 +1152,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
+      /** chat | embedding | decision (ROUT-1106): written as the capability flags */
+      kind?: string;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
       /** Own privacy override of this model; PUT accepts null to clear it. */
@@ -1172,6 +1181,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `capabilities: ${capsParsed.error.issues[0]!.message}` });
     }
     const bodyCaps = capsParsed?.success ? toStoredCapabilities(capsParsed.data) : undefined;
+    const kindRes = resolveModelKind({
+      kind: req.body.kind, declared: capsParsed?.success ? capsParsed.data : undefined, base: bodyCaps,
+      upstreamId: req.body.upstreamModelId ?? defaultUpstreamModelId(req.body.id), provider: req.body.provider, create: true,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
     const instances = await readConfig('instances');
     if (instances.find(i => i.id === req.body.id)) {
       return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
@@ -1251,7 +1265,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       await writeConfig('connections', connections);
     }
 
-    const overrides = inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined);
+    const overrides = pinKind(inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined), kindRes.pin);
     const newCost = buildCost(req.body, undefined);
     if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
     const instance: ModelInstance = {
@@ -1262,7 +1276,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       contextWindow: req.body.contextWindow ?? 0,
       ...(typeof req.body.timeout === 'number' ? { timeout: req.body.timeout } : {}),
       ...(resolvedLimits?.length ? { limits: resolvedLimits } : {}),
-      ...(bodyCaps ? { capabilities: bodyCaps } : {}),
+      ...(kindRes.capabilities ? { capabilities: kindRes.capabilities } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults ? { catalogDefaults: req.body.catalogDefaults } : {}),
       ...(parsedPrivacy.data ? { privacy: parsedPrivacy.data as PrivacyMetadata } : {}),
@@ -1270,7 +1284,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     instances.push(instance);
     await writeConfig('instances', instances);
     void emitEvent('config.model_added', 'info', { modelId: instance.id, provider: req.body.provider }, { log: req.log });
-    audit(req, 'model:create', 'success', { id: instance.id });
+    audit(req, 'model:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
 
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
@@ -1298,6 +1312,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
+      /** chat | embedding | decision (ROUT-1106): written as the capability flags */
+      kind?: string;
       fieldOverrides?: Partial<Record<CatalogField, boolean>>;
       catalogDefaults?: CatalogDefaults;
       /** Own privacy override of this model; PUT accepts null to clear it. */
@@ -1369,6 +1385,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!provider) {
       return reply.status(400).send({ error: 'provider is required' });
     }
+    const kindRes = resolveModelKind({
+      kind: req.body.kind, declared: capsParsed?.success ? capsParsed.data : undefined,
+      base: capsTouched ? bodyCaps : existing.capabilities,
+      upstreamId: req.body.upstreamModelId || existing.upstreamModelId, provider, create: false,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
     const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
     if (badToken) return reply.status(400).send(badToken);
 
@@ -1449,7 +1471,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       await writeConfig('connections', connections);
     }
 
-    const overrides = inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined);
+    const overrides = pinKind(inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined), kindRes.pin);
     const putCost = buildCost(req.body, existing);
     if ('error' in putCost) return reply.status(400).send({ error: putCost.error, fields: putCost.fields });
     const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
@@ -1468,10 +1490,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? (existing.timeout !== undefined ? { timeout: existing.timeout } : {})
         : req.body.timeout === null ? {} : { timeout: req.body.timeout }),
       ...((resolvedLimits ?? existing.limits)?.length ? { limits: resolvedLimits ?? existing.limits } : {}),
-      // Omitted keeps the stored capabilities; `null` or `{}` clears them.
-      ...(capsTouched
-        ? (bodyCaps ? { capabilities: bodyCaps } : {})
-        : existing.capabilities !== undefined ? { capabilities: existing.capabilities } : {}),
+      // Omitted keeps the stored capabilities; `null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
+      ...(kindRes.capabilities ? { capabilities: kindRes.capabilities } : {}),
       ...(overrides ? { fieldOverrides: overrides } : {}),
       ...(req.body.catalogDefaults
         ? { catalogDefaults: req.body.catalogDefaults }
@@ -1521,10 +1541,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       });
     }
 
-    audit(req, 'model:update', 'success', { id: req.params.id });
+    audit(req, 'model:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
-    return reply.send(redactModelSecrets(effective));
+    // A new kind on a model in use is saved, and the routers, profiles and experiments that use it are named (ROUT-1106).
+    const usages = instanceKind(existing, existingConn?.providerId) !== instanceKind(instance, provider) ? await findModelUsages([...new Set([req.params.id, newId])]) : [];
+    const warnings = usages.length ? [{ code: 'kind_changed_in_use', message: `The model is used by: ${[...new Set(usages.map(u => u.name))].join(', ')}`, usages }] : undefined;
+    return reply.send({ ...redactModelSecrets(effective), ...(warnings ? { warnings } : {}) });
   });
 
   fastify.get<{ Params: { id: string } }>('/api/models/:id/apikey', async (req, reply) => {

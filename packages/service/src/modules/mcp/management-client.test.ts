@@ -43,6 +43,11 @@ const CONNECTIONS = [
   { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, credentials: { apiKey: 'sk-provider-secret' }, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
 ]
 let connections: typeof CONNECTIONS
+const INSTANCES = [
+  { id: 'ds-chat', connectionId: 'c-key', upstreamModelId: 'deepseek-chat', contextWindow: 0 },
+  { id: 'ds-emb', connectionId: 'c-key', upstreamModelId: 'text-embedding-x', contextWindow: 0, capabilities: { embedding: true } },
+]
+let instances: unknown[]
 const token = (name: string, over: Partial<AccessToken> = {}): AccessToken => ({
   id: name, name, audience: 'mcp', tokenHash: hashToken(raw(name)), tokenSnippet: name, createdAt: '2026-01-01T00:00:00.000Z', ...over,
 })
@@ -58,6 +63,7 @@ const freshUsers = () => [
     token('admin-read', { permissions: ['router:read'] }),
     token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
     token('admin-cache', { permissions: ['router:read', 'router:write', 'optimizers:manage'] }),
+    token('admin-model', { permissions: ['model:read', 'model:write'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
   user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
@@ -71,9 +77,10 @@ beforeEach(async () => {
   vi.clearAllMocks()
   users = freshUsers()
   connections = structuredClone(CONNECTIONS)
+  instances = structuredClone(INSTANCES)
   const read = async (key: string) =>
-    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'connections' ? connections : key === 'settings' ? {} : []
-  vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => { if (key === 'connections') connections = value }) as never)
+    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'connections' ? connections : key === 'instances' ? instances : key === 'settings' ? {} : []
+  vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => { if (key === 'connections') connections = value; if (key === 'instances') instances = value }) as never)
   vi.mocked(readConfig).mockImplementation(read as never)
   vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => mutate(await read(key))) as never)
 
@@ -748,5 +755,38 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     const scoped = await call('admin-read', 'get_request', { id: 'a', includeContent: true })
     expect(scoped.isError).toBe(true)
     expect(scoped.text).toContain('report:read')
+  })
+})
+
+describe('model kind on MCP: list_models, get_model, set_model_kind (ROUT-1106)', () => {
+  it('list_models and get_model answer kind; list_models filters by kind', async () => {
+    const all = JSON.parse((await call('viewer', 'list_models')).text)
+    expect(all.map((m: { id: string; kind: string }) => [m.id, m.kind])).toEqual([['ds-chat', 'chat'], ['ds-emb', 'embedding']])
+    expect(JSON.parse((await call('viewer', 'list_models', { kind: 'embedding' })).text).map((m: { id: string }) => m.id)).toEqual(['ds-emb'])
+    expect((await call('viewer', 'list_models', { kind: 'image' })).isError).toBe(true)
+    expect(JSON.parse((await call('viewer', 'get_model', { id: 'ds-emb' })).text).kind).toBe('embedding')
+  })
+
+  it.each(['admin-model'])('%s sets the kind through PUT /api/models/:id: stored, pinned, audited', async (name) => {
+    const res = await call(name, 'set_model_kind', { id: 'ds-chat', kind: 'decision' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ id: 'ds-chat', kind: 'decision' })
+    expect(instances[0]).toMatchObject({ capabilities: { decision: true }, fieldOverrides: { capabilities: true } })
+    expect(actions('model:update')[0]).toMatchObject({ result: 'success', details: expect.objectContaining({ kind: 'decision' }) })
+  })
+
+  it('a value outside chat, embedding, decision is refused with fields.kind and nothing is written', async () => {
+    const res = await call('admin-model', 'set_model_kind', { id: 'ds-chat', kind: 'image' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('kind:')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+  })
+
+  it.each(['viewer', 'operator-write', 'admin-read'])('%s cannot set it: not listed, call refused with model:write, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_model_kind')
+    const res = await call(name, 'set_model_kind', { id: 'ds-chat', kind: 'embedding' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('model:write')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
   })
 })

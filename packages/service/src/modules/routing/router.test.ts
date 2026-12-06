@@ -218,6 +218,13 @@ describe('routeRequest', () => {
     }
   })
 
+  it('an embedding id without flag is not a chat candidate; with embedding:false it is (ROUT-1106)', async () => {
+    mockModels([makeModel('m1'), makeModel('text-embedding-3-small'), { ...makeModel('text-embedding-3-large'), capabilities: { embedding: false } }])
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['text-embedding-3-small', 'text-embedding-3-large', 'm1']))
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'text-embedding-3-large'])
+  })
+
   it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
     mockModels([{ ...makeModel('emb'), capabilities: { embedding: true } }])
     await expect(routeRequest(request, makeRouter(['emb']))).rejects.toThrow(/no_models_available: router has only embedding models \(emb\)/)

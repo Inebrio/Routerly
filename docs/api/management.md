@@ -191,7 +191,7 @@ GET /api/models/catalog
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `model:read`; `settings:read` is not needed)
 
-Returns the proposed catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered. It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
+Returns the proposed catalog models per provider (see [which models are proposed](../concepts/providers.md#which-models-are-proposed)), each flagged `isConfigured` when already registered and carrying its `kind` (`chat`, `embedding` or `decision`, see [Model kind](#model-kind); the older booleans `embedding` and `decision` stay for compatibility). It feeds the model picker, so it follows the model permissions, unlike the catalog repository settings routes (`/api/catalog/*`), which need `settings:read` or `settings:write`.
 
 ### Probe a catalog repository
 
@@ -220,6 +220,7 @@ and the other provider-specific credential fields) are always redacted, use
 [Get Model API key](#get-model-api-key) to read the plaintext key.
 There is no single-model `GET /api/models/:id`; read one model from this list.
 `connectionEnabled` is `false` when the model's connection is disabled (read only, never accepted on input).
+`kind` is `chat`, `embedding` or `decision` (read from the capabilities, see [Model kind](#model-kind)).
 Each entry may also carry:
 - `catalogDefaults` (if model is in catalog): object with keys: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`, `capabilitySources` (official page URL per capability, absent when not declared) (whichever were synced from the catalog)
 - `fieldOverrides` (if any): object with field names as keys, all values set to `true`
@@ -270,12 +271,34 @@ POST /api/models
 - `timeout` (optional): upstream request timeout in milliseconds, positive integer (default `60000` when omitted). Non-integer or non-positive values return `400`. Returned on the model. On `PUT`, omitting it keeps the current value and `null` resets it to the default.
 - On `PUT`, `cachePerMillion` omitted keeps the stored price (also when `inputPerMillion`+`outputPerMillion` are sent); `null` removes it. `pricingTiers` omitted in a full pricing body clears the tiers.
 - `fieldOverrides` (optional): object mapping field names to `true` to lock them against catalog sync. Supported fields: `inputPerMillion`, `outputPerMillion`, `cachePerMillion`, `cacheWritePerMillion`, `pricingTiers`, `contextWindow`, `capabilities`.
+- `kind` (optional): `chat`, `embedding` or `decision`, see [Model kind](#model-kind). Omitted: the catalog and the id decide (an embedding id such as `text-embedding-3-small` is saved as `embedding`).
 
-**Response `201`:** the created model (redacted), including `connectionId`.
+**Response `201`:** the created model (redacted), including `connectionId` and `kind`.
 - `catalogDefaults` (if model is in catalog): last known catalog values for each tracked field
 - `fieldOverrides` (if any): which fields are locked against auto-sync
 
-**Errors**: `409` a model with this `id` already exists · `400` `connectionId` given but its provider does not match `provider` · `404` `connectionId` given but not found · `403` insufficient permissions
+**Errors**: `409` a model with this `id` already exists · `400` `connectionId` given but its provider does not match `provider` · `400` `validation_failed` on `kind` (see [Model kind](#model-kind)) · `404` `connectionId` given but not found · `403` insufficient permissions
+
+### Model kind
+
+`kind` is accepted by `POST /api/models`, `PUT /api/models/:id`, `POST /api/instances`, `PATCH /api/instances/:id` and `POST /api/connections/:id/models/import`, and answered by every model and catalog response. It is written as the capability flags, never as a field of its own:
+
+| `kind` | Stored capabilities |
+|--------|---------------------|
+| `chat` | `embedding` and `decision` removed; `embedding: false` when the upstream id reads as embedding (so it stays chat) |
+| `embedding` | `embedding: true`, `decision` removed |
+| `decision` | `decision: true`, `embedding` removed |
+
+A request with `kind` pins `fieldOverrides.capabilities`, also when the body sends its own `fieldOverrides`: the catalog sync keeps the kind. Audited as `model:update` / `model:create` / `instance:*` / `catalog:import` with `details.kind`.
+
+**Errors** (`400`, body `{ error: "validation_failed", code?, message, fields: [{ path: "kind", message }] }`, nothing is written):
+- a value other than `chat`, `embedding`, `decision`;
+- `code: "kind_conflict"`: `capabilities` in the same body says the opposite (`kind: chat` with `embedding: true` or `decision: true`; `kind: embedding` with `embedding: false` or `decision: true`; `kind: decision` with `embedding: true` or `decision: false`);
+- `code: "kind_not_supported"`: a decision provider (TypeSafe AI) with a kind other than `decision`.
+
+**Kind of a model in use.** `PUT /api/models/:id` that changes the kind of a model used by routers, profiles or experiments is saved and answers `warnings: [{ code: "kind_changed_in_use", message, usages: [{ modelId, type, id, name }] }]` (`usages` as in [Delete model](#delete-model)).
+
+**Permissions**: the endpoint's own (`model:write` for `/api/models`, `connections:manage` for `/api/instances`, both for the import); reads need `model:read` (`connections:read` for `/api/instances`). Roles: admin and operator write, viewer reads; an API token needs the permission in its scope.
 
 ### Update model
 
@@ -603,11 +626,11 @@ POST /api/connections/:id/models/import
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:manage` **and** `model:write`)
 
-Body: `{ "models": ["<upstream id>", ...], "enabled": true }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
+Body: `{ "models": ["<upstream id>", ...], "enabled": true, "kind": "embedding" }` (`models`: 1 to 2000 ids; `enabled` optional, default `true`; `kind` optional, applied to every selected model and pinned, absent = what the catalog and the id say, see [Model kind](#model-kind)). Creates one instance per model, id `<connection label>/<upstream id>`, `source: "catalog"` (kept in step by catalog sync), not marked `isNew`. Partial and idempotent: what cannot be imported is reported and the rest is created. Works with `catalogSync` on or off. Audited as `catalog:import`.
 
 **Response `200`:** `{ added: string[], skipped: [{ upstreamModelId, reason }] }` with `reason` `not_in_catalog` (unknown, deprecated, or not proposed: no price, or a kind no router serves) | `already_present` | `id_taken`.
 
-**Errors**: `400` `validation_failed` (with `fields`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
+**Errors**: `400` `validation_failed` (with `fields`, also on `kind`) · `404` `not_found` · `422` `connection_without_catalog` · `403`
 
 ### Test models
 
@@ -639,7 +662,7 @@ DELETE /api/connections/:id
 
 A model instance exposes one upstream model on top of an existing
 [connection](#connections), with its own pricing, context window, limits, and
-capability overrides. This is what shows up as a routable model.
+capability overrides. This is what shows up as a routable model. Every instance in a response carries its `kind`; `POST` and `PATCH` accept `kind` ([Model kind](#model-kind)).
 
 ### List instances
 
