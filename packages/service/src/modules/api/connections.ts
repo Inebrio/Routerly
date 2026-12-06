@@ -5,7 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
-import { servingKind, suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
+import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -17,7 +17,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
@@ -404,7 +404,8 @@ const instanceSchema = z.object({
 const instancePatchSchema = instanceSchema.partial();
 
 /** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
-const withKindField = (i: ModelInstance) => ({ ...i, kind: servingKind({ id: i.upstreamModelId || i.id, capabilities: i.capabilities }) });
+const withKindField = (i: ModelInstance, connections: ProviderConnection[]) =>
+  ({ ...i, kind: instanceKind(i, connections.find(c => c.id === i.connectionId)?.providerId) });
 
 export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
@@ -689,6 +690,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const kind = parsed.data.kind;
     const withKind = (upstreamId: string, base: ModelInstance['capabilities']) =>
       resolveModelKind({ kind, base, upstreamId, provider: connection.providerId, create: false });
+    // The kind is checked once: with no declared capabilities only the value and the provider can refuse it, the same for every model.
     const kindCheck = withKind('', undefined);
     if ('error' in kindCheck) return reply.status(400).send(kindCheck.error);
     const enabled = parsed.data.enabled ?? true;
@@ -759,8 +761,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    const instances = await readConfig('instances');
-    return reply.send(instances.map(withKindField));
+    const [instances, connections] = await Promise.all([readConfig('instances'), readConfig('connections')]);
+    return reply.send(instances.map(i => withKindField(i, connections)));
   });
 
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
@@ -769,7 +771,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
     const { capabilities, kind, ...data } = parsed.data;
-    const connection = (await readConfig('connections')).find(c => c.id === data.connectionId);
+    const connections = await readConfig('connections');
+    const connection = connections.find(c => c.id === data.connectionId);
     const kindRes = resolveModelKind({
       kind, declared: capabilities, base: capabilities ? toStoredCapabilities(capabilities) : undefined,
       upstreamId: data.upstreamModelId, provider: connection?.providerId, create: true,
@@ -785,7 +788,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     instances.push(instance);
     await writeConfig('instances', instances);
     audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
-    return reply.send(withKindField(instance));
+    return reply.send(withKindField(instance, connections));
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
@@ -801,7 +804,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const { capabilities, kind, ...data } = parsed.data;
     const updated = { ...instances[index]!, ...data } as ModelInstance;
     if (parsed.data.privacy === null) delete updated.privacy;
-    const connection = (await readConfig('connections')).find(c => c.id === updated.connectionId);
+    const connections = await readConfig('connections');
+    const connection = connections.find(c => c.id === updated.connectionId);
     const kindRes = resolveModelKind({
       kind, declared: capabilities,
       base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
@@ -813,7 +817,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
-    return reply.send(withKindField(updated));
+    return reply.send(withKindField(updated, connections));
   });
 
   fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {

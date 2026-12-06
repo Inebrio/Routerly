@@ -7676,6 +7676,15 @@ describe('PUT /api/models/:id — optional fields', () => {
       expect(same.body.warnings).toBeUndefined()
     })
 
+    it('PUT kind=decision on a TypeSafe model in use: already decision, no warning', async () => {
+      setupAdminAuth()
+      seed([{ id: 'ts1', connectionId: 'c-ts', upstreamModelId: 'jev-latest', contextWindow: 0 }], [{ id: 'r1', name: 'Main', models: [{ modelId: 'ts1' }] }])
+      const res = await call('PUT', '/api/models/ts1', { kind: 'decision' })
+      expect(res.status).toBe(200)
+      expect(res.body.kind).toBe('decision')
+      expect(res.body.warnings).toBeUndefined()
+    })
+
     it('PUT without kind keeps the stored flags; GET lists kind', async () => {
       setupAdminAuth()
       seed([{ id: 'm1', connectionId: 'c-oa', upstreamModelId: 'text-embedding-3-small', contextWindow: 0, capabilities: { embedding: false } }])

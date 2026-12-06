@@ -1046,6 +1046,14 @@ describe('kind on /api/instances (ROUT-1106)', () => {
     expect(ts.body.code).toBe('kind_not_supported')
   })
 
+  it('GET answers decision for a TypeSafe instance without stored flag, as routing serves it', async () => {
+    seed([{ id: 'ts1', connectionId: 'cts', upstreamModelId: 'jev-latest', cost: { inputPerMillion: 1, outputPerMillion: 1 }, contextWindow: 0 }])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/instances', headers: { authorization: 'Bearer t' } })
+    await app.close()
+    expect(JSON.parse(res.body)[0].kind).toBe('decision')
+  })
+
   it('403 without connections:manage, kind or not', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/instances', headers: auth('model:write'), payload: { ...body, kind: 'chat' } })

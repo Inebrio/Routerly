@@ -87,7 +87,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     local: provider === 'ollama',
     // `kind` is the one answer (ROUT-1106); `embedding` and `decision` stay for older clients.
     kind: servingKind(m),
-    embedding: m.capabilities?.embedding === true,
+    embedding: servingKind(m) === 'embedding',
     decision: isDecisionModel(m),
   };
 }

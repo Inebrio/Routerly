@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalizeCapabilities, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
+import { normalizeCapabilities, servingKind, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 
 /**
@@ -65,4 +65,13 @@ export function resolveModelKind(input: {
     return kindError(`kind "${kind}" conflicts with the capabilities in the request`, 'kind_conflict');
   }
   return { capabilities: capabilitiesForKind(input.base, kind, input.upstreamId), pin: true, kind };
+}
+
+/**
+ * Kind of a stored instance as routing serves it: a decision provider (TypeSafe) forces decision in resolve.ts
+ * whatever is stored, so the answer follows the provider too (ROUT-1106).
+ */
+export function instanceKind(i: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities | undefined }, provider: string | undefined): SelectableKind {
+  if (provider && getProviderDescriptor(provider as ProviderId)?.nativeCapabilities.decision === true) return 'decision';
+  return servingKind({ id: i.upstreamModelId || i.id, capabilities: i.capabilities });
 }
