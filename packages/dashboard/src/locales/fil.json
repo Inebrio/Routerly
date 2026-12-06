@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Pantulong lang",
         "cacheSwitch": "Pagbabago ng modelo",
         "cacheSwitchOn": "Mga pagbabago ng modelo lang",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Hindi Kilala"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "End user",
         "tags": "Tags",
         "auxiliary": "Pantulong na kahilingan",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Hindi Kilala"
       },
       "errorMessage": "Mensahe ng error",

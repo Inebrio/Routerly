@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Ya ziada pekee",
         "cacheSwitch": "Mabadiliko ya modeli",
         "cacheSwitchOn": "Mabadiliko ya modeli pekee",
-        "httpStatus": "HTTP Hali",
+        "httpStatus": "HTTP hali",
         "httpStatusUnknown": "Yasiyojulikana"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Mtumiaji wa mwisho",
         "tags": "Tags",
         "auxiliary": "Ombi la ziada",
-        "httpStatus": "HTTP Hali",
+        "httpStatus": "HTTP hali",
         "httpStatusUnknown": "Yasiyojulikana"
       },
       "errorMessage": "Ujumbe wa hitilafu",

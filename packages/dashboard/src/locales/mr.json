@@ -3688,7 +3688,7 @@
         "accessoryOnly": "फक्त सहाय्यक",
         "cacheSwitch": "मॉडेल बदल",
         "cacheSwitchOn": "फक्त मॉडेल बदल",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Unknown"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "अंतिम वापरकर्ता",
         "tags": "Tags",
         "auxiliary": "सहाय्यक विनंती",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Unknown"
       },
       "errorMessage": "त्रुटी संदेश",

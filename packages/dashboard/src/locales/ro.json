@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Doar accesorii",
         "cacheSwitch": "Schimbare de model",
         "cacheSwitchOn": "Doar schimbările de model",
-        "httpStatus": "Stare HTTP",
+        "httpStatus": "stare HTTP",
         "httpStatusUnknown": "Necunoscut"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Utilizator final",
         "tags": "Tags",
         "auxiliary": "Cerere accesorie",
-        "httpStatus": "Stare HTTP",
+        "httpStatus": "stare HTTP",
         "httpStatusUnknown": "Necunoscut"
       },
       "errorMessage": "Mesaj eroare",

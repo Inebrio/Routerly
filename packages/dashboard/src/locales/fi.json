@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Vain apupyynnöt",
         "cacheSwitch": "Mallinvaihto",
         "cacheSwitchOn": "Vain mallinvaihdot",
-        "httpStatus": "HTTP Tila",
+        "httpStatus": "HTTP tila",
         "httpStatusUnknown": "Tuntematon"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Loppukäyttäjä",
         "tags": "Tags",
         "auxiliary": "Apupyyntö",
-        "httpStatus": "HTTP Tila",
+        "httpStatus": "HTTP tila",
         "httpStatusUnknown": "Tuntematon"
       },
       "errorMessage": "Virheviesti",

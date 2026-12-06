@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Chỉ yêu cầu phụ",
         "cacheSwitch": "Đổi mô hình",
         "cacheSwitchOn": "Chỉ các lần đổi mô hình",
-        "httpStatus": "HTTP Trạng thái",
+        "httpStatus": "HTTP trạng thái",
         "httpStatusUnknown": "Chưa biết"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Người dùng cuối",
         "tags": "Tags",
         "auxiliary": "Yêu cầu phụ",
-        "httpStatus": "HTTP Trạng thái",
+        "httpStatus": "HTTP trạng thái",
         "httpStatusUnknown": "Chưa biết"
       },
       "errorMessage": "Thông báo lỗi",

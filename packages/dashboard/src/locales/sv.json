@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Endast hjälpförfrågningar",
         "cacheSwitch": "Modellbyte",
         "cacheSwitchOn": "Endast modellbyten",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Okänd"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Slutanvändare",
         "tags": "Tags",
         "auxiliary": "Hjälpförfrågan",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Okänd"
       },
       "errorMessage": "Felmeddelande",

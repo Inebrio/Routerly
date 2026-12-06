@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Лише допоміжні",
         "cacheSwitch": "Зміна моделі",
         "cacheSwitchOn": "Лише зміни моделі",
-        "httpStatus": "HTTP Статус",
+        "httpStatus": "HTTP статус",
         "httpStatusUnknown": "Невідомо"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Кінцевий користувач",
         "tags": "Tags",
         "auxiliary": "Допоміжний запит",
-        "httpStatus": "HTTP Статус",
+        "httpStatus": "HTTP статус",
         "httpStatusUnknown": "Невідомо"
       },
       "errorMessage": "Повідомлення про помилку",

@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Само помощни",
         "cacheSwitch": "Смяна на модел",
         "cacheSwitchOn": "Само смени на модел",
-        "httpStatus": "HTTP Статус",
+        "httpStatus": "HTTP статус",
         "httpStatusUnknown": "Неизвестен"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Краен потребител",
         "tags": "Tags",
         "auxiliary": "Помощна заявка",
-        "httpStatus": "HTTP Статус",
+        "httpStatus": "HTTP статус",
         "httpStatusUnknown": "Неизвестен"
       },
       "errorMessage": "Съобщение за грешка",

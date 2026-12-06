@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Kun hjelpeforespørsler",
         "cacheSwitch": "Modellendring",
         "cacheSwitchOn": "Bare modellendringer",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukjent"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Sluttbruker",
         "tags": "Tags",
         "auxiliary": "Hjelpeforespørsel",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukjent"
       },
       "errorMessage": "Feilmelding",

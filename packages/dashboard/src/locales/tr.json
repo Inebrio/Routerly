@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Yalnızca yardımcı",
         "cacheSwitch": "Model değişikliği",
         "cacheSwitchOn": "Yalnızca model değişiklikleri",
-        "httpStatus": "HTTP Durum",
+        "httpStatus": "HTTP durum",
         "httpStatusUnknown": "Bilinmeyen"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Son kullanıcı",
         "tags": "Tags",
         "auxiliary": "Yardımcı istek",
-        "httpStatus": "HTTP Durum",
+        "httpStatus": "HTTP durum",
         "httpStatusUnknown": "Bilinmeyen"
       },
       "errorMessage": "Hata mesajı",

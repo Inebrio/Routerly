@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Tylko pomocnicze",
         "cacheSwitch": "Zmiana modelu",
         "cacheSwitchOn": "Tylko zmiany modelu",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Nieznany"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Użytkownik końcowy",
         "tags": "Tags",
         "auxiliary": "Żądanie pomocnicze",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Nieznany"
       },
       "errorMessage": "Komunikat o błędzie",

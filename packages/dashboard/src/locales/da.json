@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Kun hjælpeforespørgsler",
         "cacheSwitch": "Modelskift",
         "cacheSwitchOn": "Kun modelskift",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukendt"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Slutbruger",
         "tags": "Tags",
         "auxiliary": "Hjælpeforespørgsel",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukendt"
       },
       "errorMessage": "Fejlmeddelelse",

@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Accessoires uniquement",
         "cacheSwitch": "Changement de modèle",
         "cacheSwitchOn": "Changements de modèle uniquement",
-        "httpStatus": "Statut HTTP",
+        "httpStatus": "statut HTTP",
         "httpStatusUnknown": "Inconnu"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Utilisateur final",
         "tags": "Tags",
         "auxiliary": "Requête accessoire",
-        "httpStatus": "Statut HTTP",
+        "httpStatus": "statut HTTP",
         "httpStatusUnknown": "Inconnu"
       },
       "errorMessage": "Message d'erreur",

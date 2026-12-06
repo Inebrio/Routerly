@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Csak kiegészítők",
         "cacheSwitch": "Modellváltás",
         "cacheSwitchOn": "Csak modellváltások",
-        "httpStatus": "HTTP Állapot",
+        "httpStatus": "HTTP állapot",
         "httpStatusUnknown": "Ismeretlen"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Végfelhasználó",
         "tags": "Tags",
         "auxiliary": "Kiegészítő kérés",
-        "httpStatus": "HTTP Állapot",
+        "httpStatus": "HTTP állapot",
         "httpStatusUnknown": "Ismeretlen"
       },
       "errorMessage": "Hibaüzenet",

@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Len pomocné",
         "cacheSwitch": "Zmena modelu",
         "cacheSwitchOn": "Iba zmeny modelu",
-        "httpStatus": "HTTP Stav",
+        "httpStatus": "HTTP stav",
         "httpStatusUnknown": "Neznáme"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Koncový používateľ",
         "tags": "Tags",
         "auxiliary": "Pomocná požiadavka",
-        "httpStatus": "HTTP Stav",
+        "httpStatus": "HTTP stav",
         "httpStatusUnknown": "Neznáme"
       },
       "errorMessage": "Chybová správa",

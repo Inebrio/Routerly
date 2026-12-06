@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Alleen bijkomende",
         "cacheSwitch": "Modelwijziging",
         "cacheSwitchOn": "Alleen modelwijzigingen",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Onbekend"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Eindgebruiker",
         "tags": "Tags",
         "auxiliary": "Bijkomend verzoek",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Onbekend"
       },
       "errorMessage": "Foutbericht",

@@ -3688,7 +3688,7 @@
         "accessoryOnly": "Sampingan sahaja",
         "cacheSwitch": "Perubahan model",
         "cacheSwitchOn": "Perubahan model sahaja",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Tidak diketahui"
       },
       "caller": {
@@ -3796,7 +3796,7 @@
         "endUser": "Pengguna akhir",
         "tags": "Tags",
         "auxiliary": "Permintaan sampingan",
-        "httpStatus": "HTTP Status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Tidak diketahui"
       },
       "errorMessage": "Pesan kesalahan",
