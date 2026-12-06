@@ -33,8 +33,18 @@ export function quotaSelectedTraceLine(details: unknown): string {
     + ` (${quota[String(d.reason)] ?? String(d.reason ?? '-')}), ${why[String(d.cause)] ?? String(d.cause ?? '-')}`;
 }
 
+/** What prompt cache meant for one trace entry (ROUT-1071): a cached prefix rewritten, or a step skipped to keep it. */
+export function cacheTraceLine(entry: Pick<TraceEntry, 'message' | 'details'>): string | null {
+  const d = (entry.details ?? {}) as { id?: unknown; reason?: unknown; cacheRewrite?: unknown; modelId?: unknown; tokensBefore?: unknown; tokensAfter?: unknown };
+  if (entry.message === 'compactor:check' && d.cacheRewrite === true) {
+    return chalk.yellow('Cache rewrite:') + ` the compactor rewrote the cached prefix of ${String(d.modelId ?? '-')} (${String(d.tokensBefore ?? '-')} -> ${String(d.tokensAfter ?? '-')} tokens)`;
+  }
+  if (entry.message === 'optimizer:step' && d.reason === 'prompt-cache') return `Optimizer ${String(d.id ?? '-')} skipped to keep the prompt cache`;
+  return null;
+}
+
 /**
- * The quota models chosen, the fallback decisions and the reasoning turned off of one request, in trace order. Every record of
+ * The quota models chosen, the fallback decisions, the reasoning turned off and the prompt cache effects of one request, in trace order. Every record of
  * a request carries the trace of the whole request, so the longest one is read and no line repeats.
  */
 export function requestTraceLines(events: TimelineEvent[]): string[] {
@@ -43,7 +53,7 @@ export function requestTraceLines(events: TimelineEvent[]): string[] {
     const line = e.message === 'router:fallback' ? fallbackTraceLine(e.details)
       : e.message === 'compat:thinking-disabled' ? compatTraceLine(e.details)
         : e.message === 'router:quota-selected' ? quotaSelectedTraceLine(e.details)
-          : null;
+          : cacheTraceLine(e);
     // Under an Orchestrator the entry says which candidate Router it belongs to.
     return line === null ? [] : [`${e.router?.name ? `[${e.router.name}] ` : ''}${line}`];
   });
