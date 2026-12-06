@@ -20,10 +20,14 @@ export function useModelList(enabled = true): ModelList {
   useEffect(() => {
     if (!read) return;
     let live = true;
-    getModels()
+    const load = () => getModels()
       .then(models => { if (live) setList({ models, state: 'loaded' }); })
       .catch(() => { if (live) setList({ models: undefined, state: 'error' }); });
-    return () => { live = false; };
+    load();
+    // Re-read when the tab comes back (ROUT-1035): a connection switched off in another tab must explain itself here too.
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { live = false; document.removeEventListener('visibilitychange', onVisible); };
   }, [read]);
   return list;
 }
