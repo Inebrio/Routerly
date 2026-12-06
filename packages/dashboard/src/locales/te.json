@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "ఏ సెషన్ అయినా",
         "endUserPlaceholder": "ఏ తుది వినియోగదారు అయినా",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "మోడల్ మార్పు",
+        "cacheSwitchOn": "మోడల్ మార్పులు మాత్రమే"
       },
       "caller": {
         "all": "అంతటా",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Routerly రూటింగ్ నిర్ణయించడానికి చేసే మోడల్ కాల్‌లు, రూట్ చేసిన అభ్యర్థనలు కావు",
         "guardrailCalls": "గార్డ్‌రెయిల్ కాల్‌లు",
         "blockedCalls": "బ్లాక్ కాల్‌లు",
-        "errors": "ఉద్దాటనలు"
+        "errors": "ఉద్దాటనలు",
+        "cacheSwitch": "మోడల్ మార్పులు",
+        "cacheSwitchRewritten": "కాష్‌లో మళ్లీ రాసిన {{tokens}} టోకెన్లు"
       },
       "table": {
         "rank": "రాంక్",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "టోకెన్‌లు & ధర",
         "performanceAndOutcome": "పనితీరు & ఫలితం",
         "traceLog": "ట్రేస్ లాగ్",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "మోడల్ మార్పు"
       },
       "fields": {
         "recordId": "రికార్డ్ ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "సారాంశ మోడల్",
         "summaryCost": "సారాంశ ఖర్చు",
         "summaryCached": "క్యాష్ చేయబడినవి"
+      },
+      "cacheSwitch": {
+        "from": "మునుపటి మోడల్",
+        "context": "అంతకుముందు కాష్ చేసిన సందర్భం",
+        "rewritten": "మళ్లీ రాసిన టోకెన్లు",
+        "cost": "మార్పు ఖర్చు",
+        "reason": "కారణం",
+        "reasonModelChange": "కాష్ జీవితకాలంలో సంభాషణ మరో మోడల్‌కు మారింది.",
+        "unknown": "అందుబాటులో లేదు"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "గేట్‌వే",
       "anonymous": "అజ్ఞాత",
       "byUser": "వ్యక్తిగత టోకెన్",
+      "cacheSwitch": "మోడల్ మార్పు",
+      "cacheSwitchHint": "ఈ కాల్ సంభాషణను మరో మోడల్‌కు మార్చింది: {{model}} వద్ద కాష్ చేసిన సందర్భం మళ్లీ రాయబడింది.",
       "quotaFallback": "కోటాకు మార్పు"
     },
     "event": {

@@ -12,6 +12,7 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
+import { beginConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
@@ -264,6 +265,20 @@ const memory: Processor<ProxyContext> = {
 }
 
 /**
+ * Conversation cache (ROUT-1108): what the conversation had cached, read before the call so the record can flag a
+ * model change. At ingress for the same reason as the tool-loop key below: the history as the client sent it.
+ */
+const conversationCacheIngress: Processor<ProxyContext> = {
+  id: 'routing.conversation-cache.ingress',
+  phase: 'ingress',
+  run(ctx) {
+    if (ctx.router.kind === 'passthrough') return
+    const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
+    if (turn) ctx.conversationTurn = turn
+  },
+}
+
+/**
  * keepModelInToolLoop, the turn's key: computed at ingress, on the request as the client sent it. The
  * optimizers, PII and guardrails rewrite the messages of the same object later in request.preprocess.
  */
@@ -338,6 +353,7 @@ export const routingModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
+    pipeline.contribute(conversationCacheIngress)
     pipeline.contribute(toolLoopIngress)
     pipeline.contribute(toolLoopMemory)
     pipeline.contribute(toolLoopFailed)

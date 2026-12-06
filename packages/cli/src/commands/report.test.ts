@@ -111,6 +111,30 @@ describe('report usage', () => {
     expect(text).not.toContain('Total: $0');
   });
 
+  it('--cache-switch asks for model changes only and prints their cache cost (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: {
+        ...usageFixture.summary,
+        cacheSwitch: { uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0 },
+      },
+    });
+    const text = stripAnsi((await run('usage', '--cache-switch')).out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheSwitch=true'));
+    expect(text).toContain('Model changes — 2 calls, 800 tokens (1 without count) rewritten in cache, cost $0.002000');
+    expect(text).toContain('uncached input: 900 tokens');
+  });
+
+  it('prints cost n/d when the model changes have no known cost (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, cacheSwitch: { uncachedInputTokens: 0, switches: 1, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: null, unpricedSwitches: 1 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('cost n/d (1 without a price)');
+    expect(text).not.toContain('cacheSwitch=true');
+  });
+
   it('a partial total names the unpriced calls it leaves out (ROUT-778)', async () => {
     mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, unpricedCalls: 2 } });
     const text = stripAnsi((await run('usage')).out.join('\n'));
@@ -384,6 +408,25 @@ describe('report calls pending', () => {
 // ── report calls ─────────────────────────────────────────────────────────────
 
 describe('report calls', () => {
+  it('names the previous model, the tokens written again, their cost and the reason on a model change (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'anthropic/new', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 11700, rewrittenTokens: 11700, cost: 0.0351, reason: 'model_change' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/unknown', cacheSwitch: { fromModel: 'anthropic/new', contextTokens: 900, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('model change from anthropic/old');
+    expect(text).toContain('rewritten: 11,700 tok · cost: $0.035100');
+    expect(text).toContain('rewritten: n/d · cost: n/d');
+  });
+
+  it('says nothing about model changes on calls that made none (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    expect(stripAnsi((await run('calls')).out.join('\n'))).not.toContain('model change');
+  });
+
   it('shows the input tokens read from the prompt cache next to the input tokens (ROUT-998)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,

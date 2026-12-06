@@ -49,6 +49,27 @@ beforeEach(() => {
 });
 
 describe('CallsList', () => {
+  it('marks a call that moved its conversation to another model and asks the list for those only (ROUT-1108)', async () => {
+    const groups = [{
+      id: 'tr9', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',
+      outcome: 'success', attempts: 1, fallback: false, correlated: true, cost: 0.01,
+      events: [ev({ id: 'c1', final: true, modelId: 'anthropic/claude', recordId: 'rec9', cacheSwitch: { fromModel: 'openai/gpt-4o', contextTokens: 4000, rewrittenTokens: 4000, cost: 0.01, reason: 'model_change' } })],
+    }];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage({ cacheSwitch: true });
+    const badge = await screen.findByTestId('event-cache-switch');
+    expect(badge.textContent).toBe('Model change');
+    expect(badge.getAttribute('title')).toContain('openai/gpt-4o');
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ cacheSwitch: 'true' });
+  });
+
+  it('does not add the cache switch filter unless asked', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
+    renderPage();
+    await waitFor(() => expect(screen.getAllByTestId('timeline-group')).toHaveLength(2));
+    expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).not.toHaveProperty('cacheSwitch');
+  });
+
   it('renders groups with router name, fallback and not-correlated markers, null cost as an em dash', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();

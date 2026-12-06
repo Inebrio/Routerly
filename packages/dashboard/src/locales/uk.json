@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Будь-яка сесія",
         "endUserPlaceholder": "Будь-який кінцевий користувач",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Зміна моделі",
+        "cacheSwitchOn": "Лише зміни моделі"
       },
       "caller": {
         "all": "Усе",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Виклики моделей, які Routerly робить, щоб вибрати маршрут, а не маршрутизовані запити",
         "guardrailCalls": "Виклики охоронної системи",
         "blockedCalls": "Заблоковані виклики",
-        "errors": "Помилки"
+        "errors": "Помилки",
+        "cacheSwitch": "Зміни моделі",
+        "cacheSwitchRewritten": "{{tokens}} токенів записано в кеш знову"
       },
       "table": {
         "rank": "Рейтинг",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Токени й вартість",
         "performanceAndOutcome": "Продуктивність та результат",
         "traceLog": "Журнал трасування",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Зміна моделі"
       },
       "fields": {
         "recordId": "ID запису",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Модель резюме",
         "summaryCost": "Вартість резюме",
         "summaryCached": "у кеші"
+      },
+      "cacheSwitch": {
+        "from": "Попередня модель",
+        "context": "Контекст у кеші раніше",
+        "rewritten": "Токени, записані знову",
+        "cost": "Вартість зміни",
+        "reason": "Причина",
+        "reasonModelChange": "Розмова перейшла на іншу модель протягом часу життя кешу.",
+        "unknown": "н/д"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Шлюз",
       "anonymous": "Анонімний",
       "byUser": "Персональний токен",
+      "cacheSwitch": "Зміна моделі",
+      "cacheSwitchHint": "Цей виклик перевів розмову на іншу модель: контекст, закешований для {{model}}, було записано знову.",
       "quotaFallback": "Резерв за квотою"
     },
     "event": {

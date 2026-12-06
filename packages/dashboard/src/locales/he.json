@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "כל סשן",
         "endUserPlaceholder": "כל משתמש קצה",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "החלפת מודל",
+        "cacheSwitchOn": "רק החלפות מודל"
       },
       "caller": {
         "all": "הכל",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "קריאות למודלים ש-Routerly מבצעת כדי להחליט על הניתוב, ולא הבקשות שנותבו",
         "guardrailCalls": "קריאות מעקה",
         "blockedCalls": "קריאות חסומות",
-        "errors": "שגיאות"
+        "errors": "שגיאות",
+        "cacheSwitch": "החלפות מודל",
+        "cacheSwitchRewritten": "{{tokens}} טוקנים נכתבו מחדש במטמון"
       },
       "table": {
         "rank": "מיקום",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "טוקנים ועלות",
         "performanceAndOutcome": "ביצועים ותוצאה",
         "traceLog": "יומן עקבה",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "החלפת מודל"
       },
       "fields": {
         "recordId": "מזהה רשומה",
@@ -3802,6 +3807,15 @@
         "summaryModel": "מודל סיכום",
         "summaryCost": "עלות סיכום",
         "summaryCached": "במטמון"
+      },
+      "cacheSwitch": {
+        "from": "מודל קודם",
+        "context": "הקשר שנשמר במטמון לפני כן",
+        "rewritten": "טוקנים שנכתבו מחדש",
+        "cost": "עלות ההחלפה",
+        "reason": "סיבה",
+        "reasonModelChange": "השיחה עברה למודל אחר בתוך תוקף המטמון.",
+        "unknown": "לא זמין"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "שער",
       "anonymous": "אנונימי",
       "byUser": "אסימון אישי",
+      "cacheSwitch": "החלפת מודל",
+      "cacheSwitchHint": "הקריאה הזו העבירה את השיחה למודל אחר: ההקשר שנשמר במטמון של {{model}} נכתב מחדש.",
       "quotaFallback": "מעבר למכסה"
     },
     "event": {

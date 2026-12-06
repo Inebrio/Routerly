@@ -3683,7 +3683,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Qualsiasi sessione",
         "endUserPlaceholder": "Qualsiasi utente finale",
-        "tagPlaceholder": "chiave=valore"
+        "tagPlaceholder": "chiave=valore",
+        "cacheSwitch": "Cambio di modello",
+        "cacheSwitchOn": "Solo cambi di modello"
       },
       "caller": {
         "all": "Tutti",
@@ -3714,7 +3716,9 @@
         "routerCallsHint": "Chiamate a modelli che Routerly fa per decidere l'instradamento, non le richieste instradate",
         "guardrailCalls": "Chiamate guardrail",
         "blockedCalls": "Chiamate bloccate",
-        "errors": "Errori"
+        "errors": "Errori",
+        "cacheSwitch": "Cambi di modello",
+        "cacheSwitchRewritten": "{{tokens}} token riscritti in cache"
       },
       "table": {
         "rank": "Posizione",
@@ -3797,7 +3801,8 @@
         "tokensAndCost": "Token e costo",
         "performanceAndOutcome": "Performance ed esito",
         "traceLog": "Log di traccia",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Cambio di modello"
       },
       "fields": {
         "recordId": "ID record",
@@ -3841,6 +3846,15 @@
         "summaryModel": "Modello riepilogativo",
         "summaryCost": "Costo riepilogativo",
         "summaryCached": "in cache"
+      },
+      "cacheSwitch": {
+        "from": "Modello precedente",
+        "context": "Contesto in cache prima",
+        "rewritten": "Token riscritti",
+        "cost": "Costo del cambio",
+        "reason": "Motivo",
+        "reasonModelChange": "La conversazione è passata a un altro modello entro la durata della cache.",
+        "unknown": "n/d"
       }
     }
   },
@@ -3884,6 +3898,8 @@
       "gateway": "Gateway",
       "anonymous": "Anonimo",
       "byUser": "Token personale",
+      "cacheSwitch": "Cambio di modello",
+      "cacheSwitchHint": "Questa chiamata ha spostato la conversazione su un altro modello: il contesto in cache di {{model}} è stato riscritto.",
       "quotaFallback": "Ripiego su quota"
     },
     "event": {

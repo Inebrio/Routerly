@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "เซสชันใดก็ได้",
         "endUserPlaceholder": "ผู้ใช้ปลายทางคนใดก็ได้",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "เปลี่ยนโมเดล",
+        "cacheSwitchOn": "เฉพาะการเปลี่ยนโมเดล"
       },
       "caller": {
         "all": "ทั้งหมด",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "การเรียกโมเดลที่ Routerly ทำเพื่อตัดสินใจการกำหนดเส้นทาง ไม่ใช่คำขอที่ถูกกำหนดเส้นทางแล้ว",
         "guardrailCalls": "การโทรป้องกัน",
         "blockedCalls": "การโทรถูกบล็อก",
-        "errors": "ข้อผิดพลาด"
+        "errors": "ข้อผิดพลาด",
+        "cacheSwitch": "การเปลี่ยนโมเดล",
+        "cacheSwitchRewritten": "เขียนใหม่ในแคช {{tokens}} โทเคน"
       },
       "table": {
         "rank": "อันดับ",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "โทเค็น & ต้นทุน",
         "performanceAndOutcome": "ประสิทธิภาพและผลลัพธ์",
         "traceLog": "บันทึกการติดตาม",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "เปลี่ยนโมเดล"
       },
       "fields": {
         "recordId": "เรกคอร์ด ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "โมเดลสรุป",
         "summaryCost": "ต้นทุนสรุป",
         "summaryCached": "แคชไว้"
+      },
+      "cacheSwitch": {
+        "from": "โมเดลก่อนหน้า",
+        "context": "บริบทที่แคชไว้ก่อนหน้า",
+        "rewritten": "โทเคนที่เขียนใหม่",
+        "cost": "ค่าใช้จ่ายของการเปลี่ยน",
+        "reason": "เหตุผล",
+        "reasonModelChange": "บทสนทนาย้ายไปยังโมเดลอื่นภายในอายุของแคช",
+        "unknown": "ไม่มีข้อมูล"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "เกตเวย์",
       "anonymous": "ไม่ระบุตัวตน",
       "byUser": "โทเค็นส่วนตัว",
+      "cacheSwitch": "เปลี่ยนโมเดล",
+      "cacheSwitchHint": "การเรียกนี้ย้ายบทสนทนาไปยังโมเดลอื่น: บริบทที่แคชไว้บน {{model}} ถูกเขียนใหม่",
       "quotaFallback": "สลับไปใช้โควตา"
     },
     "event": {

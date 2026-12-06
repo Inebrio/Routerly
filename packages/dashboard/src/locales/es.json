@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Cualquier sesión",
         "endUserPlaceholder": "Cualquier usuario final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Cambio de modelo",
+        "cacheSwitchOn": "Solo cambios de modelo"
       },
       "caller": {
         "all": "Todos",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Llamadas a modelos que Routerly hace para decidir el enrutamiento, no las peticiones enrutadas",
         "guardrailCalls": "Llamadas de guardrail",
         "blockedCalls": "Llamadas bloqueadas",
-        "errors": "Errores"
+        "errors": "Errores",
+        "cacheSwitch": "Cambios de modelo",
+        "cacheSwitchRewritten": "{{tokens}} tokens reescritos en caché"
       },
       "table": {
         "rank": "Posición",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokens y coste",
         "performanceAndOutcome": "Rendimiento y resultado",
         "traceLog": "Registro de traza",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Cambio de modelo"
       },
       "fields": {
         "recordId": "ID de registro",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Modelo de resumen",
         "summaryCost": "Costo del resumen",
         "summaryCached": "en caché"
+      },
+      "cacheSwitch": {
+        "from": "Modelo anterior",
+        "context": "Contexto en caché antes",
+        "rewritten": "Tokens reescritos",
+        "cost": "Coste del cambio",
+        "reason": "Motivo",
+        "reasonModelChange": "La conversación pasó a otro modelo durante la vida de la caché.",
+        "unknown": "n/d"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Pasarela",
       "anonymous": "Anónimo",
       "byUser": "Token personal",
+      "cacheSwitch": "Cambio de modelo",
+      "cacheSwitchHint": "Esta llamada movió la conversación a otro modelo: el contexto en caché de {{model}} se volvió a escribir.",
       "quotaFallback": "Respaldo con cuota"
     },
     "event": {

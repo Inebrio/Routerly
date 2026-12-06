@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "যেকোনো সেশন",
         "endUserPlaceholder": "যেকোনো শেষ ব্যবহারকারী",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "মডেল পরিবর্তন",
+        "cacheSwitchOn": "শুধু মডেল পরিবর্তন"
       },
       "caller": {
         "all": "সব",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "রাউটিং ঠিক করতে Routerly যে মডেলগুলোকে কল করে, সেগুলোর কল; রুট হওয়া অনুরোধ নয়",
         "guardrailCalls": "গার্ডরেইল কল",
         "blockedCalls": "ব্লক করা কল",
-        "errors": "ত্রুটি"
+        "errors": "ত্রুটি",
+        "cacheSwitch": "মডেল পরিবর্তন",
+        "cacheSwitchRewritten": "ক্যাশে আবার লেখা {{tokens}} টোকেন"
       },
       "table": {
         "rank": "র‍্যাঙ্ক",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "টোকেন এবং খরচ",
         "performanceAndOutcome": "কর্মক্ষমতা এবং ফলাফল",
         "traceLog": "ট্রেস লগ",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "মডেল পরিবর্তন"
       },
       "fields": {
         "recordId": "রেকর্ড আইডি",
@@ -3802,6 +3807,15 @@
         "summaryModel": "সারাংশ মডেল",
         "summaryCost": "সারাংশ খরচ",
         "summaryCached": "ক্যাশ করা"
+      },
+      "cacheSwitch": {
+        "from": "আগের মডেল",
+        "context": "আগে ক্যাশ করা প্রসঙ্গ",
+        "rewritten": "আবার লেখা টোকেন",
+        "cost": "পরিবর্তনের খরচ",
+        "reason": "কারণ",
+        "reasonModelChange": "ক্যাশের মেয়াদের মধ্যে কথোপকথন অন্য মডেলে গেছে।",
+        "unknown": "পাওয়া যায়নি"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "গেটওয়ে",
       "anonymous": "অজানা",
       "byUser": "ব্যক্তিগত টোকেন",
+      "cacheSwitch": "মডেল পরিবর্তন",
+      "cacheSwitchHint": "এই কলটি কথোপকথনটিকে অন্য মডেলে সরিয়েছে: {{model}}-এ ক্যাশ করা প্রসঙ্গ আবার লেখা হয়েছে।",
       "quotaFallback": "কোটায় স্থানান্তর"
     },
     "event": {

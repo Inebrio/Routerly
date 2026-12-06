@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Enhver session",
         "endUserPlaceholder": "Enhver slutbruger",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modelskift",
+        "cacheSwitchOn": "Kun modelskift"
       },
       "caller": {
         "all": "Alle",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Kald til modeller, Routerly foretager for at afgøre routing, ikke de routede forespørgsler",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
-        "errors": "Fejl"
+        "errors": "Fejl",
+        "cacheSwitch": "Modelskift",
+        "cacheSwitchRewritten": "{{tokens}} tokens skrevet igen i cachen"
       },
       "table": {
         "rank": "Rang",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokens og omkostning",
         "performanceAndOutcome": "Ydelse og udfald",
         "traceLog": "Trace-log",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modelskift"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Opsummeringsmodel",
         "summaryCost": "Opsummeringsomkostning",
         "summaryCached": "cachet"
+      },
+      "cacheSwitch": {
+        "from": "Forrige model",
+        "context": "Cachet kontekst før",
+        "rewritten": "Tokens skrevet igen",
+        "cost": "Omkostning ved skiftet",
+        "reason": "Årsag",
+        "reasonModelChange": "Samtalen skiftede til en anden model inden for cachens levetid.",
+        "unknown": "n/a"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Personligt token",
+      "cacheSwitch": "Modelskift",
+      "cacheSwitchHint": "Dette kald flyttede samtalen til en anden model: konteksten i cachen for {{model}} blev skrevet igen.",
       "quotaFallback": "Skift til kvote"
     },
     "event": {

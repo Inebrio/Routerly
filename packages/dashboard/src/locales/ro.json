@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Orice sesiune",
         "endUserPlaceholder": "Orice utilizator final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Schimbare de model",
+        "cacheSwitchOn": "Doar schimbările de model"
       },
       "caller": {
         "all": "Toate",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Apeluri către modele pe care Routerly le face pentru a decide rutarea, nu cererile rutate",
         "guardrailCalls": "Apeluri protecție",
         "blockedCalls": "Apeluri blocate",
-        "errors": "Erori"
+        "errors": "Erori",
+        "cacheSwitch": "Schimbări de model",
+        "cacheSwitchRewritten": "{{tokens}} tokeni scriși din nou în cache"
       },
       "table": {
         "rank": "Rang",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Jetoane și cost",
         "performanceAndOutcome": "Performanță și rezultat",
         "traceLog": "Jurnal trasă",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Schimbare de model"
       },
       "fields": {
         "recordId": "ID înregistrare",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Model rezumat",
         "summaryCost": "Cost rezumat",
         "summaryCached": "în cache"
+      },
+      "cacheSwitch": {
+        "from": "Modelul anterior",
+        "context": "Context din cache înainte",
+        "rewritten": "Tokeni scriși din nou",
+        "cost": "Costul schimbării",
+        "reason": "Motiv",
+        "reasonModelChange": "Conversația a trecut pe alt model în durata de viață a cache-ului.",
+        "unknown": "n/a"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Poartă",
       "anonymous": "Anonim",
       "byUser": "Token personal",
+      "cacheSwitch": "Schimbare de model",
+      "cacheSwitchHint": "Acest apel a mutat conversația pe alt model: contextul din cache pentru {{model}} a fost scris din nou.",
       "quotaFallback": "Comutare pe cotă"
     },
     "event": {
