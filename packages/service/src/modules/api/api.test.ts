@@ -15738,6 +15738,40 @@ describe('Optimizers API', () => {
     expect(disabled.statusCode).toBe(200)
   })
 
+  it('PUT /api/routers/:id validates summaryFallbackModelIds (ROUT-1042): 400 unknown, duplicate or main-model repeat; 200 valid', async () => {
+    authAs(adminUser)
+    const { instances, connections } = registered(['sum-a', 'sum-b'])
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [router]
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const policies = [{ id: 'llm-summary', enabled: true }]
+    const withFb = (fb: unknown) => ({ ...compactorBody, policies, summaryModelId: 'sum-a', summaryFallbackModelIds: fb })
+    const unknown = await putCompactor(app, withFb(['ghost']))
+    const dup = await putCompactor(app, withFb(['sum-b', 'sum-b']))
+    const repeat = await putCompactor(app, withFb(['sum-a']))
+    const ok = await putCompactor(app, withFb(['sum-b']))
+    await app.close()
+    expect(unknown.statusCode).toBe(400)
+    expect(unknown.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.summaryFallbackModelIds' })] })
+    expect((unknown.json() as { message: string }).message).toContain('ghost')
+    for (const bad of [dup, repeat]) {
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.summaryFallbackModelIds' })] })
+    }
+    expect(ok.statusCode).toBe(200)
+    expect((ok.json() as Record<string, unknown>)['compactor']).toEqual(withFb(['sum-b']))
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', compactor: withFb(['sum-b']) }),
+    ]))
+  })
+
   it('PUT /api/routers/:id names compactor.enabled when the flag is missing (validation_failed)', async () => {
     authAs(adminUser)
     const app = await buildApp()

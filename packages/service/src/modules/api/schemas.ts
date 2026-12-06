@@ -130,6 +130,7 @@ export const compactorConfigSchema = z.object({
   // ROUT-866: removed. Rejected, not dropped in silence: turn the policies on or off instead.
   allowedClasses: z.unknown().optional().refine((v) => v === undefined, { message: 'removed: turn the policies on or off instead' }),
   summaryModelId: z.string().min(1).optional(),
+  summaryFallbackModelIds: z.array(z.string().min(1)).max(10).optional(),
   policies: z.array(z.object({
     id: z.enum(COMPACTOR_POLICY_IDS),
     enabled: z.boolean(),
@@ -145,6 +146,8 @@ export const compactorConfigSchema = z.object({
   if (cfg.enabled && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
   }
+  const fb = cfg.summaryFallbackModelIds ?? [];
+  if (new Set(fb).size !== fb.length || (cfg.summaryModelId && fb.includes(cfg.summaryModelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryFallbackModelIds must not repeat a model or the summary model', path: ['summaryFallbackModelIds'] });
 });
 
 // Response rewrite (ROUT-562). That modelId exists among the models is checked by the route: it needs an async registry read.
