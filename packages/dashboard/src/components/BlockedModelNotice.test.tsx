@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
+import { BlockedModelNotice } from './BlockedModelNotice';
 import { fireEvent } from '@testing-library/react';
 import type { BlockedReason } from '../utils/models';
 
@@ -47,6 +48,21 @@ describe('SearchableSelect with a blocked value (ROUT-898)', () => {
     expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
     fireEvent.click(screen.getByRole('combobox'));
     expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['ok']);
+  });
+});
+
+describe('BlockedModelNotice deep links (ROUT-1035)', () => {
+  it('a blocked model links to its own page', () => {
+    render(<MemoryRouter><BlockedModelNotice reason="disabled" modelId="deepseek/chat" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models/deepseek%2Fchat');
+  });
+  it('a disabled connection links to that connection', () => {
+    render(<MemoryRouter><BlockedModelNotice reason="connection_disabled" modelId="deepseek/chat" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/deepseek');
+  });
+  it('without a model id the link stays at the page', () => {
+    render(<MemoryRouter><BlockedModelNotice reason="disabled" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models');
   });
 });
 

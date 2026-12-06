@@ -9,24 +9,34 @@ const MODELS = { to: '/dashboard/models', permission: 'model:read', label: 'comm
 const CONNECTIONS = { to: '/dashboard/connections', permission: 'connections:read', label: 'common.blockedModel.openConnections' };
 
 /** A link only for who may open the page; outside the app shell (no AuthProvider) the text stands alone. */
-function PageLink({ page }: { page: typeof MODELS }) {
+function PageLink({ page, to = page.to }: { page: typeof MODELS; /** The exact page, deep link when the component knows it (ROUT-1035). */ to?: string }) {
   const { t } = useTranslation();
   let allowed = false;
   try { allowed = useAuth().can(page.permission); } catch { /* no AuthProvider */ }
-  return allowed ? <Link to={page.to}>{t(page.label)}</Link> : null;
+  return allowed ? <Link to={to}>{t(page.label)}</Link> : null;
 }
 
 /** Under a model selector whose current value receives no traffic (ROUT-898): state badge, one help line, link. */
-export function BlockedModelNotice({ reason, id }: { reason: BlockedReason; /** Named when the selector shows several values. */ id?: string }) {
+export function BlockedModelNotice({ reason, id, modelId }: {
+  reason: BlockedReason;
+  /** Named when the selector shows several values. */
+  id?: string;
+  /** The blocked model: with it the link goes to the model page, or to the connection that is disabled (ROUT-1035). */
+  modelId?: string;
+}) {
   const { t } = useTranslation();
   const own = reason === 'missing' || reason === 'wrong_kind';
   const page = reason === 'disabled' || reason === 'new' ? MODELS : reason === 'connection_disabled' ? CONNECTIONS : undefined;
+  const connId = modelId?.includes('/') ? modelId.slice(0, modelId.indexOf('/')) : undefined;
+  const to = page === MODELS && modelId ? `${page.to}/${encodeURIComponent(modelId)}`
+    : page === CONNECTIONS && connId ? `${page.to}/${encodeURIComponent(connId)}`
+    : page?.to;
   return (
     <p className="model-notice" data-testid="blocked-model-notice">
       <span className="badge badge-warning">{t(own ? `common.blockedModel.badge.${reason}` : `models.page.status.${reason}`)}</span>{' '}
       {id && <><bdi>{id}</bdi>{': '}</>}
       {t(`common.blockedModel.hint.${reason}`)}
-      {page && <>{' '}<PageLink page={page} /></>}
+      {page && to && <>{' '}<PageLink page={page} to={to} /></>}
     </p>
   );
 }
