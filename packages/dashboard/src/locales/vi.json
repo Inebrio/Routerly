@@ -3687,7 +3687,9 @@
         "workOnly": "Chỉ công việc",
         "accessoryOnly": "Chỉ yêu cầu phụ",
         "cacheSwitch": "Đổi mô hình",
-        "cacheSwitchOn": "Chỉ các lần đổi mô hình"
+        "cacheSwitchOn": "Chỉ các lần đổi mô hình",
+        "httpStatus": "HTTP Trạng thái",
+        "httpStatusUnknown": "Chưa biết"
       },
       "caller": {
         "all": "Tất cả",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
         "tags": "Tags",
-        "auxiliary": "Yêu cầu phụ"
+        "auxiliary": "Yêu cầu phụ",
+        "httpStatus": "HTTP Trạng thái",
+        "httpStatusUnknown": "Chưa biết"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",

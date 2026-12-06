@@ -3687,7 +3687,9 @@
         "workOnly": "עבודה בלבד",
         "accessoryOnly": "נלוות בלבד",
         "cacheSwitch": "החלפת מודל",
-        "cacheSwitchOn": "רק החלפות מודל"
+        "cacheSwitchOn": "רק החלפות מודל",
+        "httpStatus": "HTTP סטטוס",
+        "httpStatusUnknown": "לא ידוע"
       },
       "caller": {
         "all": "הכל",
@@ -3793,7 +3795,9 @@
         "sessionId": "מזהה סשן",
         "endUser": "משתמש קצה",
         "tags": "Tags",
-        "auxiliary": "בקשה נלווית"
+        "auxiliary": "בקשה נלווית",
+        "httpStatus": "HTTP סטטוס",
+        "httpStatusUnknown": "לא ידוע"
       },
       "errorMessage": "הודעת שגיאה",
       "eventCount": "{{count}} אירוע",

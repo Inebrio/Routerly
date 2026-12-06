@@ -3687,7 +3687,9 @@
         "workOnly": "作業のみ",
         "accessoryOnly": "付随のみ",
         "cacheSwitch": "モデル変更",
-        "cacheSwitchOn": "モデル変更のみ"
+        "cacheSwitchOn": "モデル変更のみ",
+        "httpStatus": "HTTP ステータス",
+        "httpStatusUnknown": "不明"
       },
       "caller": {
         "all": "すべて",
@@ -3793,7 +3795,9 @@
         "sessionId": "セッションID",
         "endUser": "エンドユーザー",
         "tags": "Tags",
-        "auxiliary": "付随リクエスト"
+        "auxiliary": "付随リクエスト",
+        "httpStatus": "HTTP ステータス",
+        "httpStatusUnknown": "不明"
       },
       "errorMessage": "エラーメッセージ",
       "eventCount": "{{count}}イベント",

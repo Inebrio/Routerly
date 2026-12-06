@@ -3687,7 +3687,9 @@
         "workOnly": "Kun arbeid",
         "accessoryOnly": "Kun hjelpeforespørsler",
         "cacheSwitch": "Modellendring",
-        "cacheSwitchOn": "Bare modellendringer"
+        "cacheSwitchOn": "Bare modellendringer",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Ukjent"
       },
       "caller": {
         "all": "Alle",
@@ -3793,7 +3795,9 @@
         "sessionId": "Økt-ID",
         "endUser": "Sluttbruker",
         "tags": "Tags",
-        "auxiliary": "Hjelpeforespørsel"
+        "auxiliary": "Hjelpeforespørsel",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Ukjent"
       },
       "errorMessage": "Feilmelding",
       "eventCount": "{{count}} hendelse",

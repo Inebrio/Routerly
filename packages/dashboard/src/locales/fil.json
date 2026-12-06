@@ -3687,7 +3687,9 @@
         "workOnly": "Trabaho lang",
         "accessoryOnly": "Pantulong lang",
         "cacheSwitch": "Pagbabago ng modelo",
-        "cacheSwitchOn": "Mga pagbabago ng modelo lang"
+        "cacheSwitchOn": "Mga pagbabago ng modelo lang",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Hindi Kilala"
       },
       "caller": {
         "all": "Lahat",
@@ -3793,7 +3795,9 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "auxiliary": "Pantulong na kahilingan"
+        "auxiliary": "Pantulong na kahilingan",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Hindi Kilala"
       },
       "errorMessage": "Mensahe ng error",
       "eventCount": "{{count}} kaganapan",

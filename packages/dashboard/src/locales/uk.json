@@ -3687,7 +3687,9 @@
         "workOnly": "Лише робота",
         "accessoryOnly": "Лише допоміжні",
         "cacheSwitch": "Зміна моделі",
-        "cacheSwitchOn": "Лише зміни моделі"
+        "cacheSwitchOn": "Лише зміни моделі",
+        "httpStatus": "HTTP Статус",
+        "httpStatusUnknown": "Невідомо"
       },
       "caller": {
         "all": "Усе",
@@ -3793,7 +3795,9 @@
         "sessionId": "ID сесії",
         "endUser": "Кінцевий користувач",
         "tags": "Tags",
-        "auxiliary": "Допоміжний запит"
+        "auxiliary": "Допоміжний запит",
+        "httpStatus": "HTTP Статус",
+        "httpStatusUnknown": "Невідомо"
       },
       "errorMessage": "Повідомлення про помилку",
       "eventCount": "{{count}} подія",

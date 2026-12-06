@@ -3687,7 +3687,9 @@
         "workOnly": "فقط کار",
         "accessoryOnly": "فقط جانبی",
         "cacheSwitch": "تغییر مدل",
-        "cacheSwitchOn": "فقط تغییرهای مدل"
+        "cacheSwitchOn": "فقط تغییرهای مدل",
+        "httpStatus": "HTTP وضعیت",
+        "httpStatusUnknown": "ناشناخته"
       },
       "caller": {
         "all": "همه",
@@ -3793,7 +3795,9 @@
         "sessionId": "شناسه نشست",
         "endUser": "کاربر نهایی",
         "tags": "Tags",
-        "auxiliary": "درخواست جانبی"
+        "auxiliary": "درخواست جانبی",
+        "httpStatus": "HTTP وضعیت",
+        "httpStatusUnknown": "ناشناخته"
       },
       "errorMessage": "پیام خطا",
       "eventCount": "{{count}} رویداد",

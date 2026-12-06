@@ -73,6 +73,10 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
               })()}
             />
           )}
+          {/* Only a failed attempt has a status; one that failed without one says unknown, never a guess (ROUT-1098). */}
+          {(record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked')) && (
+            <Field label={t('usage.record.fields.httpStatus')} value={record.errorStatus !== undefined ? <span className="mono" data-testid="record-http-status">{record.errorStatus}</span> : <span data-testid="record-http-status">{t('usage.record.fields.httpStatusUnknown')}</span>} />
+          )}
           <Field label={t('usage.record.fields.callType')} value={<span className={`badge ${isRouting ? 'badge-router' : 'badge-completion'}`}>{t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}</span>} />
           {/* Records written before requestType existed were all chat calls. */}
           <Field label={t('usage.record.fields.requestType')} value={requestTypeLabel(record.requestType ?? 'chat')} />

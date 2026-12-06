@@ -3687,7 +3687,9 @@
         "workOnly": "Yalnızca iş",
         "accessoryOnly": "Yalnızca yardımcı",
         "cacheSwitch": "Model değişikliği",
-        "cacheSwitchOn": "Yalnızca model değişiklikleri"
+        "cacheSwitchOn": "Yalnızca model değişiklikleri",
+        "httpStatus": "HTTP Durum",
+        "httpStatusUnknown": "Bilinmeyen"
       },
       "caller": {
         "all": "Tümü",
@@ -3793,7 +3795,9 @@
         "sessionId": "Oturum kimliği",
         "endUser": "Son kullanıcı",
         "tags": "Tags",
-        "auxiliary": "Yardımcı istek"
+        "auxiliary": "Yardımcı istek",
+        "httpStatus": "HTTP Durum",
+        "httpStatusUnknown": "Bilinmeyen"
       },
       "errorMessage": "Hata mesajı",
       "eventCount": "{{count}} olay",

@@ -3687,7 +3687,9 @@
         "workOnly": "仅工作请求",
         "accessoryOnly": "仅辅助请求",
         "cacheSwitch": "模型切换",
-        "cacheSwitchOn": "仅模型切换"
+        "cacheSwitchOn": "仅模型切换",
+        "httpStatus": "HTTP 状态",
+        "httpStatusUnknown": "未知"
       },
       "caller": {
         "all": "全部",
@@ -3793,7 +3795,9 @@
         "sessionId": "会话 ID",
         "endUser": "终端用户",
         "tags": "Tags",
-        "auxiliary": "辅助请求"
+        "auxiliary": "辅助请求",
+        "httpStatus": "HTTP 状态",
+        "httpStatusUnknown": "未知"
       },
       "errorMessage": "错误消息",
       "eventCount": "{{count}} 个事件",

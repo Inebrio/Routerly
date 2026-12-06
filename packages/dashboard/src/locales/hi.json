@@ -3687,7 +3687,9 @@
         "workOnly": "केवल काम",
         "accessoryOnly": "केवल सहायक",
         "cacheSwitch": "मॉडल बदलाव",
-        "cacheSwitchOn": "केवल मॉडल बदलाव"
+        "cacheSwitchOn": "केवल मॉडल बदलाव",
+        "httpStatus": "HTTP स्थिति",
+        "httpStatusUnknown": "अज्ञात"
       },
       "caller": {
         "all": "सभी",
@@ -3793,7 +3795,9 @@
         "sessionId": "सेशन आईडी",
         "endUser": "अंतिम उपयोगकर्ता",
         "tags": "Tags",
-        "auxiliary": "सहायक अनुरोध"
+        "auxiliary": "सहायक अनुरोध",
+        "httpStatus": "HTTP स्थिति",
+        "httpStatusUnknown": "अज्ञात"
       },
       "errorMessage": "त्रुटि संदेश",
       "eventCount": "{{count}} इवेंट",

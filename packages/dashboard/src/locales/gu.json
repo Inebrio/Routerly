@@ -3687,7 +3687,9 @@
         "workOnly": "માત્ર કામ",
         "accessoryOnly": "માત્ર સહાયક",
         "cacheSwitch": "મોડેલ બદલાયું",
-        "cacheSwitchOn": "ફક્ત મોડેલ બદલાવ"
+        "cacheSwitchOn": "ફક્ત મોડેલ બદલાવ",
+        "httpStatus": "HTTP સ્થિતિ",
+        "httpStatusUnknown": "અજ્ઞાત"
       },
       "caller": {
         "all": "બધા",
@@ -3793,7 +3795,9 @@
         "sessionId": "સેશન ID",
         "endUser": "અંતિમ વપરાશકર્તા",
         "tags": "Tags",
-        "auxiliary": "સહાયક વિનંતી"
+        "auxiliary": "સહાયક વિનંતી",
+        "httpStatus": "HTTP સ્થિતિ",
+        "httpStatusUnknown": "અજ્ઞાત"
       },
       "errorMessage": "ભૂલ સંદેશ",
       "eventCount": "{{count}} ઇવેન્ટ",

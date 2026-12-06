@@ -733,6 +733,8 @@ export interface TraceEntry {
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
   inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; /** Cache reads and writes; absent = not measured (ROUT-1135). */ cachedInputTokens?: number; cacheCreationInputTokens?: number; uncachedInputTokens?: number; taskId?: string; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+  errorStatus?: number;
   callType?: CallType;
   requestType?: RequestType;
   /** Kind of an accessory request (ROUT-1110); absent = work. */
@@ -822,6 +824,8 @@ export interface GetUsageOptions {
   requestType?: string;
   auxiliary?: string;
   outcome?: string;
+  /** HTTP status of the failed attempt (e.g. `429`), or `unknown` for a failed call with no recorded status (ROUT-1098). */
+  status?: string;
   sessionId?: string;
   endUserId?: string;
   /** Only calls that moved their conversation to another model (ROUT-1108). */
@@ -848,6 +852,7 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.requestType && opts.requestType !== 'all') params.set('requestType', opts.requestType);
   if (opts?.auxiliary && opts.auxiliary !== 'all') params.set('auxiliary', opts.auxiliary);
   if (opts?.outcome  && opts.outcome  !== 'all') params.set('outcome',  opts.outcome);
+  if (opts?.status && opts.status !== 'all') params.set('status', opts.status);
   if (opts?.sessionId) params.set('sessionId', opts.sessionId);
   if (opts?.endUserId) params.set('endUserId', opts.endUserId);
   if (opts?.cacheSwitch) params.set('cacheSwitch', 'true');
@@ -877,6 +882,8 @@ export interface TimelineFilters {
   endUserId?: string;
   kind?: string;
   outcome?: string;
+  /** HTTP status filter, as in the usage filters (ROUT-1098). */
+  status?: string;
   modelIds?: string[];
   requestType?: string;
   auxiliary?: string;

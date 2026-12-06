@@ -3687,7 +3687,9 @@
         "workOnly": "শুধু কাজ",
         "accessoryOnly": "শুধু সহায়ক",
         "cacheSwitch": "মডেল পরিবর্তন",
-        "cacheSwitchOn": "শুধু মডেল পরিবর্তন"
+        "cacheSwitchOn": "শুধু মডেল পরিবর্তন",
+        "httpStatus": "HTTP অবস্থা",
+        "httpStatusUnknown": "অজানা"
       },
       "caller": {
         "all": "সব",
@@ -3793,7 +3795,9 @@
         "sessionId": "সেশন আইডি",
         "endUser": "শেষ ব্যবহারকারী",
         "tags": "Tags",
-        "auxiliary": "সহায়ক অনুরোধ"
+        "auxiliary": "সহায়ক অনুরোধ",
+        "httpStatus": "HTTP অবস্থা",
+        "httpStatusUnknown": "অজানা"
       },
       "errorMessage": "ত্রুটি বার্তা",
       "eventCount": "{{count}} ইভেন্ট",

@@ -3687,7 +3687,9 @@
         "workOnly": "صرف کام",
         "accessoryOnly": "صرف ضمنی",
         "cacheSwitch": "ماڈل کی تبدیلی",
-        "cacheSwitchOn": "صرف ماڈل کی تبدیلیاں"
+        "cacheSwitchOn": "صرف ماڈل کی تبدیلیاں",
+        "httpStatus": "HTTP حالت",
+        "httpStatusUnknown": "نامعلوم"
       },
       "caller": {
         "all": "تمام",
@@ -3793,7 +3795,9 @@
         "sessionId": "سیشن آئی ڈی",
         "endUser": "اختتامی صارف",
         "tags": "Tags",
-        "auxiliary": "ضمنی درخواست"
+        "auxiliary": "ضمنی درخواست",
+        "httpStatus": "HTTP حالت",
+        "httpStatusUnknown": "نامعلوم"
       },
       "errorMessage": "خرابی کا پیغام",
       "eventCount": "{{count}} واقعہ",

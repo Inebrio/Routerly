@@ -3052,6 +3052,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return { set: new Set(parts) };
   };
 
+  const matchesStatus = (r: { errorStatus?: number | undefined; outcome: string }, wanted: Set<string>): boolean =>
+    r.errorStatus !== undefined ? wanted.has(String(r.errorStatus)) : wanted.has('unknown') && r.outcome !== 'success' && r.outcome !== 'blocked';
+
   // ─── POST /api/users/:id/2fa/reset ──────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/users/:id/2fa/reset', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
@@ -3127,9 +3130,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // HTTP status of the failed attempt (ROUT-1098): `unknown` is a failed call with no recorded status, never a guess.
     if (statusFilter.set) {
       const wanted = statusFilter.set;
-      filtered = filtered.filter(r => r.errorStatus !== undefined
-        ? wanted.has(String(r.errorStatus))
-        : wanted.has('unknown') && r.outcome !== 'success' && r.outcome !== 'blocked');
+      filtered = filtered.filter(r => matchesStatus(r, wanted));
     }
 
     // What types the window actually holds, counted before the two type filters
@@ -3365,11 +3366,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // proxy routes from the activity log. Read model only: totals.cost follows the
   // /api/usage summary rule for the same filters.
   const TIMELINE_OUTCOMES = ['success', 'error', 'blocked', 'timeout', 'budget_exceeded'];
-  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; modelIds?: string; requestType?: string; auxiliary?: string; cacheSwitch?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; from?: string; to?: string; routerId?: string; routerIds?: string; sessionId?: string; tokenId?: string; tokenIds?: string; endUserId?: string; kind?: string; outcome?: string; status?: string; modelIds?: string; requestType?: string; auxiliary?: string; cacheSwitch?: string; page?: string; pageSize?: string } }>('/api/timeline', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const { period = 'monthly', from, to, routerId, routerIds, sessionId, tokenId, tokenIds, endUserId, kind, outcome, modelIds, requestType, auxiliary } = req.query;
     const badAuxiliary = invalidAuxiliary(auxiliary);
     if (badAuxiliary) return reply.status(400).send(badAuxiliary);
+    const statusFilter = parseStatusFilter(req.query.status);
+    if ('bad' in statusFilter) return reply.status(400).send(statusFilter.bad);
     const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
     // Same record-level filters as /api/usage (ROUT-846): ?tag[customer]=acme
     const tagFilters: Record<string, string> = {};
@@ -3405,10 +3408,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // model / request type / accessory kind / tag narrow by record: a request stays whole when one of its records matches.
     const modelIdSet = csvSet(modelIds);
     const cacheSwitchOnly = req.query.cacheSwitch === 'true';
-    const narrowed = !!modelIdSet || (!!requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || cacheSwitchOnly;
+    const narrowed = !!modelIdSet || !!statusFilter.set || (!!requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || cacheSwitchOnly;
     const matchedRecordIds = new Set(usage.filter(r =>
       (!modelIdSet || modelIdSet.has(r.modelId))
       && (!cacheSwitchOnly || r.cacheSwitch !== undefined)
+      && (!statusFilter.set || matchesStatus(r, statusFilter.set))
       && (!requestType || requestType === 'all' || (r.requestType ?? 'chat') === requestType)
       && matchesAuxiliary(r, auxiliary)
       && Object.entries(tagFilters).every(([k, v]) => r.tags?.[k] === v)).map(r => r.id));
@@ -3423,7 +3427,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       pagination: { page: safePage, pageSize, totalRecords, totalPages },
       // Requests still being served (ROUT-846): shown first, never counted in the totals. A pending request has no
       // outcome, kind, request type or tags yet, so those filters leave it out.
-      inFlight: safePage > 1 || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || (outcome && outcome !== 'all') || (kind && kind !== 'all') || cacheSwitchOnly ? [] : listInFlight().filter(f =>
+      inFlight: safePage > 1 || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 || (outcome && outcome !== 'all') || (kind && kind !== 'all') || cacheSwitchOnly || statusFilter.set ? [] : listInFlight().filter(f =>
         inRouterScope(req, f.routerId)
         && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
         && (!modelIdSet || (f.modelId !== undefined && modelIdSet.has(f.modelId)))

@@ -3687,7 +3687,9 @@
         "workOnly": "Csak munka",
         "accessoryOnly": "Csak kiegészítők",
         "cacheSwitch": "Modellváltás",
-        "cacheSwitchOn": "Csak modellváltások"
+        "cacheSwitchOn": "Csak modellváltások",
+        "httpStatus": "HTTP Állapot",
+        "httpStatusUnknown": "Ismeretlen"
       },
       "caller": {
         "all": "Összes",
@@ -3793,7 +3795,9 @@
         "sessionId": "Munkamenet-azonosító",
         "endUser": "Végfelhasználó",
         "tags": "Tags",
-        "auxiliary": "Kiegészítő kérés"
+        "auxiliary": "Kiegészítő kérés",
+        "httpStatus": "HTTP Állapot",
+        "httpStatusUnknown": "Ismeretlen"
       },
       "errorMessage": "Hibaüzenet",
       "eventCount": "{{count}} esemény",

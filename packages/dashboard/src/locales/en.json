@@ -3687,7 +3687,9 @@
         "workOnly": "Work only",
         "accessoryOnly": "Accessory only",
         "cacheSwitch": "Model change",
-        "cacheSwitchOn": "Model changes only"
+        "cacheSwitchOn": "Model changes only",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Unknown"
       },
       "caller": {
         "all": "All",
@@ -3793,7 +3795,9 @@
         "sessionId": "Session ID",
         "endUser": "End user",
         "tags": "Tags",
-        "auxiliary": "Accessory request"
+        "auxiliary": "Accessory request",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Unknown"
       },
       "errorMessage": "Error message",
       "eventCount": "{{count}} event",

@@ -67,4 +67,12 @@ describe('GET /api/usage status filter and errorsByStatus (ROUT-1098)', () => {
   it('a role without report:read gets 403', async () => {
     expect((await get('noreport', '/api/usage?status=429')).statusCode).toBe(403)
   })
+
+  it('the timeline takes the same filter and a record carries its status in the event', async () => {
+    const body = (await get('lead', '/api/timeline?status=429')).json()
+    const events = body.groups.flatMap((g: { events: Array<{ recordId?: string; errorStatus?: number }> }) => g.events)
+    expect(events.map((e: { recordId?: string }) => e.recordId).sort()).toEqual(['e429a', 'e429b'])
+    expect(events.every((e: { errorStatus?: number }) => e.errorStatus === 429)).toBe(true)
+    expect((await get('lead', '/api/timeline?status=nope')).statusCode).toBe(400)
+  })
 })

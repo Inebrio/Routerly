@@ -3687,7 +3687,9 @@
         "workOnly": "Kun arbejde",
         "accessoryOnly": "Kun hjælpeforespørgsler",
         "cacheSwitch": "Modelskift",
-        "cacheSwitchOn": "Kun modelskift"
+        "cacheSwitchOn": "Kun modelskift",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Ukendt"
       },
       "caller": {
         "all": "Alle",
@@ -3793,7 +3795,9 @@
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
         "tags": "Tags",
-        "auxiliary": "Hjælpeforespørgsel"
+        "auxiliary": "Hjælpeforespørgsel",
+        "httpStatus": "HTTP Status",
+        "httpStatusUnknown": "Ukendt"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",

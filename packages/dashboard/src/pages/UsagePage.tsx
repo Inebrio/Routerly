@@ -79,6 +79,7 @@ export function UsagePage() {
   const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [auxiliaryFilter, setAuxiliaryFilter] = useFilterState<AuxiliaryFilter>({ key: 'usage-filters-auxiliary', defaultValue: 'all' });
+  const [statusFilter, setStatusFilter]     = useFilterState<'all' | '429' | '400' | '503' | 'unknown'>({ key: 'usage-filters-http-status', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   // Calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
   const [cacheSwitchFilter, setCacheSwitchFilter] = useFilterState<'all' | 'switch'>({ key: 'usage-filters-cacheSwitch', defaultValue: 'all' });
@@ -168,6 +169,7 @@ export function UsagePage() {
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      status: statusFilter,
       cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
@@ -183,7 +185,7 @@ export function UsagePage() {
         setFetchError(msg);
         console.error('Failed to load usage stats:', msg);
       });
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
   const resolveWindow = useCallback(() => {
@@ -234,6 +236,7 @@ export function UsagePage() {
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      status: statusFilter,
       cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
@@ -243,7 +246,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -296,7 +299,7 @@ export function UsagePage() {
   }, [routers, routerIds]);
 
 
-  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
+  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
@@ -574,6 +577,18 @@ export function UsagePage() {
               </div>
             </div>
 
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }} data-testid="http-status-filter">
+              <FilterLabel>{t('usage.page.filters.httpStatus')}</FilterLabel>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {(['all', '429', '400', '503', 'unknown'] as const).map(f => (
+                  <button key={f} className={`btn btn-sm ${statusFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                    aria-pressed={statusFilter === f} onClick={() => setStatusFilter(f)}>
+                    {f === 'all' ? t('usage.page.filters.all') : f === 'unknown' ? t('usage.page.filters.httpStatusUnknown') : f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               <FilterLabel>{t('usage.page.filters.cacheSwitch')}</FilterLabel>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -612,7 +627,7 @@ export function UsagePage() {
                 <button className="btn btn-sm btn-secondary"
                   onClick={() => {
                     setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
-                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
+                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setStatusFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
                   }}>
                   {t('usage.page.filters.resetFilters')}
                 </button>
@@ -774,7 +789,14 @@ export function UsagePage() {
                             </td>
                             <td style={{ color: 'var(--text-secondary)' }}>{providerLabel(provider)}</td>
                             <td style={{ textAlign: 'right' }}>{v.calls}</td>
-                            <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'inherit' }}>{v.errors}</td>
+                            <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'inherit' }}>
+                              {v.errors}
+                              {v.errors > 0 && (
+                                <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }} data-testid="errors-by-status">
+                                  {Object.entries(v.errorsByStatus ?? {}).map(([s, n]) => `${s === 'unknown' ? t('usage.page.filters.httpStatusUnknown') : s}×${n}`).join(' ')}
+                                </div>
+                              )}
+                            </td>
                             <td style={{ textAlign: 'right' }}>{(successRate * 100).toFixed(1)}%</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.avgLatencyMs)} ms</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.p95LatencyMs)} ms</td>
@@ -807,7 +829,7 @@ export function UsagePage() {
             <CallsList
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} auxiliary={auxiliaryFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
-              kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
+              kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter} status={statusFilter}
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}

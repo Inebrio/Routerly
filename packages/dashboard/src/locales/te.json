@@ -3687,7 +3687,9 @@
         "workOnly": "పని మాత్రమే",
         "accessoryOnly": "అనుబంధం మాత్రమే",
         "cacheSwitch": "మోడల్ మార్పు",
-        "cacheSwitchOn": "మోడల్ మార్పులు మాత్రమే"
+        "cacheSwitchOn": "మోడల్ మార్పులు మాత్రమే",
+        "httpStatus": "HTTP స్థితి",
+        "httpStatusUnknown": "తెలియని"
       },
       "caller": {
         "all": "అంతటా",
@@ -3793,7 +3795,9 @@
         "sessionId": "సెషన్ ID",
         "endUser": "తుది వినియోగదారు",
         "tags": "Tags",
-        "auxiliary": "అనుబంధ అభ్యర్థన"
+        "auxiliary": "అనుబంధ అభ్యర్థన",
+        "httpStatus": "HTTP స్థితి",
+        "httpStatusUnknown": "తెలియని"
       },
       "errorMessage": "ఉద్దాటన సందేశం",
       "eventCount": "{{count}} ఈవెంట్",
