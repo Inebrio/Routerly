@@ -519,6 +519,96 @@ describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', 
   })
 })
 
+describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
+  const READ = 'get_router_routing'
+  const SET = 'set_routing_models'
+  const llm = (config: Record<string, unknown>, enabled = true) => ({ id: 'llm1', type: 'llm', enabled, config })
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'smart', name: 'smart', members: [], models: [{ modelId: 'openai/gpt-4o' }], tokens: [], routingModelId: 'openai/gpt-4o-mini', fallbackRoutingModelIds: ['old/reserve'], policies: [{ type: 'cheapest', enabled: true }, llm({ routingModelId: 'own/main' })] },
+      { id: 'off', name: 'off', members: [], models: [], tokens: [], policies: [llm({}, false)] },
+      { id: 'bound', name: 'bound', members: [], models: [], tokens: [], routingProfileId: 'balanced', policies: [llm({})] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    // The route checks that routing models are in the registry: these instances make the ids below real.
+    const instances = ['new/main', 'm/1', 'a/1', 'b/2'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
+    const read = (async (key: string) => key === 'routers' ? routers : key === 'instances' ? instances : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = (id: string) => routers.find((r) => r.id === id)!
+  const llmOf = (id: string) => ((stored(id).policies as Array<{ type: string; config: Record<string, unknown> }>).find((p) => p.type === 'llm')!).config
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s reads the effective routing with its source', async (name) => {
+    const res = await call(name, READ, { routerId: 'smart' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ routerId: 'smart', llmRouting: { model: 'own/main', fallbackModelIds: ['old/reserve'], source: 'policy' } })
+    expectNoSecrets(res.text)
+  })
+
+  it('shows a disabled llm policy as llmPolicy and no llmRouting', async () => {
+    const body = JSON.parse((await call('admin', READ, { routerId: 'off' })).text)
+    expect(body).not.toHaveProperty('llmRouting')
+    expect(body.llmPolicy).toMatchObject({ enabled: false, fallbackModelIds: [] })
+  })
+
+  it('the read is neither listed nor callable without router:read', async () => {
+    expect(await listed('blind')).not.toContain(READ)
+    expect((await call('blind', READ, { routerId: 'smart' })).text).toContain('router:read')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'smart', model: 'x/y' })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+
+  it.each(['admin-write', 'operator-write'])('%s with router:write sets model, reserves and timeout on the policy and audits', async (name) => {
+    expect(await listed(name)).toContain(SET)
+    const res = await call(name, SET, { routerId: 'smart', model: 'new/main', fallbackModelIds: ['a/1', 'b/2', 'a/1'], timeoutMs: 4000 })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'smart', enabled: true, model: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000, source: 'policy' })
+    expect(llmOf('smart')).toEqual({ routingModelId: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000 })
+    // The router default and the other policies stay as they were.
+    expect(stored('smart')).toMatchObject({ routingModelId: 'openai/gpt-4o-mini', fallbackRoutingModelIds: ['old/reserve'], policies: [{ type: 'cheapest' }, { type: 'llm' }] })
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('keeps what is not given, clears the reserves with [] and the timeout with null, and never switches the policy on', async () => {
+    await call('admin-write', SET, { routerId: 'off', model: 'm/1', timeoutMs: 2000 })
+    await call('admin-write', SET, { routerId: 'off', fallbackModelIds: [] })
+    expect(llmOf('off')).toEqual({ routingModelId: 'm/1', timeoutMs: 2000, fallbackModelIds: [] })
+    await call('admin-write', SET, { routerId: 'off', timeoutMs: null })
+    expect(llmOf('off')).toEqual({ routingModelId: 'm/1', fallbackModelIds: [] })
+    expect((stored('off').policies as Array<{ enabled: boolean }>)[0]!.enabled).toBe(false)
+  })
+
+  it.each([
+    [{ routerId: 'smart' }, 'Nothing was changed'],
+    [{ routerId: 'smart', model: '' }, 'model'],
+    [{ routerId: 'smart', fallbackModelIds: 'x' }, 'fallbackModelIds'],
+    [{ routerId: 'smart', timeoutMs: 100 }, 'between 500 and 120000'],
+    [{ routerId: 'support', model: 'x/y' }, 'no llm routing policy'],
+    [{ routerId: 'bound', model: 'x/y' }, 'routing profile balanced'],
+    [{ routerId: 'ghost', model: 'x/y' }, 'not accessible'],
+    [{ routerId: 'smart', model: 'unknown/model' }, 'not in the model registry'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
 describe('list_requests and get_request (ROUT-1097)', () => {
   const iso = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 1, h, m)).toISOString()
   const TRACE = [

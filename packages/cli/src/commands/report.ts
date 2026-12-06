@@ -188,7 +188,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
   });
   for (const e of events) {
     const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
-    const detail = e.clientAborted ? [base, 'client disconnected'].filter(Boolean).join(' · ') : base;
+    const reserve = e.routingReserve ? `reserve ${e.routingReserve}` : '';
+    const detail = [base, reserve, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,

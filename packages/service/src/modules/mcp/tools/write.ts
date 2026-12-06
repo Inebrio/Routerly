@@ -4,6 +4,7 @@ import type { ProviderConnection, RouterConfig, RouterToken } from '@routerly/sh
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
+import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
@@ -364,5 +365,64 @@ export const setRouterCacheSettingsTool: McpToolEntry = {
     if (res.status >= 400) return apiResult(res)
     const saved = res.body as RouterConfig
     return jsonResult({ routerId: saved.id, inhibitCacheRewrites: saved.inhibitCacheRewrites, inhibitCostlierModels: saved.inhibitCostlierModels })
+  },
+}
+
+/**
+ * set_routing_models (ROUT-1119): model, reserves and time budget of the router's own `llm` routing policy through
+ * PUT /api/routers/:id, so validation, permission and audit are the route's. It never creates or switches on a policy.
+ */
+export const setRoutingModelsTool: McpToolEntry = {
+  name: 'set_routing_models',
+  description:
+    "Set the model, the reserve models and the time budget of the llm routing policy of a router: model (the main routing model), fallbackModelIds (reserves tried in order when the main one fails, times out or answers nothing usable; [] clears them), timeoutMs (the whole budget of the policy, 500-120000; null clears it). A value not given is kept. Works on the llm policy the router already has, on or off: it does not create or switch on a policy. Refused when the router is linked to a routing profile (the profile's policies apply; edit the profile) or has no llm policy. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      model: { type: 'string' },
+      fallbackModelIds: { type: 'array', items: { type: 'string' } },
+      timeoutMs: { type: ['integer', 'null'] },
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, model, fallbackModelIds, timeoutMs } = (input ?? {}) as {
+      routerId?: string; model?: unknown; fallbackModelIds?: unknown; timeoutMs?: unknown
+    }
+    if (model === undefined && fallbackModelIds === undefined && timeoutMs === undefined) {
+      return errorResult('Give model, fallbackModelIds and/or timeoutMs. Nothing was changed.')
+    }
+    if (model !== undefined && (typeof model !== 'string' || model === '')) return errorResult('model must be a non-empty string')
+    if (fallbackModelIds !== undefined && (!Array.isArray(fallbackModelIds) || fallbackModelIds.some((id) => typeof id !== 'string' || id === ''))) {
+      return errorResult('fallbackModelIds must be a list of model ids')
+    }
+    if (timeoutMs !== undefined && timeoutMs !== null
+      && (!Number.isInteger(timeoutMs) || (timeoutMs as number) < LLM_ROUTING_TIMEOUT_MIN_MS || (timeoutMs as number) > LLM_ROUTING_TIMEOUT_MAX_MS)) {
+      return errorResult(`timeoutMs must be an integer between ${LLM_ROUTING_TIMEOUT_MIN_MS} and ${LLM_ROUTING_TIMEOUT_MAX_MS}, or null`)
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const router = resolved.router
+    const profileId = router.routingProfileId ?? router.profileId
+    if (profileId) return errorResult(`The router is linked to routing profile ${profileId}: its policies apply, not the router's. Edit the profile. Nothing was changed.`)
+    const policies = [...(router.policies ?? [])]
+    const index = policies.findIndex((p) => p.type === 'llm')
+    if (index === -1) return errorResult('The router has no llm routing policy, and this tool does not add one. Nothing was changed.')
+    const policy = policies[index]!
+    const config: Record<string, unknown> = { ...(policy.config as Record<string, unknown> | undefined) }
+    if (model !== undefined) config.routingModelId = model
+    if (fallbackModelIds !== undefined) config.fallbackModelIds = [...new Set(fallbackModelIds as string[])]
+    if (timeoutMs === null) delete config.timeoutMs
+    else if (timeoutMs !== undefined) config.timeoutMs = timeoutMs
+    policies[index] = { ...policy, config } as typeof policy
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies } })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as RouterConfig
+    const llm = llmRoutingModels((saved.policies ?? []).find((p) => p.type === 'llm')?.config, saved)
+    return jsonResult({ routerId: saved.id, enabled: policy.enabled, model: llm.model, fallbackModelIds: llm.fallbackModelIds, timeoutMs: llm.timeoutMs, source: llm.source })
   },
 }

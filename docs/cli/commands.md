@@ -839,11 +839,11 @@ routerly router remove <router>
 routerly router routing show <router> [--json]
 ```
 
-Display the routing configuration (auto-routing flag, routing model, fallback models, ranking algorithm, and policy stack). Everything about the policies and profiles comes from the service (`effectiveRouting` in `GET /api/routers`), so it is the same for every role and never needs `profiles:read`.
+Display the routing configuration (auto-routing flag, routing model, reserve models and time budget of the `llm` policy, ranking algorithm, and policy stack). Everything about the policies and profiles comes from the service (`effectiveRouting` in `GET /api/routers`), so it is the same for every role and never needs `profiles:read`.
 
 - `Routing profile:` and `Optimizer profile:` (label, id, version) appear when the router is bound to one; a bound profile that no longer exists is shown with `(not found: the default applies)`.
 - The policy table is the one actually applied, headed `Policies from the routing profile` or `Policies from the router` (the router's own, or the default when it has none). Settings are shown as `key=value` with the stored setting names (the keys of `config` in `--json` and in the API, e.g. `circuitBreaker=0.5`), the same rendering as `routerly profiles show` and as the call configuration (`effort=override`); the dashboard shows the same settings with translated labels.
-- The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. The routing model and fallback models always come from the router.
+- The ranking algorithm is the effective one: `(profile <label>)` when a profile supplies it, otherwise `(router)`. `Routing model`, `Reserve models` and `Routing timeout` are what the `llm` routing policy really asks (`effectiveRouting.llmRouting`), with where the model comes from: `from the llm policy` or `from the router default`. When the `llm` policy is off the lines show what it holds, marked `llm policy not running`.
 
 `--json` prints `{ routerId, routingProfileId, routingProfile?, rankingAlgorithm, rankingDecision? (with `decision-model`), rankingSource, policies, effectiveRouting }`, where `rankingSource` is `router` or `profile` and `effectiveRouting` is the object returned by the API (see [Management API](../api/management.md)). Fields only grew: none was removed.
 
@@ -855,14 +855,17 @@ routerly router routing update <router> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--routing-model <id>` | Model ID used for LLM-based routing decisions (must be in the model registry, otherwise the service answers 400) |
-| `--fallback-models <ids>` | Comma-separated fallback routing model IDs |
+| `--routing-model <id>` | Main model of the `llm` routing policy (must be in the model registry, otherwise the service answers 400) |
+| `--fallback-models <ids>` | Comma-separated reserve routing models, tried in order when the main one gives no usable answer (empty string clears) |
+| `--routing-timeout-ms <ms>` | Time budget of the whole `llm` policy, 500-120000, or `none` to clear; needs an `llm` policy on the router |
 | `--auto-routing` / `--no-auto-routing` | Enable or disable auto-routing |
 | `--ranking-algorithm <id>` | Ranking algorithm: how policy results become the candidate order: `default` or `decision-model`; any other value is rejected with exit code 1 |
 | `--ranking-model <id>` | Decision model used by `--ranking-algorithm decision-model` |
 | `--ranking-fallback-models <ids>` | Comma-separated reserve decision models, tried in order |
 | `--ranking-timeout-ms <ms>` | Time budget of the whole ranking decision (default 8000) |
 | `--ranking-min-confidence <0..1>` | Mean confidence below which the default algorithm ranks instead (default 0.5); outside 0..1 exits 1 without writing |
+
+`--routing-model`, `--fallback-models` and `--routing-timeout-ms` write the `config` of the router's own `llm` policy (on or off), the place the policy reads first; they never add or switch on a policy. A router without an `llm` policy gets the router default updated instead (the policy uses it once added) and the command says so on stderr; `--routing-timeout-ms` is refused there. Permission: `router:write`, same as the rest of `routing update`; a role without it gets the API's 403.
 
 If the router is bound to a routing profile, the profile's algorithm applies; the command still saves the router's value and prints `warning: router uses profile "<label>"; its ranking algorithm applies` to stderr.
 

@@ -8,6 +8,7 @@ import { ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RA
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
+import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
@@ -295,9 +296,7 @@ Examples:
         }
         console.log(chalk.bold(`\nRouting — ${router.name}`));
         console.log(chalk.gray(`  Auto-routing:    `) + (router.autoRouting ? chalk.green('enabled') : chalk.yellow('disabled')));
-        console.log(chalk.gray(`  Routing model:   `) + (router.routingModelId ?? chalk.gray('(not set)')));
-        const fallbacks = router.fallbackRoutingModelIds ?? [];
-        console.log(chalk.gray(`  Fallback models: `) + (fallbacks.length ? fallbacks.join(', ') : chalk.gray('(none)')));
+        for (const line of llmRoutingLines(router, eff)) console.log(line);
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
         if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
@@ -333,25 +332,26 @@ Examples:
   # Let a decision model arbitrate between the policy results (reserves are optional)
   routerly router routing update my-api --ranking-algorithm decision-model --ranking-model jev --ranking-fallback-models jev-backup
 `)
-    .option('--routing-model <id>', 'Model ID to use for routing decisions')
-    .option('--fallback-models <ids>', 'Comma-separated fallback routing model IDs')
+    .option('--routing-model <id>', 'Model the llm routing policy asks (the policy\'s own setting when the router has one, else the router default)')
+    .option('--fallback-models <ids>', 'Comma-separated reserve routing models, tried in order (empty string clears)')
+    .option('--routing-timeout-ms <ms>', 'Time budget of the llm routing policy, 500-120000 (or "none" to clear); needs an llm policy on the router')
     .option('--auto-routing', 'Enable auto-routing')
     .option('--no-auto-routing', 'Disable auto-routing')
     .addOption(new Option('--ranking-algorithm <id>', 'Ranking algorithm: how policy results become the candidate order').choices(RANKING_ALGORITHMS))
-    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; autoRouting?: boolean; rankingAlgorithm?: string } & RankingDecisionOpts) => {
+    .action(async (nameOrId: string, opts: { routingModel?: string; fallbackModels?: string; routingTimeoutMs?: string; autoRouting?: boolean; rankingAlgorithm?: string } & RankingDecisionOpts) => {
       try {
         const router = await resolveRouter(nameOrId);
         const rankingDecision = rankingDecisionBody(opts, router.rankingDecision);
+        const llm = applyLlmRoutingOptions(router, opts);
+        for (const line of llm.notes) console.error(chalk.yellow(line));
         const body: Record<string, unknown> = {
           name: router.name,
           models: router.models,
           timeoutMs: router.timeoutMs,
-          policies: router.policies,
+          policies: llm.policies,
           autoRouting: opts.autoRouting !== undefined ? opts.autoRouting : router.autoRouting,
-          routingModelId: opts.routingModel ?? router.routingModelId,
-          fallbackRoutingModelIds: opts.fallbackModels
-            ? opts.fallbackModels.split(',').map(s => s.trim()).filter(Boolean)
-            : router.fallbackRoutingModelIds,
+          routingModelId: llm.routingModelId,
+          fallbackRoutingModelIds: llm.fallbackRoutingModelIds,
           ...(opts.rankingAlgorithm !== undefined ? { rankingAlgorithm: opts.rankingAlgorithm } : {}),
           ...(rankingDecision !== undefined ? { rankingDecision } : {}),
         };

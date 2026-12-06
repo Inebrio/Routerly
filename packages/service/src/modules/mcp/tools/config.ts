@@ -1,6 +1,7 @@
 import type { LegacyRouterSwitches, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
+import { llmRoutingModels } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 
@@ -122,5 +123,39 @@ export const getRouterCacheSettingsTool: McpToolEntry = {
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
     return apiResult(await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}/cache-settings`))
+  },
+}
+
+/**
+ * get_router_routing (ROUT-1119): what the routing of a router really applies, with the models and time budget of the
+ * `llm` policy and where each comes from. Same answer as `router routing show --json` (GET /api/routers/:id).
+ */
+export const getRouterRoutingTool: McpToolEntry = {
+  name: 'get_router_routing',
+  description:
+    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const res = await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`)
+    if (res.status >= 400) return apiResult(res)
+    const router = res.body as RouterConfig
+    const eff = router.effectiveRouting
+    const own = (router.policies ?? []).find((p) => p.type === 'llm')
+    const llmPolicy = own && !eff?.llmRouting ? { enabled: own.enabled, ...llmRoutingModels(own.config, router) } : undefined
+    return jsonResult({
+      routerId: router.id,
+      routingProfile: eff?.routingProfile ?? null,
+      policiesSource: eff?.policiesSource,
+      rankingAlgorithm: eff?.rankingAlgorithm,
+      policies: eff?.policies,
+      ...(eff?.llmRouting ? { llmRouting: eff.llmRouting } : {}),
+      ...(llmPolicy ? { llmPolicy } : {}),
+    })
   },
 }
