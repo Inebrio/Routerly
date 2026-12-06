@@ -32,6 +32,11 @@ export interface CompactorConfig {
   targetPercent?: number;
   /** Model used by `llm-summary`. Required, and must exist in the config models, only when that policy is enabled. */
   summaryModelId?: string;
+  /**
+   * Ordered reserve models for `llm-summary` (ROUT-1042), tried in order when `summaryModelId`
+   * fails (error, timeout, empty summary). Absent or empty: the summary model alone, as before.
+   */
+  summaryFallbackModelIds?: string[];
   /** Ordered, no duplicate ids. List order = execution order. */
   policies: CompactorPolicyStep[];
 }

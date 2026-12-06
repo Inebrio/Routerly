@@ -88,82 +88,122 @@ function splice(messages: Message[], start: number, end: number, summary: string
  * to the budget like a routing or judge call. A cached summary (same conversation, same covered
  * messages) costs nothing and writes no record; when it no longer fits, only the messages after it
  * are summarized, on top of it. Any error throws: the processor reports the step `failed` and moves on.
+ *
+ * Fallbacks (ROUT-1042): same logic as every model function (ROUT-865) — the summary model first,
+ * then `summaryFallbackModelIds` in order, each attempt with its own timeout inside one overall
+ * budget, so a failing model never blocks the request for minutes. The summary is cached per model
+ * (the cache key carries the model id, ROUT-1069): a reserve's summary is reused under its own key.
+ * The trace names the model that produced the summary (`report.summary.modelId`); every attempt
+ * abandoned for the next one emits `compactor:summary-fallback` with its reason.
  */
 export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, report }) => {
-  const modelId = ctx.router.compactor?.summaryModelId
+  const compactor = ctx.router.compactor
+  const modelId = compactor?.summaryModelId
   if (!modelId) throw new Error('summary-model-not-configured')
-  const stat = (costUsd: number, cached: boolean, inputTokens = 0, outputTokens = 0): void => {
+  const ids = [modelId, ...(compactor?.summaryFallbackModelIds ?? [])]
+  const stat = (producer: string, costUsd: number, cached: boolean, inputTokens = 0, outputTokens = 0): void => {
     if (report) {
       report.cached = cached
-      report.summary = { modelId, costUsd, cached, inputTokens, outputTokens }
+      report.summary = { modelId: producer, costUsd, cached, inputTokens, outputTokens }
     }
+  }
+  const failures: { id: string; reason: string }[] = []
+  const giveUp = (id: string, reason: string, last: boolean): void => {
+    failures.push({ id, reason })
+    // The trace is for the operator watching the fallback move on: a single model failing is the step's own reason.
+    if (!last) ctx.emit?.({ panel: 'request', message: 'compactor:summary-fallback', details: { modelId: id, reason } })
   }
 
   // Hash the pristine messages when an earlier policy only rewrote content in place (same positions): the same conversation then hits across turns.
   const pristine = ctx.compactorSnapshot?.messages
   const hashBase = pristine && pristine.length === messages.length ? pristine : messages
-  const key = summaryCacheKey(ctx.routerId, ctx.token?.id, ctx.conversationId, modelId, hashBase)
-  const cached = getSummary(key)
-  const reusable: SummaryEntry | undefined =
-    cached && cached.end <= messages.length && hashMessages(hashBase.slice(cached.start, cached.end)) === cached.hash ? cached : undefined
-  const reused = reusable ? splice(messages, reusable.start, reusable.end, reusable.summary) : undefined
   const span = pickSpan(messages, Math.max(1, keep ?? DEFAULT_KEEP))
-  if (reused && (tokensOf(reused) <= budget || !span || span.end <= reusable!.end)) {
-    stat(0, true)
-    return reused
+  // The reserves share one overall budget (two per-attempt timeouts): the request waits for a summary that fails open, not for every model in turn.
+  const deadline = Date.now() + SUMMARY_TIMEOUT_MS * 2
+
+  for (let i = 0; i < ids.length; i++) {
+    const candidateId = ids[i]!
+    const left = deadline - Date.now()
+    if (left <= 0) break
+    const last = i === ids.length - 1
+    const key = summaryCacheKey(ctx.routerId, ctx.token?.id, ctx.conversationId, candidateId, hashBase)
+    const cached = getSummary(key)
+    const reusable: SummaryEntry | undefined =
+      cached && cached.end <= messages.length && hashMessages(hashBase.slice(cached.start, cached.end)) === cached.hash ? cached : undefined
+    const reused = reusable ? splice(messages, reusable.start, reusable.end, reusable.summary) : undefined
+    if (reused && (tokensOf(reused) <= budget || !span || span.end <= reusable!.end)) {
+      stat(candidateId, 0, true)
+      return reused
+    }
+    if (!span) return messages
+
+    // Rolling: when the cached summary starts where this one does, only the messages after it go to the model.
+    const rolling = reusable && reusable.start === span.start && reusable.end < span.end ? reusable : undefined
+    const model = (await listEffectiveModels()).find((m) => m.id === candidateId)
+    if (!model) {
+      giveUp(candidateId, `summary-model-not-found:${candidateId}`, last)
+      continue
+    }
+    const body = messages.slice(rolling ? rolling.end : span.start, span.end).map(render).join('\n\n')
+    const input = `${rolling ? `Summary of the conversation so far:\n${rolling.summary}\n\nMessages after it:\n` : ''}${body}`
+    const cap = model.contextWindow ? Math.min(TRANSCRIPT_MAX_CHARS, model.contextWindow * 3) : TRANSCRIPT_MAX_CHARS
+    const transcript = input.length > cap ? `[earlier part omitted]\n${input.slice(input.length - cap)}` : input
+
+    const cctx: LLMCallContext = {
+      routerId: ctx.routerId,
+      router: ctx.router,
+      callType: 'compaction',
+      traceId: ctx.traceId,
+      log: ctx.log,
+      ...(ctx.token ? { token: ctx.token } : {}),
+      ...(ctx.emit ? { emit: ctx.emit } : {}),
+      ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
+      ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
+      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    }
+    const timeout = Math.min(SUMMARY_TIMEOUT_MS, left)
+    let timer: NodeJS.Timeout | undefined
+    let response: Awaited<ReturnType<typeof llmChat>>
+    try {
+      response = await Promise.race([
+        llmChat(
+          {
+            model: model.id,
+            messages: [
+              { role: 'system', content: SYSTEM_PROMPT },
+              { role: 'user', content: `<<<BEGIN_TRANSCRIPT>>>\n${transcript}\n<<<END_TRANSCRIPT>>>` },
+            ],
+            max_tokens: SUMMARY_MAX_TOKENS,
+          },
+          model,
+          cctx,
+        ),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('summary-timeout')), timeout)
+        }),
+      ]).finally(() => clearTimeout(timer))
+    } catch (err) {
+      giveUp(candidateId, err instanceof Error ? err.message : String(err), last)
+      continue
+    }
+
+    const inputTokens = response.usage?.prompt_tokens ?? 0
+    const outputTokens = response.usage?.completion_tokens ?? 0
+    const details = response.usage?.prompt_tokens_details as { cached_tokens?: number; cache_creation_tokens?: number } | undefined
+    // ponytail: a summary model without a tracked price reports 0 in the compactor stat (the usage record of the call itself is null); make the stat nullable if the report must tell them apart
+    stat(candidateId, calculateCost(inputTokens, outputTokens, model, details?.cached_tokens ?? 0, details?.cache_creation_tokens ?? 0) ?? 0, false, inputTokens, outputTokens)
+
+    const summary = response.choices?.[0]?.message?.content
+    if (typeof summary !== 'string' || !summary.trim()) {
+      giveUp(candidateId, 'empty-summary', last) // an empty summary is the model's failure (as in rewrite, ROUT-865): move on
+      continue
+    }
+    const out = splice(messages, span.start, span.end, summary.trim())
+    if (!out) throw new Error('no-valid-splice') // the messages' shape, not the model's: no other model can do better
+    putSummary(key, { start: span.start, end: span.end, hash: hashMessages(hashBase.slice(span.start, span.end)), summary: summary.trim() })
+    return out
   }
-  if (!span) return messages
 
-  // Rolling: when the cached summary starts where this one does, only the messages after it go to the model.
-  const rolling = reusable && reusable.start === span.start && reusable.end < span.end ? reusable : undefined
-  const body = messages.slice(rolling ? rolling.end : span.start, span.end).map(render).join('\n\n')
-  const input = `${rolling ? `Summary of the conversation so far:\n${rolling.summary}\n\nMessages after it:\n` : ''}${body}`
-  const model = (await listEffectiveModels()).find((m) => m.id === modelId)
-  if (!model) throw new Error(`summary-model-not-found:${modelId}`)
-  const cap = model.contextWindow ? Math.min(TRANSCRIPT_MAX_CHARS, model.contextWindow * 3) : TRANSCRIPT_MAX_CHARS
-  const transcript = input.length > cap ? `[earlier part omitted]\n${input.slice(input.length - cap)}` : input
-
-  const cctx: LLMCallContext = {
-    routerId: ctx.routerId,
-    router: ctx.router,
-    callType: 'compaction',
-    traceId: ctx.traceId,
-    log: ctx.log,
-    ...(ctx.token ? { token: ctx.token } : {}),
-    ...(ctx.emit ? { emit: ctx.emit } : {}),
-    ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
-    ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
-    ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-  }
-  let timer: NodeJS.Timeout | undefined
-  const response = await Promise.race([
-    llmChat(
-      {
-        model: model.id,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: `<<<BEGIN_TRANSCRIPT>>>\n${transcript}\n<<<END_TRANSCRIPT>>>` },
-        ],
-        max_tokens: SUMMARY_MAX_TOKENS,
-      },
-      model,
-      cctx,
-    ),
-    new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('summary-timeout')), SUMMARY_TIMEOUT_MS)
-    }),
-  ]).finally(() => clearTimeout(timer))
-
-  const inputTokens = response.usage?.prompt_tokens ?? 0
-  const outputTokens = response.usage?.completion_tokens ?? 0
-  const details = response.usage?.prompt_tokens_details as { cached_tokens?: number; cache_creation_tokens?: number } | undefined
-  // ponytail: a summary model without a tracked price reports 0 in the compactor stat (the usage record of the call itself is null); make the stat nullable if the report must tell them apart
-  stat(calculateCost(inputTokens, outputTokens, model, details?.cached_tokens ?? 0, details?.cache_creation_tokens ?? 0) ?? 0, false, inputTokens, outputTokens)
-
-  const summary = response.choices?.[0]?.message?.content
-  if (typeof summary !== 'string' || !summary.trim()) throw new Error('empty-summary')
-  const out = splice(messages, span.start, span.end, summary.trim())
-  if (!out) throw new Error('no-valid-splice')
-  putSummary(key, { start: span.start, end: span.end, hash: hashMessages(hashBase.slice(span.start, span.end)), summary: summary.trim() })
-  return out
+  if (failures.length === 1) throw new Error(failures[0]!.reason) // single model: the reason as before
+  throw new Error(`summary-failed: ${failures.map((f) => `${f.id}=${f.reason}`).join('; ')}`)
 }
