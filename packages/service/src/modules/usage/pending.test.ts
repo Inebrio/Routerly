@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('../config/loader.js', () => ({ appendUsageRecords: vi.fn().mockResolvedValue(undefined) }))
 const { getTraceMock } = vi.hoisted(() => ({ getTraceMock: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock }))
+vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock, getTraceAuxiliary: vi.fn(), isTraceOpen: vi.fn(() => true) }))
 
 import { deferRecord, flushTrace, resetPendingUsage } from './pending.js'
 import { appendUsageRecords } from '../config/loader.js'

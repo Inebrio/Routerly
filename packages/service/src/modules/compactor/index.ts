@@ -1,10 +1,19 @@
-import { activeCompactor, type CompactorCallStat, type CompactorConfig, type Message } from '@routerly/shared'
+import {
+  activeCompactor,
+  compactorTriggerTokens,
+  COMPACTOR_DEFAULT_TARGET_PERCENT,
+  modelHasPromptCache,
+  optimizerCacheMode,
+  type CompactorCallStat,
+  type CompactorConfig,
+  type Message,
+} from '@routerly/shared'
 import { defineModule, type Processor, type RouterlyModule } from '../../core/index.js'
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
 import { estimateInputTokens } from '../routing/request-content.js'
-import { DEFAULT_TARGET_PERCENT } from './preview.js'
+import { dropRestoredPrefix, restoreSentPrefix } from '../optimizers/cache-prefix.js'
 import { POLICIES } from './policies/index.js'
 import type { PolicyReport } from './policies/types.js'
 import { stripThinking } from './policies/thinking.js'
@@ -92,6 +101,11 @@ async function runPolicies(
  * Every attempt starts from the pristine request: the first rewrite clones `messages`
  * into ctx.compactorSnapshot and each later attempt restores it before evaluating.
  *
+ * Prompt cache (ROUT-1069): when the model of the attempt has one and the router inhibits cache
+ * rewrites, the prefix already sent is put back first, so an earlier compaction stays, and
+ * `always` / `over-threshold` wait until the request is close to the context limit. A compaction
+ * on a provider with prompt cache is a cache rewrite and is recorded as one.
+ *
  * Outcome, in order:
  *   compaction triggered -> ran the policies: compacted | target-missed (over target but
  *     within the window, or over the window with the check off) | over the window with the
@@ -112,19 +126,23 @@ export const compactorApply: Processor<ProxyContext> = {
 
     ctx.compactor = undefined
     if (ctx.compactorSnapshot) ctx.request.messages = structuredClone(ctx.compactorSnapshot.messages)
+    dropRestoredPrefix(ctx)
 
     // ROUT-926: a switched-off compactor (saved block, enabled false) acts as if the router had none.
     const cfg = activeCompactor(ctx.router.compactor)
     const modelId = attempt.model.id
     const contextWindow = attempt.model.contextWindow || undefined
-    const estimatedTokens = estimateInputTokens(ctx.request)
-    const target = contextWindow ? Math.floor((contextWindow * (cfg?.targetPercent ?? DEFAULT_TARGET_PERCENT)) / 100) : undefined
-
     const mode = cfg?.mode ?? 'never'
-    const trigger =
-      !!cfg && mode !== 'never' && Array.isArray(ctx.request.messages) && cfg.policies.some((p) => p.enabled) &&
-      (mode === 'always' ||
-        (contextWindow !== undefined && estimatedTokens > (mode === 'if-needed' ? contextWindow : target!)))
+    const canCompact = !!cfg && mode !== 'never' && Array.isArray(ctx.request.messages) && cfg.policies.some((p) => p.enabled)
+    const hasPromptCache = modelHasPromptCache(attempt.model)
+    const cacheMode = optimizerCacheMode(hasPromptCache, ctx.router.inhibitCacheRewrites)
+    const cacheProtected = cacheMode === 'protected'
+    const reusedMessages = canCompact && cacheProtected ? restoreSentPrefix(ctx) : undefined
+
+    const estimatedTokens = estimateInputTokens(ctx.request)
+    const target = contextWindow ? Math.floor((contextWindow * (cfg?.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT)) / 100) : undefined
+    const triggerTokens = canCompact ? compactorTriggerTokens(cfg, contextWindow, cacheProtected) : undefined
+    const trigger = triggerTokens !== undefined && estimatedTokens > triggerTokens
 
     let after = estimatedTokens
     let steps: StepStat[] = []
@@ -132,7 +150,7 @@ export const compactorApply: Processor<ProxyContext> = {
     let thinkingStripped = 0
     let summary: CompactorCallStat['summary']
     if (trigger) {
-      ;({ after, steps, applied, summary } = await runPolicies(ctx, cfg, estimatedTokens, target))
+      ;({ after, steps, applied, summary } = await runPolicies(ctx, cfg!, estimatedTokens, target))
       if (applied && (attempt.model.provider === 'anthropic' || attempt.model.provider === 'anthropic-oauth')) {
         const stripped = stripThinking(ctx.request.messages as Message[])
         ctx.request.messages = stripped.messages
@@ -171,6 +189,10 @@ export const compactorApply: Processor<ProxyContext> = {
       outcome = 'fits'
     } else ({ outcome, reason } = skip())
 
+    // A skipped attempt sends nothing: no provider cache is rewritten.
+    const cacheRewrite = applied && hasPromptCache && outcome !== 'skipped'
+    const promptCache = cacheMode === 'none' ? undefined : cacheMode
+
     if (trigger) {
       ctx.compactor = {
         modelId,
@@ -181,6 +203,8 @@ export const compactorApply: Processor<ProxyContext> = {
         outcome,
         steps,
         ...(summary ? { summary } : {}),
+        ...(promptCache ? { promptCache } : {}),
+        ...(cacheRewrite ? { cacheRewrite: true as const } : {}),
       }
     }
 
@@ -197,6 +221,10 @@ export const compactorApply: Processor<ProxyContext> = {
         ...(trigger ? { tokensBefore: estimatedTokens, tokensAfter: after } : {}),
         ...(thinkingStripped ? { thinkingStripped } : {}),
         ...(summary ? { summary } : {}),
+        ...(canCompact && promptCache ? { promptCache } : {}),
+        ...(cacheProtected && triggerTokens !== undefined ? { triggerTokens } : {}),
+        ...(reusedMessages ? { reusedMessages } : {}),
+        ...(cacheRewrite ? { cacheRewrite: true } : {}),
       },
     })
   },

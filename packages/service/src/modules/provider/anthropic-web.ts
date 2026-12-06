@@ -8,6 +8,7 @@ import type {
   StreamChunk,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { developerAsSystem } from './passthrough.js';
 import { decryptCredential } from '../../lib/crypto-cred.js';
 
@@ -208,6 +209,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
     convId: string,
     request: ChatCompletionRequest,
     model: ModelConfig,
+    signal?: AbortSignal,
   ): Promise<Response> {
     const upstreamModel = this.getUpstreamModelId(model);
     const messages = developerAsSystem(request.messages);
@@ -230,6 +232,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
           'Accept': 'text/event-stream',
         }),
         body: JSON.stringify(body),
+        ...(signal ? { signal } : {}),
       },
     );
 
@@ -251,6 +254,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const sessionKey = this.getSessionKey(model);
     const base = this.baseUrl(model);
@@ -262,7 +266,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
     let finalModel = this.getUpstreamModelId(model);
 
     try {
-      const response = await this.sendCompletion(sessionKey, base, orgId, convId, request, model);
+      const response = await this.sendCompletion(sessionKey, base, orgId, convId, request, model, opts?.signal);
       if (!response.body) throw new Error('anthropic-web: empty response body');
 
       for await (const chunk of this.parseSSE(response.body)) {

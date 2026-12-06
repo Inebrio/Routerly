@@ -150,6 +150,11 @@ describe('buildRecap', () => {
     })
   })
 
+  it('says when the last check rewrote a provider prompt cache (ROUT-1069)', () => {
+    const recap = buildRecap([e('request', 'compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 900, cacheRewrite: true })], 10)
+    expect(recap.details.compactor).toMatchObject({ cacheRewrite: true })
+  })
+
   it('falls back to the estimate when the check carries no before/after (nothing compacted)', () => {
     const recap = buildRecap([e('request', 'compactor:check', { outcome: 'fits', modelId: 'm', estimatedTokens: 300 })], 10)
     expect(recap.details.compactor).toMatchObject({ outcome: 'fits', tokensBefore: 300, tokensAfter: 300, savedTokens: 0, steps: 0 })

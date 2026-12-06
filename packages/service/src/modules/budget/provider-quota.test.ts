@@ -141,3 +141,32 @@ describe('quota source chain (header > declared > measured)', () => {
     expect(resolveQuotaWindow([provider, ...defaultQuotaSources()], {}, 'unified-5h', now)).toMatchObject({ origin: 'provider', stale: false })
   })
 })
+
+describe('quota of verbatim lanes and quotaReadSince (ROUT-1102)', () => {
+  afterEach(() => clearProviderQuota())
+
+  it('records the quota headers of a verbatim answer for its connection', async () => {
+    const { recordQuotaFromHeaders, getProviderQuota } = await import('./provider-quota.js')
+    const resetSec = Math.floor(Date.now() / 1000) + 3600
+    recordQuotaFromHeaders('conn-verbatim', new Headers({ 'anthropic-ratelimit-unified-5h-utilization': '0.4', 'anthropic-ratelimit-unified-5h-reset': String(resetSec) }))
+    expect(getProviderQuota('conn-verbatim').get('unified-5h')?.used).toBeCloseTo(40)
+  })
+
+  it('no connection or no quota header records nothing', async () => {
+    const { recordQuotaFromHeaders, getProviderQuota } = await import('./provider-quota.js')
+    recordQuotaFromHeaders(undefined, new Headers({ 'anthropic-ratelimit-unified-5h-utilization': '0.4' }))
+    recordQuotaFromHeaders('conn-none', new Headers({ 'content-type': 'application/json' }))
+    expect(getProviderQuota('conn-none').size).toBe(0)
+  })
+
+  it('quotaReadSince returns the windows read since the given instant, as ISO strings', async () => {
+    const { recordProviderQuota, quotaReadSince } = await import('./provider-quota.js')
+    const before = Date.now()
+    recordProviderQuota('conn-since', { 'anthropic-ratelimit-unified-7d-utilization': '0.5', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    const seen = quotaReadSince('conn-since', before)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]).toMatchObject({ window: 'unified-7d', unit: 'percent', used: 50, limit: 100 })
+    expect(new Date(seen[0]!.readAt).getTime()).toBeGreaterThanOrEqual(before)
+    expect(quotaReadSince('conn-since', Date.now() + 60_000)).toEqual([])
+  })
+})

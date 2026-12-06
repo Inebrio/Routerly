@@ -6,7 +6,7 @@ const fixture = [
   { routerId: 'p1', modelId: 'm2', outcome: 'blocked', timestamp: '2026-07-26T01:00:00.000Z' },
 ] as unknown as UsageRecord[]
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(async () => fixture) }))
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(async () => fixture), appendUsageRecords: vi.fn(async () => {}) }))
 
 describe('readUsageRecords', () => {
   it('returns exactly the records readConfig("usage") returns', async () => {
@@ -22,5 +22,28 @@ describe('readUsageRecords', () => {
     const records = await readUsageRecords()
     const successForP1 = records.filter((r) => r.routerId === 'p1' && r.outcome === 'success')
     expect(successForP1).toHaveLength(1)
+  })
+})
+
+describe('readUsageRecords with records not yet written', () => {
+  it('keeps them oldest first while an earlier one is still being written (ROUT-1069)', async () => {
+    const { readUsageRecords } = await import('./usageStore.js')
+    const { appendUsageRecords } = await import('../config/loader.js')
+    const { deferRecord, flushTrace, resetPendingUsage } = await import('./pending.js')
+    const held = (id: string, second: number) =>
+      ({ id, routerId: 'p2', timestamp: `2026-07-26T02:00:0${second}.000Z` }) as unknown as UsageRecord
+    let written!: () => void
+    vi.mocked(appendUsageRecords).mockReturnValueOnce(new Promise<void>((r) => (written = r)))
+    deferRecord('older', held('r1', 1))
+    const writing = flushTrace('older')
+    deferRecord('newer', held('r2', 2))
+    try {
+      const own = (await readUsageRecords()).filter((r) => r.routerId === 'p2')
+      expect(own.map((r) => r.id)).toEqual(['r1', 'r2'])
+    } finally {
+      written()
+      await writing
+      resetPendingUsage()
+    }
   })
 })

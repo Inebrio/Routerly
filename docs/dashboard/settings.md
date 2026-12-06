@@ -359,6 +359,8 @@ All push-type integrations (OpenTelemetry, Datadog, Grafana, InfluxDB, Webhook) 
 | `routerly_request_duration_p95_ms` | Gauge | router | 95th percentile latency per router |
 | `routerly_budget_used_ratio` | Gauge | router | Budget consumption ratio (0–1) per router |
 
+The Prometheus endpoint `/metrics` also serves `routerly_fallbacks_total` (Counter, router, model, quota): requests answered by a fallback model since the service started; `quota="true"` when the fallback is a subscription quota model. It restarts at zero with the service and is not sent by the push integrations.
+
 Each platform receives metrics in its native format:
 - **OpenTelemetry** — OTLP JSON or gRPC
 - **Datadog** — Datadog Series API v2

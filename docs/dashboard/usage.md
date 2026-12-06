@@ -63,10 +63,12 @@ change, not every two seconds.
 | **Token** | Filter to the traffic that came in on specific router tokens |
 | **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
+| **Accessory requests** | `All`, `Work only`, `Accessory only`, or one kind: see [Accessory requests](../concepts/routing.md#accessory-requests) |
 | **Status** | `All`, `Success`, `Blocked`, or `Error` -- `Blocked` shows only guardrail-blocked requests |
 | **Session ID** | Filter to requests from a specific session (from the `x-routerly-conversation-id` header). Lists the requests of one session; `routerly report sessions` lists the sessions themselves |
 | **End user** | Filter to requests of one end-user ID |
 | **Tag** | Filter by one tag as `key=value` (e.g., `environment=production`); same syntax as `routerly report usage --tag` |
+| **Model change** | `All`, or `Model changes only`: the calls that moved their conversation to another model while its context was cached (see [Model changes and the prompt cache](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)). The card **Model changes** counts them and their rewritten tokens (`n/a` when no change has a token count), says how many have none, and a click on it applies the filter |
 
 **Token** lists every token of the selected routers, or of all routers when no
 router is picked, and appears only when there is more than one to choose from.
@@ -79,6 +81,12 @@ contains, each with its call count next to it, and disappear entirely when there
 is nothing to choose: an instance serving only chat completions gets neither
 group. The counts are taken before those two filters are applied, so picking a
 value never changes the list you picked it from.
+
+**Accessory requests** appears when the window holds at least one accessory request, or while it is filtering.
+**Accessory only** and each kind carry their call count, taken before this filter is applied. In the list, a request
+of this sort carries a badge (for example **Accessory: Classifier**), its call page has an **Accessory request**
+field, and its trace opens with the kind and how it was recognised (request class header, or opening of the system
+prompt). Requests in progress are not listed while the filter is active.
 
 Filters are applied immediately and affect the summary cards, the savings block, the per-model breakdown table, and the request log simultaneously.
 
@@ -132,11 +140,24 @@ The standalone Timeline page was merged into the [Calls list](#calls). `/dashboa
 
 ---
 
+## Quota model consumption {#quota-consumption}
+
+Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router and token filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.
+
+- **Totals of the window**: **Calls**, **Tokens** (input, output and the part read from the prompt cache) and **Cache write**.
+- **Alerts**: one card per router with a [quota token alert](routers.md#general-tab): tokens of the current UTC hour, state (**Under threshold**, **Over threshold**, **Unknown**, **Off**) and threshold. The card opens the router's General tab.
+- **Chart**: input and output tokens per hour when the range drawn is two days or less, per day otherwise; at most the last 60 hours or days. It starts with the window, or with the first call you can see if that is later. An hour or day without quota calls is zero; where nothing could be measured the line has a gap.
+- **Table**: one row per hour, router and router token, newest first, ten rows per page. A router or token that has since been removed carries a **deleted** badge.
+
+What is not known is never shown as zero: a value with no measured call reads **n/a**, a partial one says how many calls it leaves out, and a window with only calls of deleted models or connections says that the consumption is unknown. A window with no quota call says so, without totals or chart. If the figures cannot be read, the section shows the error and no number.
+
+---
+
 ## Calls {#calls}
 
 **Calls** is the one list of what went through your routers, newest first. Each row is a client request: the routing call, guardrail and judge calls, every upstream attempt (fallbacks included), plus MCP tool calls and proxied routes that are not model calls. It needs `report:read`.
 
-Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed, duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** link on each event (the page of that call). Nothing needs to be opened to read the list; the page of the list is in the address (`?page=N`), so **Back** from a call returns to the same page.
+Each row shows the start time, router, outcome, number of attempts, a **Fallback** marker when more than one attempt was needed (**Quota fallback** instead when a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) the fallback moved to answered the request), duration and cost. The events of every request are always visible under its header: kind, model or tool name, outcome, duration and time to first token, tokens and cost, with a **Details** link on each event (the page of that call). Nothing needs to be opened to read the list; the page of the list is in the address (`?page=N`), so **Back** from a call returns to the same page.
 
 ### Live
 
@@ -145,13 +166,17 @@ While **Live** is on (the switch in the page header) the list follows the traffi
 - A request being served appears at once at the top, marked **In progress**, with the step it is at: routing, attempt *n* sent, attempt *n* answering, trying the next model, completing. Its cost and outcome are not known yet and show **—**; the elapsed time counts up.
 - Every step updates the row without reloading the page. When the request ends the row becomes a normal one with its outcome and cost.
 - Updates are grouped: a burst of steps produces one refresh per second at most, so a router handling many calls per second stays readable. The scroll position does not jump.
-- Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type or Tag filter.
+- Only the first page is live. On later pages, and with Live off, use **Refresh now**. The list does not show in-progress requests when an Outcome or Event kind filter is set (a request in progress has neither yet), nor with a Type, Accessory requests or Tag filter.
 
 ### Detail of one call
 
-The **Tokens and cost** section of a call lists input, **Cache read tokens**, **Cache write tokens**, **Input tokens not cached**, output, total and cost. A cache value the provider did not report reads `n/a`; a reported zero reads `0`.
+The **Tokens and cost** section of a call lists input, **Cache read tokens**, **Cache write tokens**, **Input tokens not cached**, output, total and cost. A cache value the provider did not report reads `n/a`; a reported zero reads `0`. Cache reads are the part of the input the provider read from its prompt cache (OpenAI `cached_tokens`, also when OpenAI served the call through `/v1/responses`, Anthropic cache reads), billed at the model's cache read price (`cachePerMillion`, the input price when none is set), so a call with a cache hit costs less than its input tokens alone suggest; cache writes are billed at the cache write price.
 
 **Details** on an event opens the page of that call (`/dashboard/usage/<record id>`): summary, identity, tokens and cost, performance, call settings and the trace log, one section after the other, all visible. Nothing in the page folds: every phase of the trace shows its entries, and prompts, model thinking, judge answers and injected text are shown in full in a block that scrolls when it is long. The values an event reported (provider, stream, token counts, prices per million, and so on) are listed with their labels, not as raw JSON. An entry published by an orchestrator's candidate shows a **Router** line with the candidate's name above it (ROUT-945); entries of the router that was called show none. **Back** returns to the list where you left it.
+
+Each time a model failed, the trace log has a **Fallback** box: the model that failed, what happened next, the [fallback strategy](../concepts/routing.md#fallback-strategies), the reason (an HTTP status or an error name) and, for a retry, its number and wait. A **Fallback onto a quota model** badge marks a move to a model that draws on a quota. When the reasoning mode of a model had to be turned off, a **Reasoning turned off** box names the model and says why ([reasoning compatibility](../reference/provider-compatibility.md#3-reasoning--thinking)). Both show on the page of a call, on a request in progress and in the Playground. CLI: `routerly report timeline <id>`. Reading them needs `report:read`.
+
+When a router left models out because they cost more than the model the client asked for, the trace log has a **No promotion** box: the requested model, the price ceiling, each model left out with its price and the models kept because their price is unknown ([No promotion beyond the requested model](../concepts/routing.md#no-promotion-beyond-the-requested-model)). CLI: `routerly report promotion-guard <usage-id>`. Reading it needs `report:read`.
 
 A request still in progress has **Details** too: it opens the request's own page (`/dashboard/usage/<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the page moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
@@ -164,9 +189,11 @@ A cost of **—** means the cost is unknown; it is never shown as zero. Events w
 | `error` / other | Red |
 | In progress | Amber, with the current step |
 
+A call that moved its conversation to another model shows a **Model change** mark on its row and, in its own page, a **Model change** section with the previous model, the cached context before, the tokens rewritten, the cost of the change and the reason. An unknown value reads `n/a`.
+
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
-The filters (Period, Router, Model, Token, Caller, Type, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
+The filters (Period, Router, Model, Token, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
 

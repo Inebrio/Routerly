@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { policyWord, traceWord } from '../utils/traceWords';
 import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
+import { AuxiliaryBadge } from './AuxiliaryBadge';
 import type { Router, UsageRecord } from '../api';
 import { tokenLabel } from '../utils/tokenLabel';
 import { TraceLog } from './TraceLog';
@@ -13,7 +15,7 @@ function Field({ label, value, mono = false }: { label: string; value: React.Rea
       <span style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
         {label}
       </span>
-      <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontFamily: mono ? 'monospace' : 'inherit', wordBreak: 'break-all' }}>
+      <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontFamily: mono ? 'monospace' : 'inherit', overflowWrap: 'anywhere' }}>
         {value}
       </span>
     </div>
@@ -70,6 +72,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           />
           {/* Records written before requestType existed were all chat calls. */}
           <Field label={t('usage.record.fields.requestType')} value={requestTypeLabel(record.requestType ?? 'chat')} />
+          {record.auxiliary && <Field label={t('usage.record.fields.auxiliary')} value={<AuxiliaryBadge kind={record.auxiliary} />} />}
         </div>
       </div>
 
@@ -158,6 +161,22 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
         )}
       </div>
 
+      {/* Model change: the conversation's cached context was on another model and was written again here (ROUT-1108) */}
+      {record.cacheSwitch && (
+        <div className="card" style={{ padding: 24 }} data-testid="cache-switch-block">
+          <h3 style={{ margin: '0 0 20px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            {t('usage.record.sections.cacheSwitch')}
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
+            <Field label={t('usage.record.cacheSwitch.from')} value={record.cacheSwitch.fromModel} mono />
+            <Field label={t('usage.record.cacheSwitch.context')} value={record.cacheSwitch.contextTokens.toLocaleString()} />
+            <Field label={t('usage.record.cacheSwitch.rewritten')} value={record.cacheSwitch.rewrittenTokens == null ? t('usage.record.cacheSwitch.unknown') : record.cacheSwitch.rewrittenTokens.toLocaleString()} />
+            <Field label={t('usage.record.cacheSwitch.cost')} value={record.cacheSwitch.cost == null ? t('usage.record.cacheSwitch.unknown') : `$${record.cacheSwitch.cost.toFixed(6)}`} />
+            <Field label={t('usage.record.cacheSwitch.reason')} value={t('usage.record.cacheSwitch.reasonModelChange')} />
+          </div>
+        </div>
+      )}
+
       {/* Compactor: what the router did to fit the request into the model window */}
       {record.compactor && (
         <div className="card" style={{ padding: 24 }} data-testid="compactor-block">
@@ -165,11 +184,17 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
             {t('usage.record.sections.compactor')}
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
-            <Field label={t('usage.record.compactor.outcome')} value={record.compactor.outcome} />
+            <Field label={t('usage.record.compactor.outcome')} value={traceWord(t, 'compactorOutcome', record.compactor.outcome)} />
             <Field label={t('usage.record.compactor.model')} value={record.compactor.modelId} mono />
             <Field label={t('usage.record.compactor.window')} value={record.compactor.contextWindow.toLocaleString()} />
             <Field label={t('usage.record.compactor.target')} value={record.compactor.target.toLocaleString()} />
             <Field label={t('usage.record.compactor.tokens')} value={`${record.compactor.tokensBefore.toLocaleString()} → ${record.compactor.tokensAfter.toLocaleString()}`} />
+            {record.compactor.promptCache && (
+              <Field label={t('common.trace.optimizerCache.title')} value={t(`common.trace.optimizerCache.mode.${record.compactor.promptCache}`)} />
+            )}
+            {record.compactor.cacheRewrite && (
+              <Field label={t('usage.record.compactor.cacheRewrite')} value={t('callConfig.trace.yes')} />
+            )}
             {record.compactor.summary && (
               <>
                 <Field label={t('usage.record.compactor.summaryModel')} value={record.compactor.summary.modelId} mono />
@@ -195,8 +220,8 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
                 <tbody>
                   {record.compactor.steps.map((s, i) => (
                     <tr key={`${s.id}-${i}`}>
-                      <td><span className="mono">{s.id}</span>{s.cached ? ` (${t('usage.record.compactor.summaryCached')})` : ''}</td>
-                      <td style={{ color: s.outcome === 'applied' ? 'var(--success)' : s.outcome === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>{s.outcome}</td>
+                      <td>{policyWord(t, s.id)}{s.cached ? ` (${t('usage.record.compactor.summaryCached')})` : ''}</td>
+                      <td style={{ color: s.outcome === 'applied' ? 'var(--success)' : s.outcome === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>{traceWord(t, 'compactorOutcome', s.outcome)}</td>
                       <td style={{ textAlign: 'right' }}>{s.tokensBefore.toLocaleString()} → {s.tokensAfter.toLocaleString()}</td>
                     </tr>
                   ))}

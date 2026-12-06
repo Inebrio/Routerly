@@ -217,6 +217,10 @@ describe('EVENT_OPTIONS and PERM_OPTIONS', () => {
     }
   });
 
+  it('labels the quota consumption event like its quota twins (ROUT-1062)', () => {
+    expect(getEventOptions(t).find(o => o.value === 'budget.quota_consumption_high')?.label).toBe('Budget – Quota consumption high');
+  });
+
   it('PERM_OPTIONS entries have value and label', () => {
     expect(getPermOptions(t).length).toBeGreaterThan(0);
     for (const opt of getPermOptions(t)) {

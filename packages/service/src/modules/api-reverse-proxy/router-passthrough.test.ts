@@ -9,7 +9,7 @@ vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn().mockResolvedVal
 import { readConfig } from '../config/loader.js';
 import { trackUsage } from '../usage/tracker.js';
 import { appendActivity } from '../usage/activity.js';
-import { routerPassthroughRoutes } from './router-passthrough.js';
+import { forwardPassthroughRaw, routerPassthroughRoutes } from './router-passthrough.js';
 import { traceModule } from '../trace/index.js';
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js';
 import { resetTraceStore } from '../trace/store.js';
@@ -349,6 +349,34 @@ describe('routerPassthroughRoutes', () => {
 });
 
 // ROUT-667: the slug lane never enters the pipeline, so it opens its own trace.
+describe('forwardPassthroughRaw onAccepted (ROUT-1069)', () => {
+  async function run(status: number): Promise<string[]> {
+    const order: string[] = [];
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(
+      new ReadableStream({ pull(c) { order.push('body'); c.enqueue(new TextEncoder().encode('{}')); c.close(); } }, { highWaterMark: 0 }),
+      { status, headers: { 'content-type': 'application/json' } },
+    )));
+    mockReadConfig.mockResolvedValue([] as never);
+    const app = Fastify({ logger: false });
+    app.post('/v1/messages', async (req, reply) => {
+      await forwardPassthroughRaw(plainRouter, '/v1/messages', 'POST', { 'x-api-key': 'k' },
+        Buffer.from('{"model":"claude","messages":[]}'), reply, req.log, undefined, undefined, () => order.push('accepted'));
+      return reply;
+    });
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{}' });
+    await app.close();
+    return order;
+  }
+
+  it('is called before the answer is relayed when the provider accepts', async () => {
+    expect(await run(200)).toEqual(['accepted', 'body']);
+  });
+
+  it('is not called when the provider refuses', async () => {
+    expect(await run(400)).not.toContain('accepted');
+  });
+});
+
 describe('routerPassthroughRoutes tracing', () => {
   const recapOf = (c: TraceCompletedEvent) => c.entries.find((e) => e.message === 'trace:recap')?.details;
 
@@ -367,6 +395,20 @@ describe('routerPassthroughRoutes tracing', () => {
     await app.ready();
     return { app, completed };
   }
+
+  it('recognises an accessory request on this lane, which skips the pipeline (ROUT-1110)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    ));
+    const { app, completed } = await tracedApp([plainRouter]);
+    await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json', 'x-claude-code-request-class': 'auxiliary' },
+      payload: '{"model":"gpt-4o","messages":[{"role":"user","content":"hi"}]}',
+    });
+    await app.close();
+    expect(completed[0]!.entries.find(e => e.message === 'request:auxiliary')?.details).toEqual({ kind: 'other', via: 'header' });
+  });
 
   it('emits a trace (request, upstream, recap) and links it to the usage record', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
@@ -488,5 +530,42 @@ describe('routerPassthroughRoutes privacy requirements', () => {
     });
     await app.close();
     expect(res.statusCode).toBe(200);
+  });
+});
+
+describe('routerPassthroughRoutes — requests with tools (ROUT-1128)', () => {
+  const withTools = '{"model":"gpt-4o","messages":[],"tools":[{"type":"function","function":{"name":"f"}}]}';
+
+  async function send(status: number, payload: string) {
+    const upstreamBody = JSON.stringify({ error: { message: 'tools are not supported', type: 'invalid_request_error' } });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response(upstreamBody, { status, headers: { 'content-type': 'application/json' } }),
+    ));
+    const app = await buildApp([plainRouter]);
+    const res = await app.inject({
+      method: 'POST', url: '/passthrough/my-openai/v1/chat/completions',
+      headers: { authorization: 'Bearer k', 'content-type': 'application/json' }, payload,
+    });
+    await app.close();
+    return { res, upstreamBody, record: mockTrackUsage.mock.calls[0]![0] };
+  }
+
+  it('marks the provider 400 on a request with tools and keeps the error body', async () => {
+    const { res, upstreamBody, record } = await send(400, withTools);
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toBe(upstreamBody);
+    expect(record).toMatchObject({ outcome: 'error', withTools: true, requestRejected: true });
+  });
+
+  it('keeps a 500 on a request with tools as a model fault', async () => {
+    const { record } = await send(500, withTools);
+    expect(record).toMatchObject({ outcome: 'error', withTools: true });
+    expect(record).not.toHaveProperty('requestRejected');
+  });
+
+  it('adds no flag to a request without tools', async () => {
+    const { record } = await send(400, '{"model":"gpt-4o","messages":[]}');
+    expect(record).not.toHaveProperty('withTools');
+    expect(record).not.toHaveProperty('requestRejected');
   });
 });

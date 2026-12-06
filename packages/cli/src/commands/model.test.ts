@@ -26,7 +26,7 @@ vi.mock('../store.js', () => ({
   }),
 }));
 
-import { makeModelCommand } from './model.js';
+import { makeModelCommand, parseCapabilitiesOpt } from './model.js';
 import { ApiError } from '../api.js';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -803,8 +803,8 @@ describe('routerly model --capabilities', () => {
     expect(mockApi.mock.calls.at(-1)![2]).not.toHaveProperty('capabilities');
   });
 
-  it('rejects unknown keys, non-boolean values and decision', async () => {
-    for (const bad of ['teleport', 'tools=maybe', 'decision']) {
+  it('rejects unknown keys and non-boolean values', async () => {
+    for (const bad of ['teleport', 'tools=maybe']) {
       mockApi.mockReset();
       const { err } = await run('add', '--id', 'x', '--provider', 'openai', '--capabilities', bad);
       expect(err.join(' ')).toContain('--capabilities');
@@ -1775,5 +1775,12 @@ describe('model test (ROUT-244, ROUT-862)', () => {
     mockApi.mockResolvedValue([]);
     const { out } = await run('show', 'typesafe/jev-latest');
     expect(out.join('\n')).toMatch(/Kind\s+decision model/);
+  });
+});
+
+describe('routerly model --capabilities decision (ROUT-1105)', () => {
+  it('declares a chat model as decision model and clears it with decision=false', () => {
+    expect(parseCapabilitiesOpt('decision')).toEqual({ decision: true });
+    expect(parseCapabilitiesOpt('json,decision=false')).toEqual({ json: true, decision: false });
   });
 });

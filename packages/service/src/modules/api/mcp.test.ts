@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { Permission } from '@routerly/shared'
 import { ServiceContainer, type Token } from '../../core/index.js'
@@ -12,6 +12,9 @@ import {
 } from '../../core/tokens.js'
 import { mcpModule } from '../mcp/index.js'
 import { mcpApiRoutes } from './mcp.js'
+import { readConfig } from '../config/loader.js'
+
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(async () => []), writeConfig: vi.fn(), updateConfig: vi.fn() }))
 
 // Mutable per-test dashUser the fake preHandler injects (mirrors the JWT preHandler
 // that populates req.dashUser inside apiRoutes in production).
@@ -81,5 +84,43 @@ describe('GET /api/me/mcp-tools', () => {
 
     expect(res.statusCode).toBe(200)
     expect(res.json()).toEqual([])
+  })
+})
+
+describe('GET /api/me/mcp-tools effective list of one token (ROUT-1093)', () => {
+  const all: Permission[] = ['router:read', 'router:write', 'token:write']
+  async function get(query: string, tokens: object[]) {
+    vi.mocked(readConfig).mockImplementation((async (key: string) =>
+      key === 'users' ? [{ id: 'u1', email: 'u@example.com', roleId: 'admin', accessTokens: tokens }] : []) as never)
+    currentPermissions = all
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: `/api/me/mcp-tools${query}` })
+    await app.close()
+    return res
+  }
+  const token = (over: object = {}) => ({ id: 't1', name: 'n', audience: 'mcp', ...over })
+  const names = (res: { json(): any }) => res.json().map((t: { name: string }) => t.name)
+
+  it('says which tokens can use each tool', async () => {
+    const body = (await get('', [])).json()
+    expect(body.find((t: any) => t.name === 'create_router_token').access).toBe('scoped-token')
+    expect(body.find((t: any) => t.name === 'get_router_config').access).toBe('every-token')
+  })
+
+  it('an unscoped token gets the reads, plus what it keeps from before the upgrade', async () => {
+    expect(names(await get('?tokenId=t1', [token()]))).not.toContain('create_router_token')
+    const legacy = names(await get('?tokenId=t1', [token({ legacyWriteTools: ['create_router_token'] })]))
+    expect(legacy).toContain('create_router_token')
+    expect(legacy).not.toContain('toggle_model')
+  })
+
+  it('a scoped token gets only what its scope opens', async () => {
+    expect(names(await get('?tokenId=t1', [token({ permissions: ['router:write'] })]))).toEqual(['toggle_model', 'reorder_router_models', 'set_router_quota_last_resort', 'set_router_quota_consumption_alert', 'set_router_cache_settings'])
+  })
+
+  it('404 for an unknown or non-MCP token, 422 for an expired one', async () => {
+    expect((await get('?tokenId=nope', [token()])).json().error).toBe('token_not_found')
+    expect((await get('?tokenId=t1', [token({ audience: 'api' })])).statusCode).toBe(404)
+    expect((await get('?tokenId=t1', [token({ expiresAt: '2000-01-01T00:00:00.000Z' })])).json().error).toBe('token_expired')
   })
 })

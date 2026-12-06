@@ -194,11 +194,13 @@ export class AnthropicAdapter implements ProviderAdapter {
     if (Array.isArray(params.tools) && params.tools.length) params.tools[params.tools.length - 1].cache_control = cc;
     if (typeof params.system === 'string' && params.system) params.system = [{ type: 'text', text: params.system, cache_control: cc }];
     else if (Array.isArray(params.system) && params.system.length) params.system[params.system.length - 1].cache_control = cc;
+    // Every text goes out as a block, not only the marked one: the marker moves on at the next turn,
+    // and the message that carried it must keep the same bytes (ROUT-1068).
+    for (const m of params.messages ?? []) {
+      if (typeof m.content === 'string' && m.content) m.content = [{ type: 'text', text: m.content }];
+    }
     const last = params.messages?.[params.messages.length - 1];
-    if (!last) return;
-    if (typeof last.content === 'string') {
-      if (last.content) last.content = [{ type: 'text', text: last.content, cache_control: cc }];
-    } else if (Array.isArray(last.content) && last.content.length) {
+    if (Array.isArray(last?.content) && last.content.length) {
       const block = last.content[last.content.length - 1];
       if (block.type !== 'thinking' && block.type !== 'redacted_thinking') block.cache_control = cc;
     }
@@ -309,7 +311,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyPromptCaching(params);
     this.finalizeParams(params);
 
-    const { data: response, response: raw } = await client.messages.create(params).withResponse();
+    const { data: response, response: raw } = await client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
 
     // Convert Anthropic response to OpenAI format

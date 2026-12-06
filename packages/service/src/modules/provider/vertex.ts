@@ -2,7 +2,7 @@ import { createSign } from 'node:crypto';
 import OpenAI from 'openai';
 import type { ModelConfig } from '@routerly/shared';
 import { OpenAIAdapter } from './openai.js';
-import { upstreamError } from './passthrough.js';
+import { upstreamError, type CallOptions } from './passthrough.js';
 import { unwrapGeminiError } from './gemini.js';
 
 // ── Google service-account JWT + token exchange ───────────────────────────────
@@ -95,12 +95,13 @@ export class VertexAdapter extends OpenAIAdapter {
   override async chatCompletion(
     request: import('@routerly/shared').ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<import('@routerly/shared').ChatCompletionResponse> {
     const client = await this.buildClient(model);
     const upstreamModel = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
     const { stream: _stream, input: _input, ...rest } = request as Record<string, unknown>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response = await (client as any).chat.completions.create({ ...rest, model: upstreamModel, stream: false });
+    const response = await (client as any).chat.completions.create({ ...rest, model: upstreamModel, stream: false }, opts?.signal ? { signal: opts.signal } : undefined);
     return response as import('@routerly/shared').ChatCompletionResponse;
   }
 

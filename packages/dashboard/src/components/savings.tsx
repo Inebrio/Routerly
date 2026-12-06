@@ -17,8 +17,8 @@ const savingsMetricLabel = (t: TFunction, m: SavingsMetric): string =>
   m === 'cost' ? t('common.savings.metricCost') : t('common.savings.metricTokens');
 
 /** Colours the token split keeps in step with the Tokens series of the chart. */
-const TOKEN_IN_COLOR = seriesColor(5);
-const TOKEN_OUT_COLOR = seriesColor(1);
+export const TOKEN_IN_COLOR = seriesColor(5);
+export const TOKEN_OUT_COLOR = seriesColor(1);
 
 /**
  * Axis ticks: a chart axis has no room for the eight decimals `formatCost` gives sub-cent
@@ -244,9 +244,11 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cache, unknownCalls = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cache, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
+  /** Cache reads shown in the caption when `cache` is not given (quota consumption section). */
+  cachedTokens?: number;
   /** Prompt-cache reads, writes and input outside the cache over the window (ROUT-1135); a null value was not measured. */
   cache?: CacheTotals;
   /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
@@ -261,6 +263,8 @@ export function TokensCard({ inputTokens, outputTokens, cache, unknownCalls = 0,
   const compactorTokens = savings?.compactor?.tokensSaved ?? 0;
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
+  // Nothing measured: no split of zeros under "n/a", only the reason.
+  const unmeasured = unknownCalls > 0 && inputTokens + outputTokens === 0;
   const cut = [
     optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
     compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
@@ -268,7 +272,7 @@ export function TokensCard({ inputTokens, outputTokens, cache, unknownCalls = 0,
   ].filter(Boolean).join(' · ');
   const measured = cache && (cache.cachedInputTokens !== null || cache.cacheCreationInputTokens !== null);
   const cacheValue = (n: number | null) => n === null ? t('usage.record.sections.tokensUnknown') : compactTokens(n);
-  const cacheText = cache && (measured || cache.unknownCacheCalls > 0)
+  const cacheText = !unmeasured && cache && (measured || cache.unknownCacheCalls > 0)
     ? [
       t('common.savings.cacheLine', { read: cacheValue(cache.cachedInputTokens), written: cacheValue(cache.cacheCreationInputTokens), uncached: cacheValue(cache.uncachedInputTokens) }),
       ...(cache.unknownCacheCalls > 0 ? [t('common.savings.cacheUnknown', { count: cache.unknownCacheCalls })] : []),
@@ -281,16 +285,19 @@ export function TokensCard({ inputTokens, outputTokens, cache, unknownCalls = 0,
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.tokens')}
-      value={unknownCalls > 0 && inputTokens + outputTokens === 0 ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
+      value={unmeasured ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
       extra={(inputTokens + outputTokens) > 0 && (
         <SplitBar segments={[
           { value: inputTokens, color: TOKEN_IN_COLOR, label: t('common.savings.in', { value: formatTokens(inputTokens) }) },
           { value: outputTokens, color: TOKEN_OUT_COLOR, label: t('common.savings.out', { value: formatTokens(outputTokens) }) },
         ]} />
       )}
-      sub={t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
+      sub={unmeasured ? cut
+        : !cache && cachedTokens > 0
+          ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
+          : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
       {...(cacheText ? { detail: cacheText } : {})}
-      {...(cut
+      {...(unmeasured ? {} : cut
         ? { sub2: cut }
         : anchor && anchor.tokenDelta > 0
           ? { sub2: t('common.savings.fewerThanAlways', { value: compactTokens(anchor.tokenDelta), model: shortModel(anchor.modelId) }) }
@@ -299,7 +306,7 @@ export function TokensCard({ inputTokens, outputTokens, cache, unknownCalls = 0,
   );
 }
 
-export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentColor, valueColor, to }: {
+export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentColor, valueColor, to, testId }: {
   icon?: React.ReactNode;
   label: string;
   value: React.ReactNode;
@@ -314,6 +321,7 @@ export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentC
   valueColor?: string;
   /** Section this number is explained in. The card becomes a link to it. */
   to?: string;
+  testId?: string;
 }) {
   /* v8 ignore next */
   const iconColor = accentColor || 'var(--accent)';
@@ -332,6 +340,6 @@ export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentC
   );
 
   return to
-    ? <Link to={to} className="stat-card" style={style}>{body}</Link>
-    : <div className="stat-card" style={style}>{body}</div>;
+    ? <Link to={to} className="stat-card" style={style} data-testid={testId}>{body}</Link>
+    : <div className="stat-card" style={style} data-testid={testId}>{body}</div>;
 }

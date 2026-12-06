@@ -21,7 +21,7 @@ const request: Processor<ProxyContext> = {
     if (ctx.result) return
     const guardrails = ctx.router.guardrails
     if (!guardrails) return
-    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}) }
+    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}), ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}) }
     let result: Awaited<ReturnType<typeof checkGuardrails>>
     try {
       result = await checkGuardrails(
@@ -88,7 +88,7 @@ const response: Processor<ProxyContext> = {
     if (ctx.result?.kind === 'block') return
     const guardrails = ctx.router.guardrails
     if (!guardrails) return
-    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}) }
+    const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}), ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}) }
     if (ctx.result?.kind === 'stream') {
       // Streaming: header already set by egress when the stream opened (unconditional,
       // block-or-not), no header call needed here. WRAP the (already-PII-wrapped)

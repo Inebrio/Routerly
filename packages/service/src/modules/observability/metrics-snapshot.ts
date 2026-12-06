@@ -2,6 +2,7 @@ import type { ModelConfig, RouterConfig, UsageRecord } from '@routerly/shared';
 import { readConfig } from '../../modules/config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../../modules/provider/list-effective.js';
 import { getLimitUsageSnapshot } from '../../modules/budget/budget.js';
+import { getFallbackCounts, type FallbackCount } from './fallback-counter.js';
 
 // ─── Prometheus text-format helpers ──────────────────────────────────────────
 
@@ -49,6 +50,8 @@ export interface Aggregates {
   tokens: Map<string, { labels: Record<string, string>; value: number }>;
   cost: Map<string, { labels: Record<string, string>; value: number }>;
   durations: Map<string, { labels: Record<string, string>; latencies: number[] }>;
+  /** Requests answered by a fallback model (ROUT-1063); `quota` is the string 'true' or 'false' as a label. */
+  fallbacks: Map<string, { labels: Record<string, string>; value: number }>;
 }
 
 export const DURATION_WINDOW = 100;
@@ -57,11 +60,13 @@ export function aggregate(
   usage: UsageRecord[],
   routerName: (id: string) => string,
   modelInfo: (id: string) => { model: string; provider: string },
+  fallbacks: FallbackCount[] = [],
 ): Aggregates {
   const requests = new Map<string, { labels: Record<string, string>; value: number }>();
   const tokens = new Map<string, { labels: Record<string, string>; value: number }>();
   const cost = new Map<string, { labels: Record<string, string>; value: number }>();
   const durations = new Map<string, { labels: Record<string, string>; latencies: number[] }>();
+  const fallbackRows = new Map<string, { labels: Record<string, string>; value: number }>();
 
   const bump = (
     map: Map<string, { labels: Record<string, string>; value: number }>,
@@ -95,7 +100,12 @@ export function aggregate(
     durations.set(dKey, d);
   }
 
-  return { requests, tokens, cost, durations };
+  for (const f of fallbacks) {
+    const labels = { router: routerName(f.routerId), model: f.fallbackModelId, quota: String(f.quota) };
+    fallbackRows.set(JSON.stringify(labels), { labels, value: f.value });
+  }
+
+  return { requests, tokens, cost, durations, fallbacks: fallbackRows };
 }
 
 // ─── Budget ratio ─────────────────────────────────────────────────────────────
@@ -137,7 +147,7 @@ export async function getMetricsSnapshot(): Promise<{
     return { model: id, provider: m?.provider ?? 'unknown' };
   };
 
-  const agg = aggregate(usage as UsageRecord[], routerName, modelInfo);
+  const agg = aggregate(usage as UsageRecord[], routerName, modelInfo, getFallbackCounts());
 
   return { agg, routerName, modelInfo, routers, models };
 }

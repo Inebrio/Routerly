@@ -164,3 +164,21 @@ describe('GET /v1/models/:model', () => {
     expect(res.statusCode).toBe(404)
   })
 })
+
+// ROUT-1074: Responses with previous_response_id is refused before the pipeline, so no routing decision
+// and no tool-loop memory entry is ever made for it (the client sends the full input list instead).
+describe('POST /v1/responses previous_response_id (ROUT-1074)', () => {
+  it('answers 400 with param previous_response_id, and routes nothing', async () => {
+    mockModels([testModel])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/responses',
+      payload: { model: 'proj-1', previous_response_id: 'resp_1', store: true, input: [{ type: 'function_call_output', call_id: 'c1', output: 'r' }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toMatchObject({ param: 'previous_response_id', type: 'invalid_request_error' })
+    expect(mockReadConfig).not.toHaveBeenCalled()
+  })
+})

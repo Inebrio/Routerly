@@ -3,9 +3,11 @@ import { Readable } from 'node:stream';
 import type { ModelConfig, RouterConfig } from '@routerly/shared';
 import { requestTypeFromPath } from '@routerly/shared';
 import { upstreamModelName } from '../provider/compat/normalize.js';
+import { matchesModelName } from '../provider/model-name.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { resolveRouterByToken, extractRouterToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
+import type { RequestToken } from '../auth/request-token.js';
 import { evaluatePrivacy, isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
 import { appendActivity } from '../usage/activity.js';
 import { turnTaskId } from '../routing/routingMemoryStore.js';
@@ -46,9 +48,7 @@ export function pickUpstreamModel(
       : undefined;
 
   if (wanted) {
-    const match = resolved.find(
-      (m) => m.id === wanted || m.upstreamModelId === wanted || m.id.endsWith(`/${wanted}`),
-    );
+    const match = resolved.find((m) => matchesModelName(m, wanted));
     if (match) return match;
   }
 
@@ -143,8 +143,8 @@ function trackPassthroughCall(
   status: number,
   latencyMs: number,
   outcome: 'success' | 'error',
-  errorMessage?: string,
-  tokenId?: string,
+  errorMessage: string | undefined,
+  token: RequestToken | undefined,
   taskId?: string,
 ): void {
   const requestType = requestTypeFromPath(path);
@@ -157,7 +157,7 @@ function trackPassthroughCall(
       status,
       routerId,
       ...(errorMessage !== undefined ? { errorMessage } : {}),
-      ...(tokenId ? { tokenId } : {}),
+      ...(token?.id ? { tokenId: token.id } : {}),
     }).catch(() => {}); // ponytail: activity logging never blocks the proxied response
     return;
   }
@@ -170,7 +170,7 @@ function trackPassthroughCall(
     outcome,
     requestType,
     ...(errorMessage !== undefined ? { errorMessage } : {}),
-    ...(tokenId ? { tokenId } : {}),
+    token,
     ...(taskId ? { taskId } : {}),
   }).catch(() => {}); // ponytail: usage tracking never blocks the proxied response
 }
@@ -207,7 +207,7 @@ export async function passthroughHandler(
   // Authenticate. The auth preHandler usually resolves request.router already;
   // resolve here too as a safeguard for the not-found lifecycle.
   let router = request.router;
-  let tokenId = request.token?.id;
+  let callerToken: RequestToken | undefined = request.token;
   if (!router) {
     const incomingToken = extractRouterToken(request.headers);
     if (!incomingToken) {
@@ -221,7 +221,7 @@ export async function passthroughHandler(
       return reply.code(401).send({ error: 'unauthorized', message: 'Invalid router token.' });
     }
     router = resolved.router;
-    tokenId = resolved.token.id;
+    callerToken = resolved.token;
   }
 
   // execution: only route to models on enabled connections
@@ -256,7 +256,7 @@ export async function passthroughHandler(
     else body = JSON.stringify(outgoing);
   }
 
-  const taskId = turnTaskId(router.id, tokenId, request.body);
+  const taskId = turnTaskId(router.id, callerToken?.id, request.body);
   const startedAt = Date.now();
   let upstream: Response;
   try {
@@ -268,7 +268,7 @@ export async function passthroughHandler(
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'pass-through upstream error');
     trackPassthroughCall(router.id, model, method, path, 502, Date.now() - startedAt, 'error',
-      err instanceof Error ? err.message : 'upstream request failed', tokenId, taskId);
+      err instanceof Error ? err.message : 'upstream request failed', callerToken, taskId);
     return reply.code(502).send({
       error: 'upstream_error',
       message: err instanceof Error ? err.message : 'upstream request failed',
@@ -299,7 +299,7 @@ export async function passthroughHandler(
   trackPassthroughCall(router.id, model, method, path, upstream.status, Date.now() - startedAt,
     upstream.status < 400 ? 'success' : 'error',
     upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`,
-    tokenId, taskId);
+    callerToken, taskId);
 
   reply.code(upstream.status);
   if (upstream.body) {

@@ -126,7 +126,7 @@ describe('verbatim Anthropic lanes', () => {
     const app = Fastify({ logger: false })
     app.post('/v1/messages', async (req, reply) => {
       ;(req as unknown as { router: unknown }).router = { id: 'r1' }
-      return lane(req, reply, m, undefined, false, undefined, undefined, { traceId: 'none', taskId: 'task-2' })
+      return lane(req, reply, m, { attribution: { routerId: 'r1', token: undefined, taskId: 'task-2' }, trace: { traceId: 'none' } })
     })
     const res = await app.inject({ method: 'POST', url: '/v1/messages', payload: { model: 'x', max_tokens: 10, stream, messages: [{ role: 'user', content: 'hi' }] } })
     expect(res.statusCode).toBe(200)
@@ -153,9 +153,9 @@ describe('verbatim Anthropic lanes', () => {
 
 describe('openai-oauth (Codex backend)', () => {
   it('saves the cached reads, prices them and keeps them in the collapsed answer', async () => {
-    const m = model('openai-oauth', 'gpt-codex', { authFilePath: authFile })
+    const m = model('openai-oauth', 'gpt-cache', { authFilePath: authFile })
     const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as never
-    const res = await chunksToChatResponse(streamOpenAIOAuthChunks({ messages: [{ role: 'user', content: 'hi' }] }, m, log, { traceId: 'none', routerId: 'r1', taskId: 'task-3' }), m.id)
+    const res = await chunksToChatResponse(streamOpenAIOAuthChunks({ messages: [{ role: 'user', content: 'hi' }] }, m, log, { traceId: 'none', attribution: { routerId: 'r1', token: undefined, taskId: 'task-3' } }), m.id)
     expect(res.usage?.prompt_tokens_details?.cached_tokens).toBe(600)
     await vi.waitFor(() => expect(stored).toHaveLength(1))
     expect(stored[0]).toMatchObject({ inputTokens: 1000, cachedInputTokens: 600, taskId: 'task-3' })
