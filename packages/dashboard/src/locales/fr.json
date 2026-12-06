@@ -3962,6 +3962,20 @@
         "refusal": "Refusé",
         "stop_sequence": "Séquence d'arrêt atteinte"
       }
+    },
+    "breakdown": {
+      "label": "Classement par",
+      "by": {
+        "model": "Modèle",
+        "token": "Jeton",
+        "router": "Routeur"
+      },
+      "compare": "Comparer avec la période précédente",
+      "compareNeedsWindow": "Choisissez une période avec une date de début pour comparer.",
+      "previousEmpty": "Aucun appel dans la période précédente : les variations sont affichées n/d.",
+      "loadFailed": "Le classement n'a pas pu être lu ({{error}}) : les valeurs sont inconnues.",
+      "empty": "Aucun appel dans cette période.",
+      "tokenRemoved": "Token supprimé"
     }
   },
   "timeline": {

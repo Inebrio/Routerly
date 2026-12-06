@@ -3962,6 +3962,20 @@
         "refusal": "Geweigerd",
         "stop_sequence": "Stopreeks bereikt"
       }
+    },
+    "breakdown": {
+      "label": "Ranglijst per",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Vergelijken met de vorige periode",
+      "compareNeedsWindow": "Kies een periode met een startdatum om te vergelijken.",
+      "previousEmpty": "Geen aanroepen in de vorige periode: wijzigingen worden als n.v.t. getoond.",
+      "loadFailed": "De ranglijst kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
+      "empty": "Geen aanroepen in deze periode.",
+      "tokenRemoved": "Verwijderde token"
     }
   },
   "timeline": {

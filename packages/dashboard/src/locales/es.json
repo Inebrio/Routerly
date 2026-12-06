@@ -3962,6 +3962,20 @@
         "refusal": "Rechazado",
         "stop_sequence": "Alcanzó una secuencia de parada"
       }
+    },
+    "breakdown": {
+      "label": "Clasificación por",
+      "by": {
+        "model": "Modelo",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Comparar con el período anterior",
+      "compareNeedsWindow": "Elige un período con fecha de inicio para comparar.",
+      "previousEmpty": "Sin llamadas en el período anterior: los cambios se muestran como n/d.",
+      "loadFailed": "No se pudo leer la clasificación ({{error}}): los valores son desconocidos.",
+      "empty": "Sin llamadas en este período.",
+      "tokenRemoved": "Token eliminado"
     }
   },
   "timeline": {

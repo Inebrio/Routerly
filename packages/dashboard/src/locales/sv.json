@@ -3962,6 +3962,20 @@
         "refusal": "Avvisad",
         "stop_sequence": "Nådde en stoppsekvens"
       }
+    },
+    "breakdown": {
+      "label": "Rangordning efter",
+      "by": {
+        "model": "Modell",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Jämför med föregående period",
+      "compareNeedsWindow": "Välj en period med startdatum för att jämföra.",
+      "previousEmpty": "Inga anrop i föregående period: ändringar visas som saknas.",
+      "loadFailed": "Rangordningen kunde inte läsas ({{error}}): värdena är okända.",
+      "empty": "Inga anrop i den här perioden.",
+      "tokenRemoved": "Borttagen token"
     }
   },
   "timeline": {

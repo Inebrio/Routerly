@@ -3962,6 +3962,20 @@
         "refusal": "Odmítnuto",
         "stop_sequence": "Dosažena zastavovací sekvence"
       }
+    },
+    "breakdown": {
+      "label": "Pořadí podle",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Porovnat s předchozím obdobím",
+      "compareNeedsWindow": "Pro porovnání vyberte období s datem začátku.",
+      "previousEmpty": "V předchozím období nejsou žádná volání: změny se zobrazí jako n/a.",
+      "loadFailed": "Pořadí se nepodařilo načíst ({{error}}): hodnoty jsou neznámé.",
+      "empty": "V tomto období nejsou žádná volání.",
+      "tokenRemoved": "Odstraněný token"
     }
   },
   "timeline": {

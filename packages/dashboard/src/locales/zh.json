@@ -3962,6 +3962,20 @@
         "refusal": "已拒绝",
         "stop_sequence": "达到停止序列"
       }
+    },
+    "breakdown": {
+      "label": "排名依据",
+      "by": {
+        "model": "模型",
+        "token": "令牌",
+        "router": "路由器"
+      },
+      "compare": "与上一时段比较",
+      "compareNeedsWindow": "请选择有起始日期的时段以进行比较。",
+      "previousEmpty": "上一时段没有调用：变化显示为 n/a。",
+      "loadFailed": "无法读取排名（{{error}}）：数值未知。",
+      "empty": "此时段没有调用。",
+      "tokenRemoved": "已移除的令牌"
     }
   },
   "timeline": {

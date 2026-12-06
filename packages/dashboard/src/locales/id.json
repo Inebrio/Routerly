@@ -3962,6 +3962,20 @@
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai urutan henti"
       }
+    },
+    "breakdown": {
+      "label": "Peringkat menurut",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Bandingkan dengan periode sebelumnya",
+      "compareNeedsWindow": "Pilih periode dengan tanggal mulai untuk membandingkan.",
+      "previousEmpty": "Tidak ada panggilan pada periode sebelumnya: perubahan ditampilkan sebagai n/a.",
+      "loadFailed": "Peringkat tidak dapat dibaca ({{error}}): nilainya tidak diketahui.",
+      "empty": "Tidak ada panggilan pada periode ini.",
+      "tokenRemoved": "Token dihapus"
     }
   },
   "timeline": {

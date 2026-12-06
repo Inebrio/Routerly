@@ -3962,6 +3962,20 @@
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai jujukan henti"
       }
+    },
+    "breakdown": {
+      "label": "Kedudukan mengikut",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Penghala"
+      },
+      "compare": "Banding dengan tempoh sebelumnya",
+      "compareNeedsWindow": "Pilih tempoh dengan tarikh mula untuk membandingkan.",
+      "previousEmpty": "Tiada panggilan dalam tempoh sebelumnya: perubahan dipaparkan sebagai n/a.",
+      "loadFailed": "Kedudukan tidak dapat dibaca ({{error}}): nilai tidak diketahui.",
+      "empty": "Tiada panggilan dalam tempoh ini.",
+      "tokenRemoved": "Token dibuang"
     }
   },
   "timeline": {

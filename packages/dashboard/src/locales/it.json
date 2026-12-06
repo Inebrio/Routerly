@@ -4001,6 +4001,20 @@
         "refusal": "Rifiutata",
         "stop_sequence": "Sequenza di stop raggiunta"
       }
+    },
+    "breakdown": {
+      "label": "Classifica per",
+      "by": {
+        "model": "Modello",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Confronta col periodo precedente",
+      "compareNeedsWindow": "Scegli un periodo con una data di inizio per confrontare.",
+      "previousEmpty": "Nessuna chiamata nel periodo precedente: le variazioni sono n/d.",
+      "loadFailed": "Impossibile leggere la classifica ({{error}}): i valori sono sconosciuti.",
+      "empty": "Nessuna chiamata in questo periodo.",
+      "tokenRemoved": "Token rimosso"
     }
   },
   "timeline": {

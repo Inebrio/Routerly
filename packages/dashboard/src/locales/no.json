@@ -3962,6 +3962,20 @@
         "refusal": "Avvist",
         "stop_sequence": "Nådde en stoppsekvens"
       }
+    },
+    "breakdown": {
+      "label": "Rangering etter",
+      "by": {
+        "model": "Modell",
+        "token": "Token",
+        "router": "Ruter"
+      },
+      "compare": "Sammenlign med forrige periode",
+      "compareNeedsWindow": "Velg en periode med startdato for å sammenligne.",
+      "previousEmpty": "Ingen kall i forrige periode: endringer vises som n/a.",
+      "loadFailed": "Rangeringen kunne ikke leses ({{error}}): verdiene er ukjente.",
+      "empty": "Ingen kall i denne perioden.",
+      "tokenRemoved": "Fjernet token"
     }
   },
   "timeline": {

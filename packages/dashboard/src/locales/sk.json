@@ -3962,6 +3962,20 @@
         "refusal": "Odmietnuté",
         "stop_sequence": "Dosiahnutá zastavovacia sekvencia"
       }
+    },
+    "breakdown": {
+      "label": "Poradie podľa",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Porovnať s predchádzajúcim obdobím",
+      "compareNeedsWindow": "Na porovnanie vyberte obdobie s dátumom začiatku.",
+      "previousEmpty": "V predchádzajúcom období nie sú žiadne volania: zmeny sa zobrazia ako n/a.",
+      "loadFailed": "Poradie sa nepodarilo načítať ({{error}}): hodnoty sú neznáme.",
+      "empty": "V tomto období nie sú žiadne volania.",
+      "tokenRemoved": "Odstránený token"
     }
   },
   "timeline": {
