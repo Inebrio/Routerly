@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Fixed
+- Installers and in-app update default to the stable release (ROUT-979): `install.sh`, `install.ps1` and the update checker resolve the `latest` and `current` channels to the release GitHub marks Latest, so a prerelease is never installed or offered by default. This also fixes `install.ps1` failing on Windows PowerShell 5.1 with "Could not fetch channel 'current'".
+
 ### Added
 - **Router switches for prompt-cache rewrites and costlier models** (ROUT-1065): two new router fields. `allowCacheRewrites` lets the optimizers and the compactor rewrite the part of a conversation already sent to a provider with prompt cache (the rewrite drops that cache, so it costs more). `allowCostlierModels` lets the router serve a model more expensive than the one the client asked for. Both are off by default and no existing router is switched on. Changing `allowCacheRewrites` needs `optimizers:manage` on top of `router:write`; `allowCostlierModels` needs `router:write`. They are set with the API, `routerly router edit --allow-cache-rewrites / --allow-costlier-models`, and the dashboard General tab; `list_routers` shows them read-only. The shared `modelHasPromptCache()` tells whether a model keeps a prompt cache (Anthropic providers, or a cache read price below the input price).
 - Documentation shows the newest release tag as an unstable version (ROUT-977): on the docs site, `0.6.1 (unstable)` sits in the version menu next to `next` and `0.6.0`, with a banner saying it is not a stable release. `0.6.0` stays the default at `/`. The unstable version is built at deploy time from the tag and is not saved to `docs-versions`.

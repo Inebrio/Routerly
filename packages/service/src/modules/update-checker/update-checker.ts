@@ -126,24 +126,9 @@ function fetchAllReleases(): Promise<GithubRelease[]> {
 // release tagged `next` exists, so it stays as a fallback.
 const ROLLING_CHANNEL_TAGS: Record<string, string> = { next: 'channel-next', stable: 'channel-stable', develop: 'channel-develop' };
 
-/**
- * `latest`/`current`: the highest plain `vX.Y.Z` release. GitHub's
- * `/releases/latest` skips pre-releases, which would pin every channel to the
- * last non-pre-release (v0.2.0) while all 0.3+ releases are flagged as such;
- * it stays as the fallback when the list is unavailable.
- */
-async function fetchNewestRelease(channel: string): Promise<GithubRelease> {
-  const failure = (s: number | undefined) => `GitHub API returned ${s} for channel "${channel}"`;
-  try {
-    const list = await fetchAllReleases();
-    let best: GithubRelease | undefined;
-    for (const r of Array.isArray(list) ? list : []) {
-      if (r.draft || !/^v\d+\.\d+\.\d+$/.test(r.tag_name)) continue;
-      if (!best || isNewer(r.tag_name, best.tag_name)) best = r;
-    }
-    if (best) return best;
-  } catch { /* fall through to /releases/latest */ }
-  return githubGet<GithubRelease>(`${REPO_API}/releases/latest`, failure);
+/** `latest`/`current`: the release GitHub marks Latest (never a prerelease or draft). */
+function fetchNewestRelease(channel: string): Promise<GithubRelease> {
+  return githubGet<GithubRelease>(`${REPO_API}/releases/latest`, s => `GitHub API returned ${s} for channel "${channel}"`);
 }
 
 /** Version a release stands for: its tag, or for a pointer release the one in its title ("Routerly stable (→ v0.6.0)"). */

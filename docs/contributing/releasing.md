@@ -118,7 +118,7 @@ resolve a channel like this (`update-checker.ts`):
 
 | Channel | Resolves to |
 |---|---|
-| `latest`, `current` | the highest plain `vX.Y.Z` stable release (prereleases are skipped) |
+| `latest`, `current` | the release GitHub marks Latest (never a prerelease or draft) |
 | `next` | the release `channel-next` points at: the last release dispatched from `next` |
 | `develop` | the release `channel-develop` points at: the last release dispatched from `develop` |
 | `stable` | the release `channel-stable` points at; moves only on promotion |

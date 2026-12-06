@@ -155,12 +155,8 @@ function Resolve-DownloadUrl {
       $release = Invoke-RestMethod -Uri "$apiBase/tags/$Version" -Headers $headers -ErrorAction Stop
     } elseif ($Channel -ceq "latest" -or $Channel -ceq "current") {
       Write-Info "Resolving channel $Channel..."
-      # /releases/latest skips pre-releases, which hides every 0.3+ build, so
-      # pick the highest plain vX.Y.Z tag from the release list instead.
-      $newest = Invoke-RestMethod -Uri "${apiBase}?per_page=100" -Headers $headers -ErrorAction Stop |
-        Where-Object { $_.tag_name -match '^v\d+\.\d+\.\d+$' } |
-        Sort-Object { [version]$_.tag_name.Substring(1) } -Descending | Select-Object -First 1
-      $release = if ($newest) { $newest } else { Invoke-RestMethod -Uri "$apiBase/latest" -Headers $headers -ErrorAction Stop }
+      # GitHub's Latest release: never a prerelease or draft.
+      $release = Invoke-RestMethod -Uri "$apiBase/latest" -Headers $headers -ErrorAction Stop
     } elseif ($Channel -ceq "next" -or $Channel -ceq "stable" -or $Channel -ceq "develop") {
       Write-Info "Resolving channel $Channel..."
       try {
