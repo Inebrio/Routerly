@@ -28,7 +28,7 @@ function requestView(r: Record<string, unknown>): Record<string, unknown> {
 }
 
 /** The tool refuses what the route would silently turn into an empty or wrong window. */
-function badInstant(name: string, value: unknown): string | undefined {
+export function badInstant(name: string, value: unknown): string | undefined {
   return typeof value !== 'string' || Number.isNaN(Date.parse(value)) ? `${name} must be an ISO 8601 date or date-time (UTC when it has no zone), got: ${String(value)}` : undefined
 }
 
@@ -38,7 +38,7 @@ const STATUS_PROPERTY = {
 } as const
 
 // A scalar ("429", 429, "429,503") is read like the API reads it, never dropped in silence.
-const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(String).join(',') : undefined) : v === undefined || v === null || v === '' ? undefined : String(v))
+export const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(String).join(',') : undefined) : v === undefined || v === null || v === '' ? undefined : String(v))
 
 export const listRequestsTool: McpToolEntry = {
   name: 'list_requests',

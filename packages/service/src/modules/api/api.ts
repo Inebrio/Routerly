@@ -79,7 +79,7 @@ import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -90,6 +90,8 @@ import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { quotaConsumption } from '../usage/quota-consumption.js';
+import { periodWindow, csvSet, tagFilters, filterWindow, filterModelTokenOutcome, filterTypes, filterUsage, type UsageFilter } from '../usage/filter.js';
+import { aggregateUsage, median, p95 } from '../usage/aggregate.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
   isModuleEnabled,
@@ -352,52 +354,6 @@ function auditActor(req: FastifyRequest): { id: string; email: string; endpoint:
 }
 
 /** A date-time without a zone (`2026-12-01T10:00:00`) is UTC, like every other instant of the API, not the server's local time (ROUT-1097). Date-only values are left alone. */
-function withZone(value: string): string {
-  return value.length > 10 && /T\d{2}:\d{2}/.test(value) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? `${value}Z` : value;
-}
-
-/**
- * The [since, until] window of a `period` query (daily|weekly|monthly|custom|anything else = all time).
- * Shared by /api/usage and /api/timeline so both read the same window for the same query.
- */
-function periodWindow(period: string, from?: string, to?: string): { since: Date; until: Date } {
-  const now = new Date();
-  let since = new Date(0);
-  let until = new Date(now.getTime() + 86400000); // tomorrow
-  // Calendar periods: the budget's own UTC windows (one definition, budget.ts).
-  if (period === 'daily' || period === 'weekly' || period === 'monthly') since = startOfPeriod(period, now);
-  else if (period === 'custom') {
-    if (from) {
-      since = new Date(withZone(from));
-      // Only normalize to day boundary for date-only strings (YYYY-MM-DD)
-      if (from.length <= 10) since.setHours(0, 0, 0, 0);
-    }
-    if (to) {
-      until = new Date(withZone(to));
-      if (to.length <= 10) until.setHours(23, 59, 59, 999);
-    }
-  }
-  return { since, until };
-}
-
-/** Comma-separated query value → set of trimmed non-empty items (null when absent). */
-const csvSet = (s?: string) => (s ? new Set(s.split(',').map(v => v.trim()).filter(Boolean)) : null);
-
-/** 95th percentile of a numeric array (0 when empty). Nearest-rank method. */
-function p95(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)]!;
-}
-
-/** Median of a numeric array (0 when empty). */
-function median(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1]! + sorted[mid]!) / 2 : sorted[mid]!;
-}
-
 // ── Notification channel validation (U5) ──────────────────────────────────────
 const CHANNEL_PROVIDERS = [
   'smtp', 'ses', 'sendgrid', 'azure', 'google',
@@ -3084,31 +3040,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if ('bad' in statusFilter) return reply.status(400).send(statusFilter.bad);
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '100', 10) || 100));
-    // Parse tag filters: ?tag[customer]=acme
-    const tagFilters: Record<string, string> = {};
-    for (const [k, v] of Object.entries(req.query)) {
-      const m = k.match(/^tag\[(.+)\]$/);
-      if (m && v) tagFilters[m[1]!] = v;
-    }
+    const filter: UsageFilter = {
+      window: periodWindow(period, from, to), routerId, routerIds, modelIds, tokenIds, callType, requestType, auxiliary, outcome,
+      endUserId, sessionId, cacheSwitch: req.query.cacheSwitch, tags: tagFilters(req.query),
+    };
+    const tagCount = Object.keys(filter.tags).length;
 
-    const { since, until } = periodWindow(period, from, to);
-
-    // Legacy/malformed records may carry `model` instead of `modelId` (ROUT-461): never key on undefined.
-    const withModelId = records.map(r => (r.modelId ? r : { ...r, modelId: (r as { model?: string }).model ?? 'unknown' }));
-    let filtered = withModelId.filter(r => {
-      const ts = new Date(r.timestamp);
-      return ts >= since && ts <= until;
-    });
-    if (routerId) filtered = filtered.filter(r => r.routerId === routerId);
-    if (endUserId) filtered = filtered.filter(r => r.endUserId === endUserId);
-    if (sessionId) filtered = filtered.filter(r => r.sessionId === sessionId);
-    if (Object.keys(tagFilters).length > 0) {
-      filtered = filtered.filter(r => r.tags && Object.entries(tagFilters).every(([k, v]) => r.tags![k] === v));
-    }
-
-    // Dashboard filters (multiselect + type/outcome) — applied to records, byModel, summary and timeline alike (#80).
+    let filtered = filterWindow(records, filter);
     const routerIdSet = csvSet(routerIds);
-    if (routerIdSet) filtered = filtered.filter(r => routerIdSet.has(r.routerId));
     // Models the window still holds records for but the config no longer has (ROUT-292):
     // computed before the model filter so the dashboard filter keeps listing them.
     const configuredModelIds = new Set((await readConfig('instances')).map(i => i.id));
@@ -3116,17 +3055,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const deletedModelIds = [...new Set(filtered.filter(namesConfiguredModel).map(r => r.modelId))]
       .filter(id => !configuredModelIds.has(id)).sort();
     const modelIdSet = csvSet(modelIds);
-    if (modelIdSet) filtered = filtered.filter(r => modelIdSet.has(r.modelId));
     // Which router token the call came in on: narrows a router's traffic down
     // to one client without the client sending anything (T211).
     const tokenIdSet = csvSet(tokenIds);
-    if (tokenIdSet) filtered = filtered.filter(r => r.tokenId !== undefined && tokenIdSet.has(r.tokenId));
-    if (outcome && outcome !== 'all') {
-      // 'error' is any outcome that is neither success nor blocked.
-      filtered = outcome === 'error'
-        ? filtered.filter(r => r.outcome !== 'success' && r.outcome !== 'blocked')
-        : filtered.filter(r => r.outcome === outcome);
-    }
+    filtered = filterModelTokenOutcome(filtered, filter);
     // HTTP status of the failed attempt (ROUT-1098): `unknown` is a failed call with no recorded status, never a guess.
     if (statusFilter.set) {
       const wanted = statusFilter.set;
@@ -3149,24 +3081,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Accessory requests of the window per kind (ROUT-1110), counted before the three type filters like the maps above.
     const byAuxiliary = countAuxiliary(filtered);
 
-    if (callType && callType !== 'all') {
-      // 'completion' covers legacy records that carry no callType.
-      filtered = callType === 'completion'
-        ? filtered.filter(r => isCompletionCall(r.callType))
-        : filtered.filter(r => r.callType === callType);
-    }
-    if (requestType && requestType !== 'all') {
-      // 'chat' covers records written before requestType existed: everything the
-      // router tracked back then was a chat call (T60).
-      filtered = requestType === 'chat'
-        ? filtered.filter(r => (r.requestType ?? 'chat') === 'chat')
-        : filtered.filter(r => r.requestType === requestType);
-    }
-    // Only calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
-    if (req.query.cacheSwitch === 'true') filtered = filtered.filter(r => r.cacheSwitch !== undefined);
-
+    filtered = filterTypes(filtered, filter);
     const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
-    if (auxiliaryFiltered) filtered = filtered.filter(r => matchesAuxiliary(r, auxiliary));
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
     const byModelAcc: Record<string, { tokens: TokenTotals; errors: number; errorsByStatus: Record<string, number>; success: number; latencies: number[]; records: typeof filtered }> = {};
@@ -3302,7 +3218,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       records: paged.map(({ trace: _trace, ...r }) => withUncachedInput(r)),
       // Requests still being served: shown above the finished ones, never counted in the totals.
       // Same router/model/caller filters as the records; a pending request has no outcome, type, caller kind or tags yet, so those filters leave it out.
-      inFlight: (outcome && outcome !== 'all') || statusFilter.set || (callType && callType !== 'all') || (requestType && requestType !== 'all') || auxiliaryFiltered || Object.keys(tagFilters).length > 0 ? [] : listInFlight().filter(f =>
+      inFlight: (outcome && outcome !== 'all') || statusFilter.set || (callType && callType !== 'all') || (requestType && requestType !== 'all') || auxiliaryFiltered || tagCount > 0 ? [] : listInFlight().filter(f =>
         inRouterScope(req, f.routerId)
         && (!routerId || f.routerId === routerId)
         && (!routerIdSet || (f.routerId !== undefined && routerIdSet.has(f.routerId)))
@@ -3340,6 +3256,40 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // A read failure is an error, never a window of zeros.
       req.log.error({ err }, 'usage: quota consumption could not be read');
       return reply.status(500).send({ error: 'usage_read_failed', message: 'Quota consumption could not be read' });
+    }
+  });
+
+  // ─── GET /api/usage/aggregate (ROUT-1100) ──────────────────────────────────
+  fastify.get('/api/usage/aggregate', async (req, reply) => {
+    if (!requirePerm(req, 'report:read', reply)) return;
+    const query = usageAggregateQuerySchema.safeParse(req.query);
+    if (!query.success) return reply.status(400).send(validationFailedBody('Invalid query', query.error));
+    const q = query.data;
+    const badAuxiliary = invalidAuxiliary(q.auxiliary);
+    if (badAuxiliary) return reply.status(400).send(badAuxiliary);
+    const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
+    if ((q.compareFrom === undefined) !== (q.compareTo === undefined)) return bad('compareFrom', 'compareFrom and compareTo go together');
+    if (q.compare && q.compareFrom) return bad('compare', 'Use compare=previous or compareFrom/compareTo, not both');
+    const window = periodWindow(q.period, q.from, q.to);
+    const filter: UsageFilter = { ...q, window, tags: tagFilters(req.query as Record<string, unknown>) };
+    let compareWindow: { since: Date; until: Date } | undefined;
+    if (q.compareFrom !== undefined) compareWindow = periodWindow('custom', q.compareFrom, q.compareTo);
+    else if (q.compare) {
+      // The window just before, as long as the one asked (an open end counts up to now).
+      if (window.since.getTime() === 0) return bad('compare', 'compare=previous needs a window with a start: use period daily, weekly, monthly or from');
+      const length = Math.min(window.until.getTime(), Date.now()) - window.since.getTime();
+      compareWindow = { since: new Date(window.since.getTime() - length), until: new Date(window.since.getTime() - 1) };
+    }
+    try {
+      const [records, routers] = await Promise.all([scopedUsage(req), readConfig('routers')]);
+      return reply.send(aggregateUsage({
+        records: filterUsage(records, filter), groupBy: q.groupBy, window, routers,
+        ...(compareWindow ? { previous: { records: filterUsage(records, { ...filter, window: compareWindow }), window: compareWindow } } : {}),
+      }));
+    } catch (err) {
+      // A read failure is an error, never a window of zeros.
+      req.log.error({ err }, 'usage: aggregate could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage could not be read' });
     }
   });
 

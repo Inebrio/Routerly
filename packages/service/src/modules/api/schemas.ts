@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, USAGE_GROUP_BY } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -194,6 +194,28 @@ export const quotaConsumptionQuerySchema = z.object({
   routerId: z.string().optional(),
   routerIds: z.string().optional(),
   tokenIds: z.string().optional(),
+});
+
+/** Query of `GET /api/usage/aggregate` (ROUT-1100): the filters and periods of /api/usage, plus the grouping and the comparison window. */
+export const usageAggregateQuerySchema = z.object({
+  groupBy: z.enum(USAGE_GROUP_BY),
+  period: z.enum(['daily', 'weekly', 'monthly', 'all', 'custom']).default('monthly'),
+  from: dateQuery.optional(),
+  to: dateQuery.optional(),
+  compare: z.literal('previous').optional(),
+  compareFrom: dateQuery.optional(),
+  compareTo: dateQuery.optional(),
+  routerId: z.string().optional(),
+  routerIds: z.string().optional(),
+  modelIds: z.string().optional(),
+  tokenIds: z.string().optional(),
+  callType: z.string().optional(),
+  requestType: z.string().optional(),
+  auxiliary: z.string().optional(),
+  outcome: z.string().optional(),
+  endUserId: z.string().optional(),
+  sessionId: z.string().optional(),
+  cacheSwitch: z.string().optional(),
 });
 
 /** `llm` routing policy: the whole time budget of the policy (ROUT-1118); the models live in `routingModelId` / `fallbackModelIds`. */
