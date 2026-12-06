@@ -481,6 +481,19 @@ describe('report calls', () => {
     expect(text).toMatch(/n\/a\s*│\s*n\/a\s*│\s*n\/a/);
   });
 
+  it('sends --from/--to as a custom window and refuses a malformed instant (ROUT-1097)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls', '--from', '2026-12-01T10:00:00Z', '--to', '2026-12-01T11:00:00Z');
+    const url = mockApi.mock.calls[0]![1] as string;
+    expect(new URLSearchParams(url.split('?')[1]!).get('period')).toBe('custom');
+    expect(url).toContain('from=2026-12-01T10%3A00%3A00Z');
+    expect(url).toContain('to=2026-12-01T11%3A00%3A00Z');
+    mockApi.mockClear();
+    const { err } = await run('calls', '--from', 'yesterday');
+    expect(stripAnsi(err.join('\n'))).toContain('--from must be an ISO 8601');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');

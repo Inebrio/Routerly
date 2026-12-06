@@ -540,6 +540,9 @@ Examples:
 
   # Only the traffic that came in on one router token
   routerly report calls --token 3f2b1c4d-...
+
+  # Calls of one hour (a date-time without zone is UTC; a bare date covers the whole day)
+  routerly report calls --from 2026-12-01T10:00:00Z --to 2026-12-01T11:00:00Z
 `)
     .option('--limit <n>', 'Number of records to show', '20')
     .option('--router <name|id>', 'Filter by router name or ID')
@@ -547,10 +550,17 @@ Examples:
     .option(...AUXILIARY_OPTION, parseAuxiliary)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--from <iso>', 'Only calls from this instant, ISO 8601 (e.g. 2026-12-01T10:00:00Z; a date-time without zone is UTC)')
+    .option('--to <iso>', 'Only calls up to this instant, ISO 8601')
     .option('--json', 'Output the records as JSON (includes callConfig)')
-    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; json?: boolean }) => {
+    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; from?: string; to?: string; json?: boolean }) => {
       try {
-        const params = new URLSearchParams({ period: 'all' });
+        for (const [flag, value] of [['--from', opts.from], ['--to', opts.to]] as const) {
+          if (value !== undefined && Number.isNaN(Date.parse(value))) throw new Error(`${flag} must be an ISO 8601 date or date-time, got: ${value}`);
+        }
+        const params = new URLSearchParams(opts.from || opts.to ? { period: 'custom' } : { period: 'all' });
+        if (opts.from) params.set('from', opts.from);
+        if (opts.to) params.set('to', opts.to);
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
         if (opts.type) params.set('requestType', opts.type);
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);

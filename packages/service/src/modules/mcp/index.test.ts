@@ -101,6 +101,8 @@ describe('mcp module', () => {
         'list_connections',
         'set_connection_quota_cost',
         'get_quota_consumption',
+        'list_requests',
+        'get_request',
         'set_router_quota_consumption_alert',
         'get_router_cache_settings',
         'set_router_cache_settings',
