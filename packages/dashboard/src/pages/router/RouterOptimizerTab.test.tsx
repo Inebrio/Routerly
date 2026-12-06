@@ -14,6 +14,7 @@ vi.mock('../../api', () => ({
   getModels: vi.fn(),
   getLlmLinguaModel: vi.fn(),
   installLlmLinguaModel: vi.fn(),
+  getRouterCacheSettings: vi.fn(),
 }));
 
 vi.mock('../../AuthContext', () => ({
@@ -55,7 +56,7 @@ vi.mock('../../components/SearchableSelect', () => ({
   ),
 }));
 
-import { updateRouter, getInstalledOptimizers, previewOptimizers, getProfiles, assignRouterProfiles, getModels, getLlmLinguaModel } from '../../api';
+import { updateRouter, getInstalledOptimizers, previewOptimizers, getProfiles, assignRouterProfiles, getModels, getLlmLinguaModel, getRouterCacheSettings } from '../../api';
 import { optimizerFixture } from '@routerly/shared';
 import { useAuth } from '../../AuthContext';
 
@@ -66,6 +67,7 @@ const mockGetProfiles = vi.mocked(getProfiles as (...a: unknown[]) => Promise<un
 const mockAssignProfile = vi.mocked(assignRouterProfiles as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetModel = vi.mocked(getLlmLinguaModel as (...a: unknown[]) => Promise<unknown>);
+const mockCacheSettings = vi.mocked(getRouterCacheSettings as (...a: unknown[]) => Promise<unknown>);
 
 const checkpoint = {
   key: 'bert-multilingual-q8',
@@ -609,6 +611,22 @@ describe('RouterOptimizerTab — fixtures and diff', () => {
     expect(screen.getByText(/this step did not run: the conversation is shorter/i)).toBeInTheDocument();
   });
 
+  it.each([
+    ['protected', { skipCode: 'prompt-cache', skipReason: 'Skipped to keep the prompt cache' }, /skipped: it would rewrite the start of the conversation/i],
+    ['rewrite', {}, /this router does not inhibit cache rewrites/i],
+  ])('tells what prompt cache does to the preview (%s)', async (cacheMode, step, text) => {
+    const user = userEvent.setup();
+    mockPreview.mockResolvedValue({
+      estimatedTokensBefore: 10, estimatedTokensAfter: 10, cacheMode,
+      perStep: [{ id: 'ccr', before: 10, after: 10, messages: [{ role: 'user', content: 'untouched' }], ...step }],
+      messages: [{ role: 'user', content: 'untouched' }],
+    });
+    renderTab();
+    await user.type(await screen.findByLabelText('Sample prompt'), 'untouched');
+    await user.click(screen.getByRole('button', { name: /run preview/i }));
+    await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument());
+  });
+
   it('survives a failed model fetch', async () => {
     mockGetModel.mockRejectedValue(new Error('nope'));
     renderTab();
@@ -747,5 +765,54 @@ describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
     renderTab();
     await waitFor(() => expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeInTheDocument());
     expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeDisabled();
+  });
+});
+
+describe('RouterOptimizerTab cache protection notice (ROUT-1071)', () => {
+  const inhibited = { ...mockRouter, inhibitCacheRewrites: true };
+  const settings = (skipped: number) => ({
+    inhibitCacheRewrites: true,
+    inhibitCostlierModels: false,
+    models: [{ modelId: 'openai/gpt-4o', hasPromptCache: true }],
+    optimizers: { mode: 'protected', steps: [
+      { id: 'ccr', cacheSafety: 'tail-only', skipped: false },
+      ...Array.from({ length: skipped }, () => ({ id: 'condense', cacheSafety: 'moves-prefix', skipped: true })),
+    ] },
+  });
+
+  it.each([1, 2])('says how many steps are skipped (%i) and links the cache settings of the router', async (n) => {
+    mockCacheSettings.mockResolvedValue(settings(n));
+    renderTab(inhibited);
+    const notice = await screen.findByTestId('optimizer-cache-notice');
+    expect(notice).toHaveTextContent(`Steps skipped on models with prompt cache, to protect the cache: ${n}.`);
+    expect(screen.getByRole('link', { name: 'Router cache settings' })).toHaveAttribute('href', '/dashboard/routers/proj-1/general#cache-price');
+    expect(mockCacheSettings).toHaveBeenCalledWith('proj-1');
+  });
+
+  it('shows nothing when no step is skipped', async () => {
+    mockCacheSettings.mockResolvedValue(settings(0));
+    renderTab(inhibited);
+    await screen.findByText('Conversation context reduction');
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
+  });
+
+  it('shows nothing while the settings are being read', async () => {
+    mockCacheSettings.mockReturnValue(new Promise(() => {}));
+    renderTab(inhibited);
+    await screen.findByText('Conversation context reduction');
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
+  });
+
+  it('says the status is unavailable when the read fails', async () => {
+    mockCacheSettings.mockRejectedValue(new Error('boom'));
+    renderTab(inhibited);
+    expect(await screen.findByTestId('optimizer-cache-notice')).toHaveTextContent('Cache protection status unavailable.');
+  });
+
+  it.each([['not inhibited', mockRouter], ['an orchestrator', { ...inhibited, kind: 'orchestrator' }], ['a passthrough', { ...inhibited, kind: 'passthrough' }]])('asks nothing on %s', async (_name, router) => {
+    renderTab(router);
+    await screen.findByText('Conversation context reduction');
+    expect(mockCacheSettings).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
   });
 });

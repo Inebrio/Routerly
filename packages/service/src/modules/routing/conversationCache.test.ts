@@ -1,0 +1,137 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import type { ModelConfig } from '@routerly/shared'
+import {
+  beginConversationTurn,
+  settleConversationTurn,
+  cacheSwitchOf,
+  requestCacheTtlMs,
+  resetConversationCache,
+  CACHE_TTL_DEFAULT_MS,
+  CACHE_TTL_ONE_HOUR_MS,
+} from './conversationCache.js'
+
+const T0 = 1_700_000_000_000
+const MIN = 60_000
+
+function model(id: string, cost?: ModelConfig['cost']): ModelConfig {
+  return { id, ...(cost ? { cost } : {}) } as unknown as ModelConfig
+}
+
+/** A /v1/chat/completions-style request with the given user inputs and assistant answers between them. */
+function chat(...userTexts: string[]) {
+  const messages: { role: string; content: unknown }[] = []
+  userTexts.forEach((t, i) => {
+    messages.push({ role: 'user', content: t })
+    if (i < userTexts.length - 1) messages.push({ role: 'assistant', content: `answer ${i}` })
+  })
+  return { messages }
+}
+
+/** Runs one answered call through the same steps the usage tracker runs. */
+function answer(
+  routerId: string,
+  request: ReturnType<typeof chat>,
+  m: ModelConfig,
+  usage: { input: number; cached?: number; created?: number },
+  opts: { conversationId?: string; compacted?: boolean; now: number },
+) {
+  const turn = beginConversationTurn(routerId, 'tok', opts.conversationId, request, opts.now)!
+  const sw = opts.compacted ? undefined : cacheSwitchOf(turn, {
+    model: m,
+    inputTokens: usage.input,
+    cachedInputTokens: usage.cached ?? 0,
+    cacheCreationInputTokens: usage.created ?? 0,
+    tokensUnknown: false,
+  })
+  settleConversationTurn(turn, {
+    model: m.id,
+    cacheTokens: (usage.cached ?? 0) + (usage.created ?? 0),
+    compacted: opts.compacted === true,
+  }, opts.now)
+  return { turn, sw }
+}
+
+describe('conversation cache (ROUT-1108)', () => {
+  beforeEach(() => resetConversationCache())
+
+  it('flags the call that moves a conversation to another model within the TTL (AC1)', () => {
+    const first = answer('r1', chat('hello'), model('a'), { input: 5000, created: 4000 }, { now: T0 })
+    expect(first.sw).toBeUndefined()
+
+    const second = answer('r1', chat('hello', 'and more'), model('b'), { input: 5200, cached: 0, created: 0 }, { now: T0 + MIN })
+    expect(second.sw).toEqual({ fromModel: 'a', contextTokens: 4000, rewrittenTokens: 4000, cost: null, reason: 'model_change' })
+  })
+
+  it('does not flag the same model, a new conversation, a compacted history, or an expired cache (AC1)', () => {
+    answer('r1', chat('one'), model('a'), { input: 1000, created: 900 }, { now: T0 })
+
+    // same model
+    expect(answer('r1', chat('one', 'two'), model('a'), { input: 1100, cached: 900 }, { now: T0 + MIN }).sw).toBeUndefined()
+
+    // different conversation (other first input)
+    resetConversationCache()
+    answer('r1', chat('other'), model('a'), { input: 1000, created: 900 }, { now: T0 })
+    expect(answer('r1', chat('x', 'y'), model('b'), { input: 1100 }, { now: T0 + MIN }).sw).toBeUndefined()
+
+    // expired after the default TTL
+    resetConversationCache()
+    answer('r1', chat('stale'), model('a'), { input: 1000, created: 900 }, { now: T0 })
+    expect(answer('r1', chat('stale', 'next'), model('b'), { input: 1100 }, { now: T0 + CACHE_TTL_DEFAULT_MS + 1 }).sw).toBeUndefined()
+
+    // compacted history: the call itself is not flagged and the state is forgotten
+    resetConversationCache()
+    answer('r1', chat('c'), model('a'), { input: 1000, created: 900 }, { now: T0 })
+    expect(answer('r1', chat('c', 'd'), model('b'), { input: 800 }, { now: T0 + MIN, compacted: true }).sw).toBeUndefined()
+    expect(answer('r1', chat('c', 'd', 'e'), model('c'), { input: 800 }, { now: T0 + 2 * MIN }).sw).toBeUndefined()
+  })
+
+  it('keeps the context of an expired cache within the 1 hour TTL when the request asks for it', () => {
+    const withTtl = (texts: string[]) => ({ ...chat(...texts), system: [{ type: 'text', text: 'sys', cache_control: { type: 'ephemeral', ttl: '1h' } }] })
+    expect(requestCacheTtlMs(withTtl(['x']))).toBe(CACHE_TTL_ONE_HOUR_MS)
+    expect(requestCacheTtlMs(chat('x'))).toBe(CACHE_TTL_DEFAULT_MS)
+
+    answer('r1', withTtl(['long']), model('a'), { input: 9000, created: 8000 }, { now: T0 })
+    const later = answer('r1', withTtl(['long', 'follow']), model('b'), { input: 9100 }, { now: T0 + 30 * MIN })
+    expect(later.sw?.fromModel).toBe('a')
+  })
+
+  it('treats a tool-loop round as the same turn: a model change between rounds is flagged (AC1)', () => {
+    const round1 = { messages: [
+      { role: 'user', content: 'run it' },
+      { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'x', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+    ] }
+    answer('r1', round1, model('a'), { input: 3000, created: 2500 }, { now: T0 })
+    const round2 = { messages: [...round1.messages, { role: 'assistant', content: 'done' }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't2', content: 'more' }] }] }
+    const r2 = answer('r1', round2, model('b'), { input: 3100 }, { now: T0 + 5_000 })
+    expect(r2.sw?.fromModel).toBe('a')
+  })
+
+  it('uses the conversation id when the client sends one, and keeps conversations apart by it', () => {
+    answer('r1', chat('same'), model('a'), { input: 1000, created: 900 }, { now: T0, conversationId: 'c-1' })
+    expect(answer('r1', chat('same', 'next'), model('b'), { input: 1100 }, { now: T0 + MIN, conversationId: 'c-2' }).sw).toBeUndefined()
+    expect(answer('r1', chat('same', 'next'), model('b'), { input: 1100 }, { now: T0 + MIN, conversationId: 'c-1' }).sw?.fromModel).toBe('a')
+  })
+
+  it('reports unknown token counts as null, never as zero (AC2)', () => {
+    const turn = beginConversationTurn('r1', 'tok', undefined, chat('u'), T0)!
+    settleConversationTurn(turn, { model: 'a', cacheTokens: 500, compacted: false }, T0)
+    const next = beginConversationTurn('r1', 'tok', undefined, chat('u', 'v'), T0 + MIN)!
+    expect(cacheSwitchOf(next, { model: model('b'), inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: true }))
+      .toEqual({ fromModel: 'a', contextTokens: 500, rewrittenTokens: null, cost: null, reason: 'model_change' })
+  })
+
+  it('prices the rewritten tokens at the new model input rate, cache write rate when written (AC2)', () => {
+    const turn = { storeSlot: 's', inputsKey: 'k', ttlMs: CACHE_TTL_DEFAULT_MS, prior: { model: 'a', contextTokens: 10_000 } }
+    const priced = model('b', { inputPerMillion: 1, outputPerMillion: 2, cacheWritePerMillion: 1.25 } as ModelConfig['cost'])
+    // 3000 input, 1000 read from cache: 2000 rewritten, written at the cache write rate
+    const sw = cacheSwitchOf(turn, { model: priced, inputTokens: 3000, cachedInputTokens: 1000, cacheCreationInputTokens: 2000, tokensUnknown: false })
+    expect(sw?.rewrittenTokens).toBe(2000)
+    expect(sw?.cost).toBeCloseTo(0.0025, 9)
+    // the rewrite is capped by what the previous model had cached
+    const capped = cacheSwitchOf({ ...turn, prior: { model: 'a', contextTokens: 500 } }, { model: priced, inputTokens: 3000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false })
+    expect(capped?.rewrittenTokens).toBe(500)
+    // 500 tokens at 1 USD per million input tokens
+    expect(capped?.cost).toBeCloseTo(0.0005, 9)
+  })
+})

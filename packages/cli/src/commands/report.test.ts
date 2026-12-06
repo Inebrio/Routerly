@@ -77,6 +77,17 @@ const usageFixture = {
 // ── report usage ─────────────────────────────────────────────────────────────
 
 describe('report usage', () => {
+  it('shows the cached input tokens of each model (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      byModel: { 'openai/gpt-6-luna': { calls: 2, inputTokens: 19770, cachedInputTokens: 7330, cacheCreationInputTokens: null, uncachedInputTokens: 12440, unknownCacheCalls: 0, outputTokens: 240, cost: 0.0006, errors: 0 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    // Reads and writes in their own columns (ROUT-1135): writes not reported read n/a.
+    expect(text).toMatch(/Input tokens\s*│\s*Cache read\s*│\s*Cache write\s*│\s*Output tokens/);
+    expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*n\/a\s*│\s*240/);
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -101,6 +112,30 @@ describe('report usage', () => {
     expect(text).not.toContain('Total: $0');
   });
 
+  it('--cache-switch asks for model changes only and prints their cache cost (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: {
+        ...usageFixture.summary,
+        cacheSwitch: { uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0 },
+      },
+    });
+    const text = stripAnsi((await run('usage', '--cache-switch')).out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheSwitch=true'));
+    expect(text).toContain('Model changes — 2 calls, 800 tokens (1 without count) rewritten in cache, cost $0.002000');
+    expect(text).toContain('uncached input: 900 tokens');
+  });
+
+  it('prints cost n/d when the model changes have no known cost (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, cacheSwitch: { uncachedInputTokens: 0, switches: 1, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: null, unpricedSwitches: 1 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('cost n/d (1 without a price)');
+    expect(text).not.toContain('cacheSwitch=true');
+  });
+
   it('a partial total names the unpriced calls it leaves out (ROUT-778)', async () => {
     mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, unpricedCalls: 2 } });
     const text = stripAnsi((await run('usage')).out.join('\n'));
@@ -117,7 +152,7 @@ describe('report usage', () => {
       },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a/);
+    expect(text).toMatch(/web-all\s*│\s*3\s*│\s*0\s*│\s*n\/a\s*│\s*n\/a\s*│\s*n\/a/);
     expect(text).toContain('1,200 (+1 n/a)');
     expect(text).toContain('4 calls without token count');
   });
@@ -351,6 +386,38 @@ describe('report usage', () => {
   });
 });
 
+// ── accessory requests (ROUT-1110) ──────────────────────────────────────────
+describe('report --auxiliary', () => {
+  const data = {
+    ...usageFixture, byAuxiliary: { title: 1, classifier: 2 },
+    records: [{ ...usageFixture.records[0], auxiliary: 'classifier' }, usageFixture.records[1]],
+  };
+
+  it.each([['usage'], ['calls'], ['savings'], ['timeline']])('report %s sends the filter to the service', async (command) => {
+    mockApi.mockResolvedValue(command === 'timeline' ? { groups: [], totals: { eventsByKind: {} }, pagination: {} } : data);
+    await run(command, '--auxiliary', 'exclude');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('auxiliary=exclude'));
+  });
+
+  it('refuses an unknown value before calling the service', async () => {
+    const { err } = await run('calls', '--auxiliary', 'nope');
+    expect(stripAnsi(err.join('\n'))).toContain("unknown auxiliary value 'nope'");
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('prints the counts in usage and marks the accessory calls', async () => {
+    mockApi.mockResolvedValue(data);
+    expect(stripAnsi((await run('usage')).out.join('\n'))).toContain('Accessory — Classifier: 2  |  Title: 1');
+    const calls = stripAnsi((await run('calls')).out.join('\n'));
+    expect(calls.match(/\[Classifier\]/g)).toHaveLength(1);
+  });
+
+  it('shows the 403 of a role without report:read', async () => {
+    mockApi.mockRejectedValue(new Error('Forbidden: missing permission report:read'));
+    expect((await run('calls', '--auxiliary', 'only')).err.join('\n')).toContain('report:read');
+  });
+});
+
 // ── report calls: pending rows ──────────────────────────────────────────────
 describe('report calls pending', () => {
   const inFlight = [{ traceId: 't1', routerId: 'r-id-1', timestamp: '2026-11-20T10:00:00Z', elapsedMs: 4200, modelId: 'slow-model', attempts: 1, stage: 'model:request' }];
@@ -374,6 +441,59 @@ describe('report calls pending', () => {
 // ── report calls ─────────────────────────────────────────────────────────────
 
 describe('report calls', () => {
+  it('names the previous model, the tokens written again, their cost and the reason on a model change (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'anthropic/new', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 11700, rewrittenTokens: 11700, cost: 0.0351, reason: 'model_change' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/unknown', cacheSwitch: { fromModel: 'anthropic/new', contextTokens: 900, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('model change from anthropic/old');
+    expect(text).toContain('rewritten: 11,700 tok · cost: $0.035100');
+    expect(text).toContain('rewritten: n/d · cost: n/d');
+  });
+
+  it('says nothing about model changes on calls that made none (ROUT-1108)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    expect(stripAnsi((await run('calls')).out.join('\n'))).not.toContain('model change');
+  });
+
+  it('shows the input tokens read from the prompt cache next to the input tokens (ROUT-998)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'openai/gpt-6-luna', inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 },
+        { ...usageFixture.records[0], modelId: 'openai/no-cache', inputTokens: 400, outputTokens: 20 },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/In tokens\s*│\s*Cache read\s*│\s*Cache write\s*│\s*Out tokens/);
+    expect(text).toMatch(/9885\s*│\s*7330\s*│\s*n\/a\s*│\s*120/);
+    // No cache field reported: unknown (n/a), never a measured 0 (ROUT-1135).
+    expect(text).toMatch(/400\s*│\s*n\/a\s*│\s*n\/a\s*│\s*20/);
+  });
+
+  it('prints n/a in the cached column when the provider reported no token count', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], inputTokens: 0, outputTokens: 0, tokensUnknown: true }] });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toMatch(/n\/a\s*│\s*n\/a\s*│\s*n\/a/);
+  });
+
+  it('sends --from/--to as a custom window and refuses a malformed instant (ROUT-1097)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls', '--from', '2026-12-01T10:00:00Z', '--to', '2026-12-01T11:00:00Z');
+    const url = mockApi.mock.calls[0]![1] as string;
+    expect(new URLSearchParams(url.split('?')[1]!).get('period')).toBe('custom');
+    expect(url).toContain('from=2026-12-01T10%3A00%3A00Z');
+    expect(url).toContain('to=2026-12-01T11%3A00%3A00Z');
+    mockApi.mockClear();
+    const { err } = await run('calls', '--from', 'yesterday');
+    expect(stripAnsi(err.join('\n'))).toContain('--from must be an ISO 8601');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');
@@ -725,6 +845,20 @@ describe('report savings', () => {
     expect(text).toContain('Tokens saved: 4,330 cut by optimizers, measured');
   });
 
+  it('prints the cache rewrites, also when they are all it did (ROUT-1069)', async () => {
+    const compactor = { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 2 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).toContain('Cache rewrites:  2');
+  });
+
+  it('prints no cache rewrite line for a service that does not count them', async () => {
+    const compactor = { calls: 1, tokensSaved: 10, summaryCostUsd: 0 };
+    mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
+    const { out } = await run('savings');
+    expect(out.join('\n')).not.toContain('Cache rewrites');
+  });
+
   it('stays quiet about the compactor when it did nothing or the service is older', async () => {
     for (const compactor of [{ calls: 0, tokensSaved: 0, summaryCostUsd: 0 }, undefined]) {
       mockApi.mockResolvedValue({ ...savingsFixture, savings: { ...savingsFixture.savings, compactor } });
@@ -921,6 +1055,80 @@ describe('report timeline', () => {
     expect(stripAnsi(err.join('\n'))).toContain('Router "nope" not found');
   });
 
+  it('marks a request answered by a quota model in the list and in the detail (ROUT-1066)', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('2 (quota fallback)');
+    // One attempt only: the primary was passed over without a record of its own.
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, attempts: 1, fallback: false, quotaFallback: true }] });
+    expect(stripAnsi((await run('timeline')).out.join('\n'))).toContain('1 (quota fallback)');
+    mockApi.mockResolvedValue({ ...timelineGroup, quotaFallback: true });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('(quota fallback, 2 attempts)');
+  });
+
+  it('prints each fallback decision and the reasoning turned off, once, from the trace of the request (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'retry-after-cooldown', action: 'retry', model: 'sub/claude', reason: 'HTTP 500', retry: 1, waitMs: 2000 } },
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sub/claude', reason: 'HTTP 429', quotaModel: true } },
+      { panel: 'request', message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'response', message: 'model:success', details: {} },
+    ];
+    // Every record of the request carries the same trace: no line may repeat.
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off/.test(l));
+    expect(lines).toEqual([
+      'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
+      'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
+      '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+    ]);
+  });
+
+  it('says when the compactor rewrote a cached prefix and which steps were skipped to keep the cache (ROUT-1071)', async () => {
+    const trace = [
+      { panel: 'request', message: 'optimizer:step', details: { id: 'relevance-filter', outcome: 'skipped', reason: 'prompt-cache' } },
+      { panel: 'request', message: 'optimizer:step', details: { id: 'caveman', outcome: 'skipped', reason: 'disabled' } },
+      { panel: 'request', message: 'compactor:check', details: { outcome: 'compacted', modelId: 'anthropic/sonnet', tokensBefore: 9000, tokensAfter: 4000, cacheRewrite: true }, router: { id: 'r', name: 'Cheap' } },
+      // No rewrite said, nothing claimed.
+      { panel: 'request', message: 'compactor:check', details: { outcome: 'fits', modelId: 'other', estimatedTokens: 10 } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /prompt cache|Cache rewrite/.test(l));
+    expect(lines).toEqual([
+      'Optimizer relevance-filter skipped to keep the prompt cache',
+      '[Cheap] Cache rewrite: the compactor rewrote the cached prefix of anthropic/sonnet (9000 -> 4000 tokens)',
+    ]);
+  });
+
+  it('claims nothing about quota when the trace does not, and keeps an unknown action as it is (ROUT-1066)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'next', model: 'a', reason: 'error', quotaModel: false } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'exhausted', model: 'b', reason: 'TypeError' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'abort', model: 'c', reason: 'HTTP 503', strategy: 'abort' } },
+      { panel: 'router-response', message: 'router:fallback', details: { action: 'teleport', model: 'd', reason: 'HTTP 500' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).not.toContain('quota');
+    expect(text).toContain('a failed (reason not specified), moved to the next model');
+    expect(text).toContain('b failed (TypeError), no other model to try');
+    expect(text).toContain('c failed (HTTP 503), stopped, no other model tried [strategy abort]');
+    expect(text).toContain('d failed (HTTP 500), teleport');
+  });
+
+  it('says when a quota model was chosen and why, and keeps an unknown value as it is (ROUT-1049)', async () => {
+    const trace = [
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'sub/claude', reason: 'subscription', cause: 'ranked' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'x', reason: 'flag', cause: 'requested' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'router-response', message: 'router:quota-selected', details: { model: 'y', reason: 'new-kind', cause: 'new-cause' } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...timelineGroup.events[2], trace }] });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => l.includes('Quota model chosen'));
+    expect(lines).toEqual([
+      'Quota model chosen: sub/claude (subscription), ranked first by the router, quota models last is off',
+      '[Cheap] Quota model chosen: x (marked as quota-based), the client named it',
+      'Quota model chosen: y (new-kind), new-cause',
+    ]);
+  });
+
   it('shows one request in detail: ordered events, attempts, final, error text, unknown cost as -', async () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out, err } = await run('timeline', 'trace-1');
@@ -940,6 +1148,11 @@ describe('report timeline', () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out } = await run('timeline', 'trace-1', '--json');
     expect(JSON.parse(out.join('\n')).id).toBe('trace-1');
+  });
+
+  it('names the reserve routing model that made a routing call', async () => {
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map((e: any) => ({ ...e, routingReserve: 2 })) });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
   });
 
   it('says when the client disconnected, in the list and in the detail', async () => {
@@ -1056,11 +1269,247 @@ describe('report call-config (ROUT-841)', () => {
   it('--json returns the applied settings and the decision', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'router:call-config', details }] });
     const { out } = await run('call-config', 'abc', '--json');
-    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details });
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: details, compat: [] });
   });
   it('says so when the call has no decision', async () => {
     mockApi.mockResolvedValue({ trace: [] });
     const { out } = await run('call-config', 'abc');
     expect(stripAnsi(out.join('\n'))).toContain('No call configuration decision');
+  });
+  it('ROUT-1057: names a provider thinking-off decision, by reason, when the call has no router decision', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { message: 'compat:thinking-disabled', details: { modelId: 'ds-e2e', reason: 'missing_reasoning' } },
+      { message: 'compat:thinking-disabled', details: { modelId: 'ds-e2e', reason: 'upstream_400_retry' } },
+    ] });
+    const { out } = await run('call-config', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('Thinking off (ds-e2e): a tool-call turn came back without its reasoning');
+    expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
+    expect(text).not.toContain('No call configuration decision');
+  });
+  it('ROUT-1127: names an effort adjustment, by reason, and the skip reason of the call', async () => {
+    mockApi.mockResolvedValue({
+      callConfig: { tier: 'high', source: 'router', applied: { maxOutputTokens: 4096 }, skipped: [{ setting: 'effort', reason: 'tools_unsupported' }] },
+      trace: [
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', reason: 'tools_unsupported', requested: 'high', sent: 'none' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-5.5', reason: 'tools_unsupported', requested: 'low' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'azure/x', reason: 'upstream_400_retry', requested: 'low', sent: 'none' } },
+        { message: 'router:call-config', details: { tier: 'high', source: 'router', policies: [], desired: {} } },
+      ],
+    });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain('Effort adjusted (openai/gpt-6-luna): asked effort high, sent none; the model takes no reasoning effort in a request with tools');
+    expect(text).toContain('Effort adjusted (openai/gpt-5.5): asked effort low, sent none (field removed);');
+    expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
+    expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
+  });
+  it('ROUT-1057: --json carries the compat decisions', async () => {
+    const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };
+    mockApi.mockResolvedValue({ trace: [{ message: 'compat:thinking-disabled', details: compatDetails }] });
+    const { out } = await run('call-config', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual({ applied: null, decision: null, compat: [compatDetails] });
+  });
+});
+
+describe('report promotion-guard (ROUT-1067)', () => {
+  const details = { requested: 'claude-sonnet', matched: ['anthropic/claude-sonnet'], ceiling: 3, excluded: [{ model: 'anthropic/claude-opus', price: 15 }], priceUnknown: ['local/llama'] };
+  it('prints the requested model, the ceiling, who was left out and who could not be compared', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', details }] });
+    const { out } = await run('promotion-guard', 'abc');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(text).toContain('Requested model: claude-sonnet (on this router: anthropic/claude-sonnet)');
+    expect(text).toContain('Price ceiling (average of input and output): $3.00 / 1M tokens');
+    expect(text).toContain('anthropic/claude-opus  $15.00 / 1M tokens');
+    expect(text).toContain('Kept, price unknown (not comparable): local/llama');
+  });
+  it('names the candidate router of an orchestrator call and says when there is no ceiling', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', router: { id: 'r2', name: 'Cheap router' }, details: { requested: 'x/y', matched: ['x/y'], ceiling: null, excluded: [], priceUnknown: ['x/y'] } }] });
+    const text = stripAnsi((await run('promotion-guard', 'abc')).out.join('\n'));
+    expect(text).toContain('Router: Cheap router');
+    expect(text).toContain('Requested model: x/y\n');
+    expect(text).toContain('unknown, the requested model has no price');
+  });
+  it('--json returns the entries', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:promotion-guard', details }] });
+    expect(JSON.parse((await run('promotion-guard', 'abc', '--json')).out.join('\n'))).toEqual([details]);
+  });
+  it('says so when the call has no entry', async () => {
+    mockApi.mockResolvedValue({ trace: [] });
+    expect(stripAnsi((await run('promotion-guard', 'abc')).out.join('\n'))).toContain('No price ceiling entry');
+  });
+  it('surfaces a 403 from the service as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: report:read'));
+    expect(stripAnsi((await run('promotion-guard', 'abc')).err.join('\n'))).toContain('report:read');
+  });
+});
+
+describe('report tool-loop (ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const trace = [
+    { message: 'router:intake', details: {} },
+    { message: 'router:result', details: { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/a' }] } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_memory', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'not_eligible', model: 'openai/b', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'no_anchor' } },
+    { message: 'router:tool-loop', details: { note: 'fallback', pinned: 'openai/a', served: 'openai/c', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'budget', task }, router: { id: 'r', name: 'Child' } },
+    { message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'openai/a', reason: 'error', task } },
+    { message: 'router:tool-loop', details: { note: 'released', reason: 'brand_new' } },
+  ];
+
+  it('prints one line per event with the model and the task fingerprint', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/abc');
+    expect(out.map(stripAnsi)).toEqual([
+      `task ${task}  kept: the step stays on openai/a`,
+      `task ${task}  released: no model remembered (nothing saved, or unused for over 1 hour), routed again`,
+      `task ${task}  released: openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling), routed again`,
+      'released: the user message that opens the task is missing, nothing is remembered',
+      `task ${task}  fallback: openai/a failed, openai/c answered and keeps the task`,
+      `[Child] task ${task}  failed: openai/a is over its budget`,
+      `task ${task}  failed: openai/a returned an error`,
+      'released brand_new',
+    ]);
+  });
+
+  it('--json returns the tool loop events only', async () => {
+    mockApi.mockResolvedValue({ trace });
+    const { out } = await run('tool-loop', 'abc', '--json');
+    const events = JSON.parse(out.join('\n'));
+    expect(events).toHaveLength(8);
+    expect(events[0]).toEqual({ message: 'router:result', details: trace[1]!.details });
+  });
+
+  it('explains why a call has no event', async () => {
+    mockApi.mockResolvedValue({ trace: [{ message: 'router:result', details: { note: 'single_candidate_bypass' } }] });
+    const { out } = await run('tool-loop', 'abc');
+    expect(stripAnsi(out.join('\n'))).toContain('No tool loop event on this call (option off for its router, first step of a task, or trace not available).');
+  });
+
+  it('shows the refusal of a caller without report:read and exits 1', async () => {
+    mockApi.mockRejectedValue(new Error('Forbidden: report:read required'));
+    const { err } = await run('tool-loop', 'abc');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('report quota-consumption (ROUT-1062)', () => {
+  const row = { hour: '2026-12-05T10:00:00.000Z', routerId: 'r-id-1', tokenId: 'tk-1', calls: 2, inputTokens: 1200, cachedInputTokens: 800, cacheCreationInputTokens: 100, outputTokens: 50, unknownTokenCalls: 0 };
+  const alert = { routerId: 'r-id-1', enabled: true, tokensPerHour: 1000, hour: row.hour, calls: 2, tokens: 1250, unknownTokenCalls: 0, unclassifiedCalls: 0, state: 'high' };
+  const body = { rows: [row], totals: row, unclassifiedCalls: 0, alerts: [alert] };
+
+  it('prints rows, totals and the alerts with router names, over the current day by default', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption');
+    const text = stripAnsi(out.join('\n'));
+    expect(mockApi.mock.calls[0]![1]).toBe('/api/usage/quota-consumption?period=daily');
+    expect(text).toContain('2026-12-05 10:00');
+    expect(text).toContain('my-proj');
+    expect(text).toContain('tk-1');
+    expect(text).toContain('my-proj: high, 1,250 this hour, threshold 1,000 tokens per hour');
+  });
+
+  it('sends router, token and range filters and prints the body with --json', async () => {
+    mockWithRouters(body);
+    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--json');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1');
+    expect(JSON.parse(out.join('\n'))).toEqual(body);
+  });
+
+  it('shows unknown as unknown: n/a tokens, unclassified calls, and ids without router:read', async () => {
+    const unknown = { ...row, calls: 1, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 1, tokenId: null };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/routers') throw new Error('403');
+      return { rows: [unknown], totals: unknown, unclassifiedCalls: 2, alerts: [{ ...alert, state: 'unknown', tokens: null, unknownTokenCalls: 1, unclassifiedCalls: 2 }] };
+    });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('n/a');
+    expect(text).toContain('2 calls of a deleted model or connection cannot be classified');
+    expect(text).toContain('r-id-1: unknown, n/a this hour');
+  });
+
+  it('says when there is nothing and still prints a disabled alert', async () => {
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 0, alerts: [{ ...alert, enabled: false, state: 'off', tokens: 0 }] });
+    const text = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(text).toContain('No calls on quota models for period: daily');
+    expect(text).toContain('my-proj: off (threshold 1,000 tokens per hour)');
+  });
+
+  it('names a removed router or token as deleted, and calls of removed models alone are unknown, not "no calls" (ROUT-1064)', async () => {
+    mockWithRouters({ ...body, alerts: [], rows: [{ ...row, routerId: 'gone-router', tokenId: 'gone-tk', routerDeleted: true, tokenDeleted: true }] });
+    const listed = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(listed).toContain('gone-router (deleted)');
+    expect(listed).toContain('gone-tk (deleted)');
+    mockWithRouters({ rows: [], totals: { ...row, calls: 0 }, unclassifiedCalls: 3, alerts: [] });
+    const unknown = stripAnsi((await run('quota-consumption')).out.join('\n'));
+    expect(unknown).toContain('Consumption on quota models unknown for period: daily');
+    expect(unknown).not.toContain('No calls on quota models');
+    expect(unknown).toContain('3 calls of a deleted model or connection cannot be classified');
+  });
+
+  it('the report group also answers to `usage`', () => {
+    expect(makeReportCommand().aliases()).toContain('usage');
+  });
+});
+
+// ── prompt cache (ROUT-1135) ─────────────────────────────────────────────────
+
+describe('report: prompt cache', () => {
+  const fixture = {
+    ...usageFixture,
+    summary: { ...usageFixture.summary, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 2 },
+    byModel: {
+      'claude': { calls: 2, inputTokens: 1000, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 0 },
+      'old': { calls: 2, inputTokens: 50, outputTokens: 5, cost: 0.001, errors: 0, cachedInputTokens: null, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 2 },
+    },
+    records: [
+      { timestamp: '2026-01-01T00:00:00Z', routerId: 'proj-abc', modelId: 'claude', inputTokens: 1000, cachedInputTokens: 600, cacheCreationInputTokens: 0, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+      { timestamp: '2026-01-01T00:01:00Z', routerId: 'proj-abc', modelId: 'old', inputTokens: 50, outputTokens: 5, cost: 0.001, latencyMs: 3, outcome: 'success' },
+    ],
+  };
+  const text = (out: string[]) => out.join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+  const row = (out: string[], model: string) => text(out).split('\n').find(l => l.includes(model))!.split('│').map(c => c.trim()).filter(Boolean);
+
+  it('report usage shows reads, writes and the input not cached, n/a when not measured', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('usage');
+    expect(text(out)).toContain('Cache read');
+    expect(row(out, 'claude').slice(3, 6)).toEqual(['1,000', '600', '300']);
+    expect(row(out, 'old').slice(3, 6)).toEqual(['50', 'n/a', 'n/a']);
+    expect(text(out)).toContain('read: 600  |  written: 300  |  input not cached: 100 (2 calls without cache data not included)');
+  });
+
+  it('report calls keeps a reported 0 apart from n/a', async () => {
+    mockApi.mockResolvedValue(fixture);
+    const { out } = await run('calls');
+    expect(row(out, 'claude')).toEqual(expect.arrayContaining(['1000', '600', '0']));
+    expect(row(out, 'old').filter(c => c === 'n/a')).toHaveLength(2);
+  });
+});
+
+describe('report call (ROUT-1103)', () => {
+  const summary = {
+    recordId: 'r1', callType: 'completion',
+    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null }, stream: true },
+    decision: { servedModel: 'm1', changed: false, reason: 'single_candidate', attempts: 1 },
+    response: { outcome: 'success', outputTokens: 7, providerMs: 120, routingMs: null, modelId: 'm1' },
+    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 } },
+  };
+  it('prints the summary computed by the service, with the id URL-encoded', async () => {
+    mockApi.mockResolvedValue({ summary });
+    const { out } = await run('call', 'a/b');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/a%2Fb');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('Model asked: automatic');
+    expect(text).toContain('reason: single_candidate');
+    expect(text).toContain('Subscription: paid by quota');
+  });
+  it('--json prints the summary as the service sent it', async () => {
+    mockApi.mockResolvedValue({ summary });
+    const { out } = await run('call', 'abc', '--json');
+    expect(JSON.parse(out.join('\n'))).toEqual(summary);
   });
 });

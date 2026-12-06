@@ -1434,7 +1434,7 @@ describe('RouterRoutingTab — addTargetModel picks first available', () => {
 
 // ── Prompt input hover ────────────────────────────────────────────────────────
 
-describe('RouterRoutingTab — prompt hover disables drag', () => {
+describe('RouterRoutingTab — prompt hover', () => {
   it('hovering prompt textarea area sets promptHoverIdx', async () => {
     renderTab({
       ...mockRouter,
@@ -1495,21 +1495,87 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 
-  it('target model drag handlers do not crash', async () => {
+  it('target model rows reorder with the move buttons and the prompt moves with its model', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
+      policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
+    });
+    await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
+    await userEvent.click(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    // Focus stays on the moved row: its "down" button is now disabled, so "up" takes the focus.
+    expect(document.activeElement).toBe(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 up' }));
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { models: { modelId: string; prompt?: string }[] };
+    expect(payload.models).toEqual([
+      { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+    ]);
+  });
+
+  it('dragging a target row onto another swaps them with their prompts and saves that order (mouse)', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
+      policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
+    });
+    await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
+    const rows = within(screen.getByRole('list', { name: 'Target models' })).getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows[1]!);
+    fireEvent.drop(rows[1]!);
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+    ]);
+  });
+
+  it('first row cannot move up and last row cannot move down', async () => {
     renderTab({
       ...mockRouter,
       models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
     });
-    await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
-      expect(rows.length).toBe(2);
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 down' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('embedding rows keep their place while the chat rows are reordered', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/text-embedding-3-small' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const targetRows = document.querySelectorAll('[id^="target-row-"]');
-    fireEvent.dragStart(targetRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(targetRows[1]!);
-    fireEvent.dragEnd(targetRows[0]!);
-    expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    await userEvent.click(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { models: { modelId: string }[] };
+    expect(payload.models.map(m => m.modelId)).toEqual(['openai/gpt-4o-mini', 'openai/text-embedding-3-small', 'openai/gpt-4o']);
+  });
+
+  it('read-only user: handles and move buttons are disabled', async () => {
+    mockCanWrite = false;
+    renderTab({
+      ...mockRouter,
+      models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
+    });
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('list', { name: 'Target models' }).querySelectorAll('[draggable="true"]').length).toBe(0);
   });
 
   it('llm model list reorders from the shared fallback list (keyboard)', async () => {
@@ -1849,7 +1915,7 @@ describe('RouterRoutingTab — addTargetModel with pre-existing models', () => {
     await waitFor(() => screen.getByRole('button', { name: /add target model/i }));
     await userEvent.click(screen.getByRole('button', { name: /add target model/i }));
     await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
+      const rows = screen.getByRole('list', { name: 'Target models' }).children;
       expect(rows.length).toBe(2);
     });
   });
@@ -2060,26 +2126,6 @@ describe('RouterRoutingTab — onDragEnterPolicy with no active drag', () => {
     // No crash, policies unchanged
     expect(screen.queryByText('Health policy')).not.toBeNull();
     expect(screen.queryByText('Cheapest policy')).not.toBeNull();
-  });
-});
-
-// ── onDragEnterTarget with null draggedTargetIdx ─────────────────────────────
-
-describe('RouterRoutingTab — onDragEnterTarget with no active drag', () => {
-  it('dragEnter on target without prior dragStart is a no-op', async () => {
-    renderTab({
-      ...mockRouter,
-      models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
-    });
-    await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
-      expect(rows.length).toBe(2);
-    });
-    const { fireEvent } = await import('@testing-library/react');
-    const targetRows = document.querySelectorAll('[id^="target-row-"]');
-    // dragEnter without prior dragStart → draggedTargetIdx=null → early return
-    fireEvent.dragEnter(targetRows[0]!);
-    expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
   });
 });
 
@@ -2497,7 +2543,7 @@ describe('RouterRoutingTab — passthrough exceptions', () => {
   it('reordering and saving sends the rules in the new order, keeping their ids', async () => {
     renderTab(ptRouter);
     await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
-    await userEvent.click(screen.getAllByLabelText(/Move item \d+ up/)[1]!);
+    await userEvent.click(within(screen.getByRole('list', { name: 'Exceptions' })).getByRole('button', { name: 'Move item 2 up' }));
     await save();
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const payload = mockUpdateRouter.mock.calls[0]![1] as { exceptions: unknown[] };

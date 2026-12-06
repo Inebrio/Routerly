@@ -27,7 +27,7 @@ vi.mock('../ThemeContext.js', () => ({
   get useTheme() { return mockUseTheme; },
 }));
 
-import { ChartTooltip, TimeSeriesChart, CHART_COLORS, seriesColor, axisProps, useChartTheme, useIsDark } from './charts';
+import { ChartTooltip, TimeSeriesChart, CHART_COLORS, seriesColor, axisProps, useChartTheme, useIsDark, isLonePoint } from './charts';
 
 /** Installs a matchMedia whose `matches` answers the light-scheme query. */
 function stubMatchMedia(prefersLight: boolean) {
@@ -296,5 +296,13 @@ describe('TimeSeriesChart', () => {
       ]} />,
     );
     expect(container.querySelectorAll('button').length).toBe(0);
+  });
+});
+
+describe('isLonePoint (ROUT-1064)', () => {
+  it('only a value with no value on either side needs its own dot', () => {
+    const data = [{ v: 1 }, { v: null }, { v: 2 }, { v: 3 }, { v: null }, { v: 0 }];
+    expect(data.map((_, i) => isLonePoint(data, i, 'v'))).toEqual([true, false, false, false, false, true]);
+    expect(isLonePoint([{ v: 0 }], 0, 'v')).toBe(true);
   });
 });

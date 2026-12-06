@@ -97,7 +97,12 @@ export type {
   CallType,
   TraceEntry,
   UsageRecord,
+  ModelHealth,
+  ToolRequestHealth,
   UsageByModelEntry,
+  CacheSwitchStat,
+  UsageQuotaReading,
+  RoutingPurpose,
   UpdateInfo,
   UpdateErrorCode,
   AvailableReleases,
@@ -151,10 +156,14 @@ export type {
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 
 export * from './types/access-tokens.js';
-export type { McpTool, McpToolResult, McpAuthContext } from './types/mcp.js';
+export type { McpTool, McpToolResult, McpAuthContext, McpManagementApi, McpHttpMethod, McpToolAccessKind } from './types/mcp.js';
 
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
+  OptimizerCachePreview,
+  RouterCacheSettings,
   OptimizerId,
   OptimizerEstimate,
   OptimizerResult,
@@ -170,6 +179,8 @@ export type {
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,
@@ -177,9 +188,14 @@ export {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729)
+export { CALL_DECISION_REASONS } from './types/call-summary.js';
+export type { CallSummary, CallDecisionReason, CallSummaryGap, CallSummaryRoutingCall } from './types/call-summary.js';
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
-export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor } from './types/compactor.js';
+export {
+  COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor,
+  COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, compactorTriggerTokens, compactorCacheTriggerPercent,
+} from './types/compactor.js';
 export type {
   CompactorMode,
   CompactorPolicyId,
@@ -207,7 +223,7 @@ export type {
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet, CLAUDE_CODE_ENV } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
@@ -219,7 +235,7 @@ export {
 } from './types/config.js';
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
-export type { ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
+export type { QuotaCost, ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
@@ -228,7 +244,7 @@ export { PROVIDERS } from './types/config.js';
 // Call configuration (effort / max output tokens / verbosity by request complexity)
 export {
   CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS,
-  validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
+  validateCallConfig, CALL_POLICY_TYPES, ROUTING_PURPOSES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport,
 } from './types/config.js';
 export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
@@ -261,10 +277,14 @@ export {
 export type { NotificationCategory, NotificationEventMeta } from './types/notifications.js';
 
 // Usage request types: what a call asked for, derived from its path (T60)
-export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
+export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
 } from './types/usage.js';
+
+// Prompt-cache accounting of usage records (ROUT-1135)
+export { hasCacheData, uncachedInputTokens, cacheTotals, mergeCacheTotals, emptyCacheTotals } from './types/cache-usage.js';
+export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
@@ -319,7 +339,13 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+export type { QuotaConsumptionAlert, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
+export type { QuotaModelReason } from './quota-model.js';
 
 // Single sign-on catalogue (ROUT-626)
 export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, isDeviceLoginOn, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
+export type { PromotionGuardTrace } from './types/config.js';
+export type { LegacyRouterSwitches } from './types/config.js';
+export * from './llm-routing-models.js';

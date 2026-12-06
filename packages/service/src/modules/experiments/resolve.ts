@@ -1,5 +1,6 @@
 import type { ExperimentConfig, ExperimentVariant, RouterConfig, RouterToken } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig } from '../config/loader.js';
+import { touchLastUsed } from '../config/touch-last-used.js';
 import { pickVariant, type RotationInput } from './rotation.js';
 
 /**
@@ -54,21 +55,12 @@ export async function resolveExperimentRequest(
   const variant = pickVariant({ ...experiment, variants: usable }, input);
   if (!variant) return { status: 'misconfigured', experiment };
 
-  void touchToken(experiment.id, token.token);
+  touchLastUsed('experiments', token.token, (experiments, at) => {
+    const entry = experiments.find(e => e.id === experiment.id)?.tokens?.find(t => t.token === token.token);
+    if (!entry) return false;
+    entry.lastUsedAt = at;
+    return true;
+  });
   return { status: 'ok', experiment, token, variant, router: byId.get(variant.routerId)! };
 }
 
-/** Fire-and-forget lastUsedAt, mirroring what the auth preHandler does for router tokens. */
-async function touchToken(experimentId: string, rawToken: string): Promise<void> {
-  try {
-    const experiments = await readConfig('experiments');
-    const ei = experiments.findIndex(e => e.id === experimentId);
-    if (ei === -1) return;
-    const ti = experiments[ei]!.tokens?.findIndex(t => t.token === rawToken) ?? -1;
-    if (ti === -1) return;
-    experiments[ei]!.tokens[ti]!.lastUsedAt = new Date().toISOString();
-    await writeConfig('experiments', experiments);
-  } catch {
-    /* non-fatal: a missed timestamp must never fail a request */
-  }
-}

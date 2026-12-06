@@ -86,3 +86,84 @@ describe('compactor.apply (context check)', () => {
     }
   })
 })
+
+describe('compactor.apply and prompt cache (ROUT-1069)', () => {
+  const turns = () => Array.from({ length: 6 }, (_, i) => [
+    { role: 'user', content: `q${i} ${BIG}` },
+    { role: 'assistant', content: `a${i}` },
+  ]).flat().slice(0, -1) // ~6000 tokens
+  const compactor = { enabled: true, mode: 'always', targetPercent: 50, policies: [{ id: 'truncate-oldest', enabled: true }] }
+
+  function mk(o: { window?: number; provider?: string; inhibit?: boolean; later?: boolean } = {}) {
+    const ctx = ctxFor({ window: o.window ?? 20_000, compactor, later: o.later ?? true })
+    ctx.request.messages = turns() as never
+    ;(ctx.router as { inhibitCacheRewrites?: boolean }).inhibitCacheRewrites = o.inhibit ?? true
+    ctx.attempt!.model = { id: 'a', provider: o.provider ?? 'anthropic', contextWindow: o.window ?? 20_000 } as never
+    ;(ctx as unknown as { log: unknown }).log = { warn: vi.fn() }
+    return ctx
+  }
+  const check = (ctx: ProxyContext) =>
+    (ctx.emit as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]).filter((e) => e.message === 'compactor:check').at(-1)!.details
+
+  it('inhibited on a model with prompt cache: mode always stays quiet under the trigger, the request is untouched', async () => {
+    const ctx = mk({ window: 8000 }) // over the 50% target, under 90%
+    const before = JSON.stringify(ctx.request)
+    await compactorApply.run(ctx)
+    expect(JSON.stringify(ctx.request)).toBe(before)
+    expect(ctx.compactor).toBeUndefined()
+    expect(check(ctx)).toMatchObject({ outcome: 'fits', promptCache: 'protected', triggerTokens: 7200 })
+  })
+
+  it('over the trigger it compacts and records the cache rewrite', async () => {
+    const ctx = mk({ window: 6500 })
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toMatchObject({ outcome: 'compacted', promptCache: 'protected', cacheRewrite: true })
+    expect(check(ctx)).toMatchObject({ triggerTokens: 5850, cacheRewrite: true })
+    expect(ctx.sentPrefix?.['r']).toMatchObject({ byCompactor: true })
+  })
+
+  it('nothing inhibited: compacts at every call and says the cache is rewritten', async () => {
+    const ctx = mk({ inhibit: false, window: 8000 }) // over the 50% target, far from 90%
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toMatchObject({ promptCache: 'rewrite', cacheRewrite: true })
+    expect(check(ctx)).not.toHaveProperty('triggerTokens')
+    expect(ctx.sentPrefix).toBeUndefined()
+  })
+
+  it('a model without prompt cache behaves as before', async () => {
+    const ctx = mk({ provider: 'ollama', window: 8000 })
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toBeDefined()
+    expect(ctx.compactor).not.toHaveProperty('cacheRewrite')
+    expect(ctx.compactor).not.toHaveProperty('promptCache')
+    expect(check(ctx)).not.toHaveProperty('promptCache')
+    expect(ctx.sentPrefix).toBeUndefined()
+  })
+
+  it('a skipped attempt sends nothing, so it is not a cache rewrite', async () => {
+    const ctx = mk({ window: 500 })
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toMatchObject({ outcome: 'skipped' })
+    expect(ctx.compactor).not.toHaveProperty('cacheRewrite')
+  })
+
+  it('a protected model without a declared window is never compacted', async () => {
+    const ctx = mk()
+    ctx.attempt!.model = { id: 'a', provider: 'anthropic' } as never
+    await compactorApply.run(ctx)
+    expect(ctx.compactor).toBeUndefined()
+    expect(check(ctx)).toMatchObject({ outcome: 'unchecked', reason: 'no-context-window' })
+  })
+
+  it('the next attempt starts from the original request and drops what the compactor noted for the previous one', async () => {
+    const ctx = mk({ window: 6500 })
+    const original = JSON.stringify(ctx.request.messages)
+    await compactorApply.run(ctx)
+    expect(JSON.stringify(ctx.request.messages)).not.toBe(original)
+    ctx.attempt!.model = { id: 'b', provider: 'ollama', contextWindow: 100_000 } as never
+    ;(ctx.router as { compactor: unknown }).compactor = { ...compactor, mode: 'if-needed' }
+    await compactorApply.run(ctx)
+    expect(JSON.stringify(ctx.request.messages)).toBe(original)
+    expect(ctx.sentPrefix?.['r']).toBeUndefined()
+  })
+})

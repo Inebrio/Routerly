@@ -25,14 +25,16 @@ To wire a specific client to it, see
 
 An MCP token belongs to a **user**, not to a router. Connecting a client to
 Routerly is the same act as logging into the dashboard: the client acts as
-you, and it can do exactly what your role lets you do, no more.
+you, and it can never do more than your role lets you do. Reading needs
+nothing else; changing configuration also needs a token whose scope names the
+permission (see [Write tools need an explicit scope](#write-scope)).
 
 | | |
 |---|---|
 | **Owner** | The user who created it. Each user manages their own tokens. |
 | **Prefix** | `sk-rt-mcp-…`, distinct from the `sk-rt-…` router tokens used by the LLM Proxy. |
 | **Storage** | SHA-256 hash only, on the owner's user record. The raw value is shown once at creation and is never retrievable afterwards. |
-| **Grants** | Every permission of the owner's role, resolved at call time. Change the role, and every token of that user changes with it. |
+| **Grants** | The token's scope intersected with the owner's role, resolved at call time; without a scope, every permission of the role, for read tools only. Change the role, and every token of that user changes with it. |
 | **Expiry** | Optional. An expired token is rejected with `401`, it is not deleted. |
 | **Revocation** | Immediate: revoking a token stops every client using it on the next call. |
 
@@ -71,26 +73,72 @@ that token owner's identity. See
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
 arrives on. One difference of note: HTTP resolves the token on every request,
-while stdio resolves it once at startup, so a role change reaches a running
-stdio session only after a restart.
+while stdio builds its tool list once at startup, so a role change reaches the
+list of a running stdio session only after a restart. Tools that go through the
+management API (below) resolve the token again on every call, so a revocation or
+a demotion reaches them at once.
+
+### How tools reach Routerly
+
+Tools such as `get_router_config`, `list_profiles` and `get_profile` call the
+management API inside the service, with the identity of your token: the same
+permission checks, router assignment and rules as an
+[API token](../api/management.md#personal-access-tokens) (no sign-in, personal
+or first-run routes). Nothing goes over the network, and one MCP call is
+recorded as one use of the token.
 
 ---
 
 ## Permissions
 
 There is no MCP-specific permission. Each tool declares the ordinary
-dashboard permission it needs, and the caller's role decides:
+dashboard permission it needs, and the caller's role and token scope decide:
 
-- `tools/list` returns only the tools the caller holds the permission for. A
-  tool the caller cannot use is not advertised at all.
-- `tools/call` re-checks the permission and returns an `isError` result,
-  `Permission denied: <permission> is required to call <tool>.`, if it is
-  missing. Filtering and enforcement are independent, so an under-permissioned
-  client can never reach a handler.
+- `tools/list` returns only the tools the token can call. A tool it cannot use
+  is not advertised at all.
+- `tools/call` applies the same rule again and returns an `isError` result if
+  it fails. Filtering and enforcement are independent, so an under-permissioned
+  client can never reach a handler. Every refused call is recorded in the audit
+  log as `mcp:<tool>` with result `forbidden` and the reason (`no_permission` or
+  `needs_scope`).
 
-An admin sees all 9 tools; a viewer sees only the read tools its role covers.
+### Write tools need an explicit scope {#write-scope}
+
+A tool that changes configuration (`create_router_token`, `toggle_model`,
+`reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`,
+`set_router_cache_settings`, `set_routing_models`, `set_connection_quota_cost`) is listed and callable only when the token **has a scope** and that scope contains
+the tool's permission (and your role still holds it). A token without a scope
+only reads, whatever your role is. Create a token for writing with:
+
+```bash
+routerly token create agent --for mcp --scope router:read,token:write
+```
+
+or in the dashboard, **Profile → Access tokens → New token**, use *MCP*, tick
+**Limit to some of my permissions** and include the write permissions. The token
+`routerly mcp test` and `routerly mcp serve` create for themselves has no scope:
+pass `--token` (or set `ROUTERLY_MCP_TOKEN`) to write.
+
+:::note Upgrading
+Until this release a token without a scope could create router tokens. On the
+first start after the upgrade, unscoped MCP tokens whose owner holds
+`token:write` keep `create_router_token` (`legacyWriteTools` on the token,
+shown in the token list; `users.json` is backed up first). It ends when the
+token is revoked and cannot be given to another token. The other write tools
+are not kept: `toggle_model` flips a flag routing does not read yet, and
+`reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`,
+`set_router_cache_settings` and `set_connection_quota_cost` arrive in this same release. Tokens created from now on need a scope for every write tool.
+:::
+
+| Caller | Read tools | Write tools |
+|--------|------------|-------------|
+| Admin, operator | every tool their permissions cover | only with a token scoped to `token:write` / `router:write` / `connections:manage` (plus `optimizers:manage` for `inhibitCacheRewrites`) |
+| Viewer | every read tool | never |
+| Custom role | the read tools of its permissions | with the permission **and** a scope naming it |
+
 See [Dashboard: Users & Roles](../dashboard/users-and-roles.md) for the
-permission catalogue.
+permission catalogue, and `routerly mcp tools --token-id <id|name>` for the
+exact list of one token.
 
 ### Router scope
 
@@ -105,7 +153,7 @@ indistinguishable from one that does not exist.
 
 ## The built-in tools
 
-Routerly ships 9 built-in tools, 7 read and 2 write. A tool only appears in
+Routerly ships 22 built-in tools, 15 read and 7 write. A tool only appears in
 the registry when its backing module is bootstrapped: for example
 `get_metrics_snapshot` is absent if the observability module is not running
 on that instance.
@@ -115,12 +163,27 @@ on that instance.
 | Tool | Permission | Does |
 |------|------------|------|
 | `list_models` | `model:read` | Lists the models configured on the gateway (id, provider, context window, `enabled`, `status`: `enabled`, `disabled`, `new` or `unavailable`). No secrets. |
-| `get_model` | `model:read` | Gets one configured model by id. No secrets. |
-| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" \| "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. |
-| `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, tokens. |
+| `get_model` | `model:read` | Gets one configured model by id. No secrets. For a quota model, `get_model` and `list_models` add `quota`: `reason` (`subscription`, `flag`, `declared-window`) and either `pricePerMillion` (the average price [`cheapest`](./routing.md#quota-cost) compares) with `costFrom` (`quotaCost` or `model`) and `priceProvider` when taken from the pay-per-use twin, or `priceUnknown`. |
+| `route_preview` | `router:read` | Previews which model(s) a router would route a request to (ordered candidates + trace), no upstream call. When the first one draws on a quota the trace has [`router:quota-selected`](./routing.md#quota-models-last-quotalastresort) with the reason. When `model` names a model of a router that inhibits costlier models (`inhibitCostlierModels`), costlier candidates are left out as on a real request and the trace has [`router:promotion-guard`](./routing.md#no-promotion-beyond-the-requested-model), repeated in the `promotionGuard` field (absent when the ceiling left nothing to say); when every candidate costs more, the result is `models: []` with `refused` and `promotionGuard` instead of an error. Exception: with the ranking algorithm `decision-model` the preview asks the decision model, as a real request would; that call is billed as routing cost. The same holds for a Router with the `decision` routing policy. With an enabled [call configuration](./call-configuration.md) the result also has `callConfig` (`tier`, `source`, `signals`, `desired`); with a configuration that does nothing it is `{ tier: null, reason: "off" \| "no_policy" }`; the trace entry `router:call-config` lists what each candidate would apply or skip. The preview input has no tools, so tools never raise the tier there. For routers of kind `router`, each entry of `models` also carries `compactor`, a dry decision for that candidate (`decision`: `fits`, `would-compact`, `would-skip`, `unchecked`, `disabled`, plus `fits`, `wouldCompact`, `estimatedTokens`, and `window` and `target` when the candidate has a known context window). Nothing is compacted and no model is called. See [Compactor](./compactor.md#preview). For routers of kind `orchestrator` the result is `{kind, rankingAlgorithm, candidates, skipped}`: `candidates` lists the candidate routers in the order the runtime would try them (`rank`, `routerId`, `name`, `score`, same as `orchestrator:recap`), `skipped` lists candidates that are deleted or not of kind `router`. The per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, the result also has `optimizerCache`: `mode` (`none`, `protected` or `rewrite`, see [Prompt cache](./optimizers.md#prompt-cache)) and `steps` (`id`, `cacheSafety`, `skipped`). |
+| `get_usage_summary` | `report:read` | Summarizes a router's usage over a trailing window (default 24h): call count, cost, input/output tokens, the prompt cache (`cachedInputTokens`, `cacheCreationInputTokens`, `uncachedInputTokens`, `null` when no call reported them, plus `unknownCacheCalls`, as in `GET /api/usage`), and `cacheSwitch` (model changes in the prompt cache: switches, rewritten tokens, cost; the same figures as `GET /api/usage`). `auxiliary` (`all`, `only`, `exclude`, `classifier`, `title`, `summary`, `other`) keeps only [accessory requests](./routing.md#accessory-requests) or only work; `byAuxiliary` counts each accessory kind in the window, before the filter. |
+| `get_call` | `report:read` | Summarizes one call by record id or trace id (`id`): request (model asked, messages, tools, provider-counted input tokens, Routerly's estimates, effort, output limit), decision (served model, `changed`, reason code, deciding policy, tier), response (outcome, output tokens, stop reason, tool calls, latency) and cost (cost or subscription quota, optimizer and compactor savings, comparison with the requested model, routing calls). The same `summary` as `GET /api/usage/:id`, with the essential record fields; codes and numbers only, never prompt or response text; unknown values absent or `null`. A call of a router the token cannot reach is reported as not found. |
 | `get_budget_status` | `report:read` | Reports current budget/limit usage per model for a router. |
-| `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router. Other routers' data is never returned. |
-| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `allowCacheRewrites` and `allowCostlierModels`, both read-only here). |
+| `get_quota_consumption` | `report:read` | Tokens consumed on [quota models](./routing.md#quota-consumption) per UTC hour, router and router token, the totals, the same tokens over time (`series`) and the state of the hourly alerts: the answer of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption). Optional `routerId` (id or name) and `period` (`daily` default, `weekly`, `monthly`, `all`). Admin, operator and viewer hold `report:read`; a role without it does not see the tool and a call is refused. |
+| `list_requests` | `report:read` | The requests Routerly recorded, newest first: [`GET /api/usage`](../api/management.md#usage) without the totals. Each record carries router, model, `callType`, `requestType`, `outcome`, `inputTokens`, `outputTokens`, `cachedInputTokens` and `cacheCreationInputTokens` (`null`: not measured), `latencyMs`, `ttftMs` (`null`: not streamed), `cost` in USD (`null`: unknown, never `0`), `sessionId`, `endUserId`, `tokenId` and `traceId` (`null`: no trace was captured, e.g. the native Anthropic lane). Filters: `routerId` (id or name), `modelIds`, `tokenIds`, `callType`, `requestType`, `outcome`, `sessionId`, `endUserId`, and the window, `period` (default `monthly`) or `from`/`to` as ISO 8601: a date-time without a zone is UTC, a bare date covers the whole day in the server's time zone. `page` and `pageSize` (max 200); a page past the last is empty, so a paging loop never reads a record twice. Only the routers the token can reach are read. Admin, operator and viewer hold `report:read`; a role without it does not see the tool and a call is refused. |
+| `get_request` | `report:read` | One request by record `id` or `traceId`: the record with its trace (the router's decision: scores per model, routing calls, optimizer and compactor steps) and the `events` of the whole request ([`GET /api/timeline/:id`](../api/management.md#timeline)). `hasTrace: false` says the call has no trace and only the record comes back. Prompt and answer text is returned only with `includeContent: true` **and** `trace:read` (admin by default), and each view is audited as `trace:content-view`; otherwise the trace has no text and `contentReturned` is `false` (`contentWithheld` says why when the token lacks `trace:read`). An unknown id, or one on a router the token cannot reach, is `404 Record not found`. |
+| `get_metrics_snapshot` | `report:read` | Aggregate request/token/cost/latency metrics for one router, plus `fallbacks` (requests answered by a fallback model since the service started, with `quota`). Other routers' data is never returned. |
+| `get_model_health` | `report:read` | Operational status of each model over the last five minutes (the same numbers as `GET /api/health/providers`), with the error rate of requests with tools. Usage is limited to the routers the token reaches. |
+| `list_routers` | `router:read` | Lists the routers the token owner can reach (id, name, model count, `models`: the target models `{modelId, prompt?}` in routing order, `quotaLastResort`, `quotaConsumptionAlert` (object or `null`), `keepModelInToolLoop`, `inhibitCacheRewrites` and `inhibitCostlierModels` (`false` = nothing is inhibited); the switches are read-only here). |
+| `get_router` | `router:read` | Gets one reachable router (`routerId`: id or name, optional with a single router): id, name, kind, model count, models (`modelId`, `enabled`), `quotaLastResort`, `quotaConsumptionAlert` (object or `null`), `keepModelInToolLoop`, `inhibitCacheRewrites`, `inhibitCostlierModels` (`false` = nothing is inhibited). `keepModelInToolLoop`: [keep the same model for every tool step of a task](./routing.md#same-model-during-tool-use-keepmodelintoolloop), on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Read-only: it is changed with the API, the CLI or the dashboard. No tokens, prompts or policy settings. Admin, operator and viewer hold `router:read`; a role without it does not see the tool and a call is refused. |
+| `get_router_config` | `router:read` | Full configuration of one router (`routerId`, id or name), as returned by [`GET /api/routers/:id`](../api/management.md#get-router) without the deprecated `allowCacheRewrites` and `allowCostlierModels` aliases: models, `policies` and `effectiveRouting`, `inhibitCacheRewrites`, `inhibitCostlierModels`, `keepModelInToolLoop`, `quotaPriority`, `optimizers` and `optimizersEnabled`, `compactor`, `callConfig`, `routingModelId`. A field that is absent is not set. For the short read-only view (switches and model order, no policy settings) use `get_router`. For a linked profile, read its settings with `get_profile` and the id in `effectiveRouting` or `optimizerProfileId`. Token values are never returned. |
+| `get_router_cache_settings` | `router:read` | The [prompt cache](./compactor.md#prompt-cache) settings of one router (`routerId`, id or name): the answer of [`GET /api/routers/:id/cache-settings`](../api/management.md#router-cache-settings): `inhibitCacheRewrites`, `inhibitCostlierModels`, `hasPromptCache` per model, the optimizer steps skipped to keep the cache, whether the compactor waits. No secrets. Admin, operator and viewer hold `router:read`. |
+| `list_profiles` | `profiles:read` | Lists routing, optimizer and security profiles (`id`, `kind`, `label`, `version`, `builtin`, `baseId`), optionally of one `kind`. |
+| `get_profile` | `profiles:read` | One profile by `id`, with all its settings. |
+| `list_connections` | `connections:read` | Lists the provider connections: `id`, `label`, `providerId`, `enabled`, `quotaModel` (its models draw on a quota), `quotaBased` and `quotaCost` when set. No credentials, endpoints or privacy declarations. Admin, operator and viewer hold `connections:read`. |
+
+`route_preview` with the `llm` routing policy: like the `decision` policy, the preview asks the routing model (and, when it fails, its reserves) as a real request would, and the trace has the `llm-policy:*` entries and the attempts of the reserves. The trace returned by `route_preview` never carries prompt or answer text (no `content`), whatever the Router's trace content setting: only the live trace of a real request honours that opt-in. When the `decision` policy [abstains](./routing.md#decision), the entry `policy:result:decision` has an empty `routing` and lists every candidate in `unscored` with the reason code.
+
+`list_models` and `get_model` mark a [decision model](./decision-providers.md) with `decision: true`; the field is absent on every other model.
 
 ### Write tools
 
@@ -128,8 +191,15 @@ on that instance.
 |------|------------|------|
 | `create_router_token` | `token:write` | Mints a new API token on a router. Returns only `id`/`tokenSnippet`/`createdAt`/`scopes`; the raw token is never returned to the MCP client. |
 | `toggle_model` | `router:write` | Flips the `enabled` flag on one of a router's model refs. The flag is persisted but not yet honored by the routing engine. |
+| `reorder_router_models` | `router:write` | Sets the routing order of a router's target models. `modelIds` must list every model of the router exactly once (the pass-through entry included), otherwise the call fails and nothing is written. Each row keeps its prompt, `enabled` flag and limits. Returns the saved order. |
+| `set_router_quota_last_resort` | `router:write` | Sets `quotaLastResort` on a router of kind `router`: quota models (subscriptions, quota-based connections) go last. Same write as `PUT /api/routers/:id`. |
+| `set_router_quota_consumption_alert` | `router:write` | Sets the [hourly token alert on quota models](./routing.md#quota-consumption) of a router of kind `router`: `routerId`, `enabled`, `tokensPerHour`, or `clear: true` to remove it. A value left out keeps the saved one; enabling needs a threshold, saved or given. Same write and validation as `PUT /api/routers/:id`. Admin and operator hold `router:write`; a viewer cannot call it, and a token needs `router:write` in its scope. |
+| `set_router_cache_settings` | `router:write` | Sets `inhibitCacheRewrites` (rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price) and/or `inhibitCostlierModels` (the requested model is a price ceiling; acts on routers of kind `router` only) on a router; a value left out is kept, and at least one is required. Same write and validation as `PUT /api/routers/:id`. Admin and operator hold `router:write`; `inhibitCacheRewrites` also needs `optimizers:manage`, and without it nothing is written. A viewer cannot call it, and a token needs these permissions in its scope. |
+| `get_router_routing` | `router:read` | The routing a router really applies (`routerId`, id or name): routing profile, ranking algorithm, effective policies and `llmRouting`: the model, reserve models and `timeoutMs` of the `llm` routing policy with `source` (`policy` or `router`). Absent when no `llm` policy is on; `llmPolicy` then shows what a disabled one holds. Same data as `routerly router routing show --json`. Admin, operator and viewer hold `router:read`. |
+| `set_routing_models` | `router:write` | Sets `model`, `fallbackModelIds` (reserves, `[]` clears) and `timeoutMs` (500-120000, `null` clears) on the `llm` policy the router already has, on or off; never creates or switches on a policy. Refused when the router is linked to a routing profile or has no `llm` policy, and with models not in the registry. It is `PUT /api/routers/:id`, so validation and audit are the API's. Needs a token with a write scope; admin and operator hold `router:write`, viewer does not. `route_preview` shows the attempts of the routing models in its trace. |
+| `set_connection_quota_cost` | `connections:manage` | Sets (`connection`: id or label, `inputPerMillion`, `outputPerMillion`) or removes (`clear: true`) the [equivalent price](./routing.md#quota-cost) of a connection. Same write, validation and audit as `PATCH /api/connections/:id`. Admin and operator hold `connections:manage`; a viewer cannot call it. |
 
-Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token). A call refused for a missing permission is recorded as `forbidden`.
+Every successful write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token).
 
 ---
 
@@ -140,8 +210,10 @@ Every write tool call is recorded in the audit log as `mcp:<tool>` (user of the 
 | HTTP | No `Authorization` header | `401` `Missing or invalid Authorization header. Expected: Bearer <mcp-token>` |
 | HTTP | Unknown token, or a router token used by mistake | `401` `Invalid MCP token.` |
 | HTTP | Token past its expiry | `401` `MCP token expired.` |
-| stdio | `ROUTERLY_MCP_TOKEN` missing or rejected | The process fails to start, with the same message on stderr |
-| Tool call | Caller lacks the tool's permission | `200` with `isError: true` in the JSON-RPC result |
+| stdio | `ROUTERLY_MCP_TOKEN` missing or rejected | The process exits with a non-zero code and the message on stderr; stdout carries only JSON-RPC |
+| Tool call | Caller lacks the tool's permission | `200` with `isError: true`: `Permission denied: <permission> is required to call <tool>.` (a scoped token is also told which scope to create) |
+| Tool call | Write tool, token without a scope | `200` with `isError: true`: `Permission denied: <tool> changes configuration and this token has no explicit permission scope. Create an MCP token that includes <permission> (…)` |
+| Tool call | The management API refuses the request behind a tool | `200` with `isError: true`: `<status> <code>: <message>`, e.g. `404 profile_not_found: Profile not found` |
 
 ---
 

@@ -232,6 +232,21 @@ describe('connections add', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('400'));
   });
 
+  it.each([
+    ['a missing file', 'The auth file does not exist on the host running Routerly'],
+    ['invalid JSON', 'The auth file is not valid JSON'],
+    ['an incomplete login', 'The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required)'],
+  ])('openai-oauth --api-key with %s exits 1 with the server message and adds nothing (ROUT-699)', async (_case, message) => {
+    mockApi.mockRejectedValueOnce(new ApiError(400, message));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai-oauth', '--api-key', '/tmp/x/auth.json']))
+      .rejects.toThrow('exit');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections', expect.objectContaining({ credentials: expect.objectContaining({ apiKey: '/tmp/x/auth.json' }) }));
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('Connection added'));
+  });
+
   it('exits 1 with generic error message on non-ApiError failure', async () => {
     mockApi.mockRejectedValueOnce(new Error('network failure'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
@@ -508,6 +523,90 @@ describe('connections --quota', () => {
   });
 });
 
+describe('connections --quota-based (ROUT-1059)', () => {
+  it('edit sends the flag, and --clear-quota-based sends null', async () => {
+    mockApi.mockResolvedValue({ id: 'c1', label: 'openai' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: true });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--no-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: false });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'edit', 'c1', '--clear-quota-based']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/connections/c1', { quotaBased: null });
+    mockApi.mockReset();
+  });
+
+  it('add sends the flag only when given', async () => {
+    mockApi.mockResolvedValue({ id: 'c2', label: 'openai-2', sync: { added: [] } });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'add', '--provider-id', 'openai', '--api-key', 'k', '--no-quota-based']);
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quotaBased: false });
+  });
+});
+
+describe('connections --quota-cost (ROUT-1061)', () => {
+  let out: string[]
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(console, 'error').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+    mockWithList([{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true }], () => ({ id: 'c1', label: 'Sub' }))
+  })
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const writes = () => mockApi.mock.calls.filter(c => c[0] !== 'GET')
+
+  it('add and edit send both prices as numbers, 0 included', async () => {
+    await run('add', '--provider-id', 'anthropic-oauth', '--api-key', 't', '--quota-cost-input', '15', '--quota-cost-output', '75.5')
+    expect(writes()[0]![2]).toMatchObject({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75.5 } })
+    mockApi.mockClear()
+    await run('edit', 'c1', '--quota-cost-input', '0', '--quota-cost-output', '0')
+    expect(writes()[0]![2]).toEqual({ quotaCost: { inputPerMillion: 0, outputPerMillion: 0 } })
+  })
+
+  it('--clear-quota-cost sends null; add without the flags sends no quotaCost', async () => {
+    await run('edit', 'c1', '--clear-quota-cost')
+    expect(writes()[0]![2]).toEqual({ quotaCost: null })
+    mockApi.mockClear()
+    await run('add', '--provider-id', 'openai', '--api-key', 'k')
+    expect(writes()[0]![2]).not.toHaveProperty('quotaCost')
+  })
+
+  it.each([
+    [['--quota-cost-input', '1'], 'must be given together'],
+    [['--quota-cost-input', '-1', '--quota-cost-output', '1'], '--quota-cost-input must be a number >= 0'],
+    [['--quota-cost-input', '1', '--quota-cost-output', 'abc'], '--quota-cost-output must be a number >= 0'],
+    [['--quota-cost-input', ' ', '--quota-cost-output', '1'], '--quota-cost-input must be a number >= 0'],
+  ])('refuses %j on add and edit without calling the API', async (flags, message) => {
+    await run('edit', 'c1', ...flags)
+    await run('add', '--provider-id', 'openai', '--api-key', 'k', ...flags)
+    expect(out.filter(l => l.includes(message))).toHaveLength(2)
+    expect(writes()).toEqual([])
+  })
+
+  it('--clear-quota-cost cannot be mixed with a price', async () => {
+    await run('edit', 'c1', '--clear-quota-cost', '--quota-cost-input', '1')
+    expect(out.join('\n')).toContain('cannot be used with')
+    expect(writes()).toEqual([])
+  })
+
+  it.each([
+    [{ providerId: 'anthropic-oauth' }, 'public list price of each model'],
+    [{ providerId: 'anthropic-oauth', quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } }, '$15 input / $75 output per 1M tokens'],
+    [{ providerId: 'openai' }, 'not used (pay-per-use connection'],
+    [{ providerId: 'openai', quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } }, '(not used: pay-per-use connection)'],
+  ])('show describes %j', async (over, text) => {
+    mockWithList([{ id: 'c1', label: 'Sub', enabled: true, ...over }], () => ({}))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain(text)
+  })
+
+  it('show --json carries quotaCost', async () => {
+    const quotaCost = { inputPerMillion: 15, outputPerMillion: 75 }
+    mockWithList([{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, quotaCost }], () => ({}))
+    await run('show', 'c1', '--json')
+    expect(JSON.parse(out.join('\n')).quotaCost).toEqual(quotaCost)
+  })
+})
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -707,6 +806,45 @@ describe('connections authorize', () => {
     mockApi.mockResolvedValueOnce(device).mockResolvedValueOnce({ status });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'authorize'])).rejects.toThrow('exit');
     expect(console.error).toHaveBeenCalledWith(expect.stringMatching(message));
+    exit.mockRestore();
+  });
+});
+
+// ── OpenAI account login ──────────────────────────────────────────────────────
+
+describe('connections login / test', () => {
+  const snap = { loginId: 'l1', status: 'pending', verificationUrl: 'https://auth.openai.com/codex/device', userCode: 'ABCD-1234', expiresAt: 'x', interval: 1 };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('login --no-wait prints the snapshot and does not poll', async () => {
+    mockApi.mockResolvedValueOnce(snap);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login', '--no-wait', '--label', 'X']);
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/oauth/openai/login', { label: 'X', connectionId: undefined });
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('ABCD-1234'));
+  });
+
+  it('login polls until completed', async () => {
+    mockApi.mockResolvedValueOnce(snap).mockResolvedValueOnce({ ...snap, status: 'completed', connectionId: 'c9' });
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login']);
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/oauth/openai/login/l1');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('c9'));
+  });
+
+  it('login-cancel calls DELETE', async () => {
+    mockApi.mockResolvedValueOnce(undefined);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'login-cancel', 'l1']);
+    expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/oauth/openai/login/l1');
+  });
+
+  it('test exits 1 when credentials are not ok', async () => {
+    mockApi.mockResolvedValueOnce({ ok: false, error: 'reconnect' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'test', 'c1']);
+    expect(exit).toHaveBeenCalledWith(1);
     exit.mockRestore();
   });
 });

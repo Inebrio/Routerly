@@ -1,4 +1,4 @@
-import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken } from '@routerly/shared';
+import type { AuxiliaryKind, ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken } from '@routerly/shared';
 import type { TraceEntry } from '@routerly/shared';
 
 /** Rappresenta un modello candidato con il peso accumulato durante la pipeline */
@@ -49,6 +49,8 @@ export interface PolicyInput {
   token?: RouterToken;
   /** ID della traccia corrente, da propagare alle chiamate LLM interne alla policy */
   traceId?: string;
+  /** Kind of an accessory request (ROUT-1110): a policy that asks a model must not send it the request's text. */
+  auxiliary?: AuxiliaryKind;
   /** ID della conversazione (da header x-routerly-conversation-id), usato per recuperare le decisioni di routing precedenti */
   conversationId?: string;
   /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */

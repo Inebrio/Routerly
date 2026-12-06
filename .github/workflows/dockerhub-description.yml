@@ -1,0 +1,47 @@
+name: Docker Hub Description
+
+# Publishes docker/hub/overview.md and docker/hub/short.txt as the Docker Hub
+# repository description. Three entry points:
+#  - release.yml calls it after the image is pushed (current channel only,
+#    from the released tag);
+#  - a push to main that touches docker/hub/** updates the page on its own;
+#  - manual dispatch.
+# The Docker Hub token (DOCKERHUB_TOKEN) needs Read, Write, Delete scope:
+# the description endpoint rejects a Read & Write token.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref to read docker/hub/ from'
+        required: true
+        type: string
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docker/hub/**']
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    name: Update description
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          sparse-checkout: docker/hub
+
+      - name: Read short description
+        id: short
+        run: echo "text=$(tr -d '\n' < docker/hub/short.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: inebrio/routerly
+          short-description: ${{ steps.short.outputs.text }}
+          readme-filepath: docker/hub/overview.md

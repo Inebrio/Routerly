@@ -121,7 +121,7 @@ ask for the same things in the same order.
 |----------|--------|
 | API-key providers (`openai`, `anthropic`, `ollama`, `ollama-cloud`, `minimax`, `custom`, …) | **API key / token** (masked, with a show/hide toggle) |
 | `anthropic-oauth` | **Subscription OAuth token**, with instructions to generate it via `claude setup-token`. Spaces at the ends are removed on save; a space or line break inside the token blocks Save and says so under the field (the token is one piece). |
-| `openai-oauth` | **Auth file path** (stored per connection and used by chat and the model Test; blank means `~/.codex/auth.json`) plus a **Test** button that reports the account and token expiry |
+| `openai-oauth` | A **Connect account** panel: it shows a link and a code, you authorize on any device with your ChatGPT account, and the connection is created with credentials stored in the Routerly data directory (works as non-root in Docker, survives restart and container recreation, refreshed automatically). On an existing connection the same panel reconnects the account. Under **Import an existing Codex auth.json (advanced)** you can instead point to a Codex login file on the Routerly host (the file must be readable and writable by the Routerly process; sharing it with the Codex app can sign that app out when the token is refreshed). The file is checked when you save: a missing file, invalid JSON or a file without a ChatGPT login is refused with an actionable message and nothing is saved. A **Test** button reports the account and token expiry. Usage counts against the ChatGPT subscription quota, not the OpenAI API |
 | `github-copilot` | **Authorize with GitHub** (device flow: shows a code to enter on `github.com/login/device`), and a terms warning; on an existing connection **Re-authorize with GitHub**. **Create** stays disabled until the authorization completes. A blank endpoint uses the one of the account |
 | `openai-web`, `anthropic-web` | the session token for that provider, an optional **cf_clearance**, and an unofficial-provider warning |
 | `azure-openai` | **Azure resource name**, **Deployment ID**, **API version** |
@@ -201,6 +201,10 @@ same connection without picking it again. Pricing, context window, and
 capabilities are set on the model, see [Models](models.md).
 
 For a decision provider (for example TypeSafe AI) the form shows a notice that the text a feature sends to it is shared with that third party.
+
+## Equivalent cost for the cheapest policy (connection form)
+
+On a connection whose models draw on a quota (a subscription provider, **Quota-based models** set to *Yes*, or a declared non-rolling window) the form shows **Advanced settings** under *Quota-based models*, with **Equivalent cost**: input and output price in USD per 1M tokens, read by the [`cheapest` and `decision` policies](../concepts/routing.md#quota-cost). Empty fields mean the public API price of each model. Fill both or neither; `0` and `0` makes `cheapest` treat the models as free. The section is closed by default and open when a value is stored. It never changes recorded costs or budgets. Without `connections:manage` it is open and read-only. The call detail and the Playground trace show the price compared and where it comes from on the `cheapest` policy row. CLI: `routerly connections edit <id> --quota-cost-input <usd> --quota-cost-output <usd>`.
 
 ## Real quota (connection form)
 

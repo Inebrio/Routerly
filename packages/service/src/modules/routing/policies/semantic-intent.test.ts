@@ -46,14 +46,14 @@ import type { SemanticIntentConfig } from '@routerly/shared';
  * Test fixtures only carry {id, apiKey?, endpoint?}; fill in the ModelConfig fields the
  * split helper requires with inert defaults.
  */
-function mockModelsRegistry(entries: Array<{ id: string; apiKey?: string; endpoint?: string; inputPerMillion?: number }>): void {
+function mockModelsRegistry(entries: Array<{ id: string; provider?: 'ollama'; apiKey?: string; endpoint?: string; inputPerMillion?: number }>): void {
   const { instances, connections } = splitModelsIntoInstancesConnections(
     entries.map((e) => ({
       id: e.id,
       ...(e.apiKey ? { apiKey: e.apiKey } : {}),
       ...(e.endpoint ? { endpoint: e.endpoint } : {}),
       name: e.id,
-      provider: 'openai' as const,
+      provider: e.provider ?? ('openai' as const),
       cost: { inputPerMillion: e.inputPerMillion ?? 0, outputPerMillion: 0 },
     })),
   );
@@ -121,6 +121,18 @@ describe('semanticIntentPolicy', () => {
   });
 
   afterEach(() => vi.clearAllMocks());
+
+  it('derives the embedding dialect from the registered model, not the saved embedding_provider', async () => {
+    mockModelsRegistry([{ id: 'ollama/nomic-embed-text', provider: 'ollama', endpoint: 'http://localhost:11434' }]);
+    mockProvider.embed.mockResolvedValue({ embeddings: [[1, 0, 0]], inputTokens: 0 });
+    await semanticIntentPolicy({
+      request: makeRequest('some text'),
+      candidates: [makeCandidate('coder-model')],
+      config: { ...baseConfig, embedding_provider: 'openai', embedding_model: 'ollama/nomic-embed-text' },
+    });
+    const { getEmbeddingProvider } = await import('../../embeddings/dispatch.js');
+    expect(vi.mocked(getEmbeddingProvider).mock.calls[0]?.[0]).toBe('ollama');
+  });
 
   it('passes all candidates when config is missing required fields', async () => {
     const emitMock = vi.fn();
@@ -709,5 +721,49 @@ describe('semanticIntentPolicy privacy gate', () => {
   it('embeds as before when no requirement is active', async () => {
     await run().out;
     expect(mockProvider.embed).toHaveBeenCalled();
+  });
+});
+
+describe('semanticIntentPolicy: resilience of the embedding model (ROUT-1086)', () => {
+  it('an embedding model in cooldown is not called: the candidates pass unscored, the trace says why', async () => {
+    mockProvider.embed.mockClear();
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'conn-text-embedding-3-small' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    setResilienceStore(store);
+    try {
+      const emit = vi.fn();
+      const result = await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+        emit,
+      });
+      expect(mockProvider.embed).not.toHaveBeenCalled();
+      expect(result.routing.map(r => r.point)).toEqual([1, 1]);
+      expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'resilience:blocked', details: expect.objectContaining({ modelId: 'text-embedding-3-small', callType: 'routing', level: 'connection' }) }));
+    } finally {
+      setResilienceStore(undefined);
+    }
+  });
+
+  it('a failed embedding call with a 429 cools the embedding connection down (recorded like a completion)', async () => {
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    setResilienceStore(store);
+    mockProvider.embed.mockRejectedValueOnce(Object.assign(new Error('HTTP 429: too many requests'), { status: 429, headers: { 'retry-after': '20' } }));
+    try {
+      await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+      });
+      const entry = store.snapshot().entries.find(e => e.key.level === 'connection' && e.key.id === 'conn-text-embedding-3-small');
+      expect(entry?.cooldownUntil).toBeGreaterThan(Date.now());
+    } finally {
+      setResilienceStore(undefined);
+    }
   });
 });

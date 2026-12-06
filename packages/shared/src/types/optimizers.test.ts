@@ -9,6 +9,7 @@ import type {
   OptimizerCallStat} from './optimizers.js';
 import {
   OPTIMIZER_CATALOG,
+  optimizerCacheMode,
   optimizerLabel,
   optimizerThreshold,
 } from './optimizers.js';
@@ -136,5 +137,14 @@ describe('optimizerThreshold', () => {
 
   it('returns undefined for an unknown optimizer', () => {
     expect(optimizerThreshold('not-an-optimizer')).toBeUndefined();
+  });
+});
+
+describe('optimizerCacheMode (ROUT-1149)', () => {
+  it('protects the sent prefix only when the router inhibits cache rewrites', () => {
+    expect(optimizerCacheMode(true, true)).toBe('protected');
+    expect(optimizerCacheMode(true, false)).toBe('rewrite');
+    expect(optimizerCacheMode(true, undefined)).toBe('rewrite');
+    expect(optimizerCacheMode(false, true)).toBe('none');
   });
 });

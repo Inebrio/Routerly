@@ -1,0 +1,161 @@
+import type { LegacyRouterSwitches, ProviderConnection, RouterConfig } from '@routerly/shared'
+import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
+import type { McpToolEntry } from '../registry.js'
+import { llmRoutingModels } from '../../routing/llm-routing-models.js'
+import { connectionView } from './connection-view.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+
+/** Read tools on the stored configuration. All of them go through the management API (management-client.ts). */
+
+export const getRouterConfigTool: McpToolEntry = {
+  name: 'get_router_config',
+  description:
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Token values are never returned. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const res = await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`)
+    if (res.status >= 400) return apiResult(res)
+    // ROUT-1149: MCP states each switch once; the deprecated allow* aliases stay on the API only.
+    const { allowCacheRewrites: _cache, allowCostlierModels: _costlier, ...router } = res.body as RouterConfig & LegacyRouterSwitches
+    return jsonResult(router)
+  },
+}
+
+export const listProfilesTool: McpToolEntry = {
+  name: 'list_profiles',
+  description:
+    "List the routing, optimizer and security profiles (id, kind, label, version, builtin, baseId). Use get_profile for the settings of one. Requires the 'profiles:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { kind: { type: 'string', enum: ['routing', 'optimizer', 'security'] } },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'profiles:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { kind } = (input ?? {}) as { kind?: string }
+    const res = await api.request('GET', '/api/profiles', { query: { kind: kind === undefined ? undefined : String(kind) } })
+    if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
+    return jsonResult((res.body as Array<Record<string, unknown>>).map((p) => ({
+      id: p['id'], kind: p['kind'], label: p['label'], version: p['version'], builtin: p['builtin'] === true,
+      ...(p['baseId'] !== undefined ? { baseId: p['baseId'] } : {}),
+    })))
+  },
+}
+
+export const getProfileTool: McpToolEntry = {
+  name: 'get_profile',
+  description: "Get one profile by id with all its settings. Requires the 'profiles:read' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false },
+  scope: 'read',
+  permission: 'profiles:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    // "." and ".." survive encodeURIComponent and would walk the path.
+    if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Profile not found: ${String(id)}`)
+    return apiResult(await api.request('GET', `/api/profiles/${encodeURIComponent(id)}`))
+  },
+}
+
+export const listConnectionsTool: McpToolEntry = {
+  name: 'list_connections',
+  description:
+    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  scope: 'read',
+  permission: 'connections:read',
+  requires: CONFIG_STORE,
+  async handler(_input, _authCtx, api) {
+    const res = await api.request('GET', '/api/connections')
+    if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
+    return jsonResult((res.body as ProviderConnection[]).map(connectionView))
+  },
+}
+
+/** Token consumption on quota models (ROUT-1062): the body of GET /api/usage/quota-consumption. */
+export const getQuotaConsumptionTool: McpToolEntry = {
+  name: 'get_quota_consumption',
+  description:
+    "Tokens consumed on quota models (subscriptions, quota-based connections) per UTC hour, router and router token (input, cache read, cache write, output), totals, the same tokens over time in UTC hours or days (series: empty buckets are zero, buckets where nothing was measured are null), calls that cannot be classified, and the state of each router's hourly token alert in the current hour: off, ok, high or unknown (missing data, never read as zero). Requires the 'report:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      routerId: { type: 'string', description: 'Router id or name. Absent: every router this token can reach.' },
+      period: { type: 'string', enum: ['daily', 'weekly', 'monthly', 'all'], description: 'UTC calendar window of the rows. Default daily.' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'report:read',
+  requires: USAGE_TRACKER,
+  async handler(input, authCtx, api) {
+    const { routerId, period } = (input ?? {}) as { routerId?: string; period?: string }
+    let id: string | undefined
+    if (routerId !== undefined) {
+      const resolved = resolveRouter(authCtx, routerId)
+      if ('error' in resolved) return resolved.error
+      id = resolved.router.id
+    }
+    return apiResult(await api.request('GET', '/api/usage/quota-consumption', {
+      query: { routerId: id, period: period === undefined ? undefined : String(period) },
+    }))
+  },
+}
+
+export const getRouterCacheSettingsTool: McpToolEntry = {
+  name: 'get_router_cache_settings',
+  description:
+    "Get the prompt cache settings of one router: inhibitCacheRewrites and inhibitCostlierModels, hasPromptCache for each of its models (null: the model is not configured; empty list on an orchestrator), the enabled optimizer steps with skipped: true on those held back to keep the cache, and the compactor with waitsForLimit and triggerPercent when it waits. Absent optimizers or compactor: none runs. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    return apiResult(await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}/cache-settings`))
+  },
+}
+
+/**
+ * get_router_routing (ROUT-1119): what the routing of a router really applies, with the models and time budget of the
+ * `llm` policy and where each comes from. Same answer as `router routing show --json` (GET /api/routers/:id).
+ */
+export const getRouterRoutingTool: McpToolEntry = {
+  name: 'get_router_routing',
+  description:
+    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models. Requires the 'router:read' permission.",
+  inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
+  scope: 'read',
+  permission: 'router:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const res = await api.request('GET', `/api/routers/${encodeURIComponent(resolved.router.id)}`)
+    if (res.status >= 400) return apiResult(res)
+    const router = res.body as RouterConfig
+    const eff = router.effectiveRouting
+    const own = (router.policies ?? []).find((p) => p.type === 'llm')
+    const llmPolicy = own && !eff?.llmRouting ? { enabled: own.enabled, ...llmRoutingModels(own.config, router) } : undefined
+    return jsonResult({
+      routerId: router.id,
+      routingProfile: eff?.routingProfile ?? null,
+      policiesSource: eff?.policiesSource,
+      rankingAlgorithm: eff?.rankingAlgorithm,
+      policies: eff?.policies,
+      ...(eff?.llmRouting ? { llmRouting: eff.llmRouting } : {}),
+      ...(llmPolicy ? { llmPolicy } : {}),
+    })
+  },
+}

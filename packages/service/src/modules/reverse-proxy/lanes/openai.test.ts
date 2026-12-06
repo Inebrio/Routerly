@@ -1,5 +1,5 @@
 import Fastify from 'fastify'
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { ProcessorRegistry } from '../../../core/index.js'
 
 vi.mock('../execute.js', async (importOriginal) => {
@@ -11,7 +11,6 @@ vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolv
 // fallback behaviour depends on it actually pulling the first chunk.
 vi.mock('./openaiOAuthForward.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./openaiOAuthForward.js')>()),
-  forwardOpenAIOAuthSSE: vi.fn().mockResolvedValue(undefined),
   streamOpenAIOAuthChunks: vi.fn(() => (async function* () {})()),
   chunksToChatResponse: vi.fn().mockResolvedValue({ id: 'chatcmpl-1', choices: [{ index: 0, message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }] }),
 }))
@@ -22,7 +21,8 @@ import {
 } from './openai.js'
 import { llmChat, llmStream, BudgetExceededError } from '../execute.js'
 import { emitEvent } from '../../notifications/emitter.js'
-import { forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
+import { getFallbackCounts, resetFallbackCounts } from '../../observability/fallback-counter.js'
+import { streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
 import { setProxyPipeline } from '../run.js'
 import { writeConfig } from '../../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -620,7 +620,6 @@ describe('/v1/responses on the openai lane', () => {
     } as unknown as ProxyContext
     await openaiUpstream.run(ctx)
     expect(ctx.result?.kind).toBe('stream')
-    expect(forwardOpenAIOAuthSSE).not.toHaveBeenCalled()
   })
 })
 
@@ -885,6 +884,7 @@ describe('openai:upstream', () => {
 })
 
 describe('openai:attempt', () => {
+  beforeEach(() => resetFallbackCounts())
   const fakeUpstream = (failFor: string[] = []) => ({
     id: 'openai:upstream', phase: 'upstream.execute',
     run(ctx: ProxyContext) {
@@ -944,9 +944,54 @@ describe('openai:attempt', () => {
     expect(ctx.result).toEqual({ kind: 'json', body: { object: 'chat.completion', model: 'model-b' } })
     expect(mockEmitEvent).toHaveBeenCalledWith(
       'routing.fallback_used', 'info',
-      expect.objectContaining({ routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b' }),
+      expect.objectContaining({ routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b', quotaFallback: false }),
       expect.anything(),
     )
+    expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-b', quota: false, value: 1 }])
+  })
+
+  it('reports a fallback onto an anthropic-oauth model as a quota fallback (ROUT-1063)', async () => {
+    const models: ModelConfig[] = [
+      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      { id: 'model-q', name: 'model-q', provider: 'anthropic-oauth', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ]
+    await seedModels(models)
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute(fakeUpstream(['model-a']))
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-q', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(ctx.result).toEqual({ kind: 'json', body: { object: 'chat.completion', model: 'model-q' } })
+    expect(mockEmitEvent).toHaveBeenCalledWith(
+      'routing.fallback_used', 'info',
+      expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-q', quotaFallback: true }),
+      expect.anything(),
+    )
+    expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-q', quota: true, value: 1 }])
+  })
+
+  it('emits no fallback event and counts nothing when the primary answers (ROUT-1063)', async () => {
+    await seedModels([
+      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ])
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute(fakeUpstream())
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(mockEmitEvent).not.toHaveBeenCalledWith('routing.fallback_used', expect.anything(), expect.anything(), expect.anything())
+    expect(getFallbackCounts()).toEqual([])
   })
 
   it('tries candidates in weight-descending order regardless of input array order (B2: plain-Router path unaffected by the Orchestrator presorted fix)', async () => {

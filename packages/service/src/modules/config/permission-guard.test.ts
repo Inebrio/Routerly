@@ -74,7 +74,7 @@ describe('classification', () => {
   it('classifies secret and general keys per the frozen list', () => {
     expect([...SECRET_KEYS].sort()).toEqual(['connections', 'mcpGateways', 'mcpOauth', 'ssoProviders', 'models', 'routers', 'secret', 'users'].sort())
     expect([...GENERAL_KEYS].sort()).toEqual(
-      ['settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'mcpServers', 'usage', 'notifications', 'audit', 'updateAnnouncement'].sort(),
+      ['settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'mcpServers', 'usage', 'notifications', 'audit', 'updateAnnouncement', 'reasoningReplay', 'quotaAlertState'].sort(),
     )
   })
 })

@@ -1078,6 +1078,8 @@ td .badge {
   margin-bottom: 16px;
 }
 
+.notice-info a { color: inherit; font-weight: 600; text-decoration: underline; }
+
 .notice-detail {
   display: block;
   margin-top: 6px;
@@ -1509,6 +1511,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 }
 .sortable-row.dragging { opacity: 0.5; }
 .sortable-row.drop-target { border-color: var(--primary); }
+/* A row with no label above its content (lone pass-through badge): handle, arrows and remove centred on the row. */
+.sortable-row.centered { align-items: center; }
+.sortable-row.centered .sortable-handle, .sortable-row.centered .sortable-order, .sortable-row.centered .sortable-actions { padding-top: 0; }
+/* Stack of fields inside a row, and the small label above a row field (routing target models). */
+.sortable-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sortable-field-label { display: block; margin-bottom: 4px; font-size: 0.75rem; color: var(--text-secondary); }
 .sortable-handle { cursor: grab; color: var(--text-muted); display: flex; align-items: center; padding-top: 22px; }
 .sortable-handle[aria-disabled='true'] { cursor: default; opacity: 0.4; }
 .sortable-order { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
@@ -1618,6 +1626,7 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
 .capability-catalog a { color: var(--primary); display: inline-flex; }
 .capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-binary { grid-template-columns: repeat(2, 1fr); width: 66.667%; justify-self: end; }
 .capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
 

@@ -18,7 +18,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../core/tokens.js'
-import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { mcpAuthContext, noDispatch } from '../../test-support/mcp-auth.js'
 import { mcpModule } from './index.js'
 import { startStdioServer } from './stdio.js'
 
@@ -49,10 +49,10 @@ afterEach(() => {
 
 describe('startStdioServer', () => {
   it('lists tools and round-trips a tools/call over a linked transport pair', async () => {
-    const { container, registry } = await fullRegistry()
+    const { registry } = await fullRegistry()
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
 
-    await startStdioServer(registry, container, fakeResolveAuth(mcpAuthContext()), serverSide)
+    await startStdioServer(registry, noDispatch, fakeResolveAuth(mcpAuthContext()), serverSide)
 
     const client = new Client({ name: 'test', version: '0.0.0' })
     await client.connect(clientSide)
@@ -69,12 +69,12 @@ describe('startStdioServer', () => {
   })
 
   it('exposes only the tools the token owner has permission for', async () => {
-    const { container, registry } = await fullRegistry()
+    const { registry } = await fullRegistry()
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
 
     await startStdioServer(
       registry,
-      container,
+      noDispatch,
       fakeResolveAuth(mcpAuthContext({ permissions: ['model:read'] })),
       serverSide,
     )
@@ -90,20 +90,20 @@ describe('startStdioServer', () => {
 
   it('throws when ROUTERLY_MCP_TOKEN is unset', async () => {
     delete process.env['ROUTERLY_MCP_TOKEN']
-    const { container, registry } = await fullRegistry()
+    const { registry } = await fullRegistry()
     const [, serverSide] = InMemoryTransport.createLinkedPair()
 
     await expect(
-      startStdioServer(registry, container, fakeResolveAuth(mcpAuthContext()), serverSide),
+      startStdioServer(registry, noDispatch, fakeResolveAuth(mcpAuthContext()), serverSide),
     ).rejects.toThrow(/ROUTERLY_MCP_TOKEN is required/)
   })
 
   it('throws with the resolver message when the token is rejected', async () => {
-    const { container, registry } = await fullRegistry()
+    const { registry } = await fullRegistry()
     const [, serverSide] = InMemoryTransport.createLinkedPair()
 
     await expect(
-      startStdioServer(registry, container, async () => ({ error: 'MCP token expired.' }), serverSide),
+      startStdioServer(registry, noDispatch, async () => ({ error: 'MCP token expired.' }), serverSide),
     ).rejects.toThrow(/MCP token expired/)
   })
 })

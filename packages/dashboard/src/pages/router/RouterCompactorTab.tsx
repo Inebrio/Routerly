@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ShieldOff } from 'lucide-react';
 import {
+  COMPACTOR_CACHE_TRIGGER_PERCENT,
   COMPACTOR_CATALOG,
+  COMPACTOR_DEFAULT_TARGET_PERCENT,
   COMPACTOR_POLICY_IDS,
   type CompactorConfig,
   type CompactorMode,
@@ -21,6 +23,8 @@ import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
+import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
+import { useRouterCacheSettings } from '../../hooks/useRouterCacheSettings';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 
@@ -36,7 +40,6 @@ const allPolicies = (list: CompactorPolicyStep[]): CompactorPolicyStep[] => [
   ...COMPACTOR_POLICY_IDS.filter(id => !list.some(p => p.id === id)).map((id): CompactorPolicyStep => ({ id, enabled: false })),
 ];
 
-const DEFAULT_TARGET = 80;
 const fieldLabel = { fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 4, display: 'block' } as const;
 const hint = { fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.45 } as const;
 
@@ -50,12 +53,13 @@ export function RouterCompactorTab() {
   const canReadModels = canRead && can('model:read');
   const { models, state: modelsState } = useModelList(canReadModels);
   const loading = canReadModels && modelsState === 'loading';
+  const cache = useRouterCacheSettings(canRead ? router : null);
 
   const stored = router?.compactor ?? null;
   const [enabled, setEnabled] = useState(stored?.enabled === true);
   const [contextCheck, setContextCheck] = useState(true);
   const [mode, setMode] = useState<CompactorMode>('if-needed');
-  const [target, setTarget] = useState('80');
+  const [target, setTarget] = useState(String(COMPACTOR_DEFAULT_TARGET_PERCENT));
   const [summaryModelId, setSummaryModelId] = useState('');
   const [policies, setPolicies] = useState<CompactorPolicyStep[]>([]);
   const [saving, setSaving] = useState(false);
@@ -74,7 +78,7 @@ export function RouterCompactorTab() {
     setEnabled(c?.enabled === true);
     setContextCheck(c?.contextCheck ?? true);
     setMode(c?.mode ?? 'if-needed');
-    setTarget(String(c?.targetPercent ?? 80));
+    setTarget(String(c?.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT));
     setSummaryModelId(c?.summaryModelId ?? '');
     setPolicies(allPolicies(c?.policies ?? STARTER_POLICIES));
   }, [router?.compactor]);
@@ -100,8 +104,13 @@ export function RouterCompactorTab() {
   const targetNum = Number(target);
   const targetValid = Number.isInteger(targetNum) && targetNum >= 10 && targetNum <= 100;
   const summaryMissing = summaryOn && summaryModelId === '';
+  // ROUT-1069: on a router that inhibits cache rewrites these two modes wait for the context limit.
+  // Said unless the service tells that no model of the router has prompt cache; a failed read keeps the (conditional) sentence.
+  const cacheMayApply = cache.state === 'error' || cache.data?.models.some(m => m.hasPromptCache !== false) === true;
+  const waitsForLimit = cacheMayApply && (mode === 'always' || mode === 'over-threshold');
+  const cacheTriggerPercent = Math.max(targetValid ? targetNum : COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
   // A custom value must be visible: the advanced section opens by itself (no hidden state).
-  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== DEFAULT_TARGET || policies.some(p => p.keep !== undefined);
+  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined);
   const disabled = !canManage;
 
   const patchPolicy = (idx: number, patch: Partial<CompactorPolicyStep>) =>
@@ -180,6 +189,13 @@ export function RouterCompactorTab() {
                 options={modeOptions}
               />
               <div style={hint}>{t(`routers.compactor.modeHints.${mode}`)} {t('routers.compactor.modeDefault')}</div>
+              {waitsForLimit && router && (
+                <div style={{ marginTop: 8 }}>
+                  <CacheProtectionNotice routerId={router.id} testId="compactor-cache-hint">
+                    {t('routers.compactor.cacheHint', { value: cacheTriggerPercent })}
+                  </CacheProtectionNotice>
+                </div>
+              )}
             </div>
           </div>
 
@@ -256,7 +272,7 @@ export function RouterCompactorTab() {
                 onChange={e => setTarget(e.target.value)}
               />
               {targetValid
-                ? <div style={hint}>{t('routers.compactor.targetHint', { value: DEFAULT_TARGET })}</div>
+                ? <div style={hint}>{t('routers.compactor.targetHint', { value: COMPACTOR_DEFAULT_TARGET_PERCENT })}</div>
                 : <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.targetRange')}</div>}
             </div>
             <div data-testid="compactor-keep">

@@ -321,6 +321,13 @@ describe('OpenAIAdapter callSettings (ROUT-306)', () => {
     expect(create.mock.calls[1]?.[0]).toEqual(create.mock.calls[0]?.[0]);
   });
 
+  it('ROUT-1057: a call whose thinking a compat rule turned off gets no reasoning_effort back, verbosity stays', async () => {
+    create.mockResolvedValue(makeResponse());
+    await new OpenAIAdapter().chatCompletion(base, makeModel({ id: 'openai/gpt-5' }), { callSettings: { effort: 'high', verbosity: 'low' }, thinkingDisabled: true });
+    expect(body()).not.toHaveProperty('reasoning_effort');
+    expect(body()).toMatchObject({ verbosity: 'low' });
+  });
+
   it('writes reasoning_effort and verbosity on chat and stream calls, even for gpt-5 (after normalization)', async () => {
     create.mockResolvedValue(makeResponse());
     const adapter = new OpenAIAdapter();
@@ -358,7 +365,7 @@ describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
     }
   });
 
-  it('a router-chosen effort overrides the compat default', async () => {
+  it('the adapter writes the router effort it is given (the tools rule is applied by the compat seam)', async () => {
     create.mockResolvedValue(makeResponse());
     await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'none' } as ChatCompletionRequest, makeModel({ id: 'openai/gpt-5.6-terra' }), { callSettings: { effort: 'high' } } as never);
     expect(sent()).toHaveProperty('reasoning_effort', 'high');

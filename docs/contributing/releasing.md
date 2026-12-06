@@ -229,6 +229,7 @@ dispatches a run (see above).
 | `gate` | Every dispatched run | Runs the full `ci.yml` suite as a prerequisite. Nothing downstream runs if it fails. |
 | `release` | `gate` passed | Decides channel and action (see above). Publish: stamps every manifest with the typed version, builds the release tarball, renders the release notes with `scripts/release-notes.sh` (git-cliff over the commits since the previous tag), and creates the `vX.Y.Z` tag and the GitHub Release with the tarball and install scripts (prerelease unless the channel is `current`). Promotion: no new tag; on `main` the existing release loses its prerelease flag and becomes Latest. |
 | `docker` | `release` published (`released == 'true'`) | Multi-arch (`linux/amd64`, `linux/arm64`) build and push. A first publish (`action == 'publish'`) builds from the release tarball and tags both the git tag and the channel tag; a later channel move (`action == 'addChannel'`) re-tags with `docker buildx imagetools create` instead of rebuilding. |
+| `dockerhub-description` | `docker` finished, `release` published **and** `channel == 'current'` | Calls `dockerhub-description.yml` with the released tag: publishes `docker/hub/overview.md` and `docker/hub/short.txt` as the Docker Hub description. The same workflow also runs on a push to `main` that touches `docker/hub/**` and by manual dispatch, so the text can be corrected without a release. Skipped for `next` and `develop`. |
 | `docs` | `release` published **and** `channel == 'current'` | Runs `npm run docs:cut` for the new version and pushes the cut to the `docs-versions` branch. Skipped entirely for a `next` or `develop` release. |
 | `docs-deploy` | `docs` finished, same `channel == 'current'` gate | Builds `website/` and deploys it to Firebase Hosting. |
 | `next-pointer` | `release` published **and** `channel == 'next'` | Force-moves the rolling `channel-next` git tag to the new release and recreates a same-named GitHub prerelease, attaching the install scripts. A `main`- or `develop`-published release never touches this job. |
@@ -240,6 +241,16 @@ the exact same name as a branch makes `git push origin <name>` ambiguous
 mechanism so the `next` and `develop` channels always have something
 resolvable to install from, even though neither publishes its own `vX.Y.Z`
 tag beyond the one the `release` job already created.
+
+### What a release must keep current
+
+Beyond the jobs above, a release leaves these user-facing texts aligned with the product. Check them when the release changes capabilities, install steps or links.
+
+| Surface | Source | Updated by |
+|---|---|---|
+| Docker Hub description and summary | `docker/hub/overview.md`, `docker/hub/short.txt` | `dockerhub-description` job (`current` channel), or a push to `main` touching `docker/hub/**` |
+| GitHub README | `README.md` | The release branch, by hand |
+| Documentation site | `docs/` | `docs` and `docs-deploy` jobs |
 
 ## Promotion and back-merge
 
@@ -302,7 +313,7 @@ needs no setup.
 |---|---|---|
 | `GITHUB_TOKEN` | Provided automatically by GitHub Actions. Used by the `release` job to create the shared `vX.Y.Z` tag and publish or update the GitHub Release, by the `docs` job to push the docs-cut commit to `docs-versions`, and by the `next-pointer`/`develop-pointer` jobs to force-move their rolling `channel-next`/`channel-develop` tags and recreate the matching prerelease Release. Its actual scope is `release.yml`'s own `permissions:` block. | Nothing to configure; review the `permissions:` block in `.github/workflows/release.yml`. |
 | `DOCKERHUB_USERNAME` | The Docker Hub account the `docker` job logs in as, to push and re-tag images. | Repository Settings → Secrets and variables → Actions. |
-| `DOCKERHUB_TOKEN` | Docker Hub access token the `docker` job logs in with, to push and re-tag images. | Repository Settings → Secrets and variables → Actions. |
+| `DOCKERHUB_TOKEN` | Docker Hub access token the `docker` job logs in with, to push and re-tag images, and the `dockerhub-description` job uses to update the repository description. The token needs **Read, Write, Delete** scope: Read & Write can push images but is refused on the description. | Repository Settings → Secrets and variables → Actions. |
 | `FIREBASE_SERVICE_ACCOUNT_ROUTERLY_DOCS` | Service-account JSON the `docs-deploy` job uses to deploy the documentation site to Firebase Hosting, router `routerly-docs`, channel `live`. | Repository Settings → Secrets and variables → Actions. |
 
 ## When a step fails
@@ -316,6 +327,7 @@ workflows a release run can depend on.
 | `release` job refuses the version | The `Decide channel and action` step is red with one line (`must be greater than the latest release …` or `not an ancestor`) | No tag, no release, nothing downstream runs | Dispatch again with a higher version, or merge the branch that published the tag first. |
 | `release` job fails for another reason | The `release` job is red | Possibly nothing, or a created tag/Release if `gh release create` ran | Read the step log. If the `vX.Y.Z` release exists but incomplete, delete it and its tag (`gh release delete vX.Y.Z --cleanup-tag`) and dispatch again. |
 | `docker` job fails | The `docker` job is red | The git tag and GitHub Release already exist, since `release` already succeeded; no image was pushed or re-tagged | Re-run the failed job, or use **Docker Rebuild** afterward to push the missing tag. |
+| `dockerhub-description` job fails | The `dockerhub-description` job is red | The image is fully published; the Docker Hub page keeps the previous text | Check the token scope (Read, Write, Delete), then re-run the job or dispatch **Docker Hub Description** from the Actions tab. |
 | `docs` job fails (only runs for a `current`-channel release) | The `docs` job is red | The release itself exists, but no documentation version was cut; `docs-deploy` is skipped since it needs `[release, docs]` | Cut the version locally following [Cutting a documentation version](#cutting-a-documentation-version), then re-run the `docs` and `docs-deploy` jobs. |
 | `docs-deploy` job fails | The `docs-deploy` job is red | The version was cut and pushed to `docs-versions`; the live site still serves the previous build | Re-run the `docs-deploy` job. |
 | `next-pointer` job fails (only runs for a `next`-channel release) | The `next-pointer` job is red | The release itself exists on `next`; the rolling `channel-next` git tag was not moved and its prerelease GitHub Release was not recreated | Re-run the `next-pointer` job. |

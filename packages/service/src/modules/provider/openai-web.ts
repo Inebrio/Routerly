@@ -7,6 +7,7 @@ import type {
   StreamChunk,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { decryptCredential } from '../../lib/crypto-cred.js';
 
 /**
@@ -306,6 +307,7 @@ export class OpenAIWebAdapter implements ProviderAdapter {
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const token = this.getAccessToken(model);
     const cfClearance = model.cfClearance;
@@ -323,6 +325,7 @@ export class OpenAIWebAdapter implements ProviderAdapter {
         'Accept': 'text/event-stream',
       }, deviceId),
       body: JSON.stringify(this.buildBody(request, model)),
+      ...(opts?.signal ? { signal: opts.signal } : {}),
     });
 
     if (!response.ok) {

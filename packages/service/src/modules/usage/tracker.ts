@@ -1,11 +1,15 @@
-import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
-import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
+import { getPersistableTrace, getTraceAuxiliary, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
+import { quotaReadSince } from '../budget/provider-quota.js';
+import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
+import { cacheSwitchOf, settleConversationTurn, type ConversationTurn } from '../routing/conversationCache.js';
 
 export interface TrackUsageParams {
   routerId: string;
@@ -17,10 +21,12 @@ export interface TrackUsageParams {
   /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
   tokensUnknown?: boolean;
   outputTokens: number;
-  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
+  /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate). Pass it only when the provider reported it, 0 included. */
   cachedInputTokens?: number;
-  /** Input tokens written to prompt cache — Anthropic only (billed at cacheWritePerMillion rate) */
+  /** Input tokens written to prompt cache (billed at cacheWritePerMillion rate). Same presence rule. */
   cacheCreationInputTokens?: number;
+  /** Turn of a client call (`turnTaskId`); absent on internal calls. */
+  taskId?: string;
   latencyMs: number;
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
@@ -29,14 +35,18 @@ export interface TrackUsageParams {
   moderationRefusal?: true;
   /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
   clientAborted?: true;
+  /** The request carried tools (see UsageRecord.withTools, ROUT-1128). */
+  withTools?: true;
+  /** Provider rejected the request itself, a tool request (see UsageRecord.requestRejected, ROUT-1128). */
+  requestRejected?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
+  /** Kind of the accessory request this call belongs to; only needed on calls without a `traceId`, where the trace cannot tell. */
+  auxiliary?: AuxiliaryKind;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
-  /** Router token the call authenticated with, for per-caller attribution */
-  tokenId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
@@ -51,15 +61,28 @@ export interface TrackUsageParams {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this call's request (ROUT-729) */
   compactor?: CompactorCallStat;
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experimentId?: string;
-  experimentVariantId?: string;
+  /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
+  routingReserve?: number;
+  /**
+   * The token the call authenticated with (required, `undefined` when there is none). The tracker
+   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * forget the attribution, because it does not compile without this key.
+   */
+  token: RequestToken | undefined;
   /** Set when this call was forwarded through an Orchestrator (RTR-02). */
   orchestratorId?: string;
   /** Set when a passthrough exception rule diverted this call. */
   routedBy?: 'exception';
   /** Call configuration applied to this call (tier, applied, skipped); absent when no decision existed. */
   callConfig?: AppliedCallConfig;
+  /** Conversation the call belongs to, read at routing time (ROUT-1108): remembers the model that cached its context and flags a cache miss caused by a model change. */
+  conversationTurn?: ConversationTurn;
+  /** Kind of routing policy that made a routing call (ROUT-1102). Stored only when `callType` is `routing`. */
+  purpose?: RoutingPurpose;
+  /** The provider's stop value for the answer, when the lane gets one from the provider (ROUT-1102). */
+  stopReason?: string;
+  /** Tool calls in the answer, when the lane gets the count from the provider (ROUT-1102). */
+  toolCalls?: number;
 }
 
 /**
@@ -67,6 +90,11 @@ export interface TrackUsageParams {
  */
 export async function trackUsage(params: TrackUsageParams): Promise<void> {
   const model = params.model;
+  // Subscription connections say so, and carry the quota the provider reported on this call (ROUT-1102).
+  // The window is the call itself: readings stamped after the call started and before it was recorded.
+  const billing = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) ? 'subscription' as const : undefined;
+  const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
+  const quota = billing && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
 
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
@@ -96,6 +124,30 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.cacheCreationInputTokens,
     );
 
+  // Read before any await: the mark lives on the trace buffer (ROUT-1110).
+  const auxiliary = params.auxiliary ?? (params.traceId ? getTraceAuxiliary(params.traceId) : undefined);
+  // Conversation cache (ROUT-1108): a compacted history is forgotten, not remembered. Only an answered call counts.
+  const turn = params.conversationTurn;
+  // A compactor that ran and changed nothing left the history, and its cache, as they were.
+  const compacted = params.compactor?.steps.some(s => s.outcome === 'applied') === true;
+  const answered = params.outcome === 'success' && model !== undefined;
+  const cacheSwitch = turn && answered && !compacted
+    ? cacheSwitchOf(turn, {
+      model,
+      inputTokens: params.inputTokens,
+      cachedInputTokens: params.cachedInputTokens ?? 0,
+      cacheCreationInputTokens: params.cacheCreationInputTokens ?? 0,
+      tokensUnknown: params.tokensUnknown === true,
+    })
+    : undefined;
+  if (turn && answered) {
+    settleConversationTurn(turn, {
+      model: model.id,
+      cacheTokens: params.tokensUnknown ? 0 : (params.cachedInputTokens ?? 0) + (params.cacheCreationInputTokens ?? 0),
+      compacted,
+    });
+  }
+
   const record: UsageRecord = {
     id: uuidv4(),
     timestamp: new Date().toISOString(),
@@ -104,8 +156,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
     ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
-    ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
-    ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.cachedInputTokens !== undefined && !params.tokensUnknown ? { cachedInputTokens: params.cachedInputTokens } : {}),
+    ...(params.cacheCreationInputTokens !== undefined && !params.tokensUnknown ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
+    ...(params.taskId ? { taskId: params.taskId } : {}),
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
@@ -114,13 +167,17 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
     ...(params.clientAborted ? { clientAborted: true as const } : {}),
+    ...(params.withTools ? { withTools: true as const } : {}),
+    ...(params.requestRejected ? { requestRejected: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
     ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
-    ...(priced ? { ...priced, modelResolved: true as const } : {}),
+    ...(priced ?? {}),
+    // Set for a model without a tracked price too (ROUT-1062): the record names a configured model.
+    ...(model ? { modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
-    ...(params.tokenId ? { tokenId: params.tokenId } : {}),
+    ...(params.token?.id ? { tokenId: params.token.id } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
@@ -128,11 +185,18 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),
-    ...(params.experimentId ? { experimentId: params.experimentId } : {}),
-    ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(auxiliary ? { auxiliary } : {}),
+    ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
+    ...(cacheSwitch ? { cacheSwitch } : {}),
+    ...(billing ? { billing } : {}),
+    ...(billing && quota.length > 0 ? { quota } : {}),
+    ...(params.purpose && params.callType === 'routing' ? { purpose: params.purpose } : {}),
+    ...(params.stopReason !== undefined ? { stopReason: params.stopReason } : {}),
+    ...(params.toolCalls !== undefined ? { toolCalls: params.toolCalls } : {}),
   };
 
   // A trace still open keeps growing (response guardrails, PII on the answer,

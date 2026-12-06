@@ -20,7 +20,26 @@ Adding the connection loads `jev-latest` from the catalog, disabled and marked n
 
 In the dashboard use **Connections › Add** with the provider `typesafe`, then enable the new model in **Models** (or add a different one with **Models › Add**). The default endpoint is `https://api.typesafe.ai/v1`.
 
-The model gets `capabilities.decision: true` from its provider. The flag is not editable. The dashboard shows a "Decision model" notice in place of the embedding checkbox, and Discover shows a "Decision" badge.
+The model gets `capabilities.decision: true` from its provider. On this provider the flag is not editable: it is always on, and the dashboard shows a "Decision model" notice in place of the capability list. Discover shows a "Decision" badge.
+
+## Any provider as a decision model
+
+Any other model can be a decision model too, when its operator declares it: the endpoint answers the decision questions over chat, in one call per decision. Use a model you trust with the request content, since it reads what a decision is made on.
+
+```bash
+routerly model edit <id> --capabilities decision
+routerly model edit <id> --capabilities decision=false   # back to a chat model
+```
+
+In the API, `capabilities.decision: true` on `POST /api/models`, `PUT /api/models/:id` or the instance routes (`/api/instances`); `false` removes it. Nothing becomes a decision model by itself, and no flag is on by default. The dashboard shows the same flag in the model form, under Capabilities, with the egress notice.
+
+How the chat decision works:
+
+- One chat call asks every question at once and expects a single JSON object (`response_format: json_object` when the model declares `json`). The token budget grows with the number of questions; reasoning models get extra room for hidden reasoning. Temperature is 0 where the model accepts it.
+- The answer is read strictly. A noul is a number from 0 to 1; a choice is one of its keys; a score is an integer from 0 to N-1, N being the number of its criteria; a confidence is from 0 to 1 and missing means 0. A missing, out-of-range or non-JSON answer fails the attempt, and the next reserve is asked. The client request is never failed.
+- The model's limits apply to these calls too (budget and privacy). A refused call is recorded once, as the budget check does, and the next model is tried.
+- A timeout or a cancelled request stops the upstream call. The trace shows `decision:ok` or `decision:error` with the code (`timeout`, `unreachable`, `upstream_error`, `unusable_answer`, `budget_exhausted`), as for TypeSafe, and the cost is one usage record of type routing.
+- The confidence is declared by the model itself. It is less calibrated than TypeSafe's, so a threshold that suits TypeSafe may need to be raised.
 
 Content you send to a decision model leaves your infrastructure for the vendor. Check the vendor's data terms before enabling it.
 
@@ -30,9 +49,10 @@ Content you send to a decision model leaves your infrastructure for the vendor. 
 
 ## Routing and availability
 
-- A decision model is never a chat candidate. If a router lists one, it is skipped when the request is routed, a warning is logged and the router save response warns about it. A router that holds only decision models cannot serve requests.
+- A decision model is never a chat candidate, whatever its provider. If a router lists one, it is skipped when the request is routed, a warning is logged and the router save response warns about it. A router that holds only decision models cannot serve requests.
 - Chat model pickers in the dashboard (routing, security rules, optimizer, experiments, profiles) do not list decision models.
 - Failures of a decision model never fail a client request: callers use a non-throwing wrapper and fall back to the existing behaviour.
+- Turning the flag off (`decision=false`, or the API `decision: false`) makes the model a chat model again; TypeSafe cannot be turned off, its provider always makes it a decision model.
 - Permissions are the existing `connections:*` and `model:*` ones.
 
 ## Prices, data sent to the provider and traces

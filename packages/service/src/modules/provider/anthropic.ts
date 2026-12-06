@@ -1,3 +1,4 @@
+import { readCacheUsage, promptTokensDetails, type CacheUsage } from '../../lib/cache-usage.js';
 import Anthropic from '@anthropic-ai/sdk';
 import type {
   ChatCompletionRequest,
@@ -193,11 +194,13 @@ export class AnthropicAdapter implements ProviderAdapter {
     if (Array.isArray(params.tools) && params.tools.length) params.tools[params.tools.length - 1].cache_control = cc;
     if (typeof params.system === 'string' && params.system) params.system = [{ type: 'text', text: params.system, cache_control: cc }];
     else if (Array.isArray(params.system) && params.system.length) params.system[params.system.length - 1].cache_control = cc;
+    // Every text goes out as a block, not only the marked one: the marker moves on at the next turn,
+    // and the message that carried it must keep the same bytes (ROUT-1068).
+    for (const m of params.messages ?? []) {
+      if (typeof m.content === 'string' && m.content) m.content = [{ type: 'text', text: m.content }];
+    }
     const last = params.messages?.[params.messages.length - 1];
-    if (!last) return;
-    if (typeof last.content === 'string') {
-      if (last.content) last.content = [{ type: 'text', text: last.content, cache_control: cc }];
-    } else if (Array.isArray(last.content) && last.content.length) {
+    if (Array.isArray(last?.content) && last.content.length) {
       const block = last.content[last.content.length - 1];
       if (block.type !== 'thinking' && block.type !== 'redacted_thinking') block.cache_control = cc;
     }
@@ -308,7 +311,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     this.applyPromptCaching(params);
     this.finalizeParams(params);
 
-    const { data: response, response: raw } = await client.messages.create(params).withResponse();
+    const { data: response, response: raw } = await client.messages.create(params, opts?.signal ? { signal: opts.signal } : undefined).withResponse();
     opts?.onResponseHeaders?.(forwardableResponseHeaders(raw.headers as unknown as Headers));
 
     // Convert Anthropic response to OpenAI format
@@ -320,11 +323,8 @@ export class AnthropicAdapter implements ProviderAdapter {
         type: 'function' as const,
         function: { name: block.name, arguments: JSON.stringify(block.input ?? {}) },
       }));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const cacheRead = (response.usage as any).cache_read_input_tokens ?? 0;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const cacheCreation = (response.usage as any).cache_creation_input_tokens ?? 0;
-    const totalInputTokens = response.usage.input_tokens + cacheRead + cacheCreation;
+    const cache = readCacheUsage(response.usage);
+    const totalInputTokens = response.usage.input_tokens + (cache.cachedInputTokens ?? 0) + (cache.cacheCreationInputTokens ?? 0);
     return {
       id: response.id,
       object: 'chat.completion',
@@ -345,12 +345,7 @@ export class AnthropicAdapter implements ProviderAdapter {
         prompt_tokens: totalInputTokens,
         completion_tokens: response.usage.output_tokens,
         total_tokens: totalInputTokens + response.usage.output_tokens,
-        ...(cacheRead > 0 || cacheCreation > 0 ? {
-          prompt_tokens_details: {
-            ...(cacheRead > 0 ? { cached_tokens: cacheRead } : {}),
-            ...(cacheCreation > 0 ? { cache_creation_tokens: cacheCreation } : {}),
-          }
-        } : {}),
+        ...promptTokensDetails(cache),
       },
     };
   }
@@ -394,8 +389,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const created = Math.floor(Date.now() / 1000);
     let responseModel = upstreamModel;
     let inputTokens = 0;
-    let cacheReadTokens = 0;
-    let cacheCreationTokens = 0;
+    let cache: CacheUsage = {};
 
     // Track which content block index is which type (thinking vs text vs tool_use)
     const blockTypes = new Map<number, 'thinking' | 'text' | 'tool_use'>();
@@ -418,8 +412,7 @@ export class AnthropicAdapter implements ProviderAdapter {
         id = event.message.id;
         responseModel = event.message.model ?? upstreamModel;
         inputTokens = event.message.usage.input_tokens;
-        cacheReadTokens = event.message.usage.cache_read_input_tokens ?? 0;
-        cacheCreationTokens = event.message.usage.cache_creation_input_tokens ?? 0;
+        cache = readCacheUsage(event.message.usage);
         yield {
           id,
           object: 'chat.completion.chunk',
@@ -509,7 +502,8 @@ export class AnthropicAdapter implements ProviderAdapter {
         const tail = fenceStripper?.end();
         if (tail) yield textChunk(tail);
         const outputTokens = event.usage?.output_tokens ?? 0;
-        const totalInputTokens = inputTokens + cacheReadTokens + cacheCreationTokens;
+        cache = { ...cache, ...readCacheUsage(event.usage) };
+        const totalInputTokens = inputTokens + (cache.cachedInputTokens ?? 0) + (cache.cacheCreationInputTokens ?? 0);
         const finish_reason = event.delta.stop_reason ? this.finishReason(event.delta.stop_reason) : null;
 
         yield {
@@ -528,12 +522,7 @@ export class AnthropicAdapter implements ProviderAdapter {
             prompt_tokens: totalInputTokens,
             completion_tokens: outputTokens,
             total_tokens: totalInputTokens + outputTokens,
-            ...(cacheReadTokens > 0 || cacheCreationTokens > 0 ? {
-              prompt_tokens_details: {
-                ...(cacheReadTokens > 0 ? { cached_tokens: cacheReadTokens } : {}),
-                ...(cacheCreationTokens > 0 ? { cache_creation_tokens: cacheCreationTokens } : {}),
-              }
-            } : {}),
+            ...promptTokensDetails(cache),
           },
         } as unknown as StreamChunk;
       }

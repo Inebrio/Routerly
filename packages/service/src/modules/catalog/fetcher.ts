@@ -162,7 +162,8 @@ const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
  */
 export const isProposable = (providerId: string, m: { id: string; deprecated?: boolean; input?: number; output?: number; capabilities?: ModelCapabilities }): boolean => {
   if (m.deprecated) return false;
-  const priced = providerId === 'omniroute' || providerId === 'github-copilot' || (m.input !== undefined && m.output !== undefined);
+  // Subscription providers: the account's models carry no per-token price (usage counts against the plan).
+  const priced = providerId === 'omniroute' || providerId === 'github-copilot' || providerId === 'openai-oauth' || (m.input !== undefined && m.output !== undefined);
   return priced && isUsableKind(modelKind({ id: m.id, capabilities: m.capabilities }));
 };
 
@@ -230,6 +231,8 @@ class CatalogFetcher {
   private repoStatus: Map<string, RepoStatus> = new Map();
   private repoMeta: Map<string, RepoMeta> = new Map();
   private repoCatalog: Map<string, ProviderCatalog> = new Map();
+  // Last merged catalog, kept across `invalidate` for the readers that must not wait for the network (`peek`).
+  private last: ProviderCatalog | null = null;
 
   // Bumped by setRepos: a get() still fetching the previous repo list must not cache its result
   // (at startup the default repo fetch could otherwise pin the configured repos out of the cache).
@@ -242,6 +245,7 @@ class CatalogFetcher {
     this.repoStatus.clear();
     this.repoMeta.clear();
     this.repoCatalog.clear();
+    this.last = null;
   }
 
   // Drops only the TTL cache: the next get() re-checks upstream, but repoCatalog/repoMeta stay so a failed
@@ -263,6 +267,11 @@ class CatalogFetcher {
       const cat = r.enabled ? this.repoCatalog.get(r.url) : undefined;
       return cat ? { ...status, totalModels: countProposable(cat) } : status;
     });
+  }
+
+  /** The catalog already in memory, possibly stale; null before the first `get`. Never fetches: safe on the request path. */
+  peek(): ProviderCatalog | null {
+    return this.last;
   }
 
   async get(routerlyVersion: string): Promise<ProviderCatalog> {
@@ -311,6 +320,7 @@ class CatalogFetcher {
     }
     if (generation !== this.generation) return this.get(routerlyVersion);
     this.cache = { data: merged, expiresAt: now + (failed ? RETRY_TTL_MS : CACHE_TTL_MS), checkedAt };
+    this.last = merged;
     return merged;
   }
 
