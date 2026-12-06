@@ -55,6 +55,8 @@ export function resolveEffectiveModel(
     connectionEnabled: connection.enabled !== false,
     // OAuth only: a 401 names the connection whose token was refused (ROUT-935). Derived, never stored.
     ...(getProviderDescriptor(connection.providerId)?.supportLevel === 'oauth' ? { connectionLabel: connection.label } : {}),
+    // Derived like connectionLabel, never stored: only the explicit opt-out is carried (ROUT-1199).
+    ...(connection.quota?.header === false ? { quotaHeader: false as const } : {}),
     endpoint: connectionEndpoint(connection),
     ...((connection.credentials as Partial<EffectiveModel>) || {}),
     upstreamModelId,

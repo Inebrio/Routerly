@@ -2234,6 +2234,17 @@
         "empty": "Ei asiakkaiden upotusmalleja.",
         "add": "Lisää upotusmalli",
         "remove": "Poista upotusmalli"
+      },
+      "warnings": {
+        "title": "Tallennetusta määrityksestä",
+        "sharesLlm": "Reitin valitseva malli käyttää samaa {{provider}}-tilausta kuin jotkin tämän reitittimen mallit. Kun tilaus loppuu, valinta ja vastaukset lakkaavat toimimasta yhdessä.",
+        "sharesCall": "Kutsun määrityksen malli käyttää samaa {{provider}}-tilausta kuin jotkin tämän reitittimen mallit. Kun tilaus loppuu, molemmat lakkaavat toimimasta yhdessä.",
+        "noReserveNone": "Reitin valitseva malli on {{provider}}-tilauksella eikä sillä ole varamallia. Kun tilaus loppuu, reititys pysähtyy.",
+        "noReserveSame": "Reitin valitseva malli on {{provider}}-tilauksella ja kaikki sen varamallit käyttävät samaa yhteyttä. Kun tilaus loppuu, reititys pysähtyy.",
+        "single": "Kaikki tämän reitittimen mallit ovat yhdellä {{provider}}-tilauksella. Kun se loppuu, mikään ei voi vastata.",
+        "models": "Mallit",
+        "suggested": "Varamalli, jonka voit lisätä toiselta palveluntarjoajalta",
+        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa."
       }
     },
     "optimizer": {

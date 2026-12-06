@@ -2234,6 +2234,17 @@
         "empty": "Hakuna modeli za embedding kwa wateja.",
         "add": "Ongeza modeli ya embedding",
         "remove": "Ondoa modeli ya embedding"
+      },
+      "warnings": {
+        "title": "Kuhusu usanidi uliohifadhiwa",
+        "sharesLlm": "Modeli inayochagua njia hutumia usajili uleule wa {{provider}} kama baadhi ya modeli za kipanga njia hiki. Usajili ukiisha, uchaguzi na majibu husimama pamoja.",
+        "sharesCall": "Modeli ya usanidi wa simu hutumia usajili uleule wa {{provider}} kama baadhi ya modeli za kipanga njia hiki. Usajili ukiisha, zote mbili husimama pamoja.",
+        "noReserveNone": "Modeli inayochagua njia iko kwenye usajili wa {{provider}} na haina modeli ya akiba. Usajili ukiisha, uelekezaji husimama.",
+        "noReserveSame": "Modeli inayochagua njia iko kwenye usajili wa {{provider}} na modeli zake zote za akiba hutumia muunganisho uleule. Usajili ukiisha, uelekezaji husimama.",
+        "single": "Modeli zote za kipanga njia hiki ziko kwenye usajili mmoja wa {{provider}}. Ukiisha, hakuna kitakachobaki kujibu.",
+        "models": "Modeli",
+        "suggested": "Akiba unayoweza kuongeza kwa mtoa huduma mwingine",
+        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu."
       }
     },
     "optimizer": {

@@ -2234,6 +2234,17 @@
         "empty": "Nenhum modelo de embedding para clientes.",
         "add": "Adicionar modelo de embedding",
         "remove": "Remover modelo de embedding"
+      },
+      "warnings": {
+        "title": "Sobre a configuração salva",
+        "sharesLlm": "O modelo que escolhe a rota usa a mesma assinatura {{provider}} de alguns modelos deste router. Quando a assinatura se esgota, a escolha e as respostas falham juntas.",
+        "sharesCall": "O modelo da configuração da chamada usa a mesma assinatura {{provider}} de alguns modelos deste router. Quando a assinatura se esgota, os dois falham juntos.",
+        "noReserveNone": "O modelo que escolhe a rota está em uma assinatura {{provider}} e não tem modelo de reserva. Quando a assinatura se esgota, o roteamento para.",
+        "noReserveSame": "O modelo que escolhe a rota está em uma assinatura {{provider}} e todos os seus modelos de reserva usam a mesma conexão. Quando a assinatura se esgota, o roteamento para.",
+        "single": "Todos os modelos deste router estão em uma única assinatura {{provider}}. Quando ela se esgota, não sobra nada para responder.",
+        "models": "Modelos",
+        "suggested": "Reserva que você pode adicionar em outro provedor",
+        "profile": "A política vem do perfil atribuído: ela é alterada no perfil."
       }
     },
     "optimizer": {

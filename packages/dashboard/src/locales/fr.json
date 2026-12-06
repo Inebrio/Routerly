@@ -2234,6 +2234,17 @@
         "empty": "Aucun modèle d'embedding pour les clients.",
         "add": "Ajouter un modèle d'embedding",
         "remove": "Supprimer le modèle d'embedding"
+      },
+      "warnings": {
+        "title": "À propos de la configuration enregistrée",
+        "sharesLlm": "Le modèle qui choisit la route utilise le même abonnement {{provider}} que certains modèles de ce routeur. Quand l'abonnement est épuisé, le choix et les réponses s'arrêtent ensemble.",
+        "sharesCall": "Le modèle de la configuration d'appel utilise le même abonnement {{provider}} que certains modèles de ce routeur. Quand l'abonnement est épuisé, les deux s'arrêtent ensemble.",
+        "noReserveNone": "Le modèle qui choisit la route est sur un abonnement {{provider}} et n'a pas de modèle de secours. Quand l'abonnement est épuisé, le routage s'arrête.",
+        "noReserveSame": "Le modèle qui choisit la route est sur un abonnement {{provider}} et tous ses modèles de secours utilisent la même connexion. Quand l'abonnement est épuisé, le routage s'arrête.",
+        "single": "Tous les modèles de ce routeur sont sur un seul abonnement {{provider}}. Quand il est épuisé, plus rien ne peut répondre.",
+        "models": "Modèles",
+        "suggested": "Secours que vous pourriez ajouter chez un autre fournisseur",
+        "profile": "La politique vient du profil attribué : modifiez-la dans le profil."
       }
     },
     "optimizer": {

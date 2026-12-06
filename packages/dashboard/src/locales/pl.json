@@ -2234,6 +2234,17 @@
         "empty": "Brak modeli embedding dla klientów.",
         "add": "Dodaj model embedding",
         "remove": "Usuń model embedding"
+      },
+      "warnings": {
+        "title": "O zapisanej konfiguracji",
+        "sharesLlm": "Model wybierający trasę korzysta z tej samej subskrypcji {{provider}} co część modeli tego routera. Gdy subskrypcja się wyczerpie, wybór i odpowiedzi przestaną działać razem.",
+        "sharesCall": "Model konfiguracji wywołania korzysta z tej samej subskrypcji {{provider}} co część modeli tego routera. Gdy subskrypcja się wyczerpie, oba przestaną działać razem.",
+        "noReserveNone": "Model wybierający trasę jest w subskrypcji {{provider}} i nie ma modelu rezerwowego. Gdy subskrypcja się wyczerpie, routing się zatrzyma.",
+        "noReserveSame": "Model wybierający trasę jest w subskrypcji {{provider}}, a wszystkie jego modele rezerwowe używają tego samego połączenia. Gdy subskrypcja się wyczerpie, routing się zatrzyma.",
+        "single": "Wszystkie modele tego routera są w jednej subskrypcji {{provider}}. Gdy się wyczerpie, nic nie odpowie.",
+        "models": "Modele",
+        "suggested": "Rezerwa, którą można dodać u innego dostawcy",
+        "profile": "Polityka pochodzi z przypisanego profilu: zmienia się ją w profilu."
       }
     },
     "optimizer": {

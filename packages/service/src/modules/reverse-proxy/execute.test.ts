@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import type { ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
 vi.mock('../provider/registry.js', () => ({ getProviderAdapter: vi.fn() }))
@@ -2379,5 +2379,82 @@ describe('errorStatus on usage records (ROUT-1098)', () => {
     mockGetProvider.mockReturnValue({ messages: vi.fn().mockRejectedValue(apiError(503)) } as any)
     await expect(llmMessages({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: 503 }))
+  })
+})
+
+// ─── ROUT-1199: quota headers on errors and pause until the provider restores ─────────────
+describe('429 with Anthropic unified headers (ROUT-1199)', async () => {
+  const { APIError } = await import('@anthropic-ai/sdk')
+  const { getProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+  const NOW = Date.parse('2026-03-01T12:00:00Z')
+  const sec = (ms: number) => String(Math.floor(ms / 1000))
+  const A = 'anthropic-ratelimit-'
+  const conn = (id: string, extra: any = {}) => ({ ...makeModel(id), provider: 'anthropic', connectionId: 'c-oauth', ...extra })
+  const err429 = (headers: Record<string, string>) => APIError.generate(429, { type: 'error', error: { type: 'rate_limit_error', message: 'limit' } }, 'limit', headers as any)
+  const rejected5h = { [`${A}unified-status`]: 'rejected', [`${A}unified-reset`]: sec(NOW + 600_000), [`${A}unified-5h-utilization`]: '1', [`${A}unified-5h-reset`]: sec(NOW + 600_000), [`${A}unified-7d-utilization`]: '0.4', [`${A}unified-7d-reset`]: sec(NOW + 86_400_000) }
+  const entry = (s: InMemoryResilienceStore, level: 'connection' | 'model', id: string) => s.snapshot().entries.find((e) => e.key.level === level && e.key.id === id)
+
+  async function fail429(model: any, headers: Record<string, string>) {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(err429(headers)) } as any)
+    await expect(llmChat({ messages: [] } as any, model, makeCtx())).rejects.toThrow()
+    return store
+  }
+
+  beforeEach(() => { mockIsAllowedForRouting.mockResolvedValue(true); clearProviderQuota(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW) })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('A1/A2: an SDK APIError 429 records the readings and pauses the connection until the declared reset', async () => {
+    const store = await fail429(conn('anthropic-oauth/opus'), rejected5h)
+    expect([...getProviderQuota('c-oauth').keys()].sort()).toEqual(['unified-5h', 'unified-7d'])
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 600_000, reason: 'provider-limit', origin: 'provider', window: expect.any(String) })
+  })
+
+  it('A4: a family window rejected pauses only the called model', async () => {
+    const store = await fail429(conn('anthropic-oauth/opus'), { [`${A}unified-7d_opus-status`]: 'rejected', [`${A}unified-7d_opus-reset`]: sec(NOW + 900_000) })
+    expect(entry(store, 'model', 'anthropic-oauth/opus')).toMatchObject({ cooldownUntil: NOW + 900_000, window: 'unified-7d_opus', origin: 'provider' })
+    expect(entry(store, 'connection', 'c-oauth')).toBeUndefined()
+    expect(store.isAvailable({ level: 'model', id: 'anthropic-oauth/sonnet' })).toBe(true)
+    expect(store.isAvailable({ level: 'connection', id: 'c-oauth' })).toBe(true)
+  })
+
+  it('A3: without any header the connection pause doubles on consecutive 429', async () => {
+    const store = await fail429(conn('q-none'), {})
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 30_000, origin: 'backoff' })
+  })
+
+  it('A6: quota.header=false: the unified rejection is ignored, retry-after decides', async () => {
+    const store = await fail429(conn('q-off', { quotaHeader: false }), { ...rejected5h, 'retry-after': '45' })
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 45_000, origin: 'retry-after' })
+    expect(getProviderQuota('c-oauth').size).toBe(2) // the readings are still recorded
+  })
+
+  it('llmStream failing before the first chunk pauses the connection too', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    async function* fail() { throw err429(rejected5h) }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(fail()) } as any)
+    await expect(llmStream({ messages: [] } as any, conn('q-stream'), makeCtx())).rejects.toThrow()
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 600_000, origin: 'provider' })
+    expect(getProviderQuota('c-oauth').has('unified-5h')).toBe(true)
+  })
+
+  it('llmMessages failing records the readings of the error answer', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ messages: vi.fn().mockRejectedValue(err429(rejected5h)) } as any)
+    await expect(llmMessages({ messages: [] } as any, conn('q-msg'), makeCtx())).rejects.toThrow()
+    expect(getProviderQuota('c-oauth').has('unified-5h')).toBe(true)
+  })
+
+  it('a successful answer never pauses, even when the headers say overage', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockImplementation((() => ({ chatCompletion: vi.fn(async (_r: any, _m: any, o: any) => { o.onResponseHeaders?.(rejected5h); return makeChatResponse() }) })) as any)
+    await llmChat({ messages: [] } as any, conn('q-ok'), makeCtx())
+    expect(store.snapshot().entries.every((e) => e.cooldownUntil === undefined)).toBe(true)
   })
 })

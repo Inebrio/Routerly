@@ -2234,6 +2234,17 @@
         "empty": "Inga embedding-modeller för klienter.",
         "add": "Lägg till embedding-modell",
         "remove": "Ta bort embedding-modell"
+      },
+      "warnings": {
+        "title": "Om den sparade konfigurationen",
+        "sharesLlm": "Modellen som väljer väg använder samma {{provider}}-prenumeration som några av routerns modeller. När prenumerationen tar slut slutar både valet och svaren att fungera.",
+        "sharesCall": "Modellen för anropskonfigurationen använder samma {{provider}}-prenumeration som några av routerns modeller. När prenumerationen tar slut slutar båda att fungera.",
+        "noReserveNone": "Modellen som väljer väg ligger på en {{provider}}-prenumeration och saknar reservmodell. När prenumerationen tar slut stannar routningen.",
+        "noReserveSame": "Modellen som väljer väg ligger på en {{provider}}-prenumeration och alla dess reservmodeller använder samma anslutning. När prenumerationen tar slut stannar routningen.",
+        "single": "Alla routerns modeller ligger på en enda {{provider}}-prenumeration. När den tar slut finns inget kvar som kan svara.",
+        "models": "Modeller",
+        "suggested": "Reserv du kan lägga till hos en annan leverantör",
+        "profile": "Policyn kommer från den tilldelade profilen: ändra den i profilen."
       }
     },
     "optimizer": {

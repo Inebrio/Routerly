@@ -2234,6 +2234,17 @@
         "empty": "Tiada model embedding untuk klien.",
         "add": "Tambah model embedding",
         "remove": "Buang model embedding"
+      },
+      "warnings": {
+        "title": "Mengenai konfigurasi yang disimpan",
+        "sharesLlm": "Model yang memilih laluan menggunakan langganan {{provider}} yang sama dengan beberapa model router ini. Apabila langganan habis, pemilihan dan jawapan berhenti serentak.",
+        "sharesCall": "Model konfigurasi panggilan menggunakan langganan {{provider}} yang sama dengan beberapa model router ini. Apabila langganan habis, kedua-duanya berhenti serentak.",
+        "noReserveNone": "Model yang memilih laluan berada pada langganan {{provider}} dan tiada model simpanan. Apabila langganan habis, penghalaan berhenti.",
+        "noReserveSame": "Model yang memilih laluan berada pada langganan {{provider}} dan semua model simpanannya menggunakan sambungan yang sama. Apabila langganan habis, penghalaan berhenti.",
+        "single": "Semua model router ini berada pada satu langganan {{provider}}. Apabila habis, tiada lagi yang boleh menjawab.",
+        "models": "Model",
+        "suggested": "Simpanan yang boleh ditambah pada penyedia lain",
+        "profile": "Dasar datang daripada profil yang ditetapkan: ubahnya dalam profil."
       }
     },
     "optimizer": {

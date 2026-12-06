@@ -592,6 +592,8 @@ export type EffectiveModel = ModelConfig & {
   connectionEnabled?: boolean;
   /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
   connectionLabel?: string;
+  /** Set to `false` only when the connection turned the quota header source off: unified headers then never set a pause (ROUT-1199). Read-only, derived, never stored. */
+  quotaHeader?: false;
 };
 
 /**

@@ -2234,6 +2234,17 @@
         "empty": "没有供客户端使用的 embedding 模型。",
         "add": "添加 embedding 模型",
         "remove": "移除 embedding 模型"
+      },
+      "warnings": {
+        "title": "关于已保存的配置",
+        "sharesLlm": "选择路由的模型与此路由器的部分模型使用同一个 {{provider}} 订阅。订阅用尽时，选择和回答会一起中断。",
+        "sharesCall": "调用配置的模型与此路由器的部分模型使用同一个 {{provider}} 订阅。订阅用尽时，两者会一起中断。",
+        "noReserveNone": "选择路由的模型在 {{provider}} 订阅上，且没有备用模型。订阅用尽时，路由会停止。",
+        "noReserveSame": "选择路由的模型在 {{provider}} 订阅上，其所有备用模型都使用同一个连接。订阅用尽时，路由会停止。",
+        "single": "此路由器的所有模型都在同一个 {{provider}} 订阅上。用尽后，将没有可回答的模型。",
+        "models": "模型",
+        "suggested": "可在其他提供商添加的备用模型",
+        "profile": "策略来自已分配的配置文件：请在配置文件中修改。"
       }
     },
     "optimizer": {

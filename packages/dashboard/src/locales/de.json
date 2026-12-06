@@ -2234,6 +2234,17 @@
         "empty": "Keine Embedding-Modelle für Clients.",
         "add": "Embedding-Modell hinzufügen",
         "remove": "Embedding-Modell entfernen"
+      },
+      "warnings": {
+        "title": "Zur gespeicherten Konfiguration",
+        "sharesLlm": "Das Modell, das die Route wählt, läuft im selben {{provider}}-Abonnement wie einige Modelle dieses Routers. Ist das Abonnement aufgebraucht, fallen Auswahl und Antworten gemeinsam aus.",
+        "sharesCall": "Das Modell der Aufrufkonfiguration läuft im selben {{provider}}-Abonnement wie einige Modelle dieses Routers. Ist das Abonnement aufgebraucht, fallen beide gemeinsam aus.",
+        "noReserveNone": "Das Modell, das die Route wählt, liegt in einem {{provider}}-Abonnement und hat kein Reservemodell. Ist das Abonnement aufgebraucht, stoppt das Routing.",
+        "noReserveSame": "Das Modell, das die Route wählt, liegt in einem {{provider}}-Abonnement und alle seine Reservemodelle nutzen dieselbe Verbindung. Ist das Abonnement aufgebraucht, stoppt das Routing.",
+        "single": "Alle Modelle dieses Routers liegen in einem einzigen {{provider}}-Abonnement. Ist es aufgebraucht, kann nichts mehr antworten.",
+        "models": "Modelle",
+        "suggested": "Reserve, die Sie bei einem anderen Anbieter hinzufügen könnten",
+        "profile": "Die Policy stammt aus dem zugewiesenen Profil: Ändern Sie sie im Profil."
       }
     },
     "optimizer": {

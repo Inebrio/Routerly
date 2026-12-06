@@ -2273,6 +2273,17 @@
         "empty": "Nessun modello di embedding per i client.",
         "add": "Aggiungi modello di embedding",
         "remove": "Rimuovi modello di embedding"
+      },
+      "warnings": {
+        "title": "Sulla configurazione salvata",
+        "sharesLlm": "Il modello che sceglie il percorso usa lo stesso abbonamento {{provider}} di alcuni modelli di questo router. Quando l'abbonamento si esaurisce, la scelta e le risposte si fermano insieme.",
+        "sharesCall": "Il modello della configurazione della chiamata usa lo stesso abbonamento {{provider}} di alcuni modelli di questo router. Quando l'abbonamento si esaurisce, si fermano insieme.",
+        "noReserveNone": "Il modello che sceglie il percorso è su un abbonamento {{provider}} e non ha un modello di riserva. Quando l'abbonamento si esaurisce, l'instradamento si ferma.",
+        "noReserveSame": "Il modello che sceglie il percorso è su un abbonamento {{provider}} e tutti i suoi modelli di riserva usano la stessa connessione. Quando l'abbonamento si esaurisce, l'instradamento si ferma.",
+        "single": "Tutti i modelli di questo router sono su un solo abbonamento {{provider}}. Quando si esaurisce, non resta nulla che possa rispondere.",
+        "models": "Modelli",
+        "suggested": "Riserva che puoi aggiungere su un altro provider",
+        "profile": "La policy arriva dal profilo assegnato: si cambia nel profilo."
       }
     },
     "optimizer": {

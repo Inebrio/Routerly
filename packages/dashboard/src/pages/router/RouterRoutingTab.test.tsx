@@ -2643,3 +2643,41 @@ describe('embedding targets stay in their own section (ROUT-899 non regression)'
     expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
   });
 });
+
+describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
+  const shared = { code: 'routing_model_shares_subscription', source: 'llm-policy', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o-mini'], suggestedModelIds: ['anthropic/claude-x'] };
+  const noReserve = { code: 'routing_model_no_reserve', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', reserves: 'none', suggestedModelIds: [] };
+  const single = { code: 'targets_single_subscription', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o', 'openai/gpt-4o-mini'], suggestedModelIds: [] };
+
+  it('shows one notice per warning, without connection ids, and none on a healthy router', async () => {
+    const { unmount } = renderTab({ ...mockRouter, routingWarnings: [shared, noReserve, single] });
+    await waitFor(() => screen.getByTestId('routing-warnings'));
+    expect(screen.getAllByTestId('routing-warning')).toHaveLength(3);
+    expect(screen.getAllByText('About the saved configuration')).toHaveLength(3);
+    expect(screen.getByText(/anthropic\/claude-x/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('conn-secret-1');
+    unmount();
+    renderTab({ ...mockRouter, routingWarnings: [] });
+    await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
+    expect(screen.queryByTestId('routing-warnings')).toBeNull();
+  });
+
+  it('is visible without write permission', async () => {
+    mockCanWrite = false;
+    renderTab({ ...mockRouter, routingWarnings: [single] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+  });
+
+  it('says the policy is changed in the profile when one is assigned', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByText(/change it in the profile/));
+  });
+
+  it('updates from the save response without reloading', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...mockRouter, routingWarnings: [] });
+    renderStatefulTab({ ...mockRouter, routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(screen.queryByTestId('routing-warning')).toBeNull());
+  });
+});
