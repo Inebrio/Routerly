@@ -10,6 +10,7 @@ import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
+import { printRoutingWarnings } from '../lib/routing-warnings.js';
 import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
@@ -291,6 +292,7 @@ Examples:
             rankingSource: eff.policiesSource,
             policies: eff.policies,
             effectiveRouting: eff,
+            ...(router.routingWarnings !== undefined ? { routingWarnings: router.routingWarnings } : {}),
           }, null, 2));
           return;
         }
@@ -300,6 +302,7 @@ Examples:
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
         if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
+        printRoutingWarnings(router.routingWarnings, 'stdout', '  ');
         if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
         } else {
@@ -361,7 +364,8 @@ Examples:
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
           }
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
+        printRoutingWarnings(saved.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Routing updated for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -452,11 +456,12 @@ Examples:
           if (parsedConfig !== undefined) newPolicy.config = parsedConfig;
           policies.push(newPolicy);
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
+        printRoutingWarnings(saved.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" enabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -481,11 +486,12 @@ Examples:
           return;
         }
         existing.enabled = false;
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
+        printRoutingWarnings(saved.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" disabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -514,11 +520,12 @@ Examples:
         for (const p of existing) {
           if (!reordered.includes(p)) reordered.push(p);
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies: reordered,
         });
+        printRoutingWarnings(saved.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policies reordered for "${router.name}".`));
         reordered.forEach((p, i) => console.log(chalk.gray(`  ${i + 1}. ${p.type} (${p.enabled ? 'enabled' : 'disabled'})`)));
       } catch (err) {
@@ -2298,6 +2305,7 @@ Examples:
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
         console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
         if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
+        printRoutingWarnings(router.routingWarnings, 'stdout', '    ');
 
         await printSecurityPipeline(router.id);
 
@@ -2455,6 +2463,7 @@ Units:    second | minute | hour | day | week | month
 
         const router = await api<RouterConfig & { token: string }>('POST', '/api/routers', body);
 
+        printRoutingWarnings(router.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${opts.name}" created.`));
         console.log(chalk.gray(`  ID: ${router.id}`));
         if ((router.kind ?? 'router') !== 'router') {
@@ -2635,7 +2644,7 @@ Units:    second | minute | hour | day | week | month
         } else if (clearChannels) {
           notifications = null;
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: opts.name ?? router.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs,
           autoRouting: router.autoRouting,
@@ -2656,6 +2665,7 @@ Units:    second | minute | hour | day | week | month
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
+        printRoutingWarnings(saved.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
         const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
         if (editWarn) console.log(chalk.yellow(editWarn));
