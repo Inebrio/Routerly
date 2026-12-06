@@ -3902,7 +3902,7 @@
         "experiment": "chosen by an experiment",
         "orchestrator": "chosen by an orchestrator",
         "ranking_decision_model": "chosen by the decision model",
-        "policy": "decided by the {{policy}} policy",
+        "policy": "decided by the {{policy}}",
         "tie": "tie between policies, broken by the router",
         "selector": "chosen by the model selector",
         "fallback_after_error": "fallback after an error from the previous model",
