@@ -35,13 +35,13 @@ describe('RC-5, AC1: Changesets is fully removed', () => {
   })
 })
 
-describe('RC-5, AC2: only the five surviving workflows remain', () => {
-  it('.github/workflows contains exactly ci.yml, docker-rebuild.yml, docs-deploy.yml, release.yml, stable-pointer.yml', () => {
+describe('RC-5, AC2: only the six surviving workflows remain', () => {
+  it('.github/workflows contains exactly ci.yml, docker-rebuild.yml, dockerhub-description.yml, docs-deploy.yml, release.yml, stable-pointer.yml', () => {
     const files = fs
       .readdirSync(path.join(REPO_ROOT, '.github/workflows'))
       .filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'))
       .sort()
-    expect(files).toEqual(['ci.yml', 'docker-rebuild.yml', 'docs-deploy.yml', 'release.yml', 'stable-pointer.yml'].sort())
+    expect(files).toEqual(['ci.yml', 'docker-rebuild.yml', 'dockerhub-description.yml', 'docs-deploy.yml', 'release.yml', 'stable-pointer.yml'].sort())
   })
 
   it('the superseded workflow files are gone', () => {
