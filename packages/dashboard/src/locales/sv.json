@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Valfri session",
         "endUserPlaceholder": "Valfri slutanvändare",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Modellbyte",
+        "cacheSwitchOn": "Endast modellbyten"
       },
       "caller": {
         "all": "Alla",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Modellanrop som Routerly gör för att avgöra routningen, inte de routade förfrågningarna",
         "guardrailCalls": "Skyddskontrollsamtal",
         "blockedCalls": "Blockerade samtal",
-        "errors": "Fel"
+        "errors": "Fel",
+        "cacheSwitch": "Modellbyten",
+        "cacheSwitchRewritten": "{{tokens}} tokens skrevs om i cachen"
       },
       "table": {
         "rank": "Rang",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokens & kostnad",
         "performanceAndOutcome": "Prestanda & resultat",
         "traceLog": "Spårlogg",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modellbyte"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Sammanfattningsmodell",
         "summaryCost": "Sammanfattningskostnad",
         "summaryCached": "cachad"
+      },
+      "cacheSwitch": {
+        "from": "Föregående modell",
+        "context": "Cachad kontext innan",
+        "rewritten": "Omskrivna tokens",
+        "cost": "Kostnad för bytet",
+        "reason": "Orsak",
+        "reasonModelChange": "Konversationen bytte till en annan modell inom cachens livstid.",
+        "unknown": "ej tillgänglig"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Personligt token",
+      "cacheSwitch": "Modellbyte",
+      "cacheSwitchHint": "Det här anropet flyttade konversationen till en annan modell: kontexten som cachats för {{model}} skrevs om.",
       "quotaFallback": "Byte till kvot"
     },
     "event": {

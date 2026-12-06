@@ -369,3 +369,54 @@ describe('GET /api/timeline/:id', () => {
     expect(await ids('tag[customer]=acme')).toEqual(['t1'])
   })
 })
+
+describe('cache switch (ROUT-1108)', () => {
+  const switchStat = (over: Record<string, unknown> = {}) => ({ fromModel: 'a', contextTokens: 4000, rewrittenTokens: 300, cost: 0.0004, reason: 'model_change', ...over })
+  const cacheRecords = () => [
+    makeRecord({ id: 'cs1', timestamp: T('01'), traceId: 'trA', modelId: 'b', inputTokens: 500, cacheSwitch: switchStat() }),
+    makeRecord({ id: 'cs2', timestamp: T('02'), traceId: 'trB', modelId: 'b', inputTokens: 200, tokensUnknown: true, cost: null, cacheSwitch: switchStat({ rewrittenTokens: null, cost: null }) }),
+    makeRecord({ id: 'plain', timestamp: T('03'), traceId: 'trC', modelId: 'b', inputTokens: 1000 }),
+  ]
+
+  it('summary.cacheSwitch counts switches, rewritten tokens and cost; unknown values stay unknown (AC2, AC3)', async () => {
+    setupData(cacheRecords())
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.cacheSwitch).toEqual({
+      uncachedInputTokens: 1500, // plain 1000 + cs1 500; cs2 has no token count
+      switches: 2,
+      rewrittenTokens: 300,
+      unknownTokenSwitches: 1,
+      cost: 0.0004,
+      unpricedSwitches: 0,
+    })
+  })
+
+  it('cacheSwitch=true keeps only the switching calls and their summary (AC3)', async () => {
+    setupData(cacheRecords())
+    const u = (await get('/api/usage?period=all&cacheSwitch=true')).json()
+    expect(u.records.map((r: any) => r.id).sort()).toEqual(['cs1', 'cs2'])
+    expect(u.summary.totalCalls).toBe(2)
+    expect(u.summary.cacheSwitch.switches).toBe(2)
+    expect(u.records.find((r: any) => r.id === 'cs1').cacheSwitch).toEqual(switchStat())
+  })
+
+  it('cacheSwitch=true narrows the timeline to requests with a switch, and each event carries it (AC3)', async () => {
+    setupData(cacheRecords())
+    const t = (await get('/api/timeline?period=all&cacheSwitch=true')).json()
+    expect(t.groups.map((g: any) => g.id).sort()).toEqual(['trA', 'trB'])
+    const ev = t.groups.flatMap((g: any) => g.events).find((e: any) => e.id === 'cs1')
+    expect(ev.cacheSwitch.fromModel).toBe('a')
+    expect(ev.cacheSwitch.rewrittenTokens).toBe(300)
+  })
+
+  it('a user without report:read gets 403 on the cache switch filter too (AC5)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'np' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'np', email: 'np@example.com', passwordHash: 'h', roleId: 'noperm', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoPerm', permissions: [] }]
+      return []
+    })
+    expect((await get('/api/usage?cacheSwitch=true')).statusCode).toBe(403)
+    expect((await get('/api/timeline?cacheSwitch=true')).statusCode).toBe(403)
+  })
+})

@@ -695,3 +695,45 @@ describe('UsageRecordPage — call configuration combined by the policies (ROUT-
     expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
   });
 });
+
+describe('UsageRecordPage — model change (ROUT-1108)', () => {
+  it('shows the previous model, the cached context, the rewritten tokens and the cost of a model change, always visible', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      cacheSwitch: { fromModel: 'anthropic/claude', contextTokens: 4000, rewrittenTokens: 3000, cost: 0.0039, reason: 'model_change' },
+    }));
+    renderPage();
+    const block = await screen.findByTestId('cache-switch-block');
+    expect(block.textContent).toContain('Model change');
+    expect(block.textContent).toContain('anthropic/claude');
+    expect(block.textContent).toContain('4,000');
+    expect(block.textContent).toContain('3,000');
+    expect(block.textContent).toContain('$0.003900');
+  });
+
+  it('wraps a value between words, breaking inside one only when it does not fit', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      cacheSwitch: { fromModel: 'anthropic/claude', contextTokens: 4000, rewrittenTokens: 3000, cost: 0.0039, reason: 'model_change' },
+    }));
+    renderPage();
+    const reason = await screen.findByText(/moved to another model/);
+    expect(reason.style.wordBreak).not.toBe('break-all');
+    expect(reason.style.overflowWrap).toBe('anywhere');
+  });
+
+  it('shows n/a, never 0, for a rewrite whose tokens or cost are unknown', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      cacheSwitch: { fromModel: 'openai/gpt-4o', contextTokens: 500, rewrittenTokens: null, cost: null, reason: 'model_change' },
+    }));
+    renderPage();
+    const block = await screen.findByTestId('cache-switch-block');
+    expect(block.textContent).toContain('n/a');
+    expect(block.textContent).not.toContain('$0.000000');
+  });
+
+  it('shows no block for a call that did not switch', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(screen.queryByTestId('cache-switch-block')).toBeNull();
+  });
+});

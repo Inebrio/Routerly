@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Herhangi bir oturum",
         "endUserPlaceholder": "Herhangi bir son kullanıcı",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Model değişikliği",
+        "cacheSwitchOn": "Yalnızca model değişiklikleri"
       },
       "caller": {
         "all": "Tümü",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Routerly'nin yönlendirmeye karar vermek için yaptığı model çağrıları, yönlendirilen istekler değil",
         "guardrailCalls": "Güvenlik rayı çağrıları",
         "blockedCalls": "Engellenen çağrılar",
-        "errors": "Hatalar"
+        "errors": "Hatalar",
+        "cacheSwitch": "Model değişiklikleri",
+        "cacheSwitchRewritten": "Önbellekte yeniden yazılan {{tokens}} token"
       },
       "table": {
         "rank": "Sıra",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Jetonlar ve maliyet",
         "performanceAndOutcome": "Performans ve sonuç",
         "traceLog": "İzleme günlüğü",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Model değişikliği"
       },
       "fields": {
         "recordId": "Kayıt kimliği",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Özet modeli",
         "summaryCost": "Özet maliyet",
         "summaryCached": "önbellekte"
+      },
+      "cacheSwitch": {
+        "from": "Önceki model",
+        "context": "Önceden önbelleğe alınan bağlam",
+        "rewritten": "Yeniden yazılan tokenlar",
+        "cost": "Değişikliğin maliyeti",
+        "reason": "Neden",
+        "reasonModelChange": "Konuşma, önbelleğin ömrü içinde başka bir modele geçti.",
+        "unknown": "yok"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Ağ geçidi",
       "anonymous": "Anonim",
       "byUser": "Kişisel belirteç",
+      "cacheSwitch": "Model değişikliği",
+      "cacheSwitchHint": "Bu çağrı konuşmayı başka bir modele taşıdı: {{model}} modelinde önbelleğe alınan bağlam yeniden yazıldı.",
       "quotaFallback": "Kotaya geçiş"
     },
     "event": {

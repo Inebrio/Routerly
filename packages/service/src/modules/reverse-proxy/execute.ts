@@ -52,6 +52,7 @@ import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
+import type { ConversationTurn } from '../routing/conversationCache.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
 import { toolUsageFlags } from '../routing/request-content.js';
@@ -65,7 +66,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'orchestratorId' | 'routingReserve' | 'routedBy' | 'purpose'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'routingReserve' | 'routedBy' | 'purpose'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -78,6 +79,7 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
     ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
     ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+    ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
     ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
     ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
@@ -117,6 +119,8 @@ export interface LLMCallContext {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this attempt's request */
   compactor?: CompactorCallStat;
+  /** Conversation the request belongs to (ROUT-1108): settled by the usage record of the answered call. */
+  conversationTurn?: ConversationTurn;
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
   /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */

@@ -34,6 +34,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
+    ...(r.cacheSwitch ? { cacheSwitch: r.cacheSwitch } : {}),
   };
 }
 

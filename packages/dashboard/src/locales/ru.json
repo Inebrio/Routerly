@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Любая сессия",
         "endUserPlaceholder": "Любой конечный пользователь",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Смена модели",
+        "cacheSwitchOn": "Только смены модели"
       },
       "caller": {
         "all": "Все",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Вызовы моделей, которые Routerly делает, чтобы выбрать маршрут, а не маршрутизированные запросы",
         "guardrailCalls": "Вызовы защиты",
         "blockedCalls": "Заблокированные вызовы",
-        "errors": "Ошибки"
+        "errors": "Ошибки",
+        "cacheSwitch": "Смены модели",
+        "cacheSwitchRewritten": "{{tokens}} токенов записано в кэш заново"
       },
       "table": {
         "rank": "Ранг",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Токены и стоимость",
         "performanceAndOutcome": "Производительность и результат",
         "traceLog": "Лог трассировки",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Смена модели"
       },
       "fields": {
         "recordId": "ID записи",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Модель сводки",
         "summaryCost": "Стоимость сводки",
         "summaryCached": "в кэше"
+      },
+      "cacheSwitch": {
+        "from": "Предыдущая модель",
+        "context": "Контекст в кэше до этого",
+        "rewritten": "Токены, записанные заново",
+        "cost": "Стоимость смены",
+        "reason": "Причина",
+        "reasonModelChange": "Диалог перешёл на другую модель в пределах времени жизни кэша.",
+        "unknown": "н/д"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Шлюз",
       "anonymous": "Анонимный",
       "byUser": "Личный токен",
+      "cacheSwitch": "Смена модели",
+      "cacheSwitchHint": "Этот вызов перевёл диалог на другую модель: контекст, закэшированный для {{model}}, был записан заново.",
       "quotaFallback": "Резерв по квоте"
     },
     "event": {

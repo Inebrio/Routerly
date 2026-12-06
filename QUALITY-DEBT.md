@@ -550,6 +550,10 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - 503 after all candidates fail — with the upstream servers down the message reads `Last failure: TypeError.` (the error class, not the cause such as connection refused). Where: `reverse-proxy/exhaustion.ts` (`recordAttemptFailure`, reads the error class from `describeAttemptFailure`; ROUT-1002 moved the lanes' `lastFailure` there). Found by the test of ROUT-985. Status: open.
 - Breaker events are keyed by model, not by connection — `provider.degraded` and `provider.recovered` fire once per model of a connection (`providerDegraded` Set in `execute.ts`). Status: open.
 
+## Added by ROUT-1108 (conversation cache, 04/12/2026)
+- Conversation cache memory is process memory — a restart forgets which model held a conversation's context, so the first call after a restart is not flagged even when the provider still has the cache. Good looks like: a persisted, bounded store with the same TTL rule. Status: open; the figures stay honest (no switch is invented).
+- MCP `get_usage_summary` cost still sums unknown costs as 0 — `modules/mcp/tools/read.ts` uses `r.cost ?? 0`, where `knownCost` (`usage/timeline.ts`) keeps unknown as null. The same tool now reports `cacheSwitch` with unknown kept as null. Good looks like: the same `knownCost` rule as `/api/usage`. Status: open (see ROUT-778).
+
 ## Added by ROUT-1105 (decision models from any provider, 04/12/2026)
 - Length score of the output-cap policy — `capFromScore` (`routing/call-config-policies.ts`) read the score on 1..5 while the decision spec (TypeSafe, `decision/typesafe.ts`, and the decision policy) uses 0..N-1: every answer above the shortest cap was too high. Good looks like: the same scale as the spec, tested at both ends. Status: fixed in ROUT-1105 (the scale is 0..N-1 with N the number of length criteria; tests at 0, 4, out-of-range and fractional).
 - Decision answers from a chat model — the confidence is declared by the model itself (no calibration), unlike TypeSafe's. A threshold tuned on TypeSafe (`minConfidence`) may let through or hold back more answers. Good looks like: a measured calibration per model or a note in the dashboard. Status: open (documented in `docs/concepts/decision-providers.md`).
@@ -666,6 +670,10 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1070 (cache settings on CLI and MCP, 05/12/2026)
 - `route_preview` refusals — only the price ceiling is answered as a result (`models: []`, `refused`); every other routing refusal (privacy, limits, no model) is a thrown tool error without its trace. Good looks like: one shape for a refused preview. Where: `modules/mcp/tools/read.ts`. Status: open.
+
+## Added by ROUT-1108 (interface audit, 06/12/2026)
+- Clickable stat cards in Usage are not keyboard accessible: the Completion, Router calls and Model changes cards of `pages/UsagePage.tsx` are `div.stat-card` with `onClick`, no `button`, `tabIndex` or pressed state. The same filters are reachable from the filter bar, so nothing is lost, but the cards cannot be reached with the keyboard. Good looks like: one shared clickable stat card rendered as a button with `aria-pressed`, used by the three. Status: open.
+- The cache tokens of `openai-oauth` answers are not read (`reverse-proxy/lanes/openaiOAuthForward.ts` takes `input_tokens` and `output_tokens` only): a conversation that moves to that lane is flagged, one that leaves it is not, because it never shows a cached context (`routing/conversationCache.ts`). Good looks like: `input_tokens_details.cached_tokens` read like on the SDK lanes. Status: open.
 
 ## Seen during ROUT-1071 (cache and price limits in the dashboard, 06/12/2026)
 - `routerly report timeline <id>` prints the router and token ids, not their names. Evidence: `/home/carlo/rtr/evidence/ROUT-1071/dev/cli-report-timeline.txt`. Good looks like: names, as in the dashboard call detail. Status: open.

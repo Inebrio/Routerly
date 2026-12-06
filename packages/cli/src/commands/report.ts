@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
+import { CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
@@ -49,6 +49,27 @@ interface UsageByModel {
   errors: number;
 }
 
+/** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/d. */
+function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
+  if (!s) return [];
+  return [
+    chalk.yellow(`model change from ${s.fromModel}`),
+    chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/d' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/d' : fmtUsd(s.cost, 6)}`),
+    // The one reason there is today: the conversation reached another model while the cache was warm.
+    chalk.dim('reason: other model within cache TTL'),
+  ];
+}
+
+/** Same shape as `summary.cacheSwitch` of GET /api/usage (ROUT-1108). */
+interface CacheSwitchFigures {
+  uncachedInputTokens: number;
+  switches: number;
+  rewrittenTokens: number;
+  unknownTokenSwitches: number;
+  cost: number | null;
+  unpricedSwitches: number;
+}
+
 interface UsageResponse {
   /** Requests still being served (no tokens or cost yet). */
   inFlight?: InFlightRequest[];
@@ -67,6 +88,8 @@ interface UsageResponse {
     routingCost?: number | null;
     completionCost?: number | null;
     guardrailCost?: number | null;
+    /** Prompt-cache cost of model changes in the window (ROUT-1108). */
+    cacheSwitch?: CacheSwitchFigures;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -93,6 +116,7 @@ interface UsageResponse {
     routedBy?: 'exception';
     /** Call configuration the call was served with (ROUT-306). Absent when none applied. */
     callConfig?: AppliedCallConfig;
+    cacheSwitch?: CacheSwitchStat;
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -307,8 +331,9 @@ Examples:
     .option('--end-user <id>', 'Filter by end-user ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
     .option('--tag <key=value>', 'Filter by tag (key=value)')
+    .option('--cache-switch', 'Only calls that moved their conversation to another model and rewrote its cached context')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; router?: string; type?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; json?: boolean }) => {
+    .action(async (opts: { period: string; router?: string; type?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: opts.period });
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
@@ -321,6 +346,7 @@ Examples:
           const [key, value] = opts.tag.split('=');
           if (key && value) params.set(`tag[${key}]`, value);
         }
+        if (opts.cacheSwitch) params.set('cacheSwitch', 'true');
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
 
@@ -365,6 +391,12 @@ Examples:
         if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
+        const cs = s.cacheSwitch;
+        if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
+          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
+          const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${cs.uncachedInputTokens.toLocaleString('en-US')} tokens`));
+        }
 
         // What `--type` has to choose from in this window (T210): the flag takes
         // six values while most instances only ever serve one or two, and a list
@@ -517,7 +549,7 @@ Examples:
             r.routerId.slice(0, 8),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
-            r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId,
+            [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),
             // Records written before requestType existed were all chat calls.
             requestTypeLabel((r.requestType ?? 'chat') as RequestType),
             // Same for callType: back then everything tracked was a completion.

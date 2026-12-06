@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Jakákoli relace",
         "endUserPlaceholder": "Jakýkoli koncový uživatel",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Změna modelu",
+        "cacheSwitchOn": "Pouze změny modelu"
       },
       "caller": {
         "all": "Vše",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Volání modelů, která Routerly provádí při rozhodování o směrování, nikoli směrované požadavky",
         "guardrailCalls": "Volání ochranných mechanismů",
         "blockedCalls": "Blokovaná volání",
-        "errors": "Chyby"
+        "errors": "Chyby",
+        "cacheSwitch": "Změny modelu",
+        "cacheSwitchRewritten": "{{tokens}} tokenů znovu zapsaných do cache"
       },
       "table": {
         "rank": "Pořadí",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokeny a náklady",
         "performanceAndOutcome": "Výkon a výsledek",
         "traceLog": "Log trasování",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Změna modelu"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Souhrnný model",
         "summaryCost": "Souhrnná cena",
         "summaryCached": "z cache"
+      },
+      "cacheSwitch": {
+        "from": "Předchozí model",
+        "context": "Kontext v cache předtím",
+        "rewritten": "Znovu zapsané tokeny",
+        "cost": "Náklad změny",
+        "reason": "Důvod",
+        "reasonModelChange": "Konverzace přešla na jiný model během platnosti cache.",
+        "unknown": "n/a"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Brána",
       "anonymous": "Anonymní",
       "byUser": "Osobní token",
+      "cacheSwitch": "Změna modelu",
+      "cacheSwitchHint": "Toto volání přesunulo konverzaci na jiný model: kontext uložený v cache pro {{model}} byl zapsán znovu.",
       "quotaFallback": "Přechod na kvótu"
     },
     "event": {

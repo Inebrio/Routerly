@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Mikä tahansa istunto",
         "endUserPlaceholder": "Mikä tahansa loppukäyttäjä",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Mallinvaihto",
+        "cacheSwitchOn": "Vain mallinvaihdot"
       },
       "caller": {
         "all": "Kaikki",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Mallikutsut, joilla Routerly päättää reitityksen, ei reititettyjä pyyntöjä",
         "guardrailCalls": "Suojakaidekutsut",
         "blockedCalls": "Estetyt kutsut",
-        "errors": "Virheet"
+        "errors": "Virheet",
+        "cacheSwitch": "Mallinvaihdot",
+        "cacheSwitchRewritten": "{{tokens}} tokenia kirjoitettiin välimuistiin uudelleen"
       },
       "table": {
         "rank": "Sija",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokenit ja kustannus",
         "performanceAndOutcome": "Suorituskyky ja tulos",
         "traceLog": "Jäljitysloki",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Mallinvaihto"
       },
       "fields": {
         "recordId": "Tietueen ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Yhteenvetomalli",
         "summaryCost": "Yhteenvetokustannus",
         "summaryCached": "välimuistissa"
+      },
+      "cacheSwitch": {
+        "from": "Edellinen malli",
+        "context": "Aiemmin välimuistissa ollut konteksti",
+        "rewritten": "Uudelleen kirjoitetut tokenit",
+        "cost": "Vaihdon kustannus",
+        "reason": "Syy",
+        "reasonModelChange": "Keskustelu siirtyi toiseen malliin välimuistin voimassaoloaikana.",
+        "unknown": "ei saatavilla"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
       "byUser": "Henkilökohtainen token",
+      "cacheSwitch": "Mallinvaihto",
+      "cacheSwitchHint": "Tämä kutsu siirsi keskustelun toiseen malliin: mallin {{model}} välimuistiin tallennettu konteksti kirjoitettiin uudelleen.",
       "quotaFallback": "Siirtymä kiintiöön"
     },
     "event": {

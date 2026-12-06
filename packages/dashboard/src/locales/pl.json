@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Dowolna sesja",
         "endUserPlaceholder": "Dowolny użytkownik końcowy",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Zmiana modelu",
+        "cacheSwitchOn": "Tylko zmiany modelu"
       },
       "caller": {
         "all": "Wszystkie",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Wywołania modeli, które Routerly wykonuje, aby wybrać trasę, a nie kierowane żądania",
         "guardrailCalls": "Wywołania zabezpieczenia",
         "blockedCalls": "Zablokowane wywołania",
-        "errors": "Błędy"
+        "errors": "Błędy",
+        "cacheSwitch": "Zmiany modelu",
+        "cacheSwitchRewritten": "Ponownie zapisane w pamięci podręcznej tokeny: {{tokens}}"
       },
       "table": {
         "rank": "Ranga",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokeny i koszt",
         "performanceAndOutcome": "Wydajność i wynik",
         "traceLog": "Dziennik śladu",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Zmiana modelu"
       },
       "fields": {
         "recordId": "Identyfikator rekordu",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Model podsumowujący",
         "summaryCost": "Koszt podsumowania",
         "summaryCached": "w cache"
+      },
+      "cacheSwitch": {
+        "from": "Poprzedni model",
+        "context": "Kontekst w pamięci podręcznej wcześniej",
+        "rewritten": "Ponownie zapisane tokeny",
+        "cost": "Koszt zmiany",
+        "reason": "Powód",
+        "reasonModelChange": "Rozmowa przeszła na inny model w okresie ważności pamięci podręcznej.",
+        "unknown": "brak danych"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Brama",
       "anonymous": "Anonimowy",
       "byUser": "Token osobisty",
+      "cacheSwitch": "Zmiana modelu",
+      "cacheSwitchHint": "To wywołanie przeniosło rozmowę na inny model: kontekst zapisany w pamięci podręcznej dla {{model}} został zapisany ponownie.",
       "quotaFallback": "Przełączenie na limit"
     },
     "event": {

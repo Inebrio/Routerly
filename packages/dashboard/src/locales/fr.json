@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "N’importe quelle session",
         "endUserPlaceholder": "N’importe quel utilisateur final",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Changement de modèle",
+        "cacheSwitchOn": "Changements de modèle uniquement"
       },
       "caller": {
         "all": "Tous",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Appels aux modèles que Routerly effectue pour décider du routage, et non les requêtes routées",
         "guardrailCalls": "Appels de garde-fou",
         "blockedCalls": "Appels bloqués",
-        "errors": "Erreurs"
+        "errors": "Erreurs",
+        "cacheSwitch": "Changements de modèle",
+        "cacheSwitchRewritten": "{{tokens}} jetons réécrits dans le cache"
       },
       "table": {
         "rank": "Rang",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Jetons & coût",
         "performanceAndOutcome": "Performance & résultat",
         "traceLog": "Journal de trace",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Changement de modèle"
       },
       "fields": {
         "recordId": "ID d'enregistrement",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Modèle résumé",
         "summaryCost": "Coût résumé",
         "summaryCached": "en cache"
+      },
+      "cacheSwitch": {
+        "from": "Modèle précédent",
+        "context": "Contexte mis en cache avant",
+        "rewritten": "Jetons réécrits",
+        "cost": "Coût du changement",
+        "reason": "Motif",
+        "reasonModelChange": "La conversation est passée sur un autre modèle pendant la durée de vie du cache.",
+        "unknown": "n/d"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Passerelle",
       "anonymous": "Anonyme",
       "byUser": "Jeton personnel",
+      "cacheSwitch": "Changement de modèle",
+      "cacheSwitchHint": "Cet appel a fait passer la conversation sur un autre modèle : le contexte mis en cache pour {{model}} a été réécrit.",
       "quotaFallback": "Repli sur quota"
     },
     "event": {

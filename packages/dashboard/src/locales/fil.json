@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Anumang session",
         "endUserPlaceholder": "Anumang end user",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Pagbabago ng modelo",
+        "cacheSwitchOn": "Mga pagbabago ng modelo lang"
       },
       "caller": {
         "all": "Lahat",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Mga tawag sa modelo na ginagawa ng Routerly para magpasya ng routing, hindi ang mga na-route na request",
         "guardrailCalls": "Mga guardrail call",
         "blockedCalls": "Mga nahadlangang tawag",
-        "errors": "Mga error"
+        "errors": "Mga error",
+        "cacheSwitch": "Mga pagbabago ng modelo",
+        "cacheSwitchRewritten": "{{tokens}} token ang muling isinulat sa cache"
       },
       "table": {
         "rank": "Rank",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokens at gastos",
         "performanceAndOutcome": "Performance at kinalabasan",
         "traceLog": "Trace log",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Pagbabago ng modelo"
       },
       "fields": {
         "recordId": "Record ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Modelo ng summary",
         "summaryCost": "Gastos sa summary",
         "summaryCached": "naka-cache"
+      },
+      "cacheSwitch": {
+        "from": "Nakaraang modelo",
+        "context": "Naka-cache na context bago nito",
+        "rewritten": "Mga muling isinulat na token",
+        "cost": "Gastos ng pagbabago",
+        "reason": "Dahilan",
+        "reasonModelChange": "Lumipat ang usapan sa ibang modelo sa loob ng buhay ng cache.",
+        "unknown": "wala"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
       "byUser": "Personal na token",
+      "cacheSwitch": "Pagbabago ng modelo",
+      "cacheSwitchHint": "Inilipat ng tawag na ito ang usapan sa ibang modelo: muling isinulat ang context na naka-cache sa {{model}}.",
       "quotaFallback": "Paglipat sa quota"
     },
     "event": {

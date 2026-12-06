@@ -3644,7 +3644,9 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "İstənilən sessiya",
         "endUserPlaceholder": "İstənilən son istifadəçi",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "cacheSwitch": "Model dəyişikliyi",
+        "cacheSwitchOn": "Yalnız model dəyişiklikləri"
       },
       "caller": {
         "all": "Hamısı",
@@ -3675,7 +3677,9 @@
         "routerCallsHint": "Routerly-nin marşrutlaşdırmanı seçmək üçün etdiyi model çağırışları, yönləndirilən sorğular deyil",
         "guardrailCalls": "Mühafizə çağırışları",
         "blockedCalls": "Bloklanmış çağırışlar",
-        "errors": "Xətalar"
+        "errors": "Xətalar",
+        "cacheSwitch": "Model dəyişiklikləri",
+        "cacheSwitchRewritten": "Keşdə yenidən yazılmış {{tokens}} token"
       },
       "table": {
         "rank": "Sıra",
@@ -3758,7 +3762,8 @@
         "tokensAndCost": "Tokenlər və dəyər",
         "performanceAndOutcome": "Performans və nəticə",
         "traceLog": "İz jurnalı",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Model dəyişikliyi"
       },
       "fields": {
         "recordId": "Qeyd ID",
@@ -3802,6 +3807,15 @@
         "summaryModel": "Yekun model",
         "summaryCost": "Yekun xərc",
         "summaryCached": "keşlənib"
+      },
+      "cacheSwitch": {
+        "from": "Əvvəlki model",
+        "context": "Əvvəl keşlənmiş kontekst",
+        "rewritten": "Yenidən yazılmış tokenlər",
+        "cost": "Dəyişikliyin dəyəri",
+        "reason": "Səbəb",
+        "reasonModelChange": "Söhbət keş ömrü ərzində başqa modelə keçdi.",
+        "unknown": "mövcud deyil"
       }
     }
   },
@@ -3845,6 +3859,8 @@
       "gateway": "Keçid",
       "anonymous": "Anonim",
       "byUser": "Şəxsi token",
+      "cacheSwitch": "Model dəyişikliyi",
+      "cacheSwitchHint": "Bu çağırış söhbəti başqa modelə keçirdi: {{model}} modelində keşlənmiş kontekst yenidən yazıldı.",
       "quotaFallback": "Kvotaya keçid"
     },
     "event": {

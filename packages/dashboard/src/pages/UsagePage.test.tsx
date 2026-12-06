@@ -1713,3 +1713,30 @@ describe('UsagePage — one Calls list (ROUT-846)', () => {
     expect(vi.mocked(getUsage).mock.calls[0]![5]).toBe(1);
   });
 });
+
+describe('UsagePage — model change stat card (ROUT-1108)', () => {
+  const figures = (extra: Record<string, number>) =>
+    makeStats({ cacheSwitch: { uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 0, cost: 0.002, unpricedSwitches: 0, ...extra } });
+
+  it('says how many switches have no token count, like the cost and token cards', async () => {
+    vi.mocked(getUsage).mockResolvedValue(figures({ unknownTokenSwitches: 1 }) as never);
+    renderPage();
+    const card = await screen.findByTestId('cache-switch-card');
+    expect(card.textContent).toContain('800 tokens rewritten in cache');
+    expect(card.textContent).toContain('1 call without a token count not included');
+  });
+
+  it('shows n/a, never 0, when no switch has a token count', async () => {
+    vi.mocked(getUsage).mockResolvedValue(figures({ unknownTokenSwitches: 2, rewrittenTokens: 0 }) as never);
+    renderPage();
+    const card = await screen.findByTestId('cache-switch-card');
+    expect(card.textContent).toContain('n/a tokens rewritten in cache');
+    expect(card.textContent).toContain('2 calls without a token count not included');
+  });
+
+  it('says nothing about missing counts when every switch has them', async () => {
+    vi.mocked(getUsage).mockResolvedValue(figures({}) as never);
+    renderPage();
+    expect((await screen.findByTestId('cache-switch-card')).textContent).not.toContain('without a token count');
+  });
+});

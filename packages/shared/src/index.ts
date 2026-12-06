@@ -100,6 +100,7 @@ export type {
   ModelHealth,
   ToolRequestHealth,
   UsageByModelEntry,
+  CacheSwitchStat,
   UsageQuotaReading,
   RoutingPurpose,
   UpdateInfo,
@@ -276,7 +277,7 @@ export type { NotificationCategory, NotificationEventMeta } from './types/notifi
 // Usage request types: what a call asked for, derived from its path (T60)
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
 } from './types/usage.js';
 
 // Unified call timeline (ROUT-563)
