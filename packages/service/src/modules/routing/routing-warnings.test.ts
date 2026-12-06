@@ -189,6 +189,13 @@ describe('computeRoutingWarnings', () => {
       expect(all).not.toContain('pd/decide')
     })
 
+    it('custom is any endpoint: a custom model on another connection is another provider, on the same connection it is not', () => {
+      const withCustom = [...models, model('cx/other', 'custom', 'pay-d', { cost: { inputPerMillion: 0.1, outputPerMillion: 0.1 } })]
+      const w = computeRoutingWarnings(router(['sa/t1', 'sa/t2']), profile(), ctx({ models: withCustom }))[0] as { suggestedModelIds: string[] }
+      expect(w.suggestedModelIds).toContain('cx/other')
+      expect(w.suggestedModelIds).not.toContain('sa/main')
+    })
+
     it('nothing from the provider of the model, nothing from the chain', () => {
       const w = computeRoutingWarnings(router(['sa/t1']), profile([llm({ routingModelId: 'sa/main', fallbackModelIds: ['pe/mini'] })]), ctx())
       const s = w.find(x => x.code === 'routing_model_shares_subscription') as { suggestedModelIds: string[] }

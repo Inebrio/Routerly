@@ -60,9 +60,14 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     .map(row => modelById.get(row.modelId))
     .filter((m): m is EffectiveModel => m !== undefined && isChat(m));
 
-  /** Up to three chat models of another provider, outside `exclude`: this router's targets first, then (with `model:read`) the registry by price. */
-  const suggest = (provider: string, exclude: Set<string>): string[] => {
-    const eligible = (m: EffectiveModel) => isChat(m) && m.provider !== provider && !exclude.has(m.id);
+  /**
+   * Up to three chat models of another provider than `from`, outside `exclude`: this router's targets first, then
+   * (with `model:read`) the registry by price. `custom` is any endpoint, not one provider: there a model on another
+   * connection counts as another provider.
+   */
+  const suggest = (from: EffectiveModel, exclude: Set<string>): string[] => {
+    const sameProvider = (m: EffectiveModel) => m.provider === from.provider && (m.provider !== 'custom' || m.connectionId === from.connectionId);
+    const eligible = (m: EffectiveModel) => isChat(m) && !sameProvider(m) && !exclude.has(m.id);
     const registry = ctx.registry
       ? ctx.models.filter(eligible).map(m => ({ id: m.id, price: averagePricePerMillion(m.cost) }))
         .sort((a, b) => (a.price === b.price ? 0 : a.price === null ? 1 : b.price === null ? -1 : a.price - b.price) || a.id.localeCompare(b.id))
@@ -91,7 +96,7 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     if (shared.length === 0) return;
     warnings.push({
       code: 'routing_model_shares_subscription', source, modelId: main.id, providerId: main.provider, connectionId: main.connectionId,
-      targetModelIds: shared.map(t => t.id), suggestedModelIds: suggest(main.provider, new Set(chain.map(m => m.id))),
+      targetModelIds: shared.map(t => t.id), suggestedModelIds: suggest(main, new Set(chain.map(m => m.id))),
     });
   };
 
@@ -105,7 +110,7 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     if (main && isSubscriptionConnection(subscriptionOf(main)) && !chain.slice(1).some(r => !sameConnection(r, main))) {
       warnings.push({
         code: 'routing_model_no_reserve', modelId: main.id, providerId: main.provider, connectionId: main.connectionId,
-        reserves: chain.length === 1 ? 'none' : 'same_connection', suggestedModelIds: suggest(main.provider, new Set(chain.map(m => m.id))),
+        reserves: chain.length === 1 ? 'none' : 'same_connection', suggestedModelIds: suggest(main, new Set(chain.map(m => m.id))),
       });
     }
   }
@@ -119,7 +124,7 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
   if (first && !rows.some(row => row.modelId === PASSTHROUGH_MODEL_ID) && isSubscriptionConnection(subscriptionOf(first)) && targets.every(t => sameConnection(t, first))) {
     warnings.push({
       code: 'targets_single_subscription', providerId: first.provider, connectionId: first.connectionId,
-      targetModelIds: targets.map(t => t.id), suggestedModelIds: suggest(first.provider, new Set(targets.map(t => t.id))),
+      targetModelIds: targets.map(t => t.id), suggestedModelIds: suggest(first, new Set(targets.map(t => t.id))),
     });
   }
 
