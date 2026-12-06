@@ -470,7 +470,7 @@ describe('usageSummaryTool', () => {
       inputTokens: 150,
       cachedInputTokens: 64,
       outputTokens: 50,
-      cacheSwitch: { uncachedInputTokens: 150, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
+      cacheSwitch: { uncachedInputTokens: 86, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
     })
   })
 
