@@ -8,7 +8,7 @@ export interface SelectOption {
   value: string;
   label: string;
   description?: string;
-  /** Current value that receives no traffic (ROUT-898): shown with a warning, never offered among the choices. */
+  /** Model that receives no traffic (ROUT-898): listed as a disabled row with the reason, never selectable (ROUT-1035). */
   blocked?: BlockedReason;
 }
 
@@ -70,10 +70,10 @@ export function SearchableSelect({
 
   // A saved value with no option (list not readable, entry deleted) shows as itself, like MultiSelect: the placeholder would claim nothing is set.
   const selected: SelectOption | undefined = options.find(o => o.value === value) ?? (value ? { value, label: value } : undefined);
-  const offered = options.filter(o => !o.blocked);
+  // Blocked options stay in the list (ROUT-1035): visible and searchable, disabled, with the reason.
   const filtered = query
-    ? offered.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
-    : offered;
+    ? options.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
+    : options;
 
   // Keyboard (ROUT-879): the search field owns focus while open, so it drives the active option.
   useEffect(() => {
@@ -104,7 +104,7 @@ export function SearchableSelect({
       e.preventDefault();
       e.stopPropagation();
       const opt = filtered[active];
-      if (opt) choose(opt.value);
+      if (opt && !opt.blocked) choose(opt.value);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -223,14 +223,15 @@ export function SearchableSelect({
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={opt.value === value}
-                  onClick={() => choose(opt.value)}
+                  aria-disabled={opt.blocked ? true : undefined}
+                  onClick={() => { if (!opt.blocked) choose(opt.value); }}
                   onMouseMove={() => { if (i !== active) setActive(i); }}
                   style={{
                     padding: '8px 12px',
                     fontSize: '0.85rem',
-                    cursor: 'pointer',
+                    cursor: opt.blocked ? 'not-allowed' : 'pointer',
                     background: opt.value === value || i === active ? 'var(--bg-surface)' : 'var(--bg-elevated)',
-                    color: opt.value === value ? 'var(--accent)' : 'var(--text-primary)',
+                    color: opt.blocked ? 'var(--text-muted)' : opt.value === value ? 'var(--accent)' : 'var(--text-primary)',
                     borderBottom: '1px solid var(--border)',
                   }}
                 >
@@ -238,6 +239,7 @@ export function SearchableSelect({
                   {opt.description && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>{opt.description}</div>
                   )}
+                  {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} />}
                 </div>
               ))
             )}
@@ -245,7 +247,7 @@ export function SearchableSelect({
         </div>
       )}
     </div>
-      {selected?.blocked && <BlockedModelNotice reason={selected.blocked} />}
+      {selected?.blocked && <BlockedModelNotice reason={selected.blocked} modelId={selected.value} />}
     </div>
   );
 }

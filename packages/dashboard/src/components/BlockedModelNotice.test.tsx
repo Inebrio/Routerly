@@ -23,7 +23,7 @@ describe('SearchableSelect with a blocked value (ROUT-898)', () => {
     const note = screen.getByTestId('blocked-model-notice');
     expect(note.querySelector('.badge-warning')).toHaveTextContent('Disabled');
     expect(note).toHaveTextContent(/receives no traffic/);
-    expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models');
+    expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models/x');
   });
   it('connection disabled links to Connections', () => {
     show('connection_disabled');
@@ -43,11 +43,14 @@ describe('SearchableSelect with a blocked value (ROUT-898)', () => {
     show('wrong_kind');
     expect(screen.getByTestId('blocked-model-notice')).toHaveTextContent('Wrong type');
   });
-  it('never lists a blocked option, and no notice for a routable value', () => {
+  it('lists a blocked option as a disabled row, and no notice for a routable value', () => {
     show('disabled', 'ok');
     expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
     fireEvent.click(screen.getByRole('combobox'));
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['ok']);
+    const rows = screen.getAllByRole('option');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.textContent).toContain('ok');
+    expect(rows[1]).toHaveAttribute('aria-disabled', 'true');
   });
 });
 

@@ -3,6 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SearchableSelect } from './SearchableSelect';
+import { MemoryRouter } from 'react-router-dom';
+
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 
 const options = [
   { value: 'a', label: 'Alpha', description: 'First letter' },
@@ -231,5 +234,43 @@ describe('SearchableSelect — keyboard (ROUT-879)', () => {
     await userEvent.tab();
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }));
+  });
+});
+
+describe('SearchableSelect — a blocked option stays visible (ROUT-1035)', () => {
+  const opts = [
+    { value: 'a', label: 'Alpha' },
+    { value: 'deepseek/chat', label: 'deepseek/chat', blocked: 'connection_disabled' as const },
+  ];
+  const openList = (onChange: () => void) => {
+    render(<MemoryRouter><SearchableSelect options={opts} value="a" onChange={onChange} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('combobox'));
+  };
+  const rowOf = (label: string) => screen.getAllByRole('option').find(o => o.textContent?.includes(label))!;
+
+  it('lists a blocked option with the reason and the link to the connection', () => {
+    openList(vi.fn());
+    const row = rowOf('deepseek/chat');
+    expect(row).toHaveAttribute('aria-disabled', 'true');
+    expect(row.querySelector('[data-testid="blocked-model-notice"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/deepseek');
+  });
+  it('does not select a blocked option on click', () => {
+    const onChange = vi.fn();
+    openList(onChange);
+    fireEvent.click(rowOf('deepseek/chat'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('does not select a blocked option with Enter', () => {
+    const onChange = vi.fn();
+    openList(onChange);
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('search finds a blocked option too', () => {
+    openList(vi.fn());
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'deepseek' } });
+    expect(rowOf('deepseek/chat')).toBeTruthy();
   });
 });
