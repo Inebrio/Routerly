@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { policyWord, traceWord } from '../utils/traceWords';
 import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
@@ -178,7 +179,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
             {t('usage.record.sections.compactor')}
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: 20 }}>
-            <Field label={t('usage.record.compactor.outcome')} value={record.compactor.outcome} />
+            <Field label={t('usage.record.compactor.outcome')} value={traceWord(t, 'compactorOutcome', record.compactor.outcome)} />
             <Field label={t('usage.record.compactor.model')} value={record.compactor.modelId} mono />
             <Field label={t('usage.record.compactor.window')} value={record.compactor.contextWindow.toLocaleString()} />
             <Field label={t('usage.record.compactor.target')} value={record.compactor.target.toLocaleString()} />
@@ -214,8 +215,8 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
                 <tbody>
                   {record.compactor.steps.map((s, i) => (
                     <tr key={`${s.id}-${i}`}>
-                      <td><span className="mono">{s.id}</span>{s.cached ? ` (${t('usage.record.compactor.summaryCached')})` : ''}</td>
-                      <td style={{ color: s.outcome === 'applied' ? 'var(--success)' : s.outcome === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>{s.outcome}</td>
+                      <td>{policyWord(t, s.id)}{s.cached ? ` (${t('usage.record.compactor.summaryCached')})` : ''}</td>
+                      <td style={{ color: s.outcome === 'applied' ? 'var(--success)' : s.outcome === 'failed' ? 'var(--danger)' : 'var(--text-muted)' }}>{traceWord(t, 'compactorOutcome', s.outcome)}</td>
                       <td style={{ textAlign: 'right' }}>{s.tokensBefore.toLocaleString()} → {s.tokensAfter.toLocaleString()}</td>
                     </tr>
                   ))}

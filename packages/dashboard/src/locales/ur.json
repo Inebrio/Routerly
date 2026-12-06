@@ -202,7 +202,7 @@
         "tail-only": "صرف نئے پیغامات",
         "moves-prefix": "سابقہ کھسکاتا ہے"
       },
-      "cacheHint": "پرامپٹ کیش والے ماڈلز پر، جب تک راؤٹر کیش دوبارہ لکھنے کی اجازت نہ دے، سابقہ کھسکانے والے مراحل چھوڑ دیے جاتے ہیں۔"
+      "cacheHint": "پرامپٹ کیش والے ماڈلز پر، جب راؤٹر کیش کو دوبارہ لکھنے سے روکتا ہے تو سابقہ کھسکانے والے مراحل چھوڑ دیے جاتے ہیں۔"
     },
     "routingPolicies": {
       "title": "روٹنگ پالیسیز",
@@ -558,7 +558,25 @@
         "model": "ماڈل",
         "steps": "مراحل",
         "saved": "بچت",
-        "checks": "جانچ"
+        "checks": "جانچ",
+        "rules": "قواعد",
+        "triggered": "متحرک",
+        "injected": "داخل کردہ",
+        "blockedBy": "روکنے والا",
+        "request": "درخواست",
+        "response": "جواب",
+        "status": {
+          "blocked": "روک دیا گیا",
+          "error": "خرابی",
+          "incomplete": "نامکمل",
+          "ok": "OK"
+        },
+        "unknown": "نامعلوم",
+        "turn": "باری #{{n}}",
+        "attempts": "کوششیں: {{n}}",
+        "applied": "لاگو",
+        "rolledBack": "واپس لیا گیا",
+        "skipped": "چھوڑ دیا"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -639,17 +657,17 @@
       "capturedText": "قابو پایا گیا متن",
       "compactor": {
         "check": "کمپیکٹر چیک",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "کمپیکٹر {{id}}",
+        "model": "ماڈل",
+        "window": "ونڈو",
+        "target": "ہدف",
+        "estimated": "تخمینہ",
         "triggerTokens": "اس سے اوپر چلتا ہے (ٹوکن)",
         "cacheRewrite": "کیش کی دوبارہ تحریر",
         "thinkingStripped": "سوچنا ہٹایا گیا",
         "summaryModel": "خلاصہ ماڈل",
         "summaryCost": "خلاصہ قیمت",
-        "cached": "cached"
+        "cached": "کیش شدہ"
       },
       "piiMasked": "PII ماسک شدہ (قابلِ واپسی)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "پہلے کی طرح بھیجے گئے پیغامات",
         "fresh": "نئے پیغامات",
-        "mayBeLost": "یہ راؤٹر کیش دوبارہ لکھنے کی اجازت دیتا ہے: محفوظ سابقہ ضائع ہو سکتا ہے۔"
+        "mayBeLost": "یہ راؤٹر کیش کو دوبارہ لکھنے سے نہیں روکتا: کیش شدہ سابقہ ضائع ہو سکتا ہے۔"
       },
       "optimizerReason": {
         "prompt-cache": "پرامپٹ کیش بچانے کے لیے چھوڑا گیا: یہ مرحلہ گفتگو کا آغاز دوبارہ لکھتا ہے۔",
-        "no-new-messages": "کوئی نیا پیغام نہیں: سب کچھ پہلے ہی بھیجا جا چکا تھا۔"
+        "no-new-messages": "کوئی نیا پیغام نہیں: سب کچھ پہلے ہی بھیجا جا چکا تھا۔",
+        "disabled": "مرحلہ بند ہے۔",
+        "not-registered": "یہ آپٹیمائزر اس ورژن میں دستیاب نہیں۔",
+        "unsupported-request": "اس درخواست میں ایسا کچھ نہیں جس پر مرحلہ کام کر سکے۔",
+        "safety-gate": "نتیجے نے بہت زیادہ ہٹا دیا، اس لیے اصل برقرار رکھا گیا۔",
+        "invalid-result": "نتیجہ درست نہیں تھا، اس لیے اصل برقرار رکھا گیا۔"
       },
       "promotionGuard": {
         "title": "کوئی ترقی نہیں",
@@ -823,6 +846,37 @@
           "abort": "یہیں رکیں",
           "exhausted": "آزمانے کے لیے کوئی اور ماڈل نہیں"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "لاگو",
+        "unchanged": "کوئی تبدیلی نہیں",
+        "skipped": "چھوڑ دیا",
+        "rolled-back": "واپس لیا گیا"
+      },
+      "compactorOutcome": {
+        "fits": "سما جاتا ہے",
+        "compacted": "کمپیکٹ کیا گیا",
+        "target-missed": "ہدف پورا نہ ہوا",
+        "unchecked": "جانچ نہیں ہوئی",
+        "disabled": "جانچ بند",
+        "noop": "کوئی فرق نہیں",
+        "skipped-class": "درجے کی وجہ سے چھوڑا گیا",
+        "failed": "ناکام",
+        "applied": "لاگو",
+        "skipped": "چھوڑ دیا"
+      },
+      "compactorReason": {
+        "last-candidate": "اس کے بعد کوئی امیدوار باقی نہیں، اس لیے درخواست جوں کی توں بھیجی جاتی ہے۔",
+        "exceeds-context-window": "درخواست اس ماڈل کی کانٹیکسٹ ونڈو میں نہیں سماتی، اس لیے اگلا امیدوار آزمایا جاتا ہے۔",
+        "no-context-window": "اس ماڈل کی کانٹیکسٹ ونڈو ظاہر نہیں کی گئی۔",
+        "over-window": "کمپیکشن کے بعد بھی کانٹیکسٹ ونڈو سے زیادہ ہے۔",
+        "disabled": "پالیسی بند ہے۔",
+        "not-implemented": "یہ پالیسی اس ورژن میں دستیاب نہیں۔",
+        "no-gain": "نتیجہ مختصر نہیں تھا، اس لیے رد کر دیا گیا۔",
+        "summary-model-not-configured": "کوئی خلاصہ ماڈل منتخب نہیں۔",
+        "summary-timeout": "خلاصہ ماڈل نے وقت پر جواب نہیں دیا۔",
+        "empty-summary": "خلاصہ ماڈل نے خالی خلاصہ لوٹایا۔",
+        "no-valid-splice": "خلاصہ گفتگو میں شامل نہیں کیا جا سکا۔"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "فی منٹ آؤٹ پٹ ٹوکن",
       "input-tokens": "فی منٹ ان پٹ ٹوکن",
       "unified-7d": "ہفتہ وار (7 دن)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "کیش کے تحفظ کے لیے پرامپٹ کیش والے ماڈلز پر چھوڑے گئے مراحل: {{count}}۔",
+      "unavailable": "کیش تحفظ کی حالت دستیاب نہیں۔",
+      "settingsLink": "راؤٹر کی کیش ترتیبات"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "ٹول استعمال کے دوران ایک ہی ماڈل",
         "keepModelInToolLoopHint": "کسی کام کے ٹول مراحل تمام پروٹوکولز پر ایک ہی ماڈل پر رہتے ہیں، جس سے اس کا پرامپٹ کیش برقرار رہتا ہے۔ بند: ہر مرحلہ دوبارہ روٹ ہوتا ہے۔",
         "keepModelInToolLoopToggle": "کام کے ہر ٹول مرحلے کے لیے ایک ہی ماڈل رکھیں",
-        "allowCacheRewrites": "گفتگو کے کیش شدہ حصے کو دوبارہ لکھنے کی اجازت دیں",
-        "allowCacheRewritesHint": "آپٹیمائزرز اور کمپیکٹر گفتگو کے اس حصے کو دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی بھیجا جا چکا ہے۔ دوبارہ لکھنے سے کیش ٹوٹ جاتا ہے، اس لیے اگلی درخواست اس حصے کی پوری قیمت دیتی ہے۔ بند: یہ حصہ کبھی دوبارہ نہیں لکھا جاتا۔ آپٹیمائزر کی اجازت درکار ہے۔",
-        "allowCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے کی اجازت دیں",
-        "allowCacheRewritesNoPermission": "اسے بدلنے کے لیے optimizers:manage کی اجازت درکار ہے۔",
-        "allowCostlierModels": "مہنگے ماڈل کی اجازت دیں",
-        "allowCostlierModelsHint": "روٹر کلائنٹ کے مانگے گئے ماڈل سے مہنگا ماڈل فراہم کر سکتا ہے۔ بند: مانگے گئے ماڈل سے مہنگا ماڈل کبھی فراہم نہیں کرتا۔",
-        "allowCostlierModelsToggle": "مہنگے ماڈل کی فراہمی کی اجازت دیں",
         "notificationChannels": "اطلاع رسانی چینلز",
         "notificationChannelsHint": "اس روٹر کے واقعات کو ان چینلز پر بھی بھیجیں، اس کے علاوہ وہ چینلز جو عالمی طور پر میچ کرتے ہیں۔",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
         "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
         "quotaAlertTokens": "فی گھنٹہ ٹوکن",
-        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔"
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔",
+        "inhibitCacheRewrites": "گفتگو کا کیش شدہ حصہ",
+        "inhibitCacheRewritesHint": "بند: آپٹیمائزرز اور کمپیکٹر وہ مواد دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی مل چکا ہے؛ ضائع شدہ کیش کی قیمت پورے کانٹیکسٹ پر ان پٹ قیمت کے 1.25 گنا پر دوبارہ ادا ہوتی ہے۔",
+        "inhibitCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے سے روکیں",
+        "inhibitCacheRewritesNoPermission": "اسے تبدیل کرنے کے لیے اجازت «{{permission}}» درکار ہے۔",
+        "inhibitCostlierModels": "مہنگے ماڈلز",
+        "inhibitCostlierModelsHint": "چالو: کلائنٹ کے مانگے ہوئے ماڈل سے مہنگے ماڈلز، متبادل سمیت، خارج کر دیے جاتے ہیں۔",
+        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "کوئی نشان دستیاب نہیں۔ نشان کا ڈیٹا نئی کالوں کے لیے ہی حاصل کیا جاتا ہے۔",
       "routedByException": "Passthrough استثنا",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "نتیجہ",
+        "model": "ماڈل",
         "window": "سیاق و سباق کی ونڈو",
-        "target": "Target",
+        "target": "ہدف",
         "tokens": "ٹوکینز پہلے → بعد",
         "cacheRewrite": "کیش کی دوبارہ تحریر",
-        "step": "Step",
+        "step": "مرحلہ",
         "noSteps": "کوئی کمپیکشن قدم نہیں چلایا گیا۔",
         "summaryModel": "خلاصہ ماڈل",
         "summaryCost": "خلاصہ لاگت",
-        "summaryCached": "cached"
+        "summaryCached": "کیش شدہ"
       },
       "cacheSwitch": {
         "from": "پچھلا ماڈل",

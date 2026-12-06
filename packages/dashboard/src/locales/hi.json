@@ -202,7 +202,7 @@
         "tail-only": "केवल नए संदेश",
         "moves-prefix": "प्रीफ़िक्स खिसकाता है"
       },
-      "cacheHint": "प्रॉम्प्ट कैश वाले मॉडल पर, जब तक राउटर कैश दोबारा लिखने की अनुमति न दे, प्रीफ़िक्स खिसकाने वाले चरण छोड़ दिए जाते हैं।"
+      "cacheHint": "प्रॉम्प्ट कैश वाले मॉडल पर, जब राउटर कैश को दोबारा लिखने से रोकता है तो उपसर्ग खिसकाने वाले चरण छोड़ दिए जाते हैं।"
     },
     "routingPolicies": {
       "title": "राउटिंग नीतियां",
@@ -558,7 +558,25 @@
         "model": "मॉडल",
         "steps": "चरण",
         "saved": "बचत",
-        "checks": "जाँच"
+        "checks": "जाँच",
+        "rules": "नियम",
+        "triggered": "सक्रिय हुए",
+        "injected": "जोड़े गए",
+        "blockedBy": "रोकने वाला",
+        "request": "अनुरोध",
+        "response": "उत्तर",
+        "status": {
+          "blocked": "अवरुद्ध",
+          "error": "त्रुटि",
+          "incomplete": "अधूरा",
+          "ok": "OK"
+        },
+        "unknown": "अज्ञात",
+        "turn": "बारी #{{n}}",
+        "attempts": "प्रयास: {{n}}",
+        "applied": "लागू",
+        "rolledBack": "वापस लिया गया",
+        "skipped": "छोड़ा गया"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया पाठ",
@@ -639,17 +657,17 @@
       "capturedText": "कैप्चर किया गया पाठ",
       "compactor": {
         "check": "COMPACTOR जांच",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "कॉम्पैक्टर {{id}}",
+        "model": "मॉडल",
+        "window": "विंडो",
+        "target": "लक्ष्य",
+        "estimated": "अनुमानित",
         "triggerTokens": "इससे ऊपर चलता है (टोकन)",
         "cacheRewrite": "कैश पुनर्लेखन",
         "thinkingStripped": "सोच घटाई गई",
         "summaryModel": "सारांश मॉडल",
         "summaryCost": "सारांश लागत",
-        "cached": "cached"
+        "cached": "कैश्ड"
       },
       "piiMasked": "PII MASKED (प्रतिवर्ती)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "पहले जैसे भेजे गए संदेश",
         "fresh": "नए संदेश",
-        "mayBeLost": "यह राउटर कैश दोबारा लिखने की अनुमति देता है: कैश किया गया प्रीफ़िक्स खो सकता है।"
+        "mayBeLost": "यह राउटर कैश को दोबारा लिखने से नहीं रोकता: कैश किया उपसर्ग खो सकता है।"
       },
       "optimizerReason": {
         "prompt-cache": "प्रॉम्प्ट कैश बचाने के लिए छोड़ा गया: यह चरण बातचीत की शुरुआत दोबारा लिखता है।",
-        "no-new-messages": "कोई नया संदेश नहीं: सब कुछ पहले ही भेजा जा चुका था।"
+        "no-new-messages": "कोई नया संदेश नहीं: सब कुछ पहले ही भेजा जा चुका था।",
+        "disabled": "चरण बंद है।",
+        "not-registered": "यह ऑप्टिमाइज़र इस संस्करण में उपलब्ध नहीं है।",
+        "unsupported-request": "इस अनुरोध में चरण के काम करने लायक कुछ नहीं है।",
+        "safety-gate": "परिणाम ने बहुत अधिक हटा दिया, इसलिए मूल रखा गया।",
+        "invalid-result": "परिणाम मान्य नहीं था, इसलिए मूल रखा गया।"
       },
       "promotionGuard": {
         "title": "कोई पदोन्नति नहीं",
@@ -823,6 +846,37 @@
           "abort": "यहीं रुकें",
           "exhausted": "आज़माने के लिए कोई और मॉडल नहीं"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "लागू",
+        "unchanged": "अपरिवर्तित",
+        "skipped": "छोड़ा गया",
+        "rolled-back": "वापस लिया गया"
+      },
+      "compactorOutcome": {
+        "fits": "समा जाता है",
+        "compacted": "कॉम्पैक्ट किया गया",
+        "target-missed": "लक्ष्य चूक गया",
+        "unchecked": "जाँचा नहीं गया",
+        "disabled": "जाँच बंद",
+        "noop": "कोई बदलाव नहीं",
+        "skipped-class": "श्रेणी के कारण छोड़ा गया",
+        "failed": "विफल",
+        "applied": "लागू",
+        "skipped": "छोड़ा गया"
+      },
+      "compactorReason": {
+        "last-candidate": "इसके बाद कोई उम्मीदवार नहीं बचता, इसलिए अनुरोध जैसा है वैसा भेजा जाता है।",
+        "exceeds-context-window": "अनुरोध इस मॉडल की कॉन्टेक्स्ट विंडो में नहीं समाता, इसलिए अगला उम्मीदवार आज़माया जाता है।",
+        "no-context-window": "इस मॉडल की कॉन्टेक्स्ट विंडो घोषित नहीं है।",
+        "over-window": "कॉम्पैक्शन के बाद भी कॉन्टेक्स्ट विंडो से अधिक है।",
+        "disabled": "नीति बंद है।",
+        "not-implemented": "यह नीति इस संस्करण में उपलब्ध नहीं है।",
+        "no-gain": "परिणाम छोटा नहीं हुआ, इसलिए हटा दिया गया।",
+        "summary-model-not-configured": "कोई सारांश मॉडल नहीं चुना गया।",
+        "summary-timeout": "सारांश मॉडल ने समय पर उत्तर नहीं दिया।",
+        "empty-summary": "सारांश मॉडल ने खाली सारांश लौटाया।",
+        "no-valid-splice": "सारांश को बातचीत में नहीं रखा जा सका।"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "प्रति मिनट आउटपुट टोकन",
       "input-tokens": "प्रति मिनट इनपुट टोकन",
       "unified-7d": "साप्ताहिक (7 दिन)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "कैश बचाने के लिए प्रॉम्प्ट कैश वाले मॉडल पर छोड़े गए चरण: {{count}}।",
+      "unavailable": "कैश सुरक्षा की स्थिति उपलब्ध नहीं है।",
+      "settingsLink": "राउटर की कैश सेटिंग"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "टूल उपयोग के दौरान एक ही मॉडल",
         "keepModelInToolLoopHint": "किसी कार्य के टूल चरण सभी प्रोटोकॉल पर एक ही मॉडल पर रहते हैं, जिससे उसका प्रॉम्प्ट कैश बना रहता है। बंद: हर चरण दोबारा रूट होता है।",
         "keepModelInToolLoopToggle": "कार्य के हर टूल चरण के लिए एक ही मॉडल रखें",
-        "allowCacheRewrites": "बातचीत के कैश किए गए हिस्से को फिर से लिखने की अनुमति दें",
-        "allowCacheRewritesHint": "ऑप्टिमाइज़र और कंप्रेसर बातचीत के उस हिस्से को फिर से लिख सकते हैं जो प्रॉम्प्ट कैश वाले प्रदाता को पहले ही भेजा जा चुका है। फिर से लिखने से कैश टूट जाता है, इसलिए अगला अनुरोध उस हिस्से की पूरी कीमत चुकाता है। बंद: वह हिस्सा कभी फिर से नहीं लिखा जाता। ऑप्टिमाइज़र की अनुमति चाहिए।",
-        "allowCacheRewritesToggle": "कैश हिस्से को फिर से लिखने की अनुमति दें",
-        "allowCacheRewritesNoPermission": "इसे बदलने के लिए optimizers:manage अनुमति चाहिए।",
-        "allowCostlierModels": "महंगे मॉडल की अनुमति दें",
-        "allowCostlierModelsHint": "राउटर क्लाइंट के माँगे गए मॉडल से महंगा मॉडल दे सकता है। बंद: माँगे गए मॉडल से महंगा मॉडल कभी नहीं देता।",
-        "allowCostlierModelsToggle": "महंगे मॉडल से जवाब देने की अनुमति दें",
         "notificationChannels": "अधिसूचना चैनल",
         "notificationChannelsHint": "साथ ही इस router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
         "saveChanges": "परिवर्तन सहेजें",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "कोटा मॉडल पर टोकन सीमा पार करने पर हर UTC घंटे में एक बार सूचित करता है।",
         "quotaAlertToggle": "सीमा से ऊपर सूचित करें",
         "quotaAlertTokens": "प्रति घंटे टोकन",
-        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।"
+        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।",
+        "inhibitCacheRewrites": "बातचीत का कैश किया गया हिस्सा",
+        "inhibitCacheRewritesHint": "बंद: ऑप्टिमाइज़र और कॉम्पैक्टर वह सामग्री दोबारा लिख सकते हैं जो प्रॉम्प्ट कैश वाले प्रदाता को पहले ही मिल चुकी है; खोए कैश का भुगतान पूरे कॉन्टेक्स्ट पर इनपुट कीमत के 1.25 गुना पर फिर होता है।",
+        "inhibitCacheRewritesToggle": "कैश किए हिस्से को दोबारा लिखने से रोकें",
+        "inhibitCacheRewritesNoPermission": "इसे बदलने के लिए अनुमति «{{permission}}» चाहिए।",
+        "inhibitCostlierModels": "महँगे मॉडल",
+        "inhibitCostlierModelsHint": "चालू: क्लाइंट के माँगे मॉडल से महँगे मॉडल, फ़ॉलबैक सहित, बाहर रखे जाते हैं।",
+        "inhibitCostlierModelsToggle": "महँगा मॉडल देने से रोकें"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "कोई ट्रेस उपलब्ध नहीं। ट्रेस डेटा नए कॉल के लिए कैप्चर किया जाता है।",
       "routedByException": "Passthrough अपवाद",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "परिणाम",
+        "model": "मॉडल",
         "window": "संदर्भ विंडो",
-        "target": "Target",
+        "target": "लक्ष्य",
         "tokens": "टोकन पहले → बाद में",
         "cacheRewrite": "कैश पुनर्लेखन",
-        "step": "Step",
+        "step": "चरण",
         "noSteps": "कोई संपीड़न चरण नहीं चला।",
         "summaryModel": "सारांश मॉडल",
         "summaryCost": "सारांश लागत",
-        "summaryCached": "cached"
+        "summaryCached": "कैश्ड"
       },
       "cacheSwitch": {
         "from": "पिछला मॉडल",

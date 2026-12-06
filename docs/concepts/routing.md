@@ -376,7 +376,7 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ## No promotion beyond the requested model
 
-A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Allow serving a costlier model** turned off in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
+A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Inhibit serving a costlier model** under the router's Advanced settings in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
 **Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
 

@@ -202,7 +202,7 @@
         "tail-only": "Endast nya meddelanden",
         "moves-prefix": "Flyttar prefixet"
       },
-      "cacheHint": "För modeller med promptcache hoppas steg som flyttar prefixet över, om inte routern tillåter att cachen skrivs om."
+      "cacheHint": "På modeller med promptcache hoppas steg som flyttar prefixet över när routern förhindrar att cachen skrivs om."
     },
     "routingPolicies": {
       "title": "Routningsprinciper",
@@ -558,7 +558,25 @@
         "model": "modell",
         "steps": "steg",
         "saved": "sparat",
-        "checks": "kontroller"
+        "checks": "kontroller",
+        "rules": "regler",
+        "triggered": "utlösta",
+        "injected": "infogade",
+        "blockedBy": "blockerad av",
+        "request": "begäran",
+        "response": "svar",
+        "status": {
+          "blocked": "Blockerad",
+          "error": "Fel",
+          "incomplete": "Ofullständig",
+          "ok": "OK"
+        },
+        "unknown": "okänd",
+        "turn": "TUR #{{n}}",
+        "attempts": "försök: {{n}}",
+        "applied": "tillämpat",
+        "rolledBack": "återställt",
+        "skipped": "överhoppat"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -639,17 +657,17 @@
       "capturedText": "Inspelad text",
       "compactor": {
         "check": "KOMPAKTORKONTROLL",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "KOMPAKTOR {{id}}",
+        "model": "modell",
+        "window": "fönster",
+        "target": "mål",
+        "estimated": "uppskattat",
         "triggerTokens": "körs över (token)",
         "cacheRewrite": "omskrivning av cache",
         "thinkingStripped": "tänkande borttaget",
         "summaryModel": "sammanfattningsmodell",
         "summaryCost": "sammanfattningskostnad",
-        "cached": "cached"
+        "cached": "cachad"
       },
       "piiMasked": "PII MASKERAD (reversibel)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Meddelanden skickade som tidigare",
         "fresh": "Nya meddelanden",
-        "mayBeLost": "Den här routern tillåter att cachen skrivs om: det cachade prefixet kan gå förlorat."
+        "mayBeLost": "Den här routern förhindrar inte att cachen skrivs om: det cachade prefixet kan gå förlorat."
       },
       "optimizerReason": {
         "prompt-cache": "Överhoppat för att behålla promptcachen: det här steget skriver om början av konversationen.",
-        "no-new-messages": "Inga nya meddelanden: allt hade redan skickats."
+        "no-new-messages": "Inga nya meddelanden: allt hade redan skickats.",
+        "disabled": "Steget är avstängt.",
+        "not-registered": "Den här optimeraren finns inte i den här versionen.",
+        "unsupported-request": "Den här begäran har inget som steget kan arbeta med.",
+        "safety-gate": "Resultatet tog bort för mycket, så originalet behölls.",
+        "invalid-result": "Resultatet var inte giltigt, så originalet behölls."
       },
       "promotionGuard": {
         "title": "Ingen uppgradering",
@@ -823,6 +846,37 @@
           "abort": "Stanna här",
           "exhausted": "Ingen annan modell att prova"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Tillämpat",
+        "unchanged": "Oförändrat",
+        "skipped": "Överhoppat",
+        "rolled-back": "Återställt"
+      },
+      "compactorOutcome": {
+        "fits": "Får plats",
+        "compacted": "Komprimerad",
+        "target-missed": "Målet missades",
+        "unchecked": "Inte kontrollerad",
+        "disabled": "Kontroll av",
+        "noop": "Ingen ändring",
+        "skipped-class": "Överhoppad efter klass",
+        "failed": "Misslyckades",
+        "applied": "Tillämpat",
+        "skipped": "Överhoppat"
+      },
+      "compactorReason": {
+        "last-candidate": "Ingen kandidat återstår efter denna, så begäran skickas som den är.",
+        "exceeds-context-window": "Begäran får inte plats i modellens kontextfönster, så nästa kandidat provas.",
+        "no-context-window": "Modellens kontextfönster är inte angivet.",
+        "over-window": "Fortfarande över kontextfönstret efter komprimering.",
+        "disabled": "Policyn är avstängd.",
+        "not-implemented": "Den här policyn finns inte i den här versionen.",
+        "no-gain": "Resultatet blev inte kortare, så det kastades.",
+        "summary-model-not-configured": "Ingen sammanfattningsmodell är vald.",
+        "summary-timeout": "Sammanfattningsmodellen svarade inte i tid.",
+        "empty-summary": "Sammanfattningsmodellen gav en tom sammanfattning.",
+        "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Utdatatokens per minut",
       "input-tokens": "Indatatokens per minut",
       "unified-7d": "Veckovis (7 dagar)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Överhoppade steg på modeller med promptcache för att skydda cachen: {{count}}.",
+      "unavailable": "Status för cacheskyddet är inte tillgänglig.",
+      "settingsLink": "Routerns cacheinställningar"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
-        "allowCacheRewrites": "Tillåt omskrivning av den cachade delen av konversationen",
-        "allowCacheRewritesHint": "Optimerare och kompaktorn får skriva om den del av konversationen som redan skickats till en leverantör med promptcache. Omskrivningen bryter cachen, så nästa förfrågan betalar fullt pris för den delen. Av: den delen skrivs aldrig om. Kräver behörigheten för optimerare.",
-        "allowCacheRewritesToggle": "Tillåt omskrivning av den cachade delen",
-        "allowCacheRewritesNoPermission": "Du behöver behörigheten optimizers:manage för att ändra detta.",
-        "allowCostlierModels": "Tillåt en dyrare modell",
-        "allowCostlierModelsHint": "Routern får använda en dyrare modell än den klienten bad om. Av: den använder aldrig en dyrare modell än den som begärts.",
-        "allowCostlierModelsToggle": "Tillåt användning av en dyrare modell",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Meddelar en gång per UTC-timme när tokens på kvotmodeller överstiger tröskeln.",
         "quotaAlertToggle": "Meddela över tröskeln",
         "quotaAlertTokens": "Tokens per timme",
-        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1."
+        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1.",
+        "inhibitCacheRewrites": "Cachad del av konversationen",
+        "inhibitCacheRewritesHint": "Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
+        "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
+        "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
+        "inhibitCostlierModels": "Dyrare modeller",
+        "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
+        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Inget spår tillgängligt. Spårdata är endast kapterad för nya samtal.",
       "routedByException": "Passthrough-undantag",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Resultat",
+        "model": "Modell",
         "window": "Kontextfönster",
-        "target": "Target",
+        "target": "Mål",
         "tokens": "Tokens före → efter",
         "cacheRewrite": "Omskrivning av cache",
-        "step": "Step",
+        "step": "Steg",
         "noSteps": "Ingen kompakteringssteg kördes.",
         "summaryModel": "Sammanfattningsmodell",
         "summaryCost": "Sammanfattningskostnad",
-        "summaryCached": "cached"
+        "summaryCached": "cachad"
       },
       "cacheSwitch": {
         "from": "Föregående modell",

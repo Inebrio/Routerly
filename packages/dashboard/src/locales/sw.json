@@ -202,7 +202,7 @@
         "tail-only": "Ujumbe mpya pekee",
         "moves-prefix": "Husogeza kiambishi awali"
       },
-      "cacheHint": "Kwenye modeli zenye akiba ya maelekezo, hatua zinazosogeza kiambishi awali hurukwa isipokuwa kipanga njia kiruhusu kuandika upya akiba."
+      "cacheHint": "Kwenye miundo yenye kache ya prompti, hatua zinazosogeza kiambishi hurukwa wakati kipanga njia kinazuia kuandika upya kache."
     },
     "routingPolicies": {
       "title": "Sera za njia",
@@ -558,7 +558,25 @@
         "model": "modeli",
         "steps": "hatua",
         "saved": "zimeokolewa",
-        "checks": "ukaguzi"
+        "checks": "ukaguzi",
+        "rules": "sheria",
+        "triggered": "zilizochochewa",
+        "injected": "zilizoingizwa",
+        "blockedBy": "imezuiwa na",
+        "request": "ombi",
+        "response": "jibu",
+        "status": {
+          "blocked": "Imezuiwa",
+          "error": "Hitilafu",
+          "incomplete": "Haijakamilika",
+          "ok": "OK"
+        },
+        "unknown": "haijulikani",
+        "turn": "ZAMU #{{n}}",
+        "attempts": "majaribio: {{n}}",
+        "applied": "imetumika",
+        "rolledBack": "imerejeshwa",
+        "skipped": "imerukwa"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -639,17 +657,17 @@
       "capturedText": "Nakala ya maandishi",
       "compactor": {
         "check": "UKAGUZI WA COMPCTOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "KIBANAJI {{id}}",
+        "model": "modeli",
+        "window": "dirisha",
+        "target": "lengo",
+        "estimated": "makadirio",
         "triggerTokens": "huendeshwa juu ya (tokeni)",
         "cacheRewrite": "uandishi upya wa kache",
         "thinkingStripped": "kuondolewa kwa mawazo",
         "summaryModel": "mfano wa muhtasari",
         "summaryCost": "gharama ya muhtasari",
-        "cached": "cached"
+        "cached": "kwenye cache"
       },
       "piiMasked": "PII IMEFICHWA (inayoweza kurudishwa)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Ujumbe uliotumwa kama awali",
         "fresh": "Ujumbe mpya",
-        "mayBeLost": "Kipanga njia hiki kinaruhusu kuandika upya akiba: kiambishi awali kilichohifadhiwa kinaweza kupotea."
+        "mayBeLost": "Kipanga njia hiki hakizuii kuandika upya kache: kiambishi kilicho kwenye kache kinaweza kupotea."
       },
       "optimizerReason": {
         "prompt-cache": "Imerukwa ili kulinda akiba ya maelekezo: hatua hii huandika upya mwanzo wa mazungumzo.",
-        "no-new-messages": "Hakuna ujumbe mpya: kila kitu kilikuwa kimetumwa tayari."
+        "no-new-messages": "Hakuna ujumbe mpya: kila kitu kilikuwa kimetumwa tayari.",
+        "disabled": "Hatua imezimwa.",
+        "not-registered": "Kiboreshaji hiki hakipatikani katika toleo hili.",
+        "unsupported-request": "Ombi hili halina kitu ambacho hatua inaweza kukifanyia kazi.",
+        "safety-gate": "Matokeo yaliondoa mengi mno, kwa hivyo asilia imebaki.",
+        "invalid-result": "Matokeo hayakuwa halali, kwa hivyo asilia imebaki."
       },
       "promotionGuard": {
         "title": "Hakuna kupandishwa",
@@ -823,6 +846,37 @@
           "abort": "Simama hapa",
           "exhausted": "Hakuna modeli nyingine ya kujaribu"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Imetumika",
+        "unchanged": "Haijabadilika",
+        "skipped": "Imerukwa",
+        "rolled-back": "Imerejeshwa"
+      },
+      "compactorOutcome": {
+        "fits": "Inatosha",
+        "compacted": "Imebanwa",
+        "target-missed": "Lengo halikufikiwa",
+        "unchecked": "Haijakaguliwa",
+        "disabled": "Ukaguzi umezimwa",
+        "noop": "Hakuna mabadiliko",
+        "skipped-class": "Imerukwa kwa sababu ya daraja",
+        "failed": "Imeshindwa",
+        "applied": "Imetumika",
+        "skipped": "Imerukwa"
+      },
+      "compactorReason": {
+        "last-candidate": "Hakuna mgombea aliyebaki baada ya huyu, kwa hivyo ombi linatumwa lilivyo.",
+        "exceeds-context-window": "Ombi halitoshi kwenye dirisha la muktadha la muundo huu, kwa hivyo mgombea anayefuata anajaribiwa.",
+        "no-context-window": "Dirisha la muktadha la muundo huu halijatangazwa.",
+        "over-window": "Bado inazidi dirisha la muktadha baada ya kubanwa.",
+        "disabled": "Sera imezimwa.",
+        "not-implemented": "Sera hii haipatikani katika toleo hili.",
+        "no-gain": "Matokeo hayakuwa mafupi zaidi, kwa hivyo yalitupwa.",
+        "summary-model-not-configured": "Hakuna muundo wa muhtasari uliochaguliwa.",
+        "summary-timeout": "Muundo wa muhtasari haukujibu kwa wakati.",
+        "empty-summary": "Muundo wa muhtasari ulirudisha muhtasari mtupu.",
+        "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Tokeni za kutoa kwa dakika",
       "input-tokens": "Tokeni za kuingiza kwa dakika",
       "unified-7d": "Kila wiki (siku 7)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Hatua zilizorukwa kwenye miundo yenye kache ya prompti ili kulinda kache: {{count}}.",
+      "unavailable": "Hali ya ulinzi wa kache haipatikani.",
+      "settingsLink": "Mipangilio ya kache ya kipanga njia"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
         "keepModelInToolLoopHint": "Hatua za zana za kazi moja hubaki kwenye modeli moja, katika itifaki zote, na hivyo kuhifadhi akiba yake ya kidokezo. Imezimwa: kila hatua inaelekezwa upya.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila hatua ya zana ya kazi",
-        "allowCacheRewrites": "Ruhusu kuandika upya sehemu ya mazungumzo iliyohifadhiwa",
-        "allowCacheRewritesHint": "Viboreshaji na compactor vinaweza kuandika upya sehemu ya mazungumzo ambayo tayari imetumwa kwa mtoa huduma mwenye cache ya prompt. Kuandika upya kunavunja cache, kwa hiyo ombi lijalo linalipa bei kamili kwa sehemu hiyo. Zima: sehemu hiyo haiandikwi upya kamwe. Inahitaji ruhusa ya viboreshaji.",
-        "allowCacheRewritesToggle": "Ruhusu kuandika upya sehemu iliyohifadhiwa",
-        "allowCacheRewritesNoPermission": "Unahitaji ruhusa ya optimizers:manage ili kubadilisha hili.",
-        "allowCostlierModels": "Ruhusu modeli ya gharama zaidi",
-        "allowCostlierModelsHint": "Router inaweza kuhudumia kwa modeli ghali zaidi kuliko ile aliyoomba mteja. Zima: haihudumii kamwe kwa modeli ghali zaidi ya iliyoombwa.",
-        "allowCostlierModelsToggle": "Ruhusu kuhudumia kwa modeli ghali zaidi",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza mabadiliko",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Huarifu mara moja kila saa ya UTC tokeni za modeli za mgawo zinapozidi kiwango.",
         "quotaAlertToggle": "Arifu juu ya kiwango",
         "quotaAlertTokens": "Tokeni kwa saa",
-        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1."
+        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1.",
+        "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
+        "inhibitCacheRewritesHint": "Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
+        "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
+        "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
+        "inhibitCostlierModels": "Miundo ya gharama zaidi",
+        "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
+        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Hakuna kuchukuza kinapatikana. Data ya kuchukuza inakamatia kwa simu jipya tu.",
       "routedByException": "Kighairi cha passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Matokeo",
+        "model": "Modeli",
         "window": "Dirisha la muktadha",
-        "target": "Target",
+        "target": "Lengo",
         "tokens": "Tokeni kabla → baada",
         "cacheRewrite": "Uandishi upya wa kache",
-        "step": "Step",
+        "step": "Hatua",
         "noSteps": "Hakuna hatua za kukandamiza zilizotekelezwa.",
         "summaryModel": "Mfano wa muhtasari",
         "summaryCost": "Gharama ya muhtasari",
-        "summaryCached": "cached"
+        "summaryCached": "kwenye cache"
       },
       "cacheSwitch": {
         "from": "Modeli ya awali",

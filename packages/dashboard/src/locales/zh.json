@@ -202,7 +202,7 @@
         "tail-only": "仅处理新消息",
         "moves-prefix": "会改变前缀"
       },
-      "cacheHint": "对于支持提示缓存的模型，除非路由器允许重写缓存，否则会跳过改变前缀的步骤。"
+      "cacheHint": "对于支持提示缓存的模型，当路由器禁止重写缓存时，会跳过移动前缀的步骤。"
     },
     "routingPolicies": {
       "title": "路由策略",
@@ -558,7 +558,25 @@
         "model": "模型",
         "steps": "步骤",
         "saved": "节省",
-        "checks": "检查"
+        "checks": "检查",
+        "rules": "规则",
+        "triggered": "已触发",
+        "injected": "已注入",
+        "blockedBy": "拦截规则",
+        "request": "请求",
+        "response": "响应",
+        "status": {
+          "blocked": "已拦截",
+          "error": "错误",
+          "incomplete": "未完成",
+          "ok": "OK"
+        },
+        "unknown": "未知",
+        "turn": "轮次 #{{n}}",
+        "attempts": "尝试次数: {{n}}",
+        "applied": "已应用",
+        "rolledBack": "已回滚",
+        "skipped": "已跳过"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -639,17 +657,17 @@
       "capturedText": "捕获的文本",
       "compactor": {
         "check": "压缩器检查",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "压缩器 {{id}}",
+        "model": "模型",
+        "window": "窗口",
+        "target": "目标",
+        "estimated": "估计",
         "triggerTokens": "触发阈值（令牌）",
         "cacheRewrite": "缓存重写",
         "thinkingStripped": "思考内容已剥离",
         "summaryModel": "摘要模型",
         "summaryCost": "摘要成本",
-        "cached": "cached"
+        "cached": "已缓存"
       },
       "piiMasked": "PII 已脱敏（可逆）",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "按原样重发的消息",
         "fresh": "新消息",
-        "mayBeLost": "此路由器允许重写缓存：已缓存的前缀可能丢失。"
+        "mayBeLost": "此路由器未禁止重写缓存：已缓存的前缀可能丢失。"
       },
       "optimizerReason": {
         "prompt-cache": "为保留提示缓存而跳过：此步骤会重写对话开头。",
-        "no-new-messages": "没有新消息：所有内容都已发送过。"
+        "no-new-messages": "没有新消息：所有内容都已发送过。",
+        "disabled": "步骤已关闭。",
+        "not-registered": "此版本中没有该优化器。",
+        "unsupported-request": "此请求中没有该步骤可处理的内容。",
+        "safety-gate": "结果删除过多，因此保留原文。",
+        "invalid-result": "结果无效，因此保留原文。"
       },
       "promotionGuard": {
         "title": "不升级",
@@ -823,6 +846,37 @@
           "abort": "在此停止",
           "exhausted": "没有其他可尝试的模型"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "已应用",
+        "unchanged": "未更改",
+        "skipped": "已跳过",
+        "rolled-back": "已回滚"
+      },
+      "compactorOutcome": {
+        "fits": "可容纳",
+        "compacted": "已压缩",
+        "target-missed": "未达到目标",
+        "unchecked": "未检查",
+        "disabled": "检查已关闭",
+        "noop": "无变化",
+        "skipped-class": "因类别跳过",
+        "failed": "失败",
+        "applied": "已应用",
+        "skipped": "已跳过"
+      },
+      "compactorReason": {
+        "last-candidate": "此候选之后没有其他候选，因此请求原样发送。",
+        "exceeds-context-window": "请求超出此模型的上下文窗口，因此尝试下一个候选。",
+        "no-context-window": "此模型未声明上下文窗口。",
+        "over-window": "压缩后仍超出上下文窗口。",
+        "disabled": "策略已关闭。",
+        "not-implemented": "此版本中没有该策略。",
+        "no-gain": "结果并未变短，因此已丢弃。",
+        "summary-model-not-configured": "未选择摘要模型。",
+        "summary-timeout": "摘要模型未及时响应。",
+        "empty-summary": "摘要模型返回了空摘要。",
+        "no-valid-splice": "无法将摘要插入对话。"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "每分钟输出令牌数",
       "input-tokens": "每分钟输入令牌数",
       "unified-7d": "每周（7 天）"
+    },
+    "cacheProtection": {
+      "skippedSteps": "为保护缓存，在支持提示缓存的模型上跳过的步骤数：{{count}}。",
+      "unavailable": "无法获取缓存保护状态。",
+      "settingsLink": "路由器缓存设置"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
-        "allowCacheRewrites": "允许改写对话中已缓存的部分",
-        "allowCacheRewritesHint": "优化器和压缩器可以改写已发送给带提示缓存的提供商的那部分对话。改写会使缓存失效，因此下一次请求会为该部分支付全价。关闭：该部分永远不会被改写。需要优化器权限。",
-        "allowCacheRewritesToggle": "允许改写已缓存部分",
-        "allowCacheRewritesNoPermission": "更改此项需要 optimizers:manage 权限。",
-        "allowCostlierModels": "允许使用更贵的模型",
-        "allowCostlierModelsHint": "路由器可以用比客户端所请求的模型更贵的模型来响应。关闭：从不用比所请求模型更贵的模型响应。",
-        "allowCostlierModelsToggle": "允许用更贵的模型响应",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
         "quotaAlertToggle": "超过阈值时通知",
         "quotaAlertTokens": "每小时令牌数",
-        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。"
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
+        "inhibitCacheRewrites": "对话中已缓存的部分",
+        "inhibitCacheRewritesHint": "关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
+        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
+        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
+        "inhibitCostlierModels": "更昂贵的模型",
+        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
+        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "无可用跟踪。跟踪数据仅为新调用捕获。",
       "routedByException": "Passthrough 例外",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "结果",
+        "model": "模型",
         "window": "上下文窗口",
-        "target": "Target",
+        "target": "目标",
         "tokens": "Token 前 → 后",
         "cacheRewrite": "缓存重写",
-        "step": "Step",
+        "step": "步骤",
         "noSteps": "未运行任何压缩步骤。",
         "summaryModel": "摘要模型",
         "summaryCost": "摘要成本",
-        "summaryCached": "cached"
+        "summaryCached": "已缓存"
       },
       "cacheSwitch": {
         "from": "上一个模型",

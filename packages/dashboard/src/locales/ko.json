@@ -202,7 +202,7 @@
         "tail-only": "새 메시지만",
         "moves-prefix": "접두부를 바꿈"
       },
-      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 허용하지 않으면 접두부를 바꾸는 단계를 건너뜁니다."
+      "cacheHint": "프롬프트 캐시가 있는 모델에서는 라우터가 캐시 재작성을 금지하면 접두부를 옮기는 단계를 건너뜁니다."
     },
     "routingPolicies": {
       "title": "라우팅 정책",
@@ -558,7 +558,25 @@
         "model": "모델",
         "steps": "단계",
         "saved": "절약",
-        "checks": "검사"
+        "checks": "검사",
+        "rules": "규칙",
+        "triggered": "발동",
+        "injected": "삽입",
+        "blockedBy": "차단 규칙",
+        "request": "요청",
+        "response": "응답",
+        "status": {
+          "blocked": "차단됨",
+          "error": "오류",
+          "incomplete": "미완료",
+          "ok": "OK"
+        },
+        "unknown": "알 수 없음",
+        "turn": "턴 #{{n}}",
+        "attempts": "시도 횟수: {{n}}",
+        "applied": "적용됨",
+        "rolledBack": "되돌림",
+        "skipped": "건너뜀"
       },
       "systemPrompt": "시스템 프롬프트",
       "responseText": "응답 텍스트",
@@ -639,17 +657,17 @@
       "capturedText": "캡처된 텍스트",
       "compactor": {
         "check": "컴팩터 점검",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "압축기 {{id}}",
+        "model": "모델",
+        "window": "창",
+        "target": "목표",
+        "estimated": "추정",
         "triggerTokens": "실행 기준 초과(토큰)",
         "cacheRewrite": "캐시 재작성",
         "thinkingStripped": "생각 제거됨",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
-        "cached": "cached"
+        "cached": "캐시됨"
       },
       "piiMasked": "PII 마스킹됨 (복원 가능)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "이전과 동일하게 보낸 메시지",
         "fresh": "새 메시지",
-        "mayBeLost": "이 라우터는 캐시 재작성을 허용합니다. 캐시된 접두부를 잃을 수 있습니다."
+        "mayBeLost": "이 라우터는 캐시 재작성을 금지하지 않습니다. 캐시된 접두부가 사라질 수 있습니다."
       },
       "optimizerReason": {
         "prompt-cache": "프롬프트 캐시를 유지하기 위해 건너뜀: 이 단계는 대화의 시작 부분을 다시 씁니다.",
-        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다."
+        "no-new-messages": "새 메시지 없음: 이미 모두 전송되었습니다.",
+        "disabled": "단계가 꺼져 있습니다.",
+        "not-registered": "이 버전에서는 이 최적화기를 사용할 수 없습니다.",
+        "unsupported-request": "이 요청에는 단계가 처리할 내용이 없습니다.",
+        "safety-gate": "결과가 너무 많이 삭제되어 원본을 유지했습니다.",
+        "invalid-result": "결과가 유효하지 않아 원본을 유지했습니다."
       },
       "promotionGuard": {
         "title": "상위 모델 전환 없음",
@@ -823,6 +846,37 @@
           "abort": "여기서 중단",
           "exhausted": "시도할 다른 모델 없음"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "적용됨",
+        "unchanged": "변경 없음",
+        "skipped": "건너뜀",
+        "rolled-back": "되돌림"
+      },
+      "compactorOutcome": {
+        "fits": "적합",
+        "compacted": "압축됨",
+        "target-missed": "목표 미달",
+        "unchecked": "확인 안 함",
+        "disabled": "확인 꺼짐",
+        "noop": "변화 없음",
+        "skipped-class": "등급 때문에 건너뜀",
+        "failed": "실패",
+        "applied": "적용됨",
+        "skipped": "건너뜀"
+      },
+      "compactorReason": {
+        "last-candidate": "이후에 남은 후보가 없어 요청을 그대로 보냅니다.",
+        "exceeds-context-window": "요청이 이 모델의 컨텍스트 창에 맞지 않아 다음 후보를 시도합니다.",
+        "no-context-window": "이 모델의 컨텍스트 창이 선언되지 않았습니다.",
+        "over-window": "압축 후에도 컨텍스트 창을 초과합니다.",
+        "disabled": "정책이 꺼져 있습니다.",
+        "not-implemented": "이 버전에서는 이 정책을 사용할 수 없습니다.",
+        "no-gain": "결과가 더 짧아지지 않아 버렸습니다.",
+        "summary-model-not-configured": "선택된 요약 모델이 없습니다.",
+        "summary-timeout": "요약 모델이 제때 응답하지 않았습니다.",
+        "empty-summary": "요약 모델이 빈 요약을 반환했습니다.",
+        "no-valid-splice": "요약을 대화에 넣을 수 없었습니다."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
       "unified-7d": "주간 (7일)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "캐시를 보호하기 위해 프롬프트 캐시 모델에서 건너뛰는 단계 수: {{count}}.",
+      "unavailable": "캐시 보호 상태를 가져올 수 없습니다.",
+      "settingsLink": "라우터 캐시 설정"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
-        "allowCacheRewrites": "대화의 캐시된 부분을 다시 쓰는 것 허용",
-        "allowCacheRewritesHint": "옵티마이저와 컴팩터는 프롬프트 캐시가 있는 제공자에게 이미 전송된 대화 부분을 다시 쓸 수 있습니다. 다시 쓰면 캐시가 깨져서 다음 요청은 그 부분에 대해 전체 요금을 냅니다. 끔: 그 부분은 절대 다시 쓰지 않습니다. 옵티마이저 권한이 필요합니다.",
-        "allowCacheRewritesToggle": "캐시된 부분 다시 쓰기 허용",
-        "allowCacheRewritesNoPermission": "이것을 바꾸려면 optimizers:manage 권한이 필요합니다.",
-        "allowCostlierModels": "더 비싼 모델 허용",
-        "allowCostlierModelsHint": "라우터는 클라이언트가 요청한 모델보다 비싼 모델로 응답할 수 있습니다. 끔: 요청한 모델보다 비싼 모델로는 절대 응답하지 않습니다.",
-        "allowCostlierModelsToggle": "더 비싼 모델로 응답 허용",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "할당량 모델의 토큰이 임계값을 넘으면 UTC 1시간마다 한 번 알립니다.",
         "quotaAlertToggle": "임계값 초과 시 알림",
         "quotaAlertTokens": "시간당 토큰",
-        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요."
+        "quotaAlertTokensInvalid": "시간당 토큰 수를 1 이상의 정수로 입력하세요.",
+        "inhibitCacheRewrites": "대화의 캐시된 부분",
+        "inhibitCacheRewritesHint": "끔: 최적화기와 압축기가 프롬프트 캐시를 지원하는 제공업체가 이미 받은 내용을 다시 작성할 수 있습니다. 잃어버린 캐시는 전체 컨텍스트에 대해 입력 가격의 1.25배로 다시 지불됩니다.",
+        "inhibitCacheRewritesToggle": "캐시된 부분의 재작성 금지",
+        "inhibitCacheRewritesNoPermission": "변경하려면 «{{permission}}» 권한이 필요합니다.",
+        "inhibitCostlierModels": "더 비싼 모델",
+        "inhibitCostlierModelsHint": "켬: 클라이언트가 요청한 모델보다 비싼 모델은 대체 모델을 포함해 제외됩니다.",
+        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "추적 사용 가능하지 않습니다. 추적 데이터는 새 호출에 대해서만 캡처됩니다.",
       "routedByException": "Passthrough 예외",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "결과",
+        "model": "모델",
         "window": "컨텍스트 창",
-        "target": "Target",
+        "target": "목표",
         "tokens": "토큰 변경 전 → 후",
         "cacheRewrite": "캐시 재작성",
-        "step": "Step",
+        "step": "단계",
         "noSteps": "압축 단계가 실행되지 않았습니다.",
         "summaryModel": "요약 모델",
         "summaryCost": "요약 비용",
-        "summaryCached": "cached"
+        "summaryCached": "캐시됨"
       },
       "cacheSwitch": {
         "from": "이전 모델",

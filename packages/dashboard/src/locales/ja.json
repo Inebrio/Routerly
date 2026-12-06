@@ -202,7 +202,7 @@
         "tail-only": "新しいメッセージのみ",
         "moves-prefix": "プレフィックスを変える"
       },
-      "cacheHint": "プロンプトキャッシュのあるモデルでは、ルーターがキャッシュの書き換えを許可しない限り、プレフィックスを変えるステップはスキップされます。"
+      "cacheHint": "プロンプトキャッシュ対応モデルでは、ルーターがキャッシュの書き換えを禁止している場合、プレフィックスをずらすステップはスキップされます。"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -558,7 +558,25 @@
         "model": "モデル",
         "steps": "ステップ",
         "saved": "節約",
-        "checks": "チェック"
+        "checks": "チェック",
+        "rules": "ルール",
+        "triggered": "発動",
+        "injected": "挿入",
+        "blockedBy": "ブロック元",
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "status": {
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了",
+          "ok": "OK"
+        },
+        "unknown": "不明",
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "applied": "適用",
+        "rolledBack": "ロールバック",
+        "skipped": "スキップ"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -639,17 +657,17 @@
       "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "コンパクター {{id}}",
+        "model": "モデル",
+        "window": "ウィンドウ",
+        "target": "目標",
+        "estimated": "推定",
         "triggerTokens": "実行しきい値（トークン）",
         "cacheRewrite": "キャッシュの書き換え",
         "thinkingStripped": "思考が除去されました",
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
-        "cached": "cached"
+        "cached": "キャッシュ"
       },
       "piiMasked": "PII マスク済み (可逆)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "以前と同じ内容で送信したメッセージ",
         "fresh": "新しいメッセージ",
-        "mayBeLost": "このルーターはキャッシュの書き換えを許可しています。キャッシュ済みのプレフィックスが失われる可能性があります。"
+        "mayBeLost": "このルーターはキャッシュの書き換えを禁止していません。キャッシュ済みのプレフィックスが失われる可能性があります。"
       },
       "optimizerReason": {
         "prompt-cache": "プロンプトキャッシュを保つためにスキップしました。このステップは会話の冒頭を書き換えます。",
-        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。"
+        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。",
+        "disabled": "ステップはオフです。",
+        "not-registered": "このオプティマイザーはこのバージョンでは使用できません。",
+        "unsupported-request": "このリクエストには、このステップが処理できる内容がありません。",
+        "safety-gate": "結果の削除が多すぎるため、元の内容を保持しました。",
+        "invalid-result": "結果が無効なため、元の内容を保持しました。"
       },
       "promotionGuard": {
         "title": "格上げなし",
@@ -823,6 +846,37 @@
           "abort": "ここで停止",
           "exhausted": "試せるモデルは他にありません"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "適用",
+        "unchanged": "変更なし",
+        "skipped": "スキップ",
+        "rolled-back": "ロールバック"
+      },
+      "compactorOutcome": {
+        "fits": "収まる",
+        "compacted": "圧縮済み",
+        "target-missed": "目標未達",
+        "unchecked": "未確認",
+        "disabled": "確認オフ",
+        "noop": "変更なし",
+        "skipped-class": "クラスによりスキップ",
+        "failed": "失敗",
+        "applied": "適用",
+        "skipped": "スキップ"
+      },
+      "compactorReason": {
+        "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
+        "exceeds-context-window": "リクエストがこのモデルのコンテキストウィンドウに収まらないため、次の候補を試します。",
+        "no-context-window": "このモデルのコンテキストウィンドウは宣言されていません。",
+        "over-window": "圧縮後もコンテキストウィンドウを超えています。",
+        "disabled": "ポリシーはオフです。",
+        "not-implemented": "このポリシーはこのバージョンでは使用できません。",
+        "no-gain": "結果が短くならなかったため、破棄しました。",
+        "summary-model-not-configured": "要約モデルが選択されていません。",
+        "summary-timeout": "要約モデルが時間内に応答しませんでした。",
+        "empty-summary": "要約モデルが空の要約を返しました。",
+        "no-valid-splice": "要約を会話に挿入できませんでした。"
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
       "unified-7d": "週次（7日間）"
+    },
+    "cacheProtection": {
+      "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
+      "unavailable": "キャッシュ保護の状態を取得できません。",
+      "settingsLink": "ルーターのキャッシュ設定"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
-        "allowCacheRewrites": "会話のキャッシュ済み部分の書き換えを許可",
-        "allowCacheRewritesHint": "オプティマイザーとコンパクターは、プロンプトキャッシュ付きのプロバイダーにすでに送信された会話の部分を書き換えることがあります。書き換えるとキャッシュが失われるため、次のリクエストではその部分も全額課金されます。オフ: その部分は決して書き換えられません。オプティマイザーの権限が必要です。",
-        "allowCacheRewritesToggle": "キャッシュ済み部分の書き換えを許可",
-        "allowCacheRewritesNoPermission": "この設定を変更するには optimizers:manage 権限が必要です。",
-        "allowCostlierModels": "より高価なモデルを許可",
-        "allowCostlierModelsHint": "ルーターは、クライアントが要求したモデルより高価なモデルで応答することがあります。オフ: 要求されたモデルより高価なモデルで応答することはありません。",
-        "allowCostlierModelsToggle": "より高価なモデルでの応答を許可",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
         "quotaAlertToggle": "しきい値を超えたら通知",
         "quotaAlertTokens": "1 時間あたりのトークン",
-        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。"
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
       "routedByException": "Passthrough 例外",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "結果",
+        "model": "モデル",
         "window": "コンテキストウィンドウ",
-        "target": "Target",
+        "target": "目標",
         "tokens": "トークン前 → 後",
         "cacheRewrite": "キャッシュの書き換え",
-        "step": "Step",
+        "step": "ステップ",
         "noSteps": "圧縮ステップは実行されませんでした。",
         "summaryModel": "要約モデル",
         "summaryCost": "要約コスト",
-        "summaryCached": "cached"
+        "summaryCached": "キャッシュ"
       },
       "cacheSwitch": {
         "from": "前のモデル",

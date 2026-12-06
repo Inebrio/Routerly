@@ -10,6 +10,7 @@ import { writeToClipboard } from '../../utils/clipboard';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
+import { RouterCacheLimits } from '../../components/RouterCacheLimits';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -22,6 +23,9 @@ export interface CommonFormState {
   traceContent: boolean;
   /** Quota models go last (ROUT-1059): on by default for new routers of kind router, shown as a primary setting. */
   quotaLastResort: boolean;
+  /** Kind router only, off by default; sent only when on (ROUT-1071). */
+  inhibitCacheRewrites: boolean;
+  inhibitCostlierModels: boolean;
 }
 
 export function useCommonRouterForm() {
@@ -30,6 +34,8 @@ export function useCommonRouterForm() {
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
     quotaLastResort: true,
+    inhibitCacheRewrites: false,
+    inhibitCostlierModels: false,
   });
 }
 
@@ -68,7 +74,11 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
         models: [],
         timeoutMs: parseInt(common.timeoutMs),
         traceContent: common.traceContent,
-        ...(kind === 'router' ? { quotaLastResort: common.quotaLastResort } : {}),
+        ...(kind === 'router' ? {
+          quotaLastResort: common.quotaLastResort,
+          ...(common.inhibitCacheRewrites ? { inhibitCacheRewrites: true } : {}),
+          ...(common.inhibitCostlierModels ? { inhibitCostlierModels: true } : {}),
+        } : {}),
         ...buildExtraPayload(),
       };
       const proj = await createRouter(payload);
@@ -202,6 +212,16 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                 </label>
                 {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
+
+              {kind === 'router' && (
+                <RouterCacheLimits
+                  inhibitCacheRewrites={common.inhibitCacheRewrites}
+                  inhibitCostlierModels={common.inhibitCostlierModels}
+                  onChange={patch => setCommon(f => ({ ...f, ...patch }))}
+                  canWrite
+                  canManageOptimizers={can('optimizers:manage')}
+                />
+              )}
             </div>
         </AdvancedSettings>
 

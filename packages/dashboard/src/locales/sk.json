@@ -202,7 +202,7 @@
         "tail-only": "Len nové správy",
         "moves-prefix": "Posúva prefix"
       },
-      "cacheHint": "Pri modeloch s vyrovnávacou pamäťou promptu sa kroky, ktoré posúvajú prefix, preskočia, ak router nepovoľuje prepis vyrovnávacej pamäte."
+      "cacheHint": "Pri modeloch s cache promptov sa kroky posúvajúce prefix preskakujú, keď router zakazuje prepisovanie cache."
     },
     "routingPolicies": {
       "title": "Politiky smerovaniia",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "kroky",
         "saved": "ušetrené",
-        "checks": "kontroly"
+        "checks": "kontroly",
+        "rules": "pravidlá",
+        "triggered": "spustené",
+        "injected": "vložené",
+        "blockedBy": "zablokované pravidlom",
+        "request": "požiadavka",
+        "response": "odpoveď",
+        "status": {
+          "blocked": "Zablokované",
+          "error": "Chyba",
+          "incomplete": "Neúplné",
+          "ok": "OK"
+        },
+        "unknown": "neznáme",
+        "turn": "KOLO #{{n}}",
+        "attempts": "pokusy: {{n}}",
+        "applied": "použité",
+        "rolledBack": "vrátené späť",
+        "skipped": "preskočené"
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
@@ -639,17 +657,17 @@
       "capturedText": "Zachytený text",
       "compactor": {
         "check": "KONTROLA KOMPAKTORA",
-        "step": "COMPACTOR {{id}}",
+        "step": "KOMPAKTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "okno",
+        "target": "cieľ",
+        "estimated": "odhad",
         "triggerTokens": "spúšťa sa nad (tokeny)",
         "cacheRewrite": "prepísanie cache",
         "thinkingStripped": "uvádzanie bez premýšľania",
         "summaryModel": "model zhrnutia",
         "summaryCost": "náklady na zhrnutie",
-        "cached": "cached"
+        "cached": "v cache"
       },
       "piiMasked": "PII MASKOVANÉ (reverzibilné)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Správy odoslané ako predtým",
         "fresh": "Nové správy",
-        "mayBeLost": "Tento router povoľuje prepis vyrovnávacej pamäte: uložený prefix sa môže stratiť."
+        "mayBeLost": "Tento router nezakazuje prepisovanie cache: prefix v cache sa môže stratiť."
       },
       "optimizerReason": {
         "prompt-cache": "Preskočené na zachovanie vyrovnávacej pamäte promptu: tento krok prepisuje začiatok konverzácie.",
-        "no-new-messages": "Žiadne nové správy: všetko už bolo odoslané."
+        "no-new-messages": "Žiadne nové správy: všetko už bolo odoslané.",
+        "disabled": "Krok je vypnutý.",
+        "not-registered": "Tento optimalizátor nie je v tejto verzii k dispozícii.",
+        "unsupported-request": "V tejto požiadavke nie je nič, na čom by krok mohol pracovať.",
+        "safety-gate": "Výsledok odstránil priveľa, preto zostal originál.",
+        "invalid-result": "Výsledok nebol platný, preto zostal originál."
       },
       "promotionGuard": {
         "title": "Bez povýšenia",
@@ -823,6 +846,37 @@
           "abort": "Tu skončiť",
           "exhausted": "Žiadny ďalší model na vyskúšanie"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Použité",
+        "unchanged": "Bez zmeny",
+        "skipped": "Preskočené",
+        "rolled-back": "Vrátené späť"
+      },
+      "compactorOutcome": {
+        "fits": "Zmestí sa",
+        "compacted": "Zhustené",
+        "target-missed": "Cieľ nesplnený",
+        "unchecked": "Neskontrolované",
+        "disabled": "Kontrola vypnutá",
+        "noop": "Bez zmeny",
+        "skipped-class": "Preskočené pre triedu",
+        "failed": "Zlyhalo",
+        "applied": "Použité",
+        "skipped": "Preskočené"
+      },
+      "compactorReason": {
+        "last-candidate": "Po tomto už nezostáva žiadny kandidát, preto sa požiadavka odošle tak, ako je.",
+        "exceeds-context-window": "Požiadavka sa nezmestí do kontextového okna tohto modelu, preto sa skúša ďalší kandidát.",
+        "no-context-window": "Kontextové okno tohto modelu nie je uvedené.",
+        "over-window": "Po zhustení stále nad kontextovým oknom.",
+        "disabled": "Zásada je vypnutá.",
+        "not-implemented": "Táto zásada nie je v tejto verzii k dispozícii.",
+        "no-gain": "Výsledok nebol kratší, preto bol zahodený.",
+        "summary-model-not-configured": "Nie je vybraný žiadny model na zhrnutie.",
+        "summary-timeout": "Model na zhrnutie neodpovedal včas.",
+        "empty-summary": "Model na zhrnutie vrátil prázdne zhrnutie.",
+        "no-valid-splice": "Zhrnutie sa nepodarilo vložiť do konverzácie."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Výstupné tokeny za minútu",
       "input-tokens": "Vstupné tokeny za minútu",
       "unified-7d": "Týždenné (7 dní)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Kroky preskočené pri modeloch s cache promptov kvôli ochrane cache: {{count}}.",
+      "unavailable": "Stav ochrany cache nie je k dispozícii.",
+      "settingsLink": "Nastavenia cache routera"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
         "keepModelInToolLoopHint": "Kroky s nástrojmi v rámci úlohy zostávajú na jednom modeli vo všetkých protokoloch a zachovávajú jeho vyrovnávaciu pamäť promptu. Vypnuté: každý krok sa smeruje znova.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každý krok s nástrojom v úlohe",
-        "allowCacheRewrites": "Povoliť prepisovanie cachovanej časti konverzácie",
-        "allowCacheRewritesHint": "Optimalizátory a kompaktor môžu prepisovať časť konverzácie, ktorá už bola odoslaná poskytovateľovi s cachovaním promptu. Prepísanie cache zruší, takže ďalšia požiadavka zaplatí za túto časť plnú cenu. Vypnuté: táto časť sa nikdy neprepisuje. Vyžaduje oprávnenie optimalizátorov.",
-        "allowCacheRewritesToggle": "Povoliť prepisovanie cachovanej časti",
-        "allowCacheRewritesNoPermission": "Na zmenu potrebujete oprávnenie optimizers:manage.",
-        "allowCostlierModels": "Povoliť drahší model",
-        "allowCostlierModelsHint": "Router môže obslúžiť požiadavku drahším modelom, než aký klient žiadal. Vypnuté: nikdy neobslúži drahším modelom, než aký bol žiadaný.",
-        "allowCostlierModelsToggle": "Povoliť obsluhu drahším modelom",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Upozorní raz za hodinu UTC, keď tokeny kvótových modelov prekročia prah.",
         "quotaAlertToggle": "Upozorniť nad prahom",
         "quotaAlertTokens": "Tokeny za hodinu",
-        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1."
+        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1.",
+        "inhibitCacheRewrites": "Časť konverzácie v cache",
+        "inhibitCacheRewritesHint": "Vypnuté: optimalizátory a kompaktor smú prepísať to, čo poskytovateľ s cache promptov už dostal; stratená cache sa znova platí za celý kontext 1,25-násobkom vstupnej ceny.",
+        "inhibitCacheRewritesToggle": "Zakázať prepisovanie časti v cache",
+        "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
+        "inhibitCostlierModels": "Drahšie modely",
+        "inhibitCostlierModelsHint": "Zapnuté: modely drahšie než ten, ktorý klient žiadal, sa vynechávajú vrátane záložných.",
+        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Žiadna stopa nie je dostupná. Údaje stopy sú zachytené len pre nové volania.",
       "routedByException": "Výnimka passthrough",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Výsledok",
         "model": "Model",
         "window": "Kontextové okno",
-        "target": "Target",
+        "target": "Cieľ",
         "tokens": "Tokeny pred → po",
         "cacheRewrite": "Prepísanie cache",
-        "step": "Step",
+        "step": "Krok",
         "noSteps": "Žiadny krok kompakcie neprebehol.",
         "summaryModel": "Súhrnný model",
         "summaryCost": "Súhrnné náklady",
-        "summaryCached": "cached"
+        "summaryCached": "v cache"
       },
       "cacheSwitch": {
         "from": "Predchádzajúci model",

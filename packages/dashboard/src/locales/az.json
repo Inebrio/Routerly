@@ -202,7 +202,7 @@
         "tail-only": "Yalnız yeni mesajlar",
         "moves-prefix": "Prefiksi dəyişir"
       },
-      "cacheHint": "Prompt keşi olan modellərdə, router keşin yenidən yazılmasına icazə vermirsə, prefiksi dəyişən addımlar ötürülür."
+      "cacheHint": "Prompt keşi olan modellərdə router keşin yenidən yazılmasını qadağan etdikdə prefiksi sürüşdürən addımlar buraxılır."
     },
     "routingPolicies": {
       "title": "Yönləndirmə siyasətləri",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "addımlar",
         "saved": "qənaət",
-        "checks": "yoxlamalar"
+        "checks": "yoxlamalar",
+        "rules": "qaydalar",
+        "triggered": "işə düşən",
+        "injected": "əlavə edilən",
+        "blockedBy": "bloklayan",
+        "request": "sorğu",
+        "response": "cavab",
+        "status": {
+          "blocked": "Bloklandı",
+          "error": "Xəta",
+          "incomplete": "Tamamlanmayıb",
+          "ok": "OK"
+        },
+        "unknown": "naməlum",
+        "turn": "NÖVBƏ #{{n}}",
+        "attempts": "cəhdlər: {{n}}",
+        "applied": "tətbiq edildi",
+        "rolledBack": "geri qaytarıldı",
+        "skipped": "buraxıldı"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -639,17 +657,17 @@
       "capturedText": "Yadda saxlanılan mətn",
       "compactor": {
         "check": "KOMPAKTLAŞDIRICI YOXLAMASI",
-        "step": "COMPACTOR {{id}}",
+        "step": "SIXICI {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "pəncərə",
+        "target": "hədəf",
+        "estimated": "təxmini",
         "triggerTokens": "bundan yuxarı işə düşür (token)",
         "cacheRewrite": "keşin yenidən yazılması",
         "thinkingStripped": "düşüncə çıxarıldı",
         "summaryModel": "xülasə modeli",
         "summaryCost": "xülasə xərci",
-        "cached": "cached"
+        "cached": "keşlənib"
       },
       "piiMasked": "PII MASKLANIB (geri qaytarıla bilər)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Əvvəlki kimi göndərilən mesajlar",
         "fresh": "Yeni mesajlar",
-        "mayBeLost": "Bu router keşin yenidən yazılmasına icazə verir: keşdəki prefiks itə bilər."
+        "mayBeLost": "Bu router keşin yenidən yazılmasını qadağan etmir: keşdəki prefiks itə bilər."
       },
       "optimizerReason": {
         "prompt-cache": "Prompt keşini saxlamaq üçün ötürüldü: bu addım söhbətin əvvəlini yenidən yazır.",
-        "no-new-messages": "Yeni mesaj yoxdur: hər şey artıq göndərilib."
+        "no-new-messages": "Yeni mesaj yoxdur: hər şey artıq göndərilib.",
+        "disabled": "Addım söndürülüb.",
+        "not-registered": "Bu optimallaşdırıcı bu versiyada yoxdur.",
+        "unsupported-request": "Bu sorğuda addımın işləyə biləcəyi heç nə yoxdur.",
+        "safety-gate": "Nəticə həddən çox sildiyi üçün orijinal saxlanıldı.",
+        "invalid-result": "Nəticə etibarsız olduğu üçün orijinal saxlanıldı."
       },
       "promotionGuard": {
         "title": "Yüksəltmə yoxdur",
@@ -823,6 +846,37 @@
           "abort": "Burada dayan",
           "exhausted": "Sınamaq üçün başqa model yoxdur"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Tətbiq edildi",
+        "unchanged": "Dəyişməyib",
+        "skipped": "Buraxıldı",
+        "rolled-back": "Geri qaytarıldı"
+      },
+      "compactorOutcome": {
+        "fits": "Yerləşir",
+        "compacted": "Sıxıldı",
+        "target-missed": "Hədəfə çatılmadı",
+        "unchecked": "Yoxlanılmayıb",
+        "disabled": "Yoxlama söndürülüb",
+        "noop": "Dəyişiklik yoxdur",
+        "skipped-class": "Sinfə görə buraxıldı",
+        "failed": "Uğursuz",
+        "applied": "Tətbiq edildi",
+        "skipped": "Buraxıldı"
+      },
+      "compactorReason": {
+        "last-candidate": "Bundan sonra namizəd qalmadığı üçün sorğu olduğu kimi göndərilir.",
+        "exceeds-context-window": "Sorğu bu modelin kontekst pəncərəsinə sığmadığı üçün növbəti namizəd yoxlanılır.",
+        "no-context-window": "Bu modelin kontekst pəncərəsi bildirilməyib.",
+        "over-window": "Sıxılmadan sonra hələ də kontekst pəncərəsini aşır.",
+        "disabled": "Siyasət söndürülüb.",
+        "not-implemented": "Bu siyasət bu versiyada yoxdur.",
+        "no-gain": "Nəticə daha qısa olmadığı üçün atıldı.",
+        "summary-model-not-configured": "Xülasə modeli seçilməyib.",
+        "summary-timeout": "Xülasə modeli vaxtında cavab vermədi.",
+        "empty-summary": "Xülasə modeli boş xülasə qaytardı.",
+        "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Dəqiqədə çıxış tokenləri",
       "input-tokens": "Dəqiqədə giriş tokenləri",
       "unified-7d": "Həftəlik (7 gün)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Keşi qorumaq üçün prompt keşli modellərdə buraxılan addımlar: {{count}}.",
+      "unavailable": "Keş qorumasının vəziyyəti əlçatan deyil.",
+      "settingsLink": "Routerin keş parametrləri"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
         "keepModelInToolLoopHint": "Tapşırığın alət addımları bütün protokollarda bir modeldə qalır və onun sorğu keşi saxlanılır. Söndürülüb: hər addım yenidən yönləndirilir.",
         "keepModelInToolLoopToggle": "Tapşırığın hər alət addımı üçün eyni modeli saxla",
-        "allowCacheRewrites": "Söhbətin keş olunmuş hissəsinin yenidən yazılmasına icazə ver",
-        "allowCacheRewritesHint": "Optimizatorlar və kompaktor prompt keşi olan provayderə artıq göndərilmiş söhbət hissəsini yenidən yaza bilər. Yenidən yazma keşi pozur, ona görə növbəti sorğu həmin hissə üçün tam qiymət ödəyir. Söndürülüb: həmin hissə heç vaxt yenidən yazılmır. Optimizator icazəsi tələb olunur.",
-        "allowCacheRewritesToggle": "Keş olunmuş hissənin yenidən yazılmasına icazə ver",
-        "allowCacheRewritesNoPermission": "Bunu dəyişmək üçün optimizers:manage icazəsi lazımdır.",
-        "allowCostlierModels": "Daha bahalı modelə icazə ver",
-        "allowCostlierModelsHint": "Router müştərinin istədiyindən daha bahalı modelə xidmət edə bilər. Söndürülüb: heç vaxt istənilən modeldən daha bahalı modelə xidmət etmir.",
-        "allowCostlierModelsToggle": "Daha bahalı modelə xidmətə icazə ver",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri saxla",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Kvotalı modellərdə tokenlər həddi aşdıqda UTC saatında bir dəfə bildirir.",
         "quotaAlertToggle": "Həddən yuxarı bildir",
         "quotaAlertTokens": "Saatda token",
-        "quotaAlertTokensInvalid": "Saatda tam ədəd token daxil edin, ən azı 1."
+        "quotaAlertTokensInvalid": "Saatda tam ədəd token daxil edin, ən azı 1.",
+        "inhibitCacheRewrites": "Söhbətin keşdəki hissəsi",
+        "inhibitCacheRewritesHint": "Söndürülüb: optimallaşdırıcılar və sıxıcı prompt keşi olan provayderin artıq aldığını yenidən yaza bilər; itirilmiş keş bütün kontekst üzrə giriş qiymətinin 1,25 misli ilə yenidən ödənilir.",
+        "inhibitCacheRewritesToggle": "Keşdəki hissənin yenidən yazılmasını qadağan et",
+        "inhibitCacheRewritesNoPermission": "Bunu dəyişmək üçün «{{permission}}» icazəsi lazımdır.",
+        "inhibitCostlierModels": "Daha bahalı modellər",
+        "inhibitCostlierModelsHint": "Yandırılıb: müştərinin istədiyindən bahalı modellər, ehtiyatlar daxil olmaqla, kənarda qalır.",
+        "inhibitCostlierModelsToggle": "Daha bahalı modelin verilməsini qadağan et"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "İz mövcud deyil. İz məlumatı yalnız yeni çağırışlar üçün qeydə alınır.",
       "routedByException": "Passthrough istisnası",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Nəticə",
         "model": "Model",
         "window": "Kontekst pəncərəsi",
-        "target": "Target",
+        "target": "Hədəf",
         "tokens": "Əvvəl → sonra tokenlər",
         "cacheRewrite": "Keşin yenidən yazılması",
-        "step": "Step",
+        "step": "Addım",
         "noSteps": "Heç bir sıxılma addımı işə düşmədi.",
         "summaryModel": "Yekun model",
         "summaryCost": "Yekun xərc",
-        "summaryCached": "cached"
+        "summaryCached": "keşlənib"
       },
       "cacheSwitch": {
         "from": "Əvvəlki model",

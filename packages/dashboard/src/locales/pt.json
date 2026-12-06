@@ -202,7 +202,7 @@
         "tail-only": "Apenas as mensagens novas",
         "moves-prefix": "Desloca o prefixo"
       },
-      "cacheHint": "Em modelos com cache de prompt, os passos que deslocam o prefixo são ignorados, a menos que o router permita reescrever a cache."
+      "cacheHint": "Nos modelos com cache de prompts, os passos que deslocam o prefixo são ignorados quando o router impede a reescrita da cache."
     },
     "routingPolicies": {
       "title": "Políticas de encaminhamento",
@@ -558,7 +558,25 @@
         "model": "modelo",
         "steps": "etapas",
         "saved": "poupado",
-        "checks": "verificações"
+        "checks": "verificações",
+        "rules": "regras",
+        "triggered": "acionadas",
+        "injected": "injetadas",
+        "blockedBy": "bloqueado por",
+        "request": "pedido",
+        "response": "resposta",
+        "status": {
+          "blocked": "Bloqueado",
+          "error": "Erro",
+          "incomplete": "Incompleto",
+          "ok": "OK"
+        },
+        "unknown": "desconhecido",
+        "turn": "VEZ #{{n}}",
+        "attempts": "tentativas: {{n}}",
+        "applied": "aplicado",
+        "rolledBack": "revertido",
+        "skipped": "ignorado"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
@@ -639,17 +657,17 @@
       "capturedText": "Texto capturado",
       "compactor": {
         "check": "VERIFICAÇÃO DO COMPACTADOR",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "COMPACTADOR {{id}}",
+        "model": "modelo",
+        "window": "janela",
+        "target": "objetivo",
+        "estimated": "estimados",
         "triggerTokens": "atua acima de (tokens)",
         "cacheRewrite": "reescrita da cache",
         "thinkingStripped": "pensamento removido",
         "summaryModel": "modelo de resumo",
         "summaryCost": "custo do resumo",
-        "cached": "cached"
+        "cached": "em cache"
       },
       "piiMasked": "PII MASCARADA (reversível)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Mensagens enviadas como antes",
         "fresh": "Mensagens novas",
-        "mayBeLost": "Este router permite reescrever a cache: o prefixo em cache pode perder-se."
+        "mayBeLost": "Este router não impede a reescrita da cache: o prefixo em cache pode perder-se."
       },
       "optimizerReason": {
         "prompt-cache": "Ignorado para manter a cache de prompt: este passo reescreve o início da conversa.",
-        "no-new-messages": "Sem mensagens novas: já tinha sido tudo enviado."
+        "no-new-messages": "Sem mensagens novas: já tinha sido tudo enviado.",
+        "disabled": "Passo desligado.",
+        "not-registered": "Este otimizador não está disponível nesta versão.",
+        "unsupported-request": "Este pedido não tem nada em que o passo possa atuar.",
+        "safety-gate": "O resultado removia demasiado, por isso manteve-se o original.",
+        "invalid-result": "O resultado não era válido, por isso manteve-se o original."
       },
       "promotionGuard": {
         "title": "Sem promoção",
@@ -823,6 +846,37 @@
           "abort": "Parar aqui",
           "exhausted": "Não há outro modelo para experimentar"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Aplicado",
+        "unchanged": "Inalterado",
+        "skipped": "Ignorado",
+        "rolled-back": "Revertido"
+      },
+      "compactorOutcome": {
+        "fits": "Cabe",
+        "compacted": "Compactado",
+        "target-missed": "Objetivo não atingido",
+        "unchecked": "Não verificado",
+        "disabled": "Verificação desligada",
+        "noop": "Sem alterações",
+        "skipped-class": "Ignorado pela classe",
+        "failed": "Falhou",
+        "applied": "Aplicado",
+        "skipped": "Ignorado"
+      },
+      "compactorReason": {
+        "last-candidate": "Não resta nenhum candidato depois deste, por isso o pedido é enviado tal como está.",
+        "exceeds-context-window": "O pedido não cabe na janela de contexto deste modelo, por isso tenta-se o candidato seguinte.",
+        "no-context-window": "A janela de contexto deste modelo não está declarada.",
+        "over-window": "Continua acima da janela de contexto após a compactação.",
+        "disabled": "Política desligada.",
+        "not-implemented": "Esta política não está disponível nesta versão.",
+        "no-gain": "O resultado não era mais curto, por isso foi descartado.",
+        "summary-model-not-configured": "Nenhum modelo de resumo escolhido.",
+        "summary-timeout": "O modelo de resumo não respondeu a tempo.",
+        "empty-summary": "O modelo de resumo devolveu um resumo vazio.",
+        "no-valid-splice": "Não foi possível colocar o resumo na conversa."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Tokens de saída por minuto",
       "input-tokens": "Tokens de entrada por minuto",
       "unified-7d": "Semanal (7 dias)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Passos ignorados em modelos com cache de prompts para proteger a cache: {{count}}.",
+      "unavailable": "Estado da proteção da cache indisponível.",
+      "settingsLink": "Definições de cache do router"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
         "keepModelInToolLoopHint": "Os passos com ferramentas de uma tarefa mantêm-se num único modelo, em todos os protocolos, conservando a cache de prompt. Desligado: cada passo é encaminhado de novo.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em cada passo com ferramentas de uma tarefa",
-        "allowCacheRewrites": "Permitir reescrever a parte da conversa em cache",
-        "allowCacheRewritesHint": "Os otimizadores e o compactador podem reescrever a parte da conversa já enviada a um provedor com cache de prompt. A reescrita quebra o cache, então a próxima requisição paga preço integral por essa parte. Desligado: essa parte nunca é reescrita. Requer a permissão de otimizadores.",
-        "allowCacheRewritesToggle": "Permitir reescrever a parte em cache",
-        "allowCacheRewritesNoPermission": "Você precisa da permissão optimizers:manage para alterar isto.",
-        "allowCostlierModels": "Permitir um modelo mais caro",
-        "allowCostlierModelsHint": "O roteador pode atender com um modelo mais caro que o solicitado pelo cliente. Desligado: nunca atende com um modelo mais caro que o solicitado.",
-        "allowCostlierModelsToggle": "Permitir atender com um modelo mais caro",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também enviar os eventos deste router para estes canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Guardar alterações",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de quota ultrapassam o limite.",
         "quotaAlertToggle": "Notificar acima do limite",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1."
+        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1.",
+        "inhibitCacheRewrites": "Parte da conversa em cache",
+        "inhibitCacheRewritesHint": "Desligado: os otimizadores e o compactador podem reescrever o que um fornecedor com cache de prompts já recebeu; uma cache perdida volta a ser paga sobre todo o contexto a 1,25 vezes o preço de entrada.",
+        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
+        "inhibitCacheRewritesNoPermission": "Para alterar isto precisa da permissão «{{permission}}».",
+        "inhibitCostlierModels": "Modelos mais caros",
+        "inhibitCostlierModelsHint": "Ligado: os modelos mais caros do que o pedido pelo cliente são excluídos, incluindo as alternativas.",
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Sem rastreamento disponível. Dados de rastreamento são capturados apenas para novas chamadas.",
       "routedByException": "Exceção passthrough",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Resultado",
+        "model": "Modelo",
         "window": "Janela de contexto",
-        "target": "Target",
+        "target": "Objetivo",
         "tokens": "Tokens antes → depois",
         "cacheRewrite": "Reescrita da cache",
-        "step": "Step",
+        "step": "Passo",
         "noSteps": "Nenhuma etapa de compactação executada.",
         "summaryModel": "Modelo resumo",
         "summaryCost": "Custo resumo",
-        "summaryCached": "cached"
+        "summaryCached": "em cache"
       },
       "cacheSwitch": {
         "from": "Modelo anterior",

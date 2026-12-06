@@ -202,7 +202,7 @@
         "tail-only": "Tylko nowe wiadomości",
         "moves-prefix": "Przesuwa prefiks"
       },
-      "cacheHint": "W modelach z pamięcią podręczną promptu kroki przesuwające prefiks są pomijane, chyba że router pozwala na przepisanie pamięci podręcznej."
+      "cacheHint": "W modelach z pamięcią podręczną promptów kroki przesuwające prefiks są pomijane, gdy router blokuje przepisywanie pamięci podręcznej."
     },
     "routingPolicies": {
       "title": "Polityki routingu",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "kroki",
         "saved": "zaoszczędzono",
-        "checks": "sprawdzenia"
+        "checks": "sprawdzenia",
+        "rules": "reguły",
+        "triggered": "wyzwolone",
+        "injected": "wstrzyknięte",
+        "blockedBy": "zablokowane przez",
+        "request": "żądanie",
+        "response": "odpowiedź",
+        "status": {
+          "blocked": "Zablokowane",
+          "error": "Błąd",
+          "incomplete": "Niekompletne",
+          "ok": "OK"
+        },
+        "unknown": "nieznane",
+        "turn": "TURA #{{n}}",
+        "attempts": "próby: {{n}}",
+        "applied": "zastosowano",
+        "rolledBack": "cofnięto",
+        "skipped": "pominięto"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -639,17 +657,17 @@
       "capturedText": "Zarejestrowany tekst",
       "compactor": {
         "check": "SPRAWDZENIE KOMPAKTORA",
-        "step": "COMPACTOR {{id}}",
+        "step": "KOMPAKTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "okno",
+        "target": "cel",
+        "estimated": "szacowane",
         "triggerTokens": "działa powyżej (tokeny)",
         "cacheRewrite": "przepisanie pamięci podręcznej",
         "thinkingStripped": "myślenie usunięte",
         "summaryModel": "model podsumowujący",
         "summaryCost": "koszt podsumowania",
-        "cached": "cached"
+        "cached": "w cache"
       },
       "piiMasked": "PII ZAMASKOWANE (odwracalnie)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Wiadomości wysłane jak poprzednio",
         "fresh": "Nowe wiadomości",
-        "mayBeLost": "Ten router pozwala przepisywać pamięć podręczną: zapisany prefiks może zostać utracony."
+        "mayBeLost": "Ten router nie blokuje przepisywania pamięci podręcznej: zapisany prefiks może zostać utracony."
       },
       "optimizerReason": {
         "prompt-cache": "Pominięto, aby zachować pamięć podręczną promptu: ten krok przepisuje początek rozmowy.",
-        "no-new-messages": "Brak nowych wiadomości: wszystko zostało już wysłane."
+        "no-new-messages": "Brak nowych wiadomości: wszystko zostało już wysłane.",
+        "disabled": "Krok wyłączony.",
+        "not-registered": "Ten optymalizator nie jest dostępny w tej wersji.",
+        "unsupported-request": "W tym żądaniu nie ma niczego, na czym krok mógłby pracować.",
+        "safety-gate": "Wynik usuwał zbyt dużo, więc zachowano oryginał.",
+        "invalid-result": "Wynik był nieprawidłowy, więc zachowano oryginał."
       },
       "promotionGuard": {
         "title": "Bez przejścia na droższy model",
@@ -823,6 +846,37 @@
           "abort": "Zatrzymaj tutaj",
           "exhausted": "Brak innego modelu do wypróbowania"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Zastosowano",
+        "unchanged": "Bez zmian",
+        "skipped": "Pominięto",
+        "rolled-back": "Cofnięto"
+      },
+      "compactorOutcome": {
+        "fits": "Mieści się",
+        "compacted": "Skompaktowano",
+        "target-missed": "Nie osiągnięto celu",
+        "unchecked": "Nie sprawdzono",
+        "disabled": "Sprawdzanie wyłączone",
+        "noop": "Brak zmian",
+        "skipped-class": "Pominięto ze względu na klasę",
+        "failed": "Niepowodzenie",
+        "applied": "Zastosowano",
+        "skipped": "Pominięto"
+      },
+      "compactorReason": {
+        "last-candidate": "Po tym nie ma już kandydatów, więc żądanie jest wysyłane bez zmian.",
+        "exceeds-context-window": "Żądanie nie mieści się w oknie kontekstu tego modelu, więc próbowany jest następny kandydat.",
+        "no-context-window": "Okno kontekstu tego modelu nie jest zadeklarowane.",
+        "over-window": "Po kompaktowaniu nadal powyżej okna kontekstu.",
+        "disabled": "Polityka wyłączona.",
+        "not-implemented": "Ta polityka nie jest dostępna w tej wersji.",
+        "no-gain": "Wynik nie był krótszy, więc go odrzucono.",
+        "summary-model-not-configured": "Nie wybrano modelu streszczeń.",
+        "summary-timeout": "Model streszczeń nie odpowiedział na czas.",
+        "empty-summary": "Model streszczeń zwrócił puste streszczenie.",
+        "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Tokeny wyjściowe na minutę",
       "input-tokens": "Tokeny wejściowe na minutę",
       "unified-7d": "Tygodniowe (7 dni)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Kroki pominięte dla modeli z pamięcią podręczną promptów, aby ją chronić: {{count}}.",
+      "unavailable": "Stan ochrony pamięci podręcznej jest niedostępny.",
+      "settingsLink": "Ustawienia pamięci podręcznej routera"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
         "keepModelInToolLoopHint": "Kroki z narzędziami w ramach zadania pozostają przy jednym modelu we wszystkich protokołach, co zachowuje jego pamięć podręczną promptu. Wyłączone: każdy krok jest kierowany od nowa.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdym kroku z narzędziem w zadaniu",
-        "allowCacheRewrites": "Zezwalaj na przepisywanie zbuforowanej części rozmowy",
-        "allowCacheRewritesHint": "Optymalizatory i kompaktor mogą przepisywać część rozmowy, która została już wysłana do dostawcy z buforowaniem promptu. Przepisanie unieważnia bufor, więc kolejne żądanie płaci za tę część pełną cenę. Wyłączone: ta część nigdy nie jest przepisywana. Wymaga uprawnienia optymalizatorów.",
-        "allowCacheRewritesToggle": "Zezwól na przepisywanie części w buforze",
-        "allowCacheRewritesNoPermission": "Do zmiany tego potrzebujesz uprawnienia optimizers:manage.",
-        "allowCostlierModels": "Zezwól na droższy model",
-        "allowCostlierModelsHint": "Router może obsłużyć żądanie droższym modelem niż ten, o który prosił klient. Wyłączone: nigdy nie obsługuje droższym modelem niż żądany.",
-        "allowCostlierModelsToggle": "Zezwól na obsługę droższym modelem",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Powiadamia raz na godzinę UTC, gdy tokeny modeli z limitem przekroczą próg.",
         "quotaAlertToggle": "Powiadamiaj powyżej progu",
         "quotaAlertTokens": "Tokeny na godzinę",
-        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1."
+        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1.",
+        "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
+        "inhibitCacheRewritesHint": "Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
+        "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
+        "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
+        "inhibitCostlierModels": "Droższe modele",
+        "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
+        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Brak śledz dostępny. Dane śledzenia są przechwytywane tylko dla nowych połączeń.",
       "routedByException": "Wyjątek passthrough",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Wynik",
         "model": "Model",
         "window": "Okno kontekstu",
-        "target": "Target",
+        "target": "Cel",
         "tokens": "Tokeny przed → po",
         "cacheRewrite": "Przepisanie pamięci podręcznej",
-        "step": "Step",
+        "step": "Krok",
         "noSteps": "Nie przeprowadzono żadnego kroku kompaktowania.",
         "summaryModel": "Model podsumowujący",
         "summaryCost": "Koszt podsumowania",
-        "summaryCached": "cached"
+        "summaryCached": "w cache"
       },
       "cacheSwitch": {
         "from": "Poprzedni model",

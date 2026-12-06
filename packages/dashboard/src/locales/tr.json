@@ -202,7 +202,7 @@
         "tail-only": "Yalnızca yeni mesajlar",
         "moves-prefix": "Öneki kaydırır"
       },
-      "cacheHint": "İstem önbelleği olan modellerde, yönlendirici önbelleğin yeniden yazılmasına izin vermedikçe öneki kaydıran adımlar atlanır."
+      "cacheHint": "İstem önbelleği olan modellerde, yönlendirici önbelleğin yeniden yazılmasını engellediğinde ön eki kaydıran adımlar atlanır."
     },
     "routingPolicies": {
       "title": "Yönlendirme ilkeleri",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "adımlar",
         "saved": "tasarruf",
-        "checks": "denetimler"
+        "checks": "denetimler",
+        "rules": "kurallar",
+        "triggered": "tetiklenen",
+        "injected": "eklenen",
+        "blockedBy": "engelleyen",
+        "request": "istek",
+        "response": "yanıt",
+        "status": {
+          "blocked": "Engellendi",
+          "error": "Hata",
+          "incomplete": "Tamamlanmadı",
+          "ok": "OK"
+        },
+        "unknown": "bilinmiyor",
+        "turn": "TUR #{{n}}",
+        "attempts": "denemeler: {{n}}",
+        "applied": "uygulandı",
+        "rolledBack": "geri alındı",
+        "skipped": "atlandı"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -639,17 +657,17 @@
       "capturedText": "Yakalanan metin",
       "compactor": {
         "check": "BİRLEŞTİRİCİ KONTROLÜ",
-        "step": "COMPACTOR {{id}}",
+        "step": "SIKIŞTIRICI {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "pencere",
+        "target": "hedef",
+        "estimated": "tahmini",
         "triggerTokens": "şunun üzerinde çalışır (token)",
         "cacheRewrite": "önbelleğin yeniden yazılması",
         "thinkingStripped": "düşünme kırpıldı",
         "summaryModel": "özet modeli",
         "summaryCost": "özet maliyeti",
-        "cached": "cached"
+        "cached": "önbellekte"
       },
       "piiMasked": "PII MASKELENDİ (geri alınabilir)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Önceki gibi gönderilen mesajlar",
         "fresh": "Yeni mesajlar",
-        "mayBeLost": "Bu yönlendirici önbelleğin yeniden yazılmasına izin veriyor: önbellekteki önek kaybolabilir."
+        "mayBeLost": "Bu yönlendirici önbelleğin yeniden yazılmasını engellemiyor: önbellekteki ön ek kaybolabilir."
       },
       "optimizerReason": {
         "prompt-cache": "İstem önbelleğini korumak için atlandı: bu adım konuşmanın başını yeniden yazar.",
-        "no-new-messages": "Yeni mesaj yok: her şey zaten gönderilmişti."
+        "no-new-messages": "Yeni mesaj yok: her şey zaten gönderilmişti.",
+        "disabled": "Adım kapalı.",
+        "not-registered": "Bu optimize edici bu sürümde yok.",
+        "unsupported-request": "Bu istekte adımın üzerinde çalışabileceği bir şey yok.",
+        "safety-gate": "Sonuç çok fazla şey siliyordu, bu yüzden özgün metin korundu.",
+        "invalid-result": "Sonuç geçerli değildi, bu yüzden özgün metin korundu."
       },
       "promotionGuard": {
         "title": "Yükseltme yok",
@@ -823,6 +846,37 @@
           "abort": "Burada dur",
           "exhausted": "Denenecek başka model yok"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Uygulandı",
+        "unchanged": "Değişmedi",
+        "skipped": "Atlandı",
+        "rolled-back": "Geri alındı"
+      },
+      "compactorOutcome": {
+        "fits": "Sığıyor",
+        "compacted": "Sıkıştırıldı",
+        "target-missed": "Hedefe ulaşılamadı",
+        "unchecked": "Denetlenmedi",
+        "disabled": "Denetim kapalı",
+        "noop": "Değişiklik yok",
+        "skipped-class": "Sınıf nedeniyle atlandı",
+        "failed": "Başarısız",
+        "applied": "Uygulandı",
+        "skipped": "Atlandı"
+      },
+      "compactorReason": {
+        "last-candidate": "Bundan sonra aday kalmadığı için istek olduğu gibi gönderilir.",
+        "exceeds-context-window": "İstek bu modelin bağlam penceresine sığmadığı için sonraki aday denenir.",
+        "no-context-window": "Bu modelin bağlam penceresi bildirilmemiş.",
+        "over-window": "Sıkıştırmadan sonra hâlâ bağlam penceresini aşıyor.",
+        "disabled": "Politika kapalı.",
+        "not-implemented": "Bu politika bu sürümde yok.",
+        "no-gain": "Sonuç daha kısa olmadığı için atıldı.",
+        "summary-model-not-configured": "Özet modeli seçilmedi.",
+        "summary-timeout": "Özet modeli zamanında yanıt vermedi.",
+        "empty-summary": "Özet modeli boş bir özet döndürdü.",
+        "no-valid-splice": "Özet konuşmaya yerleştirilemedi."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Dakika başına çıktı tokenı",
       "input-tokens": "Dakika başına girdi tokenı",
       "unified-7d": "Haftalık (7 gün)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Önbelleği korumak için istem önbellekli modellerde atlanan adımlar: {{count}}.",
+      "unavailable": "Önbellek koruma durumu alınamıyor.",
+      "settingsLink": "Yönlendiricinin önbellek ayarları"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
         "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
-        "allowCacheRewrites": "Konuşmanın önbelleğe alınmış bölümünün yeniden yazılmasına izin ver",
-        "allowCacheRewritesHint": "Optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcıya zaten gönderilmiş konuşma bölümünü yeniden yazabilir. Yeniden yazma önbelleği bozar, bu yüzden sonraki istek o bölüm için tam fiyat öder. Kapalı: bu bölüm hiçbir zaman yeniden yazılmaz. Optimize edici izni gerekir.",
-        "allowCacheRewritesToggle": "Önbelleğe alınmış bölümün yeniden yazılmasına izin ver",
-        "allowCacheRewritesNoPermission": "Bunu değiştirmek için optimizers:manage izni gerekir.",
-        "allowCostlierModels": "Daha pahalı bir modele izin ver",
-        "allowCostlierModelsHint": "Yönlendirici, istemcinin istediğinden daha pahalı bir modele yanıt verebilir. Kapalı: istenenden daha pahalı bir modelle hiçbir zaman yanıt vermez.",
-        "allowCostlierModelsToggle": "Daha pahalı bir modelle yanıt vermeye izin ver",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri kaydet",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Kotalı modellerdeki tokenler eşiği aştığında UTC saati başına bir kez bildirir.",
         "quotaAlertToggle": "Eşiğin üstünde bildir",
         "quotaAlertTokens": "Saat başına token",
-        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1."
+        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1.",
+        "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
+        "inhibitCacheRewritesHint": "Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
+        "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
+        "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
+        "inhibitCostlierModels": "Daha pahalı modeller",
+        "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
+        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "İzleme kullanılamaz. İzleme verileri yeni çağrılar için yakalanır.",
       "routedByException": "Passthrough istisnası",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Sonuç",
         "model": "Model",
         "window": "Bağlam penceresi",
-        "target": "Target",
+        "target": "Hedef",
         "tokens": "Önce → sonra tokenlar",
         "cacheRewrite": "Önbelleğin yeniden yazılması",
-        "step": "Step",
+        "step": "Adım",
         "noSteps": "Hiçbir sıkıştırma adımı çalıştırılmadı.",
         "summaryModel": "Özet modeli",
         "summaryCost": "Özet maliyet",
-        "summaryCached": "cached"
+        "summaryCached": "önbellekte"
       },
       "cacheSwitch": {
         "from": "Önceki model",

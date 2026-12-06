@@ -202,7 +202,7 @@
         "tail-only": "Bare nye meldinger",
         "moves-prefix": "Flytter prefikset"
       },
-      "cacheHint": "På modeller med ledetekstbuffer hoppes trinn som flytter prefikset over, med mindre ruteren tillater omskriving av bufferen."
+      "cacheHint": "På modeller med promptbuffer hoppes trinn som flytter prefikset over når ruteren hindrer omskriving av bufferen."
     },
     "routingPolicies": {
       "title": "Rutingpolicyer",
@@ -558,7 +558,25 @@
         "model": "modell",
         "steps": "steg",
         "saved": "spart",
-        "checks": "kontroller"
+        "checks": "kontroller",
+        "rules": "regler",
+        "triggered": "utløst",
+        "injected": "satt inn",
+        "blockedBy": "blokkert av",
+        "request": "forespørsel",
+        "response": "svar",
+        "status": {
+          "blocked": "Blokkert",
+          "error": "Feil",
+          "incomplete": "Ufullstendig",
+          "ok": "OK"
+        },
+        "unknown": "ukjent",
+        "turn": "TUR #{{n}}",
+        "attempts": "forsøk: {{n}}",
+        "applied": "brukt",
+        "rolledBack": "rullet tilbake",
+        "skipped": "hoppet over"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -639,17 +657,17 @@
       "capturedText": "Opptatt tekst",
       "compactor": {
         "check": "KOMPAKTOR KONTROLL",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "KOMPAKTOR {{id}}",
+        "model": "modell",
+        "window": "vindu",
+        "target": "mål",
+        "estimated": "anslått",
         "triggerTokens": "kjører over (tokener)",
         "cacheRewrite": "omskriving av hurtigbuffer",
         "thinkingStripped": "tanke fjernet",
         "summaryModel": "sammendrag modell",
         "summaryCost": "sammendrag kostnad",
-        "cached": "cached"
+        "cached": "hurtigbuffer"
       },
       "piiMasked": "PII MASKERT (reversibel)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Meldinger sendt som før",
         "fresh": "Nye meldinger",
-        "mayBeLost": "Denne ruteren tillater omskriving av bufferen: det bufrede prefikset kan gå tapt."
+        "mayBeLost": "Denne ruteren hindrer ikke omskriving av hurtigbufferen: det bufrede prefikset kan gå tapt."
       },
       "optimizerReason": {
         "prompt-cache": "Hoppet over for å beholde ledetekstbufferen: dette trinnet skriver om starten av samtalen.",
-        "no-new-messages": "Ingen nye meldinger: alt var allerede sendt."
+        "no-new-messages": "Ingen nye meldinger: alt var allerede sendt.",
+        "disabled": "Trinnet er slått av.",
+        "not-registered": "Denne optimaliseringen er ikke tilgjengelig i denne versjonen.",
+        "unsupported-request": "Denne forespørselen har ingenting trinnet kan jobbe med.",
+        "safety-gate": "Resultatet fjernet for mye, så originalen ble beholdt.",
+        "invalid-result": "Resultatet var ikke gyldig, så originalen ble beholdt."
       },
       "promotionGuard": {
         "title": "Ingen oppgradering",
@@ -823,6 +846,37 @@
           "abort": "Stopp her",
           "exhausted": "Ingen annen modell å prøve"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Brukt",
+        "unchanged": "Uendret",
+        "skipped": "Hoppet over",
+        "rolled-back": "Rullet tilbake"
+      },
+      "compactorOutcome": {
+        "fits": "Får plass",
+        "compacted": "Komprimert",
+        "target-missed": "Målet ble ikke nådd",
+        "unchecked": "Ikke kontrollert",
+        "disabled": "Kontroll av",
+        "noop": "Ingen endring",
+        "skipped-class": "Hoppet over etter klasse",
+        "failed": "Mislyktes",
+        "applied": "Brukt",
+        "skipped": "Hoppet over"
+      },
+      "compactorReason": {
+        "last-candidate": "Ingen kandidat gjenstår etter denne, så forespørselen sendes som den er.",
+        "exceeds-context-window": "Forespørselen får ikke plass i kontekstvinduet til denne modellen, så neste kandidat prøves.",
+        "no-context-window": "Kontekstvinduet til denne modellen er ikke oppgitt.",
+        "over-window": "Fortsatt over kontekstvinduet etter komprimering.",
+        "disabled": "Policyen er slått av.",
+        "not-implemented": "Denne policyen er ikke tilgjengelig i denne versjonen.",
+        "no-gain": "Resultatet ble ikke kortere, så det ble forkastet.",
+        "summary-model-not-configured": "Ingen sammendragsmodell er valgt.",
+        "summary-timeout": "Sammendragsmodellen svarte ikke i tide.",
+        "empty-summary": "Sammendragsmodellen returnerte et tomt sammendrag.",
+        "no-valid-splice": "Sammendraget kunne ikke plasseres i samtalen."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Utdata-tokens per minutt",
       "input-tokens": "Inndata-tokens per minutt",
       "unified-7d": "Ukentlig (7 dager)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Trinn hoppet over på modeller med promptbuffer for å beskytte bufferen: {{count}}.",
+      "unavailable": "Status for bufferbeskyttelsen er ikke tilgjengelig.",
+      "settingsLink": "Ruterens bufferinnstillinger"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
         "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
-        "allowCacheRewrites": "Tillat omskriving av den bufrede delen av samtalen",
-        "allowCacheRewritesHint": "Optimaliseringsverktøy og kompaktoren kan skrive om den delen av samtalen som allerede er sendt til en leverandør med promptbuffer. Omskrivingen bryter bufferen, så neste forespørsel betaler full pris for den delen. Av: den delen skrives aldri om. Krever tillatelsen for optimaliseringsverktøy.",
-        "allowCacheRewritesToggle": "Tillat omskriving av den bufrede delen",
-        "allowCacheRewritesNoPermission": "Du trenger tillatelsen optimizers:manage for å endre dette.",
-        "allowCostlierModels": "Tillat en dyrere modell",
-        "allowCostlierModelsHint": "Ruteren kan betjene med en dyrere modell enn den klienten ba om. Av: den betjener aldri med en dyrere modell enn den som ble bedt om.",
-        "allowCostlierModelsToggle": "Tillat betjening med en dyrere modell",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Varsler én gang per UTC-time når tokens på kvotemodeller går over terskelen.",
         "quotaAlertToggle": "Varsle over terskelen",
         "quotaAlertTokens": "Tokens per time",
-        "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1."
+        "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1.",
+        "inhibitCacheRewrites": "Hurtigbufret del av samtalen",
+        "inhibitCacheRewritesHint": "Av: optimaliseringer og komprimeringen kan skrive om det en leverandør med promptbuffer allerede har mottatt; en tapt buffer betales på nytt for hele konteksten til 1,25 ganger inndataprisen.",
+        "inhibitCacheRewritesToggle": "Hindre omskriving av den bufrede delen",
+        "inhibitCacheRewritesNoPermission": "For å endre dette kreves tillatelsen «{{permission}}».",
+        "inhibitCostlierModels": "Dyrere modeller",
+        "inhibitCostlierModelsHint": "På: modeller som er dyrere enn den klienten ba om, utelates, også reservemodeller.",
+        "inhibitCostlierModelsToggle": "Hindre levering av en dyrere modell"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Ingen spor tilgjengelig. Spordata hentes for nye anrop bare.",
       "routedByException": "Passthrough-unntak",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "Resultat",
+        "model": "Modell",
         "window": "Kontekstvindu",
-        "target": "Target",
+        "target": "Mål",
         "tokens": "Tokens før → etter",
         "cacheRewrite": "Omskriving av hurtigbuffer",
-        "step": "Step",
+        "step": "Trinn",
         "noSteps": "Ingen komprimeringssteg ble utført.",
         "summaryModel": "Oppsummeringsmodell",
         "summaryCost": "Oppsummeringskostnad",
-        "summaryCached": "cached"
+        "summaryCached": "hurtigbuffer"
       },
       "cacheSwitch": {
         "from": "Forrige modell",

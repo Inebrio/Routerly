@@ -202,7 +202,7 @@
         "tail-only": "Kun nye beskeder",
         "moves-prefix": "Flytter præfikset"
       },
-      "cacheHint": "På modeller med prompt-cache springes trin, der flytter præfikset, over, medmindre routeren tillader omskrivning af cachen."
+      "cacheHint": "På modeller med promptcache springes trin, der flytter præfikset, over, når routeren forhindrer omskrivning af cachen."
     },
     "routingPolicies": {
       "title": "Routingpolitikker",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "trin",
         "saved": "sparet",
-        "checks": "kontroller"
+        "checks": "kontroller",
+        "rules": "regler",
+        "triggered": "udløst",
+        "injected": "indsat",
+        "blockedBy": "blokeret af",
+        "request": "forespørgsel",
+        "response": "svar",
+        "status": {
+          "blocked": "Blokeret",
+          "error": "Fejl",
+          "incomplete": "Ufuldstændig",
+          "ok": "OK"
+        },
+        "unknown": "ukendt",
+        "turn": "TUR #{{n}}",
+        "attempts": "forsøg: {{n}}",
+        "applied": "anvendt",
+        "rolledBack": "rullet tilbage",
+        "skipped": "sprunget over"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
@@ -638,18 +656,18 @@
       "orchestratorRecap": "ORCHESTRATOR RANGERING",
       "capturedText": "Indfanget tekst",
       "compactor": {
-        "check": "COMPACTOR CHECK",
-        "step": "COMPACTOR {{id}}",
+        "check": "KOMPRIMERINGSTJEK",
+        "step": "KOMPRIMERING {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "vindue",
+        "target": "mål",
+        "estimated": "anslået",
         "triggerTokens": "kører over (tokens)",
         "cacheRewrite": "omskrivning af cache",
         "thinkingStripped": "tænker fjernet",
         "summaryModel": "resumé model",
         "summaryCost": "resumé pris",
-        "cached": "cached"
+        "cached": "cachet"
       },
       "piiMasked": "PII MASKERET (reversibel)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Beskeder sendt som før",
         "fresh": "Nye beskeder",
-        "mayBeLost": "Denne router tillader omskrivning af cachen: det cachede præfiks kan gå tabt."
+        "mayBeLost": "Denne router forhindrer ikke omskrivning af cachen: det cachelagrede præfiks kan gå tabt."
       },
       "optimizerReason": {
         "prompt-cache": "Sprunget over for at bevare prompt-cachen: dette trin omskriver starten af samtalen.",
-        "no-new-messages": "Ingen nye beskeder: alt var allerede sendt."
+        "no-new-messages": "Ingen nye beskeder: alt var allerede sendt.",
+        "disabled": "Trin slået fra.",
+        "not-registered": "Denne optimering er ikke tilgængelig i denne version.",
+        "unsupported-request": "Denne forespørgsel har intet, trinnet kan arbejde på.",
+        "safety-gate": "Resultatet fjernede for meget, så originalen blev beholdt.",
+        "invalid-result": "Resultatet var ikke gyldigt, så originalen blev beholdt."
       },
       "promotionGuard": {
         "title": "Ingen opgradering",
@@ -823,6 +846,37 @@
           "abort": "Stop her",
           "exhausted": "Ingen anden model at prøve"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Anvendt",
+        "unchanged": "Uændret",
+        "skipped": "Sprunget over",
+        "rolled-back": "Rullet tilbage"
+      },
+      "compactorOutcome": {
+        "fits": "Passer",
+        "compacted": "Komprimeret",
+        "target-missed": "Mål ikke nået",
+        "unchecked": "Ikke kontrolleret",
+        "disabled": "Kontrol slået fra",
+        "noop": "Ingen ændring",
+        "skipped-class": "Sprunget over efter klasse",
+        "failed": "Mislykkedes",
+        "applied": "Anvendt",
+        "skipped": "Sprunget over"
+      },
+      "compactorReason": {
+        "last-candidate": "Der er ingen kandidat tilbage efter denne, så forespørgslen sendes, som den er.",
+        "exceeds-context-window": "Forespørgslen passer ikke i modellens kontekstvindue, så den næste kandidat prøves.",
+        "no-context-window": "Modellens kontekstvindue er ikke angivet.",
+        "over-window": "Stadig over kontekstvinduet efter komprimering.",
+        "disabled": "Politik slået fra.",
+        "not-implemented": "Denne politik er ikke tilgængelig i denne version.",
+        "no-gain": "Resultatet var ikke kortere, så det blev kasseret.",
+        "summary-model-not-configured": "Der er ikke valgt nogen resumémodel.",
+        "summary-timeout": "Resumémodellen svarede ikke i tide.",
+        "empty-summary": "Resumémodellen returnerede et tomt resumé.",
+        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Output-tokens pr. minut",
       "input-tokens": "Input-tokens pr. minut",
       "unified-7d": "Ugentlig (7 dage)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Trin sprunget over på modeller med promptcache for at beskytte cachen: {{count}}.",
+      "unavailable": "Status for cachebeskyttelsen er ikke tilgængelig.",
+      "settingsLink": "Routerens cacheindstillinger"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Samme model under værktøjsbrug",
         "keepModelInToolLoopHint": "Værktøjstrin i en opgave bliver på én model i alle protokoller, så dens promptcache bevares. Fra: hvert trin dirigeres igen.",
         "keepModelInToolLoopToggle": "Brug samme model til hvert værktøjstrin i en opgave",
-        "allowCacheRewrites": "Tillad omskrivning af den cachede del af samtalen",
-        "allowCacheRewritesHint": "Optimeringsværktøjer og kompaktoren må omskrive den del af samtalen, der allerede er sendt til en udbyder med promptcache. Omskrivningen bryder cachen, så næste anmodning betaler fuld pris for den del. Fra: den del omskrives aldrig. Kræver tilladelsen til optimeringsværktøjer.",
-        "allowCacheRewritesToggle": "Tillad omskrivning af den cachede del",
-        "allowCacheRewritesNoPermission": "Du har brug for tilladelsen optimizers:manage for at ændre dette.",
-        "allowCostlierModels": "Tillad en dyrere model",
-        "allowCostlierModelsHint": "Routeren må betjene med en dyrere model end den klienten bad om. Fra: den betjener aldrig med en dyrere model end den bedte om.",
-        "allowCostlierModelsToggle": "Tillad betjening med en dyrere model",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Giver besked én gang pr. UTC-time, når tokens på kvotemodeller overstiger tærsklen.",
         "quotaAlertToggle": "Giv besked over tærsklen",
         "quotaAlertTokens": "Tokens pr. time",
-        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1."
+        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1.",
+        "inhibitCacheRewrites": "Cachelagret del af samtalen",
+        "inhibitCacheRewritesHint": "Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
+        "inhibitCacheRewritesToggle": "Forhindr omskrivning af den cachelagrede del",
+        "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
+        "inhibitCostlierModels": "Dyrere modeller",
+        "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
+        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
       "routedByException": "Passthrough-undtagelse",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Resultat",
         "model": "Model",
         "window": "Kontekstvindue",
-        "target": "Target",
+        "target": "Mål",
         "tokens": "Tokens før → efter",
         "cacheRewrite": "Omskrivning af cache",
-        "step": "Step",
+        "step": "Trin",
         "noSteps": "Ingen kompakteringstrin afviklet.",
         "summaryModel": "Opsummeringsmodel",
         "summaryCost": "Opsummeringsomkostning",
-        "summaryCached": "cached"
+        "summaryCached": "cachet"
       },
       "cacheSwitch": {
         "from": "Forrige model",

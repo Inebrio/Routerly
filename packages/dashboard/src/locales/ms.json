@@ -202,7 +202,7 @@
         "tail-only": "Mesej baharu sahaja",
         "moves-prefix": "Mengalihkan awalan"
       },
-      "cacheHint": "Pada model dengan cache prom, langkah yang mengalihkan awalan dilangkau kecuali penghala membenarkan cache ditulis semula."
+      "cacheHint": "Pada model dengan cache prom, langkah yang mengalihkan awalan dilangkau apabila penghala menghalang penulisan semula cache."
     },
     "routingPolicies": {
       "title": "Kebijakan routing",
@@ -558,7 +558,25 @@
         "model": "model",
         "steps": "langkah",
         "saved": "dijimatkan",
-        "checks": "semakan"
+        "checks": "semakan",
+        "rules": "peraturan",
+        "triggered": "dicetuskan",
+        "injected": "disisipkan",
+        "blockedBy": "disekat oleh",
+        "request": "permintaan",
+        "response": "respons",
+        "status": {
+          "blocked": "Disekat",
+          "error": "Ralat",
+          "incomplete": "Tidak lengkap",
+          "ok": "OK"
+        },
+        "unknown": "tidak diketahui",
+        "turn": "GILIRAN #{{n}}",
+        "attempts": "percubaan: {{n}}",
+        "applied": "digunakan",
+        "rolledBack": "diundur",
+        "skipped": "dilangkau"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
@@ -639,17 +657,17 @@
       "capturedText": "Teks yang ditangkap",
       "compactor": {
         "check": "Pemeriksaan COMPACTOR",
-        "step": "COMPACTOR {{id}}",
+        "step": "PEMADAT {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "tetingkap",
+        "target": "sasaran",
+        "estimated": "anggaran",
         "triggerTokens": "berjalan melebihi (token)",
         "cacheRewrite": "penulisan semula cache",
         "thinkingStripped": "pemikiran dipotong",
         "summaryModel": "model ringkasan",
         "summaryCost": "kos ringkasan",
-        "cached": "cached"
+        "cached": "cache"
       },
       "piiMasked": "PII DITUTUP (boleh dibalikkan)",
       "rewrite": {
@@ -790,11 +808,16 @@
         },
         "reused": "Mesej dihantar seperti sebelumnya",
         "fresh": "Mesej baharu",
-        "mayBeLost": "Penghala ini membenarkan cache ditulis semula: awalan dalam cache mungkin hilang."
+        "mayBeLost": "Penghala ini tidak menghalang penulisan semula cache: awalan yang dicache boleh hilang."
       },
       "optimizerReason": {
         "prompt-cache": "Dilangkau untuk mengekalkan cache prom: langkah ini menulis semula permulaan perbualan.",
-        "no-new-messages": "Tiada mesej baharu: semuanya sudah dihantar."
+        "no-new-messages": "Tiada mesej baharu: semuanya sudah dihantar.",
+        "disabled": "Langkah dimatikan.",
+        "not-registered": "Pengoptimum ini tidak tersedia dalam versi ini.",
+        "unsupported-request": "Permintaan ini tiada apa-apa yang boleh dikerjakan oleh langkah ini.",
+        "safety-gate": "Hasilnya membuang terlalu banyak, jadi yang asal dikekalkan.",
+        "invalid-result": "Hasilnya tidak sah, jadi yang asal dikekalkan."
       },
       "promotionGuard": {
         "title": "Tiada naik taraf",
@@ -823,6 +846,37 @@
           "abort": "Berhenti di sini",
           "exhausted": "Tiada model lain untuk dicuba"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Digunakan",
+        "unchanged": "Tidak berubah",
+        "skipped": "Dilangkau",
+        "rolled-back": "Diundur"
+      },
+      "compactorOutcome": {
+        "fits": "Muat",
+        "compacted": "Dipadatkan",
+        "target-missed": "Sasaran tidak dicapai",
+        "unchecked": "Tidak diperiksa",
+        "disabled": "Pemeriksaan dimatikan",
+        "noop": "Tiada perubahan",
+        "skipped-class": "Dilangkau kerana kelas",
+        "failed": "Gagal",
+        "applied": "Digunakan",
+        "skipped": "Dilangkau"
+      },
+      "compactorReason": {
+        "last-candidate": "Tiada calon selepas ini, jadi permintaan dihantar seperti sedia ada.",
+        "exceeds-context-window": "Permintaan tidak muat dalam tetingkap konteks model ini, jadi calon seterusnya dicuba.",
+        "no-context-window": "Tetingkap konteks model ini tidak diisytiharkan.",
+        "over-window": "Masih melebihi tetingkap konteks selepas pemadatan.",
+        "disabled": "Dasar dimatikan.",
+        "not-implemented": "Dasar ini tidak tersedia dalam versi ini.",
+        "no-gain": "Hasilnya tidak lebih pendek, jadi dibuang.",
+        "summary-model-not-configured": "Tiada model ringkasan dipilih.",
+        "summary-timeout": "Model ringkasan tidak menjawab tepat pada masanya.",
+        "empty-summary": "Model ringkasan memulangkan ringkasan kosong.",
+        "no-valid-splice": "Ringkasan tidak dapat diletakkan dalam perbualan."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +966,11 @@
       "output-tokens": "Token output seminit",
       "input-tokens": "Token input seminit",
       "unified-7d": "Mingguan (7 hari)"
+    },
+    "cacheProtection": {
+      "skippedSteps": "Langkah yang dilangkau pada model dengan cache prom untuk melindungi cache: {{count}}.",
+      "unavailable": "Status perlindungan cache tidak tersedia.",
+      "settingsLink": "Tetapan cache penghala"
     }
   },
   "profile": {
@@ -2034,13 +2093,6 @@
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas kekal pada satu model, merentas semua protokol, supaya cache gesaannya terpelihara. Mati: setiap langkah dihalakan semula.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap langkah alat dalam tugas",
-        "allowCacheRewrites": "Benarkan penulisan semula bahagian perbualan yang di-cache",
-        "allowCacheRewritesHint": "Pengoptimum dan pemadat boleh menulis semula bahagian perbualan yang telah dihantar kepada pembekal dengan cache prompt. Penulisan semula memecahkan cache, jadi permintaan seterusnya membayar harga penuh untuk bahagian itu. Mati: bahagian itu tidak pernah ditulis semula. Memerlukan kebenaran pengoptimum.",
-        "allowCacheRewritesToggle": "Benarkan penulisan semula bahagian yang di-cache",
-        "allowCacheRewritesNoPermission": "Anda memerlukan kebenaran optimizers:manage untuk menukar ini.",
-        "allowCostlierModels": "Benarkan model yang lebih mahal",
-        "allowCostlierModelsHint": "Penghala boleh melayan dengan model yang lebih mahal daripada yang diminta pelanggan. Mati: ia tidak pernah melayan dengan model yang lebih mahal daripada yang diminta.",
-        "allowCostlierModelsToggle": "Benarkan perkhidmatan dengan model yang lebih mahal",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Hantar juga acara penghala ini ke saluran ini, selain saluran yang sepadan secara global.",
         "saveChanges": "Simpan perubahan",
@@ -2057,7 +2109,14 @@
         "quotaAlertHint": "Memaklumkan sekali setiap jam UTC apabila token pada model kuota melebihi ambang.",
         "quotaAlertToggle": "Maklumkan melebihi ambang",
         "quotaAlertTokens": "Token sejam",
-        "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1."
+        "quotaAlertTokensInvalid": "Masukkan nombor bulat token sejam, sekurang-kurangnya 1.",
+        "inhibitCacheRewrites": "Bahagian perbualan yang dicache",
+        "inhibitCacheRewritesHint": "Mati: pengoptimum dan pemadat boleh menulis semula apa yang telah diterima oleh pembekal dengan cache prom; cache yang hilang dibayar semula untuk seluruh konteks pada 1.25 kali harga input.",
+        "inhibitCacheRewritesToggle": "Halang penulisan semula bahagian yang dicache",
+        "inhibitCacheRewritesNoPermission": "Untuk mengubahnya kebenaran «{{permission}}» diperlukan.",
+        "inhibitCostlierModels": "Model yang lebih mahal",
+        "inhibitCostlierModelsHint": "Hidup: model yang lebih mahal daripada yang diminta klien dikecualikan, termasuk sandaran.",
+        "inhibitCostlierModelsToggle": "Halang penyajian model yang lebih mahal"
       }
     },
     "orchestrator": {
@@ -3737,17 +3796,17 @@
       "noTrace": "Tidak ada jejak tersedia. Data jejak ditangkap untuk panggilan baru saja.",
       "routedByException": "Pengecualian passthrough",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Hasil",
         "model": "Model",
         "window": "Tingkap konteks",
-        "target": "Target",
+        "target": "Sasaran",
         "tokens": "Token sebelum → selepas",
         "cacheRewrite": "Penulisan semula cache",
-        "step": "Step",
+        "step": "Langkah",
         "noSteps": "Tiada langkah pemampatan dijalankan.",
         "summaryModel": "Model ringkasan",
         "summaryCost": "Kos ringkasan",
-        "summaryCached": "cached"
+        "summaryCached": "cache"
       },
       "cacheSwitch": {
         "from": "Model sebelumnya",
