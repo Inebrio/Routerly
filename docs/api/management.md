@@ -1633,7 +1633,7 @@ answer now also carries `effectiveRouting` and the explicit switches, as the oth
 Targets are the router's enabled models that can be routed to and are chat models (not the
 passthrough entry, not embedding or decision models). A model of the chain that cannot be routed
 to (disabled, unavailable) is skipped, so the first usable reserve becomes the one that routes.
-`suggestedModelIds` holds at most three routable chat models of another provider, outside the
+`suggestedModelIds` holds at most three routable chat models of another provider (`custom` is any endpoint, so a `custom` model on another connection counts as another provider), outside the
 chain: first the router's own targets in their order, then, only for a caller with `model:read`, the
 registry by known average price (input + output) / 2 ascending, unknown prices last, then by id.
 A suggestion changes nothing: no model is added and no policy is switched on. Permissions: `router:read`
