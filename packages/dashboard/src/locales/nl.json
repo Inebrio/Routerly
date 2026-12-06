@@ -2232,6 +2232,17 @@
         "empty": "Geen embedding-modellen voor clients.",
         "add": "Embedding-model toevoegen",
         "remove": "Embedding-model verwijderen"
+      },
+      "warnings": {
+        "title": "Over de opgeslagen configuratie",
+        "sharesLlm": "Het model dat de route kiest, draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen kiezen en antwoorden samen uit.",
+        "sharesCall": "Het model van de oproepconfiguratie draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen beide samen uit.",
+        "noReserveNone": "Het model dat de route kiest, staat op een {{provider}}-abonnement en heeft geen reservemodel. Is het abonnement op, dan stopt de routering.",
+        "noReserveSame": "Het model dat de route kiest, staat op een {{provider}}-abonnement en al zijn reservemodellen gebruiken dezelfde verbinding. Is het abonnement op, dan stopt de routering.",
+        "single": "Alle modellen van deze router staan op één {{provider}}-abonnement. Is het op, dan blijft er niets over om te antwoorden.",
+        "models": "Modellen",
+        "suggested": "Reserve die je bij een andere provider kunt toevoegen",
+        "profile": "Het beleid komt uit het toegewezen profiel: wijzig het in het profiel."
       }
     },
     "optimizer": {

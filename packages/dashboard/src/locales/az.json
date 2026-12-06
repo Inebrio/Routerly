@@ -2232,6 +2232,17 @@
         "empty": "İstifadəçilər üçün gömülü modellər yoxdur.",
         "add": "Gömülü modeli əlavə et",
         "remove": "Gömülü modeli çıxar"
+      },
+      "warnings": {
+        "title": "Saxlanmış konfiqurasiya haqqında",
+        "sharesLlm": "Marşrutu seçən model bu routerin bəzi modelləri ilə eyni {{provider}} abunəliyindən istifadə edir. Abunəlik bitəndə seçim və cavablar birlikdə dayanır.",
+        "sharesCall": "Çağırış konfiqurasiyasının modeli bu routerin bəzi modelləri ilə eyni {{provider}} abunəliyindən istifadə edir. Abunəlik bitəndə hər ikisi birlikdə dayanır.",
+        "noReserveNone": "Marşrutu seçən model {{provider}} abunəliyindədir və ehtiyat modeli yoxdur. Abunəlik bitəndə marşrutlaşdırma dayanır.",
+        "noReserveSame": "Marşrutu seçən model {{provider}} abunəliyindədir və bütün ehtiyat modelləri eyni bağlantıdan istifadə edir. Abunəlik bitəndə marşrutlaşdırma dayanır.",
+        "single": "Bu routerin bütün modelləri bir {{provider}} abunəliyindədir. Bitəndə cavab verəcək heç nə qalmır.",
+        "models": "Modellər",
+        "suggested": "Başqa provayderdə əlavə edə biləcəyiniz ehtiyat",
+        "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin."
       }
     },
     "optimizer": {

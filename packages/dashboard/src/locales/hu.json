@@ -2232,6 +2232,17 @@
         "empty": "Nincsenek beágyazási modellek az ügyfelek számára.",
         "add": "Beágyazási modell hozzáadása",
         "remove": "Beágyazási modell eltávolítása"
+      },
+      "warnings": {
+        "title": "A mentett konfigurációról",
+        "sharesLlm": "Az útvonalat választó modell ugyanazt a {{provider}}-előfizetést használja, mint a router néhány modellje. Ha az előfizetés kimerül, a választás és a válaszadás együtt áll le.",
+        "sharesCall": "A hívás-konfiguráció modellje ugyanazt a {{provider}}-előfizetést használja, mint a router néhány modellje. Ha az előfizetés kimerül, mindkettő együtt áll le.",
+        "noReserveNone": "Az útvonalat választó modell {{provider}}-előfizetésen van, és nincs tartalék modellje. Ha az előfizetés kimerül, az útválasztás leáll.",
+        "noReserveSame": "Az útvonalat választó modell {{provider}}-előfizetésen van, és minden tartalék modellje ugyanazt a kapcsolatot használja. Ha az előfizetés kimerül, az útválasztás leáll.",
+        "single": "A router összes modellje egyetlen {{provider}}-előfizetésen van. Ha kimerül, nem marad, ami válaszoljon.",
+        "models": "Modellek",
+        "suggested": "Másik szolgáltatónál hozzáadható tartalék",
+        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható."
       }
     },
     "optimizer": {
