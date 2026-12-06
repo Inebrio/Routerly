@@ -30,6 +30,7 @@ routerly connections add --provider-id bedrock --label bedrock-mock --aws-access
 | `mock-403` | Forbidden (Cloudflare challenge page for chatgpt.com, AccessDenied for Bedrock) |
 | `mock-401` | Unauthorized |
 | `mock-500` | Server error |
+| `mock-503` | Service unavailable, `Retry-After: 30` |
 | `mock-cut` | Stream interrupted after the first chunk |
 | `mock-cache` | Anthropic Messages only: usage of a simulated prompt cache (per model, 5 minutes) and, when the request offers a `Glob`, `Grep` or `Read` tool, two tool calls before the final text. `POST /__mock/clock {"advanceMs": n}` moves the cache clock forward; `GET /__mock/cache?since=<n>` answers the requests served and the cached-prefix violations (rewritten prefix, model switch) among those from position n. Used by the [cache bench](cache-bench.md) |
 | `mock-quota` | Success plus provider quota headers (`x-ratelimit-*-requests`: 25 of 100 left, reset in 1h). Azure only; proves the «provider» source of a model limit with `providerWindow: requests` |

@@ -40,4 +40,13 @@ describe('list_errors (ROUT-1098)', () => {
     expect(api.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ status: '503' }) })
     expect(JSON.parse(res.content[0]!.text).records[0].errorStatus).toBe(429)
   })
+
+  it.each([['503', '503'], [503, '503'], ['429,503', '429,503']] as const)('a scalar status %j is read like the API reads it, not dropped', async (given, sent) => {
+    const api = fakeApi()
+    await listRequestsTool.handler({ status: given }, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ status: sent }) })
+    const e = fakeApi()
+    await listErrorsTool.handler({ status: given }, mcpAuthContext(), e as never)
+    expect(e.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ status: sent }) })
+  })
 })

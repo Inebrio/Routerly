@@ -37,7 +37,8 @@ const STATUS_PROPERTY = {
   description: "HTTP statuses of the failed attempt (100-599), and/or 'unknown' for a failed call whose record carries no status (older records, errors without a status). Never inferred from the error text.",
 } as const
 
-const csv = (v: unknown) => (Array.isArray(v) && v.length > 0 ? v.map(String).join(',') : undefined)
+// A scalar ("429", 429, "429,503") is read like the API reads it, never dropped in silence.
+const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(String).join(',') : undefined) : v === undefined || v === null || v === '' ? undefined : String(v))
 
 export const listRequestsTool: McpToolEntry = {
   name: 'list_requests',
