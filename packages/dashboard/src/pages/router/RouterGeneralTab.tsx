@@ -322,7 +322,8 @@ export function RouterGeneralTab() {
                   onChange={patch => setForm(f => ({ ...f, ...patch }))}
                   canWrite={canWrite}
                   canManageOptimizers={canManageOptimizers}
-                  focus={focusCacheLimits}
+                  /* Only on arrival: a refused save remounts the section and must not move the focus. */
+                  focus={focusCacheLimits && alertError.attempt === 0}
                 />
               )}
 

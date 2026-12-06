@@ -564,6 +564,15 @@ describe('router cache and price inhibitions (ROUT-1071)', () => {
     expect(document.activeElement?.id).toBe('cache-price');
   });
 
+  it('does not take the focus back when a refused save reopens the section', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab(mockRouter, '#cache-price');
+    await userEvent.type(await screen.findByLabelText('Tokens per hour'), '0');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(screen.getByLabelText('Tokens per hour')).toHaveAttribute('aria-invalid', 'true');
+    expect(document.activeElement?.id).not.toBe('cache-price');
+  });
+
   it('without optimizers:manage the cache switch is disabled, names the permission, and the save does not send it', async () => {
     allow('router:write');
     renderTab({ ...mockRouter, inhibitCacheRewrites: true });
