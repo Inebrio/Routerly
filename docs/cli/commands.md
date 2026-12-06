@@ -291,15 +291,15 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): type (`chat`, `embedding`, `decision`; `kind` in `--json`), context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
 
 ### `routerly connections import`
 
 ```
-routerly connections import <id|label> [model...] [--all] [--no-enable] [--json]
+routerly connections import <id|label> [model...] [--all] [--no-enable] [--kind <chat|embedding|decision>] [--json]
 ```
 
-Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. Models already on the connection (`already_present`), unknown to the catalog, deprecated or unpriced (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
+Imports catalog models (upstream ids, see `routerly connections catalog`) into the connection in one call (needs `connections:manage` and `model:write`). Give model ids, or `--all` for every catalog model the connection does not have yet (not both). Models are created enabled; `--no-enable` creates them disabled. `--kind` sets the [kind](../concepts/models.md#model-kind) of every imported model and pins it against the catalog sync; without it the catalog and the id decide. A decision provider (TypeSafe) only accepts `decision`. Models already on the connection (`already_present`), unknown to the catalog, deprecated or unpriced (`not_in_catalog`) or whose id (`<label>/<model>`) is taken (`id_taken`) are skipped and listed; the others are still imported. Exit code 1 when nothing was imported. The dashboard equivalent is Providers > connection > **Import from the catalog** (multi-select).
 
 ### `routerly connections show`
 
@@ -463,12 +463,13 @@ routerly sso enable corp-kc
 ### `routerly model list`
 
 ```
-routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--json]
+routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--kind <chat|embedding|decision>] [--json]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--connection <idOrLabel>` | Only the models of this connection |
+| `--kind <kind>` | Only models of this [kind](../concepts/models.md#model-kind): `chat`, `embedding` or `decision` |
 | `--status <status>` | Only models in this state (filtered by the service): `enabled` (can receive traffic), `disabled`, `new` (loaded from the catalog, not yet enabled; no longer part of `disabled`), `unavailable` (withdrawn by the catalog or by a test), `connection_disabled` (its connection is disabled), `orphan` (its connection was deleted) |
 | `--json` | Print the models as JSON. Each entry has `enabled`, `connectionId`, `status` and, when set, `isNew`, `source`, `unavailable` and `limits` |
 
@@ -479,6 +480,7 @@ routerly model list --connection openai --status new --json
 **Columns:**
 - **ID** - model identifier
 - **Provider** - provider name
+- **Type** - the [model kind](../concepts/models.md#model-kind): `chat`, `embedding` or `decision` (`kind` in `--json`)
 - **Endpoint** - base URL (custom endpoint or provider default)
 - **Catalog** - tracking status: `(catalog)` (auto-synced), `(partial override)` (some fields locked), or empty (no catalog entry)
 - **Status** - `enabled`, `disabled`, `new` or `unavailable (removed|deprecated)`
@@ -493,7 +495,7 @@ routerly model list --connection openai --status new --json
 routerly model show <id> [--json]
 ```
 
-Display all details of a model, including pricing, context window, capabilities, and (if applicable) catalog tracking status.
+Display all details of a model, including pricing, context window, capabilities, its **Kind** line (`chat model`, `embedding model` or `decision model`), and (if applicable) catalog tracking status.
 
 **Output includes:**
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
@@ -560,6 +562,7 @@ routerly model add --id <id> --provider <provider> [options]
 | `--pricing-tiers-json <json>` | Pricing tiers array as JSON string |
 | `--interactive` | Open interactive wizard for limits and pricing tiers |
 | `--capabilities <list>` | Comma-separated capability declarations: `tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`, `reasoningEffort`, `verbosity`, `decision`. A bare key means true, `key=false` excludes the model for requests needing it (e.g. `tools,vision=false,streaming`). `functionCalling` is accepted as an alias of `tools`. `decision` makes the model a [decision model](../concepts/decision-providers.md) (it answers the decision questions over chat and is never a chat candidate); `decision=false` turns it back into a chat model; on a TypeSafe connection it stays on. On `model edit`, `--capabilities ""` clears all declarations. Unknown keys are rejected |
+| `--kind <kind>` | The [model kind](../concepts/models.md#model-kind): `chat`, `embedding` (serves `/v1/embeddings`) or `decision`. Omitted on `add`: the catalog and the id decide (`text-embedding-3-small` is `embedding`). Pinned against the catalog sync. Refused when it contradicts `--capabilities` or on a decision provider with a kind other than `decision`. On `model edit`, a model in use is changed anyway and the routers, profiles and experiments using it are printed |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000). On `model edit`, `0` resets to the default |
 | `--privacy <json\|@file>` | [Privacy claims](../concepts/privacy.md#claims) overriding the connection's, per property: inline JSON or `@path` |
 
@@ -598,6 +601,7 @@ routerly model edit <id> [field options]
 | `--cache-write-price <usd>` | Cache write cost per 1M tokens in USD; unset, writes bill at the input price (empty string resets to the catalog value) |
 | `--context-window <tokens>` | Context window size in tokens |
 | `--capabilities <list>` | Declared capabilities (same syntax as `add`); an empty string clears them |
+| `--kind <kind>` | Change the [model kind](../concepts/models.md#model-kind) (same values and rules as `add`) |
 | `--timeout <ms>` | Upstream request timeout in ms (default 60000; `0` resets to default) |
 | `--limits-json <json>` | Limits array as JSON string (**replaces** the existing limits) |
 | `--pricing-tiers-json <json>` | Pricing tiers as JSON string (**replaces** the existing tiers) |
@@ -677,7 +681,7 @@ routerly model discover [options]
 | `--connection <id\|label>` | Only the catalog of that connection's provider; `★` means already on that connection (ROUT-768) |
 | `--json` | Output raw JSON |
 
-Displays a table of known models with their context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
+Displays a table of known models with their type (`chat`, `embedding`, `decision`), context window, modalities, and pricing. It does not group the same model offered by different providers and does not show the cache price: filter with `--provider` and compare the rows. Models already configured in your Routerly instance are marked with a `★`.
 
 Pricing is shown as the per-1,000-token rate (the dashboard Discovery page shows per 1,000,000 tokens: multiply by 1000 to compare). A context window of `0` in `--json` means the catalog does not state it (the table prints it as `0k`). See [Compare prices across providers](../guides/compare-model-prices.md). Models that carry a `local` flag in the catalog **or** that are zero-priced on both input and output are labelled `free/local` in green - this covers Ollama and other self-hosted models regardless of whether the catalog explicitly marks them as local.
 
