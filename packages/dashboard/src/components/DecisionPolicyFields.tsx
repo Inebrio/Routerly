@@ -70,7 +70,7 @@ export function DecisionPolicyFields({ config, onChange, models, modelsState, id
               onChange={id => onChange({ model: id || undefined })}
               options={modelOpts.filter(o => !reserves.includes(o.value))}
             />
-            <ModelListNotice state={modelsState} empty={modelOpts.length === 0} />
+            <ModelListNotice state={modelsState} empty={modelOpts.every(o => o.blocked)} />
             {errorOf('model')}
             <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
           </>
