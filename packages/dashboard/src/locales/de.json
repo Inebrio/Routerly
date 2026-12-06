@@ -656,7 +656,7 @@
       "orchestratorRecap": "Orchestrator-Ranking",
       "capturedText": "Erfasster Text",
       "compactor": {
-        "check": "KOMPATKTOR-PRÜFUNG",
+        "check": "COMPACTOR-PRÜFUNG",
         "step": "COMPACTOR {{id}}",
         "model": "Modell",
         "window": "Fenster",
@@ -667,7 +667,7 @@
         "thinkingStripped": "Denken reduziert",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "cached": "Zwischengespeichert"
+        "cached": "zwischengespeichert"
       },
       "piiMasked": "PII MASKIERT (umkehrbar)",
       "rewrite": {
@@ -3801,7 +3801,7 @@
         "noSteps": "Kein Kompaktierungsschritt ausgeführt.",
         "summaryModel": "Zusammenfassungsmodell",
         "summaryCost": "Zusammenfassungskosten",
-        "summaryCached": "Zwischengespeichert"
+        "summaryCached": "zwischengespeichert"
       }
     }
   },
