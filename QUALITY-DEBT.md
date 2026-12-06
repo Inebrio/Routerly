@@ -670,3 +670,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1070 (cache settings on CLI and MCP, 05/12/2026)
 - `route_preview` refusals — only the price ceiling is answered as a result (`models: []`, `refused`); every other routing refusal (privacy, limits, no model) is a thrown tool error without its trace. Good looks like: one shape for a refused preview. Where: `modules/mcp/tools/read.ts`. Status: open.
+
+## Added by ROUT-1108 (interface audit, 06/12/2026)
+- Clickable stat cards in Usage are not keyboard accessible: the Completion, Router calls and Model changes cards of `pages/UsagePage.tsx` are `div.stat-card` with `onClick`, no `button`, `tabIndex` or pressed state. The same filters are reachable from the filter bar, so nothing is lost, but the cards cannot be reached with the keyboard. Good looks like: one shared clickable stat card rendered as a button with `aria-pressed`, used by the three. Status: open.
+- The cache tokens of `openai-oauth` answers are not read (`reverse-proxy/lanes/openaiOAuthForward.ts` takes `input_tokens` and `output_tokens` only): a conversation that moves to that lane is flagged, one that leaves it is not, because it never shows a cached context (`routing/conversationCache.ts`). Good looks like: `input_tokens_details.cached_tokens` read like on the SDK lanes. Status: open.
