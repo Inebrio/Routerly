@@ -1,20 +1,21 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { fastifyPlugin as fp } from 'fastify-plugin';
 import type { RouterConfig, RouterToken } from '@routerly/shared';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig } from '../config/loader.js';
+import { touchLastUsed } from '../config/touch-last-used.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
 import { conversationPrefix } from '../experiments/rotation.js';
 import { protocolError, protocolForUrl } from '../../lib/protocol-errors.js';
+import type { RequestToken } from './request-token.js';
 
 // Augment FastifyRequest to carry the resolved router and token
 declare module 'fastify' {
   interface FastifyRequest {
     router: RouterConfig;
-    token: RouterToken;
-    /** Set only when the caller used an experiment token: which test picked this router (T71). */
-    experiment?: { id: string; variantId: string };
+    /** Set on every authenticated request: the attribution (experiment, variant) travels with it. */
+    token: RequestToken;
   }
 }
 
@@ -60,12 +61,13 @@ export async function resolveRouterByToken(
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.decorateRequest('router', null as unknown as RouterConfig);
-  fastify.decorateRequest('token', null as unknown as RouterToken);
+  fastify.decorateRequest('token', null as unknown as RequestToken);
 
   fastify.addHook('preHandler', async (request: FastifyRequest, reply) => {
     // Skip auth for non-LLM-proxy routes (health check, dashboard UI, dashboard API)
     const url = request.url;
-    const proto = () => protocolForUrl(url);
+    // /v1/models answers in Anthropic shape for Anthropic clients (anthropic-version header): so does its 401.
+    const proto = () => (url.split('?')[0]!.startsWith('/v1/models') && request.headers['anthropic-version'] !== undefined ? 'anthropic' : protocolForUrl(url));
     // /mcp is self-authenticating (see modules/mcp/http.ts): it resolves the
     // router token and enforces the mcp scope itself, so skip the proxy auth here.
     // /passthrough/* authenticates nothing of its own (RTR-03): the client's own
@@ -89,15 +91,13 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
         return reply.status(401).send(protocolError(proto(), 401, 'Token expired', 'token_expired'));
       }
 
-      // Track lastUsedAt — fire-and-forget, don't block the request
-      token.lastUsedAt = new Date().toISOString();
-      const routers = await readConfig('routers');
-      const pi = routers.findIndex(p => p.id === router.id);
-      if (pi !== -1) {
-        const ti = routers[pi]!.tokens?.findIndex(t => t.token === incomingToken) ?? -1;
-        if (ti !== -1) routers[pi]!.tokens![ti]!.lastUsedAt = token.lastUsedAt;
-        writeConfig('routers', routers).catch(() => { /* non-fatal */ });
-      }
+      // lastUsedAt: fire-and-forget, at most once a minute per token (never blocks the request).
+      touchLastUsed('routers', incomingToken, (routers, at) => {
+        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.token === incomingToken);
+        if (!entry) return false;
+        entry.lastUsedAt = at;
+        return true;
+      });
 
       // Bound optimizer/security profiles are folded into the router once, here,
       // so every downstream consumer keeps reading router.optimizers /
@@ -128,8 +128,8 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
           `Experiment "${experiment.experiment.name}" has no variant pointing at an existing router.`, 'experiment_misconfigured'));
       }
       request.router = await applyProfiles(experiment.router);
-      request.token = experiment.token;
-      request.experiment = { id: experiment.experiment.id, variantId: experiment.variant.id };
+      // A copy: the experiment's stored token never carries the runtime attribution (T71, ROUT-1121).
+      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id } };
       return;
     }
 

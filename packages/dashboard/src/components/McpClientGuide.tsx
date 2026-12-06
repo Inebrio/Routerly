@@ -4,6 +4,7 @@ import { CLIENT_REGISTRY, buildMcpSnippet, type ClientMeta } from '@routerly/sha
 import { ClientLogo } from './ClientLogo';
 import { CopyBlock } from './CopyBlock';
 import { SearchableSelect } from './SearchableSelect';
+import { useGatewayUrl } from '../hooks/useGatewayUrl';
 
 const hintCodeComponents = { code: <code /> };
 
@@ -12,6 +13,7 @@ const hintCodeComponents = { code: <code /> };
 const CLIENT_HINT_KEYS: Record<string, string> = {
   'claude-code': 'common.mcpClientGuide.hints.claudeCode',
   'claude-desktop': 'common.mcpClientGuide.hints.claudeDesktop',
+  'chatgpt-desktop': 'common.mcpClientGuide.hints.chatgptDesktop',
   codex: 'common.mcpClientGuide.hints.codex',
   opencode: 'common.mcpClientGuide.hints.opencode',
   openclaw: 'common.mcpClientGuide.hints.openclaw',
@@ -32,6 +34,7 @@ const MCP_CLIENTS: readonly ClientMeta[] = CLIENT_REGISTRY.filter(c => c.modes.i
 export function McpClientGuide({ token }: { token: string }) {
   const { t } = useTranslation();
   const [clientId, setClientId] = useState(MCP_CLIENTS[0]?.id ?? '');
+  const gatewayUrl = useGatewayUrl();
   const client = MCP_CLIENTS.find(c => c.id === clientId);
   if (!client) return null;
 
@@ -52,7 +55,9 @@ export function McpClientGuide({ token }: { token: string }) {
         <Trans i18nKey={CLIENT_HINT_KEYS[client.id] ?? ''} components={hintCodeComponents} />
       </p>
 
-      <CopyBlock text={buildMcpSnippet(client, window.location.origin, token)} />
+      {gatewayUrl === null
+        ? <div className="spinner" />
+        : <CopyBlock text={buildMcpSnippet(client, gatewayUrl, token)} />}
     </div>
   );
 }

@@ -8,21 +8,31 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
+import { forwardableResponseHeaders, developerAsSystem, upstreamError, type CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
+import { normalizeForModelDetailed, disableThinking, isReasoningRejected } from './compat/normalize.js';
+import { getCompatProfile } from './descriptor.js';
+import { captureResponse } from './compat/reasoning-replay.js';
+
+/** MiniMax `base_resp` codes → the HTTP status an OpenAI-style upstream would have answered (ROUT-975). */
+const MINIMAX_STATUS: Record<number, number> = { 1002: 429, 1008: 402, 1004: 401, 2049: 401, 2013: 400, 2022: 404, 2069: 404 };
 
 /**
- * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
- * classifier sees the real HTTP status and retry-after instead of a generic fault.
+ * MiniMax answers some failures with HTTP 200 and `base_resp` instead of `choices` (ROUT-975). Returns the
+ * error to throw, shaped like `upstreamError`, so fallback and the classifier treat it like the HTTP failure.
+ * Responses without `base_resp` (every other provider, and MiniMax successes) return undefined.
  */
-async function upstreamError(response: Response, provider: string): Promise<Error> {
-  const text = await response.text().catch(() => '');
-  let body: unknown;
-  try { body = JSON.parse(text); } catch { /* non-JSON body */ }
-  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
-    status: response.status,
-    headers: Object.fromEntries(response.headers),
-    ...(body !== undefined ? { error: body } : {}),
+export function minimaxBaseRespError(body: unknown, provider: string): Error | undefined {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return undefined;
+  const { base_resp: base, choices } = body as { base_resp?: { status_code?: unknown; status_msg?: unknown }; choices?: unknown };
+  if (!base || typeof base.status_code !== 'number' || base.status_code === 0 || Array.isArray(choices)) return undefined;
+  const code = base.status_code;
+  const message = typeof base.status_msg === 'string' ? base.status_msg : 'unknown error';
+  const status = MINIMAX_STATUS[code] ?? 502;
+  return Object.assign(new Error(`${provider} returned ${status}: ${message} (base_resp ${code})`), {
+    status,
+    headers: {},
+    error: { error: { code: String(code), message } },
   });
 }
 
@@ -67,13 +77,17 @@ export class CustomAdapter implements ProviderAdapter {
       },
       // `stream` stays exactly as the client sent it.
       body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), ...(request.stream === false ? { stream: false } : {}), model: upstreamModel }),
-      signal: AbortSignal.timeout(model.timeout ?? 60000),
+      // The caller's signal (e.g. a routing policy attempt out of time) cancels the request before the model timeout.
+      signal: opts?.signal ? AbortSignal.any([AbortSignal.timeout(model.timeout ?? 60000), opts.signal]) : AbortSignal.timeout(model.timeout ?? 60000),
     });
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {
       throw await upstreamError(response, model.provider);
     }
-    return response.json() as Promise<ChatCompletionResponse>;
+    const body = await response.json() as ChatCompletionResponse;
+    const baseError = minimaxBaseRespError(body, model.provider);
+    if (baseError) throw baseError;
+    return body;
   }
 
   async *streamCompletion(
@@ -97,7 +111,8 @@ export class CustomAdapter implements ProviderAdapter {
         'Authorization': `Bearer ${model.apiKey ?? 'custom'}`,
       },
       body: JSON.stringify({ ...rest, messages: developerAsSystem(rest.messages), model: upstreamModel, stream: true }),
-      signal: ctl.signal,
+      // The timeout timer is cleared once headers arrive; the caller's signal keeps cancelling the body.
+      signal: opts?.signal ? AbortSignal.any([ctl.signal, opts.signal]) : ctl.signal,
     }).finally(() => clearTimeout(timer));
     opts?.onResponseHeaders?.(forwardableResponseHeaders(response.headers));
     if (!response.ok) {
@@ -106,21 +121,31 @@ export class CustomAdapter implements ProviderAdapter {
     if (!response.body) {
       throw new Error('Custom provider returned no response body for streaming.');
     }
-    // Parse SSE frames from the response body.
+    // Parse SSE frames from the response body. Until the first frame, the text is kept: a body that is a
+    // plain JSON answer (MiniMax errors come as HTTP 200 JSON) is checked for `base_resp` at the end.
     const decoder = new TextDecoder();
     let buf = '';
+    let plain = '';
+    let sawFrame = false;
     for await (const raw of response.body as unknown as AsyncIterable<Uint8Array>) {
-      buf += decoder.decode(raw, { stream: true });
+      const text = decoder.decode(raw, { stream: true });
+      if (!sawFrame) plain += text;
+      buf += text;
       const lines = buf.split('\n');
       // split() always returns ≥1 element so pop() never returns undefined.
       buf = lines.pop()!;
       for (const line of lines) {
         if (!line.startsWith('data: ')) continue;
+        sawFrame = true;
         const data = line.slice(6).trim();
         if (data === '[DONE]') return;
         try {
-          yield JSON.parse(data) as StreamChunk;
-        } catch {
+          const chunk = JSON.parse(data) as StreamChunk;
+          const baseError = minimaxBaseRespError(chunk, model.provider);
+          if (baseError) throw baseError;
+          yield chunk;
+        } catch (err) {
+          if (err instanceof Error && 'status' in err) throw err;
           // Skip malformed SSE frames.
         }
       }
@@ -129,12 +154,29 @@ export class CustomAdapter implements ProviderAdapter {
     if (buf.startsWith('data: ')) {
       const data = buf.slice(6).trim();
       if (data && data !== '[DONE]') {
-        try { yield JSON.parse(data) as StreamChunk; } catch { /* skip */ }
+        try {
+          const chunk = JSON.parse(data) as StreamChunk;
+          const baseError = minimaxBaseRespError(chunk, model.provider);
+          if (baseError) throw baseError;
+          yield chunk;
+        } catch (err) {
+          if (err instanceof Error && 'status' in err) throw err;
+        }
+      }
+    }
+    if (!sawFrame) {
+      try {
+        const body = JSON.parse(plain) as unknown;
+        const baseError = minimaxBaseRespError(body, model.provider);
+        if (baseError) throw baseError;
+        if (body && typeof body === 'object' && Array.isArray((body as { choices?: unknown }).choices)) yield body as StreamChunk;
+      } catch (err) {
+        if (err instanceof Error && 'status' in err) throw err;
       }
     }
   }
 
-  async messages(request: MessagesRequest, model: ModelConfig): Promise<MessagesResponse> {
+  async messages(request: MessagesRequest, model: ModelConfig, opts?: CallOptions): Promise<MessagesResponse> {
     // ponytail: messages() uses the SDK — it converts Anthropic→OpenAI format anyway,
     // so SDK normalization is harmless here; reasoning_content issue is OpenAI-format only.
     if (!model.endpoint) {
@@ -148,14 +190,24 @@ export class CustomAdapter implements ProviderAdapter {
       : messages;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const { stream: _stream, ...rest } = request as any;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response: any = await client.chat.completions.create({
-      ...rest,
-      messages: openAIMessages,
-      model: upstreamModel,
-      stream: false,
+    // Same compat seam as chatCompletion (reasoning restore / fallback / one retry, ROUT-1057), which this path bypasses.
+    const { request: body, thinkingDisabled } = normalizeForModelDetailed({ ...rest, messages: openAIMessages, model: upstreamModel, stream: false }, model);
+    const pb = getCompatProfile(model.provider, model.endpoint)?.reasoningPassback;
+    if (thinkingDisabled) opts?.onCompat?.({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: model.id });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    } as any);
+    let response: any;
+    try {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+      response = await client.chat.completions.create(body as any);
+    } catch (err) {
+      if (!pb?.disableWith || thinkingDisabled || !isReasoningRejected(err)) throw err;
+      opts?.onCompat?.({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: model.id });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+      response = await client.chat.completions.create(disableThinking(body as unknown as Record<string, unknown>, pb) as any);
+    }
+    const baseError = minimaxBaseRespError(response, model.provider);
+    if (baseError) throw baseError;
+    if (pb?.field) captureResponse(response, pb.field);
     return openAIToAnthropicResponse(response, upstreamModel);
   }
 }

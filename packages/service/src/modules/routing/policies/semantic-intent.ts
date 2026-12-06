@@ -1,9 +1,16 @@
-import type { SemanticIntentConfig } from '@routerly/shared';
+import type { ModelConfig, SemanticIntentConfig } from '@routerly/shared';
 import { classifyIntent } from '../intent/classifier.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { catalogFetcher } from '../../catalog/fetcher.js';
+import { evaluatePrivacy } from '../privacy.js';
 import type { PolicyFn } from './types.js';
+import { lastUserText } from '../request-content.js';
+import { getResilienceStore } from '../../resilience/index.js';
+import { timedBlock } from '../../resilience/routing.js';
+import { emitResilienceBlocked } from '../../resilience/trace.js';
+import { classifyUpstreamError } from '../../resilience/classifier.js';
+import { handleProviderResult, upstreamResponseFromError } from '../../reverse-proxy/execute.js';
 
 /** Lookup input cost (per 1M tokens) for an embedding model from the live catalog. */
 async function getEmbeddingInputCost(provider: string, modelId: string): Promise<number> {
@@ -42,6 +49,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   routerId,
   token,
   traceId,
+  privacy,
 }) => {
   const cfg = config as SemanticIntentConfig | undefined;
 
@@ -61,16 +69,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   }
 
   // ── Extract user message text ──────────────────────────────────────────────
-  const messages = request.messages ?? [];
-  // Use the last user message for classification; fall back to a concatenation.
-  const userText = [...messages]
-    .reverse()
-    .find(m => m.role === 'user' && typeof m.content === 'string')
-    ?.content as string | undefined
-    ?? messages
-      .filter(m => typeof m.content === 'string')
-      .map(m => m.content as string)
-      .join(' ');
+  const userText = lastUserText(request);
 
   if (!userText || userText.trim().length === 0) {
     // Nothing to classify — pass all candidates through.
@@ -90,6 +89,8 @@ export const semanticIntentPolicy: PolicyFn = async ({
   // Look them up from models.json so classifyIntent doesn't get a 401.
   let resolvedCfg: SemanticIntentConfig = cfg;
   let registeredInputCost = 0;
+  // The registered embedding model, for the resilience record of the call (ROUT-1086).
+  let embeddingEntry: ModelConfig | undefined;
   {
     // routing-adjacent: embedding model must be on an enabled connection
     const allModels = await listEffectiveModels();
@@ -98,12 +99,29 @@ export const semanticIntentPolicy: PolicyFn = async ({
       log?.warn({ embeddingModel: cfg.embedding_model }, 'semantic-intent policy: embedding model not in registry, passing all candidates through');
       return { routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })) };
     }
+    // The text must not leave for an embedding model the requirements exclude: same outcome as a failed
+    // classification (candidates unscored), without the call.
+    if (privacy) {
+      const { eligible, reasons } = evaluatePrivacy(modelEntry.effectivePrivacy, privacy);
+      if (!eligible) {
+        log?.info({ embeddingModel: cfg.embedding_model, reasons }, 'semantic-intent policy: embedding model excluded by privacy requirements, passing all candidates through');
+        emit?.({ panel: 'router-response', message: 'privacy:blocked', details: { modelId: modelEntry.id, callType: 'routing', reasons } });
+        return { routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })) };
+      }
+    }
     // The registry id is namespaced (`openai/text-embedding-3-small`); the provider wants the upstream name.
     // upstreamModelId defaults to the registry id when unset, so strip the prefix in that case too.
     const rawUpstream = modelEntry.upstreamModelId ?? modelEntry.id;
     const upstreamModel = rawUpstream === modelEntry.id && rawUpstream.includes('/')
       ? rawUpstream.split('/').slice(1).join('/')
       : rawUpstream;
+    // Resilience (ROUT-1086): an embedding model in cooldown or lockout is not called; the candidates pass unscored.
+    const block = timedBlock(getResilienceStore(), modelEntry);
+    if (block) {
+      emitResilienceBlocked(emit, modelEntry.id, 'routing', block);
+      return { routing: candidates.map(c => ({ model: c.model.id, point: 1.0 })) };
+    }
+    embeddingEntry = modelEntry;
     registeredInputCost = modelEntry.cost?.inputPerMillion ?? 0;
     resolvedCfg = {
       ...cfg,
@@ -119,6 +137,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
     const t0 = Date.now();
     classifyResult = await classifyIntent(userText, resolvedCfg);
     const latencyMs = Date.now() - t0;
+    if (embeddingEntry) handleProviderResult(embeddingEntry, true, undefined, routerId ?? '', log);
 
     // Track the embedding API call as a routing-type usage record so it appears
     // in the dashboard alongside llm-policy routing calls.
@@ -143,12 +162,15 @@ export const semanticIntentPolicy: PolicyFn = async ({
         outcome: 'success',
         callType: 'routing',
         requestType: 'embedding',
-        ...(token?.id ? { tokenId: token.id } : {}),
+        token,
         ...(traceId !== undefined ? { traceId } : {}),
       }).catch(() => {});
     }
   } catch (err) {
-    // Embedding call failed — degrade gracefully, pass all candidates.
+    // Embedding call failed — degrade gracefully, pass all candidates. The fault feeds the resilience store (ROUT-1086).
+    if (embeddingEntry) {
+      handleProviderResult(embeddingEntry, false, classifyUpstreamError(err, upstreamResponseFromError(err)), routerId ?? '', log);
+    }
     log?.warn({ err: err instanceof Error ? err.message : String(err) }, 'semantic-intent policy: embedding error, passing all candidates through');
     emit?.({
       panel: 'router-response',

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
-vi.mock('./stdio.js', () => ({ startStdioServer: vi.fn(async () => {}) }))
+vi.mock('./gateway/migrate.js', () => ({ migrateMcpGateway: vi.fn() }))
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
@@ -18,10 +18,8 @@ import {
 } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { mcpModule } from './index.js'
-import { startStdioServer } from './stdio.js'
 import { PRODUCT_VERSION } from '../../core/version.js'
 
-const mockStartStdioServer = vi.mocked(startStdioServer)
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
 
@@ -36,8 +34,6 @@ function present(rt: ReturnType<typeof runtime>, ...tokens: Token<unknown>[]) {
 }
 
 afterEach(() => {
-  delete process.env['ROUTERLY_MCP_STDIO']
-  mockStartStdioServer.mockClear()
   mockReadConfig.mockReset()
   mockWriteConfig.mockReset()
 })
@@ -92,26 +88,22 @@ describe('mcp module', () => {
         'get_usage_summary',
         'get_budget_status',
         'get_metrics_snapshot',
+        'get_model_health',
         'list_routers',
+        'get_router',
+        'get_router_config',
+        'list_profiles',
+        'get_profile',
         'create_router_token',
         'toggle_model',
+        'reorder_router_models',
+        'set_router_quota_last_resort',
+        'list_connections',
+        'set_connection_quota_cost',
+        'get_quota_consumption',
+        'set_router_quota_consumption_alert',
       ].sort(),
     )
-  })
-
-  it('does not open the stdio transport when ROUTERLY_MCP_STDIO is unset', async () => {
-    const rt = runtime()
-    await mcpModule.register(rt)
-    await mcpModule.start?.(rt)
-    expect(mockStartStdioServer).not.toHaveBeenCalled()
-  })
-
-  it('opens the stdio transport when ROUTERLY_MCP_STDIO is 1', async () => {
-    process.env['ROUTERLY_MCP_STDIO'] = '1'
-    const rt = runtime()
-    await mcpModule.register(rt)
-    await mcpModule.start?.(rt)
-    expect(mockStartStdioServer).toHaveBeenCalledOnce()
   })
 
   it('migrate() strips the retired mcp permissions from stored custom roles', async () => {

@@ -11,6 +11,7 @@ vi.mock('node:fs/promises', () => ({
   rename: vi.fn().mockResolvedValue(undefined),
   unlink: vi.fn().mockResolvedValue(undefined),
   access: vi.fn(),
+  chmod: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../lib/paths.js', () => ({
@@ -21,6 +22,8 @@ vi.mock('../../lib/paths.js', () => ({
     usageLegacyJson: '/test/data/usage.json',
   },
 }));
+
+vi.mock('./usageNdjson.js', () => ({ rewriteUsageRecords: vi.fn() }));
 
 import {
   migrateProjectConfigs,
@@ -33,11 +36,13 @@ import {
   migrateOrchestratorCandidateOrder,
   migratePassthroughPseudoModel,
   migrateUserRouterIds,
+  migrateMemberOrigin,
 } from './migrate.js';
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
-import { readFile, writeFile, rename, unlink, access } from 'node:fs/promises';
+import { rewriteUsageRecords } from './usageNdjson.js';
+import { readFile, writeFile, rename, unlink, access, chmod } from 'node:fs/promises';
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
@@ -751,37 +756,46 @@ describe('migrateRolePermissions', () => {
 // ─── migrateUsageRouterId (RTR-01: projectId → routerId) ──────────────────────
 
 describe('migrateUsageRouterId', () => {
-  it('renames projectId to routerId on every record, writes back', async () => {
-    mockReadConfig.mockResolvedValue([
+  // The rewrite itself is tested on a real file in usageNdjson.test.ts; here the
+  // migration's select/edit are applied to fixture records the way the rewrite does.
+  function runOver(records: any[]) {
+    const kept: any[] = [];
+    vi.mocked(rewriteUsageRecords).mockImplementation(async (select, edit) => {
+      let changed = 0;
+      for (const r of records) {
+        if (!select(r)) { kept.push(r); continue; }
+        const next = edit(r);
+        if (next) kept.push(next);
+        changed++;
+      }
+      return changed;
+    });
+    return kept;
+  }
+
+  it('renames projectId to routerId on every record it selects', async () => {
+    const kept = runOver([
       { projectId: 'p1', modelId: 'm1', tokensIn: 10 },
       { projectId: 'p2', modelId: 'm2', tokensIn: 20 },
-    ] as any);
+    ]);
 
     const count = await migrateUsageRouterId();
 
     expect(count).toBe(2);
-    const saved = (mockWriteConfig.mock.calls[0]![1] as any[]);
-    expect(saved[0]).toEqual({ modelId: 'm1', tokensIn: 10, routerId: 'p1' });
-    expect(saved[0].projectId).toBeUndefined();
+    expect(kept[0]).toEqual({ modelId: 'm1', tokensIn: 10, routerId: 'p1' });
+    expect(kept[0].projectId).toBeUndefined();
   });
 
-  it('EC1: first record already has no projectId → no-op, no write', async () => {
-    mockReadConfig.mockResolvedValue([
-      { routerId: 'r1', modelId: 'm1', tokensIn: 10 },
-    ] as any);
+  it('EC1: no record carries projectId → nothing selected, count 0', async () => {
+    runOver([{ routerId: 'r1', modelId: 'm1', tokensIn: 10 }]);
 
-    const count = await migrateUsageRouterId();
-
-    expect(count).toBe(0);
-    expect(mockWriteConfig).not.toHaveBeenCalled();
+    expect(await migrateUsageRouterId()).toBe(0);
   });
 
-  it('EC2: empty usage array → no-op, no write', async () => {
-    mockReadConfig.mockResolvedValue([] as any);
+  it('EC2: empty usage → count 0, no file touched beyond the rewrite call', async () => {
+    runOver([]);
 
-    const count = await migrateUsageRouterId();
-
-    expect(count).toBe(0);
+    expect(await migrateUsageRouterId()).toBe(0);
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });
@@ -920,6 +934,15 @@ describe('migrateUsageToNdjson', () => {
     await migrateUsageToNdjson();
 
     expect(mockWriteFile).toHaveBeenCalledWith(expect.stringContaining('.migrate-tmp'), '', expect.objectContaining({ mode: 0o600 }));
+  });
+
+  it('restricts the retired usage.json.migrated to mode 600', async () => {
+    mockAccess.mockRejectedValue(enoent());
+    mockReadFile.mockResolvedValueOnce('[]').mockResolvedValue('');
+
+    await migrateUsageToNdjson();
+
+    expect(vi.mocked(chmod)).toHaveBeenCalledWith('/test/data/usage.json.migrated', 0o600);
   });
 
   it('returns 0 when there is no legacy usage.json (fresh install)', async () => {
@@ -1166,6 +1189,22 @@ describe('migrateUserRouterIds', () => {
     const count = await migrateUserRouterIds();
 
     expect(count).toBe(0);
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+  });
+});
+
+describe('migrateMemberOrigin (ROUT-781)', () => {
+  it('marks first admin as creator, the rest as assigned, and is idempotent', async () => {
+    mockReadConfig.mockResolvedValue([
+      { id: 'r1', members: [{ userId: 'a', role: 'admin' }, { userId: 'b', role: 'admin' }] },
+      { id: 'r2', members: [{ userId: 'a', role: 'viewer', origin: 'assigned' }] },
+    ] as any);
+    expect(await migrateMemberOrigin()).toBe(1);
+    const saved = mockWriteConfig.mock.calls[0]![1] as any[];
+    expect(saved[0].members.map((m: any) => m.origin)).toEqual(['creator', 'assigned']);
+    mockWriteConfig.mockClear();
+    mockReadConfig.mockResolvedValue(saved as any);
+    expect(await migrateMemberOrigin()).toBe(0);
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });

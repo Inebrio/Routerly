@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { retryAfterHeaders } from '../../lib/protocol-errors.js';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -7,6 +8,7 @@ import type {
   StreamChunk,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { developerAsSystem } from './passthrough.js';
 import { decryptCredential } from '../../lib/crypto-cred.js';
 
@@ -207,6 +209,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
     convId: string,
     request: ChatCompletionRequest,
     model: ModelConfig,
+    signal?: AbortSignal,
   ): Promise<Response> {
     const upstreamModel = this.getUpstreamModelId(model);
     const messages = developerAsSystem(request.messages);
@@ -229,17 +232,21 @@ export class AnthropicWebAdapter implements ProviderAdapter {
           'Accept': 'text/event-stream',
         }),
         body: JSON.stringify(body),
+        ...(signal ? { signal } : {}),
       },
     );
 
     if (!response.ok) {
       const retryAfter = response.headers.get('Retry-After');
       const detail = await response.text().catch(() => '');
-      throw new Error(
+      const message =
         `anthropic-web: completion request failed — HTTP ${response.status} ${response.statusText}` +
         `${retryAfter ? ` (retry after ${retryAfter}s)` : ''}` +
-        `${detail ? ` — ${detail}` : ''}`,
-      );
+        `${detail ? ` — ${detail}` : ''}`;
+      // status/headers/error: the same shape the provider SDKs throw, so the lane can relay a 429 with its Retry-After.
+      let error: unknown = { error: { message } };
+      try { const j = JSON.parse(detail); if (j && typeof j === 'object') error = j; } catch { /* non-JSON body: keep the message */ }
+      throw Object.assign(new Error(message), { status: response.status, headers: retryAfterHeaders(response.headers), error });
     }
     return response;
   }
@@ -247,6 +254,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const sessionKey = this.getSessionKey(model);
     const base = this.baseUrl(model);
@@ -258,7 +266,7 @@ export class AnthropicWebAdapter implements ProviderAdapter {
     let finalModel = this.getUpstreamModelId(model);
 
     try {
-      const response = await this.sendCompletion(sessionKey, base, orgId, convId, request, model);
+      const response = await this.sendCompletion(sessionKey, base, orgId, convId, request, model, opts?.signal);
       if (!response.body) throw new Error('anthropic-web: empty response body');
 
       for await (const chunk of this.parseSSE(response.body)) {
@@ -285,7 +293,6 @@ export class AnthropicWebAdapter implements ProviderAdapter {
           finish_reason: 'stop',
         },
       ],
-      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     };
   }
 

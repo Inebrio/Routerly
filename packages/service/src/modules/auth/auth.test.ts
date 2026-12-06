@@ -4,16 +4,20 @@ import Fastify from 'fastify'
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }))
 
 import authPlugin, { extractRouterToken } from './auth.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
+import { resetLastTouch } from '../config/touch-last-used.js'
 import type { RouterConfig } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
 
-afterEach(() => { vi.clearAllMocks() })
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never)
+afterEach(() => { vi.clearAllMocks(); resetLastTouch() })
 
 const testRouter: RouterConfig = {
   id: 'proj-1',
@@ -32,7 +36,7 @@ async function buildApp() {
   const handler = async (req: any) => ({
     router: req.router.id,
     token: req.token.token,
-    ...(req.experiment ? { experiment: req.experiment } : {}),
+    experiment: req.token.experiment,
   })
   app.get('/v1/chat/completions', handler)
   app.post('/v1/chat/completions', handler)
@@ -106,6 +110,16 @@ describe('authPlugin', () => {
     const res = await app.inject({ method: 'POST', url: '/v1/messages', payload: {} })
     expect(res.statusCode).toBe(401)
     expect(res.json()).toMatchObject({ type: 'error', error: { type: 'authentication_error' } })
+    await app.close()
+  })
+
+  it('returns Anthropic-shaped 401 on /v1/models only with the anthropic-version header (ROUT-693)', async () => {
+    const app = await buildApp()
+    const anthropic = await app.inject({ method: 'GET', url: '/v1/models', headers: { 'anthropic-version': '2023-06-01' } })
+    expect(anthropic.statusCode).toBe(401)
+    expect(anthropic.json()).toMatchObject({ type: 'error', error: { type: 'authentication_error' } })
+    const openai = await app.inject({ method: 'GET', url: '/v1/models' })
+    expect(openai.json().error).toMatchObject({ type: 'invalid_request_error', code: 'invalid_api_key' })
     await app.close()
   })
 

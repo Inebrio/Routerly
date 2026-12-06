@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { McpClientGuide } from './McpClientGuide';
+import { getClients } from '../api';
 
 vi.mock('../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
+vi.mock('../api', () => ({ getClients: vi.fn() }));
 
 // ponytail: stub SearchableSelect as a plain <select> so selectOptions fires onChange
 vi.mock('./SearchableSelect', () => ({
@@ -19,13 +21,16 @@ vi.mock('./SearchableSelect', () => ({
   ),
 }));
 
+beforeEach(() => {
+  vi.mocked(getClients).mockResolvedValue({ enabled: true, clients: [{ baseUrl: 'https://gw.example.com/' }], advertisedAddresses: [] } as never);
+});
 afterEach(() => vi.clearAllMocks());
 
 describe('McpClientGuide', () => {
-  it('starts on the first MCP client, with the token already in the snippet', () => {
+  it('starts on the first MCP client, with the token and the configured address in the snippet', async () => {
     render(<McpClientGuide token="sk-rt-mcp-live" />);
 
-    expect(screen.getByText(/claude mcp add --transport http routerly/)).toBeTruthy();
+    expect(await screen.findByText(/claude mcp add --transport http routerly https:\/\/gw\.example\.com\/mcp/)).toBeTruthy();
     expect(screen.getByText(/Bearer sk-rt-mcp-live/)).toBeTruthy();
     expect(screen.getByText(/~\/\.claude\.json/)).toBeTruthy();
   });
@@ -38,7 +43,7 @@ describe('McpClientGuide', () => {
       o => o.value
     );
     expect(options).toEqual([
-      'claude-code', 'claude-desktop', 'codex', 'opencode', 'openclaw', 'cursor', 'cline', 'zed',
+      'claude-code', 'claude-desktop', 'codex', 'chatgpt-desktop', 'opencode', 'openclaw', 'cursor', 'cline', 'zed',
     ]);
   });
 
@@ -47,8 +52,25 @@ describe('McpClientGuide', () => {
 
     await userEvent.selectOptions(screen.getByLabelText('MCP client'), 'zed');
 
-    expect(screen.getByText(/context_servers/)).toBeTruthy();
+    expect(await screen.findByText(/context_servers/)).toBeTruthy();
     expect(screen.getByText(/alongside any other context server/)).toBeTruthy();
     expect(screen.queryByText(/claude mcp add/)).toBeNull();
+  });
+
+  it('chatgpt-desktop: the config.toml block with the static header, and the file it goes into', async () => {
+    render(<McpClientGuide token="sk-rt-mcp-live" />);
+
+    await userEvent.selectOptions(screen.getByLabelText('MCP client'), 'chatgpt-desktop');
+
+    expect(await screen.findByText(/\[mcp_servers\.routerly\]/)).toBeTruthy();
+    expect(screen.getByText(/Bearer sk-rt-mcp-live/)).toBeTruthy();
+    expect(screen.getByText(/~\/\.codex\/config\.toml/)).toBeTruthy();
+  });
+
+  it('falls back to the browser origin only when the clients route does not answer', async () => {
+    vi.mocked(getClients).mockRejectedValue(new Error('404'));
+    render(<McpClientGuide token="sk-rt-mcp-live" />);
+
+    expect(await screen.findByText(new RegExp(`${window.location.origin}/mcp`))).toBeTruthy();
   });
 });

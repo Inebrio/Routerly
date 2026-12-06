@@ -1,17 +1,23 @@
 import type { FastifyRequest, FastifyReply, FastifyBaseLogger } from 'fastify'
+import type { ToolLoopState } from '../routing/routingMemoryStore.js'
 import type {
   ChatCompletionRequest,
+  CompactorCallStat,
+  Message,
   ModelConfig,
   OptimizerCallStat,
   RouterConfig,
-  RouterToken,
   RoutingCandidate,
   UsageInfo,
 } from '@routerly/shared'
 import type { EffectivePii } from '../pii/piiScrubber.js'
-import type { TraceEntry } from '@routerly/shared'
+import type { PlaceholderMap } from '../pii/reversible.js'
+import type { FallbackStrategyType, TraceEntry } from '@routerly/shared'
 import type { UpstreamResponse } from '../resilience/classifier.js'
 import type { CallDecision } from '../routing/call-config.js'
+import type { ExhaustionLog } from './exhaustion.js'
+import type { RequestToken } from '../auth/request-token.js'
+import type { PendingSentPrefix } from '../optimizers/cache-prefix.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -38,7 +44,8 @@ export interface ProxyContext {
   // auth (decorated by the existing auth plugin, unchanged)
   router: RouterConfig
   routerId: string
-  token?: RouterToken
+  /** Token the request authenticated with, with its experiment attribution when it has one (ROUT-1121). */
+  token?: RequestToken
 
   // trace
   traceId: string
@@ -52,6 +59,10 @@ export interface ProxyContext {
   emit?: (entry: TraceEntry) => void
   /** Mirror of `router.traceContent`, read once by trace.ingress. */
   captureContent?: boolean
+  /** Mirror of the bound routing profile's `traceContent`: routing/judge text only. */
+  captureRoutingContent?: boolean
+  /** Playground: content is emitted on the live side channel only, never stored. */
+  captureLive?: boolean
   /** Phase currently being walked, stamped by runProxy so emitters need not repeat it. */
   phase?: string
   conversationId?: string
@@ -73,14 +84,28 @@ export interface ProxyContext {
    * plain Router.
    */
   orchestratorId?: string
+  /** Internal: this routing pass found no destination satisfying the privacy requirements (never reaches a client or trace). */
+  privacyBlocked?: boolean
   /** Set by routing.prepare when a passthrough exception rule picked the target; read into usage records. */
   routedBy?: 'exception'
 
   // routing / attempt loop
   candidates?: RoutingCandidate[]
+  /** Fallback strategy of the routing profile that scored `candidates`; absent = next-best. */
+  fallbackStrategy?: FallbackStrategyType
   attempt?: { model: ModelConfig; candidate: RoutingCandidate }
+  /** Set by `compactor.apply` (upstream.prepare) with the reason: the lane skips this attempt without calling the provider. Cleared by the lane. */
+  skipAttempt?: string | undefined
+  /** Pristine `messages` of the request, cloned by `compactor.apply` before its first rewrite and restored before every later attempt. */
+  compactorSnapshot?: { messages: Message[] }
+  /** What `compactor.apply` did to the current attempt (the last attempt's wins); threaded into the usage record. Unset when it did not compact. */
+  compactor?: CompactorCallStat | undefined
   /** Call-configuration decision (tier) for this request; absent when no enabled config applies. */
   callDecision?: CallDecision
+  /** Tool-loop state (keepModelInToolLoop), computed at ingress on the request as received, before any processor rewrites it (ROUT-1074). */
+  toolLoop?: ToolLoopState
+  /** The model this round was pinned to (a continuation of a remembered turn), set by routing.prepare. */
+  toolLoopPinned?: string
   // Task 7 (resilience): the upstream.execute processor stashes a failed candidate's raw error
   // here (never for BudgetExceededError — that's a local skip, not an upstream fault) so the
   // routing.execute attempt loop can classify + record it at the connection-level resilience key
@@ -91,6 +116,9 @@ export interface ProxyContext {
   // middleware state (built in request.preprocess by Plan 5)
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
+  /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
+  /** Undefined in an orchestrator candidate's response pass: pii.restore runs once, outside (ROUT-944). */
+  piiMap?: PlaceholderMap | undefined
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 
@@ -98,8 +126,22 @@ export interface ProxyContext {
   result?: ProxyResult
   usage?: UsageInfo
   error?: unknown
-  blockedBy?: string          // guardrail rule id that HARD-BLOCKED; consumed by usage.finalize (Plan 5)
+  blockedBy?: string          // guardrail rule id that HARD-BLOCKED, or 'budget' for a limit 429; consumed by usage.finalize (Plan 5)
+  /** Orchestrator candidate that set `blockedBy` (ROUT-943): usage.finalize records the block on it, not on the orchestrator. */
+  blockedRouter?: RouterConfig
+  /**
+   * Set by trace.ingress on an orchestrator with content capture when a candidate has reversible PII (ROUT-943): the
+   * untagged entries (the orchestrator's own) carry no content. The candidate views expose false (their text is what they send).
+   */
+  withholdOriginals?: boolean
+  /** Failures of every candidate this request tried, and the cooldowns that removed some (ROUT-1002); shared with orchestrator candidate views. */
+  exhaustion?: ExhaustionLog
+  noModelsError?: string      // router had no available model (503 / last upstream error); usage.finalize records an 'error' row (ROUT-794)
   guardrailTriggered?: string // log-only guardrail rule id; threaded into LLMCallContext by upstream.execute; internal usage attribution only
   piiRedacted?: string[]      // input-scrub redaction list; threaded into LLMCallContext for usage attribution
   optimizerStats?: OptimizerCallStat[] // what each optimizer step removed from this prompt; threaded into the usage record (T63)
+  /** Per router level, what to remember of the messages sent once the provider answers (ROUT-1068). */
+  sentPrefix?: Record<string, PendingSentPrefix>
+  /** While optimizers work on the new messages only: the originals of the ones already sent (ROUT-1068). */
+  optimizerHistory?: Message[]
 }

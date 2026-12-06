@@ -1,4 +1,11 @@
-import type { McpAuthContext, McpToken, Permission, RouterConfig } from '@routerly/shared'
+import type { McpAuthContext, McpManagementApi, AccessToken, Permission, RouterConfig } from '@routerly/shared'
+import type { McpDispatch } from '../modules/mcp/management-client.js'
+
+/** For the tools that read the files directly: reaching the management API is a test failure. */
+export const noApi: McpManagementApi = {
+  request: async () => { throw new Error('the management API is not available in this test') },
+}
+export const noDispatch: McpDispatch = async () => { throw new Error('the management API is not available in this test') }
 
 export const TEST_MCP_ROUTER = {
   id: 'proj-1',
@@ -6,9 +13,10 @@ export const TEST_MCP_ROUTER = {
   models: [{ modelId: 'openai/gpt-4o' }],
 } as RouterConfig
 
-export const TEST_MCP_TOKEN: McpToken = {
+export const TEST_MCP_TOKEN: AccessToken = {
   id: 'mcp-tok-1',
   name: 'laptop',
+  audience: 'mcp',
   tokenHash: 'a'.repeat(64),
   tokenSnippet: 'sk-rt-mcp-abc',
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -21,7 +29,7 @@ export const TEST_MCP_TOKEN: McpToken = {
  * routers, none at all).
  */
 export function mcpAuthContext(overrides: Partial<McpAuthContext> = {}): McpAuthContext {
-  return {
+  const context: McpAuthContext = {
     user: { id: 'user-1', email: 'dev@routerly.ai', roleId: 'admin' },
     permissions: [
       'model:read',
@@ -29,9 +37,12 @@ export function mcpAuthContext(overrides: Partial<McpAuthContext> = {}): McpAuth
       'router:write',
       'report:read',
       'token:write',
+      'profiles:read',
     ] as Permission[],
     routers: [TEST_MCP_ROUTER],
     token: TEST_MCP_TOKEN,
     ...overrides,
   }
+  // Scoped to those permissions unless the test brings its own token: write tools need a scope.
+  return overrides.token ? context : { ...context, token: { ...TEST_MCP_TOKEN, permissions: context.permissions } }
 }

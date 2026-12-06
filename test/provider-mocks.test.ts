@@ -7,6 +7,10 @@ import { OpenAIWebAdapter } from '../packages/service/src/modules/provider/opena
 import { AzureOpenAIAdapter } from '../packages/service/src/modules/provider/azure-openai.js';
 import { BedrockAdapter } from '../packages/service/src/modules/provider/bedrock.js';
 import { VertexAdapter } from '../packages/service/src/modules/provider/vertex.js';
+import { OllamaAdapter } from '../packages/service/src/modules/provider/ollama.js';
+import { OllamaEmbeddingProvider } from '../packages/service/src/modules/embeddings/ollama.js';
+import { recordProviderQuota, clearProviderQuota } from '../packages/service/src/modules/budget/provider-quota.js';
+import { snapshotLimits } from '../packages/service/src/modules/budget/budget.js';
 import type { ProviderAdapter } from '../packages/service/src/modules/provider/types.js';
 
 const TEXT = 'Hello from the provider mock';
@@ -123,5 +127,165 @@ describe('adapters honour the connection endpoint only when set', () => {
     const paths = mocks.requests.map(r => r.path);
     expect(paths).toContain('/model/anthropic.claude-mock-v1%3A0/converse');
     expect(paths).toContain('/v1beta1/projects/p/locations/europe-west1/endpoints/openapi/chat/completions');
+  });
+});
+
+describe('provider mock: moderation refusals (ROUT-630)', () => {
+  const { adapter, model } = cases[2]!; // azure-openai; vertex shares the same handler
+
+  it('mock-refuse is a 400 content_filter error', async () => {
+    await expect(adapter.chatCompletion(req, model('mock-refuse'))).rejects.toThrow(/content_filter|content management policy/i);
+  });
+
+  it('mock-refusal answers 200 with finish_reason content_filter and no content', async () => {
+    const r = await adapter.chatCompletion(req, model('mock-refusal'));
+    expect(r.choices[0]!.finish_reason).toBe('content_filter');
+    expect(r.choices[0]!.message.content ?? '').toBe('');
+  });
+
+  it('mock-refusal-late streams one content chunk, then the content_filter stop', async () => {
+    const finishes: Array<string | null | undefined> = [];
+    let text = '';
+    for await (const c of adapter.streamCompletion(req, model('mock-refusal-late'))) {
+      text += (c.choices[0]?.delta?.content as string | undefined) ?? '';
+      finishes.push(c.choices[0]?.finish_reason);
+    }
+    expect(text).toBe('Hello');
+    expect(finishes).toContain('content_filter');
+  });
+
+  it('mock-refusal streams no content before the content_filter stop', async () => {
+    let text = '';
+    const finishes: Array<string | null | undefined> = [];
+    for await (const c of adapter.streamCompletion(req, model('mock-refusal'))) {
+      text += (c.choices[0]?.delta?.content as string | undefined) ?? '';
+      finishes.push(c.choices[0]?.finish_reason);
+    }
+    expect(text).toBe('');
+    expect(finishes).toContain('content_filter');
+  });
+});
+
+describe('provider mock: quota headers feed the provider source of a connection limit', () => {
+  afterAll(() => clearProviderQuota());
+  it('mock-quota: limit with providerWindow reports source provider, then estimated without data', async () => {
+    const m = cases[2]!.model('mock-quota');
+    const lim = { metric: 'calls' as const, windowType: 'session' as const, sessionHours: 5, value: 100, providerWindow: 'requests' };
+    const scope = { connectionId: 'conn-mock-quota' };
+    expect(snapshotLimits([lim], [], new Date(), scope)[0]!.source).toBe('estimated');
+    await cases[2]!.adapter.chatCompletion(req, m, { onResponseHeaders: h => recordProviderQuota(scope.connectionId, h) });
+    const [s] = snapshotLimits([lim], [], new Date(), scope);
+    expect(s).toMatchObject({ source: 'provider', current: 75, remaining: 25, quotaSource: 'header' });
+    expect(new Date(s!.resetsAt!).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
+  });
+});
+
+describe('provider mock: Ollama Cloud (ROUT-649)', () => {
+  const cloud = (apiKey?: string) => ({ ...base, id: 'ollama-cloud/gpt-oss:120b', name: 'x', provider: 'ollama-cloud', endpoint: `${mocks.url}/v1`, ...(apiKey ? { apiKey } : {}) }) as ModelConfig;
+  const adapter = new OllamaAdapter();
+
+  it('chat with the connection key answers 200 (non-stream and stream)', async () => {
+    const r = await adapter.chatCompletion(req, cloud('mock-ok'));
+    expect(r.choices[0]!.message.content).toBe(TEXT);
+    expect(await collect(adapter.streamCompletion(req, cloud('mock-ok')))).toBe(TEXT);
+    // The key reaches the upstream as Bearer, and the request log masks it (secrets never appear in logs).
+    const sent = mocks.requests.filter((r: any) => r.path === '/v1/chat/completions') as any[];
+    expect(sent.length).toBe(2);
+    expect(sent.every(r => String(r.headers.authorization).startsWith('Bearer '))).toBe(true);
+    expect(JSON.stringify(sent)).not.toContain('mock-ok');
+  });
+
+  it('without a key the mock answers 401 (the Authorization header is the connection key only)', async () => {
+    await expect(adapter.chatCompletion(req, cloud())).rejects.toMatchObject({ status: 401 });
+  });
+
+  it('embeddings send the key to /api/embed and fail 401 without one', async () => {
+    const embedder = new OllamaEmbeddingProvider(`${mocks.url}/v1`, 'mock-ok');
+    await expect(embedder.embed(['a'], 'embeddinggemma')).resolves.toMatchObject({ embeddings: [[0.1, 0.2, 0.3]] });
+    await expect(new OllamaEmbeddingProvider(`${mocks.url}/v1`).embed(['a'], 'embeddinggemma')).rejects.toThrow('(401)');
+  });
+});
+
+describe('provider mock: GitHub Copilot account models (ROUT-655)', () => {
+  it('lists the models only for an exchanged Copilot token', async () => {
+    const ok = await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer mock-cop-secret-1' } });
+    expect(((await ok.json()) as { data: { id: string }[] }).data.map((m) => m.id)).toContain('gpt-4.1');
+    expect((await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
+  });
+});
+
+// ROUT-948: the two protocols the verbatim and OAuth lanes forward to. Their end to end run (Routerly in front of
+// these routes) is packages/service/src/modules/reverse-proxy/orchestrator-verbatim-attribution.test.ts.
+describe.each([
+  { name: 'anthropic messages', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ 'x-api-key': c }), text: 'event: message_stop' },
+  { name: 'anthropic messages (OAuth)', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}` }), text: 'event: message_stop' },
+  { name: 'codex responses (openai-oauth)', path: '/backend-api/codex/responses', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}.mock.jwt` }), text: 'event: response.completed' },
+])('provider mock: $name', ({ path, headers, text }) => {
+  const call = (cred: string) => fetch(`${mocks.url}${path}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers(cred) },
+    body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: 'hi' }] }),
+  });
+
+  it('streams the canned reply to the end', async () => {
+    const res = await call('mock-ok');
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('Hello');
+    expect(body).toContain(text);
+  });
+
+  it.each([['mock-429', 429], ['mock-500', 500], ['mock-401', 401], ['sk-real-looking', 401]] as const)('%s answers %i', async (cred, status) => {
+    expect((await call(cred)).status).toBe(status);
+  });
+
+  it('interrupted stream (mock-cut) never reaches the end event', async () => {
+    const got = await call('mock-cut').then((r) => r.text()).catch(() => '<error>');
+    expect(got).not.toContain(text);
+  });
+});
+
+describe('provider mock: anthropic messages without streaming', () => {
+  it('answers a message with its usage', async () => {
+    const res = await fetch(`${mocks.url}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': 'mock-ok' }, body: '{"model":"m","messages":[]}' });
+    expect(await res.json()).toMatchObject({ type: 'message', content: [{ type: 'text', text: TEXT }], usage: { input_tokens: 7, output_tokens: 5 } });
+  });
+});
+
+describe('provider mock: simulated Anthropic prompt cache (mock-cache, ROUT-1076)', () => {
+  const body = (text: string, extra: object = {}) => ({
+    model: 'claude-x', system: [{ type: 'text', text: 'rules '.repeat(50), cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: [{ type: 'text', text, cache_control: { type: 'ephemeral' } }] }], ...extra,
+  });
+  const post = async (path: string, payload: object, key = 'mock-cache') =>
+    (await fetch(`${mocks.url}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key }, body: JSON.stringify(payload) }));
+  const report = async (since: number) => (await (await fetch(`${mocks.url}/__mock/cache?since=${since}`)).json()) as { count: number; violations: Array<{ kind: string }> };
+
+  it('writes, then reads, then forgets once the clock passes the lifetime', async () => {
+    const usage = async () => ((await (await post('/v1/messages', body('first question'))).json()) as { usage: Record<string, number> }).usage;
+    const first = await usage();
+    expect(first.cache_creation_input_tokens).toBeGreaterThan(0);
+    expect(first.cache_read_input_tokens).toBe(0);
+    const second = await usage();
+    expect([second.cache_read_input_tokens, second.cache_creation_input_tokens]).toEqual([first.cache_creation_input_tokens, 0]);
+    await post('/__mock/clock', { advanceMs: 5 * 60_000 + 1_000 });
+    expect((await usage()).cache_read_input_tokens).toBe(0);
+  });
+
+  it('offers a tool loop, streaming too, and reports a rewritten prefix and a model switch', async () => {
+    const { count } = await report(0);
+    const tools = [{ name: 'Glob', input_schema: { type: 'object' } }];
+    const answer = (await (await post('/v1/messages', body('look', { tools }))).json()) as { stop_reason: string; content: Array<{ type: string; name?: string }> };
+    expect(answer.stop_reason).toBe('tool_use');
+    expect(answer.content[0]).toMatchObject({ type: 'tool_use', name: 'Glob' });
+    const stream = await (await post('/v1/messages', body('look again', { tools, stream: true, model: 'claude-y' }))).text();
+    expect(stream).toContain('input_json_delta');
+    expect(stream).toContain('cache_creation_input_tokens');
+    expect((await report(count)).violations.map((v) => v.kind)).toEqual(['model-switch', 'prefix-rewritten']);
+  });
+
+  it('leaves the other credentials as they were', async () => {
+    const plain = (await (await post('/v1/messages', body('hi'), 'mock-ok')).json()) as { usage: object; content: unknown };
+    expect(plain.usage).toEqual({ input_tokens: 7, output_tokens: 5 });
+    expect(plain.content).toEqual([{ type: 'text', text: TEXT }]);
   });
 });

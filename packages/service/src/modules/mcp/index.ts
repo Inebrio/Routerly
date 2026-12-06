@@ -1,8 +1,8 @@
 import { defineModule, type RouterlyModule } from '../../core/index.js'
 import { MCP_TOOLS } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
+import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
-import { startStdioServer } from './stdio.js'
 import {
   listModelsTool,
   getModelInstanceTool,
@@ -10,9 +10,12 @@ import {
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
 } from './tools/read.js'
-import { createRouterTokenTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -22,9 +25,20 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   usageSummaryTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  getRouterConfigTool,
+  listProfilesTool,
+  getProfileTool,
+  listConnectionsTool,
+  getQuotaConsumptionTool,
   createRouterTokenTool,
   toggleModelTool,
+  reorderRouterModelsTool,
+  setRouterQuotaLastResortTool,
+  setConnectionQuotaCostTool,
+  setRouterQuotaConsumptionAlertTool,
 ]
 
 /**
@@ -34,7 +48,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
  * the registry (not a stub) and disappears when its module is disabled.
  */
 export const mcpModule: RouterlyModule = defineModule({
-  manifest: { id: 'mcp', version: '0.6.0', dependsOn: { config: '^0.6.0' } },
+  manifest: { id: 'mcp', version: '0.6.1', dependsOn: { config: '^0.6.1' } },
   /**
    * MCP used to be gated by two gateway-wide permissions. It is now personal (a
    * token grants exactly its owner's permissions), so those permissions no longer
@@ -52,6 +66,7 @@ export const mcpModule: RouterlyModule = defineModule({
       return { ...role, permissions }
     })
     if (changed) await writeConfig('roles', cleaned)
+    await migrateMcpGateway()
   },
   register({ container }) {
     container.register(MCP_TOOLS, createMcpToolRegistry())
@@ -64,13 +79,6 @@ export const mcpModule: RouterlyModule = defineModule({
       if (container.has(tool.requires)) {
         registry.contribute({ id: tool.name, value: tool })
       }
-    }
-
-    // Opt-in local stdio transport. Off by default so normal HTTP boot never
-    // attaches stdin listeners. connect() resolves once the transport starts,
-    // not when the session ends, so this await does not block boot.
-    if (process.env['ROUTERLY_MCP_STDIO'] === '1') {
-      await startStdioServer(registry, container)
     }
   },
 })

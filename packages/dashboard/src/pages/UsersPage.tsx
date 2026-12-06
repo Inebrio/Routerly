@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useRowLink } from '../hooks/useRowLink';
+import { RowAction } from '../components/RowAction';
+import { EmptyState } from '../components/EmptyState';
 import { Plus, Trash2, Users, Pencil, ShieldOff } from 'lucide-react';
-import { getUsers, createUser, deleteUser, reset2faForUser, type User } from '../api';
+import { getUsers, createUser, deleteUser, reset2faForUser, getRouters, getSsoProviders, type User } from '../api';
+import type { SsoProviderView } from '@routerly/shared';
+import { SsoAccountBadge, displayEmail } from '../components/SsoAccountBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useAuth } from '../AuthContext';
@@ -15,6 +19,8 @@ export function UsersPage() {
   const canRead  = can('user:read');
   const canWrite = can('user:write');
   const [users, setUsers]         = useState<User[]>([]);
+  const [routerNames, setRouterNames] = useState<Record<string, string>>({});
+  const [ssoProviders, setSsoProviders] = useState<SsoProviderView[] | null>(null);
   const [loadErr, setLoadErr]     = useState('');
   const [loading, setLoading]     = useState(true);
   const [showAdd, setShowAdd]     = useState(false);
@@ -22,9 +28,13 @@ export function UsersPage() {
   const [addErr, setAddErr]       = useState('');
   const [addSaving, setAddSaving] = useState(false);
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
-  const navigate = useNavigate();
+  const rowLink = useRowLink();
 
   useEffect(() => { if (canRead) load(); else setLoading(false); }, [canRead]);
+  // Users are assigned to routers by id; show the names (an SSO account usually has some). Without router:read the ids stay.
+  // The badge names the sign-in system; without settings:read the viewer sees the id.
+  useEffect(() => { getSsoProviders().then(setSsoProviders).catch(() => setSsoProviders(null)); }, []);
+  useEffect(() => { getRouters().then(r => setRouterNames(Object.fromEntries(r.map(x => [x.id, x.name])))).catch(() => { /* ids stay */ }); }, []);
 
   async function load() {
     setLoading(true);
@@ -90,39 +100,25 @@ export function UsersPage() {
       {loading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : users.length === 0 ? (
-        <div className="empty-state"><Users size={40} /><p>{t('users.emptyTitle')}</p></div>
+        <EmptyState icon={<Users size={40} />} title={t('users.emptyTitle')} />
       ) : (
         <div className="table-wrap">
           <table>
             <thead><tr><th>{t('users.columns.email')}</th><th>{t('users.columns.role')}</th><th>{t('users.columns.routers')}</th><th></th></tr></thead>
             <tbody>
               {users.map(u => (
-                <tr
-                  key={u.id}
-                  {...(canWrite ? {
-                    style: { cursor: 'pointer' },
-                    onClick: () => navigate(`/dashboard/settings/users/${u.id}`),
-                  } : {})}
-                >
-                  <td><strong style={{ color: 'var(--text-primary)' }}>{u.email}</strong></td>
+                <tr key={u.id} {...rowLink(canWrite ? `/dashboard/settings/users/${u.id}` : undefined)}>
+                  <td><strong style={{ color: 'var(--text-primary)' }}>{displayEmail(u.email, t)}</strong><SsoAccountBadge user={u} providers={ssoProviders} />{u.suspendedAt && <span className="badge badge-error" style={{ marginLeft: 8 }} title={t('users.suspendedHint')}>{t('users.suspendedBadge')}</span>}</td>
                   <td><span className={`badge ${u.roleId === 'admin' ? 'badge-success' : 'badge-ollama'}`}>{u.roleId}</span></td>
                   <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                    {u.routerIds.length === 0 ? t('users.allRouters') : u.routerIds.join(', ')}
+                    {u.routerIds.length === 0 ? t('users.allRouters') : u.routerIds.map(id => routerNames[id] ?? id).join(', ')}
                   </td>
-                  <td style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }} onClick={e => e.stopPropagation()}>
-                    {canWrite && u.totpEnabled && (
-                      <button className="btn-icon" title={t('users.resetTwoFaTitle')} onClick={() => handleReset2fa(u.id, u.email)}>
-                        <ShieldOff size={14} />
-                      </button>
-                    )}
+                  <td className="cell-actions" onClick={e => e.stopPropagation()}>
+                    {canWrite && u.totpEnabled && <RowAction onClick={() => handleReset2fa(u.id, u.email)} label={t('users.resetTwoFaTitle')} icon={<ShieldOff size={14} />} />}
                     {canWrite && (
                       <>
-                        <button className="btn-icon" onClick={() => navigate(`/dashboard/settings/users/${u.id}`)}>
-                          <Pencil size={14} />
-                        </button>
-                        <button className="btn-icon danger" onClick={() => handleDelete(u.id)}>
-                          <Trash2 size={15} />
-                        </button>
+                        <RowAction to={`/dashboard/settings/users/${u.id}`} label={t('users.actions.edit')} icon={<Pencil size={14} />} />
+                        <RowAction danger onClick={() => handleDelete(u.id)} label={t('users.actions.delete')} icon={<Trash2 size={14} />} />
                       </>
                     )}
                   </td>

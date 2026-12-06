@@ -9,19 +9,19 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ---
 
-## Getting Started
+## Getting started
 
 ![Playground empty state showing the Token field, chat area, and Debug panel](../assets/screenshot-playground.png)
 
-1. Open **Playground** from the sidebar
-2. Enter a **Router Token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to
+1. Open **Playground** from the sidebar, or from a router's page (**Playground** button: the router's models and presets are loaded)
+2. Enter a **Router token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to. The Playground never picks a token for you: it sends only the token you paste
 3. Type a message in the input box at the bottom and press **Send** (or `Enter`)
 
 ---
 
 ## Interface
 
-### Message History
+### Message history
 
 Messages are displayed in a conversational thread. Each message shows:
 - The role (`user` / `assistant`)
@@ -34,7 +34,15 @@ The conversation history is maintained for the duration of the browser session a
 
 Use the **Single** / **Compare** toggle (top right) to switch between a single-model chat and a side-by-side comparison view.
 
-### Model Display
+### Model selector
+
+Offers the chat targets of the token's router that receive traffic. With no choice (**Auto**), the request
+asks for `routerly/ada` on a router, so the router chooses; on a passthrough router it names the first
+target. Choosing a model makes it the request's model, and so the
+[price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model) of a router that inhibits
+costlier models. When no target receives traffic the page says so and **Send** is disabled.
+
+### Model display
 
 The model actually used is shown above each assistant response. If routing assigned a different model than expected, this is where you'll see it.
 
@@ -44,13 +52,13 @@ Responses stream in real time when the selected router's routing configuration s
 
 **Streaming disabled notice:** When the router has one or more guardrail rules that judge responses (Response flag enabled), streaming is automatically disabled because the entire response must be buffered before the block decision is made. You will see a banner at the top of the chat area explaining this, and the stream toggle will be disabled.
 
-### Image Attachments
+### Image attachments
 
-Click the **Attach Image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
+Click the **Attach image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
 
 ---
 
-## Guardrail Block Indicator
+## Guardrail block indicator
 
 When a judged guardrail rule (topic/moderation with Request or Response flag) triggers, the block message is displayed as a normal assistant message in the chat (not a red box). The message shown is the judge model's own explanation, in the same language as the user's latest message. If the judge fails or returns no explanation, a built-in default is used.
 
@@ -62,7 +70,7 @@ The **Debug** sidebar (right side of the screen) shows one card per conversation
 turn, newest first: the turn you just sent is open at the top, the earlier ones
 folded under it. Each card reads on two levels: the **summary** in the card
 itself, and the **trace log** it holds one click deeper. Same two levels the
-[Usage trace view](usage.md#trace-view) uses, on the same data. Clicking the turn
+[Usage trace view](usage.md) uses, on the same data. Clicking the turn
 header folds the whole card away.
 
 ![Playground Debug panel showing the turn summary card above the collapsed trace log](../assets/screenshot-playground-trace.png)
@@ -88,7 +96,9 @@ Built from the `trace:recap` entry the service writes when the request finishes.
 It carries the outcome (`ok`, `blocked`, `error`), the model and provider, the
 duration and cost, the token counts, and one section each for guardrails, PII,
 optimizers and router overhead -- each shown only when that part of the pipeline
-did something. A blocked turn is never empty: there is no completion, but the
+did something. The cost shows `—` (muted, with the reason on hover) when the model has no price, never `$0.000`; a model priced at `0` shows `$0.000`. Each message footer and the A/B totals use the same figure as this card, and show no cost estimate. Router overhead counts every call Routerly made on its own
+(routing and guardrail models, decision models) and shows `—` as cost when one
+of them has no known price. A blocked turn is never empty: there is no completion, but the
 card still reports which rule blocked it and what the judge calls cost.
 
 ### Trace log
@@ -103,7 +113,7 @@ This is where you see the individual guardrail rules with their scores and
 thresholds, the PII scan on both sides of the call, every optimizer step, the
 policy scores behind the routing decision, and the payload actually sent
 upstream. The full list of entries is documented in the
-[Usage trace view](usage.md#trace-log).
+[Usage trace view](usage.md).
 
 :::note
 Trace data never travels on the LLM wire. The Playground picks a correlation id, sends it on the request as `x-routerly-trace`, and reads the entries live from the management side channel (`GET /api/traces/stream`). The response returned to your application is exactly what the provider sent.
@@ -122,7 +132,7 @@ Playground against that router.
 
 ---
 
-## Clearing the Conversation
+## Clearing the conversation
 
 Click **Clear** to reset the message history. The system prompt (if any) is preserved.
 

@@ -174,11 +174,41 @@ export interface OptimizerThresholdSpec {
   help: string;
 }
 
+/**
+ * What a step does to a provider's prompt cache (ROUT-1068). The cache only holds
+ * while the start of the conversation is sent byte for byte as before.
+ * `tail-only`: transforms one message at a time, deterministically, so it can run
+ * on the new messages alone. `moves-prefix`: its output depends on the whole
+ * history and changes the beginning of the prompt turn after turn.
+ */
+export type OptimizerCacheSafety = 'tail-only' | 'moves-prefix';
+
+/**
+ * How the optimizer pipeline treats one request (ROUT-1068).
+ * `none`: no prompt cache involved, every step works on the whole request.
+ * `protected`: the prefix already sent is kept as it was, steps work on the new
+ * messages and `moves-prefix` steps are skipped.
+ * `rewrite`: the router does not inhibit cache rewrites (the default); every step
+ * works on the whole request and the cached prefix may be lost.
+ */
+export type OptimizerCacheMode = 'none' | 'protected' | 'rewrite';
+
+export function optimizerCacheMode(hasPromptCache: boolean, inhibitCacheRewrites: boolean | undefined): OptimizerCacheMode {
+  if (!hasPromptCache) return 'none';
+  return inhibitCacheRewrites === true ? 'protected' : 'rewrite';
+}
+
+/** True when a step must not run in this cache mode. An unknown id is never blocked. */
+export function optimizerSkippedByCache(id: string, mode: OptimizerCacheMode): boolean {
+  return mode === 'protected' && OPTIMIZER_CATALOG[id as OptimizerId]?.cacheSafety === 'moves-prefix';
+}
+
 /** Everything a surface needs to present an optimizer without knowing its code. */
 export interface OptimizerMeta {
   id: OptimizerId;
   label: string;
   klass: OptimizerClass;
+  cacheSafety: OptimizerCacheSafety;
   description: string;
   /** Absent for optimizers that take no threshold. */
   threshold?: OptimizerThresholdSpec;
@@ -193,14 +223,16 @@ export interface OptimizerMeta {
 export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   'session-dedup': {
     id: 'session-dedup',
-    label: 'Session Dedup',
+    label: 'Session dedup',
     klass: 'lossless',
+    cacheSafety: 'moves-prefix',
     description: 'Drops exact-duplicate repeated messages within a conversation, keeping the first and last of any run.',
   },
   ccr: {
     id: 'ccr',
-    label: 'Conversation Context Reduction',
+    label: 'Conversation context reduction',
     klass: 'recoverable',
+    cacheSafety: 'moves-prefix',
     description: 'Keeps the system prefix and the most recent turns; older turns are condensed into a single compact block.',
     threshold: {
       label: 'Recent turns to keep',
@@ -214,14 +246,16 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   rtk: {
     id: 'rtk',
-    label: 'Redundant Token Killer',
+    label: 'Redundant token killer',
     klass: 'recoverable',
+    cacheSafety: 'tail-only',
     description: 'Collapses redundant whitespace and strips repeated boilerplate blocks from message text.',
   },
   headroom: {
     id: 'headroom',
-    label: 'Context Headroom',
+    label: 'Context headroom',
     klass: 'lossless',
+    cacheSafety: 'moves-prefix',
     description: 'Drops the oldest turns until the request fits the context window of the requested model, with the reserved headroom left free. Inert when the requested model is unknown.',
     threshold: {
       label: 'Reserved completion budget',
@@ -235,8 +269,9 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   'json-table': {
     id: 'json-table',
-    label: 'JSON Table',
+    label: 'JSON table',
     klass: 'recoverable',
+    cacheSafety: 'tail-only',
     description: 'Rewrites long JSON arrays of uniform objects as a compact table. Every value is kept; only the repeated key names and punctuation go.',
     threshold: {
       label: 'Minimum rows to compact',
@@ -250,8 +285,9 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
   },
   relevance: {
     id: 'relevance',
-    label: 'Relevance Filter',
+    label: 'Relevance filter',
     klass: 'lossy',
+    cacheSafety: 'moves-prefix',
     description: 'Drops older turns whose lexical overlap with the newest turn falls below the threshold. The newest turn is always kept.',
     threshold: {
       label: 'Minimum overlap with the newest turn',
@@ -267,12 +303,14 @@ export const OPTIMIZER_CATALOG: Record<OptimizerId, OptimizerMeta> = {
     id: 'caveman',
     label: 'Caveman',
     klass: 'lossy',
+    cacheSafety: 'tail-only',
     description: 'Strips English filler and function words while preserving code, URLs and numbers. English only: it stays inert on any other language, where LLMLingua-2 is the step to use.',
   },
   'llmlingua-2': {
     id: 'llmlingua-2',
     label: 'LLMLingua-2',
     klass: 'lossy',
+    cacheSafety: 'tail-only',
     description: 'Model-based compression: a multilingual model scores every token and the least useful ones are dropped. Works in any language it covers. Off until the optional runtime and the model are installed.',
     threshold: {
       label: 'Fraction of tokens to keep',

@@ -11,6 +11,7 @@ vi.mock('./router.js', () => ({
 
 const { routeRequest } = await import('./router.js')
 const { routingModule } = await import('./index.js')
+const { runProxy } = await import('../reverse-proxy/run.js')
 const { rememberUpstreamError, forgetUpstreamError } = await import('../reverse-proxy/last-upstream-error.js')
 
 function harness() {
@@ -77,12 +78,12 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, undefined, undefined, undefined,
       )
       expect(ctx.candidates).toEqual([{ model: 'm1', weight: 1 }])
     })
 
-    it('resolves and forwards the container-registered resilience store as the 8th argument', async () => {
+    it('resolves and forwards the container-registered resilience store as the 8th argument (privacy extra is the 9th)', async () => {
       routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [] })
       const fakeStore = { isAvailable: vi.fn() } as unknown as ResilienceStore
       const { container, events, pipeline } = harness()
@@ -92,8 +93,24 @@ describe('routing module', () => {
       const ctx = baseCtx()
       await proc.run(ctx)
       expect(routeRequestMock).toHaveBeenCalledWith(
-        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore,
+        ctx.request, ctx.router, ctx.log, expect.any(Function), ctx.token, ctx.traceId, ctx.conversationId, fakeStore, undefined, undefined,
       )
+    })
+  })
+
+  describe('refusals after costlier models were left out (ROUT-1067)', () => {
+    it.each([
+      ['openai', 'all_models_limits_exceeded: costlier_excluded', 429, { error: { message: 'Usage limit exceeded for every model of this router that costs no more than the requested model.', type: 'insufficient_quota' } }],
+      ['anthropic', 'all_models_excluded_by_policies: costlier_excluded', 503, { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router that costs no more than the requested model is currently available.' } }],
+      ['openai', 'no_models_available: costlier_excluded', 503, { error: { message: 'No model of this router that costs no more than the requested model is currently available.', type: 'server_error' } }],
+    ] as const)('%s %s keeps its status and shape and says why', async (protocol, error, status, body) => {
+      routeRequestMock.mockRejectedValue(new Error(error))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol, router: { id: 'p-guard', policies: [] } as any })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status, body })
     })
   })
 
@@ -122,6 +139,7 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('all_models_excluded_by_policies')
     })
 
     it('returns the remembered upstream 401 instead of a 503 when every model is excluded', async () => {
@@ -137,6 +155,19 @@ describe('routing module', () => {
     })
 
     it.each([
+      ['openai', { error: { message: 'This router has only embedding models: add a chat model to serve chat requests.', type: 'server_error' } }],
+      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'This router has only embedding models: add a chat model to serve chat requests.' } }],
+    ] as const)('returns a clear 503 when the router has only embedding models (%s, ROUT-834)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('no_models_available: router has only embedding models (emb); add a chat model to serve chat requests'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+    })
+
+    it.each([
       ['openai', { error: { message: 'No model of this router is currently available.', type: 'server_error' } }],
       ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router is currently available.' } }],
     ] as const)('returns a provider-shaped 503 when the router has no models (%s)', async (protocol, body) => {
@@ -147,6 +178,20 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.noModelsError).toBe('no_models_available')
+    })
+
+    it.each([
+      ['openai', { error: { message: 'The model `openai/no-such-model` is not available on this router.', type: 'invalid_request_error', code: 'model_not_found' } }],
+      ['anthropic', { type: 'error', error: { type: 'not_found_error', message: 'The model `openai/no-such-model` is not available on this router.' } }],
+    ] as const)('returns a provider-shaped 404 for a model the router does not serve (%s, model-preference required)', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new Error('model_not_available: openai/no-such-model'))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol, request: { model: 'openai/no-such-model', messages: [] } as any })
+      await proc.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'block', status: 404, body })
     })
 
     it('rethrows other routing errors', async () => {
@@ -159,6 +204,108 @@ describe('routing module', () => {
   })
 
   describe('routing.memory processor', () => {
+    it('remembers the model that answered each round of a turn, on both lanes (ROUT-764, ROUT-1030, ROUT-1074)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const served = (model: string, ctx: ProxyContext) => { ctx.attempt = { model: { id: model } as any, candidate: { model, weight: 1 } as any }; ctx.result = { kind: 'json' } as any }
+      const first: any = { model: 'x', messages: [{ role: 'user', content: 'q-764' }] }
+      const router: any = { id: 'r764', policies: [], keepModelInToolLoop: true }
+      const round1 = baseCtx({ protocol: 'anthropic', router, request: first, original: first })
+      await ingress.run(round1)
+      served('m1', round1)
+      await post.run(round1)
+      expect(await recallToolLoopModel('r764', undefined, first as any)).toBe('m1')
+
+      // Round 2 on the OpenAI lane; the request is rewritten (PII, optimizers) after ingress: the key holds.
+      const cont: any = { model: 'x', messages: [...first.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont })
+      await ingress.run(round2)
+      round2.request = { ...cont, messages: [{ role: 'user', content: 'q-redacted' }, ...cont.messages.slice(1)] } as any
+      served('m2', round2)
+      await post.run(round2)
+      expect(await recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
+    })
+
+    it('a pinned round that fails on its budget is traced with the cause and keeps the remembered model (ROUT-1074)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [], pinnedModel: 'm1' })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-budget' }] }
+      const router: any = { id: 'rbudget', policies: [], keepModelInToolLoop: true }
+      const first = baseCtx({ router, request: body, original: body })
+      await ingress.run(first)
+      first.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      first.result = { kind: 'json' } as any
+      await post.run(first)
+
+      const cont: any = { model: 'x', messages: [...body.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round2)
+      round2.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      round2.result = { kind: 'block', status: 429, body: {} } as any
+      round2.blockedBy = 'budget'
+      await runProxy(pipeline, round2)
+      expect(round2.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: 'm1', reason: 'budget', task: expect.stringMatching(/^[0-9a-f]{12}$/) } }))
+      expect(await recallToolLoopModel('rbudget', undefined, cont as any)).toBe('m1')
+    })
+
+    it.each([
+      ['every candidate failed', undefined, 1],
+      ['a guardrail blocked the answer', 'guardrail', 0],
+    ])('through the whole pipeline, a pinned round where %s is traced as a failure only when the model failed (ROUT-1075)', async (_name, blockedBy, count) => {
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [], pinnedModel: 'm1' })
+      // The lanes end a round no model answered with a block, which skips response.postprocess.
+      pipeline.contribute({ id: 'fake.upstream', phase: 'upstream.execute', run(ctx) {
+        ctx.result = { kind: 'block', status: 503, body: {} } as any
+        if (blockedBy) ctx.blockedBy = blockedBy as any
+      } })
+      const cont: any = { model: 'x', messages: [{ role: 'user', content: `q-all-${count}` }, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const ctx = baseCtx({ router: { id: 'rall', policies: [], keepModelInToolLoop: true } as any, request: cont, original: cont })
+      await runProxy(pipeline, ctx)
+      const failed = vi.mocked(ctx.emit!).mock.calls.map((c) => c[0]).filter((e) => e.message === 'router:tool-loop')
+      expect(failed).toHaveLength(count)
+      if (count) expect(failed[0]!.details).toEqual({ note: 'pinned_failed', pinned: 'm1', reason: 'error', task: expect.stringMatching(/^[0-9a-f]{12}$/) })
+    })
+
+    it('a failed candidate is not remembered, and a pinned round answered by another model is traced as a fallback', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-fail' }] }
+      const router: any = { id: 'rfail', policies: [], keepModelInToolLoop: true }
+      const first = baseCtx({ router, request: body, original: body })
+      await ingress.run(first)
+      first.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      first.result = { kind: 'json' } as any
+      await post.run(first)
+
+      const cont: any = { model: 'x', messages: [...body.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round2)
+      round2.attempt = { model: { id: 'm9' } as any, candidate: {} as any }
+      round2.result = { kind: 'block', status: 503, body: {} } as any
+      await post.run(round2)
+      expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m1')
+
+      const round3 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round3)
+      round3.attempt = { model: { id: 'm2' } as any, candidate: {} as any }
+      round3.result = { kind: 'json' } as any
+      await post.run(round3)
+      expect(round3.emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'router:tool-loop', details: expect.objectContaining({ note: 'fallback', pinned: 'm1', served: 'm2', task: expect.stringMatching(/^[0-9a-f]{12}$/) }) }))
+      expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m2')
+    })
+
     it('does nothing for the anthropic protocol', async () => {
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })

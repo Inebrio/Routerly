@@ -1,0 +1,434 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import Fastify, { type FastifyInstance } from 'fastify'
+import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
+
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn() }))
+vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
+
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { logAudit } from '../audit/logger.js'
+import { ServiceContainer, type Token } from '../../core/index.js'
+import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
+import { apiRoutes } from '../api/api.js'
+import { hashToken } from '../tokens/tokens.js'
+import { mcpModule } from './index.js'
+import { mcpHttpRoutes } from './http.js'
+import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
+import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { expectNoSecrets } from './tools/expectNoSecrets.js'
+
+/** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
+
+const mockAudit = vi.mocked(logAudit)
+
+const FULL_ROUTER = {
+  id: 'support', name: 'support', members: [],
+  models: [{ modelId: 'openai/gpt-4o' }],
+  tokens: [{ id: 'rt1', token: 'sk-rt-plaintext-router-secret', tokenSnippet: 'sk-rt-plai', createdAt: '2026-01-01T00:00:00.000Z' }],
+  policies: [{ type: 'cheapest', enabled: true }],
+  routingModelId: 'openai/gpt-4o-mini',
+  keepModelInToolLoop: true,
+  optimizersEnabled: true,
+  optimizers: { steps: [] },
+  compactor: { enabled: true },
+  callConfig: { timeoutMs: 5000 },
+}
+const ROUTERS = [FULL_ROUTER, { id: 'research', name: 'research', members: [], models: [], tokens: [] }]
+const ROLES = [{ id: 'blind', name: 'blind', permissions: ['model:read'] as Permission[] }]
+
+const raw = (name: string) => `sk-rt-mcp-${name}`
+const CONNECTIONS = [
+  { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, credentials: { oauthEnc: 'enc-secret-value' }, endpoint: 'https://private.example' },
+  { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, credentials: { apiKey: 'sk-provider-secret' }, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+]
+let connections: typeof CONNECTIONS
+const token = (name: string, over: Partial<AccessToken> = {}): AccessToken => ({
+  id: name, name, audience: 'mcp', tokenHash: hashToken(raw(name)), tokenSnippet: name, createdAt: '2026-01-01T00:00:00.000Z', ...over,
+})
+const user = (id: string, roleId: string, tokens: AccessToken[], routerIds: string[] = []) =>
+  ({ id, email: `${id}@x`, passwordHash: 'x', roleId, routerIds, accessTokens: tokens }) as UserConfig
+
+let users: UserConfig[]
+const freshUsers = () => [
+  user('admin', 'admin', [
+    token('admin'),
+    token('admin-conn', { permissions: ['connections:read', 'connections:manage'] }),
+    token('admin-conn-write-only', { permissions: ['connections:manage'] }),
+    token('admin-read', { permissions: ['router:read'] }),
+    token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
+  ]),
+  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
+  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
+  user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
+  user('blind', 'blind', [token('blind')]),
+  user('assigned', 'viewer', [token('assigned')], ['research']),
+]
+
+let app: FastifyInstance
+beforeEach(async () => {
+  vi.clearAllMocks()
+  users = freshUsers()
+  connections = structuredClone(CONNECTIONS)
+  const read = async (key: string) =>
+    key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'connections' ? connections : key === 'settings' ? {} : []
+  vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => { if (key === 'connections') connections = value }) as never)
+  vi.mocked(readConfig).mockImplementation(read as never)
+  vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => mutate(await read(key))) as never)
+
+  const rt = { container: new ServiceContainer(), events: { emit: () => {} } as never }
+  await mcpModule.register(rt as never)
+  for (const t of [CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE] as Token<unknown>[]) rt.container.register(t, {} as never)
+  await mcpModule.start?.(rt as never)
+  app = Fastify({ logger: false })
+  app.decorate('kernel', { container: rt.container } as never)
+  await app.register(apiRoutes)
+  await app.register(mcpHttpRoutes)
+  await app.ready()
+})
+afterEach(() => app.close())
+
+async function rpc(name: string, method: string, params: object = {}) {
+  const res = await app.inject({
+    method: 'POST', url: '/mcp',
+    headers: { authorization: `Bearer ${raw(name)}`, accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
+    payload: { jsonrpc: '2.0', id: 1, method, params },
+  })
+  return res.json().result
+}
+const call = async (name: string, tool: string, args: object = {}) => {
+  const r = await rpc(name, 'tools/call', { name: tool, arguments: args })
+  return { isError: r.isError === true, text: r.content[0].text as string }
+}
+const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tools/list')).tools.map((t: { name: string }) => t.name)
+const WRITES = ['create_router_token', 'toggle_model']
+const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
+const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
+
+describe('tools/list by role and token scope', () => {
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s without write scope sees no write tool', async (name) => {
+    const names = await listed(name)
+    expect(names).toContain('get_router_config')
+    expect(names.filter((n) => WRITES.includes(n))).toEqual([])
+  })
+  it.each(['admin', 'operator', 'viewer'])('%s reads profiles', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(NEW_READS))
+  })
+  it.each(['admin-write', 'operator-write'])('%s with a write scope sees both write tools', async (name) => {
+    expect(await listed(name)).toEqual(expect.arrayContaining(WRITES))
+  })
+  it('a viewer never gets write tools, whatever the scope says', async () => {
+    expect(await listed('viewer-write')).toEqual([])
+  })
+  it('a role without router:read and profiles:read sees none of the new tools', async () => {
+    expect((await listed('blind')).filter((n) => NEW_READS.includes(n))).toEqual([])
+  })
+})
+
+describe('get_router_config', () => {
+  it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s gets the whole configuration and no secret', async (name) => {
+    const res = await call(name, 'get_router_config', { routerId: 'support' })
+    expect(res.isError).toBe(false)
+    const config = JSON.parse(res.text)
+    for (const key of ['models', 'policies', 'effectiveRouting', 'optimizers', 'compactor', 'callConfig', 'routingModelId']) expect(config).toHaveProperty(key)
+    expect(config).toMatchObject({ keepModelInToolLoop: true, quotaPriority: false, optimizersEnabled: true, inhibitCacheRewrites: false, inhibitCostlierModels: false })
+    // ROUT-1149: the deprecated aliases of the API do not reach MCP clients.
+    expect(config).not.toHaveProperty('allowCacheRewrites')
+    expect(config).not.toHaveProperty('allowCostlierModels')
+    expect(res.text).not.toContain('sk-rt-plaintext-router-secret')
+  })
+
+  it('records exactly one token use and never logs the internal key', async () => {
+    await call('admin', 'get_router_config', { routerId: 'support' })
+    expect(actions('access_token:use')).toHaveLength(1)
+    expect(JSON.stringify(mockAudit.mock.calls)).not.toContain(INTERNAL_KEY_PREFIX)
+  })
+
+  it('is an isError with an audit entry for a role without router:read', async () => {
+    const res = await call('blind', 'get_router_config', { routerId: 'support' })
+    expect(res).toMatchObject({ isError: true })
+    expect(res.text).toContain('router:read')
+    expect(actions('mcp:get_router_config')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it('does not find a router the owner is not assigned to', async () => {
+    const res = await call('assigned', 'get_router_config', { routerId: 'support' })
+    expect(res).toMatchObject({ isError: true })
+    expect(res.text).toContain('Router not found or not accessible')
+    expect((await call('assigned', 'get_router_config')).isError).toBe(false)
+  })
+
+  it('keeps concurrent callers apart', async () => {
+    const [a, b] = await Promise.all([call('admin', 'get_router_config', { routerId: 'support' }), call('blind', 'list_profiles'), ])
+    expect(a.isError).toBe(false)
+    expect(b.isError).toBe(true)
+    const results = await Promise.all(['admin', 'assigned', 'viewer', 'assigned'].map((n) => call(n, 'get_router_config', { routerId: 'research' })))
+    expect(results.every((r) => !r.isError && JSON.parse(r.text).id === 'research')).toBe(true)
+  })
+})
+
+describe('list_profiles and get_profile', () => {
+  it('lists a short view, filtered by kind, and reads one in full', async () => {
+    const list = JSON.parse((await call('viewer', 'list_profiles', { kind: 'routing' })).text)
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.every((p: any) => p.kind === 'routing' && !('policies' in p))).toBe(true)
+    const one = JSON.parse((await call('viewer', 'get_profile', { id: list[0].id })).text)
+    expect(one).toHaveProperty('policies')
+  })
+
+  it('reports API errors with status and code', async () => {
+    expect((await call('viewer', 'get_profile', { id: 'nope' })).text).toBe('404 profile_not_found: Profile not found')
+    expect((await call('viewer', 'list_profiles', { kind: 'wrong' })).text).toContain('400 invalid_kind')
+    expect((await call('viewer', 'get_profile', { id: '..' })).isError).toBe(true)
+    expect((await call('viewer', 'get_profile', { id: 'a/b?c' })).text).toContain('404')
+  })
+
+  it.each(['list_profiles', 'get_profile'])('%s is refused without profiles:read', async (tool) => {
+    const res = await call('blind', tool, { id: 'x' })
+    expect(res.text).toContain('profiles:read')
+    expect(actions(`mcp:${tool}`)[0]).toMatchObject({ result: 'forbidden' })
+  })
+})
+
+describe('write tools', () => {
+  it('refuses an unscoped admin token and tells what to do', async () => {
+    const res = await call('admin', 'create_router_token', { routerId: 'support' })
+    expect(res.text).toContain('no explicit permission scope')
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+  it('runs with a scoped token', async () => {
+    expect((await call('operator-write', 'create_router_token', { routerId: 'support' })).isError).toBe(false)
+  })
+  it('refuses a viewer', async () => {
+    expect((await call('viewer-write', 'toggle_model', { routerId: 'support', modelId: 'openai/gpt-4o' })).isError).toBe(true)
+  })
+})
+
+describe('internal key', () => {
+  const forged = `${INTERNAL_KEY_PREFIX}${'a'.repeat(64)}`
+
+  it.each(['/api/routers', '/api/routers/support', '/api/profiles'])('401 from outside on %s', async (url) => {
+    expect((await app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${forged}` } })).statusCode).toBe(401)
+  })
+
+  it('401 on /mcp', async () => {
+    expect((await app.inject({ method: 'POST', url: '/mcp', headers: { authorization: `Bearer ${forged}` }, payload: {} })).statusCode).toBe(401)
+  })
+
+  it('cannot be replayed, also from inside the call that carried it', async () => {
+    let seen = ''
+    const statuses: number[] = []
+    const dispatch: McpDispatch = async (opts) => {
+      seen = String((opts.headers as Record<string, string>)['authorization'])
+      const first = await app.inject(opts)
+      statuses.push(first.statusCode, (await app.inject(opts)).statusCode)
+      return first
+    }
+    await createManagementClient(dispatch, ctxOf('admin'), { allowWrite: false }).request('GET', '/api/routers')
+    statuses.push((await app.inject({ method: 'GET', url: '/api/routers', headers: { authorization: seen } })).statusCode)
+    expect(statuses).toEqual([200, 401, 401])
+  })
+
+  it('is bound to the method and url it was minted for', async () => {
+    const dispatch: McpDispatch = async (opts) => app.inject({ ...opts, url: '/api/profiles' })
+    expect((await createManagementClient(dispatch, ctxOf('admin'), { allowWrite: false }).request('GET', '/api/routers')).status).toBe(401)
+    expect(consumeInternalKey(forged, 'GET', '/api/routers')).toBeNull()
+  })
+})
+
+function ctxOf(name: string) {
+  const owner = users.find((u) => u.accessTokens!.some((t) => t.id === name))!
+  return mcpAuthContext({ user: { id: owner.id, email: owner.email, roleId: owner.roleId }, token: owner.accessTokens!.find((t) => t.id === name)! })
+}
+const client = (name: string, allowWrite = false) => createManagementClient((o) => app.inject(o), ctxOf(name), { allowWrite })
+
+describe('management client rules', () => {
+  it('resolves the identity again on every call: revocation, expiry, suspension and downgrade apply at once', async () => {
+    const api = client('admin')
+    expect((await api.request('GET', '/api/routers')).status).toBe(200)
+    users[0]!.roleId = 'blind'
+    expect((await api.request('GET', '/api/routers')).status).toBe(403)
+    users[0]!.suspendedAt = '2026-01-01T00:00:00.000Z'
+    expect((await api.request('GET', '/api/routers')).status).toBe(401)
+    delete users[0]!.suspendedAt
+    users[0]!.accessTokens = []
+    expect((await api.request('GET', '/api/routers')).status).toBe(401)
+  })
+
+  it.each(['/api/me', '/api/me/access-tokens', '/api/auth/login', '/api/setup/status', '/v1/models', '/api/routers/..', '/api/profiles/%2e%2E', '/api/routers?x=1'])(
+    'refuses %s', async (path) => {
+      await expect(client('admin').request('GET', path)).rejects.toThrow(/cannot call/)
+    })
+
+  it('lets only write tools send anything but GET', async () => {
+    await expect(client('admin').request('POST', '/api/routers', { body: {} })).rejects.toThrow(/read tool/)
+    // The token's scope still decides on the route.
+    expect((await client('admin-read', true).request('POST', '/api/routers', { body: { name: 'n' } })).status).toBe(403)
+  })
+})
+
+describe('GET /api/routers/:id', () => {
+  const get = (name: string, id: string) => client(name).request('GET', `/api/routers/${id}`)
+  it('answers 200 with router:read, 403 without it', async () => {
+    expect((await get('viewer', 'support')).status).toBe(200)
+    expect((await get('blind', 'support')).status).toBe(403)
+  })
+  it('403 router_not_assigned outside the owner assignment, 404 for an unknown id', async () => {
+    expect((await get('assigned', 'support')).body).toMatchObject({ error: 'router_not_assigned' })
+    expect((await get('admin', 'ghost')).body).toMatchObject({ error: 'router_not_found' })
+  })
+  it('lists token metadata only to who may see tokens, never the value', async () => {
+    const own = JSON.stringify((await get('admin-write', 'support')).body)
+    expect(own).toContain('sk-rt-plai')
+    expect(own).not.toContain('sk-rt-plaintext-router-secret')
+    expect(((await get('blind', 'support')).body as any).tokens).toBeUndefined()
+  })
+})
+
+describe('GET /api/profiles/:id', () => {
+  it('answers 403 without profiles:read', async () => {
+    expect((await client('blind').request('GET', '/api/profiles/x')).status).toBe(403)
+    expect((await client('viewer').request('GET', '/api/profiles/x')).status).toBe(404)
+  })
+})
+
+describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+
+  it.each(['admin', 'operator', 'viewer'])('%s lists connections with a whitelist and no secret', async (name) => {
+    const res = await call(name, 'list_connections')
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual([
+      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true },
+      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+    ])
+    expectNoSecrets(res.text, SECRETS)
+  })
+
+  it('is neither listed nor callable without connections:read, and the refusal is audited', async () => {
+    expect(await listed('blind')).not.toContain('list_connections')
+    expect((await call('blind', 'list_connections')).text).toContain('connections:read')
+    expect(actions('mcp:list_connections')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it.each(['admin-conn', 'admin-conn-write-only'])('%s sets the price by label through the API route, then clears it by id', async (name) => {
+    const set = await call(name, 'set_connection_quota_cost', { connection: ' claude sub ', inputPerMillion: 30, outputPerMillion: 150 })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text)).toMatchObject({ id: 'c-sub', quotaCost: { inputPerMillion: 30, outputPerMillion: 150 } })
+    expectNoSecrets(set.text, SECRETS)
+    expect(connections[0]).toMatchObject({ quotaCost: { inputPerMillion: 30, outputPerMillion: 150 }, credentials: { oauthEnc: 'enc-secret-value' } })
+    expect(actions('connection:update')[0]).toMatchObject({ result: 'success' })
+    expect(actions('mcp:set_connection_quota_cost')[0]).toMatchObject({ result: 'success' })
+
+    const cleared = await call(name, 'set_connection_quota_cost', { connection: 'c-sub', clear: true })
+    expect(JSON.parse(cleared.text)).not.toHaveProperty('quotaCost')
+    expect(connections[0]).not.toHaveProperty('quotaCost')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-conn'])('%s cannot set it: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_connection_quota_cost')
+    const res = await call(name, 'set_connection_quota_cost', { connection: 'c-sub', inputPerMillion: 1, outputPerMillion: 1 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('connections:manage')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each([
+    [{ connection: 'c-sub' }, 'or clear: true'],
+    [{ connection: 'c-sub', clear: true, inputPerMillion: 1 }, 'or clear: true'],
+    [{ connection: 'c-sub', inputPerMillion: 1 }, 'quotaCost.outputPerMillion'],
+    [{ connection: 'c-sub', inputPerMillion: -1, outputPerMillion: 1 }, 'quotaCost.inputPerMillion'],
+    [{ connection: 'ghost', clear: true }, 'Connection not found'],
+    [{ clear: true }, 'connection must be'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-conn', 'set_connection_quota_cost', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
+
+
+describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-1062)', () => {
+  const READ = 'get_quota_consumption'
+  const SET = 'set_router_quota_consumption_alert'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  const usage = [
+    { id: 'u1', routerId: 'support', timestamp: new Date().toISOString(), modelId: 'sub/claude', modelResolved: true, inputTokens: 900, outputTokens: 100, outcome: 'success', cost: 0, latencyMs: 1 },
+    { id: 'u2', routerId: 'research', timestamp: new Date().toISOString(), modelId: 'sub/claude', modelResolved: true, inputTokens: 1, outputTokens: 1, outcome: 'success', cost: 0, latencyMs: 1 },
+  ]
+  beforeEach(() => {
+    routers = structuredClone(ROUTERS) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers
+      : key === 'usage' ? usage
+      : key === 'instances' ? [{ id: 'sub/claude', connectionId: 'c-sub' }]
+      : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const alertOf = (id: string) => routers.find((r) => r.id === id)!['quotaConsumptionAlert']
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the consumption through the API route', async (name) => {
+    const res = await call(name, READ, { routerId: 'support' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ totals: { calls: 1, inputTokens: 900, outputTokens: 100 }, rows: [{ routerId: 'support' }] })
+    // The series over time travels with the same body (ROUT-1064).
+    expect(JSON.parse(res.text).series.points.at(-1)).toMatchObject({ calls: 1, inputTokens: 900, outputTokens: 100 })
+    expect(JSON.parse((await call(name, READ)).text).totals.calls).toBe(2)
+  })
+
+  it('a user limited to a router sees only that router', async () => {
+    expect(JSON.parse((await call('assigned', READ)).text).rows).toEqual([expect.objectContaining({ routerId: 'research' })])
+    expect((await call('assigned', READ, { routerId: 'support' })).text).toContain('not accessible')
+  })
+
+  it('is neither listed nor callable without report:read', async () => {
+    for (const name of ['blind', 'admin-read']) {
+      expect(await listed(name)).not.toContain(READ)
+      expect((await call(name, READ)).text).toContain('report:read')
+    }
+    expect(actions('mcp:get_quota_consumption')[0]).toMatchObject({ result: 'forbidden' })
+  })
+
+  it.each(['admin-write', 'operator-write'])('%s sets, switches and clears the alert through PUT /api/routers/:id', async (name) => {
+    const set = await call(name, SET, { routerId: 'support', tokensPerHour: 500 })
+    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: { tokensPerHour: 500, enabled: false } })
+    // The saved threshold is kept when only the switch is given, and the other way round.
+    await call(name, SET, { routerId: 'support', enabled: true })
+    expect(alertOf('support')).toEqual({ tokensPerHour: 500, enabled: true })
+    await call(name, SET, { routerId: 'support', tokensPerHour: 900 })
+    expect(alertOf('support')).toEqual({ tokensPerHour: 900, enabled: true })
+    expect(routers[0]).toMatchObject({ policies: FULL_ROUTER.policies, tokens: FULL_ROUTER.tokens })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+    const shown = JSON.parse((await call('admin', 'get_router', { routerId: 'support' })).text)
+    expect(shown.quotaConsumptionAlert).toEqual({ tokensPerHour: 900, enabled: true })
+    const cleared = await call(name, SET, { routerId: 'support', clear: true })
+    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: null })
+    expect(alertOf('support')).toBeUndefined()
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-write'])('%s cannot set it: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'support', enabled: true, tokensPerHour: 1 })
+    expect(res.isError).toBe(true)
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+
+  it.each([
+    [{ routerId: 'support' }, 'or clear: true'],
+    [{ routerId: 'support', clear: true, enabled: true }, 'or clear: true'],
+    [{ routerId: 'support', enabled: true }, 'tokensPerHour is required'],
+    [{ routerId: 'support', tokensPerHour: 0 }, 'quotaConsumptionAlert.tokensPerHour'],
+    [{ routerId: 'ghost', clear: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  })
+})

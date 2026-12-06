@@ -11,7 +11,7 @@ vi.mock('../auth/jwt.js', () => ({
   generateRawToken: vi.fn(() => 'raw-refresh-token-xxxx'),
 }))
 vi.mock('../notifications/sender.js', () => ({ sendTestNotification: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: vi.fn() }))
+vi.mock('../trace/store.js', () => ({ getTrace: vi.fn(), getTraceRouterId: vi.fn(), listOpenTraces: vi.fn(() => []), isTraceOpen: vi.fn(() => false) }))
 vi.mock('../update-checker/update-checker.js', () => ({
   updateChecker: { getLastResult: vi.fn(() => null), check: vi.fn(), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() }
 }))
@@ -26,6 +26,7 @@ import { apiRoutes } from './api.js'
 import { readConfig } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { readActivity } from '../usage/activity.js'
+import { listOpenTraces } from '../trace/store.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockVerifyToken = vi.mocked(verifyToken)
@@ -146,6 +147,64 @@ describe('GET /api/timeline', () => {
     expect(g.events[0].cost).toBeNull()
   })
 
+  it('unknown cost reads null in both totals, not 0, and the two stay aligned (ROUT-778, ex ROUT-746)', async () => {
+    setupData([makeRecord({ id: 'u1', timestamp: T('01'), cost: null }), makeRecord({ id: 'u2', timestamp: T('02'), cost: null, outcome: 'error' })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(t.totals.cost).toBeNull()
+    expect(u.summary.totalCost).toBeNull()
+    expect(u.summary.completionCost).toBeNull()
+    expect(Object.values(u.byModel).map((m: any) => m.cost)).toEqual([null])
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    // No routing decision in the window: a known zero, not unknown.
+
+    expect(u.summary.routingCalls).toBe(0)
+    expect(u.summary.routingCost).toBe(0)
+  })
+
+  it('a partial total sums the known costs and counts the unpriced calls, in both endpoints (ROUT-778)', async () => {
+    setupData([makeRecord({ id: 'k', timestamp: T('01'), cost: 0.5 }), makeRecord({ id: 'n', timestamp: T('02'), cost: null })])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(t.totals.cost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+  })
+
+  it('records with no token count are counted apart in summary and byModel, not summed as 0 (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'w2', timestamp: T('02'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true }),
+      makeRecord({ id: 'm1', timestamp: T('03'), modelId: 'api', inputTokens: 10, outputTokens: 4 }),
+    ])
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.unknownTokenCalls).toBe(2)
+    expect(u.byModel.web.calls).toBe(2)
+    expect(u.byModel.api.unknownTokenCalls).toBe(0)
+    expect(u.byModel.api.inputTokens).toBe(10)
+    const events = (await get('/api/timeline?period=all')).json().groups.flatMap((g: any) => g.events)
+    expect(events.find((e: any) => e.id === 'w1').tokensUnknown).toBe(true)
+    expect(events.find((e: any) => e.id === 'm1').tokensUnknown).toBeUndefined()
+  })
+
+  it('a call with no token count is excluded from the cost for that cause, not as unpriced, in both endpoints (ROUT-663)', async () => {
+    setupData([
+      makeRecord({ id: 'w1', timestamp: T('01'), modelId: 'web', inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }),
+      makeRecord({ id: 'n', timestamp: T('02'), cost: null }),
+      makeRecord({ id: 'k', timestamp: T('03'), cost: 0.5 }),
+    ])
+    const t = (await get('/api/timeline?period=all')).json()
+    const u = (await get('/api/usage?period=all')).json()
+    expect(u.summary.totalCost).toBeCloseTo(0.5, 10)
+    expect(u.summary.unpricedCalls).toBe(1)
+    expect(u.summary.unknownTokenCalls).toBe(1)
+    expect(t.totals.unpricedCalls).toBe(1)
+    expect(t.totals.unknownTokenCalls).toBe(1)
+  })
+
   it('merges activity events (mcp, proxy) as single uncorrelated groups (AC2)', async () => {
     setupData([], [
       { id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers', userId: 'u1' },
@@ -163,6 +222,8 @@ describe('GET /api/timeline', () => {
     setupData(fallbackUsage(), act)
     const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
     expect(await ids('routerId=p2')).toEqual(['solo'])
+    expect(await ids('routerIds=p2')).toEqual(['solo'])
+    expect((await ids('routerIds=p1,p2')).sort()).toEqual(['p1', 'solo', 'tr1'])
     expect(await ids('tokenId=tk1')).toEqual(['p1', 'tr1'])
     expect(await ids('kind=routing')).toEqual(['tr1'])
     expect(await ids('kind=proxy')).toEqual(['p1'])
@@ -179,8 +240,13 @@ describe('GET /api/timeline', () => {
 
   it('rejects an unknown kind or outcome with 400', async () => {
     setupData([])
-    expect((await get('/api/timeline?kind=nope')).statusCode).toBe(400)
-    expect((await get('/api/timeline?outcome=nope')).statusCode).toBe(400)
+    const kind = await get('/api/timeline?kind=nope')
+    expect(kind.statusCode).toBe(400)
+    expect(kind.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+    expect(kind.json().message).toContain('compaction')
+    const outcome = await get('/api/timeline?outcome=nope')
+    expect(outcome.statusCode).toBe(400)
+    expect(outcome.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'outcome' }] })
   })
 
   it('paginates groups', async () => {
@@ -189,6 +255,45 @@ describe('GET /api/timeline', () => {
     expect(r.groups).toHaveLength(2)
     expect(r.pagination).toEqual({ page: 2, pageSize: 2, totalRecords: 5, totalPages: 3 })
     expect(r.totals.groups).toBe(5)
+  })
+})
+
+describe('quotaFallback on the timeline (ROUT-1066)', () => {
+  const quotaUsage = () => [
+    makeRecord({ id: 'q1', traceId: 'trq', timestamp: T('01'), outcome: 'error', cost: 0 }),
+    makeRecord({ id: 'q2', traceId: 'trq', timestamp: T('02'), modelId: 'm2',
+      trace: [{ panel: 'router-response', message: 'router:fallback', details: { action: 'next', model: 'm1', quotaModel: true } }] }),
+    makeRecord({ id: 'plain', traceId: 'trp', timestamp: T('03') }),
+  ]
+  // A built-in role keeps its real permissions; `permissions` only defines a custom one.
+  const asRole = (roleId: string, permissions: string[] = []) => {
+    mockVerifyToken.mockReturnValue({ sub: 'u' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'u', email: 'u@example.com', passwordHash: 'h', roleId, routerIds: [] }]
+      if (t === 'roles') return [{ id: roleId, name: roleId, permissions }]
+      if (t === 'usage') return quotaUsage()
+      return []
+    })
+    mockReadActivity.mockResolvedValue([])
+  }
+
+  it.each(['admin', 'operator', 'viewer'])('is on the list and on the entry for %s, absent on the other requests', async (roleId) => {
+    asRole(roleId)
+    const list = await get('/api/timeline?period=all')
+    expect(list.statusCode).toBe(200)
+    const groups = list.json().groups
+    expect(groups.find((g: any) => g.id === 'trq')).toMatchObject({ quotaFallback: true, outcome: 'success' })
+    expect(groups.find((g: any) => g.id === 'trp')).not.toHaveProperty('quotaFallback')
+    expect((await get('/api/timeline/trq')).json().quotaFallback).toBe(true)
+  })
+
+  it('403 without report:read on the list and on the entry, with nothing of the request in the answer', async () => {
+    asRole('noreport', ['model:read'])
+    for (const url of ['/api/timeline?period=all', '/api/timeline/trq']) {
+      const res = await get(url)
+      expect(res.statusCode).toBe(403)
+      expect(res.body).not.toContain('quotaFallback')
+    }
   })
 })
 
@@ -223,6 +328,44 @@ describe('GET /api/timeline/:id', () => {
 
   it('returns 404 for an unknown id', async () => {
     setupData(fallbackUsage())
-    expect((await get('/api/timeline/nope')).statusCode).toBe(404)
+    const res = await get('/api/timeline/nope')
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toMatchObject({ error: 'timeline_entry_not_found', message: expect.any(String) })
+  })
+
+  it('a stream cut by the client stays a success and says so (ROUT-563)', async () => {
+    setupData([makeRecord({ id: 'cut', traceId: 'trc', clientAborted: true }), makeRecord({ id: 'ok', traceId: 'tro' })])
+    const groups = (await get('/api/timeline?period=all')).json().groups
+    expect(groups.find((g: any) => g.id === 'trc')).toMatchObject({ outcome: 'success', clientAborted: true })
+    expect(groups.find((g: any) => g.id === 'tro')).not.toHaveProperty('clientAborted')
+  })
+
+  it('lists in-flight requests first, scoped like the records, and drops them on outcome/kind (ROUT-846)', async () => {
+    setupData([makeRecord({ id: 'done', traceId: 'trd' })])
+    vi.mocked(listOpenTraces).mockImplementation(() => [
+      { traceId: 'a', routerId: 'p1', startedAt: Date.now(), entries: [{ panel: 'request', message: 'model:request', details: { modelId: 'm1' } }], caller: { tokenId: 'tok1' } },
+      { traceId: 'b', routerId: 'p2', startedAt: Date.now(), entries: [] },
+    ] as any)
+    const body = (await get('/api/timeline?period=all&routerIds=p1')).json()
+    expect(body.inFlight.map((f: any) => f.traceId)).toEqual(['a'])
+    expect(body.inFlight[0]).toMatchObject({ modelId: 'm1', attempts: 1, stage: 'model:request' })
+    expect(body.totals.groups).toBe(1)
+    expect((await get('/api/timeline?period=all&outcome=success')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&kind=attempt')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&modelIds=zzz')).json().inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&tokenIds=tok1')).json().inFlight.map((f: any) => f.traceId)).toEqual(['a'])
+    vi.mocked(listOpenTraces).mockImplementation(() => [])
+  })
+
+  it('filters requests by model, request type and tag (ROUT-846)', async () => {
+    setupData([
+      makeRecord({ id: 'r1', traceId: 't1', modelId: 'm1', tags: { customer: 'acme' } }),
+      makeRecord({ id: 'r2', traceId: 't2', modelId: 'm2', requestType: 'embeddings' }),
+    ])
+    const ids = async (q: string) => (await get(`/api/timeline?period=all&${q}`)).json().groups.map((g: any) => g.id)
+    expect(await ids('modelIds=m2')).toEqual(['t2'])
+    expect(await ids('requestType=embeddings')).toEqual(['t2'])
+    expect(await ids('requestType=chat')).toEqual(['t1'])
+    expect(await ids('tag[customer]=acme')).toEqual(['t1'])
   })
 })

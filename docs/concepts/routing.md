@@ -7,12 +7,13 @@ sidebar_position: 5
 
 This page covers routing for a `router`-kind [Router](./routers.md): Routerly
 selects which model to use for each request by running a configurable stack
-of **routing policies**. Policies are applied in priority order; each policy
-can score, filter, or directly pick a model from the candidate set.
+of **routing policies**. Policies run in parallel and the position of a policy
+in the list only sets its weight; each policy can score, filter, or directly
+pick a model from the candidate set.
 
 A `passthrough`-kind Router does not use this policy layer at all. An
 `orchestrator`-kind Router uses a restricted subset of it, scored against its
-candidate Routers instead of models — see [Orchestrators and Passthrough
+candidate routers instead of models — see [Orchestrators and Passthrough
 Routers](#orchestrators-and-passthrough-routers) below.
 
 :::tip Benchmarks
@@ -21,32 +22,83 @@ Reproducible routing benchmarks — latency overhead, cost savings, and failover
 
 ---
 
-## How Routing Works
+## How routing works
 
-1. The Router's configured models are loaded as the candidate set.
-2. Policies run in the order they appear in the routing configuration.
-3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest combined score is selected.
+1. The Router's configured models are loaded as the candidate set. When the client named one of them, the models that cost more than it leave the set (see [No promotion beyond the requested model](#no-promotion-beyond-the-requested-model)).
+2. Policies run in parallel. The position of a policy in the list sets only its weight (see [Policy weights, abstention and ties](#policy-weights-abstention-and-ties)).
+3. Each policy either **filters** some models out or **scores** them. At the end, the model with the highest weighted mean score is selected; ties are broken at random.
 4. If no model passes all filters, Routerly returns a `503` error with a descriptive message.
 
-### Positional Scoring
+### Policy weights, abstention and ties
 
-Each model's position in the routing list contributes a base score:
+The order of the **policies** matters; the order of the **models** does not.
+
+Policies run in parallel, not one after another. Each enabled policy gives every candidate model a score. The position of the policy in the list only sets its weight:
 
 ```
-weight = total_models - index
+weight = total_policies - index
 ```
 
-So a model at position 0 gets `weight = N`, the one at position 1 gets `weight = N-1`, etc. This creates a natural preference order even when no other scoring policies are active.
+With three policies the weights are 3, 2, 1. The final score of a model is the weighted mean of the policy scores.
+
+- **Abstention:** a policy that gives every model the same score (difference below 0.0001) has no signal. It abstains and does not enter the mean.
+- **Ties:** models whose final scores differ by less than 0.0001 are tied, and the winner is picked at random (weighted by score). If every policy abstains, the pick is uniformly random.
+- **No "first in the list" preference:** the position of a model in the Router's model list gives no advantage. A primary model "at the top" gets a random share of traffic unless a policy prefers it.
+
+To get a deterministic primary model, add a policy that discriminates: [`model-preference`](#model-preference) (explicit primary), [`cheapest`](#cheapest) or [`performance`](#performance).
 
 ### Ranking algorithm
 
 The ranking algorithm decides how the policy results become the order in
 which models are tried. It is a setting on the Router and on routing
-profiles, stored as `rankingAlgorithm`. One value exists today:
+profiles, stored as `rankingAlgorithm`. Two values exist:
 
 | Id | Behaviour |
 |----|-----------|
 | `default` | Weighted mean of the policy scores (a policy that gives every model the same score abstains), then the profile's selector picks the order. |
+| `decision-model` | A [decision model](decision-providers.md) is the arbiter: it receives the request, the policies in order of weight and the result of every policy for every candidate, and says for every pair of candidates which one should serve the request. A candidate's score is its mean probability of winning its pairs; the profile's selector turns those scores into the full order. |
+
+`decision-model` reads its settings from `rankingDecision`
+(`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`): the decision model,
+the reserves tried in order when it fails or is too slow, the time budget of the
+whole decision (default 8000 ms) and the minimum mean confidence over the pair
+questions (0..1, default 0.5) below which the answer counts as too uncertain and
+the default algorithm ranks. The default is calibrated on `jev-latest`: 0.69-0.97
+when the policies tell the candidates apart, 0.10-0.26 when the candidates look
+the same. Raise it to accept only confident rankings, set 0 to always use the
+model's ranking. Policies that give every candidate the same result abstain, as
+in `default`, and are not sent; each result is sent in words and number
+("cheapest excellent (1.00)"), because `jev-latest` does not compare bare
+numbers. The decision model is not asked, and the default algorithm ranks with
+the reason in the trace, when no policy tells the candidates apart (nothing to
+arbitrate), or with fewer than two or more than ten candidates (10 candidates
+are 45 pair questions in one call). It is available wherever the algorithm is: Routers,
+passthrough Routers, routing profiles and Orchestrators (there it arbitrates
+between the signals of each candidate Router: health, rate, fairness,
+performance and budget). It is different from the `decision` policy of the call
+configuration, which is one policy among the others and gives its own opinion on
+the models.
+
+**It never fails the request.** If the decision model does not answer on any
+attempt, answers nonsense, is not allowed by the privacy requirements, or its
+mean confidence is below `minConfidence`, the ranking is made with the `default` algorithm
+and the trace says why (`decision.defaultApplied`, `decision.reason`: `unavailable`
+when no decision model answered, `uncertain` when the confidence is below
+`minConfidence`, `skipped` when the model was not asked). `decision.code` names
+the cause: `no_model`, `not_found`, `not_decision_model`, `privacy_ineligible`,
+`timeout`, `unreachable`, `upstream_error` (the provider answered with an error),
+`unusable_answer`, or, when skipped, `few_candidates`, `too_many_candidates`
+(with `decision.max`) and `no_signal`; each entry of `decision.attempts` has the
+`code` of its model too. The dashboard shows the code in the operator's language;
+`decision.message` and `attempts[].reason` keep the raw service or provider text
+for logs and scripts.
+
+**Latency, cost and data.** One extra call to the decision model for every
+routed request while the algorithm is selected (measured on `jev-latest`: about
+0.2 s and 1.3k input tokens with five candidates, 0.4 s and 3.5k with ten). The call is recorded as a
+`routing` call, so its cost appears in the reports as routing cost, separate
+from the client's spend. The request text and the policy results are sent to
+the decision-model service (see the egress notice on the model's connection).
 
 When the field is unset, `default` applies, so existing Routers behave
 exactly as before. A Router bound to a routing profile uses the profile's
@@ -56,39 +108,80 @@ responses are forwarded unchanged.
 
 The routing trace records the algorithm used: `router:profile` carries
 `rankingAlgorithm`, and `router:recap` carries `rankingAlgorithm` and
-`rankingSource` (`router` or `profile`). See [API: Get Routing Trace](../api/management.md#get-routing-trace).
+`rankingSource` (`router` or `profile`); with `decision-model` it also carries
+`decision: { model, confidence, latencyMs, attempts, defaultApplied, reason?, message? }`
+(the dashboard Usage trace and the simulator show it). See [API: Get Routing Trace](../api/management.md#get-routing-trace).
 
 ---
 
-## Available Policies
+## Available policies
 
 ### `cheapest`
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
+**A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
+
+#### Quota models: the equivalent price {#quota-cost}
+
+A [quota model](#quota-models-last-quotalastresort) (a subscription such as `anthropic-oauth`) is included in a plan, so the catalog lists it at price 0. `cheapest` does not read that 0 as free: calling it spends a quota. For a quota model the price compared is, in order:
+
+| Order | Price | `costFrom` in the trace |
+|---|---|---|
+| 1 | The connection's `quotaCost` (`inputPerMillion`, `outputPerMillion`), when set. `0` and `0` means free, because you said so | `quotaCost` |
+| 2 | The price of the model, when above 0 (for example a quota-based connection of a pay-per-use provider) | `model` |
+| 3 | The public pay-per-use price of the same upstream model: `anthropic-oauth` reads `anthropic`, `openai-oauth` reads `openai`, from the catalog the service holds, then from the provider list shipped with it | `model`, with `priceProvider` |
+| 4 | None found (`github-copilot` has no pay-per-use twin): neutral score 0.5 and `priceUnknown: true` | absent |
+
+Every model of one connection gets the same `quotaCost`. Pay-per-use models, and connections with `quotaBased: false`, are compared on their own price as described above. The trace row of a quota model carries `detail.costFrom`, `detail.pricePerMillion` (the average compared) and `detail.priceProvider`.
+
+`quotaCost` is read **only** by `cheapest` and by the price the [`decision`](#decision) policy tells its decision model. Recorded costs, budgets, usage, savings and the other policies still use the price of the model.
+
+Set it with the dashboard (connection form, **Advanced settings** under *Quota-based models*), `routerly connections add|edit --quota-cost-input 15 --quota-cost-output 75` (`--clear-quota-cost` removes it), `PATCH /api/connections/:id` or the MCP tool `set_connection_quota_cost`. All writes need `connections:manage`.
+
+:::note Upgrading
+Until this release `cheapest` treated subscription models as free, so they won on cost. They are now compared at the public price without any setting. To get the old ranking back for a connection, set its equivalent price to `0` and `0`.
+:::
+
 **Use when:** cost control is the primary concern.
 
 ### `health`
 
-Filters out models that have had a high error rate in the recent window, or that failed the last health check. Keeps Routerly routing away from degraded providers automatically.
+Demotes models that have had a high error rate in the recent window, or a run of consecutive errors. A demoted model goes last and is used only when the others fail: it is never removed, so a request never runs out of candidates because of health. Keeps Routerly routing away from degraded providers automatically.
+
+**Requests with tools are a class of their own (ROUT-1128).** Each usage record of a request that carries `tools` is marked `withTools`, and a provider's own 400 on such a request is marked `requestRejected`. For a request with tools, the policy scores the model on the complete history and on the records of requests with tools alone, and keeps the lower of the two points: a run of consecutive tool failures demotes the model for tool requests even when plain requests succeed in between. A request without tools does not count `requestRejected` records. The `policy:result` trace shows `requestClass`, `classCalls` and `classErrorRate` for each candidate. The same thresholds and windows apply: no configuration option was added. A model with no requests with tools has no class signal and is scored as before.
+
+The connection circuit breaker works the same way (ROUT-985): after repeated hard faults (auth, server, timeout) on a connection, its models go last, and a success on that connection closes the breaker. A rate-limit or quota cooldown still excludes the connection until it expires.
+
+The calls Routerly makes to choose a model (the routing model, the call configuration, the decision models and the embeddings) follow the same rules (ROUT-1086): a model in cooldown is skipped at once for the next reserve, and it is traced as `resilience:blocked`. See [routing engine](../service/routing-engine.md#resilience-of-the-routing-calls).
 
 **Use when:** you want automatic failover.
 
 ### `performance`
 
-Scores models by their recent p95 latency. Faster models receive higher scores.
+Scores models by their recent average latency of successful calls (exponential decay: recent calls weigh more; defaults: 20-minute window, 5-minute half-life). The fastest candidate scores 1.0, the others `fastest / their latency` (a model twice as slow scores 0.5). If fewer than two candidates have data, all score 1.0.
 
 **Use when:** response time matters more than cost.
 
 ### `capability`
 
-Filters models by required capabilities (`vision`, `functionCalling`, `thinking`, `json`). Only models that have all required capabilities remain as candidates.
+Filters models by the capabilities the request needs (`vision`, `tools`, `json`, `streaming`, `audio`), detected from the request body. A model that explicitly declares a needed capability as `false` is excluded; a model that does not declare it is assumed compatible. The policy does not check `thinking`.
 
 **Use when:** the request requires a specific capability (e.g. image input).
 
 ### `context`
 
 Filters out models whose context window is smaller than the current request's estimated token count.
+
+**Config options:**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `allowCompaction` | `boolean` | `false` | Soft mode. When the router's [compactor](./compactor.md) is active, a model whose window is too small stays a candidate (score at most `compactScore`) instead of being excluded. |
+| `feasibilityRatio` | `number` (> 1) | `2` | In soft mode, estimate divided by window above which the model is excluded anyway. |
+| `compactScore` | `number` (0 to 1) | `0.8` | In soft mode, the score of a model that needs compaction. |
+
+Soft mode has no effect on a router without an active compactor (mode other than `never` and at least one enabled policy). Independently of this policy, every router also runs a [context check](./compactor.md#context-check-on-by-default) before each attempt.
 
 **Use when:** you send long documents or long conversations, and some of your models have smaller context windows.
 
@@ -101,6 +194,19 @@ Uses a separate LLM call to decide which model to route to, based on request con
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `thinking` | `boolean` | `false` | If `true` and the routing model supports extended thinking (e.g. Claude with thinking capability), the routing call uses it for more accurate decisions. **Warning:** this increases routing latency significantly. |
+| `routingModelId` | `string` | router `routingModelId` | The routing model of this policy. Absent = the router's `routingModelId` (see precedence below). |
+| `fallbackModelIds` | `string[]` | router `fallbackRoutingModelIds` | Reserve routing models, tried in order. `[]` = no reserve, even if the router has some. |
+| `timeoutMs` | `integer` | none | Whole time budget of the policy, 500 to 120000 ms. Absent = each model keeps its own provider timeout. |
+
+**Which models ask, in order (ROUT-1118).** One precedence decides the models of this policy, the same one the privacy diagnostics and the effective routing use: the policy's `routingModelId` and `fallbackModelIds` when set, otherwise the router's `routingModelId` and `fallbackRoutingModelIds`. No migration: a router that has no routing model keeps routing as before, and no policy is switched on by it. The effective routing of a router reports the model, the reserves, the time budget and the source (`policy` or `router`) in `effectiveRouting.llmRouting`.
+
+**An unusable answer moves on.** The main model is asked first. Its answer is unusable when it is not JSON, when it names none of the candidates, or when the call fails, times out or is refused by the budget or the privacy requirements. The next reserve is then asked. A model skipped before the call (budget exhausted, privacy requirements not met, not found in the config, time budget used up) is recorded in the trace as `llm-policy:skip` with `modelId` and `reason`. Only the last model of the chain tries a repair call, so a model that answers badly does not cost a second call before its reserve is tried. Entries of a usable answer that name no candidate are dropped; the valid ones are kept.
+
+**Time budget.** With `timeoutMs`, the whole policy waits at most that long: the models left share the time left, each attempt gets an equal share (at least 500 ms) and is aborted when it runs out, then the next model is tried. A model that is skipped because the budget is already used is recorded as `timeout`.
+
+**When every model fails.** The request is still served with neutral scores, as before. The trace records `router:policies-failed` with the error, which lists every attempt and its reason (`model (code: reason)`, no prompt and no secret), and `llm-policy:unavailable` with the same `attempts` (`model`, `status` `ok`/`failed`/`timeout`/`skipped`, `code`, `reason`, `latencyMs`). The `llm-policy:result` entry names the model that answered and its `reserve` position (0 = the main model). The usage record of a routing call answered by a reserve carries `routingReserve` (1 = the first reserve); it is absent for the main model.
+
+**What the routing model sees and how stable it is.** The routing call gets the system prompt and the last user message as text, without `<system-reminder>` blocks (Claude Code adds them before the real request). With `maxUserMessageChars` set, the request keeps its tail (the actual question) and the system prompt gets what is left of the budget. The call uses temperature 0 so the same request gets the same scores; reasoning models (`o*`, `gpt-5*`) reject temperature, so with them the scores can still vary slightly between identical requests. Choose a non-reasoning routing model (e.g. `gpt-4.1-nano`, `gpt-4o-mini`) when repeatable choices matter.
 
 **Routing model validation and visibility.** Every routing model id (router-level `routingModelId`, `fallbackRoutingModelIds`, and the `llm` policy `routingModelId` / `fallbackModelIds`) must exist in the model registry: creating a router or routing profile, or adding such an id on edit, returns HTTP 400 naming the unknown id (ids already stored stay editable). At request time an unusable routing model is never silent: when a fallback routing model serves, the trace records `llm-policy:fallback` (primary, model used, skip reasons); when every policy fails, the trace records `router:policies-failed`, the recap lists `failedPolicies` and the service logs a warning. Candidates are then ranked with neutral scores, as before.
 
@@ -124,7 +230,113 @@ Distributes requests across models to balance load, or ensures that cheaper mode
 
 Scores models by how much of their associated budget is still available. Models with more remaining budget get higher scores.
 
+**Config (optional):** `{"nearLimit": 0.8, "penalty": 0.5}` takes half of the score off a model that has used 80% or more of any limit (provider quotas included). Scores only: exclusion of an exhausted model is done by the limit check, not by the policy.
+
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
+
+### `window-pacing`
+
+Paces the consumption of the provider's quota windows of each model's connection. For every window it compares the consumed share with the expected pace (`expected = 1 - time left / window length`, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. A candidate's score is the minimum over its windows. Off by default.
+
+**Missing data is not a penalty.** A candidate with no usable window (no connection, no reading, read error, no reset time, no limit, window just opened, rolling window of unknown length) is not scored: it is absent from the policy's `routing` and listed in `unscored` with the reason (`no_connection`, `no_data`, `read_error`, `no_usable_window`). Its ranking is the mean of the other policies, as if `window-pacing` were not there. Consequences, by design:
+
+- Like every policy, `window-pacing` occupies a position and shifts the weights of the others (the order gives the weight); that is the operator's choice, not an effect of missing data.
+- A policy gives no preference when all the candidates it scored got the same score, so with data on a single candidate (or none) it abstains (`abstained` in the ranking trace) and the final scores are those of the other policies.
+- It weighs only when at least two candidates have valid windows with different scores.
+- If every other policy abstains, a candidate without data gets `0.5`, the score of a model that is on pace: it ranks below a model with quota that would be lost and above one about to exhaust its window. With the decision model (`ROUT-299`) a candidate without data gets no signal for this policy (not "fair").
+
+Values come from the connection's quota sources (provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `kinds` | `session`, `daily`, `weekly`, `monthly`, `rolling` (no duplicates, not empty) | session, daily, weekly, monthly | Window kinds considered. A `rolling` window counts only when listed and its length is in the key (`...-5h`, `...-7d`). |
+| `gain` | 0.1 to 10 | 1 | Steepness: `score = 0.5 + gain x (expected - used)`, clamped to 0..1. |
+| `nearReset` | 0 to 1 | 0.2 | Share of the window length under which the reset counts as near. |
+| `nearResetBoost` | 1 to 5 | 1.5 | Multiplier of the under-pace gap when the reset is near. |
+| `minElapsed` | 0 to 0.5 | 0.05 | Elapsed share under which the pace says nothing yet (window skipped). |
+
+Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, daily 24 h, weekly 7 d, monthly 30 d (the real reset time anchors a month of 28-31 days). A saved config that is not valid (file edited by hand) uses the default for each invalid field, logs a warning and marks `config_invalid` in the trace; the request never fails for it. The same rule validates the API (`400 validation_failed` with `fields[].path` such as `policies[0].config.gain`), the CLI (same text, exit 1) and the dashboard (inline error, Save blocked).
+
+**Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
+
+### `quota-first`
+
+Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
+
+Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when untouched), so on a tie the larger residual wins. At zero remaining the model gets `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, is demoted: it goes after every other candidate and is tried only if none of them is available (never removed, so no policy mix can leave a request without candidates). A connection with no `freeWindow`, or a window with no valid reading, scores `baseScore`: missing data neither penalises nor excludes. After the provider's reset the window reads full again. Off unless added to the router; existing policies are unchanged.
+
+**Config (optional):** `{"onExhausted": "base" | "last-resort", "baseScore": 0.5}`. **Order:** like every scorer its weight follows its position; put it above `cheapest` and `budget-remaining` to spend free quota first. **Use when:** you hold free plans or trial allowances you want used before paid capacity.
+
+### `model-preference`
+
+Gives the model the client named in the request the score set by `bonus` (default `1.0`) and `0.0` to every other candidate. When the client sends `auto` or the virtual model `routerly/ada`, no candidate matches and the policy does not change the ranking.
+
+The client may name a model by its connection id (`anthropic-oauth/claude-sonnet-5-5`) or by its upstream name (`claude-sonnet-5-5`, which Claude Code sends). An exact id is matched first; otherwise the candidates whose upstream name is that name match. When several connections of the router serve the same model, all of them count as the named model: the other policies choose between them, and no connection is picked arbitrarily. The trace of the request (`router:intake`) shows the name sent and the connection model(s) it resolved to (`resolvedModels`).
+
+**Use only the client's model** (`required: true`, off by default). With the policy enabled and `required: true`, a request that names a model of the router is served by that model only: no other policy runs, and no other model is a fallback. The connections that serve that same model are the exception: they are the fallbacks, in the router's declared order (a model served by two connections answers from the first one that is available). A connection whose circuit breaker is open goes after the healthy ones, as in automatic routing: it is tried only when they fail, and the trace shows `router:demotes` with reason `resilience`. When every connection of the model has its breaker open, they are tried in declared order. The name is matched as above (connection id or upstream name). The trace shows `client_model_required`. Privacy requirements and limits still apply to that model. A name that is not a model of the router is a `404` in the protocol's own format (`model_not_found` on OpenAI endpoints, `not_found_error` on `/v1/messages`). `routerly/ada` or an absent model keeps automatic routing. `bonus` and the position of the policy do not matter in this mode. It applies to routers and routing profiles, not to passthrough routers.
+
+Dashboard: routing policies editor (router or routing profile) › model preference › *When the client picks a model*. CLI: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`.
+
+**Config:** `{"bonus": 0.8, "required": false}`. **Use when:** clients name a model on purpose and you want that choice respected unless other policies weigh against it, or, with `required`, always (model pickers).
+
+### `decision`
+
+Asks a [decision model](decision-providers.md) how well every candidate fits the request. One call, one score question per candidate (`unsuitable`, `poor fit`, `acceptable`, `good fit`, `best fit`). For each candidate the model reads its name, the routing guidance written for it on the Router (the same text the `llm` policy reads) and its declared capabilities (vision, tools, thinking, context window), its provider and its price. A [quota model](#quota-models-last-quotalastresort) is never described as free: the model reads that it is included in a subscription quota that every call consumes, with the [equivalent price](#quota-cost) `cheapest` compares, or `price unknown`. Points are the score divided by the best score: the best candidate gets 1. The policy then weighs in the ranking like every other, by its position.
+
+```json
+{ "mode": "models", "model": "typesafe/jev-latest", "fallbackModelIds": [], "minConfidence": 0.6, "timeoutMs": 8000 }
+```
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `mode` | none, required | `models`: score every candidate of the Router. `intents`: pick the intent of the request and keep its models (below). |
+| `model` | none, required | The decision model. |
+| `fallbackModelIds` | none | Reserve decision models, tried in order when the main one fails or answers something unusable (max 10). |
+| `minConfidence` | `0.6` | Below this confidence the policy abstains (0..1). In `models` the confidence of the best candidate's score; in `intents` the confidence of the chosen intent. |
+| `timeoutMs` | `8000` | Total wait for all the models together (500..120000). |
+| `intents` | none | Mode `intents` only: a map from intent name to `{ "examples": [...], "candidate_models": [...] }`, the same shape as the [`semantic-intent`](#semantic-intent) intents. |
+
+**What the decision model reads (mode `models`).** For each candidate: its provider, its price (base and usable tiers, "free" at 0, "price not tracked" when missing), its capabilities, its context window and the operator guidance (cut at 400 characters), never credentials or endpoints. Routers that already run `decision` send these facts from this version on, so their scores can change; no policy is switched on by the upgrade.
+
+**Mode `intents`.** The decision model answers one question: which intent the request belongs to, one option per intent (its name and examples, cut at 600 characters) or none. The intents are the operator's words, so the same intents can serve `semantic-intent` as well; that policy is not changed. Then:
+
+- an intent recognised with a confidence at or above `minConfidence` **excludes** the candidates that are not in its `candidate_models`; the candidates left keep the same point, so the choice among them stays with the other policies (cheapest, performance, and so on);
+- the policy abstains with the reason in the trace, and excludes nothing: `uncertain` (confidence below `minConfidence`), `no_intent` (the answer is none), `no_candidate` (no model of the intent is an active candidate of the Router: the policy never excludes every candidate), `unavailable` and `skipped` (no intent configured).
+- An excluded model is not a reserve either: it is not used as a fallback for this request. If the exclusions of this policy, together with the others, would remove every candidate, the engine ignores this policy's exclusions, keeps serving, and the trace has `router:excludes-ignored` with `reason: "would_exclude_all"`.
+
+```json
+{ "mode": "intents", "model": "typesafe/jev-latest", "intents": {
+    "customer support": { "examples": ["I want a refund", "my order is late"], "candidate_models": ["openai/gpt-4o", "openai/gpt-4o-mini"] },
+    "development": { "examples": ["fix this function"], "candidate_models": ["openai/gpt-4o"] } } }
+```
+
+**Abstention.** When it cannot judge, the policy gives no point to any candidate: it returns no `routing` and lists every candidate in `unscored` with the reason code (no point, no penalty), the trace shows that reason instead of a score, and the other policies decide. It never excludes a model and never fails the request. The trace entry `decision-policy:result` says why:
+
+- `uncertain`: confidence below `minConfidence`, or every candidate got the same score;
+- `unavailable`: no model answered (error, timeout, wrong key, unusable answer, not allowed by the privacy requirements);
+- `skipped`: fewer than two candidates, or no valid config (for example the decision model was deleted).
+
+Mode `intents` abstains the same way, with the reasons listed above (`uncertain`, `no_intent`, `no_candidate`, `unavailable`, `skipped`). In both modes the trace entry `decision-policy:result` carries `mode`, the model that answered, the confidence and the threshold in force, and the tokens of the call.
+
+**Cost and latency.** Each attempt is one call to the decision model before the request is forwarded. It is recorded as a `routing` usage record: reports show it apart from the client's spend. A model with no price has no tracked cost.
+
+**Data sent to the provider of the decision model.** The text of the last user message (at most 3000 characters, system reminders removed), the number of messages, tools, images and attachments, and for each candidate its name, provider, price (base and tiers), capabilities, context window and routing guidance (at most 400 characters), never credentials or endpoints. Mode `intents` sends the same request text, and the names and examples of the intents instead of the candidates. Privacy requirements apply to the decision model and its reserves (role `decision-policy` in the privacy diagnostics).
+
+This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
+
+### `quota-reserve`
+
+Keeps the last part of a provider quota for the priority routers. Off by default; it does not change the other policies.
+
+A model is **quota-based** when its connection has a quota window of kind session, daily, weekly or monthly (read through the [quota sources](../reference/quota-sources.md): provider header, declared, measured, with expiry). Rate-limit windows (`requests`, `tokens` per minute) are not quota and are ignored: a pay-per-use connection never counts as quota-based. When the tightest quota window of a quota-based model has less than `reservePercent` left, a router that is **not** a priority router *demotes* the model: it goes after all the others, still available as the last fallback. A router with `quotaPriority` keeps using it. The policy never excludes and never blocks a request: with no quota data, a failed read, or only demoted models, nothing changes.
+
+**Config:** `{"reservePercent": 20}`, integer 0-100 (default 20); in the dashboard it is the **Reserve (% of the quota)** field under the policy's **Advanced settings** (closed by default, open when a value is set). The remaining share equal to the threshold is not below it. **Router setting:** `quotaPriority` (API field, `routerly router edit --quota-priority`, General tab of the router); routers of kind `router` only, since orchestrators and passthrough routers do not run this policy. The trace and the connection page name the window in the dashboard language (for example *Monthly*, *5-hour session*, *Requests per minute*); the API and CLI keep the key (`monthly`, `unified-5h`, `requests`).
+
+**Trace:** per model `quota_source` (`header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
+
+**Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
 
 ### `semantic-intent`
 
@@ -150,6 +362,9 @@ Classifies each incoming request by semantic intent using embeddings, then restr
 | `embedding_model` | _(required)_ | Model ID to use for embedding (must have the embedding capability) |
 | `absolute_threshold` | `0.60` | Minimum cosine similarity score to consider a match |
 | `ambiguity_threshold` | `0.08` | Minimum margin between top-2 scores to consider a match confident |
+| `intents` | _(required)_ | Map of intent name to `{ examples, candidate_models }` |
+
+Only the last user message is compared. The pool is a hard veto applied before scoring: `cheapest`, `performance` and similar policies choose only among the models the intent allows, and any failure (misconfiguration, embedding error, unknown intent) lets all candidates through. See [Routing engine: semantic-intent](../service/routing-engine.md#semantic-intent) for the full behaviour and a worked example.
 
 **Use when:** you have distinct request categories that should always be routed to specific models (e.g. billing questions → a fine-tuned model, code requests → a coding model).
 
@@ -159,7 +374,31 @@ Embeddings for intent examples are computed once and cached in memory for 1 hour
 
 ---
 
-## Orchestrators and Passthrough Routers
+## No promotion beyond the requested model
+
+A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --no-allow-costlier-models`, or **Allow serving a costlier model** turned off in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
+
+**Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
+
+**Which name sets the ceiling.** The requested name is looked up among the models of the Router, switched-off ones included, by the first of these that finds any:
+
+1. the exact model id (`anthropic/claude-sonnet-4-5`);
+2. a name the provider knows, without the prefix (`claude-sonnet-4-5`, as Claude Code sends it);
+3. an alias and a dated snapshot of it (`claude-sonnet-4-5` and `claude-sonnet-4-5-20250929`).
+
+If the name designates several models (several connections of one model), the ceiling is the highest of their prices. No ceiling applies when the client asks for `routerly/ada`, sends no model, or names something that is not a model of the Router.
+
+**What happens to the others.** Candidates with a known, strictly higher price are removed before policies, ranking and fallback, so no policy, reserve or recovery step can bring them back. A candidate without a price cannot be compared: it stays, and the trace says so. A requested model without a price sets no ceiling.
+
+**When the requested model cannot serve** (over a limit, in cooldown, refused by privacy requirements, switched off), only equal or cheaper models can answer. When none is left the request fails with the usual error of that cause (`429` for limits, `503` when no model is available, the privacy refusal); the message of the first two says that only models costing no more than the requested one were considered. It is never promoted silently. A model remembered by [`keepModelInToolLoop`](#same-model-during-tool-use-keepmodelintoolloop) that costs more than the requested one is not reused.
+
+**Trace.** `router:promotion-guard` carries `requested`, `matched` (the models of the Router the name designates), `ceiling` (USD per 1M tokens, `null` when unknown), `excluded` (`model`, `price`) and `priceUnknown`. It is written when a model was left out, a candidate could not be compared or the ceiling is unknown. It shows in the call detail and the Playground as **No promotion**, in [`route_preview`](./mcp.md), and with `routerly report promotion-guard <usage-id>`.
+
+**Orchestrators and passthrough routers.** Under an [Orchestrator](#orchestrator) each candidate Router applies its own setting to its own models; a candidate left with nothing within the ceiling fails like any candidate and the next one is tried; a candidate that does not have the requested model sets no ceiling. A [Passthrough](#passthrough) Router is not affected: it forwards the model the client names and chooses nothing.
+
+**Upgrade.** No router is capped until the switch is set. Routers saved by a 0.6.2 development build with `allowCacheRewrites` / `allowCostlierModels` lose those fields at the next start (`routers.json` is backed up and the log names them) and inhibit nothing.
+
+## Orchestrators and passthrough routers
 
 Two other Router kinds sit alongside the policy-driven `router` kind covered
 above. Both are created the same way (`routerly router create --kind ...` or
@@ -181,16 +420,16 @@ Orchestrator's candidates are opaque to the client the same way a
 `router`-kind Router's provider configuration is.
 
 An Orchestrator can also carry its own routing policies, scored against its
-candidate Routers rather than models. Only the policies whose scoring is
+candidate routers rather than models. Only the policies whose scoring is
 Router-attribute-based, not model-attribute-based, are supported:
 [`health`](#health), [`rate-limit`](#rate-limit), [`fairness`](#fairness),
 [`performance`](#performance), and [`budget-remaining`](#budget-remaining).
-The other 6 (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
-`model-preference`) pick among a Router's own models, which an Orchestrator
-has none of.
+The others (`cheapest`, `context`, `capability`, `llm`, `semantic-intent`,
+`model-preference`, `decision`) pick among a Router's own models, which an
+Orchestrator has none of.
 
-An Orchestrator has its own `rankingAlgorithm` (same values as above, `default`
-today) that orders its candidate Routers from the per-candidate scores. It is
+An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
+`rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
 always the Orchestrator's own value: a routing profile does not apply to an
 Orchestrator. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
@@ -200,7 +439,7 @@ the final candidate order.
 A `passthrough`-kind Router does not select a model at all. It is reached at
 `/passthrough/<slug>/*`, where `slug` is derived automatically from the
 Router's name at creation (disambiguated with a numeric suffix if another
-Passthrough Router already slugs to the same value) — there is no `--slug`
+Passthrough router already slugs to the same value) — there is no `--slug`
 flag or manual path field; the slug never changes afterward, even if the
 Router is renamed. Because a Passthrough is reached by slug and never by
 name, its name only needs to be unique among other Passthroughs — it can
@@ -209,7 +448,7 @@ names remain unique among themselves. Its `models` list always carries a
 fixed pass-through entry, and two things do not apply to a request that
 resolves to it, unlike every other Router kind:
 
-- **No Routerly authentication.** The path carries no Router token; the
+- **No Routerly authentication.** The path carries no router token; the
   client's own `Authorization`/`x-api-key` header is forwarded unchanged to
   the real `api.openai.com` or `api.anthropic.com`.
 - **No budgets or usage limits.** Cost is unknown for traffic Routerly never
@@ -217,7 +456,7 @@ resolves to it, unlike every other Router kind:
 
 Guardrails and PII policies configured on the Router still run regardless.
 
-A Passthrough Router's `models` list can also carry real target models
+A Passthrough router's `models` list can also carry real target models
 alongside the fixed pass-through entry. A request resolving to one of those
 is scored, authenticated with a Routerly-issued token, and budgeted/metered
 exactly like a `router`-kind Router's model — both exemptions above apply
@@ -226,7 +465,7 @@ default depends on the pass-through entry's position in the list: see
 [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes)
 for the full ordering rule and the fallback's forwarded-credential caveat.
 
-**Exceptions.** A Passthrough Router can also list exception rules that send
+**Exceptions.** A Passthrough router can also list exception rules that send
 requests for specific model names to one of its own real models, regardless of
 the pass-through entry's position. They apply only to token-authenticated
 requests, never to `/passthrough/<slug>/*`. See
@@ -234,7 +473,7 @@ requests, never to `/passthrough/<slug>/*`. See
 
 ---
 
-## Routing Profiles
+## Routing profiles
 
 A **routing profile** bundles the policy layer described above with two
 further settings into one reusable, named unit:
@@ -250,7 +489,7 @@ and [API: Profiles](../api/management.md#profiles) for how to manage and
 assign them. A routing profile also carries the Router's
 [ranking algorithm](#ranking-algorithm).
 
-### Built-in Profiles
+### Built-in profiles
 
 Routerly ships 4 built-in routing profiles, read-only and always available.
 Each can be cloned into an editable, user-owned copy.
@@ -258,55 +497,200 @@ Each can be cloned into an editable, user-owned copy.
 | Profile | Policies | Selector | Fallback | Optimizes for |
 |---------|----------|----------|----------|----------------|
 | **Auto** | health, performance, cheapest, capability | argmax | next-best | A general-purpose mix of speed, cost, and reliability |
-| **Cheap** | cheapest, budget-remaining, health | cheapest | next-best | Lowest cost per request |
-| **Fast** | performance, health | lowest-latency | retry-after-cooldown | Lowest response time |
+| **Cheap** | cheapest, budget-remaining, health | argmax | next-best | Lowest cost per request |
+| **Fast** | performance, health | argmax | retry-after-cooldown | Lowest response time |
 | **Coding** | capability, model-preference, performance, health | argmax | next-best | Capable, developer-preferred models for code tasks |
 
 Two earlier presets, `balanced` and `offline`, are no longer offered. Routers
 still pointing at `balanced` are migrated to the byte-identical `auto`;
-Routers on `offline` keep resolving it unchanged, but it cannot be picked or
-cloned any more.
+Routers on `offline` keep resolving it, but it cannot be picked or cloned any
+more; it now uses `argmax` with the policies health, cheapest and fairness.
 
 ### Call configuration
 
 A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
 
+### Privacy requirements
+
+A router or routing profile can restrict the candidates to destinations that declare zero retention, no training use and/or an allowed region. Ineligible models are removed before the policies score anything, and checked again on every attempt. See [Concepts: Privacy](./privacy.md).
+
 ### Selectors
 
-The selector picks one model from the candidates the policy layer scored (and
-did not filter out):
+A selector receives only the scores the policies computed and picks one model
+among the candidates that remain. It never reads cost, latency, history or
+counters. Whatever must influence the choice is expressed by a
+[policy](#available-policies), not by the selector.
 
 | Selector | Behaviour |
 |----------|-----------|
-| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. |
+| `argmax` | Picks the highest-scored candidate. Ties within a small tolerance are broken by weighted-random among the tied group. This is the default. |
 | `weighted-random` | Picks one candidate at random, with probability proportional to its score. |
-| `round-robin` | Cycles through candidates in a deterministic order, one per request, evenly distributing load regardless of score. |
-| `cheapest` | Picks the lowest-cost candidate; ties break by higher score. |
-| `lowest-latency` | Picks the candidate with the lowest recent observed latency; candidates with no latency data sort last. |
 
-The selector is not editable from the dashboard or the CLI: a profile created
-there uses `argmax`. The built-in profiles keep the selectors listed above,
-and the [API](../api/management.md#profiles) accepts any of them.
+You set the selector on a routing profile: in the
+[profile form](../dashboard/profiles.md#routing-configuration), with
+`routerly profiles create|update --selector`
+([CLI](../cli/commands.md#routerly-profiles-create)), or with the `selector`
+field of the [API](../api/management.md#profiles).
 
-### Fallback Strategies
+#### Removed selectors
+
+`cheapest`, `lowest-latency` and `round-robin` no longer exist. Each one
+applied a criterion that a policy already expresses, so a profile that used one
+is now `argmax` plus the matching policy:
+
+| Removed selector | Replacement |
+|------------------|-------------|
+| `cheapest` | `argmax` with the `cheapest` policy |
+| `lowest-latency` | `argmax` with the `performance` policy |
+| `round-robin` | `argmax` with the `fairness` policy |
+
+At startup Routerly migrates your profiles: the selector becomes `argmax` and the
+equivalent policy is appended, or enabled if it was already in the profile but
+disabled, so the profile keeps its criterion. Before rewriting, the original
+`profiles.json` and `routers.json` are copied to `<file>.pre-migrate.bak` (the first
+copy is kept, never overwritten). The API rejects the removed values
+with a `400`.
+
+`fairness` is not a rotation. It scores each model by the share of successful
+calls it served in the last 60 minutes, so it spreads traffic by real usage and
+does not cycle through the candidates in a fixed order. If other enabled
+policies such as `cheapest` still favour one model, `argmax` keeps favouring it
+at equal usage.
+
+### Fallback strategies
+
+A routing profile's fallback strategy decides what the proxy does when the
+chosen model fails before answering (network error, timeout, 5xx, 429):
 
 | Strategy | Behaviour |
 |----------|-----------|
-| `next-best` | On failure, try the next-highest-ranked remaining candidate. |
-| `retry-after-cooldown` | On failure, retry the same model after a cooldown period instead of moving to the next candidate. |
-| `abort` | On failure, stop immediately with no retry. |
+| `next-best` | Default. Try the next-highest-ranked remaining candidate. |
+| `retry-after-cooldown` | Wait 2 seconds and retry the same model, at most 2 retries per request in total, then move on to the next candidate. A model demoted as unhealthy (by the health policy or by an open circuit breaker) or put on cooldown (for example after a 429) is not retried: the proxy moves on at once. |
+| `abort` | Stop at the first failure and return the provider error. No other model is tried. |
 
-:::caution Not yet wired into live retries
-The fallback strategy is a field stored on the profile and settable through
-the API, but it does not yet change what actually happens when a request
-fails at runtime: the reverse-proxy retry loop does not read it yet. Treat it
-as configuration staged for a future release, not a currently active
-behaviour. That is why neither the dashboard nor the CLI exposes it.
-:::
+Notes:
+
+- A deterministic client error (400, 401, 403, 404, 422) is never retried, whatever the strategy: the request itself is wrong.
+- Streaming requests fail over only before the first chunk is sent; once bytes reached the client nothing is retried.
+- Each decision is recorded in the usage trace as a `router:fallback` entry (strategy, action, model, reason, and `quotaModel` when the next candidate in line is looked up: true for a [quota model](#quota-models-last-quotalastresort)). It never contains request content or credentials, and no header or payload on the wire changes. The decisions are shown on the page of a call in [Usage](../dashboard/usage.md#calls) and by `routerly report timeline <id>`; a request answered by a quota model the fallback moved to is marked **Quota fallback** in the list (`quotaFallback` in the [timeline API](../api/management.md#timeline)).
+- `abort` trades availability for predictability: use it only when answering from a different model is not acceptable.
+- The built-in **Fast** profile uses `retry-after-cooldown` and the others use `next-best`; these now behave as declared. The strategy is editable from the dashboard and the CLI (`--fallback-strategy`) on user profiles.
+
+### Same model during tool use (`keepModelInToolLoop`)
+
+Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.
+
+When a model uses a tool (for example a web search) the client runs the tool and sends the result back as a new request, so one task can take several tool steps. Routed one by one, a `llm` policy calls the routing model again and a different model may answer inside the same task, losing the prompt cache of the previous one. With `keepModelInToolLoop` on, a request that carries a tool result is served by the model that answered the previous step, with no scoring and no routing-model call; the other models stay as fallback. Router kind only (not orchestrator or passthrough). Known limitation: a router that is called as a candidate of an orchestrator does not keep the model yet, so each of its tool steps is routed again (`released`, `no_memory`).
+
+**How a step is recognised.** Chat Completions sends the result as a `tool` message, Messages as a `tool_result` block, Responses as a `function_call_output` (converted to chat before routing). A task starts at the last user message that carries new input; tool results and `<system-reminder>` blocks do not start a task, and text that arrives next to a tool result (or after it, before the assistant answers) stays in the same task. Cache markers or reminders that change between steps do not change the task either, and a content sent once as a single text block and later as a plain string (Claude Code does this when its cache marker moves) is the same content, so no conversation id is needed.
+
+**What is remembered.** The model that actually answered the step: a candidate that failed is never remembered, so when the kept model fails and a fallback answers, the following steps keep the fallback. A kept step reuses the call decision of the task's first step and asks no policy again. The memory is in `data/tool-loop.json`, so a restart does not lose it; each entry expires one hour after its last use. If the remembered model is gone, excluded by privacy, resilience, limits or the price ceiling, its connection breaker is open, or nothing was remembered, normal routing applies.
+
+**Trace.** The call detail, the live call and the Playground say in a sentence what happened on the step, with the **Task fingerprint**: 12 hexadecimal digits that are the same on every step of one task. It holds no conversation text and no router or token id.
+
+| Event | `details` | Meaning |
+|---|---|---|
+| `router:result` | `note: tool_loop_model_kept`, `task` | The step stayed on the first model of `final` |
+| `router:tool-loop` | `note: released`, `reason: no_memory`, `task` | No model remembered for the task: routed again |
+| `router:tool-loop` | `note: released`, `reason: not_eligible`, `model`, `task` | The remembered model cannot serve (removed, excluded by privacy, resilience, limits or the [price ceiling](#no-promotion-beyond-the-requested-model), or its connection breaker is open): routed again |
+| `router:tool-loop` | `note: released`, `reason: no_anchor` | The user message that opens the task is missing, so nothing is remembered and there is no `task` |
+| `router:tool-loop` | `note: fallback`, `pinned`, `served`, `task` | The kept model failed, `served` answered and keeps the task |
+| `router:tool-loop` | `note: pinned_failed`, `pinned`, `reason: error` or `budget`, `task` | The kept model failed and no other model answered |
+
+Traces recorded before the fingerprint existed have no `task`.
+
+**Where to set and read it.**
+
+| Surface | Set | Read |
+|---|---|---|
+| Dashboard | Router **General** tab, **Same model during tool use** (`router:write`) | Same tab (`router:read`); call detail (`report:read`) |
+| API | `PUT /api/routers/:id`, field `keepModelInToolLoop` (`router:write`) | `GET /api/routers`, always `true` or `false` (`router:read`); `GET /api/usage/:id` for the trace (`report:read`) |
+| CLI | `routerly router edit <router> --keep-model-in-tool-loop` | `routerly router show <router>`; `routerly report tool-loop <usage-id>` |
+| MCP | Not available: the tools below only read | `get_router` and `list_routers` (`router:read`) |
+
+Of the built-in roles, admin and operator hold `router:write`; admin, operator and viewer hold `router:read` and `report:read`.
+
+### Quota models last (`quotaLastResort`)
+
+A **quota model** is a model that draws on a plan or subscription rather than on pay-per-use: a connection of a subscription provider (`anthropic-oauth`, `openai-oauth`, `github-copilot`), a connection marked as quota-based, or a connection with a declared quota window that is not rolling. Calling it can exhaust a quota the whole account shares, so a router can keep such models as the last resort: set `quotaLastResort` on the router, in the General tab, with `routerly router edit <router> --quota-last-resort` or the MCP tool `set_router_quota_last_resort`. New routers are created with it on; a router saved before the setting exists stays off until someone turns it on.
+
+With it on, the quota models go after the other candidates, the same way as demoted models: they are never removed, so when only quota models are left they are served. A model the request names explicitly (its id as `model`) is not moved. Every demotion is traced as `router:quota-model` (the model, its connection and the reason: `subscription`, `flag` or `declared-window`) and the demotion appears in `router:demotes` with reason `quota-last-resort`.
+
+Whenever the **chosen** model is a quota model, with the setting on or off, the trace also has `router:quota-selected` (`model`, `connection`, `reason` as above, and `cause`):
+
+| `cause` | The quota model is first because |
+|---|---|
+| `requested` | The request names it |
+| `tool-loop` | It is [kept for the tool steps](#same-model-during-tool-use-keepmodelintoolloop) of the task |
+| `only-candidate` | No other model can serve the request (limits, privacy, resilience or the router's list) |
+| `no-alternative` | The setting is on, and no other available model ranks ahead of it |
+| `ranked` | The setting is off, and the router ranked it first |
+
+The call detail and the Playground draw it as **Quota model chosen**, `routerly report timeline <id>` prints it and the MCP tool `route_preview` returns it in its trace. Reading a call trace needs `report:read`; the preview needs `router:read`. A quota model reached later by a fallback is marked on the [fallback](#fallback-strategies) itself.
+
+A connection can state the fact itself with `quotaBased` (`routerly connections edit <name> --quota-based | --no-quota-based | --clear-quota-based`, or the **Quota-based models** choice in the connection form): `true` makes its models quota models, `false` makes them pay-per-use even on a subscription provider. Absent means decided by the provider and the declared windows.
+
+This setting and `quota-reserve` (`quotaPriority`) are different levers: `quota-reserve` and `quota-first` change the score of quota models when the quota is low, while `quotaLastResort` moves them after the others regardless of the score. Use `quotaLastResort` to keep a subscription out of the first choice; use `quota-reserve` to save its last share for the important routers. A third one, the connection's [equivalent price](#quota-cost), tells `cheapest` how expensive its quota models are compared with the others.
+
+### Consumption on quota models {#quota-consumption}
+
+Quota models have no price per call, so what they cost is tokens. Routerly adds up the input, cache and output tokens served by quota models **per router, router token and UTC hour**, from the same usage records and with the same sums as the usage report. Read it in the dashboard (**Usage**, section **Quota model consumption**, which follows the page's window, router and token filters), with [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) or the MCP tool [`get_quota_consumption`](./mcp.md#read-tools). All of them need `report:read`.
+
+Two things decide what is counted:
+
+- A record does not keep its connection: it is classified **when it is read**, from its model to the model's connection. Changing **Quota-based models** on a connection therefore reclassifies its history. Calls whose model or connection has since been deleted cannot be classified: they are reported as `unclassifiedCalls`, never counted as zero.
+- Traffic a passthrough router forwards with the client's own credentials uses no configured connection and is not part of the figures.
+- A call that failed or timed out after reaching the provider, with no token counts in its record, may still have drawn on the quota: it is counted among the calls **without a token count** (`unknownTokenCalls`), never as zero tokens. A call refused before reaching the provider (`blocked`, `budget_exceeded`) is a true zero.
+
+**Hourly alert.** A router of kind `router` can warn when it consumes too much in one hour: `quotaConsumptionAlert` (`tokensPerHour`, `enabled`). It is off until someone enables it, and it never blocks or reorders a request. Set it in the dashboard (router, **General**, **Advanced settings**, **Quota token alert**), with `routerly router edit <router> --quota-alert --quota-alert-tokens 200000`, `PUT /api/routers/:id` or the MCP tool `set_router_quota_consumption_alert`; all writes need `router:write`, and without it the dashboard shows the alert read-only.
+
+The consumption compared with the threshold is **input plus output tokens** (cache reads and writes are part of the input). Every minute Routerly judges the current hour, and during the first five minutes of an hour also the one that just ended, so a notification arrives up to about a minute after the threshold is passed.
+
+| State | Meaning |
+|---|---|
+| `off` | The alert is disabled |
+| `high` | The hour is strictly over the threshold: [`budget.quota_consumption_high`](./notifications.md#notification-events) is raised, **once per router and hour**, a restart of the service included |
+| `unknown` | The hour is not over the threshold on what was measured, but it has calls with no token counts or calls that cannot be classified, or the records cannot be read. Nothing is notified |
+| `ok` | The hour is at or under the threshold and every call was measured |
+
+The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
+
+### Moderation fallback
+
+Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
+
+**What counts as a refusal.** Only refusals the provider signals in a structured way:
+
+- an error response from the policy filter: Azure OpenAI `content_filter`, Gemini `safety`/`blockReason`, Mistral «Content blocked by guardrail», OpenRouter moderation errors, and a `400`/`403` whose code says the content was blocked;
+- a normal `200` answer carrying a refusal marker: Anthropic `stop_reason: refusal`, OpenAI `finish_reason: content_filter` or `message.refusal`, Gemini through its OpenAI-compatible endpoint (`content_filter`), Bedrock guardrail stops.
+
+A refusal written only in words inside the answer text («I can't help with that») is **not** detected: there is no reliable marker and guessing would move legitimate answers to another model.
+
+**What happens.**
+
+| Setting | Behaviour |
+|---|---|
+| Off (default) | The client receives the provider's original refusal in the provider's format. No other model is tried. |
+| On | The router tries the next candidate on a **different provider**, at most **two substitutes** per request, and never a model that refused in this router in the last 10 minutes. The client receives the substitute's answer with no visible difference. If no substitute answers, the client receives the **first** refusal. |
+
+In both cases a refusal does not count against the model's health: it is not a fault of the provider, so the model is not put on cooldown, the [`health`](#health) policy does not exclude it, the health report does not count it as an error, and every router keeps using the model. The usage record of the refused attempt keeps `outcome: error` and carries `moderationRefusal: true`.
+
+**Streaming.** The switch happens only while nothing has reached the client. Routerly reads the stream up to its first content (text, tool call or reasoning): a refusal that arrives before it triggers the switch; a refusal after content has been sent is returned as is, because the client has already received part of the answer.
+
+**Limits and privacy.**
+
+- The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
+- Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
+- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- The memory of recent refusals lives in the service process and is lost on restart.
+
+**Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.
+
+**Configure.** Dashboard: router › **General** › Advanced settings › *Switch model on moderation refusal*. CLI: `routerly router edit <router> --moderation-fallback` (`--no-moderation-fallback` to turn it off). API: `moderationFallback` on `PUT /api/routers/:id` ([reference](../api/management.md)).
 
 ---
 
-## Configuring Routing
+## Configuring routing
 
 To keep routing inside one provider, attach only that provider's models: see [Route automatically within one provider](../guides/single-provider-routing.md).
 
@@ -331,20 +715,20 @@ routerly router model list "My App"
 routerly router model remove "My App" gpt-5-mini
 ```
 
-Budgets are not set here: they live on the model (`routerly model edit <id> --monthly-budget`) or on a Router token. See [Budgets and Limits](./budgets-and-limits.md).
+Budgets are not set here: they live on the model (`routerly model edit <id> --limits-json`) or on a Router token. See [Budgets and Limits](./budgets-and-limits.md).
 
 ---
 
-## Example: Cost-first with Health Failover
+## Example: Cost-first with health failover
 
 This configuration tries the cheapest available healthy model:
 
 ```
-Policies (in order):
+Policies (weight = position from the top, highest first):
   1. health     — remove unhealthy models
   2. cheapest   — prefer lowest cost
 
-Models (in priority order):
+Models (order gives no preference):
   1. gpt-5-nano
   2. gpt-5-mini
   3. gpt-5
@@ -354,7 +738,7 @@ If `gpt-5-nano` is unhealthy, `health` removes it from candidates, and `cheapest
 
 ---
 
-## Example: Capability Routing
+## Example: Capability routing
 
 Route vision requests to a capable model while serving text-only requests with a cheaper model:
 
@@ -367,4 +751,4 @@ Models:
   2. gpt-5-nano       (no vision)
 ```
 
-Text-only requests → both are candidates → positional scoring picks `gpt-4.1`. Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.
+Text-only requests → both are candidates → both score the same, so the pick between them is random (add a `model-preference` policy to always get `gpt-4.1`). Vision requests → `gpt-5-nano` is filtered out → `gpt-4.1` is used. If no vision model is available, Routerly returns `503`.

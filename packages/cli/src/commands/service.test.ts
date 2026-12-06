@@ -80,6 +80,7 @@ describe('service status', () => {
     expect(out).toContain('enabled');
     expect(out).toContain('Listening at:  http://127.0.0.1:3000');
     expect(out).toContain('Listening at:  http://192.168.1.10:3000');
+    expect(out).toContain('Routerly service status'); // ROUT-921: sentence case title
   });
 
   it('omits version/uptime when system/info fails', async () => {
@@ -263,6 +264,16 @@ describe('service configure', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('sends traceContentRetentionHours (ROUT-439) and rejects a non-integer', async () => {
+    mockApi.mockResolvedValueOnce(undefined);
+    await run('configure', '--trace-content-retention-hours', '6');
+    expect(mockApi).toHaveBeenCalledWith('PUT', '/api/settings', { traceContentRetentionHours: 6 });
+    mockApi.mockClear();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(run('configure', '--trace-content-retention-hours', 'abc')).rejects.toThrow();
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('sends usageRetention.maxAgeDays after fetching current settings, when --usage-retention-days provided alone', async () => {
     mockApi
       .mockResolvedValueOnce({ port: 3000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', usageRetention: { maxSizeMb: 500 } }) // GET /api/settings
@@ -371,13 +382,13 @@ describe('service health', () => {
   });
 
   const healthData = [
-    { modelId: 'gpt-4', provider: 'openai', status: 'healthy' as const, errorRate: 0.01, p95LatencyMs: 340, requestsPerHour: 120, lastSuccess: '2026-07-08T10:00:00.000Z' },
+    { modelId: 'gpt-4', provider: 'openai', status: 'healthy' as const, errorRate: 0.01, p95LatencyMs: 340, requestsLastHour: 120, lastSuccessAt: '2026-07-08T10:00:00.000Z' },
     { modelId: 'claude-3', provider: 'anthropic', status: 'degraded' as const },
     { modelId: 'llama-3', provider: 'ollama', status: 'unavailable' as const },
   ];
 
   it('renders a table with provider health data', async () => {
-    mockApi.mockResolvedValueOnce(healthData);
+    mockApi.mockResolvedValueOnce({ providers: healthData });
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
     await run('health');
@@ -389,8 +400,32 @@ describe('service health', () => {
     expect(out).toContain('unavailable');
   });
 
+  it('shows the tool error rate, and "no data" when the model had no requests with tools (ROUT-1128)', async () => {
+    mockApi.mockResolvedValueOnce({ providers: [
+      { modelId: 'gpt-4', provider: 'openai', status: 'healthy' as const, errorRate: 0, toolRequests: { total: 8, errors: 1, errorRate: 0.125, status: 'degraded' } },
+      { modelId: 'claude-3', provider: 'anthropic', status: 'healthy' as const, errorRate: 0, toolRequests: null },
+    ] });
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await run('health');
+    const out = lines.join('\n');
+    expect(out).toContain('Tool error rate');
+    expect(out).toContain('12.5%');
+    expect(out).toContain('no data');
+  });
+
+  it('keeps toolRequests in --json output', async () => {
+    mockApi.mockResolvedValueOnce({ providers: [
+      { modelId: 'gpt-4', provider: 'openai', status: 'healthy' as const, toolRequests: null },
+    ] });
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await run('health', '--json');
+    expect(JSON.parse(lines.join('\n'))[0].toolRequests).toBeNull();
+  });
+
   it('outputs JSON with --json flag', async () => {
-    mockApi.mockResolvedValueOnce(healthData);
+    mockApi.mockResolvedValueOnce({ providers: healthData });
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
     await run('health', '--json');
@@ -400,7 +435,7 @@ describe('service health', () => {
   });
 
   it('shows empty message when no health data', async () => {
-    mockApi.mockResolvedValueOnce([]);
+    mockApi.mockResolvedValueOnce({ providers: [] });
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
     await run('health');
@@ -408,14 +443,17 @@ describe('service health', () => {
   });
 
   it('renders dash for missing optional fields', async () => {
-    mockApi.mockResolvedValueOnce([
+    mockApi.mockResolvedValueOnce({ providers: [
       { modelId: 'gpt-4', provider: 'openai', status: 'healthy' as const },
-    ]);
+      { modelId: 'ghost', provider: 'ollama', status: 'nodata' as const },
+    ] });
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
     await run('health');
     // null-ish fields render as gray "—"
     expect(lines.join('\n')).toContain('gpt-4');
+    // nodata (ROUT-838) renders as "no data", not as an error status
+    expect(lines.join('\n')).toContain('no data');
   });
 
   it('exits 1 on API error', async () => {

@@ -3,7 +3,7 @@ title: LLM Proxy
 sidebar_position: 2
 ---
 
-# LLM Proxy API
+# LLM proxy API
 
 The LLM proxy exposes standard-compatible endpoints. Any client that speaks the OpenAI or Anthropic protocol can connect without modification.
 
@@ -15,7 +15,7 @@ The proxy also accepts the Anthropic SDK's native `x-api-key: sk-rt-YOUR_ROUTER_
 
 ---
 
-## Content Guardrails and PII Scrubbing
+## Content guardrails and PII scrubbing
 
 When the router enables them, security stages run on `/v1/chat/completions`,
 `/v1/responses` and `/v1/messages` before and after routing to the provider:
@@ -102,7 +102,7 @@ The trace of a finished request is also on its usage record
 
 ---
 
-## Chat Completions
+## Chat completions
 
 ```
 POST /v1/chat/completions
@@ -233,7 +233,7 @@ A guardrail block is reported in the same shape: an empty response that ends
 
 ---
 
-## Anthropic Messages
+## Anthropic messages
 
 ```
 POST /v1/messages
@@ -265,7 +265,7 @@ Standard Anthropic `Message` object.
 
 ---
 
-## Count Tokens
+## Count tokens
 
 ```
 POST /v1/messages/count_tokens
@@ -292,7 +292,7 @@ Anthropic-compatible token counting endpoint. Returns the number of input tokens
 
 ---
 
-## Router Resolution
+## Router resolution
 
 There is no router prefix in the proxy URL. The router is resolved from the Bearer token: a router token belongs to exactly one router, and that router's routing configuration, budgets and guardrails apply to the request.
 
@@ -300,7 +300,7 @@ To send traffic to a different router, use that router's token.
 
 ---
 
-## Pass-Through Proxy
+## Pass-through proxy
 
 Any path not listed above is transparently proxied to the router's upstream provider. This covers embeddings, audio, file uploads, fine-tuning, and any endpoint the provider adds in the future.
 
@@ -314,7 +314,7 @@ ANY /<provider-path>
 
 **Model selection:** if the request body contains a `model` field, Routerly matches it against the router's configured models. If no match, the first router model is used.
 
-**`model` in the body is not rewritten.** Routerly uses `model` only to pick which of the router's models (and therefore which provider endpoint and key) receives the request; the body goes upstream unchanged. Send the provider's own model name, for example `text-embedding-3-small`. A Routerly model id such as `openai/text-embedding-3-small` is accepted for selection but the provider rejects it with `400` (invalid model ID). This differs from chat completions and Anthropic Messages, where Routerly translates the id to the provider's model name.
+**`model` in the body.** Routerly matches `model` against the router's models to pick the provider endpoint and key. If `model` is exactly a Routerly model id (e.g. `openai/text-embedding-3-small`), the body goes upstream with the provider's model name instead (the model's `upstreamModelId`, or the id without its provider prefix), as in chat completions. Any other value (the provider's own name such as `text-embedding-3-small`, an unknown model, a non-JSON body) is forwarded unchanged; no other field is touched.
 
 **Reserved paths** (`/`, `/health`, `/api/*`, `/dashboard*`) are never proxied.
 
@@ -322,7 +322,7 @@ See [Service — Pass-Through Proxy](../service/endpoints#pass-through-proxy) fo
 
 ---
 
-## Streaming Protocol Details
+## Streaming protocol details
 
 The stream is the provider's stream. Routerly adds no event of its own, so an SDK
 that validates SSE frames sees exactly what it would see talking to the provider

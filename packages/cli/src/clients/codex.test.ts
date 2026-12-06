@@ -28,10 +28,11 @@ vi.mock('../store.js', () => ({
   requireAccount: mockRequireAccount,
 }));
 
-import { codexIntegration } from './codex.js';
+import { codexIntegration, chatgptDesktopIntegration } from './codex.js';
 import { listBackups } from '../lib/safe-file.js';
 
 const ORIGINAL_HOME = process.env.HOME;
+const ORIGINAL_CODEX_HOME = process.env.CODEX_HOME;
 let fakeHome: string;
 
 // By default, no `codex` binary on PATH; individual tests override this.
@@ -52,6 +53,7 @@ function binaryFound(version = '1.2.3'): void {
 beforeEach(async () => {
   fakeHome = await mkdtemp(join(tmpdir(), 'routerly-codex-test-'));
   process.env.HOME = fakeHome;
+  delete process.env.CODEX_HOME;
   mockGetCurrentAccount.mockReset().mockResolvedValue(null);
   mockRequireAccount.mockReset();
   mockExecFile.mockReset();
@@ -61,6 +63,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   process.env.HOME = ORIGINAL_HOME;
+  if (ORIGINAL_CODEX_HOME === undefined) delete process.env.CODEX_HOME;
+  else process.env.CODEX_HOME = ORIGINAL_CODEX_HOME;
   await rm(fakeHome, { recursive: true, force: true });
   vi.unstubAllGlobals();
 });
@@ -340,5 +344,86 @@ describe('launch', () => {
 
     await codexIntegration.launch!();
     expect(mockSpawn).toHaveBeenCalledWith('codex', [], { stdio: 'inherit' });
+  });
+});
+
+// ── merge edge cases: only the top-level selector changes ───────────────
+
+const TARGET = { baseUrl: 'https://routerly.example.com', token: 'sk-rt-test', wireFormat: 'openai' as const };
+
+describe('merge edge cases', () => {
+  it('keeps model_provider keys inside [profiles.*] and replaces only the top-level one', async () => {
+    await mkdir(join(fakeHome, '.codex'), { recursive: true });
+    await writeFile(
+      configPath(),
+      'model_provider = "openai"\n\n[profiles.work]\nmodel_provider = "ollama"\nmodel = "x"\n',
+      'utf-8'
+    );
+
+    const plan = await codexIntegration.plan(TARGET);
+
+    const lines = plan.after.split('\n');
+    expect(lines).toContain('model_provider = "routerly"');
+    expect(lines).toContain('model_provider = "ollama"');
+    expect(lines).not.toContain('model_provider = "openai"');
+    expect(lines.filter((l) => l === 'model_provider = "routerly"')).toHaveLength(1);
+  });
+
+  it('keeps CRLF line endings in a CRLF file', async () => {
+    await mkdir(join(fakeHome, '.codex'), { recursive: true });
+    await writeFile(configPath(), 'model = "a"\r\n[other]\r\nfoo = "bar"\r\n', 'utf-8');
+
+    const plan = await codexIntegration.plan(TARGET);
+
+    expect(plan.after).toContain('[other]\r\nfoo = "bar"');
+    expect(plan.after.replace(/\r\n/g, '')).not.toContain('\n');
+  });
+
+  it('honours CODEX_HOME when it is set', async () => {
+    process.env.CODEX_HOME = join(fakeHome, 'custom-codex');
+
+    const plan = await codexIntegration.plan(TARGET);
+
+    expect(plan.filePath).toBe(join(fakeHome, 'custom-codex', 'config.toml'));
+  });
+});
+
+// ── chatgpt-desktop: same writer, file-based detection, no launch ───────
+
+describe('chatgpt-desktop', () => {
+  it('is detected by its config file only and never probes the codex binary', async () => {
+    const missing = await chatgptDesktopIntegration.detect();
+    expect(missing.installed).toBe(false);
+
+    await mkdir(join(fakeHome, '.codex'), { recursive: true });
+    await writeFile(configPath(), '', 'utf-8');
+    const present = await chatgptDesktopIntegration.detect();
+
+    expect(present.installed).toBe(true);
+    expect(mockExecFile).not.toHaveBeenCalled();
+  });
+
+  it('writes the same provider block as codex, tagged with its own client id', async () => {
+    const plan = await chatgptDesktopIntegration.plan(TARGET);
+    const codexPlan = await codexIntegration.plan(TARGET);
+
+    expect(plan.clientId).toBe('chatgpt-desktop');
+    expect(plan.filePath).toBe(configPath());
+    expect(plan.after).toBe(codexPlan.after);
+  });
+
+  it('apply then rollback restores the file byte for byte', async () => {
+    await mkdir(join(fakeHome, '.codex'), { recursive: true });
+    await writeFile(configPath(), 'model = "a"\n', 'utf-8');
+    const plan = await chatgptDesktopIntegration.plan(TARGET);
+
+    await chatgptDesktopIntegration.apply(plan);
+    await chatgptDesktopIntegration.rollback(plan.backupId);
+
+    expect(await readFile(configPath(), 'utf-8')).toBe('model = "a"\n');
+  });
+
+  it('has no launch: the app is opened from its own icon', () => {
+    expect(chatgptDesktopIntegration.launch).toBeUndefined();
   });
 });

@@ -1,15 +1,21 @@
-import { PASSTHROUGH_MODEL_ID, type ResilienceStore } from '@routerly/shared'
-import { defineModule, shortCircuit, type Processor, type RouterlyModule } from '../../core/index.js'
+import { PASSTHROUGH_MODEL_ID, type PrivacyRequirements, type ResilienceStore } from '@routerly/shared'
+import { defineModule, shortCircuit, type Processor, type RouterlyModule, type ShortCircuit } from '../../core/index.js'
 import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
-import type { ProxyContext } from '../reverse-proxy/context.js'
+import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
+import { exhaustionOf } from '../reverse-proxy/exhaustion.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
+import { COSTLIER_EXCLUDED } from './promotion-guard.js'
+import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
-import { addRoutingDecision } from './routingMemoryStore.js'
+import { migrateClientModelOption } from './profiles/migrate-client-model.js'
+import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
+import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
+import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
 import { extractRouterToken } from '../auth/auth.js'
 
 // Message prefixes router.ts's scoreCandidates throws when a passthrough-kind
@@ -24,15 +30,22 @@ const NO_ELIGIBLE_CANDIDATE_PREFIXES = [
 ]
 
 // The Routerly token authenticates the client to Routerly only: it must never reach the
-// upstream. Drop the one header extractRouterToken read it from; the other header (a
-// client's own upstream key) is forwarded unchanged.
+// upstream. Drop EVERY credential header carrying it (the client may send the same token in
+// both authorization and x-api-key); a header holding a different value (the client's own
+// upstream key) is forwarded unchanged.
 function withoutRouterlyToken(headers: Record<string, unknown>): Record<string, unknown> {
   const token = extractRouterToken(headers as Record<string, string | string[] | undefined>)
   if (!token) return headers
-  const auth = headers['authorization']
   const out = { ...headers }
+  const auth = out['authorization']
   if (typeof auth === 'string' && auth.startsWith('Bearer ') && auth.slice(7).trim() === token) delete out['authorization']
-  else delete out['x-api-key']
+  const key = out['x-api-key']
+  const keys = Array.isArray(key) ? key : [key]
+  if (keys.some((k) => typeof k === 'string' && k.trim() === token)) {
+    const rest = keys.filter((k) => !(typeof k === 'string' && k.trim() === token))
+    if (rest.length) out['x-api-key'] = Array.isArray(key) ? rest : rest[0]
+    else delete out['x-api-key']
+  }
   return out
 }
 
@@ -46,8 +59,20 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     Buffer.from(JSON.stringify(ctx.original)),
     ctx.reply,
     ctx.log,
+    ctx.token,
+    ctx.emit ? { traceId: ctx.traceId, emit: ctx.emit } : undefined,
+    // The block result below skips response.postprocess, and the answer is already relayed when the
+    // forward returns: remember the sent prefix once the provider accepted, before it reaches the client.
+    () => recordSentPrefix(ctx),
   )
   ctx.result = { kind: 'block' }
+}
+
+/** No destination satisfies the privacy requirements: the lane's own 503 shape, never a substitution. */
+function blockForPrivacy(ctx: ProxyContext): ShortCircuit<ProxyResult> {
+  ctx.privacyBlocked = true
+  ctx.result = { kind: 'block', ...privacyRefusal(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai') }
+  return shortCircuit(ctx.result)
 }
 
 // Store resolution is optional-safe: if the resilience module isn't registered in a given
@@ -57,6 +82,11 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
 function setCallDecision(ctx: ProxyContext, decision: CallDecision | undefined): void {
   if (decision) ctx.callDecision = decision
   else delete ctx.callDecision
+}
+
+function setToolLoopPin(ctx: ProxyContext, pinned: string | undefined): void {
+  if (pinned) ctx.toolLoopPinned = pinned
+  else delete ctx.toolLoopPinned
 }
 
 function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<ProxyContext> {
@@ -69,6 +99,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // no_models_available on its empty `models`) — its candidate Routers are scored
       // separately by `forwardToRouter` (RTR-02), never through this model-oriented path.
       if (ctx.router.kind === 'orchestrator') return
+      // Requirements of the orchestrator this call is forwarded through, added to the router's own.
+      const privacyExtra: PrivacyRequirements | undefined = ctx.orchestratorId
+        ? await resolveOrchestratorPrivacy(ctx.orchestratorId)
+        : undefined
       if (ctx.router.kind === 'passthrough') {
         // Exceptions live only here, on the token-authenticated lanes: /passthrough/:slug/*
         // never enters this pipeline (see router-passthrough.ts), so it can never divert.
@@ -100,7 +134,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         // passthrough router per validate-passthrough.ts) — score real models normally,
         // falling back to raw-forward only when none turn out eligible (AC9).
         try {
-          const { models, callDecision } = await routeRequest(
+          const { models, callDecision, fallbackStrategy, pinnedModel, resilienceExcluded } = await routeRequest(
             ctx.request,
             ctx.router,
             ctx.log,
@@ -109,11 +143,17 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
             ctx.traceId,
             ctx.conversationId,
             resilienceStore,
+            privacyExtra,
+            ctx.toolLoop,
           )
           ctx.candidates = models
+          setToolLoopPin(ctx, pinnedModel)
+          if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
+          if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
           setCallDecision(ctx, callDecision)
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err)
+          if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
           if (NO_ELIGIBLE_CANDIDATE_PREFIXES.some((prefix) => message.startsWith(prefix))) {
             await forwardPassthroughFallback(ctx)
             return
@@ -125,7 +165,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       // The trace routeRequest returns is for callers without an event bus (the MCP
       // read tool): here every entry already went out through ctx.emit.
       try {
-        const { models, callDecision } = await routeRequest(
+        const { models, callDecision, fallbackStrategy, pinnedModel, resilienceExcluded } = await routeRequest(
           ctx.request,
           ctx.router,
           ctx.log,
@@ -134,21 +174,41 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           ctx.traceId,
           ctx.conversationId,
           resilienceStore,
+          privacyExtra,
+          ctx.toolLoop,
         )
         ctx.candidates = models
+        setToolLoopPin(ctx, pinnedModel)
+        if (fallbackStrategy) ctx.fallbackStrategy = fallbackStrategy
+        if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
         setCallDecision(ctx, callDecision)
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
+        if (message.startsWith('model_not_available')) {
+          // The client named a model this router does not serve: the protocol's own not-found error.
+          const text = `The model \`${ctx.request.model}\` is not available on this router.`
+          ctx.result = ctx.protocol === 'anthropic'
+            ? { kind: 'block', status: 404, body: { type: 'error', error: { type: 'not_found_error', message: text } } }
+            : { kind: 'block', status: 404, body: { error: { message: text, type: 'invalid_request_error', code: 'model_not_found' } } }
+          return shortCircuit(ctx.result)
+        }
+        if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
+        // The refusals below say so when costlier models had been left out for this requested model (ROUT-1067).
+        const withinPrice = message.includes(COSTLIER_EXCLUDED) ? ' that costs no more than the requested model' : ''
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {
           // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
+          ctx.noModelsError = noModels ? 'no_models_available' : 'all_models_excluded_by_policies' // usage.finalize records it (ROUT-794)
           const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
           if (lastErr) {
             const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
-            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body) }
+            ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
-          const text = 'No model of this router is currently available.'
+          // An embedding-only router (see routing/router.ts) gets an actionable message instead of the generic one.
+          const text = noModels && message.includes('only embedding models')
+            ? 'This router has only embedding models: add a chat model to serve chat requests.'
+            : `No model of this router${withinPrice} is currently available.`
           ctx.result = ctx.protocol === 'anthropic'
             ? { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: text } } }
             : { kind: 'block', status: 503, body: { error: { message: text, type: 'server_error' } } }
@@ -156,7 +216,8 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         }
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
-        const text = 'Usage limit exceeded for every model of this router.'
+        const text = `Usage limit exceeded for every model of this router${withinPrice}.`
+        ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
         ctx.result = ctx.protocol === 'anthropic'
           ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }
           : { kind: 'block', status: 429, body: { error: { message: text, type: 'insufficient_quota' } } }
@@ -164,6 +225,24 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
       }
     },
   }
+}
+
+// Per-candidate eligibility, re-evaluated on the fresh model metadata at attempt time (it may have
+// expired since routing) and on every branch of upstream.execute (direct-fetch oauth forwards included).
+// Like budget.upstream it drops the candidate locally: no upstream call, no resilience fault.
+const privacyUpstream: Processor<ProxyContext> = {
+  id: 'privacy.upstream',
+  phase: 'upstream.prepare',
+  async run(ctx) {
+    if (ctx.result) return
+    const attempt = ctx.attempt
+    if (!attempt) return
+    const requirements = await resolvePrivacyRequirements(ctx.router, ctx.orchestratorId)
+    if (!isActive(requirements)) return
+    const { eligible, reasons } = evaluatePrivacy(attempt.model.effectivePrivacy, requirements)
+    ctx.emit?.({ panel: 'request', message: 'privacy:checked', details: { model: attempt.model.id, eligible, reasons } })
+    if (!eligible) delete (ctx as { attempt?: unknown }).attempt
+  },
 }
 
 const memory: Processor<ProxyContext> = {
@@ -184,14 +263,74 @@ const memory: Processor<ProxyContext> = {
   },
 }
 
+/**
+ * keepModelInToolLoop, the turn's key: computed at ingress, on the request as the client sent it. The
+ * optimizers, PII and guardrails rewrite the messages of the same object later in request.preprocess.
+ */
+const toolLoopIngress: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.ingress',
+  phase: 'ingress',
+  run(ctx) {
+    if (!ctx.router.keepModelInToolLoop || ctx.router.kind === 'passthrough') return
+    ctx.toolLoop = toolLoopState(ctx.request, ctx.router.id, ctx.token?.id)
+  },
+}
+
+/**
+ * keepModelInToolLoop, after the round: the model that answered is remembered for the turn, with the call
+ * decision it ran with. A failed candidate is never remembered (ROUT-1074). A round that was pinned and
+ * answered by another model is traced as a fallback.
+ */
+const toolLoopMemory: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.memory',
+  phase: 'response.postprocess',
+  // After the response-side guardrail and PII restore: a response they block is not remembered.
+  after: ['pii.restore', 'guardrail.response'],
+  async run(ctx) {
+    const loop = ctx.toolLoop
+    if (!loop || !ctx.router.keepModelInToolLoop) return
+    const served = ctx.result && ctx.result.kind !== 'block' ? ctx.attempt?.model.id : undefined
+    if (!served) return
+    const d = ctx.callDecision
+    const call: RememberedCall | null = d ? { tier: d.tier, source: d.source, desired: d.desired, ...(d.valuesCombined ? { valuesCombined: true as const } : {}) } : null
+    if (loop.key) await rememberToolLoopRound(loop.key, { model: served, call })
+    if (ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
+      ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'fallback', pinned: ctx.toolLoopPinned, served, reason: 'error', ...taskDetail(loop) } })
+    }
+  },
+}
+
+const taskDetail = (loop: ToolLoopState | undefined): { task?: string } => (loop?.key ? { task: toolLoopTask(loop.key) } : {})
+
+/**
+ * A pinned round that no model answered ends in a block, and a block skips response.postprocess (runProxy):
+ * it is traced in finalize, which always runs, before the trace is closed (ROUT-1075). A block by another
+ * rule (guardrail) has its own trace entry and is not a failure of the model.
+ */
+const toolLoopFailed: Processor<ProxyContext> = {
+  id: 'routing.tool-loop.failed',
+  phase: 'finalize',
+  before: ['trace.finalize'],
+  run(ctx) {
+    if (!ctx.toolLoopPinned || ctx.result?.kind !== 'block') return
+    if (ctx.blockedBy && ctx.blockedBy !== 'budget') return
+    ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: ctx.toolLoopPinned, reason: ctx.blockedBy === 'budget' ? 'budget' : 'error', ...taskDetail(ctx.toolLoop) } })
+  },
+}
+
 export const routingModule: RouterlyModule = defineModule({
-  manifest: { id: 'routing', version: '0.6.0', dependsOn: { 'reverse-proxy': '^0.6.0', resilience: '^0.6.0' } },
+  manifest: { id: 'routing', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', resilience: '^0.6.1' } },
   async migrate() {
+    const idsAssigned = await migrateExceptionIds()
+    if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)
     const migrated = await migrateProfiles()
     if (migrated > 0) {
        
       console.log(`[startup] migrated ${migrated} record(s) to the multi-kind profile shape`)
     }
+    // After migrateProfiles: it reads routingProfileId.
+    const clientModel = await migrateClientModelOption()
+    if (clientModel > 0) console.log(`[startup] moved the client-model option of ${clientModel} router(s) to the model-preference policy`)
   },
   register({ container }) {
     container.register(ROUTER, { routeRequest })
@@ -199,5 +338,9 @@ export const routingModule: RouterlyModule = defineModule({
     const pipeline = container.resolve(PROXY_PIPELINE)
     pipeline.contribute(makePrepare(resilienceStore))
     pipeline.contribute(memory)
+    pipeline.contribute(toolLoopIngress)
+    pipeline.contribute(toolLoopMemory)
+    pipeline.contribute(toolLoopFailed)
+    pipeline.contribute(privacyUpstream)
   },
 })

@@ -1,6 +1,6 @@
 // ─── MCP (Model Context Protocol) types ──────────────────────────────────────
 
-import type { McpToken, Permission, RouterConfig } from './config.js';
+import type { AccessToken, Permission, RouterConfig } from './config.js';
 
 /**
  * Auth context resolved from a user's MCP token.
@@ -15,7 +15,7 @@ export interface McpAuthContext {
   permissions: Permission[];
   /** Routers the token owner may act on. Never the full router list. */
   routers: RouterConfig[];
-  token: McpToken;
+  token: AccessToken;
 }
 
 /** Result returned by an MCP tool handler. Secret-free by contract. */
@@ -34,5 +34,25 @@ export interface McpTool {
   scope: 'read' | 'write';
   /** Dashboard permission the token owner must hold for this tool to be listed or callable. */
   permission: Permission;
-  handler(input: unknown, authCtx: McpAuthContext): Promise<McpToolResult>;
+  /** Other permissions that also open the tool: the equivalent of `requirePerm`'s `alsoAllowed` on a route. */
+  alsoAllowed?: Permission[];
+  handler(input: unknown, authCtx: McpAuthContext, api: McpManagementApi): Promise<McpToolResult>;
 }
+
+export type McpHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+/**
+ * The management API as an MCP tool sees it: called in-process with the identity of the caller's
+ * token (permissions = token scope ∩ owner's role, the owner's routers), under the same rules as an
+ * API token. Read tools may only GET.
+ */
+export interface McpManagementApi {
+  request(
+    method: McpHttpMethod,
+    path: string,
+    options?: { query?: Record<string, string | undefined>; body?: unknown },
+  ): Promise<{ status: number; body: unknown }>;
+}
+
+/** Which tokens can use a tool: every MCP token of a user who holds the permission, or only one that names it in its scope. */
+export type McpToolAccessKind = 'every-token' | 'scoped-token';

@@ -37,7 +37,7 @@ function makeCmd() {
 }
 
 const installed = [
-  { id: 'session-dedup', klass: 'lossless', installed: true },
+  { id: 'session-dedup', klass: 'lossless', cacheSafety: 'moves-prefix', installed: true },
   { id: 'ccr', klass: 'recoverable', installed: true },
 ];
 
@@ -78,7 +78,7 @@ describe('optimizers list', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'list']);
     const out = lines.join('\n');
-    expect(out).toContain('Conversation Context');   // catalog label, wrapped by the table
+    expect(out).toContain('Conversation context');   // catalog label, wrapped by the table
     expect(out).toContain('1-50 turns');
     expect(out).toContain('default 3');
     // session-dedup takes no threshold
@@ -94,7 +94,7 @@ describe('optimizers list', () => {
     expect(parsed).toHaveLength(2);
     expect(parsed[0]).toMatchObject({ id: 'session-dedup', klass: 'lossless', installed: true });
     expect(parsed[0].threshold).toBeUndefined();
-    expect(parsed[1]).toMatchObject({ id: 'ccr', label: 'Conversation Context Reduction' });
+    expect(parsed[1]).toMatchObject({ id: 'ccr', label: 'Conversation context reduction' });
     expect(parsed[1].threshold).toMatchObject({ unit: 'turns', min: 1, max: 50, default: 3 });
   });
 
@@ -135,6 +135,29 @@ describe('optimizers config', () => {
     expect(putCall[2].optimizers).toEqual({ steps: [{ id: 'ccr', enabled: true, threshold: 8 }] });
     expect(putCall[2].name).toBe('my-api');
     expect(putCall[2].models).toEqual([{ modelId: 'gpt-4o' }]);
+  });
+
+  // ROUT-900: steps saved while --optimizers is off act only after the switch is on.
+  it('warns on stderr when steps are saved on a router with optimizers off, and not on a read', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    expect(errors.join('\n')).toContain('optimizers are off on "my-api": saved, but it acts only after: routerly router edit "my-api" --optimizers');
+
+    errors.length = 0;
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api']);
+    expect(errors).toEqual([]);
+  });
+
+  it('no warning when the switch is on', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const on = { ...baseRouter, optimizersEnabled: true };
+    mockApi.mockResolvedValueOnce([on]).mockResolvedValueOnce(on);
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    expect(errors).toEqual([]);
   });
 
   it('merges enable/disable onto existing steps without dropping them', async () => {
@@ -260,7 +283,7 @@ describe('optimizers model', () => {
     note: 'The default.',
     state: 'absent' as const,
   };
-  const state = { runtimeInstalled: true, checkpoints: [checkpoint] };
+  const state = { runtimeInstalled: true, runtimeUsable: true, checkpoints: [checkpoint] };
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -277,12 +300,13 @@ describe('optimizers model', () => {
     expect(out).toContain('bert-multilingual-q8');
     expect(out).toContain('182 MB');
     expect(out).toContain('absent');
-    expect(out).toContain('installed');
+    expect(out).toContain('runtime: ready');
   });
 
   it('shows the percentage and the megabytes of a download in flight', async () => {
     mockApi.mockResolvedValueOnce({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, state: 'downloading', progress: 42, loadedBytes: 76_000_000, totalBytes: 182_000_000 }],
     });
     const lines: string[] = [];
@@ -295,7 +319,7 @@ describe('optimizers model', () => {
   });
 
   it('starts the download of the default checkpoint with a bare --install', async () => {
-    mockApi.mockResolvedValueOnce({ runtimeInstalled: true, checkpoints: [{ ...checkpoint, state: 'downloading', progress: 0 }] });
+    mockApi.mockResolvedValueOnce({ runtimeInstalled: true, runtimeUsable: true, checkpoints: [{ ...checkpoint, state: 'downloading', progress: 0 }] });
     const lines: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model', '--install']);
@@ -312,6 +336,7 @@ describe('optimizers model', () => {
   it('reports a failed download on the checkpoint that failed', async () => {
     mockApi.mockResolvedValueOnce({
       runtimeInstalled: true,
+      runtimeUsable: true,
       checkpoints: [{ ...checkpoint, error: 'network down' }],
     });
     await makeCmd().parseAsync(['node', 'optimizers', 'model']);
@@ -324,6 +349,22 @@ describe('optimizers model', () => {
     vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model', '--json']);
     expect(JSON.parse(lines.join('\n'))).toEqual(state);
+  });
+
+  it('names the real cause when the package is installed but cannot load', async () => {
+    mockApi.mockResolvedValueOnce({ ...state, runtimeUsable: false, runtimeReason: 'load_failed', runtimeDetail: 'ERR_DLOPEN_FAILED: ld-linux' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    expect(lines.join('\n')).toMatch(/installed, cannot load on this host \(ERR_DLOPEN_FAILED: ld-linux\)/);
+  });
+
+  it('says not installed only when the package is absent', async () => {
+    mockApi.mockResolvedValueOnce({ ...state, runtimeInstalled: false, runtimeUsable: false, runtimeReason: 'not_installed' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    expect(lines.join('\n')).toMatch(/runtime:.*not installed/);
   });
 
   it('exits 1 when the runtime is missing on the host', async () => {
@@ -367,6 +408,15 @@ describe('optimizers preview', () => {
     expect(out).toContain('profile Aggressive');
     expect(out).toContain('100');
     expect(out).toContain('60');
+  });
+
+  it('names profile mode without a profile as none, not custom (ROUT-697)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...previewResult, perStep: [], pipeline: { kind: 'none', label: 'None' } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi']);
+    expect(lines.join('\n')).toContain('none (no profile)');
+    expect(lines.join('\n')).not.toMatch(/Pipeline:\s+custom/);
   });
 
   it('outputs valid JSON with --json', async () => {
@@ -449,5 +499,121 @@ describe('optimizers preview', () => {
     await expect(makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('bad preview'));
+  });
+});
+
+describe('optimizer display edge cases', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('shows unknown and uninstalled optimizers', async () => {
+    mockApi.mockResolvedValueOnce([{ id: 'custom-optimizer', klass: 'custom', installed: false }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'list']);
+    expect(lines.join('\n')).toContain('custom-optimizer');
+    expect(lines.join('\n')).toContain('no');
+  });
+
+  it('shows checkpoint progress, ready state and failures', async () => {
+    mockApi.mockResolvedValueOnce({
+      runtimeInstalled: true,
+      runtimeUsable: false,
+      runtimeReason: 'load_failed',
+      runtimeDetail: 'runtime missing',
+      checkpoints: [
+        { key: 'one', label: 'One', sizeMb: 10, state: 'downloading', progress: 50, totalBytes: 10000000, loadedBytes: 5000000, note: 'first', isDefault: true },
+        { key: 'two', label: 'Two', sizeMb: 20, state: 'ready', note: 'second' },
+        { key: 'three', label: 'Three', sizeMb: 30, state: 'absent', error: 'download failed', note: 'third' },
+        { key: 'four', label: 'Four', sizeMb: 40, state: 'downloading', note: 'fourth' },
+      ],
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+    const out = lines.join('\n');
+    expect(out).toContain('runtime:');
+    expect(out).toContain('ready');
+    expect(out).toContain('failed');
+    expect(out).toContain('Downloading.');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('download failed'));
+  });
+
+  it('shows an empty optimizer pipeline without writing', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api']);
+    expect(lines.join('\n')).toContain('(no steps)');
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes a selected model in an empty pipeline preview', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({
+      pipeline: { kind: 'profile', label: 'Balanced' },
+      estimatedTokensBefore: 10,
+      estimatedTokensAfter: 10,
+      perStep: [],
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hello', '--model', 'example']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/optimizers/preview', expect.objectContaining({ model: 'example' }));
+    expect(lines.join('\n')).toContain('No optimizer steps configured');
+  });
+});
+
+it('reports an unavailable runtime and an absent checkpoint', async () => {
+  mockApi.mockResolvedValueOnce({
+    runtimeInstalled: false,
+    checkpoints: [{ key: 'missing', label: 'Missing', sizeMb: 12, state: 'absent', note: '' }],
+  });
+  const lines: string[] = [];
+  vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+  await makeCmd().parseAsync(['node', 'optimizers', 'model']);
+  expect(lines.join('\n')).toContain('not installed');
+  expect(lines.join('\n')).toContain('absent');
+});
+
+// ─── prompt cache (ROUT-1068) ────────────────────────────────────────────────
+
+describe('optimizers and the prompt cache', () => {
+  function capture() {
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    return lines;
+  }
+
+  it('list says what each step does to the cache', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'session-dedup', klass: 'lossless', cacheSafety: 'moves-prefix', installed: true },
+      { id: 'rtk', klass: 'recoverable', cacheSafety: 'tail-only', installed: true },
+      { id: 'ccr', klass: 'recoverable', installed: true },
+    ]);
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'optimizers', 'list']);
+    const out = lines.join('\n');
+    expect(out).toContain('Prompt cache');
+    expect(out).toContain('moves the prefix');
+    expect(out).toContain('new messages only');
+  });
+
+  it.each([
+    ['protected', 'steps that move the prefix are skipped'],
+    ['rewrite', 'the cached prefix may be lost'],
+    ['none', undefined],
+  ])('preview in %s mode', async (cacheMode, line) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({
+      estimatedTokensBefore: 10, estimatedTokensAfter: 10, cacheMode,
+      perStep: [{ id: 'ccr', before: 10, after: 10, ...(cacheMode === 'protected' ? { skipCode: 'prompt-cache', skipReason: 'Skipped to keep the prompt cache' } : {}) }],
+    });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi']);
+    const out = lines.join('\n');
+    if (line) expect(out).toContain(line);
+    else expect(out).not.toContain('Prompt cache');
   });
 });

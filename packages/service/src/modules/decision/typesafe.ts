@@ -1,4 +1,4 @@
-import type { ModelConfig } from '@routerly/shared';
+import { providersConf, type ModelConfig } from '@routerly/shared';
 import type { DecisionAnswer, DecisionOptions, DecisionQuestion, DecisionResult } from './types.js';
 
 // Spec: https://docs.typesafe.ai/api.md (checked 2026-11-05)
@@ -33,17 +33,26 @@ export async function typesafeDecide(
   opts: DecisionOptions = {},
 ): Promise<DecisionResult> {
   const t0 = Date.now();
-  const base = (model.endpoint ?? 'https://api.typesafe.ai/v1').replace(/\/+$/, '');
+  const base = (model.endpoint ?? providersConf.typesafe.endpoint).replace(/\/+$/, '');
   // /v1 is part of the default endpoint; the vendor path is /v1/systemone.
   const url = `${base.replace(/\/v1$/, '')}/v1/systemone`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${model.apiKey ?? ''}` },
     body: JSON.stringify({ model: model.upstreamModelId ?? model.id, state, questions }),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
+    signal: opts.signal
+      ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS)])
+      : AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
   });
   const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`);
+  if (!res.ok) {
+    // The status, headers and body travel with the error: the resilience layer reads a 429 and its retry-after (ROUT-1086).
+    throw Object.assign(new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`), {
+      status: res.status,
+      headers: Object.fromEntries(res.headers.entries()),
+      ...(body !== null ? { error: body } : {}),
+    });
+  }
   const b = body as { model?: string; answers?: Record<string, Record<string, unknown>>; usage?: { input_tokens?: number; output_tokens?: number } } | null;
   if (!b?.answers || typeof b.answers !== 'object') throw new Error('Malformed response: missing answers');
   const answers: Record<string, DecisionAnswer> = {};

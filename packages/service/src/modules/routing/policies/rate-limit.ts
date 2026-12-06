@@ -28,12 +28,10 @@ export const rateLimitPolicy: PolicyFn = async ({ candidates, config }) => {
   const windowMinutes: number       = config?.windowMinutes     ?? 1;
   const maxCallsPerWindow: number | undefined = config?.maxCallsPerWindow;
 
-  const records = await readUsageRecords();
   const now      = Date.now();
   const windowMs = windowMinutes * 60 * 1000;
-  const since    = new Date(now - windowMs);
 
-  const recent = records.filter(r => new Date(r.timestamp) >= since);
+  const recent = await readUsageRecords({ sinceMs: now - windowMs });
 
   // ── Identifica modelli con rate limits configurati ──────────────────────
   const hasCallsLimit = (c: typeof candidates[0]) =>

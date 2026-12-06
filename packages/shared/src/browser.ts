@@ -6,15 +6,25 @@
 // Static configuration data (JSON, safe in any environment)
 import providersConf from './conf/providers.json' with { type: 'json' };
 export { providersConf };
+import mcpCatalogConf from './conf/mcp-catalog.json' with { type: 'json' };
+export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gateway.js').McpCatalogEntry[];
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, isCompletionCall, blocksResponseStreaming,
-  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
+  suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, isEmbeddingModel, hasPrice,
+  isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, modelHasPromptCache, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, UpdateChannel, NormalizedUpdateChannel } from './types/config.js';
+// The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
+export type { QuotaModelReason } from './quota-model.js';
+export type { QuotaCost } from './types/config.js';
+export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, ModelUsage, ModelStatus } from './types/config.js';
+
+export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {
@@ -27,6 +37,8 @@ export {
 export type { NotificationCategory, NotificationEventMeta } from './types/notifications.js';
 
 // Usage request types (T60) — plain data plus pure functions
+export { ACCESS_TOKEN_PREFIX, API_TOKEN_MAX_DAYS, ACCESS_TOKEN_WARN_DAYS, TOKEN_ERROR_CODES, SCOPE_PRESETS, permissionArea, scopeFromPreset } from './types/access-tokens.js';
+export type { TokenAudience, TokenErrorCode, ScopePreset } from './types/access-tokens.js';
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
 export type {
   RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
@@ -35,7 +47,7 @@ export type {
 // Unified call timeline (ROUT-563) — plain data plus types
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments (T70) — plain data plus pure functions
@@ -61,10 +73,16 @@ export type {
   ExperimentMetrics,
 } from './types/experiments.js';
 
+// Spend groups: a shared ceiling over several routers (ROUT-625)
+export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+
 // Optimizer catalog (T63) — plain data plus pure functions
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,
@@ -72,6 +90,8 @@ export {
 } from './types/optimizers.js';
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
   OptimizerId,
   OptimizerResult,
   OptimizerStep,
@@ -82,12 +102,31 @@ export type {
   LlmLinguaCheckpoint,
 } from './types/optimizers.js';
 
+// Compactor contract (ROUT-729) — plain data
+export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
+export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
+export {
+  COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor,
+  COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, compactorTriggerTokens,
+} from './types/compactor.js';
+export type {
+  CompactorMode,
+  CompactorPolicyId,
+  CompactorPolicyStep,
+  CompactorConfig,
+  CompactorPolicyMeta,
+  CompactorCallStat,
+  ContextPolicyConfig,
+} from './types/compactor.js';
+
 // Shipped preview conversations — plain data, no real prompt is ever recorded.
 export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
 export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
+export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
 
 // Re-export all types (erased at compile time, no runtime cost)
@@ -112,7 +151,7 @@ export type {
   SemanticIntentConfig,
   IntentClassification,
   UserConfig,
-  McpToken,
+  AccessToken,
   RoleConfig,
   Permission,
   Settings,
@@ -179,3 +218,23 @@ export type {
 } from './types/anthropic.js';
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
+export { API_ERROR_CODES } from './types/api-errors.js';
+export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
+export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
+
+export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';
+export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';
+export { INTEGRATION_TEST_CODES, CATALOG_ERROR_CODES } from './types/config.js';
+export type { CatalogErrorCode, CatalogErrorCause } from './types/config.js';
+export type { IntegrationTestCode, IntegrationTestResult } from './types/config.js';
+
+export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
+export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+
+export { formatBudgetUsd } from './money.js';
+export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+
+// Single sign-on catalogue (ROUT-626)
+export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
+export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
+export type { PromotionGuardTrace } from './types/config.js';

@@ -89,7 +89,7 @@ describe('POST /api/resilience/reset', () => {
   it('allows with resilience:manage and actually clears the store', async () => {
     const { app, kernel } = await buildApp()
     const store = kernel.container.resolve(RESILIENCE_STORE)
-    store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
+    store.record({ level: 'connection', id: 'openai' }, { category: 'server' })
     expect(store.snapshot().entries).toHaveLength(1)
 
     const res = await app.inject({
@@ -104,19 +104,19 @@ describe('POST /api/resilience/reset', () => {
   it('resets a single key when level+id are both supplied', async () => {
     const { app, kernel } = await buildApp()
     const store = kernel.container.resolve(RESILIENCE_STORE)
-    store.record({ level: 'provider', id: 'openai' }, { category: 'server' })
-    store.record({ level: 'provider', id: 'anthropic' }, { category: 'server' })
+    store.record({ level: 'connection', id: 'openai' }, { category: 'server' })
+    store.record({ level: 'connection', id: 'anthropic' }, { category: 'server' })
     expect(store.snapshot().entries).toHaveLength(2)
 
     const res = await app.inject({
       method: 'POST', url: '/api/resilience/reset', headers: auth('resilience:manage'),
-      payload: { level: 'provider', id: 'openai' },
+      payload: { level: 'connection', id: 'openai' },
     })
     await app.close()
     expect(res.statusCode).toBe(200)
     const remaining = store.snapshot().entries
     expect(remaining).toHaveLength(1)
-    expect(remaining[0]?.key).toEqual({ level: 'provider', id: 'anthropic' })
+    expect(remaining[0]?.key).toEqual({ level: 'connection', id: 'anthropic' })
   })
 
   it('forbids without resilience:manage', async () => {
@@ -142,7 +142,7 @@ describe('POST /api/resilience/reset', () => {
     const { app } = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/resilience/reset', headers: auth('resilience:manage'),
-      payload: { level: 'provider' },
+      payload: { level: 'connection' },
     })
     await app.close()
     expect(res.statusCode).toBe(400)
@@ -153,6 +153,16 @@ describe('POST /api/resilience/reset', () => {
     const res = await app.inject({
       method: 'POST', url: '/api/resilience/reset', headers: auth('resilience:manage'),
       payload: { id: 'openai' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+  })
+
+  it('rejects the removed provider level with 400 (ROUT-985)', async () => {
+    const { app } = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/resilience/reset', headers: auth('resilience:manage'),
+      payload: { level: 'provider', id: 'openai' },
     })
     await app.close()
     expect(res.statusCode).toBe(400)

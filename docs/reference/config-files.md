@@ -3,13 +3,13 @@ title: Config Files
 sidebar_position: 1
 ---
 
-# Config Files
+# Config files
 
 Routerly stores all configuration as JSON files. The exact location depends on the **installation scope** chosen at install time. Files are written atomically and are human-readable.
 
 The service reads the root directory from the `ROUTERLY_HOME` environment variable (set automatically by the installer in the daemon unit). If the variable is not set, it falls back to `~/.routerly/`.
 
-## Directory Layout
+## Directory layout
 
 ### User scope (default)
 
@@ -29,11 +29,15 @@ Everything lives under the installing user's home directory.
 │   ├── connections.json  # Provider connections
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
+│   ├── spend-groups.json # Spend groups: shared limits over several routers
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
+    ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
+    ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
+    ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -60,11 +64,15 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── connections.json
 │   ├── instances.json
 │   ├── experiments.json
+│   ├── spend-groups.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
     ├── notifications.json
     ├── audit.json
+    ├── tool-loop.json
+    ├── reasoning-replay.json
+    ├── quota-alert-state.json
     └── update-announcement.json
 ```
 
@@ -144,7 +152,7 @@ Array of registered LLM model configurations.
 | `cachePrice` | `number` | Cost per 1,000 cached/read tokens in USD (optional). If omitted, cache reads are billed at `inputPrice` (the service logs a one-time warning) |
 | `contextWindow` | `number` | Maximum context window in tokens |
 | `capabilities` | `string[]` | Supported capabilities: `"chat"`, `"vision"`, `"tools"`, `"json_mode"` |
-| `pricingTiers` | `array` | Volume-based pricing tiers (optional) |
+| `pricingTiers` | `array` | Pricing tiers by input size (optional): `metric: "context_tokens"`, `above`, `inputPerMillion`, `outputPerMillion`, `cachePerMillion` (optional). Above `above` input tokens the tier prices replace the base prices; see [Pricing tiers](../concepts/models.md#pricing-tiers) |
 | `enabled` | `boolean` | Whether the model is available for routing |
 | `baseUrl` | `string` | Custom base URL — required for `custom` provider, used for non-default Ollama hosts |
 
@@ -154,6 +162,10 @@ Never edit `apiKey` values manually. Use the dashboard or CLI to manage API keys
 
 ---
 
+## Privacy metadata
+
+`connections.json` (a connection) and `instances.json` (a model instance) may carry an optional `privacy` object: `{ retention?, training?, region? }`, each a claim `{ value, source, verifiedAt, expiresAt?, reference? }`. A missing property is unknown. A model's own claim wins over its connection's, property by property. See [Concepts: Privacy](../concepts/privacy.md#claims).
+
 ## routers.json
 
 Array of Router configurations: routers, Orchestrators, and Passthrough Routers alike (see [Concepts: Routers](../concepts/routers.md) and [Concepts: Architecture](../concepts/architecture.md#router-orchestrator-passthrough) for the three kinds). Migrated automatically and idempotently from the pre-rename `projects.json` on first start.
@@ -162,7 +174,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 [
   {
     "id": "a1b2c3d4-e5f6-4a1b-8c2d-9e0f1a2b3c4d",
-    "name": "My App",
+    "name": "My app",
     "timeoutMs": 2000,
     "policies": [{ "type": "cheapest" }],
     "models": [{ "modelId": "gpt-5-mini" }, { "modelId": "claude-haiku-4-5" }],
@@ -180,23 +192,25 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 ]
 ```
 
-### Router Fields (kind `router`, the default)
+### Router fields (kind `router`, the default)
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | `string` | Internal Router ID (UUID) |
 | `name` | `string` | Human-readable Router name |
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
-| `timeoutMs` | `number` | Time-to-first-token timeout per model attempt, streaming requests only, in milliseconds. Default `2000`; `0` disables it. Non-streaming calls are capped by the model `timeout` (default `60000`) |
-| `policies` | `RoutingPolicy[]` | Routing policies in priority order (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` (the only id today). Absent means `"default"`. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
+| `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
+| `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
+| `privacyRequirements` | `object` | Optional [privacy requirements](../concepts/privacy.md): `{ zeroRetention?, noTraining?, regions?, verifiedOnly? }`. Merged with a bound routing profile's |
 | `slug` | `string` | Only on `kind: "passthrough"`: the URL path segment at `/passthrough/<slug>/*` |
 
 Budgets are not a top-level array on the Router: they live as `limits` on a model entry or on a token (see Token Fields below), not on the Router record itself.
 
-### Token Fields
+### Token fields
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -242,7 +256,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 [
   {
     "name": "billing-viewer",
-    "permissions": ["usage:read"]
+    "permissions": ["report:read"]
   }
 ]
 ```
@@ -252,7 +266,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `models:write`, `routers:write`, `users:write`, `roles:write`, `settings:write`, `usage:read`, `proxy:use`.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
 
 ---
 
@@ -277,8 +291,76 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `latencyMs` | `number` | Forwarding start to last byte received |
 | `outcome` | `string` | `"success"`, `"error"`, or `"blocked"` |
 | `orchestratorId` | `string` | Set when the call was forwarded through an Orchestrator; `routerId`/`modelId` still identify the Router and model that actually executed it |
+| `tokenId` | `string` | Id of the token the call authenticated with (a router token or an experiment token); absent for calls with no token, such as the unauthenticated `/passthrough/:slug/*` lane |
+| `experimentId` / `experimentVariantId` | `string` | Set when the call was made with an experiment's token: the experiment and the variant it drew. Every record of that call carries them, whatever the lane and the outcome (also errors, blocks and the internal guardrail, routing and judge calls). See [Experiments](../concepts/experiments.md) |
 
-This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first; both are unset by default and Routerly does not rotate or archive the file on its own.
+This file grows continuously. `routerly service configure --usage-retention-days <n>` and `--usage-retention-max-mb <n>` (or the equivalent Settings page fields) enable an age- and/or size-based retention sweep that drops the oldest records first. A fresh install writes `usageRetention: { "maxAgeDays": 366, "maxSizeMb": 500 }` into `settings.json` when it creates that file, so its history stays bounded; 366 days keeps a full year for yearly spend limits (a lower `maxAgeDays`, or a `maxSizeMb` smaller than a year of calls, makes those limits see less than a year). An existing install keeps what its `settings.json` says: when `usageRetention` is absent there is no limit, and the service logs a warning at startup. Routerly does not rotate or archive the file on its own.
+
+Records written before 0.6.2 with an experiment token but no `experimentVariantId` are attributed once, at the first start after the upgrade (migration `experiment-attribution-rout-1038`), when the variant is certain; the others are left as they were. Before rewriting, the service copies the file to `data/usage.ndjson.bak-experiment-attribution-rout-1038-<timestamp>` (only when at least one record changes). The copy is not removed automatically: delete it once the upgrade is confirmed.
+
+The service reads the file line by line and never loads it whole, so a large history does not stop it from starting or serving. The captured prompt/response text of a record (`trace` content, kept for `traceContentRetentionHours`) is not held in memory: `GET /api/usage/:id` reads it from this file for a caller with `trace:read`.
+
+---
+
+## data/tool-loop.json
+
+The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with. Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `model` | `string` | The model id that answered the round |
+| `call` | `object \| null` | Tier, source and settings of the call decision of the first round; `null` without a call configuration |
+| `ts` | `number` | Epoch milliseconds of the last use; older than one hour = expired |
+
+---
+
+## data/quota-alert-state.json {#data-quota-alert-state}
+
+For each router, the start of the last UTC hour for which [`budget.quota_consumption_high`](../concepts/notifications.md#notification-events) was raised, so a restart does not repeat it. It is written only when a [quota token alert](../concepts/routing.md#quota-consumption) fires; entries of deleted routers are dropped at the next write. A missing file means nothing has been notified.
+
+```json
+{ "7c0e2c1a-...": "2026-12-05T10:00:00.000Z" }
+```
+
+---
+
+## data/reasoning-replay.json
+
+Some providers (DeepSeek, MiniMax) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
+
+**It contains conversation text**: the reasoning the model wrote, which usually quotes the prompt, the files and the tool results. It is not encrypted. It is written with mode 0600; treat backups of `data/` accordingly.
+
+- Read once at start. Written about 5 seconds after a change, and when the service receives `SIGTERM` or `SIGINT`, through a temporary file and a rename. A process killed with `SIGKILL` (or a crash) loses at most the last seconds.
+- An entry expires 24 hours after it was written, and at most 2000 entries are kept (the oldest go first). Expired entries leave the file within about a minute.
+- With `traceContentRetentionHours: 0` (captured text is never stored) the file is not written: an existing one is removed at start, or within a minute of the change, and the reasoning is held in memory only. Text held while the setting was `0` is not written later. A `settings.json` that cannot be read counts as `0`.
+- A missing or damaged file means an empty store, never an error: the provider rules for a missing reasoning apply.
+- `routerly mcp serve` neither reads nor writes it.
+
+To erase it, stop the service and delete the file (while the service runs, it writes its memory again).
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "c:call_00_a1b2c3": { "reasoning": "The user wants the failing test fixed, so ...", "at": 1796468400000 }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| key | `string` | `c:<tool call id>` for a turn with tool calls; `t:<hash of the answer text>` otherwise |
+| `reasoning` | `string` | The reasoning text of that assistant turn |
+| `at` | `number` | Epoch milliseconds when it was written; older than 24 hours = expired |
 
 ---
 

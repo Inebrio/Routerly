@@ -2,11 +2,19 @@ import type { ModelConfig, RouterConfig } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
+import { PrivacyIneligibleError } from '../privacy.js';
+import type { DecisionAttempt } from '../../decision/reserves.js';
+import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS } from '../llm-routing-models.js';
 import { getRoutingHistory } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
+import { deterministicSampling } from '../../provider/judge-sampling.js';
+import { stripSystemReminders, systemText, textOfContent } from '../request-content.js';
 import type { PolicyFn } from './types.js';
+import { getResilienceStore } from '../../resilience/index.js';
+import { routingChain, timedBlock } from '../../resilience/routing.js';
+import { emitResilienceBlocked } from '../../resilience/trace.js';
 
 function buildSystemPrompt(
   candidates: { id: string; prompt?: string; limits?: LimitSnapshot[] }[],
@@ -70,40 +78,39 @@ Respond with ONLY this JSON object and nothing else:
 }
 
 function buildUserMessage(
-  request: { messages?: { role: string; content: unknown }[] },
+  request: { messages?: { role: string; content: unknown }[]; system?: unknown },
   previousDecisions?: { model: string }[],
   maxChars?: number,
 ): string {
   const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
 
-  const systemMsg = msgs.find(m => m.role === 'system');
-  const systemContent = systemMsg
-    ? (typeof systemMsg.content === 'string' ? systemMsg.content : JSON.stringify(systemMsg.content))
-    : undefined;
+  const systemContent = systemText(request) || undefined;
 
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
-  const userContent = typeof lastUserMsg?.content === 'string'
-    ? lastUserMsg.content
-    : JSON.stringify(lastUserMsg?.content ?? '');
+  let userContent = stripSystemReminders(textOfContent(lastUserMsg?.content));
 
-  const systemBlock = systemContent
-    ? `<system_prompt>\n${systemContent}\n</system_prompt>\n\n`
+  const history = previousDecisions && previousDecisions.length > 0
+    ? `Previous routing decisions (most recent last):\n${previousDecisions
+        .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
+        .join('\n')}\n\n`
     : '';
+  const head = 'Analyze the task type of the request below and score each model. Do NOT solve or answer it.\n\n';
+  const tail = '\n\nRespond ONLY with the JSON object described in your instructions.';
+  const build = (sys: string | undefined) =>
+    `${head}${sys ? `<system_prompt>\n${sys}\n</system_prompt>\n\n` : ''}${history}<request_to_route>\n${userContent}\n</request_to_route>${tail}`;
 
-  let requestBlock: string;
-  if (previousDecisions && previousDecisions.length > 0) {
-    const historyBlock = previousDecisions
-      .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
-      .join('\n');
-    requestBlock = `Previous routing decisions (most recent last):\n${historyBlock}\n\n<request_to_route>\n${userContent}\n</request_to_route>`;
-  } else {
-    requestBlock = `<request_to_route>\n${userContent}\n</request_to_route>`;
-  }
-
-  let result = `Analyze the task type of the request below and score each model. Do NOT solve or answer it.\n\n${systemBlock}${requestBlock}\n\nRespond ONLY with the JSON object described in your instructions.`;
-
+  let result = build(systemContent);
   if (maxChars != null && result.length > maxChars) {
-    result = result.slice(0, maxChars) + '\n[truncated]';
+    // La richiesta ha priorità: si tiene la sua CODA (la domanda reale sta in fondo),
+    // il system prompt prende il budget residuo e viene troncato in testa.
+    const fixed = build(undefined).length - userContent.length;
+    if (userContent.length > Math.max(maxChars - fixed, 0)) {
+      userContent = `[truncated]\n${userContent.slice(-Math.max(maxChars - fixed - 12, 0))}`;
+    }
+    const sysBudget = maxChars - build(undefined).length - '<system_prompt>\n\n</system_prompt>\n\n'.length - 12;
+    const sys = !systemContent || sysBudget <= 0 ? undefined
+      : systemContent.length <= sysBudget ? systemContent : `${systemContent.slice(0, sysBudget)}\n[truncated]`;
+    result = build(sys);
   }
 
   return result;
@@ -181,6 +188,7 @@ async function repairRoutingResponse(
           { role: 'user', content: repairUserMessage },
         ],
         ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+        ...deterministicSampling(model),
         stream: false,
       },
       model,
@@ -196,7 +204,24 @@ async function repairRoutingResponse(
   }
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId }) => {
+/** The routing policy gave no usable answer on any model of its chain (ROUT-1118): every attempt is listed. */
+export class LlmPolicyUnavailableError extends Error {
+  constructor(readonly attempts: DecisionAttempt[]) {
+    super(`llm policy: all models failed: ${attempts.map(describeAttempt).join('; ')}`);
+    this.name = 'LlmPolicyUnavailableError';
+  }
+}
+
+function describeAttempt(a: DecisionAttempt): string {
+  return `${a.model} (${a.code ?? a.status}${a.reason ? `: ${a.reason}` : ''})`;
+}
+
+/** Provider messages are kept short in the trace and the error; they never carry prompts. */
+function clip(text: string): string {
+  return text.length > 200 ? `${text.slice(0, 200)}…` : text;
+}
+
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -208,20 +233,20 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     'llm policy: input',
   );
 
-  const routingModelId: string | undefined = config?.routingModelId;
-  if (!routingModelId) {
-    throw new Error('llm policy: routingModelId not configured');
-  }
-
   // routing: only models on enabled connections may be selected
   const allModels: ModelConfig[] = await listEffectiveModels();
   const allRouters: RouterConfig[] = await readConfig('routers');
   const router = allRouters.find((p: RouterConfig) => p.id === routerId)
     ?? { id: routerId ?? '', models: [], name: '', tokens: [], members: [] };
 
-  // policy-level list wins; router-level `fallbackRoutingModelIds` is the default
-  const fallbackModelIds: string[] = config?.fallbackModelIds ?? router.fallbackRoutingModelIds ?? [];
-  const candidateModelIds = [routingModelId, ...fallbackModelIds];
+  // One precedence for the whole policy (ROUT-1118): the policy's own model and reserves, else the router's.
+  const models = llmRoutingModels(config, router);
+  if (!models.model) {
+    throw new Error('llm policy: routingModelId not configured');
+  }
+  const routingModelId: string = models.model;
+  const chain = [routingModelId, ...models.fallbackModelIds];
+  const candidateIds = new Set(candidates.map(c => c.model.id as string));
 
   // Calcola gli snapshot dei consumi correnti per i candidati che hanno limiti configurati
   const limitsMap: Record<string, LimitSnapshot[]> = {};
@@ -276,13 +301,56 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     'llm policy: prompts',
   );
 
-  const skipped: { modelId: string; reason: string }[] = [];
-  for (const modelId of candidateModelIds) {
+  // Every model of the chain is tried in order until one gives a usable answer (ROUT-1118). A reserve is used
+  // when the previous model failed, timed out, was skipped (budget, privacy, unknown) or answered nothing usable.
+  const started = Date.now();
+  const attempts: DecisionAttempt[] = [];
+  // Resilience (ROUT-1086): a routing model in cooldown or lockout is not called (the reserve is used at once) and one
+  // whose connection breaker is open goes last, so only the callable models share the time budget.
+  const store = getResilienceStore();
+  const ordered = routingChain(
+    store,
+    chain.map((modelId, position) => ({ modelId, position })),
+    x => allModels.find(m => m.id === x.modelId),
+  );
+  for (const { item, block } of ordered.blocked) {
+    emitResilienceBlocked(emit, item.modelId, 'routing', block);
+    attempts.push({ model: item.modelId, status: 'skipped', code: 'cooldown', latencyMs: 0 });
+  }
+  const callable = ordered.callable;
+  for (let i = 0; i < callable.length; i++) {
+    // `position` is the place in the configured chain (0 = the main model), whatever the order the models are tried in.
+    const { modelId, position } = callable[i] as { modelId: string; position: number };
+    const a0 = Date.now();
+    const record = (status: DecisionAttempt['status'], code: DecisionAttempt['code'] | undefined, reason?: string): void => {
+      attempts.push({ model: modelId, status, ...(code ? { code } : {}), ...(reason ? { reason: clip(reason) } : {}), latencyMs: Date.now() - a0 });
+    };
     const model = allModels.find(m => m.id === modelId);
+    // Re-checked before each attempt: a 429 of an earlier attempt may have just cooled this connection down.
+    const blockedNow = model ? timedBlock(store, model) : undefined;
+    if (blockedNow) {
+      emitResilienceBlocked(emit, modelId, 'routing', blockedNow);
+      record('skipped', 'cooldown');
+      continue;
+    }
+
+    // The policy's time budget is shared by the models left, as in the decision reserves; each attempt is aborted with a signal.
+    let signal: AbortSignal | undefined;
+    if (models.timeoutMs !== undefined) {
+      const remaining = models.timeoutMs - (Date.now() - started);
+      if (remaining <= 0) {
+        record('timeout', 'timeout', 'policy time budget used up');
+        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'time budget used up' } });
+        continue;
+      }
+      const attemptMs = Math.min(remaining, Math.max(LLM_ROUTING_TIMEOUT_MIN_MS, Math.floor(remaining / (callable.length - i))));
+      signal = AbortSignal.timeout(attemptMs);
+    }
+
     if (!model) {
       log?.info({ modelId, reason: 'model not found' }, 'llm policy: skipping model');
       emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'model not found in config' } });
-      skipped.push({ modelId, reason: 'model not found in config' });
+      record('skipped', 'not_found', 'model not found in config');
       continue;
     }
 
@@ -298,6 +366,10 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(traceId !== undefined ? { traceId } : {}),
       ...(emit !== undefined ? { emit } : {}),
       ...(log !== undefined ? { log } : {}),
+      ...(privacy !== undefined ? { privacyExtra: privacy } : {}),
+      ...(signal !== undefined ? { signal } : {}),
+      // Which reserve made this routing call (0 = the main model); recorded on its usage record.
+      ...(position > 0 ? { routingReserve: position } : {}),
     };
 
     log?.info(
@@ -318,6 +390,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
             { role: 'user', content: userMessage },
           ],
           ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
+          ...deterministicSampling(routingModel),
           stream: false,
         },
         routingModel,
@@ -328,49 +401,70 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       log?.info({ modelId, rawChars: text.length }, 'llm policy: raw response');
 
       let routing = parseRoutingResponse(text, log);
-      if (!routing) {
+      // Repair only on the last model that can be called: earlier models hand over to their reserve instead.
+      if (!routing && i === callable.length - 1) {
         log?.warn({ modelId, reason: 'parse failed, attempting repair' }, 'llm policy: repair');
         emit?.({ panel: 'router-response', message: 'llm-policy:repair', details: { modelId } });
         routing = await repairRoutingResponse(routingModel, systemPrompt, maxCompletionTokens, ctx, log);
       }
 
-      if (!routing) {
-        log?.error({ modelId, reason: 'repair failed', raw: text }, 'llm policy: all parse attempts failed, skipping model');
-        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'parse + repair failed' } });
-        skipped.push({ modelId, reason: 'parse + repair failed' });
+      // A usable answer names at least one candidate; entries that name anything else are dropped.
+      const usable = (routing ?? []).filter(r => candidateIds.has(r.model));
+      if (usable.length === 0) {
+        const reason = routing ? 'no routing entry names a candidate' : 'no JSON routing answer';
+        log?.error({ modelId, reason, raw: text }, 'llm policy: unusable answer, trying the next model');
+        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason } });
+        record('failed', 'unusable_answer', reason);
         continue;
       }
 
-      if (skipped.length > 0) {
-        log?.warn({ primary: routingModelId, used: modelId, skipped }, 'llm policy: fallback routing model served the scoring');
-        emit?.({ panel: 'router-response', message: 'llm-policy:fallback', details: { primary: routingModelId, used: modelId, skipped } });
+      record('ok', undefined);
+      // A reserve served: the main model failed, was skipped, or was moved behind it by its open breaker.
+      if (modelId !== routingModelId) {
+        log?.warn({ primary: routingModelId, used: modelId, attempts }, 'llm policy: reserve routing model served the scoring');
+        emit?.({
+          panel: 'router-response',
+          message: 'llm-policy:fallback',
+          details: { primary: routingModelId, used: modelId, skipped: attempts.filter(a => a.status !== 'ok').map(a => ({ modelId: a.model, reason: a.reason ?? a.code ?? a.status })) },
+        });
       }
-      log?.info({ modelId, routing }, 'llm policy: output');
+      log?.info({ modelId, routing: usable }, 'llm policy: output');
+      emit?.({ panel: 'router-response', message: 'llm-policy:result', details: { model: modelId, reserve: position, attempts } });
       emit?.({
         panel: 'router-response',
         message: 'llm-policy:scores',
         details: {
           routingModel: modelId,
-          scores: routing.map(r => ({
+          scores: usable.map(r => ({
             model: r.model,
             point: r.point,
             ...(r.reason ? { reason: r.reason } : {}),
           })),
         },
       });
-      return { routing };
+      return { routing: usable };
     } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
       if (err instanceof BudgetExceededError) {
         log?.info({ modelId, reason: 'budget_exhausted' }, 'llm policy: skipping model');
-        skipped.push({ modelId, reason: 'budget_exhausted' });
-        continue;
+        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'budget exhausted' } });
+        record('skipped', undefined, 'budget_exhausted');
+      } else if (err instanceof PrivacyIneligibleError) {
+        log?.info({ modelId, reason: 'privacy_ineligible' }, 'llm policy: skipping model');
+        emit?.({ panel: 'router-response', message: 'llm-policy:skip', details: { modelId, reason: 'privacy requirements not met' } });
+        record('skipped', 'privacy_ineligible', errMsg);
+      } else if (signal?.aborted) {
+        log?.warn({ modelId, reason: 'timeout' }, 'llm policy: model timed out');
+        emit?.({ panel: 'router-response', message: 'llm-policy:error', details: { modelId, error: 'timeout' } });
+        record('timeout', 'timeout', 'no answer within the time budget');
+      } else {
+        log?.warn({ modelId, err: errMsg, reason: 'call failed' }, 'llm policy: skipping model');
+        emit?.({ panel: 'router-response', message: 'llm-policy:error', details: { modelId, error: errMsg } });
+        record('failed', 'upstream_error', errMsg);
       }
-      const errMsg = err instanceof Error ? err.message : String(err);
-      log?.warn({ modelId, err: errMsg, reason: 'call failed' }, 'llm policy: skipping model');
-      emit?.({ panel: 'router-response', message: 'llm-policy:error', details: { modelId, error: errMsg } });
-      skipped.push({ modelId, reason: errMsg });
     }
   }
 
-  throw new Error(`llm policy: all models failed [${candidateModelIds.join(', ')}]`);
+  emit?.({ panel: 'router-response', message: 'llm-policy:unavailable', details: { attempts } });
+  throw new LlmPolicyUnavailableError(attempts);
 };

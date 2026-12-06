@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { McpTool, McpToolResult, McpAuthContext } from './mcp.js';
-import type { McpToken, RouterConfig } from './config.js';
+import type { AccessToken, RouterConfig } from './config.js';
 
 const router: RouterConfig = {
   id: 'p1',
@@ -10,9 +10,10 @@ const router: RouterConfig = {
   models: [],
 };
 
-const token: McpToken = {
+const token: AccessToken = {
   id: 't1',
   name: 'laptop',
+  audience: 'mcp',
   tokenHash: 'a'.repeat(64),
   tokenSnippet: 'sk-rt-mcp-abc',
   createdAt: '2026-07-28T00:00:00.000Z',
@@ -71,7 +72,7 @@ describe('McpTool', () => {
     expect(tool.scope).toBe('read');
     expect(tool.permission).toBe('model:read');
 
-    const result = await tool.handler({}, authCtx);
+    const result = await tool.handler({}, authCtx, { request: async () => ({ status: 200, body: {} }) });
     expect(result.content[0]?.text).toBe(JSON.stringify(['router:read', 'model:read']));
   });
 });

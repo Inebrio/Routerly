@@ -136,6 +136,25 @@ describe('readConfig', () => {
     expect((result as any).port).toBe(3000)
   })
 
+  it('a fresh install writes the usage retention default into settings.json (ROUT-1005)', async () => {
+    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockLock.mockResolvedValue(vi.fn().mockResolvedValue(undefined))
+    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+
+    const result = await readConfig('settings') as any
+    expect(result.usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
+    const seed = mockWriteFile.mock.calls.find(c => String(c[0]) === '/test/config/settings.json')
+    expect(JSON.parse(seed![1] as string).usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
+  })
+
+  it('an existing settings.json without usageRetention keeps none: the default is not applied to old installs (ROUT-1005)', async () => {
+    mockReadFile.mockResolvedValueOnce(JSON.stringify({ port: 4000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', publicUrl: 'http://x', channel: 'latest' }))
+
+    const result = await readConfig('settings') as any
+    expect(result.port).toBe(4000)
+    expect(result.usageRetention).toBeUndefined()
+  })
+
   it('returns empty profiles array on first run and round-trips through writeConfig', async () => {
     const err = Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     mockReadFile.mockRejectedValueOnce(err)
@@ -354,5 +373,18 @@ describe('effectivePort (ROUT-323)', () => {
   it.each(['abc', '0', '70000', '1.5', ''])('ignores invalid value %j', (v) => {
     process.env['ROUTERLY_PORT'] = v
     expect(effectivePort({ port: 3000 })).toBe(3000)
+  })
+})
+
+describe('appendUsageRecords failure', () => {
+  it('logs and resolves when the usage write fails (no unhandled rejection)', async () => {
+    mockLock.mockRejectedValue(Object.assign(new Error('Lock file is already being held'), { code: 'ELOCKED' }))
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await expect(appendUsageRecord({ id: 'r3', timestamp: new Date().toISOString() } as any)).resolves.toBeUndefined()
+      expect(spy).toHaveBeenCalledWith(expect.stringContaining('failed to write 1 usage record'))
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

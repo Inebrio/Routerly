@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
-import type { McpToken, RouterConfig, UserConfig } from '@routerly/shared'
+import type { AccessToken, RouterConfig, UserConfig } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
+  updateConfig: vi.fn(),
 }))
+vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
 import {
   CATALOG,
@@ -19,7 +21,7 @@ import {
 } from '../../core/tokens.js'
 import { mcpModule } from './index.js'
 import { mcpHttpRoutes } from './http.js'
-import { hashMcpToken } from './tokens.js'
+import { hashToken } from '../tokens/tokens.js'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
@@ -32,13 +34,15 @@ const ROUTER_CONFIG = {
 
 const RAW_VIEWER = 'sk-rt-mcp-viewer-token'
 const RAW_ADMIN = 'sk-rt-mcp-admin-token'
+const RAW_ADMIN_WRITE = 'sk-rt-mcp-admin-write-token'
 const RAW_EXPIRED = 'sk-rt-mcp-expired-token'
 
-function mcpToken(id: string, raw: string, expiresAt?: string): McpToken {
+function mcpToken(id: string, raw: string, expiresAt?: string): AccessToken {
   return {
     id,
     name: id,
-    tokenHash: hashMcpToken(raw),
+    audience: 'mcp',
+    tokenHash: hashToken(raw),
     tokenSnippet: raw.substring(0, 14),
     createdAt: '2026-01-01T00:00:00.000Z',
     ...(expiresAt ? { expiresAt } : {}),
@@ -54,7 +58,7 @@ const USERS = [
     passwordHash: 'x',
     roleId: 'viewer',
     routerIds: ['proj-1'],
-    mcpTokens: [
+    accessTokens: [
       mcpToken('tok-viewer', RAW_VIEWER),
       mcpToken('tok-expired', RAW_EXPIRED, '2000-01-01T00:00:00.000Z'),
     ],
@@ -65,7 +69,10 @@ const USERS = [
     passwordHash: 'x',
     roleId: 'admin',
     routerIds: ['proj-1'],
-    mcpTokens: [mcpToken('tok-admin', RAW_ADMIN)],
+    accessTokens: [
+      mcpToken('tok-admin', RAW_ADMIN),
+      { ...mcpToken('tok-admin-write', RAW_ADMIN_WRITE), permissions: ['router:write', 'token:write'] },
+    ],
   },
 ] as unknown as UserConfig[]
 
@@ -114,6 +121,7 @@ beforeEach(() => {
   mockReadConfig.mockReset()
   mockWriteConfig.mockReset()
   mockWriteConfig.mockResolvedValue(undefined as never)
+  vi.mocked(updateConfig).mockImplementation(async (_k, f) => f(USERS as never) as never)
   mockReadConfig.mockImplementation(async (key: string) => {
     if (key === 'routers') return [ROUTER_CONFIG] as never
     if (key === 'users') return USERS as never
@@ -157,8 +165,15 @@ describe('mcpHttpRoutes JSON-RPC', () => {
     expect(names).not.toContain('toggle_model')
   })
 
-  it('lists the write tools for an admin token (200)', async () => {
+  it('lists no write tool for an admin token without a scope (200)', async () => {
     const res = await post(RAW_ADMIN, rpc('tools/list'))
+    const names = JSON.parse(res.body).result.tools.map((t: { name: string }) => t.name)
+    expect(names).toContain('list_routers')
+    expect(names).not.toContain('create_router_token')
+  })
+
+  it('lists the write tools for an admin token scoped to them (200)', async () => {
+    const res = await post(RAW_ADMIN_WRITE, rpc('tools/list'))
     const names = JSON.parse(res.body).result.tools.map((t: { name: string }) => t.name)
     expect(names).toContain('create_router_token')
     expect(names).toContain('toggle_model')

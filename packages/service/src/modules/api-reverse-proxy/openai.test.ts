@@ -66,6 +66,46 @@ describe('GET /v1/models', () => {
   })
 })
 
+describe('GET /v1/models con client Anthropic (anthropic-version)', () => {
+  const headers = { 'anthropic-version': '2023-06-01' }
+
+  it('aggiunge type/display_name/created_at e la paginazione, mantiene i campi OpenAI', async () => {
+    mockModels([testModel])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/v1/models', headers })
+    await app.close()
+    const body = JSON.parse(res.body)
+    expect(body.object).toBe('list')
+    expect(body.has_more).toBe(false)
+    expect(body.first_id).toBe('routerly/ada')
+    expect(body.last_id).toBe('openai/gpt-4o')
+    const m = body.data.find((x: any) => x.id === 'openai/gpt-4o')
+    expect(m).toMatchObject({ type: 'model', display_name: 'openai/gpt-4o', object: 'model' })
+    expect(new Date(m.created_at).toString()).not.toBe('Invalid Date')
+  })
+
+  it('senza anthropic-version il payload resta quello OpenAI', async () => {
+    mockModels([testModel])
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/v1/models' })
+    await app.close()
+    const body = JSON.parse(res.body)
+    expect(body.has_more).toBeUndefined()
+    expect(body.data[0].type).toBeUndefined()
+  })
+
+  it('modello singolo e 404 in forma Anthropic', async () => {
+    mockModels([testModel])
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'GET', url: '/v1/models/openai%2Fgpt-4o', headers })
+    const ko = await app.inject({ method: 'GET', url: '/v1/models/nope', headers })
+    await app.close()
+    expect(JSON.parse(ok.body)).toMatchObject({ type: 'model', id: 'openai/gpt-4o' })
+    expect(ko.statusCode).toBe(404)
+    expect(JSON.parse(ko.body)).toMatchObject({ type: 'error', error: { type: 'not_found_error' } })
+  })
+})
+
 describe('GET /v1/models/:model', () => {
   it('returns a specific model', async () => {
     mockModels([testModel])
@@ -122,5 +162,23 @@ describe('GET /v1/models/:model', () => {
     await app.close()
 
     expect(res.statusCode).toBe(404)
+  })
+})
+
+// ROUT-1074: Responses with previous_response_id is refused before the pipeline, so no routing decision
+// and no tool-loop memory entry is ever made for it (the client sends the full input list instead).
+describe('POST /v1/responses previous_response_id (ROUT-1074)', () => {
+  it('answers 400 with param previous_response_id, and routes nothing', async () => {
+    mockModels([testModel])
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/responses',
+      payload: { model: 'proj-1', previous_response_id: 'resp_1', store: true, input: [{ type: 'function_call_output', call_id: 'c1', output: 'r' }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toMatchObject({ param: 'previous_response_id', type: 'invalid_request_error' })
+    expect(mockReadConfig).not.toHaveBeenCalled()
   })
 })

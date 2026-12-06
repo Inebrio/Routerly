@@ -1,5 +1,5 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall } from '@routerly/shared';
 
@@ -12,7 +12,7 @@ const byTime = (a: TimelineEvent, b: TimelineEvent) => a.timestamp.localeCompare
 
 function usageKind(r: UsageRecord): TimelineEventKind {
   // Records written before callType existed were all completions.
-  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge');
+  return isCompletionCall(r.callType) ? 'attempt' : (r.callType as 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite');
 }
 
 function usageEvent(r: UsageRecord): TimelineEvent {
@@ -29,8 +29,11 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     cost: r.cost ?? null,
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
+    ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
+    ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
+    ...(r.clientAborted ? { clientAborted: true as const } : {}),
   };
 }
 
@@ -44,6 +47,10 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     durationMs: a.durationMs,
     cost: null,
     ...(a.status !== undefined ? { status: a.status } : {}),
+    ...(a.gatewayId !== undefined ? { gatewayId: a.gatewayId } : {}),
+    ...(a.serverId !== undefined ? { serverId: a.serverId } : {}),
+    ...(a.secretName !== undefined ? { secretName: a.secretName } : {}),
+    ...(a.anonymous ? { anonymous: true } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
   };
 }
@@ -89,6 +96,7 @@ function buildGroup(
     outcome,
     attempts: attempts.length,
     fallback: attempts.length > 1,
+    ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
     cost: sumCost(events),
     events,
@@ -99,6 +107,23 @@ const firstDefined = <T>(records: UsageRecord[], pick: (r: UsageRecord) => T | u
   for (const r of records) { const v = pick(r); if (v !== undefined) return v; }
   return undefined;
 };
+
+/**
+ * True when the trace of the answering call says the fallback moved to a quota model and that model
+ * answered (ROUT-1066). The last decision of the loop (a `retry` stays on the same model) must be
+ * `next` with `quotaModel: true`, and nothing after it may have passed the next model over: a budget
+ * skip leaves no new decision, and an Orchestrator may have moved on to another candidate Router.
+ * In every doubtful case the answer is false, and the group then says nothing.
+ */
+export function answeredAfterQuotaFallback(trace: ReadonlyArray<TraceEntry> | undefined): boolean {
+  if (!trace) return false;
+  const at = trace.map((e) => e.message === 'router:fallback' && e.details['action'] !== 'retry').lastIndexOf(true);
+  const decision = trace[at];
+  if (!decision || decision.details['action'] !== 'next' || decision.details['quotaModel'] !== true) return false;
+  return !trace.slice(at + 1).some((e) =>
+    e.message === 'model:skipped'
+    || (e.message === 'budget:checked' && (e.details['allowed'] === false || e.router?.id !== decision.router?.id)));
+}
 
 /** Groups usage records by traceId and wraps activity events; most recent group first. */
 export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]): TimelineGroup[] {
@@ -114,7 +139,10 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true));
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true);
+    const answeredBy = group.events.find((e) => e.final)?.recordId;
+    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    groups.push(group);
   }
   for (const a of activity) {
     groups.push(buildGroup(a.id, [activityEvent(a)], {
@@ -147,17 +175,89 @@ export function filterGroups(groups: TimelineGroup[], f: { kind?: string | undef
   return out;
 }
 
-/** Totals over the groups; `cost` follows /api/usage `summary.totalCost` (successful calls, unknown = 0). */
+/**
+ * Cost of a set of successful calls, the one rule /api/usage and the timeline
+ * share (ROUT-778): the known costs summed, null when there are calls and none
+ * of them has a known cost. A zero there would claim the traffic was free.
+ */
+export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): number | null {
+  let sum = 0;
+  let known = false;
+  for (const c of calls) {
+    if (c.cost == null) continue;
+    sum += c.cost;
+    known = true;
+  }
+  return known || calls.length === 0 ? sum : null;
+}
+
+/**
+ * Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so).
+ * A call whose tokens the provider did not report (ROUT-663) also has no cost, but the cause is the
+ * missing token count, not the price: it is counted by `unknownTokenCalls`, never here.
+ */
+export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.cost == null && !c.tokensUnknown).length;
+}
+
+/** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
+export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
+  return calls.filter((c) => c.tokensUnknown).length;
+}
+
+export function emptyTokenTotals(): TokenTotals {
+  return { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 };
+}
+
+/**
+ * Adds one record to a set of token sums: the one token aggregation, shared by `byModel` of /api/usage
+ * and by the quota consumption (ROUT-1062). A call with no token count adds nothing and is counted apart.
+ */
+export function addTokens(
+  totals: TokenTotals,
+  r: Pick<UsageRecord, 'inputTokens' | 'outputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens' | 'tokensUnknown'>,
+): void {
+  totals.calls++;
+  totals.inputTokens += r.inputTokens ?? 0;
+  totals.cachedInputTokens += r.cachedInputTokens ?? 0;
+  totals.cacheCreationInputTokens += r.cacheCreationInputTokens ?? 0;
+  totals.outputTokens += r.outputTokens ?? 0;
+  if (r.tokensUnknown) totals.unknownTokenCalls++;
+}
+
+/**
+ * True when the record was resolved against a configured model, so its `modelId` names a real model.
+ * Passthrough and unresolved-model records carry the client's own model string instead.
+ * `priceInput` covers the records written before `modelResolved`.
+ */
+export function namesConfiguredModel(r: Pick<UsageRecord, 'modelResolved' | 'priceInput'>): boolean {
+  return !!r.modelResolved || r.priceInput !== undefined;
+}
+
+/**
+ * Totals over the groups. `requests`, `cost` and `unpricedCalls` cover model
+ * traffic only (usage records), as /api/usage `summary` does: activity events
+ * (MCP tool calls, proxy routes) have no tokens and no price, so they are
+ * counted in `events` / `eventsByKind` but never as requests or unpriced calls.
+ */
 export function timelineTotals(groups: TimelineGroup[]) {
   const eventsByKind: Partial<Record<TimelineEventKind, number>> = {};
   let events = 0;
-  let cost = 0;
+  let requests = 0;
+  const succeeded: TimelineEvent[] = [];
   for (const g of groups) {
+    let model = false;
     for (const e of g.events) {
       events++;
       eventsByKind[e.kind] = (eventsByKind[e.kind] ?? 0) + 1;
-      if (e.outcome === 'success') cost += e.cost ?? 0;
+      if (e.recordId === undefined) continue; // activity event
+      model = true;
+      if (e.outcome === 'success') succeeded.push(e);
     }
+    if (model) requests++;
   }
-  return { groups: groups.length, events, cost, eventsByKind };
+  return {
+    groups: groups.length, requests, events, cost: knownCost(succeeded),
+    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+  };
 }

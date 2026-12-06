@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
+vi.mock('../config/loader.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../config/loader.js')>()), readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
 vi.mock('../auth/jwt.js', () => ({
   createSessionToken: vi.fn(() => 'test-jwt'),
   verifyToken: vi.fn(),
@@ -10,11 +10,14 @@ vi.mock('../auth/jwt.js', () => ({
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 
 import { apiRoutes } from './api.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { verifyToken } from '../auth/jwt.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockWriteConfig = vi.mocked(writeConfig as (key: string, value: any) => Promise<void>)
+const mockUpdateConfig = vi.mocked(updateConfig as any)
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(mockReadConfig, mockWriteConfig) as any)
 const mockVerifyToken = vi.mocked(verifyToken)
 
 afterEach(() => vi.clearAllMocks())
@@ -34,11 +37,11 @@ async function buildApp() {
 const testUser = { id: 'test-user-id', email: 'test@example.com', roleId: 'test-role', routerIds: [] }
 
 /** Grants exactly one permission via a custom role; `data` seeds the remaining config reads. */
-function authWith(perm: string, data: Record<string, any[]> = {}) {
+function authWith(perm: string | string[], data: Record<string, any[]> = {}) {
   mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
   mockReadConfig.mockImplementation(async (type: string) => {
     if (type === 'users') return [testUser]
-    if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm] }]
+    if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: [perm].flat() }]
     return data[type] ?? []
   })
   return { authorization: 'Bearer valid-jwt-token' }
@@ -59,8 +62,9 @@ describe('GET /api/profiles', () => {
     const body = JSON.parse(res.body)
     expect(body.some((p: any) => p.id === 'auto' && p.builtin === true)).toBe(true)
     expect(body.some((p: any) => p.id === 'optimizer-safe')).toBe(true)
-    // No security preset ships any more: the kind only ever holds user overlays.
-    expect(body.some((p: any) => p.kind === 'security' && p.builtin === true)).toBe(false)
+    // Security presets are listed (ROUT-880); no "none" entries.
+    expect(body.filter((p: any) => p.kind === 'security' && p.builtin === true).map((p: any) => p.id)).toEqual(['security-injection', 'security-pii', 'security-pii-reversible', 'security-complete'])
+    expect(body.some((p: any) => p.id.endsWith('-none'))).toBe(false)
     expect(body.some((p: any) => p.id === 'u1')).toBe(true)
   })
 
@@ -92,19 +96,89 @@ describe('GET /api/profiles', () => {
 
 // ─── POST /api/profiles ──────────────────────────────────────────────────────
 
+describe('window-pacing config on profiles (ROUT-572)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Pace', policies: [{ type: 'window-pacing', enabled: true, config }] })
+  it('POST accepts the type and a valid config, rejects invalid ones with the field path (400)', async () => {
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ gain: 2, kinds: ['weekly'] }) })
+    expect(ok.statusCode).toBe(201)
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ gain: 0, gian: 1 }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('gain must be between 0.1 and 10')
+    expect(bad.body).toContain('unknown setting \\"gian\\"')
+  })
+})
+
+describe('context policy config on profiles (ROUT-757)', () => {
+  const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
+
+  it('POST accepts a valid config (201) and stores it as sent', async () => {
+    const app = await buildApp()
+    const cfg = { allowCompaction: true, feasibilityRatio: 3, compactScore: 0.6 }
+    const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCtx(cfg) })
+    await app.close()
+    expect(res.statusCode).toBe(201)
+    expect(JSON.parse(res.body).policies[0].config).toEqual(cfg)
+  })
+
+  it('POST without profiles:manage returns 403', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCtx({ allowCompaction: true }) })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('POST and PATCH reject ratio <= 1, score outside 0..1 and non-boolean allowCompaction (400)', async () => {
+    const app = await buildApp()
+    const bad = [{ feasibilityRatio: 1 }, { feasibilityRatio: 'x' }, { compactScore: 1.1 }, { compactScore: -1 }, { allowCompaction: 'true' }]
+    for (const cfg of bad) {
+      const post = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCtx(cfg) })
+      expect(post.statusCode).toBe(400)
+      const patch = await app.inject({
+        method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }),
+        payload: { policies: [{ type: 'context', enabled: true, config: cfg }] },
+      })
+      expect(patch.statusCode).toBe(400)
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    await app.close()
+  })
+
+  it('PATCH accepts a valid config (200)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }),
+      payload: { policies: [{ type: 'context', enabled: true, config: { allowCompaction: true } }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('PATCH without profiles:manage returns 403', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:read', { profiles: [userProfile] }),
+      payload: { policies: [{ type: 'context', enabled: true, config: { allowCompaction: true } }] },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+})
+
 describe('POST /api/profiles', () => {
   it('creates a routing profile from a full body', async () => {
     const app = await buildApp()
     const res = await app.inject({
       method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'),
-      payload: { kind: 'routing', label: 'From scratch', policies: [{ type: 'cheapest', enabled: true }], selector: 'cheapest', fallbackStrategy: 'abort' },
+      payload: { kind: 'routing', label: 'From scratch', policies: [{ type: 'cheapest', enabled: true }], selector: 'weighted-random', fallbackStrategy: 'abort' },
     })
     await app.close()
     expect(res.statusCode).toBe(201)
     const body = JSON.parse(res.body)
     expect(body.kind).toBe('routing')
     expect(body.label).toBe('From scratch')
-    expect(body.selector).toBe('cheapest')
+    expect(body.selector).toBe('weighted-random')
     expect(body.builtin).toBe(false)
     expect(body.version).toBe(1)
     expect(body.id).toMatch(/^[0-9a-f-]{36}$/)
@@ -132,6 +206,22 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+
+  it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {
+    const app = await buildApp()
+    const policies = [{ type: 'llm', enabled: true, config: { timeoutMs } }]
+    const create = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'Slow', policies } })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies } })
+    await app.close()
+    for (const res of [create, patch]) {
+      expect(res.statusCode).toBe(400)
+      const body = JSON.parse(res.body)
+      expect(body.error).toBe('validation_failed')
+      expect(body.fields).toEqual([{ path: 'policies[0].config.timeoutMs', message: expect.any(String) }])
+      expect(body.message).toContain('policies[0].config.timeoutMs')
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('fills routing defaults when only kind and label are sent', async () => {
@@ -337,9 +427,40 @@ describe('PATCH /api/profiles/:id', () => {
 
   it('rejects a field that belongs to another kind', async () => {
     const app = await buildApp()
-    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { selector: 'cheapest' } })
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { selector: 'argmax' } })
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+
+  it('updates the selector with profiles:manage', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { selector: 'weighted-random' } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(res.body).selector).toBe('weighted-random')
+  })
+
+  it('forbids a selector change with profiles:read', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:read', { profiles: [userProfile] }), payload: { selector: 'weighted-random' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it.each([
+    ['cheapest', 'selector "cheapest" was removed: use "argmax" with the "cheapest" policy'],
+    ['lowest-latency', 'selector "lowest-latency" was removed: use "argmax" with the "performance" policy'],
+    ['round-robin', 'selector "round-robin" was removed: use "argmax" with the "fairness" policy'],
+    ['bogus', 'invalid selector "bogus": expected one of argmax, weighted-random'],
+  ])('rejects selector %s with 400 and the migration message', async (selector, message) => {
+    const app = await buildApp()
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { selector } })
+    const create = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', selector } })
+    await app.close()
+    for (const res of [patch, create]) {
+      expect(res.statusCode).toBe(400)
+      expect(JSON.parse(res.body)).toEqual({ error: 'validation_failed', message: `Invalid profile: selector: ${message}`, fields: [{ path: 'selector', message }] })
+    }
   })
 
   it('forbids without profiles:manage', async () => {
@@ -432,6 +553,15 @@ describe('PUT /api/routers/:id/profiles', () => {
     expect(JSON.parse(res.body).routingProfileId).toBe('u1')
   })
 
+  it('forbids without router:write (403) and writes nothing', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:read', { routers: [router], profiles: [userProfile] }), payload: { routing: 'u1' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+    expect(mockUpdateConfig).not.toHaveBeenCalled()
+  })
+
   it('assigns all three kinds in one call', async () => {
     const app = await buildApp()
     const res = await app.inject({
@@ -444,10 +574,10 @@ describe('PUT /api/routers/:id/profiles', () => {
     expect(JSON.parse(res.body)).toMatchObject({ routingProfileId: 'u1', optimizerProfileId: 'o1', securityProfileId: 's1' })
   })
 
-  it('clears one kind with null and leaves the others untouched', async () => {
+  it('{mode:custom} clears one kind and leaves the others untouched', async () => {
     const bound = { ...router, routingProfileId: 'u1', optimizerProfileId: 'o1' }
     const app = await buildApp()
-    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [bound] }), payload: { routing: null } })
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [bound] }), payload: { routing: { mode: 'custom' } } })
     await app.close()
     expect(res.statusCode).toBe(200)
     const body = JSON.parse(res.body)
@@ -471,7 +601,7 @@ describe('PUT /api/routers/:id/profiles', () => {
     const cleared = await app.inject({
       method: 'PUT', url: '/api/routers/p1/profiles',
       headers: authWith('router:write', { routers: [{ ...router, ...custom, routingProfileId: 'u1', optimizerProfileId: 'o1', securityProfileId: 's1' }] }),
-      payload: { routing: null, optimizer: null, security: null },
+      payload: { routing: { mode: 'custom' }, optimizer: { mode: 'custom' }, security: { mode: 'custom' } },
     })
     await app.close()
     for (const res of [assigned, cleared]) {
@@ -479,6 +609,25 @@ describe('PUT /api/routers/:id/profiles', () => {
       expect(JSON.parse(res.body)).toMatchObject(custom)
     }
     expect(JSON.parse(cleared.body).securityProfileId).toBeUndefined()
+  })
+
+  it('null is profile mode with no profile and keeps the custom config stored (optimizer, security)', async () => {
+    const custom = { optimizers: { steps: [{ id: 'rtk', enabled: true }] } }
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [{ ...router, ...custom, optimizerProfileId: 'o1' }] }), payload: { optimizer: null, security: null } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body.optimizerProfileId).toBeNull()
+    expect(body.securityProfileId).toBeNull()
+    expect(body).toMatchObject(custom)
+  })
+
+  it('rejects null for routing: a routing profile always applies', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [router] }), payload: { routing: null } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
   })
 
   it('drops the legacy profileId on any assignment', async () => {
@@ -551,7 +700,7 @@ describe('PUT /api/routers/:id/profiles', () => {
 // ─── callConfig on routing profiles (ROUT-306) ───────────────────────────────
 
 describe('routing profile callConfig', () => {
-  const CC = { enabled: true, tiers: { low: { effort: 'low', maxOutputTokens: 256 }, high: { effort: 'high' } } }
+  const CC = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low', maxOutputTokens: 256 }, high: { effort: 'high' } } }
   const stored = { ...userProfile, callConfig: CC }
   const lastProfiles = () => mockWriteConfig.mock.calls.filter(c => c[0] === 'profiles').at(-1)![1] as any[]
 
@@ -576,6 +725,17 @@ describe('routing profile callConfig', () => {
     const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: { enabled: 'yes', tiers: {} } } })
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+
+  it('POST enabled without policies: 400 invalid_call_config on policies; [] is accepted (ROUT-306)', async () => {
+    const { policies: _p, ...noPolicies } = CC
+    const app = await buildApp()
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: noPolicies } })
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'X', callConfig: { ...noPolicies, policies: [] } } })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'policies' }] })
+    expect(ok.statusCode).toBe(201)
   })
 
   it('POST forbids without profiles:manage', async () => {
@@ -608,5 +768,18 @@ describe('routing profile callConfig', () => {
     await app.close()
     expect(bad.statusCode).toBe(400)
     expect(forbidden.statusCode).toBe(403)
+  })
+})
+
+describe('PATCH /api/profiles/:id traceContent (ROUT-439)', () => {
+  it('needs trace:capture on top of profiles:manage; off by default; audited', async () => {
+    const app = await buildApp()
+    const no = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { traceContent: true } })
+    expect(no.statusCode).toBe(403)
+    expect(userProfile).not.toHaveProperty('traceContent')
+    const yes = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile] }), payload: { traceContent: true } })
+    await app.close()
+    expect(yes.statusCode).toBe(200)
+    expect(yes.json().traceContent).toBe(true)
   })
 })

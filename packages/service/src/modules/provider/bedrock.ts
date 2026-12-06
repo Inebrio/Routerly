@@ -8,7 +8,9 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
-import { developerAsSystem } from './passthrough.js';
+import type { CallOptions } from './passthrough.js';
+import { developerAsSystem, upstreamError } from './passthrough.js';
+import { jsonInstruction, wantsJson, stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { openAIToAnthropicResponse } from './messages-compat.js';
 
 // ── AWS Signature V4 ──────────────────────────────────────────────────────────
@@ -26,6 +28,12 @@ function getSignatureKey(secret: string, date: string, region: string, service: 
   const kRegion  = hmacSha256(kDate, region);
   const kService = hmacSha256(kRegion, service);
   return hmacSha256(kService, 'aws4_request');
+}
+
+/** Bedrock stopReason -> chat finish_reason; guardrail stops are refusals. */
+function bedrockFinish(r: unknown): 'stop' | 'length' | 'content_filter' {
+  if (r === 'guardrail_intervened' || r === 'content_filtered') return 'content_filter'
+  return r === 'end_turn' ? 'stop' : 'length'
 }
 
 export function signRequest(opts: {
@@ -71,15 +79,17 @@ export function signRequest(opts: {
 
 interface BedrockMessage { role: string; content: Array<{ type: string; text: string }> }
 
-function toBedrockMessages(input: ChatCompletionRequest['messages']): {
+function toBedrockMessages(input: ChatCompletionRequest['messages'], jsonText?: string): {
   system: Array<{ text: string }> | undefined;
   messages: BedrockMessage[];
 } {
   const messages = developerAsSystem(input);
   const systemParts = messages.filter(m => m.role === 'system');
-  const system = systemParts.length
+  let system = systemParts.length
     ? systemParts.map(m => ({ text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) }))
     : undefined;
+
+  if (jsonText) (system ??= []).push({ text: jsonText });
 
   const conv: BedrockMessage[] = messages
     .filter(m => m.role !== 'system')
@@ -97,6 +107,11 @@ function getUpstreamModelId(model: ModelConfig): string {
   if (model.id.includes('/')) return model.id.split('/').slice(1).join('/');
   return model.id;
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+const rfOf = (request: ChatCompletionRequest) => (request as any).response_format;
+/** Converse has no uniform JSON mode: ask in the system prompt, then strip any fence from the reply. */
+const jsonText = (request: ChatCompletionRequest): string | undefined => wantsJson(rfOf(request)) ? jsonInstruction(rfOf(request)) : undefined;
 
 // ── Adapter ───────────────────────────────────────────────────────────────────
 
@@ -122,8 +137,8 @@ export class BedrockAdapter implements ProviderAdapter {
     return signRequest(sigOpts);
   }
 
-  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig): Promise<ChatCompletionResponse> {
-    const { system, messages } = toBedrockMessages(request.messages);
+  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig, opts?: CallOptions): Promise<ChatCompletionResponse> {
+    const { system, messages } = toBedrockMessages(request.messages, jsonText(request));
     const maxTokens = request.max_completion_tokens ?? request.max_tokens ?? 4096;
     const bedrockBody: Record<string, unknown> = { messages };
     if (system)     bedrockBody['system']    = system;
@@ -133,10 +148,10 @@ export class BedrockAdapter implements ProviderAdapter {
     const url     = this.buildUrl(model, false);
     const headers = this.auth(model, url, bodyStr);
 
-    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: AbortSignal.timeout(model.timeout ?? 60000) });
+    const timeout = AbortSignal.timeout(model.timeout ?? 60000);
+    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: opts?.signal ? AbortSignal.any([timeout, opts.signal]) : timeout });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const data = await resp.json() as any;
@@ -158,8 +173,8 @@ export class BedrockAdapter implements ProviderAdapter {
       model:   modelId,
       choices: [{
         index:         0,
-        message:       { role: 'assistant', content: text },
-        finish_reason: data.stopReason === 'end_turn' ? 'stop' : 'length',
+        message:       { role: 'assistant', content: wantsJson(rfOf(request)) ? stripJsonFence(text) : text },
+        finish_reason: bedrockFinish(data.stopReason),
       }],
       usage: {
         prompt_tokens:     usage.inputTokens  ?? 0,
@@ -170,7 +185,7 @@ export class BedrockAdapter implements ProviderAdapter {
   }
 
   async *streamCompletion(request: ChatCompletionRequest, model: ModelConfig): AsyncIterable<StreamChunk> {
-    const { system, messages } = toBedrockMessages(request.messages);
+    const { system, messages } = toBedrockMessages(request.messages, jsonText(request));
     const maxTokens = request.max_completion_tokens ?? request.max_tokens ?? 4096;
     const bedrockBody: Record<string, unknown> = { messages };
     if (system)    bedrockBody['system']          = system;
@@ -182,8 +197,7 @@ export class BedrockAdapter implements ProviderAdapter {
 
     const resp = await fetch(url, { method: 'POST', headers, body: bodyStr });
     if (!resp.ok) {
-      const text = await resp.text().catch(() => resp.statusText);
-      throw new Error(`Bedrock error ${resp.status}: ${text}`);
+      throw await upstreamError(resp, 'bedrock');
     }
     if (!resp.body) throw new Error('Bedrock stream: response body is null');
 
@@ -210,6 +224,12 @@ export class BedrockAdapter implements ProviderAdapter {
       return out;
     };
 
+    const stripper = wantsJson(rfOf(request)) ? new JsonFenceStripper() : null;
+    const chunk = (delta: Record<string, unknown>, finish: string | null) => ({
+      id, object: 'chat.completion.chunk', created, model: modelId,
+      choices: [{ index: 0, delta, finish_reason: finish }],
+    } as unknown as StreamChunk);
+
     outer: while (true) {
       const { done, value } = await reader.read();
       if (value) buf = Buffer.concat([buf, Buffer.from(value)]);
@@ -232,16 +252,12 @@ export class BedrockAdapter implements ProviderAdapter {
         if (eventType === 'contentBlockDelta') {
           const delta = payload['delta'] as Record<string, unknown> | undefined;
           const text  = (delta?.['text'] as string | undefined) ?? '';
-          if (text) yield {
-            id, object: 'chat.completion.chunk', created, model: modelId,
-            choices: [{ index: 0, delta: { content: text }, finish_reason: null }],
-          } as unknown as StreamChunk;
+          const out = stripper ? stripper.push(text) : text;
+          if (out) yield chunk({ content: out }, null);
         } else if (eventType === 'messageStop') {
-          const reason = payload['stopReason'] === 'end_turn' ? 'stop' : 'length';
-          yield {
-            id, object: 'chat.completion.chunk', created, model: modelId,
-            choices: [{ index: 0, delta: {}, finish_reason: reason }],
-          } as unknown as StreamChunk;
+          const tail = stripper?.end();
+          if (tail) yield chunk({ content: tail }, null);
+          yield chunk({}, bedrockFinish(payload['stopReason']));
         }
       }
 

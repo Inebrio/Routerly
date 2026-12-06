@@ -1,0 +1,88 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
+import type { InjectOptions } from 'fastify'
+import type { McpAuthContext, McpManagementApi } from '@routerly/shared'
+
+/**
+ * In-process access to the management API for MCP tools (ROUT-1093).
+ *
+ * A tool calls the real route through `fastify.inject`, so permissions, router scope, validation
+ * and audit live in one place. The identity travels as a random key minted for that single request
+ * and held only in this module's async context: nothing is stored, logged or reusable, and a key
+ * presented from outside (where there is no such context) is simply unknown.
+ */
+
+export const INTERNAL_KEY_PREFIX = 'sk-rt-int-'
+
+/** `fastify.inject`, over HTTP the route's own instance and over stdio the server built at boot. */
+export type McpDispatch = (options: InjectOptions) => PromiseLike<{ statusCode: number; payload: string }>
+
+interface InternalCall {
+  key: string
+  userId: string
+  tokenId: string
+  method: string
+  url: string
+  used: boolean
+}
+
+const current = new AsyncLocalStorage<InternalCall>()
+
+/**
+ * Who the presented internal key stands for, or null. Valid only inside the very request it was
+ * minted for (same method and url), and only once.
+ */
+export function consumeInternalKey(key: string, method: string, url: string): { userId: string; tokenId: string } | null {
+  const call = current.getStore()
+  if (!call || call.used) return null
+  const given = Buffer.from(key)
+  const expected = Buffer.from(call.key)
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null
+  if (call.method !== method || call.url !== url) return null
+  call.used = true
+  return { userId: call.userId, tokenId: call.tokenId }
+}
+
+/** Paths a tool may reach: the management API, minus sign-in, personal and first-run routes. */
+function assertAllowedPath(path: string): void {
+  const segments = path.split('/')
+  const dotSegment = segments.some((s) => {
+    const decoded = s.replace(/%2e/gi, '.')
+    return decoded === '.' || decoded === '..'
+  })
+  if (!path.startsWith('/api/') || /[?#\\]/.test(path) || dotSegment || /^\/api\/(auth|me|setup)(\/|$)/.test(path)) {
+    throw new Error(`MCP tools cannot call ${path}`)
+  }
+}
+
+export function createManagementClient(
+  dispatch: McpDispatch,
+  authCtx: McpAuthContext,
+  { allowWrite }: { allowWrite: boolean },
+): McpManagementApi {
+  return {
+    async request(method, path, options = {}) {
+      assertAllowedPath(path)
+      if (!allowWrite && method !== 'GET') throw new Error(`A read tool cannot send ${method} ${path}`)
+      const query = new URLSearchParams(
+        Object.entries(options.query ?? {}).filter((e): e is [string, string] => e[1] !== undefined),
+      ).toString()
+      const url = query ? `${path}?${query}` : path
+      const key = `${INTERNAL_KEY_PREFIX}${randomBytes(32).toString('hex')}`
+      const call: InternalCall = { key, userId: authCtx.user.id, tokenId: authCtx.token.id, method, url, used: false }
+      const res = await current.run(call, async () =>
+        dispatch({
+          method,
+          url,
+          headers: { authorization: `Bearer ${key}` },
+          ...(options.body !== undefined ? { payload: options.body as Record<string, unknown> } : {}),
+        }),
+      )
+      let body: unknown = res.payload
+      try {
+        body = JSON.parse(res.payload)
+      } catch { /* not JSON: hand the text back */ }
+      return { status: res.statusCode, body }
+    },
+  }
+}

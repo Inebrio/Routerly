@@ -288,6 +288,19 @@ describe('notification show', () => {
     expect(out).toContain('Fallback model used');
   });
 
+  it('shows a fallback onto a quota model as a quota model in the cause (ROUT-1063)', async () => {
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => { lines.push(a.map(String).join(' ')); });
+    mockApi.mockResolvedValueOnce({
+      id: 'n3', severity: 'info', event: 'routing.fallback_used', timestamp: '2024-01-01T00:00:00Z', read: true,
+      details: { routerId: 'p1', primaryModelId: 'gpt-4o', fallbackModelId: 'anthropic-oauth/sonnet', quotaFallback: true },
+    });
+    const cmd = makeNotificationCommand();
+    await cmd.parseAsync(['node', 'routerly', 'show', 'n3']);
+    const out = lines.join('\n');
+    expect(out).toContain('gpt-4o replaced by anthropic-oauth/sonnet · quota model');
+  });
+
   it('renders without a details table when details absent', async () => {
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => { lines.push(a.map(String).join(' ')); });
@@ -458,13 +471,13 @@ describe('notification channel add', () => {
       'add', '--type', 'slack', '--name', 'eng',
       '--bot-token', 'xoxb-x', '--channel-id', 'C999',
       '--events', 'model.*',
-      '--target-permissions', 'models:read',
+      '--target-permissions', 'model:read',
       '--target-users', 'u1,u2',
     );
     expect(mockApi).toHaveBeenCalledWith('POST', '/api/notifications/channels', expect.objectContaining({
       provider: 'slack',
       events: ['model.*'],
-      targets: { permissions: ['models:read'], users: ['u1', 'u2'] },
+      targets: { permissions: ['model:read'], users: ['u1', 'u2'] },
     }));
     expect(out.join(' ')).toContain('added');
   });
@@ -690,12 +703,12 @@ describe('notification channel edit', () => {
     const { out } = await runChannel(
       'edit', 'ch1', '--name', 'new',
       '--events', 'budget.*,model.added',
-      '--target-roles', 'admin', '--target-permissions', 'models:read', '--target-users', 'u1',
+      '--target-roles', 'admin', '--target-permissions', 'model:read', '--target-users', 'u1',
     );
     expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/notifications/channels/ch1', expect.objectContaining({
       name: 'new',
       events: ['budget.*', 'model.added'],
-      targets: { roles: ['admin'], permissions: ['models:read'], users: ['u1'] },
+      targets: { roles: ['admin'], permissions: ['model:read'], users: ['u1'] },
     }));
     expect(out.join(' ')).toContain('updated');
   });
@@ -1087,7 +1100,7 @@ describe('notification channel edit — username and clearing targets', () => {
     ['--target-users', 'users'],
     ['--target-permissions', 'permissions'],
   ])('%s "" clears only that list and keeps the others', async (flag, key) => {
-    const stored = { roles: ['admin'], users: ['u1'], permissions: ['models:read'] };
+    const stored = { roles: ['admin'], users: ['u1'], permissions: ['model:read'] };
     mockApi.mockResolvedValue({ id: 'ch1', provider: 'dashboard', name: 'x', targets: stored });
     await runChannel('edit', 'ch1', flag, '');
     expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/notifications/channels/ch1', {

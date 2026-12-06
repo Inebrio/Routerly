@@ -72,7 +72,7 @@ beforeEach(() => {
   mockGetSettings.mockResolvedValue({ publicUrl: 'https://api.example.com', port: 3000 });
   mockUpdateRouter.mockResolvedValue({ ...mockRouter });
   mockGetChannels.mockRejectedValue(new Error('403'));
-  allow('notification:write', 'settings:read', 'router:write');
+  allow('notification:write', 'settings:read', 'router:write', 'trace:capture');
   mockCreateRouter.mockResolvedValue({ id: 'proj-new', name: 'New', models: [], token: 'sk-rt-abc123' });
   mockUseUnsavedChanges.mockReturnValue({ isBlocked: false, proceed: vi.fn(), reset: vi.fn() });
 });
@@ -82,60 +82,42 @@ afterEach(() => vi.clearAllMocks());
 // ── Edit mode ────────────────────────────────────────────────────────────────
 
 describe('RouterGeneralTab — edit mode render', () => {
-  it('shows Save Changes button when editing', async () => {
+  it('shows Save changes button when editing', async () => {
     renderTab();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: /Save changes/i })).toBeTruthy());
   });
 
   it('pre-fills name input from router', async () => {
     renderTab();
     await waitFor(() => {
-      const input = screen.getByPlaceholderText('My App') as HTMLInputElement;
+      const input = screen.getByPlaceholderText('My app') as HTMLInputElement;
       expect(input.value).toBe('Test Router');
     });
   });
 
-  it('Save Changes disabled when form is clean', async () => {
+  it('Save changes disabled when form is clean', async () => {
     renderTab();
     await waitFor(() => {
-      const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+      const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
     });
   });
 
-  it('Save Changes enabled when name is changed', async () => {
+  it('Save changes enabled when name is changed', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    const input = screen.getByPlaceholderText('My App');
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    const input = screen.getByPlaceholderText('My app');
     await userEvent.clear(input);
     await userEvent.type(input, 'New Name');
-    const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+    const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
   });
 
-  it('shows connection info block with publicUrl from settings', async () => {
+  it('does not hold the How to connect section (own tab, ROUT-840)', async () => {
     renderTab();
-    await waitFor(() =>
-      expect(screen.queryByText('How to connect')).not.toBeNull()
-    );
-    // One snippet per SDK, plus curl, each carrying the configured endpoint.
-    await waitFor(() =>
-      expect(screen.queryAllByText(/api\.example\.com/).length).toBeGreaterThan(0)
-    );
-    expect(screen.queryByText('OpenAI SDK')).not.toBeNull();
-    expect(screen.queryByText('Anthropic SDK')).not.toBeNull();
-    expect(screen.queryByText('curl')).not.toBeNull();
-    // The Anthropic client appends /v1 itself, so its base URL must not carry one.
-    expect(screen.getByText(/from anthropic import Anthropic/).textContent)
-      .toContain('base_url="https://api.example.com"');
-  });
-
-  it('falls back to window.location when publicUrl is empty', async () => {
-    mockGetSettings.mockResolvedValueOnce({ publicUrl: '', port: 3000 });
-    renderTab();
-    await waitFor(() =>
-      expect(screen.queryByText('How to connect')).not.toBeNull()
-    );
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    expect(screen.queryByText('How to connect')).toBeNull();
+    expect(mockGetSettings).not.toHaveBeenCalled();
   });
 
   it('is read-only without router:write: inputs disabled, no Save button', async () => {
@@ -143,39 +125,24 @@ describe('RouterGeneralTab — edit mode render', () => {
     renderTab();
     const name = await screen.findByDisplayValue('Test Router');
     expect(name.closest('fieldset')?.disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: /Save Changes/i })).toBeNull();
-  });
-
-  it('does not call getSettings without settings:read', async () => {
-    mockGetSettings.mockClear();
-    allow('router:write');
-    renderTab();
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
-    expect(mockGetSettings).not.toHaveBeenCalled();
-  });
-
-  it('falls back when getSettings rejects', async () => {
-    mockGetSettings.mockRejectedValueOnce(new Error('fail'));
-    renderTab();
-    // Should still render without crashing
-    await waitFor(() => expect(screen.getByRole('button', { name: /Save Changes/i })).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
   });
 
   it('calls updateRouter on save and updates form', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    const input = screen.getByPlaceholderText('My App');
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    const input = screen.getByPlaceholderText('My app');
     await userEvent.clear(input);
     await userEvent.type(input, 'Updated Name');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ name: 'Updated Name' })));
   });
 
   it('keeps per-model routing prompts when saving (ROUT-294)', async () => {
     renderTab({ ...mockRouter, models: [{ modelId: 'openai/gpt-4o', prompt: 'hard tasks' }, { modelId: 'openai/gpt-4o-mini' }] });
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), '2');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), '2');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({
       models: [{ modelId: 'openai/gpt-4o', prompt: 'hard tasks' }, { modelId: 'openai/gpt-4o-mini' }],
     })));
@@ -184,29 +151,29 @@ describe('RouterGeneralTab — edit mode render', () => {
   it('shows error on updateRouter failure', async () => {
     mockUpdateRouter.mockRejectedValueOnce(new Error('Server error'));
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(screen.getByText('Server error')).toBeTruthy());
   });
 
   it('shows generic error when non-Error thrown on save', async () => {
     mockUpdateRouter.mockRejectedValueOnce('string error');
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(screen.getByText('Error saving router')).toBeTruthy());
   });
 
   it('includes payload with routingModelId when present', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'New');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'New');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith(
       'proj-1',
       expect.objectContaining({ routingModelId: 'openai/gpt-4o' })
@@ -216,10 +183,10 @@ describe('RouterGeneralTab — edit mode render', () => {
   it('omits routingModelId when not set on router', async () => {
     const proj = { ...mockRouter, routingModelId: undefined };
     renderTab(proj as never);
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0]!;
     expect(payload).not.toHaveProperty('routingModelId');
@@ -230,23 +197,38 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   it('advanced settings hidden by default', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
-    expect(screen.queryByText('TTFT Timeout (ms)')).toBeNull();
+    expect(screen.queryByText('TTFT timeout (ms)')).toBeNull();
   });
 
   it('shows TTFT timeout input after clicking Advanced settings', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
+  });
+
+  it('shows the local-provider timeout warning only for ollama models with low timeout', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000, models: [{ modelId: 'ollama/llama3' }] });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('30000'));
+  });
+
+  it('no timeout warning for cloud models', async () => {
+    renderTab({ ...mockRouter, timeoutMs: 2000 });
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    await waitFor(() => screen.getByText('TTFT timeout (ms)'));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('clicking Advanced settings again hides the section', async () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => expect(screen.queryByText('TTFT Timeout (ms)')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).toBeNull());
   });
 
   it('saves the trace content opt-in', async () => {
@@ -256,8 +238,168 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     const checkbox = await screen.findByLabelText(/Capture prompts and answers/i);
     expect((checkbox as HTMLInputElement).checked).toBe(false);
     await userEvent.click(checkbox);
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ traceContent: true })));
+  });
+
+  it('saves the moderation fallback toggle and pre-fills it from the router', async () => {
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByRole('switch', { name: /Switch model on moderation refusal/i }); // shared Toggle
+    expect((checkbox as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(checkbox);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ moderationFallback: true })));
+  });
+
+  it('saves the quota last resort toggle from the main section, not the advanced fold (ROUT-1059)', async () => {
+    renderTab();
+    const sw = await screen.findByRole('switch', { name: /Send quota-based models last/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaLastResort: true })));
+  });
+
+  it('saving the tab sends no quota token alert, so the saved one is kept (ROUT-1062)', async () => {
+    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await userEvent.click(await screen.findByRole('switch', { name: /Send quota-based models last/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const calls = mockUpdateRouter.mock.calls;
+    expect(calls[calls.length - 1]![1]).not.toHaveProperty('quotaConsumptionAlert');
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } })));
+  });
+
+  const openAdvanced = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: /Advanced settings/i }));
+  };
+  const lastPayload = () => mockUpdateRouter.mock.calls[mockUpdateRouter.mock.calls.length - 1]![1] as Record<string, unknown>;
+
+  it('turns the quota token alert on with a threshold, in Advanced settings (ROUT-1062)', async () => {
+    renderTab();
+    await openAdvanced();
+    const sw = screen.getByRole('switch', { name: /Notify above the threshold/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '250000');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toEqual({ tokensPerHour: 250000, enabled: true });
+  });
+
+  it('refuses to turn the alert on without a valid threshold, nothing saved (ROUT-1062)', async () => {
+    renderTab();
+    await openAdvanced();
+    await userEvent.click(screen.getByRole('switch', { name: /Notify above the threshold/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByText('Enter a whole number of tokens per hour, at least 1.')).toBeInTheDocument();
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+  });
+
+  it('names the threshold field and puts the refusal under it; Advanced settings reopens on a new save (ROUT-1064)', async () => {
+    renderTab();
+    await openAdvanced();
+    expect(screen.getByText('Tokens per hour', { selector: 'label' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '0');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    const field = screen.getByLabelText('Tokens per hour');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Enter a whole number of tokens per hour, at least 1.');
+    expect(screen.getAllByText('Enter a whole number of tokens per hour, at least 1.')).toHaveLength(1);
+    // A value that is not a threshold is refused also with the alert off: the saved alert is never dropped by it.
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    await openAdvanced();
+    expect(screen.queryByLabelText('Tokens per hour')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByLabelText('Tokens per hour')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(screen.getByLabelText('Tokens per hour'), '1');
+    expect(screen.getByLabelText('Tokens per hour')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('pre-fills the saved alert; switching it off keeps the threshold, clearing it removes the alert (ROUT-1062)', async () => {
+    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await openAdvanced();
+    const sw = screen.getByRole('switch', { name: /Notify above the threshold/i });
+    expect((sw as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText('Tokens per hour') as HTMLInputElement).value).toBe('500');
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toEqual({ tokensPerHour: 500, enabled: false });
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: false } })));
+    mockUpdateRouter.mockClear();
+    await userEvent.clear(screen.getByLabelText('Tokens per hour'));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(lastPayload().quotaConsumptionAlert).toBeNull();
+  });
+
+  it('shows the alert read-only without router:write (ROUT-1062)', async () => {
+    allow('notification:write');
+    renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    await openAdvanced();
+    expect(screen.getByRole('switch', { name: /Notify above the threshold/i })).toBeDisabled();
+    expect(screen.getByLabelText('Tokens per hour')).toBeDisabled();
+    // Every switch of the tab reads as locked, the ones in Advanced settings included (ROUT-1064).
+    for (const sw of screen.getAllByRole('switch')) expect(sw).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Priority router for the quota/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
+  });
+
+  it('has no quota token alert on a passthrough router (ROUT-1062)', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await openAdvanced();
+    expect(screen.queryByRole('switch', { name: /Notify above the threshold/i })).toBeNull();
+  });
+
+  it('does not show the quota last resort toggle on a passthrough router (ROUT-1059)', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await waitFor(() => screen.getByRole('button', { name: /Save changes/i }).closest('form'));
+    expect(screen.queryByRole('switch', { name: /Send quota-based models last/i })).toBeNull();
+  });
+
+  it('saves the quota priority toggle (ROUT-573)', async () => {
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const sw = await screen.findByRole('switch', { name: /Priority router for the quota/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ quotaPriority: true })));
+  });
+
+  it('saves the tool-loop toggle, in view without opening Advanced settings (ROUT-764, ROUT-1075)', async () => {
+    const { setRouter } = renderTab();
+    const sw = await screen.findByRole('switch', { name: /Keep the same model for every tool step of a task/i });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(sw);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ keepModelInToolLoop: true })));
+    // the saved value reaches the router context, so the form is not left "modified"
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ keepModelInToolLoop: true })));
+  });
+
+  it('disables the capture switch without trace:capture and hints why (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'trace:capture' } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    const checkbox = await screen.findByLabelText(/Capture prompts and answers/i);
+    expect((checkbox as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/trace:capture permission/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Delete captured text/i })).toBeNull();
+  });
+
+  it('with trace:capture the switch is enabled and captured text can be deleted (ROUT-439)', async () => {
+    mockUseAuth.mockReturnValue({ can: () => true } as never);
+    renderTab();
+    await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
+    expect(((await screen.findByLabelText(/Capture prompts and answers/i)) as HTMLInputElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: /Delete captured text of this router/i })).toBeTruthy();
   });
 
   it('pre-fills the trace content opt-in from the router', async () => {
@@ -285,7 +427,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
     await waitFor(() => {
       const inputs = document.querySelectorAll('input[type="number"]') as NodeListOf<HTMLInputElement>;
-      expect(inputs[0]?.value).toBe('2000');
+      expect(inputs[0]?.value).toBe('30000');
     });
   });
 
@@ -305,28 +447,13 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     renderTab();
     await waitFor(() => screen.getByRole('button', { name: /Advanced settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Advanced settings/i }));
-    await waitFor(() => screen.queryByText('TTFT Timeout (ms)'));
+    await waitFor(() => expect(screen.queryByText('TTFT timeout (ms)')).not.toBeNull());
     const inputs = document.querySelectorAll('input[type="number"]');
     await userEvent.clear(inputs[0]!);
     await userEvent.type(inputs[0]!, '10000');
-    const btn = screen.getByRole('button', { name: /Save Changes/i }) as HTMLButtonElement;
+    const btn = screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
   });
-});
-
-// ── Copy endpoint ────────────────────────────────────────────────────────────
-
-describe('RouterGeneralTab — copy endpoint', () => {
-  it('Copy button copies endpoint and shows "Copied!"', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    renderTab();
-    await waitFor(() => screen.getAllByRole('button', { name: /Copy/i }));
-    const btns = screen.getAllByRole('button', { name: /Copy/i });
-    await userEvent.click(btns[0]!);
-    await waitFor(() => expect(writeText).toHaveBeenCalled());
-  });
-
 });
 
 // ── Kind label (read-only, fixed at creation) ───────────────────────────────
@@ -334,17 +461,17 @@ describe('RouterGeneralTab — copy endpoint', () => {
 describe('RouterGeneralTab — kind label', () => {
   it('shows the fixed kind label, never a selector', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
     expect(screen.getByText('Router')).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: /Kind/i })).toBeNull();
   });
 
   it('never sends a kind field on save', async () => {
     renderTab();
-    await waitFor(() => screen.getByPlaceholderText('My App'));
-    await userEvent.clear(screen.getByPlaceholderText('My App'));
-    await userEvent.type(screen.getByPlaceholderText('My App'), 'Changed');
-    await userEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
+    await waitFor(() => screen.getByPlaceholderText('My app'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Changed');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const [, payload] = mockUpdateRouter.mock.calls[0]!;
     expect(payload).not.toHaveProperty('kind');
@@ -389,5 +516,85 @@ describe('RouterGeneralTab — notification channel override', () => {
     expect(screen.queryByLabelText(/d1/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ notifications: { channels: ['c1'] } })));
+  });
+});
+
+// ROUT-1065: the two router switches (allowCacheRewrites needs optimizers:manage, allowCostlierModels only router:write).
+describe('router cache-rewrite and costlier-model switches (ROUT-1065)', () => {
+  it('shows both switches in the primary section, pre-filled from the router', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, allowCostlierModels: true });
+    const costlier = await screen.findByRole('switch', { name: /Allow serving a costlier model/i });
+    expect((costlier as HTMLInputElement).checked).toBe(true);
+    const cache = screen.getByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('with optimizers:manage the cache switch is enabled and its value is saved', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab();
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(false);
+    await userEvent.click(cache);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCacheRewrites: true })));
+  });
+
+  it('without optimizers:manage the cache switch is disabled, says why, and the save does not send it (no 403 on an untouched field)', async () => {
+    allow('router:write');
+    renderTab({ ...mockRouter, allowCacheRewrites: true });
+    const cache = await screen.findByRole('switch', { name: /Allow rewriting the cached part/i });
+    expect((cache as HTMLInputElement).disabled).toBe(true);
+    expect((cache as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/optimizers:manage permission/i)).toBeTruthy();
+    const costlier = screen.getByRole('switch', { name: /Allow serving a costlier model/i });
+    await userEvent.click(costlier);
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ allowCostlierModels: true })));
+    const [, payload] = mockUpdateRouter.mock.calls[0]!;
+    expect(payload).not.toHaveProperty('allowCacheRewrites');
+  });
+
+  it('hides both switches for orchestrators and passthrough routers', async () => {
+    allow('router:write', 'optimizers:manage');
+    renderTab({ ...mockRouter, kind: 'orchestrator' });
+    await screen.findByRole('button', { name: /Save changes/i }).catch(() => null);
+    expect(screen.queryByRole('switch', { name: /Allow serving a costlier model/i })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Allow rewriting the cached part/i })).toBeNull();
+  });
+});
+
+// ROUT-1075: wording, docs link and read-only behaviour of the tool loop switch.
+describe('router tool loop switch (ROUT-1075)', () => {
+  const name = /Keep the same model for every tool step of a task/i;
+
+  it('is off by default, says what it does on every protocol and links its docs section', async () => {
+    renderTab();
+    expect((await screen.findByRole('switch', { name }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText(/Tool steps of a task stay on one model, on all protocols/)).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Open documentation' });
+    expect(link.getAttribute('href')).toBe('https://doc.routerly.ai/next/concepts/routing#same-model-during-tool-use-keepmodelintoolloop');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('without router:write the switch is locked and the docs link stays usable', async () => {
+    allow('router:read');
+    renderTab({ ...mockRouter, keepModelInToolLoop: true });
+    const sw = await screen.findByRole('switch', { name }) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    expect(sw.disabled).toBe(true);
+    expect(sw.closest('fieldset')!.disabled).toBe(true);
+    // Every switch in view looks locked too, not only the tool loop one.
+    const others = screen.getAllByRole('switch') as HTMLInputElement[];
+    expect(others.length).toBeGreaterThanOrEqual(4);
+    expect(others.filter(s => !s.disabled)).toEqual([]);
+    expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
+  });
+
+  it.each(['orchestrator', 'passthrough'])('is not offered on a router of kind %s', async (kind) => {
+    renderTab({ ...mockRouter, kind });
+    await screen.findByRole('button', { name: /Advanced settings/i });
+    expect(screen.queryByRole('switch', { name })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open documentation' })).toBeNull();
   });
 });

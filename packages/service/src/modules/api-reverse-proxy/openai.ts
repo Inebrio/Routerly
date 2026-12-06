@@ -11,6 +11,17 @@ const ADA_PLACEHOLDER: ModelObject = {
   owned_by: 'routerly',
 };
 
+// Anthropic-native clients (Claude Desktop Cowork 3P, Anthropic SDKs) send `anthropic-version`
+// and parse GET /v1/models as {data:[{type:'model',id,display_name,created_at}],has_more,first_id,last_id}.
+// They get those fields on top of the OpenAI ones, every other client sees the unchanged payload.
+const isAnthropicClient = (headers: Record<string, unknown>) => headers['anthropic-version'] !== undefined;
+const withAnthropicFields = (m: ModelObject) => ({
+  ...m,
+  type: 'model' as const,
+  display_name: m.id,
+  created_at: new Date(m.created * 1000).toISOString(),
+});
+
 export const openaiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /v1/chat/completions ───────────────────────────────────────────────
   fastify.post<{ Body: ChatCompletionRequest }>(
@@ -63,7 +74,17 @@ export const openaiRoutes: FastifyPluginAsync = async (fastify) => {
       owned_by: m.provider,
     }));
 
-    return reply.send({ object: 'list', data: [ADA_PLACEHOLDER, ...data] });
+    const all = [ADA_PLACEHOLDER, ...data];
+    if (isAnthropicClient(request.headers)) {
+      return reply.send({
+        object: 'list',
+        data: all.map(withAnthropicFields),
+        has_more: false,
+        first_id: all[0]?.id ?? null,
+        last_id: all[all.length - 1]?.id ?? null,
+      });
+    }
+    return reply.send({ object: 'list', data: all });
   });
 
   // ─── GET /v1/models/* ─────────────────────────────────────────────────────────
@@ -71,7 +92,10 @@ export const openaiRoutes: FastifyPluginAsync = async (fastify) => {
   // does not encode. find-my-way decodes %2F too, so both forms resolve.
   fastify.get<{ Params: { '*': string } }>('/v1/models/*', async (request, reply) => {
     const id = request.params['*'];
-    const notFound = () => reply.status(404).send({
+    const anthropic = isAnthropicClient(request.headers);
+    const notFound = () => anthropic
+      ? reply.status(404).send({ type: 'error', error: { type: 'not_found_error', message: `The model '${id}' does not exist or is not available to this router.` } })
+      : reply.status(404).send({
       error: {
         message: `The model '${id}' does not exist or is not available to this router.`,
         type: 'invalid_request_error',
@@ -81,7 +105,7 @@ export const openaiRoutes: FastifyPluginAsync = async (fastify) => {
     });
 
     // Sentinel listed by GET /v1/models; must stay retrievable.
-    if (id === ADA_PLACEHOLDER.id) return reply.send(ADA_PLACEHOLDER);
+    if (id === ADA_PLACEHOLDER.id) return reply.send(anthropic ? withAnthropicFields(ADA_PLACEHOLDER) : ADA_PLACEHOLDER);
 
     // client-facing list: only models on enabled connections are routable
     const allModels = await listEffectiveModels();
@@ -95,6 +119,6 @@ export const openaiRoutes: FastifyPluginAsync = async (fastify) => {
       created: Math.floor(Date.now() / 1000),
       owned_by: modelInfo.provider,
     };
-    return reply.send(data);
+    return reply.send(anthropic ? withAnthropicFields(data) : data);
   });
 };

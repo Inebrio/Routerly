@@ -1,8 +1,10 @@
-import type { AppliedCallConfig, UsageRecord, CallType, OptimizerCallStat, RequestType } from '@routerly/shared';
+import type { AppliedCallConfig, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType } from '@routerly/shared';
+import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
-import { calculateCost } from '../../lib/cost.js';
-import { getTrace, isTraceOpen } from '../trace/store.js';
+import { calculateCost, ratesFor } from '../../lib/cost.js';
+import { getPersistableTrace, isTraceOpen } from '../trace/store.js';
 import { deferRecord } from './pending.js';
+import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -13,6 +15,8 @@ export interface TrackUsageParams {
   /** Model id to record when `model` is absent. Defaults to 'unknown' when neither is given. */
   modelId?: string;
   inputTokens: number;
+  /** The provider reported no token counts: the record says so instead of showing 0 as measured. */
+  tokensUnknown?: boolean;
   outputTokens: number;
   /** Input tokens served from prompt cache read (subset of inputTokens, billed at cachePerMillion rate) */
   cachedInputTokens?: number;
@@ -22,14 +26,20 @@ export interface TrackUsageParams {
   ttftMs?: number;
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
+  /** Provider refused the request for content policy (see UsageRecord.moderationRefusal). */
+  moderationRefusal?: true;
+  /** The client dropped the connection before the stream ended (see UsageRecord.clientAborted). */
+  clientAborted?: true;
+  /** The request carried tools (see UsageRecord.withTools, ROUT-1128). */
+  withTools?: true;
+  /** Provider rejected the request itself, a tool request (see UsageRecord.requestRejected, ROUT-1128). */
+  requestRejected?: true;
   callType?: CallType;
   /** What the call asked for. Defaults to 'chat': everything routed through the executor is a chat-shaped call (T60) */
   requestType?: RequestType;
   traceId?: string;
   /** End-user id from OpenAI `user` field (#96) */
   endUserId?: string;
-  /** Router token the call authenticated with, for per-caller attribution */
-  tokenId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
@@ -42,9 +52,16 @@ export interface TrackUsageParams {
   piiRedacted?: string[];
   /** What each optimizer step removed from this prompt, changed steps only (T63) */
   optimizerStats?: OptimizerCallStat[];
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experimentId?: string;
-  experimentVariantId?: string;
+  /** What the compactor did to this call's request (ROUT-729) */
+  compactor?: CompactorCallStat;
+  /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
+  routingReserve?: number;
+  /**
+   * The token the call authenticated with (required, `undefined` when there is none). The tracker
+   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * forget the attribution, because it does not compile without this key.
+   */
+  token: RequestToken | undefined;
   /** Set when this call was forwarded through an Orchestrator (RTR-02). */
   orchestratorId?: string;
   /** Set when a passthrough exception rule diverted this call. */
@@ -62,24 +79,30 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
   const plainInput = params.inputTokens - (params.cachedInputTokens ?? 0) - (params.cacheCreationInputTokens ?? 0);
-  const priced = model === undefined ? undefined : {
+  const price = model?.cost;
+  const rates = price === undefined ? undefined : ratesFor(price, params.inputTokens);
+  const priced = rates === undefined ? undefined : {
     costInput: Math.round((
-      (plainInput / 1_000_000) * model.cost.inputPerMillion +
-      ((params.cachedInputTokens ?? 0) / 1_000_000) * (model.cost.cachePerMillion ?? model.cost.inputPerMillion) +
-      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (model.cost.cacheWritePerMillion ?? model.cost.inputPerMillion)
+      (plainInput / 1_000_000) * rates.inputPerMillion +
+      ((params.cachedInputTokens ?? 0) / 1_000_000) * (rates.cachePerMillion ?? rates.inputPerMillion) +
+      ((params.cacheCreationInputTokens ?? 0) / 1_000_000) * (rates.cacheWritePerMillion ?? rates.inputPerMillion)
     ) * 1_000_000_000) / 1_000_000_000,
-    costOutput: Math.round(((params.outputTokens / 1_000_000) * model.cost.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
-    priceInput: model.cost.inputPerMillion,
-    priceOutput: model.cost.outputPerMillion,
+    costOutput: Math.round(((params.outputTokens / 1_000_000) * rates.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
+    priceInput: rates.inputPerMillion,
+    priceOutput: rates.outputPerMillion,
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
-  const cost = model === undefined ? (params.outcome === 'success' ? null : 0) : calculateCost(
-    params.inputTokens,
-    params.outputTokens,
-    model,
-    params.cachedInputTokens,
-    params.cacheCreationInputTokens,
-  );
+  // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).
+  // A model with no tracked price (ROUT-547) has no cost either: null, counted in "calls without a price".
+  const cost = params.tokensUnknown ? null : model === undefined || price === undefined
+    ? (params.outcome === 'success' ? null : 0)
+    : calculateCost(
+      params.inputTokens,
+      params.outputTokens,
+      model,
+      params.cachedInputTokens,
+      params.cacheCreationInputTokens,
+    );
 
   const record: UsageRecord = {
     id: uuidv4(),
@@ -88,30 +111,38 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     modelId: model ? model.id : (params.modelId ?? 'unknown'),
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
+    ...(params.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(params.cachedInputTokens ? { cachedInputTokens: params.cachedInputTokens } : {}),
     ...(params.cacheCreationInputTokens ? { cacheCreationInputTokens: params.cacheCreationInputTokens } : {}),
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
-    ...(params.latencyMs > 0 ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
+    ...(params.latencyMs > 0 && !params.tokensUnknown ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
     outcome: params.outcome,
-    ...(params.errorMessage !== undefined ? { errorMessage: params.errorMessage } : {}),
+    ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
+    ...(params.moderationRefusal ? { moderationRefusal: true as const } : {}),
+    ...(params.clientAborted ? { clientAborted: true as const } : {}),
+    ...(params.withTools ? { withTools: true as const } : {}),
+    ...(params.requestRejected ? { requestRejected: true as const } : {}),
     callType: params.callType ?? 'completion',
     requestType: params.requestType ?? 'chat',
-    ...(params.traceId ? { trace: getTrace(params.traceId) ?? [] } : {}),
+    ...(params.traceId ? { trace: getPersistableTrace(params.traceId) ?? [] } : {}),
     ...(params.traceId ? { traceId: params.traceId } : {}),
-    ...(priced ? priced : {}),
+    ...(priced ?? {}),
+    // Set for a model without a tracked price too (ROUT-1062): the record names a configured model.
+    ...(model ? { modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
-    ...(params.tokenId ? { tokenId: params.tokenId } : {}),
+    ...(params.token?.id ? { tokenId: params.token.id } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
     ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
-    ...(params.experimentId ? { experimentId: params.experimentId } : {}),
-    ...(params.experimentVariantId ? { experimentVariantId: params.experimentVariantId } : {}),
+    ...(params.compactor ? { compactor: params.compactor } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
+    ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
   };

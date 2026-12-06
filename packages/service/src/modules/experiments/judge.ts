@@ -1,5 +1,6 @@
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
+import { judgeSampling } from '../provider/judge-sampling.js';
 import { llmChat } from '../reverse-proxy/execute.js';
 import { parseJudgeJson } from '../guardrails/guardrails.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
@@ -74,26 +75,29 @@ function scoreOf(rawStr: string): number | null {
 }
 
 /**
- * Folds one verdict into the experiment's per-variant tally.
- *
- * ponytail: read-modify-write on experiments.json. Two verdicts landing in the
- * same millisecond can lose one of the two counts, which costs an average a
- * fraction of a point. Per-experiment locking if that ever matters.
+ * Folds one verdict into the experiment's per-variant tally. The count is read
+ * and written under the file lock (updateConfig), so two verdicts never lose one another.
  */
 async function recordScore(experimentId: string, variantId: string, score: number): Promise<void> {
-  const experiments = await readConfig('experiments');
-  const experiment = experiments.find(e => e.id === experimentId);
-  if (!experiment) return;
-  const previous = experiment.judgeScores?.[variantId];
-  experiment.judgeScores = {
-    ...experiment.judgeScores,
-    [variantId]: {
-      count: (previous?.count ?? 0) + 1,
-      totalScore: (previous?.totalScore ?? 0) + score,
-      lastAt: new Date().toISOString(),
-    },
-  };
-  await writeConfig('experiments', experiments);
+  await updateConfig('experiments', (experiments) => {
+    const idx = experiments.findIndex(e => e.id === experimentId);
+    if (idx === -1) return experiments;
+    const experiment = experiments[idx]!;
+    const previous = experiment.judgeScores?.[variantId];
+    const next = [...experiments];
+    next[idx] = {
+      ...experiment,
+      judgeScores: {
+        ...experiment.judgeScores,
+        [variantId]: {
+          count: (previous?.count ?? 0) + 1,
+          totalScore: (previous?.totalScore ?? 0) + score,
+          lastAt: new Date().toISOString(),
+        },
+      },
+    };
+    return next;
+  });
 }
 
 /**
@@ -109,7 +113,7 @@ async function recordScore(experimentId: string, variantId: string, score: numbe
  * cost shows up where the operator can see it.
  */
 export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
-  const routed = ctx.req?.experiment;
+  const routed = ctx.token?.experiment;
   if (!routed) return;
   if (ctx.result?.kind !== 'json') return;
 
@@ -140,16 +144,13 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
           content: `<<<BEGIN_QUESTION>>>\n${excerpt(question)}\n<<<END_QUESTION>>>\n<<<BEGIN_ANSWER>>>\n${excerpt(answer)}\n<<<END_ANSWER>>>`,
         },
       ],
-      // A number plus one sentence of justification fits well inside 300.
-      max_tokens: 300,
-      temperature: 0,
+      ...judgeSampling(model),
     },
     model,
     {
       routerId: ctx.router.id,
       router: ctx.router,
       callType: 'judge',
-      experiment: routed,
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.log ? { log: ctx.log } : {}),
     },

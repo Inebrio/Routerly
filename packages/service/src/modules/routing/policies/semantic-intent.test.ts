@@ -16,6 +16,7 @@ function makeMockProvider(vectors: Record<string, number[]>) {
 const mockProvider = makeMockProvider({});
 vi.mock('../../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => mockProvider),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }));
 
 vi.mock('../../usage/tracker.js', () => ({
@@ -24,7 +25,8 @@ vi.mock('../../usage/tracker.js', () => ({
 
 // Default: empty catalog → getEmbeddingInputCost returns 0 for any provider/model
 const mockCatalogGet = vi.fn().mockResolvedValue({});
-vi.mock('../../catalog/fetcher.js', () => ({
+vi.mock('../../catalog/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../catalog/fetcher.js')>()),
   catalogFetcher: { get: (...args: any[]) => mockCatalogGet(...args) },
 }));
 
@@ -278,6 +280,24 @@ describe('semanticIntentPolicy', () => {
     });
 
     expect(result.routing.every(r => r.point === 1.0)).toBe(true);
+  });
+
+  it('classifies the last user text block of an array content (tool_result in front)', async () => {
+    mockProvider.embed.mockResolvedValue({ embeddings: [[0, 0, 0]], inputTokens: 0 });
+    await semanticIntentPolicy({
+      request: {
+        model: 'auto',
+        messages: [
+          { role: 'user', content: [{ type: 'text', text: 'first question' }] },
+          { role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 't', input: {} }] },
+          { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: 'out' }, { type: 'text', text: 'real tail question' }] },
+        ] as any,
+      } as any,
+      candidates: [makeCandidate('coder-model')],
+      config: baseConfig,
+    });
+    const inputs = mockProvider.embed.mock.calls.map(c => JSON.stringify(c[0]));
+    expect(inputs.some(i => i.includes('real tail question') && !i.includes('first question'))).toBe(true);
   });
 
   it('falls back to concatenating non-user string messages when no user string message exists', async () => {
@@ -652,5 +672,86 @@ describe('semanticIntentPolicy — line 15: getEmbeddingInputCost catch branch',
         model: expect.objectContaining({ cost: { inputPerMillion: 0, outputPerMillion: 0 } }),
       }),
     );
+  });
+});
+
+describe('semanticIntentPolicy privacy gate', () => {
+  beforeEach(() => {
+    clearIntentCache();
+    vi.clearAllMocks();
+    mockModelsRegistry([{ id: 'text-embedding-3-small', apiKey: 'sk-test', endpoint: 'https://api.openai.com/v1' }]);
+    mockCatalogGet.mockResolvedValue({});
+  });
+
+  const run = (privacy?: PolicyInput['privacy']) => {
+    const emit = vi.fn();
+    const out = semanticIntentPolicy({
+      request: makeRequest('write a python function'),
+      candidates: [makeCandidate('coder-model')],
+      config: baseConfig,
+      routerId: 'proj-privacy',
+      emit,
+      ...(privacy ? { privacy } : {}),
+    });
+    return { out, emit };
+  };
+
+  it('does not embed the text when the embedding model is undeclared under an active requirement', async () => {
+    const { out, emit } = run({ zeroRetention: true });
+    expect((await out).routing).toEqual([{ model: 'coder-model', point: 1.0 }]);
+    expect(mockProvider.embed).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'privacy:blocked',
+      details: expect.objectContaining({ modelId: 'text-embedding-3-small', reasons: ['retention_unknown'] }),
+    }));
+  });
+
+  it('embeds as before when no requirement is active', async () => {
+    await run().out;
+    expect(mockProvider.embed).toHaveBeenCalled();
+  });
+});
+
+describe('semanticIntentPolicy: resilience of the embedding model (ROUT-1086)', () => {
+  it('an embedding model in cooldown is not called: the candidates pass unscored, the trace says why', async () => {
+    mockProvider.embed.mockClear();
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'conn-text-embedding-3-small' }, { category: 'rate-limit', retryAfterMs: 60_000 });
+    setResilienceStore(store);
+    try {
+      const emit = vi.fn();
+      const result = await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+        emit,
+      });
+      expect(mockProvider.embed).not.toHaveBeenCalled();
+      expect(result.routing.map(r => r.point)).toEqual([1, 1]);
+      expect(emit).toHaveBeenCalledWith(expect.objectContaining({ message: 'resilience:blocked', details: expect.objectContaining({ modelId: 'text-embedding-3-small', callType: 'routing', level: 'connection' }) }));
+    } finally {
+      setResilienceStore(undefined);
+    }
+  });
+
+  it('a failed embedding call with a 429 cools the embedding connection down (recorded like a completion)', async () => {
+    const { setResilienceStore } = await import('../../resilience/index.js');
+    const { InMemoryResilienceStore } = await import('../../resilience/store.js');
+    const store = new InMemoryResilienceStore();
+    setResilienceStore(store);
+    mockProvider.embed.mockRejectedValueOnce(Object.assign(new Error('HTTP 429: too many requests'), { status: 429, headers: { 'retry-after': '20' } }));
+    try {
+      await semanticIntentPolicy({
+        request: makeRequest('write a python function'),
+        candidates: [makeCandidate('coder-model'), makeCandidate('chat-model')],
+        config: baseConfig,
+      });
+      const entry = store.snapshot().entries.find(e => e.key.level === 'connection' && e.key.id === 'conn-text-embedding-3-small');
+      expect(entry?.cooldownUntil).toBeGreaterThan(Date.now());
+    } finally {
+      setResilienceStore(undefined);
+    }
   });
 });

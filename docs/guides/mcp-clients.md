@@ -8,7 +8,7 @@ sidebar_position: 3
 
 Routerly exposes its own management API to MCP clients, so an agent can list
 models, preview routing, read usage, and check budgets from inside a
-conversation. See [Concepts: MCP Server](../concepts/mcp.md) for what the
+conversation. See [Concepts: MCP server](../concepts/mcp.md) for what the
 surface is and which tools it ships.
 
 This guide is the wiring: one section per client, with the exact command or
@@ -18,11 +18,19 @@ config file each one expects.
 
 ## 1. Create your MCP token
 
-An MCP token is personal: it acts as you and grants exactly your role's
-permissions. Create one from the CLI:
+An MCP token is personal: it acts as you, within your role's permissions.
+Create one from the CLI:
 
 ```bash
-routerly mcp token create laptop
+routerly token create laptop --for mcp
+```
+
+Such a token only reads. To let the client change configuration, give it an
+explicit scope that names the permissions
+([write scope](../concepts/mcp.md#write-scope)):
+
+```bash
+routerly token create agent --for mcp --scope router:read,token:write
 ```
 
 ```
@@ -32,13 +40,13 @@ Token (save it now, it is shown only once):
 sk-rt-mcp-8f3c1d...
 ```
 
-Or from the dashboard: **Profile → MCP → New Token**, which opens
-`/dashboard/profile/mcp/new`. That page shows the value once and, right below
+Or from the dashboard: **Profile → Access tokens → New token**, use *MCP*, which
+opens `/dashboard/profile/tokens/new`. That page shows the value once and, right below
 it, the configuration for the client you pick, with the token already in it
-(see [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab)).
+(see [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab)).
 
 Copy the value immediately: Routerly stores only its hash and never shows it
-again. Revoke it at any time with `routerly mcp token remove <token-id>`, and
+again. Revoke it at any time with `routerly token revoke <token-id>`, and
 every client using it stops working on the next call.
 
 ---
@@ -151,6 +159,16 @@ and `args`.
 
 ---
 
+## ChatGPT Desktop
+
+The app's Codex mode reads the same `config.toml` as Codex, but a desktop app
+does not inherit your shell variables, so the block carries the token itself.
+Only the Codex mode loads it, not the standard chat. See
+[ChatGPT Desktop](../integrations/clients/chatgpt-desktop.md#routerly-tools-mcp)
+for the block and where the file lives.
+
+---
+
 ## OpenCode
 
 OpenCode reads `opencode.json` (router root, or `~/.config/opencode/opencode.json`
@@ -251,7 +269,7 @@ MCP**, where it can be toggled per router.
 ## Cline
 
 Cline keeps its servers in `~/.cline/mcp.json`, editable from the panel
-(**MCP Servers → Configure MCP Servers**):
+(**MCP servers → Configure MCP servers**):
 
 ```json
 {
@@ -333,6 +351,6 @@ curl -s http://localhost:3000/mcp \
 
 ## Related
 
-- [Concepts: MCP Server](../concepts/mcp.md): tokens, transports, permissions, and the full tool list
+- [Concepts: MCP server](../concepts/mcp.md): tokens, transports, permissions, and the full tool list
 - [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
-- [Dashboard: Profile: MCP tab](../dashboard/profile.md#mcp-tab): manage your tokens from the browser
+- [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): manage your tokens from the browser

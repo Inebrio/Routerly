@@ -1,21 +1,27 @@
 import { randomUUID } from 'node:crypto'
+import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
-import type { MessagesRequest, ChatCompletionRequest, StreamChunk } from '@routerly/shared'
+import type { MessagesRequest, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
-import { runCandidateLoop } from '../candidate-loop.js'
+import { runCandidateLoop, laneFallbackOptions, takeAttemptFailure } from '../candidate-loop.js'
+import { exhaustionOf, recordAttemptFailure } from '../exhaustion.js'
 import { forwardToRouter } from '../../routing/orchestrate.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { llmChat, llmStream, loadEffectiveModel, BudgetExceededError, upstreamResponseFromError } from '../execute.js'
 import type { LLMCallContext } from '../execute.js'
 import { resolveAttemptCallConfig } from '../../routing/call-config.js'
-import { UPSTREAM_PASSTHROUGH_STATUS, upstreamErrorBody } from '../../../lib/protocol-errors.js'
-import { rememberUpstreamError, forgetUpstreamError } from '../last-upstream-error.js'
+import { forgetUpstreamError } from '../last-upstream-error.js'
+import { createModerationFallback } from '../moderation-fallback.js'
+import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
-import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughScrub, type UpstreamFailure } from './oauthForward.js'
+import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughOptions, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
+import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
+import { usageAttribution } from '../attribution.js'
+import { recordSentPrefix } from '../../optimizers/cache-prefix.js'
 import {
   anthropicToChatRequest, openAIToAnthropicResponse, openAIChunksToAnthropicSSE,
 } from '../../provider/messages-compat.js'
@@ -71,22 +77,32 @@ function outputScrub(ctx: ProxyContext): PassthroughScrub | undefined {
   return { effective, ...(ctx.emit ? { emit: ctx.emit } : {}) }
 }
 
+function passthroughTrace(ctx: ProxyContext): PassthroughTrace {
+  return { traceId: ctx.traceId, ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}) }
+}
+
+function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig | undefined): PassthroughOptions {
+  return {
+    attribution: usageAttribution(ctx),
+    scrub: outputScrub(ctx),
+    callSettings,
+    trace: passthroughTrace(ctx),
+    // The answer is relayed to the client inside this phase, before response.postprocess:
+    // remember the sent prefix before its first byte leaves (ROUT-1069).
+    onAccepted: () => recordSentPrefix(ctx),
+  }
+}
+
 /**
- * Verbatim forward result: a non-2xx answer with candidates still to try was not sent to the
- * client. Record it as the attempt's failure so the candidate loop advances.
+ * Verbatim forward result: the forwarders never send a failed answer to the client (ROUT-1002).
+ * Record it as the attempt's failure, so the candidate loop advances or decides the answer.
  */
 function deferredFailure(ctx: ProxyContext, sent: unknown): boolean {
   const f = sent as Partial<UpstreamFailure> | undefined
   if (typeof f?.status !== 'number' || typeof f.message !== 'string') return false
   ctx.attemptError = new Error(f.message)
-  ctx.attemptResponse = { status: f.status, body: f.body }
+  ctx.attemptResponse = { status: f.status, body: f.body, ...(f.headers ? { headers: f.headers } : {}) }
   return true
-}
-
-/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
-function hasLaterCandidate(ctx: ProxyContext): boolean {
-  const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
-  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
 }
 
 // ─── upstream.execute: passthrough forward OR toChat+llmChat/llmStream (anthropic.ts L220-286) ──
@@ -114,8 +130,9 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     // loadEffectiveModel() so the OAuth token is decrypted and refreshed if near expiry,
     // same as llmChat/llmStream already do for the SDK path (execute.ts). Without this the
     // passthrough forwards `Bearer ` with no/stale token and every request 401s immediately.
-    if (callSettings && (model.provider === 'anthropic-oauth' || model.provider === 'anthropic')) {
-      // The verbatim forwarders emit no model:request of their own; this carries the call settings.
+    if (model.provider === 'anthropic-oauth' || model.provider === 'anthropic') {
+      // The verbatim forwarders emit no model:request of their own (it is what the trace recap counts as an attempt).
+      const system = typeof body.system === 'string' ? body.system : Array.isArray(body.system) ? body.system.map((b) => b.text).join('\n') : undefined
       ctx.emit?.({
         panel: 'request',
         message: 'model:request',
@@ -124,14 +141,23 @@ export const anthropicUpstream: Processor<ProxyContext> = {
           provider: model.provider,
           stream: body.stream === true,
           messageCount: Array.isArray(body.messages) ? body.messages.length : 0,
-          callSettings: { applied: callSettings.applied, ...(callSettings.skipped ? { skipped: callSettings.skipped } : {}) },
+          ...(callSettings ? { callSettings: { applied: callSettings.applied, ...(callSettings.skipped ? { skipped: callSettings.skipped } : {}) } } : {}),
         },
+        // Prompt: dropped by publishTrace unless the router opted in.
+        content: { ...(system ? { systemPrompt: system } : {}), messages: body.messages },
       })
+    }
+    // Verbatim bytes cannot be masked and restored: with a reversible policy active, fail closed.
+    if (ctx.piiMap && (model.provider === 'anthropic-oauth' || model.provider === 'anthropic')) {
+      ctx.attemptError = new Error(REVERSIBLE_UNSUPPORTED_MESSAGE)
+      ctx.attemptResponse = { status: 422, body: { type: 'error', error: { type: 'invalid_request_error', message: REVERSIBLE_UNSUPPORTED_MESSAGE } } }
+      return
     }
     if (model.provider === 'anthropic-oauth') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicOAuth(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy))) { ctx.passthrough = false; return }
+      const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -142,7 +168,8 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      if (deferredFailure(ctx, await forwardAnthropicApiKey(req, reply, liveModel, outputScrub(ctx), hasLaterCandidate(ctx), callSettings, ctx.routedBy))) { ctx.passthrough = false; return }
+      const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
     }
@@ -153,13 +180,12 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'openai-oauth') {
       try {
         const chunks = streamOpenAIOAuthChunks(toChat(body), model, log, {
+          clientGone: () => ctx.reply.raw.destroyed,
           traceId: ctx.traceId,
-          routerId: router.id,
+          attribution: usageAttribution(ctx),
           ...(router.pii ? { pii: router.pii } : {}),
-          ...(ctx.token ? { tokenId: ctx.token.id } : {}),
           ...(ctx.emit ? { emit: ctx.emit } : {}),
           ...(callSettings ? { callSettings } : {}),
-          ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
         })
         if (!body.stream) {
           const chatResp = await chunksToChatResponse(chunks, model.id)
@@ -170,7 +196,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         // instead of opening a stream that turns out to be empty.
         ctx.result = { kind: 'stream', body: await primeStream(chunks) }
       } catch (err) {
-        log.warn({ err, modelId: model.id }, 'openai-oauth call failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'openai-oauth call failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -193,11 +219,12 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.req?.experiment ? { experiment: ctx.req.experiment } : {}),
+      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
       ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+      clientGone: () => ctx.reply.raw.destroyed,
       onUpstreamHeaders: (h) => { upstreamHeaders = h },
       ...(callSettings ? { callSettings } : {}),
     }
@@ -208,7 +235,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         ctx.result = { kind: 'stream', body: streamResult.chunks, ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
       } catch (err) {
         if (!(err instanceof BudgetExceededError)) {
-          log.warn({ err, modelId: model.id }, 'Anthropic messages stream failed, trying next candidate')
+          log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Anthropic messages stream failed, trying next candidate')
           // Task 7: stash for the routing.execute attempt loop to classify + record at the
           // connection-level resilience key (never for BudgetExceededError, a local skip).
           ctx.attemptError = err
@@ -225,7 +252,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       ctx.result = { kind: 'json', body: openAIToAnthropicResponse(chatResp, body.model, `msg_${ctx.traceId}`), ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) {
-        log.warn({ err, modelId: model.id }, 'Anthropic messages call failed, trying next candidate')
+        log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Anthropic messages call failed, trying next candidate')
         ctx.attemptError = err
         const attemptResponse = upstreamResponseFromError(err)
         if (attemptResponse !== undefined) ctx.attemptResponse = attemptResponse
@@ -254,37 +281,43 @@ export const anthropicAttempt: Processor<ProxyContext> = {
     // execution: only route to models on enabled connections
     const allModels = await listEffectiveModels()
 
-    // Last deterministic upstream 4xx (bad request, invalid key, forbidden): returned as-is when no
-    // candidate succeeds, instead of a generic 503, like a direct provider call.
-    let clientError: { status: number; body: unknown } | undefined
+    const moderation = createModerationFallback(ctx, 'anthropic')
+    // The primary is the first candidate attempted; a fallback event needs it to have failed (ROUT-1063).
+    let primaryModelId: string | undefined
+    let primaryFailed = false
 
     await runCandidateLoop(ctx.candidates ?? [], async (candidate) => {
       const model = allModels.find((m) => m.id === candidate.model)
       if (!model) return false
+      if (moderation.skip(model)) return false
+      if (!primaryModelId) primaryModelId = model.id
       ctx.attempt = { model, candidate }
       await pipeline.runPhase('upstream.prepare', ctx) // Plan 5 budget
       if (ctx.result) return true
+      if (ctx.skipAttempt) { ctx.skipAttempt = undefined; return false } // compactor.apply: the request does not fit this model
       await pipeline.runPhase('upstream.execute', ctx)
-      if (ctx.result) { forgetUpstreamError(ctx.router.id); return true }
-      const ar = ctx.attemptResponse
-      if (ar && ar.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(ar.status)) {
-        clientError = { status: ar.status, body: upstreamErrorBody('anthropic', ar.status, ar.body) }
-        rememberUpstreamError(ctx.router.id, ar.status, ar.body)
+      if (ctx.result && await moderation.inspect(model)) {
+        if (model.id === primaryModelId) primaryFailed = true
+        return false
+      }
+      if (ctx.result) {
+        forgetUpstreamError(ctx.router.id)
+        moderation.onSuccess(model)
+        if (primaryFailed && primaryModelId && model.id !== primaryModelId) await reportFallbackUsed(ctx, primaryModelId, model)
+        return true
       }
       // The fault (if any) was already recorded once by handleProviderResult inside
-      // llmChat/llmStream — the single authoritative recorder. The loop only advances to the next
-      // candidate here; clearing the stash keeps it from leaking into the next iteration.
-      if (ctx.attemptError !== undefined) {
-        ctx.attemptError = undefined
-        delete ctx.attemptResponse
-      }
-      return false
+      // llmChat/llmStream — the single authoritative recorder. Here it is only read into the
+      // request's exhaustion log, before the stash is cleared (ROUT-1002).
+      recordAttemptFailure(ctx, model)
+      if (moderation.onFailure(model)) return true
+      if (model.id === primaryModelId) primaryFailed = true
+      // The loop only advances to the next candidate here.
+      return takeAttemptFailure(ctx)
     }, () => {
-      // Exhausted, no events on the Anthropic lane (decision #8).
-      ctx.result = clientError
-        ? { kind: 'block', status: clientError.status, body: clientError.body }
-        : { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: 'All candidate models are budget-exhausted or unavailable.' } } }
-    })
+      // Exhausted: no `routing.no_candidates` event on the Anthropic lane (decision #8, kept).
+      ctx.result = moderation.exhausted() ?? exhaustionOf(ctx).decide('anthropic', 'All candidate models are budget-exhausted or unavailable.')
+    }, laneFallbackOptions(ctx, allModels))
   },
 }
 
@@ -318,6 +351,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
         traceEgress(ctx, { kind: 'block', encoding: 'sse', status: 200 })
         return
       }
+      if (result.headers) reply.headers(result.headers)
       reply.status(result.status ?? 200).send(result.body)
       traceEgress(ctx, { kind: 'block', status: result.status ?? 200 })
       return
@@ -340,6 +374,7 @@ export const anthropicEgress: Processor<ProxyContext> = {
     let failure: string | undefined
     try {
       for await (const line of openAIChunksToAnthropicSSE(result.body as AsyncIterable<StreamChunk>, `msg_${ctx.traceId}`, body.model)) {
+        if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         reply.raw.write(line)
         frames++
         bytes += line.length

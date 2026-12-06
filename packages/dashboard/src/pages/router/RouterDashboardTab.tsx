@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
-import { Activity, Clock, Coins, PiggyBank } from 'lucide-react';
-import { optimizerLabel } from '@routerly/shared';
+import { Link, useParams } from 'react-router-dom';
+import { Activity, Clock, Coins, LayoutDashboard, PiggyBank, ShieldOff } from 'lucide-react';
+import { activeCompactor, optimizerLabel } from '@routerly/shared';
 import { getUsage, type UsageStats } from '../../api';
 import { useAuth } from '../../AuthContext';
-import { DateRangePicker, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
+import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
+import { EmptyPeriodState } from '../../components/EmptyPeriodState';
+import { EmptyState } from '../../components/EmptyState';
+import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
 import { useFilterState } from '../../hooks/useFilterState';
+import { useRouter } from './RouterLayout';
+
+type RouterT = ReturnType<typeof useRouter>['router'];
 
 const ms = (n: number | undefined) => (n == null ? '—' : `${Math.round(n).toLocaleString()} ms`);
 const usd = (n: number | null | undefined) =>
@@ -21,7 +27,10 @@ const usd = (n: number | null | undefined) =>
 export function RouterDashboardTab() {
   const { t } = useTranslation();
   const { id: routerId } = useParams<{ id: string }>();
-  const canReport = useAuth().can('report:read');
+  const { can } = useAuth();
+  const canReport = can('report:read');
+  const { router } = useRouter();
+  const base = `/dashboard/routers/${routerId}`;
 
   const [stats, setStats]   = useState<UsageStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +44,7 @@ export function RouterDashboardTab() {
   const fetchStats = useCallback(() => {
     /* v8 ignore next */
     if (!routerId) return Promise.resolve();
-    if (!canReport) { setErr(t('overview.noPermission')); return Promise.resolve(); }
+    if (!canReport) return Promise.resolve();
     let from = dateRange.from || undefined;
     let to = dateRange.to || undefined;
     const recentPreset = RECENT_PRESETS.find(p => p.label === dateRange.label);
@@ -58,6 +67,14 @@ export function RouterDashboardTab() {
 
   const summary = stats?.summary;
   const savings = stats?.savings;
+  const kind = router?.kind ?? 'router';
+  const isPassthrough = kind === 'passthrough';
+  const emptyPeriod = !loading && summary?.totalCalls === 0;
+  // "All time" is the window without bounds: nothing older to look for.
+  const periodIsAll = !dateRange.from && !dateRange.to;
+  const activity = useAllTimeActivity(emptyPeriod && !periodIsAll && canReport, routerId);
+  const neverUsed = emptyPeriod && (periodIsAll || (activity.status === 'ready' && !activity.hasHistory));
+  const showAllTime = () => setDateRange(PRESETS.find(p => p.label === 'All time')!.range());
 
   // The headline number is the worst case avoided: the most expensive target
   // the router could have used for the whole window.
@@ -78,7 +95,7 @@ export function RouterDashboardTab() {
   return (
     <div style={{ padding: '24px 0', maxWidth: 1100 }}>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+      {canReport && !neverUsed && <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <span style={{
           fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase',
           letterSpacing: '0.05em', color: 'var(--text-muted)',
@@ -86,24 +103,27 @@ export function RouterDashboardTab() {
           {t('routers.dashboard.period')}
         </span>
         <DateRangePicker value={dateRange} onChange={setDateRange} />
-      </div>
+      </div>}
 
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
-      {loading ? (
+      {!canReport ? (
+        <EmptyState icon={<ShieldOff size={40} />} title={t('overview.noPermission')} />
+      ) : loading || (emptyPeriod && !periodIsAll && activity.status !== 'ready' && activity.status !== 'failed') ? (
         <div className="loading-center"><div className="spinner" /></div>
-      ) : !summary ? null : summary.totalCalls === 0 ? (
-        <div className="empty-state">
-          <p>{t('routers.dashboard.noTraffic')}</p>
-        </div>
+      ) : !summary ? null : neverUsed ? (
+        <NeverUsed router={router} base={base} />
+      ) : summary.totalCalls === 0 ? (
+        <EmptyPeriodState activity={activity} onShowAll={showAllTime} />
       ) : (
         <>
           <div className="stats-grid" style={{ marginBottom: 24 }}>
-            <div className="stat-card">
+            {!isPassthrough && <div className="stat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#10B981' }}>
                 <PiggyBank size={18} /><span className="stat-label">{t('routers.dashboard.stats.savings')}</span>
               </div>
-              <div className="stat-value" style={{ color: worst && worst.costDelta >= 0 ? '#10B981' : 'var(--danger)' }}>
+              {/* No target to compare is not a loss: neutral, never the error colour. */}
+              <div className="stat-value" style={{ color: !worst ? 'var(--text-muted)' : worst.costDelta >= 0 ? '#10B981' : 'var(--danger)' }}>
                 {worst ? usd(worst.costDelta) : '—'}
               </div>
               <div className="stat-sub">
@@ -111,13 +131,19 @@ export function RouterDashboardTab() {
                   ? <>{t('routers.dashboard.stats.vsPrefix')} <span className="mono">{worst.modelId}</span> {t('routers.dashboard.stats.forEverything')}</>
                   : t('routers.dashboard.stats.noTargetToCompare')}
               </div>
-            </div>
+            </div>}
             <div className="stat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#3D75F5' }}>
                 <Coins size={18} /><span className="stat-label">{t('routers.dashboard.stats.cost')}</span>
               </div>
-              <div className="stat-value">{usd(summary.totalCost)}</div>
-              <div className="stat-sub">{summary.totalCalls === 1 ? t('routers.dashboard.stats.callCount') : t('routers.dashboard.stats.callCount_other', { count: summary.totalCalls })}</div>
+              {/* The passthrough lane forwards the answer unread: its cost is unknown, not zero. */}
+              <div className="stat-value" style={isPassthrough ? { color: 'var(--text-muted)' } : undefined}>
+                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : usd(summary.totalCost)}
+              </div>
+              <div className="stat-sub">
+                {summary.totalCalls === 1 ? t('routers.dashboard.stats.callCount') : t('routers.dashboard.stats.callCount_other', { count: summary.totalCalls })}
+                {isPassthrough && <> · {t('routers.dashboard.stats.passthroughHint')}</>}
+              </div>
             </div>
             <div className="stat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#8B5CF6' }}>
@@ -150,8 +176,8 @@ export function RouterDashboardTab() {
             </div>
           </div>
 
-          {/* Tokens */}
-          <div style={{ marginBottom: 24, fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          {/* Tokens (not read on the passthrough lane: the cost card says so) */}
+          {!isPassthrough && <div style={{ marginBottom: 24, fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <span>{t('routers.dashboard.tokens.input')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensIn.toLocaleString()}</strong></span>
             <span>&middot;</span>
             <span>{t('routers.dashboard.tokens.output')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensOut.toLocaleString()}</strong></span>
@@ -164,14 +190,18 @@ export function RouterDashboardTab() {
                 </span>
               </>
             )}
-          </div>
+          </div>}
 
-          {/* Counterfactual against the router targets */}
+          {/* Counterfactual against the router targets (does not apply to the passthrough lane) */}
+          {!isPassthrough && <>
           <h3 className="section-title">{t('routers.dashboard.oneModel.heading')}</h3>
           {!savings?.baselines.length ? (
-            <div className="empty-state">
-              <p>{t('routers.dashboard.oneModel.empty')}</p>
-            </div>
+            <p className="empty-state-note">
+              {t('routers.dashboard.oneModel.empty')}
+              {can('router:write') && <> <Link to={`${base}/${kind === 'orchestrator' ? 'orchestrator' : 'routing'}`}>
+                {kind === 'orchestrator' ? t('routers.dashboard.emptyState.configureOrchestrator') : t('routers.dashboard.emptyState.configureRouting')}
+              </Link></>}
+            </p>
           ) : (
             <div className="table-wrap" style={{ marginBottom: 24 }}>
               <table>
@@ -199,6 +229,7 @@ export function RouterDashboardTab() {
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '-12px 0 24px' }}>
             {t('routers.dashboard.oneModel.costsHint')}
           </p>
+          </>}
 
           {/* What the optimizers actually removed (T63) */}
           {savings && savings.optimizers.length > 0 && (
@@ -238,9 +269,48 @@ export function RouterDashboardTab() {
             </>
           )}
 
+          {/* What the compactor did (ROUT-729). Older services omit the key: treated as zeros. */}
+          {/* Only the plain router has a compactor; shown when it is on (enabled) or has data in the period. */}
+          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0 || (savings.compactor?.cacheRewrites ?? 0) > 0) && (
+            <>
+              <h3 className="section-title">{t('routers.dashboard.compactor.heading')}</h3>
+              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 && (savings.compactor?.cacheRewrites ?? 0) === 0 ? (
+                <p className="empty-state-note">{t('routers.dashboard.compactor.empty')}</p>
+              ) : (
+                <>
+                  <div className="table-wrap" style={{ marginBottom: 8 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.calls')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.tokensSaved')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.summaryCost')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.cacheRewrites')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.calls ?? 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.tokensSaved ?? 0).toLocaleString()}</td>
+                          <td style={{ textAlign: 'right' }}>{usd(savings.compactor?.summaryCostUsd ?? 0)}</td>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.cacheRewrites ?? 0).toLocaleString()}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 24px' }}>
+                    {t('routers.dashboard.compactor.hint')}
+                  </p>
+                </>
+              )}
+            </>
+          )}
+
           {/* Where the traffic went */}
           <h3 className="section-title">{t('routers.dashboard.traffic.heading')}</h3>
-          <div className="table-wrap">
+          {models.length === 0 ? (
+            <p className="empty-state-note">{t('routers.dashboard.traffic.empty')}</p>
+          ) : <div className="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -269,7 +339,7 @@ export function RouterDashboardTab() {
                           </span>
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right' }}>{usd(v.cost)}</td>
+                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : usd(v.cost)}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{ms(v.p95LatencyMs)}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
@@ -279,9 +349,48 @@ export function RouterDashboardTab() {
                 })}
               </tbody>
             </table>
-          </div>
+          </div>}
         </>
       )}
     </div>
+  );
+}
+
+/** The router never received a request: what this page will show, why it is empty and the next step that is missing. */
+function NeverUsed({ router, base }: { router: RouterT; base: string }) {
+  const { t } = useTranslation();
+  const { can } = useAuth();
+  const { id: routerId } = useParams<{ id: string }>();
+  const kind = router?.kind ?? 'router';
+  const canWrite = can('router:write');
+  const canToken = can('token:write') || can('router:write');
+  // The first thing missing, from the router's own configuration (no extra reads). Unknown (router not loaded,
+  // tokens not sent) is never reported as missing.
+  const noTargets = router != null && (kind === 'orchestrator' ? !router.candidates?.length : !router.models?.length);
+  const noToken = router != null && Array.isArray(router.tokens) && router.tokens.length === 0;
+  const step = noTargets ? 'targets' : noToken ? 'token' : 'ready';
+  const hint = step === 'targets' ? t('routers.dashboard.emptyState.noTargets')
+    : step === 'token' ? t('routers.dashboard.emptyState.noToken')
+    : t('routers.dashboard.emptyState.readyToSend');
+  const allowed = step === 'targets' ? canWrite : step === 'token' ? canToken : true;
+  const description = [t('routers.dashboard.emptyState.neverDesc'), hint, allowed ? '' : t('common.emptyDashboard.needsPermission')].filter(Boolean).join(' ');
+  return (
+    <EmptyState
+      icon={<LayoutDashboard size={40} />}
+      title={t('routers.dashboard.emptyState.neverTitle')}
+      description={description}
+      actions={<>
+        {step === 'targets' && canWrite && (
+          <Link className="btn btn-primary" to={`${base}/${kind === 'orchestrator' ? 'orchestrator' : 'routing'}`}>
+            {kind === 'orchestrator' ? t('routers.dashboard.emptyState.configureOrchestrator') : t('routers.dashboard.emptyState.configureRouting')}
+          </Link>
+        )}
+        {step === 'token' && canToken && <Link className="btn btn-primary" to={`${base}/token`}>{t('routers.dashboard.emptyState.createToken')}</Link>}
+        {step === 'ready' && <>
+          <Link className="btn btn-primary" to={`/dashboard/test?router=${routerId}`}>{t('common.emptyDashboard.sendTest')}</Link>
+          <Link className="btn btn-secondary" to={`${base}/connect`}>{t('common.emptyDashboard.connectClient')}</Link>
+        </>}
+      </>}
+    />
   );
 }

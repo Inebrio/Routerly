@@ -41,7 +41,7 @@ routerly router create --name single-openai
 routerly router model add single-openai gpt-5-nano
 routerly router model add single-openai gpt-5-mini
 
-# 3. Policies, in priority order (first = highest weight)
+# 3. Policies (first = highest weight)
 routerly router routing policy enable single-openai model-preference
 routerly router routing policy enable single-openai health
 routerly router routing policy enable single-openai capability
@@ -57,11 +57,16 @@ The same configuration is available in the dashboard (**Routers › single-opena
 (`POST /api/routers`, `PUT /api/routers/:id`; see the
 [API reference](../api/management.md)).
 
+A router created without `--timeout` gets the default TTFT timeout of 30000 ms
+(time to the first response byte, per model attempt). That is enough for the
+reasoning models used here; lower it only on purpose with `--timeout <ms>`
+(`0` disables it). See [Routers](../concepts/routers.md).
+
 What each policy contributes here (see [Routing](../concepts/routing.md)):
 
 | Policy | Role in a one-provider pool |
 |--------|-----------------------------|
-| `health` | Down-ranks models with recent errors; opens a circuit so a failing model is skipped. |
+| `health` | Demotes models with recent errors: they go last, and are used only when the others fail. |
 | `capability` | Removes models that lack a feature the request needs (vision, tools, JSON mode). |
 | `context` | Removes models whose context window cannot hold the request. |
 | `cheapest` | Prefers the lowest-cost model (needs model prices, set above). |
@@ -125,8 +130,9 @@ trace:recap     outcome ok, attempts 2, errors: [gpt-4.1-nano]
 
 The client got a normal `200` from `gpt-5-nano`. The retry walks the **rest of
 the ranked pool**, never another provider. The failed model then gets a
-circuit (`resilience:excluded`) and is skipped on the next requests until its
-cooldown ends.
+connection circuit (`router:demotes`, reason `resilience`): it goes last and is used
+on the next requests only when the other candidates fail, until a success on its
+connection closes the circuit.
 
 ## When no model is eligible
 
@@ -156,7 +162,12 @@ Usage page and the Playground in the dashboard. The entries used above are
 - The pool is static. A newly released model is used only after you add it to
   the registry (`routerly model add`, or `routerly model discover`) **and**
   attach it to the router.
-- The profile `fallbackStrategy` is not wired to live retries; retries always
-  go to the next ranked candidate, as shown above.
+- The TTFT timeout (default 30000 ms) applies to every attempt. Keep it above
+  the start-up time of the slowest model in the pool, or that model fails with
+  `TTFT timeout after <n>ms` and is skipped and excluded.
+- Retries follow the routing profile's fallback strategy: `next-best` (default)
+  goes to the next ranked candidate, as shown above; `retry-after-cooldown`
+  first retries the same model; `abort` returns the first provider error. See
+  [Fallback Strategies](../concepts/routing.md#fallback-strategies).
 - Without prices, `cheapest` cannot tell models apart; set `--input-price` and
   `--output-price` (or use a model from the catalog).

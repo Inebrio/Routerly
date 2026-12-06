@@ -105,6 +105,15 @@ describe('api() Content-Type header', () => {
 });
 
 describe('api() error handling', () => {
+  it('does not repeat the message when a field carries the same text (name conflict)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 409, statusText: 'Conflict',
+      json: async () => ({ error: 'conflict', message: 'A spend group named A already exists', fields: [{ path: 'name', message: 'A spend group named A already exists' }] }),
+    }))
+    const { api } = await import('./api.js')
+    await expect(api('POST', '/api/spend-groups', {})).rejects.toMatchObject({ message: 'A spend group named A already exists' })
+  })
+
   it('appends validation details to the ApiError message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
@@ -122,12 +131,38 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: tiers: Unrecognized key: "x"')
   })
 
-  it('reads a zod flatten() object sent as the error itself (profile 400)', async () => {
+  it('does not repeat the fields the sentence already names', async () => {
+    const message = 'Invalid profile: policies[0].config.timeoutMs: too small'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'validation_failed', message, fields: [{ path: 'policies[0].config.timeoutMs', message: 'too small' }] }),
+    }))
+    await expect(api('POST', '/api/profiles', {})).rejects.toHaveProperty('message', message)
+  })
+
+  it('reads the error contract `fields` list into the message', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'invalid_call_config', message: 'Invalid callConfig', fields: [{ path: 'thresholds', message: 'medium must be lower than high' }] }),
+    }))
+    await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: thresholds: medium must be lower than high')
+  })
+
+  it('prints only the sentence of model_not_selectable, which already names the models (ROUT-897)', async () => {
+    const message = 'Model "a/b" cannot be selected: it is disabled. Choose another model.'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'model_not_selectable', message, fields: [{ path: 'models[0].modelId', message: 'model disabled' }] }),
+    }))
+    await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow(new RegExp('Choose another model\\.$'))
+  })
+
+  it('reads a zod flatten() object sent as the error itself', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
       json: async () => ({ error: { formErrors: [], fieldErrors: { callConfig: ['Required'] } } }),
     }))
-    await expect(api('PATCH', '/api/profiles/p1', {})).rejects.toThrow('callConfig: Required')
+    await expect(api('PATCH', '/api/connections/c1', {})).rejects.toThrow('callConfig: Required')
   })
 
   it('throws ApiError when response is not ok', async () => {
@@ -235,6 +270,19 @@ describe('trySilentRefresh', () => {
     const result = await api('GET', '/api/models');
     expect(result).toMatchObject({ ok: true });
     expect(mockSaveAccount).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['sso_reauth_required', /expired. Run: routerly auth login --sso/],
+    ['account_suspended', /suspended/],
+  ])('stops with a clear message when the refresh answers %s (ROUT-626)', async (code, msg) => {
+    mockRequireAccount.mockResolvedValue({ ...ACCOUNT, refreshToken: 'rt-1', expiresAt: Date.now() + 60_000 });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({ ok: false, status: 401, json: vi.fn().mockResolvedValue({ error: code }) } as unknown as Response));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(api('GET', '/api/models')).rejects.toThrow('exit');
+    expect(err.mock.calls.flat().join(' ')).toMatch(msg);
+    exit.mockRestore(); err.mockRestore();
   });
 
   it('proceeds silently when refresh fetch throws', async () => {

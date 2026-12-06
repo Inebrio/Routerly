@@ -7,15 +7,22 @@ import { UsageRecordPage } from './UsageRecordPage';
 vi.mock('../api', () => ({
   getUsageRecord: vi.fn(),
   getRouters: vi.fn(),
+  getTrace: vi.fn(),
+  getTimelineGroup: vi.fn(),
+  streamTraces: vi.fn(async () => () => {}),
 }));
 
-vi.mock('../components/TraceEntryRenderer', () => ({
+vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../components/TraceEntryRenderer')>()),
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
-import { getUsageRecord, getRouters } from '../api';
+import { getUsageRecord, getRouters, getTrace, getTimelineGroup } from '../api';
 const mockGetRecord = vi.mocked(getUsageRecord as (id: string) => Promise<unknown>);
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
+const mockGetTrace = vi.mocked(getTrace as (id: string) => Promise<unknown>);
+const mockGetGroup = vi.mocked(getTimelineGroup as (id: string) => Promise<unknown>);
+const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 
 function makeRecord(overrides: Record<string, unknown> = {}) {
   return {
@@ -44,6 +51,8 @@ function renderPage(id = 'rec-1') {
 
 beforeEach(() => {
   mockGetRouters.mockResolvedValue([]);
+  mockGetTrace.mockRejectedValue(http(404));
+  mockGetGroup.mockRejectedValue(http(404));
 });
 
 afterEach(() => vi.clearAllMocks());
@@ -55,7 +64,7 @@ describe('UsageRecordPage — loading state', () => {
     mockGetRecord.mockReturnValue(new Promise(() => {})); // never resolves
     renderPage();
     expect(document.querySelector('.spinner')).toBeTruthy();
-    expect(screen.getByText('Call Detail')).toBeTruthy();
+    expect(screen.getByText('Call detail')).toBeTruthy();
   });
 
   it('getRouters error is silently caught (no crash)', async () => {
@@ -90,7 +99,7 @@ describe('UsageRecordPage — error/not-found state', () => {
     mockGetRecord.mockRejectedValue(new Error('Not found'));
     renderPage();
     await waitFor(() => expect(screen.getByText('Not found')).toBeTruthy());
-    expect(screen.getByText('Record Not Found')).toBeTruthy();
+    expect(screen.getByText('Record not found')).toBeTruthy();
   });
 
   it('shows error message when getUsageRecord rejects with non-Error', async () => {
@@ -109,7 +118,7 @@ describe('UsageRecordPage — error/not-found state', () => {
   it('Back button navigable in error state', async () => {
     mockGetRecord.mockRejectedValue(new Error('err'));
     renderPage();
-    await waitFor(() => screen.getByText('Record Not Found'));
+    await waitFor(() => screen.getByText('Record not found'));
     const backBtn = screen.getByRole('button', { name: /Back/i });
     expect(backBtn).toBeTruthy();
   });
@@ -125,6 +134,31 @@ describe('UsageRecordPage — main display', () => {
     const backBtn = screen.getByRole('button', { name: /Back/i });
     // Just verify it's present and clickable without crashing
     await userEvent.click(backBtn);
+  });
+
+  it('shows n/a instead of 0 tokens when the provider reported none (ROUT-663)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    // input, cached, output, total, cost, speed: one word for the same cause on the page.
+    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(6);
+    expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
+  });
+
+  it('shows the input tokens read from the prompt cache (ROUT-998)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 9885, cachedInputTokens: 7330, outputTokens: 120 }));
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain((7330).toLocaleString());
+  });
+
+  it('shows 0 cached tokens when the provider served none from cache', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    const label = screen.getByText(/^(Cached tokens|common\.trace\.fact\.cachedTokens)$/);
+    expect(label.parentElement?.textContent).toContain('0');
   });
 
   it('shows router name when router matches routerId', async () => {
@@ -221,14 +255,14 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ errorMessage: 'upstream timeout' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('upstream timeout')).toBeTruthy());
-    expect(screen.getByText('Error Message')).toBeTruthy();
+    expect(screen.getByText('Error message')).toBeTruthy();
   });
 
   it('no errorMessage box when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Error Message')).toBeNull();
+    expect(screen.queryByText('Error message')).toBeNull();
   });
 });
 
@@ -277,7 +311,7 @@ describe('UsageRecordPage — trace log', () => {
       { message: 'router:recap', panel: 'router-response' },
     ]}));
     renderPage();
-    await waitFor(() => expect(screen.getByText('Router Response')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Router response')).toBeTruthy());
     // One entry, rendered once: there is no separate recap card duplicating it
     expect(screen.getAllByTestId('trace-entry').length).toBe(1);
   });
@@ -331,7 +365,7 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Request')).toBeTruthy();
+      expect(screen.getByText('Router request')).toBeTruthy();
       expect(screen.getByText('router-req')).toBeTruthy();
     });
   });
@@ -342,7 +376,7 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Response')).toBeTruthy();
+      expect(screen.getByText('Router response')).toBeTruthy();
     });
   });
 
@@ -355,10 +389,10 @@ describe('UsageRecordPage — TracePanel', () => {
     ]}));
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Router Request')).toBeTruthy();
-      expect(screen.getByText('Router Response')).toBeTruthy();
-      expect(screen.getByText('Model Request')).toBeTruthy();
-      expect(screen.getByText('Model Response')).toBeTruthy();
+      expect(screen.getByText('Router request')).toBeTruthy();
+      expect(screen.getByText('Router response')).toBeTruthy();
+      expect(screen.getByText('Model request')).toBeTruthy();
+      expect(screen.getByText('Model response')).toBeTruthy();
     });
   });
 });
@@ -380,17 +414,16 @@ describe('UsageRecordPage — phase deep dive', () => {
     expect(screen.getByText('2 events · 260 ms')).toBeTruthy();
     expect(screen.getByText('+40 ms')).toBeTruthy();
     // Panel grouping is not used when the entries carry a phase
-    expect(screen.queryByText('Model Request')).toBeNull();
+    expect(screen.queryByText('Model request')).toBeNull();
   });
 
-  it('collapses and reopens a phase', async () => {
+  it('never folds a phase: the header is plain text and every entry stays visible (ROUT-855)', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ trace: phaseTrace }));
     renderPage();
     await waitFor(() => expect(screen.getByText('pii:scrubbed')).toBeTruthy());
-    await userEvent.click(screen.getByText('Request · Preprocess'));
-    expect(screen.queryByText('pii:scrubbed')).toBeNull();
-    await userEvent.click(screen.getByText('Request · Preprocess'));
-    expect(screen.getByText('pii:scrubbed')).toBeTruthy();
+    expect(screen.getByText('Request · Preprocess').closest('button')).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    expect(screen.getByText('router:selected')).toBeTruthy();
   });
 });
 
@@ -401,49 +434,56 @@ describe('UsageRecordPage — guardrail/PII fields', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ guardrailTriggered: 'no-profanity' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('no-profanity')).toBeTruthy());
-    expect(screen.getByText('Guardrail Triggered')).toBeTruthy();
+    expect(screen.getByText('Guardrail triggered')).toBeTruthy();
   });
 
   it('does NOT show guardrailTriggered when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Guardrail Triggered')).toBeNull();
+    expect(screen.queryByText('Guardrail triggered')).toBeNull();
   });
 
   it('shows blockedBy when present', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'blocked', blockedBy: 'topic-restrict' }));
     renderPage();
     await waitFor(() => expect(screen.getByText('topic-restrict')).toBeTruthy());
-    expect(screen.getByText('Blocked By')).toBeTruthy();
+    expect(screen.getByText('Blocked by')).toBeTruthy();
+  });
+
+  it('names the rule in guardrailTriggered and blockedBy like the trace does', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'blocked', guardrailTriggered: 'injection:jailbreak', blockedBy: 'regex:\\bIBAN\\b; topic:score=0.90' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Regex: \\bIBAN\\b; Topic: score=0.90')).toBeTruthy());
+    expect(screen.getByText('Prompt injection: jailbreak')).toBeTruthy();
   });
 
   it('does NOT show blockedBy when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('Blocked By')).toBeNull();
+    expect(screen.queryByText('Blocked by')).toBeNull();
   });
 
   it('shows piiRedacted list when present', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ piiRedacted: ['EMAIL', 'PHONE'] }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('EMAIL, PHONE')).toBeTruthy());
-    expect(screen.getByText('PII Redacted')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Email address, Phone number')).toBeTruthy());
+    expect(screen.getByText('PII redacted')).toBeTruthy();
   });
 
   it('does NOT show piiRedacted when absent', async () => {
     mockGetRecord.mockResolvedValue(makeRecord());
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('PII Redacted')).toBeNull();
+    expect(screen.queryByText('PII redacted')).toBeNull();
   });
 
   it('does NOT show piiRedacted when empty array', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ piiRedacted: [] }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    expect(screen.queryByText('PII Redacted')).toBeNull();
+    expect(screen.queryByText('PII redacted')).toBeNull();
   });
 });
 
@@ -493,5 +533,161 @@ describe('UsageRecordPage — outcome badge', () => {
     expect(screen.queryByText('Session ID')).toBeNull();
     expect(screen.queryByText('End user')).toBeNull();
     expect(screen.queryByText('Tags')).toBeNull();
+  });
+});
+
+describe('UsageRecordPage — compactor block', () => {
+  beforeEach(() => { mockGetRouters.mockResolvedValue([]); });
+
+  it('renders outcome, window, tokens, steps and summary when record.compactor is present', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: {
+        modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, tokensBefore: 9000, tokensAfter: 5000, outcome: 'compacted',
+        steps: [{ id: 'dedupe', outcome: 'applied', tokensBefore: 9000, tokensAfter: 5000 }],
+        summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false, inputTokens: 10, outputTokens: 5 },
+      },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('8,000')).toBeTruthy();
+    expect(screen.getAllByText('9,000 → 5,000').length).toBe(2);
+    expect(screen.getByText('dedupe')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+  });
+
+  it('says that the compaction rewrote the provider prompt cache (ROUT-1069)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [], promptCache: 'protected', cacheRewrite: true },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    const block = screen.getByTestId('compactor-block');
+    expect(block.textContent).toContain('Prompt cache');
+    expect(block.textContent).toContain('Prefix kept');
+    expect(block.textContent).toContain('Cache rewrite');
+  });
+
+  it('says nothing about prompt cache on a model without one', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 40, tokensBefore: 95, tokensAfter: 30, outcome: 'compacted', steps: [] },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Cache rewrite');
+    expect(screen.getByTestId('compactor-block').textContent).not.toContain('Prompt cache');
+  });
+
+  it('shows the no-steps line and hides summary fields when there are none', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({
+      compactor: { modelId: 'm', contextWindow: 100, target: 80, tokensBefore: 10, tokensAfter: 10, outcome: 'fits', steps: [] },
+    }));
+    renderPage();
+    await waitFor(() => screen.getByTestId('compactor-block'));
+    expect(screen.getByText('No compaction step ran.')).toBeTruthy();
+    expect(screen.queryByText('Summary model')).toBeNull();
+  });
+
+  it('is hidden when the record has no compactor', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(screen.queryByTestId('compactor-block')).toBeNull();
+  });
+});
+
+// ── ROUT-855: one page for a finished call and for a request still being served ───
+
+describe('UsageRecordPage — resolution of the id', () => {
+  const group = (events: unknown[]) => ({ id: 't1', events });
+
+  it('a call id costs one request: no trace or timeline lookup', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(mockGetTrace).not.toHaveBeenCalled();
+    expect(mockGetGroup).not.toHaveBeenCalled();
+  });
+
+  it('an open trace shows the live request, even when a failed attempt already has a record', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ id: 'rec-failed', traceId: 't1', outcome: 'error' }));
+    mockGetTrace.mockResolvedValue({ open: true, trace: [{ message: 'model:request', panel: 'request', phase: 'upstream.execute' }] });
+    renderPage('t1');
+    await waitFor(() => screen.getByTestId('live-request'));
+    expect(screen.getByTestId('inflight-badge').textContent).toBe('In progress');
+    expect(screen.getByText('model:request')).toBeTruthy();
+    expect(screen.queryByText('Record ID')).toBeNull();
+  });
+
+  it('an open trace without steps says so', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    mockGetTrace.mockResolvedValue({ open: true, trace: [] });
+    renderPage('t1');
+    await waitFor(() => expect(screen.getByText('No steps recorded yet.')).toBeTruthy());
+  });
+
+  it('a closed trace goes to the final call of the request', async () => {
+    mockGetRecord.mockImplementation(async (id: string) => {
+      if (id === 'rec-2') return makeRecord({ id: 'rec-2', modelId: 'anthropic/claude' });
+      throw http(404);
+    });
+    mockGetTrace.mockResolvedValue({ open: false, trace: [] });
+    mockGetGroup.mockResolvedValue(group([{ id: 'a', recordId: 'rec-1' }, { id: 'b', recordId: 'rec-2', final: true }, { id: 'c', recordId: 'rec-3' }]));
+    renderPage('t1');
+    await waitFor(() => screen.getByText('anthropic/claude'));
+  });
+
+  it('with no final call it goes to the last one that has a record', async () => {
+    mockGetRecord.mockImplementation(async (id: string) => {
+      if (id === 'rec-9') return makeRecord({ id: 'rec-9', modelId: 'last/model' });
+      throw http(404);
+    });
+    mockGetGroup.mockResolvedValue(group([{ id: 'a', recordId: 'rec-1' }, { id: 'b', recordId: 'rec-9' }, { id: 'c' }]));
+    renderPage('t1');
+    await waitFor(() => screen.getByText('last/model'));
+  });
+
+  it('a closed trace whose record has not arrived yet keeps showing the steps, then gives up after three polls', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      mockGetRecord.mockRejectedValue(http(404));
+      mockGetTrace.mockResolvedValue({ open: false, trace: [{ message: 'egress:sent', panel: 'response', phase: 'egress' }] });
+      renderPage('t1');
+      await waitFor(() => screen.getByTestId('live-request'));
+      await vi.advanceTimersByTimeAsync(5000 * 5);
+      await waitFor(() => screen.getByTestId('record-missing'));
+      expect(screen.getByText(/could not be loaded/)).toBeTruthy();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('nothing found at all: not found', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    renderPage('gone');
+    await waitFor(() => screen.getByTestId('record-missing'));
+  });
+
+  it('a network error is an error with a retry, not "not found"', async () => {
+    mockGetRecord.mockRejectedValueOnce(new Error('network down'));
+    renderPage();
+    await waitFor(() => screen.getByTestId('record-error'));
+    expect(screen.getByText('network down')).toBeTruthy();
+    mockGetRecord.mockResolvedValue(makeRecord());
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+  });
+});
+
+describe('UsageRecordPage — call configuration combined by the policies (ROUT-841)', () => {
+  it('says the values were combined by the policies', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true } }));
+    renderPage();
+    expect(await screen.findByTestId('usage-call-config-combined')).toHaveTextContent('values combined from the policies');
+    expect(screen.getByText(/Max output tokens 1675/)).toBeTruthy();
+  });
+  it('tier-only records say nothing about a combination', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }));
+    renderPage();
+    await screen.findByText(/Effort low/);
+    expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
   });
 });

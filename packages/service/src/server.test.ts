@@ -28,11 +28,13 @@ vi.mock('./modules/notifications/emitter.js', () => ({ emitEvent: vi.fn(async ()
 vi.mock('./modules/update-checker/update-checker.js', () => ({
   updateChecker: { start: vi.fn(), configure: vi.fn(), check: vi.fn(), getLastResult: vi.fn(() => null), getAvailableReleases: vi.fn(() => []), updateChannel: vi.fn() }
 }))
+vi.mock('./modules/config/migrate-role-permissions.js', () => ({ migrateRolePermissions: vi.fn(async () => 0) }))
 vi.mock('./modules/config/migrate.js', () => ({
   migrateProjectConfigs: vi.fn(async () => 0),
   migrateSettings: vi.fn(async () => [] as string[]),
   migrateRouterStorage: vi.fn(async () => undefined as number | undefined),
   migrateRolePermissions: vi.fn(async () => 0),
+  migrateMemberOrigin: vi.fn(async () => 0),
   migrateUsageRouterId: vi.fn(async () => 0),
   migrateNotificationChannelScope: vi.fn(async () => 0),
   migrateUsageToNdjson: vi.fn(async () => 0),
@@ -90,6 +92,17 @@ describe('buildServer', () => {
 
   // Regression (ROUT-360): the catch-all must be wired in the real server; unmatched
   // /v1 paths reach passthroughHandler (401 without a token) instead of a Fastify 404.
+  it('a DELETE with a JSON Content-Type and no body reaches the permission check, not a 400 empty-body error', async () => {
+    mockSettings({ logLevel: 'silent', dashboardEnabled: false } as any)
+
+    const server = await buildServer()
+    const res = await server.inject({ method: 'DELETE', url: '/api/routers/r1', headers: { 'content-type': 'application/json' } })
+    await server.close()
+
+    expect(res.statusCode).not.toBe(400)
+    expect(res.body).not.toContain('FST_ERR_CTP_EMPTY_JSON_BODY')
+  })
+
   it('routes unregistered /v1 paths to the catch-all (401, not 404)', async () => {
     mockSettings({ logLevel: 'silent', dashboardEnabled: false } as any)
 
@@ -135,7 +148,9 @@ describe('buildServer', () => {
   })
 })
 
-vi.mock('./modules/mcp/stdio.js', () => ({ startStdioServer: vi.fn() }))
+vi.mock('./modules/mcp/stdio.js', () => ({ startStdioServer: vi.fn(async () => {}) }))
+
+import { startStdioServer } from './modules/mcp/stdio.js'
 
 describe('startServer', () => {
   it('does not bind the port in MCP stdio mode (service already listening on it)', async () => {
@@ -149,6 +164,12 @@ describe('startServer', () => {
     try {
       await startServer()
       expect(exit).not.toHaveBeenCalled()
+      expect(startStdioServer).toHaveBeenCalledOnce()
+
+      // A rejected token ends the process: timers started by modules would otherwise keep it alive.
+      vi.mocked(startStdioServer).mockRejectedValueOnce(new Error('ROUTERLY_MCP_TOKEN rejected: Invalid MCP token.'))
+      await startServer()
+      expect(exit).toHaveBeenCalledWith(1)
     } finally {
       console.log = log
       vi.unstubAllEnvs()

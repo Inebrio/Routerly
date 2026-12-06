@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -114,6 +114,8 @@ describe('groupTimeline', () => {
     const proxy = groups.find((g) => g.events[0]!.kind === 'proxy')!;
     expect(mcp).toMatchObject({ userId: 'u1', correlated: false, cost: null, attempts: 0 });
     expect(mcp.events[0]).toMatchObject({ name: 'list_routers', cost: null });
+    const viaGateway = groupTimeline([], [act({ gatewayId: 'main', serverId: 'demo', secretName: 'Claude' }), act({ gatewayId: 'main', anonymous: true })]);
+    expect(viaGateway.flatMap((g) => g.events).map((e) => [e.gatewayId, e.secretName ?? (e.anonymous ? 'anon' : '')]).sort()).toEqual([['main', 'Claude'], ['main', 'anon']]);
     expect(proxy).toMatchObject({ routerId: 'rt1', tokenId: 'tk' });
     expect(proxy.events[0]).toMatchObject({ name: 'GET /v1/models', status: 200, cost: null });
   });
@@ -163,5 +165,87 @@ describe('filterGroups / timelineTotals', () => {
     const usageTotal = usage.filter((r) => r.outcome === 'success').reduce((s, r) => s + (r.cost ?? 0), 0);
     expect(t.cost).toBeCloseTo(usageTotal, 10);
     expect(t).toMatchObject({ groups: 4, events: 5, eventsByKind: { routing: 1, attempt: 3, mcp: 1 } });
+  });
+
+  it('totals: MCP / proxy activity is an event, never a request, a cost or an unpriced call (ROUT-588)', () => {
+    const onlyMcp = timelineTotals(groupTimeline([], [act(), act({ id: 'a2', kind: 'proxy', name: 'GET /x' })]));
+    expect(onlyMcp).toMatchObject({ groups: 2, requests: 0, events: 2, cost: 0, unpricedCalls: 0, eventsByKind: { mcp: 1, proxy: 1 } });
+    const mixed = timelineTotals(groupTimeline([rec({ cost: null }), rec({ cost: 0.1 })], [act()]));
+    expect(mixed).toMatchObject({ groups: 3, requests: 2, events: 3, unpricedCalls: 1 });
+    expect(mixed.cost).toBeCloseTo(0.1, 10);
+  });
+
+  it('totals: a call without a token count is not an unpriced call, it is counted by its own cause (ROUT-663)', () => {
+    const t = timelineTotals(groupTimeline([
+      rec({ cost: null, tokensUnknown: true, inputTokens: 0, outputTokens: 0 }),
+      rec({ cost: null }),
+      rec({ cost: 0.2 }),
+    ], []));
+    expect(t).toMatchObject({ requests: 3, unpricedCalls: 1, unknownTokenCalls: 1 });
+    expect(t.cost).toBeCloseTo(0.2, 10);
+    expect(unpricedCalls([{ cost: null, tokensUnknown: true }, { cost: null }, { cost: 1 }])).toBe(1);
+    expect(unknownTokenCalls([{ tokensUnknown: true }, {}, { tokensUnknown: false }])).toBe(1);
+  });
+});
+
+describe('knownCost (ROUT-778)', () => {
+  it('sums known costs, is null only when there are calls and none is priced, 0 for no calls', () => {
+    expect(knownCost([])).toBe(0);
+    expect(knownCost([{ cost: null }, {}])).toBeNull();
+    expect(knownCost([{ cost: null }, { cost: 0.25 }, { cost: 0 }])).toBe(0.25);
+    expect(knownCost([{ cost: 0 }])).toBe(0);
+  });
+});
+
+describe('quotaFallback (ROUT-1066)', () => {
+  const entry = (message: string, details: Record<string, unknown> = {}, router?: { id: string; name: string }) =>
+    ({ panel: 'router-response', message, details, ...(router ? { router } : {}) });
+  const fallback = (action: string, quotaModel?: boolean, router?: { id: string; name: string }) =>
+    entry('router:fallback', { action, model: 'm1', reason: 'HTTP 500', ...(quotaModel === undefined ? {} : { quotaModel }) }, router);
+  const call = (trace: ReturnType<typeof entry>[] | undefined, final: Partial<UsageRecord> = {}) => groupTimeline([
+    rec({ traceId: 'q', outcome: 'error', cost: 0, timestamp: '2026-01-01T10:00:01.000Z' }),
+    rec({ traceId: 'q', modelId: 'm2', timestamp: '2026-01-01T10:00:02.000Z', ...(trace ? { trace } : {}), ...final }),
+  ], [])[0]!;
+
+  it('true when the last decision moved to a quota model that answered', () => {
+    expect(call([fallback('next', true)]).quotaFallback).toBe(true);
+    expect(call([fallback('next', false), fallback('next', true)]).quotaFallback).toBe(true);
+  });
+
+  it('a retry on the same quota model keeps the flag', () => {
+    expect(call([fallback('next', true), entry('router:fallback', { action: 'retry', model: 'm2' })]).quotaFallback).toBe(true);
+  });
+
+  it('a budget check that lets the next model through keeps the flag', () => {
+    expect(call([fallback('next', true), entry('budget:checked', { model: 'm2', allowed: true })]).quotaFallback).toBe(true);
+  });
+
+  it.each([
+    ['the answer is not from a quota model', [fallback('next', false)]],
+    ['the entry predates the quota flag', [fallback('next')]],
+    ['a later fallback left the quota model', [fallback('next', true), fallback('next', false)]],
+    ['the loop was exhausted after it', [fallback('next', true), fallback('exhausted')]],
+    ['the strategy aborted', [fallback('abort')]],
+    ['no fallback at all', [entry('model:success')]],
+    ['the next model was skipped for budget by the executor', [fallback('next', true), entry('model:skipped', { reason: 'budget_exhausted' })]],
+    ['the next model was dropped by the budget pre-check', [fallback('next', true), entry('budget:checked', { model: 'm2', allowed: false })]],
+    ['another candidate router of an orchestrator was tried after it', [
+      fallback('next', true, { id: 'a', name: 'A' }), entry('budget:checked', { model: 'm3', allowed: true }, { id: 'b', name: 'B' }),
+    ]],
+  ])('absent, never false, when %s', (_name, trace) => {
+    expect(call(trace)).not.toHaveProperty('quotaFallback');
+  });
+
+  it('absent without a trace, and when the request did not succeed', () => {
+    expect(call(undefined)).not.toHaveProperty('quotaFallback');
+    expect(call([fallback('next', true)], { outcome: 'error' })).not.toHaveProperty('quotaFallback');
+  });
+
+  it('read from the answering call, not from a judge call of the same request', () => {
+    const [g] = groupTimeline([
+      rec({ traceId: 'j', callType: 'guardrail', trace: [fallback('next', true)] }),
+      rec({ traceId: 'j', trace: [entry('model:success')] }),
+    ], []);
+    expect(g).not.toHaveProperty('quotaFallback');
   });
 });

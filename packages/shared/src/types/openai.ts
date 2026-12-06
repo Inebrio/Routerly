@@ -51,6 +51,8 @@ export interface UsageInfo {
   total_tokens: number;
   /** Breakdown of prompt tokens (e.g. cached tokens for OpenAI prompt caching) */
   prompt_tokens_details?: { cached_tokens?: number };
+  /** Breakdown of completion tokens (e.g. tokens spent reasoning) */
+  completion_tokens_details?: { reasoning_tokens?: number };
 }
 
 export interface Choice {
@@ -65,7 +67,8 @@ export interface ChatCompletionResponse {
   created: number;
   model: string;
   choices: Choice[];
-  usage: UsageInfo;
+  /** Absent when the provider reports no token counts (web providers): unknown, not zero. */
+  usage?: UsageInfo;
 }
 
 // ─── Streaming ────────────────────────────────────────────────────────────────

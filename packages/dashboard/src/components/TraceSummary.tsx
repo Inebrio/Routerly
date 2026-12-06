@@ -10,7 +10,8 @@
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, ChevronRight, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
+import { localizeRuleText } from './TraceEntryRenderer';
+import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
 import { isCaptureMode } from '../utils/captureMode';
@@ -98,10 +99,13 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
   const status = OUTCOMES[str(d.outcome) ?? ''] ?? INCOMPLETE;
   const StatusIcon = status.icon;
   const tokens = obj(d.tokens);
+  // Web providers report no usage: the recap marks it and the card says "n/a", never 0 (ROUT-663).
+  const unknown = d.tokensUnknown === true ? t('usage.record.sections.tokensUnknown') : null;
   const cached = num(tokens?.cachedInput) ?? 0;
   const guardrails = obj(d.guardrails);
   const pii = obj(d.pii);
   const optimizers = obj(d.optimizers);
+  const compactor = obj(d.compactor);
   const overhead = obj(d.overhead);
   const errors = Array.isArray(d.errors) ? (d.errors as Array<Record<string, unknown>>) : [];
   const attempts = num(d.attempts) ?? 0;
@@ -149,8 +153,12 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#4ade80', fontVariantNumeric: 'tabular-nums' }}>
-            {formatCost(num(d.costUsd))}
+          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986). */}
+          <span
+            title={num(d.costUsd) === null && !unknown ? t('models.table.untrackedHint') : undefined}
+            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
+          >
+            {unknown ?? formatCost(num(d.costUsd))}
           </span>
         </span>
       </div>
@@ -161,16 +169,16 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 12 }}>
           <Metric
-            label="Tokens"
-            value={tokens ? `${formatTokens(num(tokens.input))} / ${formatTokens(num(tokens.output))}` : '—'}
+            label={t('common.trace.summary.tokens')}
+            value={unknown ?? (tokens ? `${formatTokens(num(tokens.input))} / ${formatTokens(num(tokens.output))}` : '—')}
           />
-          {cached > 0 && <Metric label="Cached" value={formatTokens(cached)} accent="#38bdf8" />}
-          <Metric label="Latency" value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
-          <Metric label="TTFT" value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
-          <Metric label="Speed" value={formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
+          {cached > 0 && <Metric label={t('common.trace.summary.cached')} value={formatTokens(cached)} accent="#38bdf8" />}
+          <Metric label={t('common.trace.summary.latency')} value={formatDuration(isCaptureMode() ? CAPTURE_LATENCY_MS : num(d.latencyMs))} />
+          <Metric label={t('common.trace.summary.ttft')} value={formatDuration(isCaptureMode() ? CAPTURE_TTFT_MS : num(d.ttftMs))} />
+          <Metric label={t('common.trace.summary.speed')} value={unknown ?? formatTokensPerSec(isCaptureMode() ? CAPTURE_TOKENS_PER_SEC : num(d.tokensPerSec))} />
         </div>
 
-        {(guardrails || pii || optimizers || overhead) && (
+        {(guardrails || pii || optimizers || compactor || overhead) && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
             {guardrails && (
               <Section
@@ -182,7 +190,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                   ['triggered', String(num(guardrails.triggered) ?? 0)],
                   ['skipped', String(num(guardrails.skipped) ?? 0)],
                   ...((num(guardrails.injected) ?? 0) > 0 ? [['injected', String(guardrails.injected)] as [string, string]] : []),
-                  ...(guardrails.blockedBy ? [['blocked by', String(guardrails.blockedBy)] as [string, string]] : []),
+                  ...(guardrails.blockedBy ? [['blocked by', localizeRuleText(t, String(guardrails.blockedBy))] as [string, string]] : []),
                 ]}
               />
             )}
@@ -210,14 +218,30 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
                 ]}
               />
             )}
+            {compactor && (
+              <Section
+                icon={Minimize2}
+                title={t('common.trace.summary.compactor')}
+                color="#2dd4bf"
+                items={[
+                  [t('common.trace.summary.outcome'), str(compactor.outcome) ?? '—'],
+                  [t('common.trace.summary.model'), str(compactor.modelId) ?? '—'],
+                  [t('common.trace.summary.tokens'), `${formatTokens(num(compactor.tokensBefore) ?? 0)} → ${formatTokens(num(compactor.tokensAfter) ?? 0)}`],
+                  [t('common.trace.summary.steps'), `${num(compactor.applied) ?? 0}/${num(compactor.steps) ?? 0}`],
+                  [t('common.trace.summary.saved'), t('common.trace.tok', { value: formatTokens(num(compactor.savedTokens) ?? 0) })],
+                  ...((num(compactor.checks) ?? 0) > 1 ? [[t('common.trace.summary.checks'), String(compactor.checks)] as [string, string]] : []),
+                  ...(compactor.cacheRewrite === true ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, string]] : []),
+                ]}
+              />
+            )}
             {overhead && (
               <Section
                 icon={Route}
                 title={t('common.trace.summary.routerOverhead')}
                 color="#8b5cf6"
                 items={[
-                  ['calls', String(num(overhead.calls) ?? 0)],
-                  ['cost', formatCost(num(overhead.costUsd))],
+                  [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
+                  [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
                 ]}
               />
             )}

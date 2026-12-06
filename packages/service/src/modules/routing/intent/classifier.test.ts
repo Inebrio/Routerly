@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 const { mockEmbed } = vi.hoisted(() => ({ mockEmbed: vi.fn() }))
 vi.mock('../../embeddings/dispatch.js', () => ({
   getEmbeddingProvider: vi.fn(() => ({ embed: mockEmbed })),
+  embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'),
 }))
 
 import { classifyIntent } from './classifier.js'

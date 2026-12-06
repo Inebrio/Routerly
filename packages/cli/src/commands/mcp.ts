@@ -4,19 +4,21 @@ import Table from 'cli-table3';
 import { createRequire } from 'node:module';
 import { api, ApiError } from '../api.js';
 import { requireAccount } from '../store.js';
-import type { McpToken } from '@routerly/shared';
+import type { AccessToken, McpToolAccessKind } from '@routerly/shared';
+import { makeTokenCommand } from './token.js';
 
 /** A stored MCP token as the API returns it: everything but the hash. */
-type McpTokenRow = Omit<McpToken, 'tokenHash'>;
+type McpTokenRow = Omit<AccessToken, 'tokenHash'>;
 
-// Row shape returned by GET /api/me/mcp-tools: the tools the caller's own
-// permissions expose, which is exactly what the caller's MCP tokens expose.
+// Row shape returned by GET /api/me/mcp-tools: the tools the caller's own permissions
+// open, or, with ?tokenId, exactly the ones one MCP token of theirs exposes.
 interface ToolRow {
   name: string;
   description: string;
   scope: 'read' | 'write';
   sourceModule: string;
   permission: string;
+  access: McpToolAccessKind;
 }
 
 interface RpcResult {
@@ -48,11 +50,19 @@ async function acquireMcpToken(explicit?: string): Promise<string> {
   const fromEnv = process.env['ROUTERLY_MCP_TOKEN'];
   if (fromEnv) return fromEnv;
 
-  const existing = await api<McpTokenRow[]>('GET', '/api/me/mcp-tokens');
+  const existing = await api<McpTokenRow[]>('GET', '/api/me/access-tokens');
   const prior = existing.find(t => t.name === CLI_TOKEN_NAME);
-  if (prior) await api<void>('DELETE', `/api/me/mcp-tokens/${encodeURIComponent(prior.id)}`);
-  const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/mcp-tokens', { name: CLI_TOKEN_NAME });
+  if (prior) await api<void>('DELETE', `/api/me/access-tokens/${encodeURIComponent(prior.id)}`);
+  const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/access-tokens', { name: CLI_TOKEN_NAME, audience: 'mcp' });
   return created.token;
+}
+
+/** The id of one of the caller's MCP tokens, given its id or its name. */
+async function mcpTokenId(idOrName: string): Promise<string> {
+  const tokens = (await api<McpTokenRow[]>('GET', '/api/me/access-tokens')).filter(t => t.audience === 'mcp');
+  const found = tokens.find(t => t.id === idOrName) ?? tokens.find(t => t.name === idOrName);
+  if (!found) throw new Error(`MCP token "${idOrName}" not found. List yours with: routerly token list --for mcp`);
+  return found.id;
 }
 
 /** Reports an error the way every other command does, then exits non-zero. */
@@ -62,38 +72,40 @@ function fail(err: unknown): never {
   process.exit(1);
 }
 
-function fmtDate(iso?: string): string {
-  return iso ? new Date(iso).toLocaleString('it-IT') : chalk.gray('—');
-}
-
 export function makeMcpCommand(): Command {
   const cmd = new Command('mcp').description('Inspect and exercise the MCP (Model Context Protocol) surface');
 
   // ── mcp tools ──────────────────────────────────────────────────────────────
   cmd.command('tools')
-    .description('List the MCP tools your permissions expose')
+    .description('List the MCP tools your permissions expose, or those of one of your MCP tokens')
+    .option('--token-id <id|name>', 'List exactly what this MCP token of yours can use')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
+The last column says which of your MCP tokens can use a tool: "any", or "scoped only" for
+tools that change configuration and need a token whose scope names the permission.
+
 Examples:
   routerly mcp tools
+  routerly mcp tools --token-id laptop
   routerly mcp tools --json
 `)
-    .action(async (opts: { json?: boolean }) => {
+    .action(async (opts: { tokenId?: string; json?: boolean }) => {
       try {
-        const tools = await api<ToolRow[]>('GET', '/api/me/mcp-tools');
+        const query = opts.tokenId === undefined ? '' : `?tokenId=${encodeURIComponent(await mcpTokenId(opts.tokenId))}`;
+        const tools = await api<ToolRow[]>('GET', `/api/me/mcp-tools${query}`);
         if (opts.json) {
           console.log(JSON.stringify(tools, null, 2));
           return;
         }
         if (tools.length === 0) {
-          console.log(chalk.yellow('No MCP tool is available to your role.'));
+          console.log(chalk.yellow(`No MCP tool is available to ${opts.tokenId === undefined ? 'your role' : 'this token'}.`));
           return;
         }
         const table = new Table({
-          head: ['Name', 'Scope', 'Module', 'Permission'].map(h => chalk.cyan(h)),
+          head: ['Name', 'Scope', 'Module', 'Permission', 'Tokens'].map(h => chalk.cyan(h)),
         });
         for (const t of tools) {
-          table.push([t.name, t.scope, t.sourceModule, t.permission]);
+          table.push([t.name, t.scope, t.sourceModule, t.permission, t.access === 'scoped-token' ? 'scoped only' : 'any']);
         }
         console.log(table.toString());
       } catch (err) {
@@ -108,6 +120,10 @@ Examples:
     .option('--token <token>', 'Use an explicit MCP token instead of the CLI one')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
+The token the CLI creates for itself has no scope, so it can only read. To call a tool that
+changes configuration pass --token (or set ROUTERLY_MCP_TOKEN) with a scoped token:
+  routerly token create agent --for mcp --scope token:write
+
 Examples:
   routerly mcp test list_models
   routerly mcp test get_model --input '{"modelId":"gpt-4o"}'
@@ -175,6 +191,10 @@ Examples:
     .description('Run the MCP server over stdio for local clients (e.g. Claude Desktop)')
     .option('--token <token>', 'Use an explicit MCP token instead of the CLI one')
     .addHelpText('after', `
+The token the CLI creates for itself has no scope, so the session can only read. For tools that
+change configuration pass --token (or set ROUTERLY_MCP_TOKEN) with a scoped token:
+  routerly token create agent --for mcp --scope token:write
+
 Examples:
   routerly mcp serve
   routerly mcp serve --token sk-rt-mcp-...
@@ -212,108 +232,7 @@ Examples:
       }
     });
 
-  cmd.addCommand(makeMcpTokenCommand());
-
-  return cmd;
-}
-
-// ─── Token subcommand group ───────────────────────────────────────────────────
-
-function makeMcpTokenCommand(): Command {
-  const cmd = new Command('token').description('Manage your personal MCP tokens');
-
-  cmd.command('list')
-    .description('List your MCP tokens')
-    .option('--json', 'Output raw JSON')
-    .addHelpText('after', `
-Examples:
-  routerly mcp token list
-  routerly mcp token list --json
-`)
-    .action(async (opts: { json?: boolean }) => {
-      try {
-        const tokens = await api<McpTokenRow[]>('GET', '/api/me/mcp-tokens');
-        if (opts.json) {
-          console.log(JSON.stringify(tokens, null, 2));
-          return;
-        }
-        if (tokens.length === 0) {
-          console.log(chalk.yellow('No MCP tokens yet. Create one: routerly mcp token create <name>'));
-          return;
-        }
-        const table = new Table({
-          head: ['ID', 'Name', 'Snippet', 'Created', 'Last used', 'Expires'].map(h => chalk.cyan(h)),
-        });
-        for (const t of tokens) {
-          table.push([t.id, t.name, t.tokenSnippet + '…', fmtDate(t.createdAt), fmtDate(t.lastUsedAt), fmtDate(t.expiresAt)]);
-        }
-        console.log(table.toString());
-      } catch (err) {
-        fail(err);
-      }
-    });
-
-  cmd.command('create <name>')
-    .description('Create an MCP token (shown only once)')
-    .option('--expires <date>', 'Expiry date, e.g. 2027-01-01')
-    .option('--json', 'Output raw JSON')
-    .addHelpText('after', `
-An MCP token acts as you: it exposes exactly the tools your role permits.
-
-Examples:
-  routerly mcp token create laptop
-  routerly mcp token create ci --expires 2027-01-01
-  routerly mcp token create ci --json
-`)
-    .action(async (name: string, opts: { expires?: string; json?: boolean }) => {
-      try {
-        let expiresAt: string | undefined;
-        if (opts.expires) {
-          const parsed = new Date(opts.expires);
-          if (Number.isNaN(parsed.getTime())) {
-            console.error(chalk.red('Error: --expires must be a valid date, e.g. 2027-01-01.'));
-            process.exit(1);
-          }
-          expiresAt = parsed.toISOString();
-        }
-
-        const created = await api<McpTokenRow & { token: string }>('POST', '/api/me/mcp-tokens', {
-          name,
-          ...(expiresAt ? { expiresAt } : {}),
-        });
-
-        if (opts.json) {
-          console.log(JSON.stringify(created, null, 2));
-          return;
-        }
-        console.log(chalk.green(`✓ MCP token "${created.name}" created.`));
-        console.log(chalk.bold('\nToken (save it now, it is shown only once):'));
-        console.log(chalk.yellow(created.token));
-        console.log(chalk.gray(`  ID:      ${created.id}`));
-        if (created.expiresAt) console.log(chalk.gray(`  Expires: ${fmtDate(created.expiresAt)}`));
-      } catch (err) {
-        fail(err);
-      }
-    });
-
-  cmd.command('remove <token-id>')
-    .description('Revoke one of your MCP tokens')
-    .addHelpText('after', `
-Examples:
-  routerly mcp token remove <token-id>
-`)
-    .action(async (tokenId: string) => {
-      try {
-        await api<void>('DELETE', `/api/me/mcp-tokens/${encodeURIComponent(tokenId)}`);
-        console.log(chalk.green(`✓ MCP token revoked. Clients using it stop working immediately.`));
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 404) {
-          console.error(chalk.red(`MCP token "${tokenId}" not found.`));
-          process.exit(1);
-        }
-        fail(err);
-      }
-    });
+  cmd.addCommand(makeTokenCommand(true));
 
   return cmd;
 }

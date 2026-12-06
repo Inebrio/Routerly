@@ -12,7 +12,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('opens the provider circuit after 5 hard faults, half-open probes atomically, connection cooldown honors retryAfterMs, and reset() clears everything', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
 
     expect(s.isAvailable(k)).toBe(false); // opened
@@ -33,17 +33,17 @@ describe('InMemoryResilienceStore', () => {
 
   it('reports available for a key that has never faulted', () => {
     const s = new InMemoryResilienceStore();
-    expect(s.isAvailable({ level: 'provider', id: 'unknown' })).toBe(true);
+    expect(s.isAvailable({ level: 'connection', id: 'unknown' })).toBe(true);
   });
 
   it('tryProbe on a never-faulted key returns true (nothing to probe)', () => {
     const s = new InMemoryResilienceStore();
-    expect(s.tryProbe({ level: 'provider', id: 'unknown' })).toBe(true);
+    expect(s.tryProbe({ level: 'connection', id: 'unknown' })).toBe(true);
   });
 
   it('keeps the circuit open until openMs has elapsed', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
 
     vi.advanceTimersByTime(59_999);
@@ -53,7 +53,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('mixes auth/server/timeout toward the same provider breaker', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'anthropic' } as const;
+    const k = { level: 'connection', id: 'anthropic' } as const;
     s.record(k, { category: 'auth' });
     s.record(k, { category: 'timeout' });
     s.record(k, { category: 'server' });
@@ -66,7 +66,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('drops hard faults outside the rolling window so the breaker never trips', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     s.record(k, { category: 'server' });
     vi.advanceTimersByTime(60_001); // outside the 60s window
     s.record(k, { category: 'server' });
@@ -109,7 +109,7 @@ describe('InMemoryResilienceStore', () => {
     expect(s.snapshot().entries[0]?.cooldownUntil).toBe(now + 30_000);
   });
 
-  it('locks out a model instance on model-not-found/content-safety for longer than the cooldown default', () => {
+  it('locks out a model instance on model-not-found for longer than the cooldown default', () => {
     const s = new InMemoryResilienceStore();
     const k = { level: 'model', id: 'gpt-4o' } as const;
     s.record(k, { category: 'model-not-found' });
@@ -121,16 +121,17 @@ describe('InMemoryResilienceStore', () => {
     expect(s.isAvailable(k)).toBe(true);
   });
 
-  it('locks out on content-safety faults too', () => {
+  it('records content-safety as lastFault only, never locks the model out', () => {
     const s = new InMemoryResilienceStore();
     const k = { level: 'model', id: 'claude-3' } as const;
     s.record(k, { category: 'content-safety' });
-    expect(s.isAvailable(k)).toBe(false);
+    expect(s.isAvailable(k)).toBe(true);
+    expect(s.snapshot().entries[0]?.lastFault).toBe('content-safety');
   });
 
   it('records invalid-request as lastFault only, never trips/changes state or failureCount', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 10; i++) s.record(k, { category: 'invalid-request' });
     expect(s.isAvailable(k)).toBe(true);
     const entry = s.snapshot().entries[0];
@@ -141,7 +142,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('invalid-request never touches half-open state (record() alone cannot close a probe)', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
     vi.advanceTimersByTime(60_000);
     expect(s.tryProbe(k)).toBe(true);
@@ -151,7 +152,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('a non-hard record() (rate-limit) during a half-open probe applies its cooldown but does NOT close the breaker', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
     vi.advanceTimersByTime(60_000);
     expect(s.tryProbe(k)).toBe(true); // half-open, probe granted
@@ -166,7 +167,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('recordSuccess closes a half-open provider entry: state -> closed, failureCount -> 0, isAvailable -> true', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
     vi.advanceTimersByTime(60_000);
     expect(s.tryProbe(k)).toBe(true); // half-open, probe granted
@@ -185,7 +186,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('recordSuccess is a no-op on a closed entry', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     s.record(k, { category: 'server' }); // 1 fault, stays closed
     s.recordSuccess(k);
     const entry = s.snapshot().entries[0];
@@ -195,13 +196,13 @@ describe('InMemoryResilienceStore', () => {
 
   it('recordSuccess is a no-op on a nonexistent key', () => {
     const s = new InMemoryResilienceStore();
-    expect(() => s.recordSuccess({ level: 'provider', id: 'never-seen' })).not.toThrow();
+    expect(() => s.recordSuccess({ level: 'connection', id: 'never-seen' })).not.toThrow();
     expect(s.snapshot().entries).toHaveLength(0);
   });
 
   it('reopens immediately when a hard fault arrives during the half-open probe', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
     vi.advanceTimersByTime(60_000);
     expect(s.tryProbe(k)).toBe(true); // half-open, probe granted
@@ -215,7 +216,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('reset(key) removes only that key, leaving other entries untouched', () => {
     const s = new InMemoryResilienceStore();
-    const provider = { level: 'provider', id: 'openai' } as const;
+    const provider = { level: 'connection', id: 'openai' } as const;
     const connection = { level: 'connection', id: 'c1' } as const;
     for (let i = 0; i < 5; i++) s.record(provider, { category: 'server' });
     s.record(connection, { category: 'rate-limit', retryAfterMs: 10_000 });
@@ -230,7 +231,7 @@ describe('InMemoryResilienceStore', () => {
 
   it('snapshot returns a deep copy that callers cannot use to mutate internal state', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
 
     const snap = s.snapshot();
@@ -248,10 +249,44 @@ describe('InMemoryResilienceStore', () => {
 
   it('snapshot omits internal-only fields (probeInFlight, faultTimestamps) from public entries', () => {
     const s = new InMemoryResilienceStore();
-    const k = { level: 'provider', id: 'openai' } as const;
+    const k = { level: 'connection', id: 'openai' } as const;
     s.record(k, { category: 'server' });
     const entry = s.snapshot().entries[0] as unknown as Record<string, unknown>;
     expect(entry).not.toHaveProperty('probeInFlight');
     expect(entry).not.toHaveProperty('faultTimestamps');
+  });
+
+  it('recordSuccess closes an open breaker too: demoted connections are dispatched last and can recover', () => {
+    const s = new InMemoryResilienceStore();
+    const k = { level: 'connection', id: 'openai' } as const;
+    for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
+    expect(s.snapshot().entries[0]?.state).toBe('open');
+
+    s.recordSuccess(k);
+
+    expect(s.snapshot().entries[0]?.state).toBe('closed');
+    expect(s.isAvailable(k)).toBe(true);
+  });
+
+  it('an unused half-open probe expires after 60s and a new probe can be granted', () => {
+    const s = new InMemoryResilienceStore();
+    const k = { level: 'connection', id: 'openai' } as const;
+    for (let i = 0; i < 5; i++) s.record(k, { category: 'server' });
+    vi.advanceTimersByTime(60_000);
+    expect(s.tryProbe(k)).toBe(true); // probe out, nobody reports back
+
+    vi.advanceTimersByTime(59_000);
+    expect(s.tryProbe(k)).toBe(false); // still in flight
+
+    vi.advanceTimersByTime(1_000);
+    expect(s.tryProbe(k)).toBe(true); // expired: breaker is not wedged half-open
+  });
+
+  it('a shorter retry-after from a later response never shortens a running cooldown (ROUT-1086)', () => {
+    const store = new InMemoryResilienceStore();
+    const key = { level: 'connection' as const, id: 'anthropic' };
+    store.record(key, { category: 'rate-limit', retryAfterMs: 60_000 });
+    store.record(key, { category: 'rate-limit', retryAfterMs: 5_000 });
+    expect(store.snapshot().entries[0]!.cooldownUntil).toBe(Date.now() + 60_000);
   });
 });

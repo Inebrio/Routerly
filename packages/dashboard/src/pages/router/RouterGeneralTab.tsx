@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation, Trans } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Route, Shuffle, Plug, ChevronDown } from 'lucide-react';
-import { updateRouter, getSettings, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
+import { useTranslation } from 'react-i18next';
+import { Route, Shuffle, Plug } from 'lucide-react';
+import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
-import { SearchableSelect } from '../../components/SearchableSelect';
-import { CopyBlock } from '../../components/CopyBlock';
+import { FormField } from '../../components/FormField';
+import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
-import { AUTO_MODEL, PLACEHOLDER_TOKEN } from '../connectShared';
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { DOCS_BASE } from '../connectShared';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -19,14 +19,13 @@ const KIND_ICON: Record<RouterKind, typeof Route> = {
   passthrough: Plug,
 };
 
-const SECTION_TITLE: React.CSSProperties = {
-  fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em',
-  color: 'var(--text-muted)', marginBottom: 6,
-};
+const TOOL_LOOP_DOCS = `${DOCS_BASE}concepts/routing#same-model-during-tool-use-keepmodelintoolloop`;
 
-const SECTION_TEXT: React.CSSProperties = {
-  fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px', lineHeight: 1.55,
-};
+/** Threshold field of the quota token alert (ROUT-1062): a whole number of tokens, at least 1. */
+function parseAlertTokens(value: string): number | null {
+  const n = Number(value.trim());
+  return value.trim() !== '' && Number.isInteger(n) && n >= 1 ? n : null;
+}
 
 // Editing an existing router only — creation lives in RouterFormRouter /
 // RouterFormOrchestrator / RouterFormPassthrough, one dedicated form per kind.
@@ -35,43 +34,27 @@ export function RouterGeneralTab() {
   const { router, setRouter } = useRouter();
 
   const [saving, setSaving] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [err, setErr] = useState('');
-  const [endpointOptions, setEndpointOptions] = useState<string[]>([]);
-  const [selectedEndpoint, setSelectedEndpoint] = useState<string>('');
-
-  // Fetch publicUrl + local addresses from settings on mount.
-  // Needs settings:read; without it the connect snippets use window.location.origin.
+  // Error of the alert threshold, shown under its field. `attempt` reopens Advanced settings on every refused save.
+  const [alertError, setAlertError] = useState({ shown: false, attempt: 0 });
   const { can } = useAuth();
-  const canReadSettings = can('settings:read');
   const canWrite = can('router:write');
-  useEffect(() => {
-    if (!canReadSettings) return;
-    getSettings().then(s => {
-      if (s.publicUrl) {
-        const url = s.publicUrl.replace(/\/$/, '');
-        setEndpointOptions([url]);
-        setSelectedEndpoint(url);
-      } else {
-        const proto = window.location.protocol;
-        const port = s.port;
-        const fallback = `${proto}//${window.location.hostname}:${port}`;
-        const options = [fallback];
-        (s.localAddresses ?? []).forEach(ip => {
-          const url = `${proto}//${ip}:${port}`;
-          if (!options.includes(url)) options.push(url);
-        });
-        setEndpointOptions(options);
-        setSelectedEndpoint(options[0] ?? fallback);
-      }
-    }).catch(() => {});
-  }, [canReadSettings]);
+  // ROUT-1065: letting optimizers rewrite a cached prefix is an optimizer decision.
+  const canManageOptimizers = can('optimizers:manage');
 
   const [form, setForm] = useState({
     name: '',
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
+    moderationFallback: false,
+    quotaPriority: false,
+    quotaLastResort: false,
+    keepModelInToolLoop: false,
+    allowCacheRewrites: false,
+    allowCostlierModels: false,
     notifyChannels: [] as string[],
+    quotaAlertEnabled: false,
+    quotaAlertTokens: '',
   });
 
   // External channels the override can target; the list needs notification:write,
@@ -89,7 +72,15 @@ export function RouterGeneralTab() {
         name: router.name,
         timeoutMs: String(router.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS),
         traceContent: router.traceContent === true,
+        moderationFallback: router.moderationFallback === true,
+        quotaPriority: router.quotaPriority === true,
+        quotaLastResort: router.quotaLastResort === true,
+        keepModelInToolLoop: router.keepModelInToolLoop === true,
+        allowCacheRewrites: router.allowCacheRewrites === true,
+        allowCostlierModels: router.allowCostlierModels === true,
         notifyChannels: router.notifications?.channels ?? [],
+        quotaAlertEnabled: router.quotaConsumptionAlert?.enabled === true,
+        quotaAlertTokens: router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '',
       });
     }
   }, [router]);  
@@ -98,7 +89,15 @@ export function RouterGeneralTab() {
     form.name !== (/* v8 ignore next */ router?.name ?? '') ||
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
-    form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join();
+    form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
+    form.quotaPriority !== (/* v8 ignore next */ router?.quotaPriority === true) ||
+    form.quotaLastResort !== (/* v8 ignore next */ router?.quotaLastResort === true) ||
+    form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
+    form.allowCacheRewrites !== (/* v8 ignore next */ router?.allowCacheRewrites === true) ||
+    form.allowCostlierModels !== (/* v8 ignore next */ router?.allowCostlierModels === true) ||
+    form.notifyChannels.join() !== (router?.notifications?.channels ?? []).join() ||
+    form.quotaAlertEnabled !== (/* v8 ignore next */ router?.quotaConsumptionAlert?.enabled === true) ||
+    form.quotaAlertTokens !== (router?.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
 
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty);
 
@@ -106,6 +105,17 @@ export function RouterGeneralTab() {
     e.preventDefault();
     if (!router) return;
     setErr('');
+    // ROUT-1062: absent = keep the saved alert, null = remove it, an object replaces it.
+    const alertTokens = parseAlertTokens(form.quotaAlertTokens);
+    // An empty field with the alert off removes it; anything else that is not a threshold is refused, never dropped.
+    if (alertTokens === null && (form.quotaAlertEnabled || form.quotaAlertTokens.trim() !== '')) {
+      setAlertError(e => ({ shown: true, attempt: e.attempt + 1 }));
+      return;
+    }
+    setAlertError(e => ({ ...e, shown: false }));
+    const alertChanged = form.quotaAlertEnabled !== (router.quotaConsumptionAlert?.enabled === true)
+      || form.quotaAlertTokens !== (router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
+    const nextAlert = alertTokens !== null ? { tokensPerHour: alertTokens, enabled: form.quotaAlertEnabled } : null;
     setSaving(true);
     try {
       const payload = {
@@ -114,14 +124,23 @@ export function RouterGeneralTab() {
         models: router.models.map(m => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
         timeoutMs: parseInt(form.timeoutMs),
         traceContent: form.traceContent,
+        moderationFallback: form.moderationFallback,
+        quotaPriority: form.quotaPriority,
+        quotaLastResort: form.quotaLastResort,
+        keepModelInToolLoop: form.keepModelInToolLoop,
+        allowCostlierModels: form.allowCostlierModels,
+        // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
+        ...(canManageOptimizers ? { allowCacheRewrites: form.allowCacheRewrites } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
+        ...((router.kind ?? 'router') === 'router' && alertChanged ? { quotaConsumptionAlert: nextAlert } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
-      const { notifications: _n, ...rest } = router;
-      const updated = { ...rest, name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
+      const savedAlert = alertChanged ? nextAlert : storedAlert;
+      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, allowCacheRewrites: canManageOptimizers ? form.allowCacheRewrites : router.allowCacheRewrites === true, allowCostlierModels: form.allowCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent }));
+      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, allowCacheRewrites: updated.allowCacheRewrites, allowCostlierModels: updated.allowCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
     } finally {
@@ -134,168 +153,6 @@ export function RouterGeneralTab() {
 
   return (
     <>
-      {/* ── Connection info (only when editing an existing router) ────────────── */}
-      {router.kind === 'passthrough' && (() => {
-        const root = (selectedEndpoint || window.location.origin).replace(/\/$/, '');
-        const passthroughBase = `${root}/passthrough/${router.slug ?? ''}`;
-        return (
-          <section style={{ marginBottom: 32, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
-                <Plug size={15} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <h2 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600 }}>{t('routers.general.connect.passthrough.heading')}</h2>
-              </div>
-              <p style={SECTION_TEXT}>
-                <Trans i18nKey="routers.general.connect.passthrough.intro" components={{ strong: <strong /> }} />
-              </p>
-              <p style={SECTION_TEXT}>{t('routers.general.connect.passthrough.noLimits')}</p>
-              {endpointOptions.length > 1 && (
-                <SearchableSelect
-                  value={selectedEndpoint}
-                  onChange={setSelectedEndpoint}
-                  options={endpointOptions.map(opt => ({ value: opt, label: opt }))}
-                  style={{ marginBottom: 10, fontSize: '0.82rem', fontFamily: 'monospace', maxWidth: 420 }}
-                />
-              )}
-            </div>
-
-            <div>
-              <div style={SECTION_TITLE}>{t('routers.general.connect.passthrough.openaiTitle')}</div>
-              <p style={SECTION_TEXT}>
-                <Trans i18nKey="routers.general.connect.passthrough.openaiBase" values={{ url: passthroughBase }} components={{ code: <code /> }} />
-              </p>
-              <CopyBlock text={`from openai import OpenAI
-
-client = OpenAI(
-    base_url="${passthroughBase}",
-    api_key="<your OpenAI API key>",
-)
-
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Hello!"}],
-)`} />
-            </div>
-
-            <div>
-              <div style={SECTION_TITLE}>{t('routers.general.connect.passthrough.anthropicTitle')}</div>
-              <p style={SECTION_TEXT}>
-                <Trans i18nKey="routers.general.connect.passthrough.anthropicBase" values={{ url: passthroughBase }} components={{ code: <code /> }} />
-              </p>
-              <CopyBlock text={`from anthropic import Anthropic
-
-client = Anthropic(
-    base_url="${passthroughBase}",
-    api_key="<your Anthropic API key>",
-)
-
-message = client.messages.create(
-    model="claude-opus-4-5",
-    max_tokens=1024,
-    messages=[{"role": "user", "content": "Hello!"}],
-)`} />
-            </div>
-          </section>
-        );
-      })()}
-
-      {/* ── Connection info (only when editing an existing non-passthrough router) ────────────── */}
-      {router.kind !== 'passthrough' && (() => {
-        const root = (selectedEndpoint || window.location.origin).replace(/\/$/, '');
-        // The two SDKs disagree on where the version prefix lives: the OpenAI
-        // client appends the path to whatever base URL it is given, the
-        // Anthropic client appends `/v1/messages` itself.
-        const openaiBase = `${root}/v1`;
-        return (
-          <section style={{ marginBottom: 32, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
-                <Plug size={15} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <h2 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600 }}>{t('routers.general.connect.heading')}</h2>
-              </div>
-              <p style={SECTION_TEXT}>
-                <Trans
-                  i18nKey="routers.general.connect.intro"
-                  values={{ token: PLACEHOLDER_TOKEN, model: AUTO_MODEL }}
-                  components={{
-                    tokenLink: <Link to={`/dashboard/routers/${router.id}/token`} />,
-                    code: <code />,
-                    modelsLink: <Link to="/dashboard/models" />,
-                  }}
-                />
-              </p>
-              {endpointOptions.length > 1 && (
-                <SearchableSelect
-                  value={selectedEndpoint}
-                  onChange={setSelectedEndpoint}
-                  options={endpointOptions.map(opt => ({ value: opt, label: opt }))}
-                  style={{ marginBottom: 10, fontSize: '0.82rem', fontFamily: 'monospace', maxWidth: 420 }}
-                />
-              )}
-            </div>
-
-            <div>
-              <div style={SECTION_TITLE}>{t('routers.general.connect.openaiSdk')}</div>
-              <p style={SECTION_TEXT}>
-                <Trans
-                  i18nKey="routers.general.connect.openaiBaseUrlHint"
-                  components={{ code: <code /> }}
-                  values={{ baseUrl: openaiBase }}
-                />
-              </p>
-              <CopyBlock text={`from openai import OpenAI
-
-client = OpenAI(
-    base_url="${openaiBase}",
-    api_key="${PLACEHOLDER_TOKEN}",
-)
-
-response = client.chat.completions.create(
-    model="${AUTO_MODEL}",
-    messages=[{"role": "user", "content": "Hello!"}],
-)`} />
-            </div>
-
-            <div>
-              <div style={SECTION_TITLE}>{t('routers.general.connect.anthropicSdk')}</div>
-              <p style={SECTION_TEXT}>
-                <Trans
-                  i18nKey="routers.general.connect.anthropicBaseUrlHint"
-                  components={{ code: <code /> }}
-                  values={{ baseUrl: root }}
-                />
-              </p>
-              <CopyBlock text={`from anthropic import Anthropic
-
-client = Anthropic(
-    base_url="${root}",
-    api_key="${PLACEHOLDER_TOKEN}",
-)
-
-message = client.messages.create(
-    model="${AUTO_MODEL}",
-    max_tokens=1024,
-    messages=[{"role": "user", "content": "Hello!"}],
-)`} />
-            </div>
-
-            <div>
-              <div style={SECTION_TITLE}>{t('routers.general.connect.curl')}</div>
-              <p style={SECTION_TEXT}>
-                <Trans
-                  i18nKey="routers.general.connect.curlHint"
-                  components={{ usageLink: <Link to="/dashboard/usage" /> }}
-                />
-              </p>
-              <CopyBlock text={`curl ${openaiBase}/chat/completions \\
-  -H "Authorization: Bearer ${PLACEHOLDER_TOKEN}" \\
-  -H "Content-Type: application/json" \\
-  -d '{"model":"${AUTO_MODEL}","messages":[{"role":"user","content":"Hello!"}]}'`} />
-            </div>
-          </section>
-        );
-      })()}
-
       <form onSubmit={handleSubmit} style={{ maxWidth: 480 }}>
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
@@ -323,29 +180,70 @@ message = client.messages.create(
         </div>
         </ReadOnlyFieldset>
 
-        {router.kind === 'passthrough' && (
+        {/* ROUT-1065: switches stay in the primary section (L13); all only for kind router, like keepModelInToolLoop. */}
+        {(router.kind ?? 'router') === 'router' && (
+          <>
+          {/* The docs link stays outside the read-only fieldset: a reader without router:write can still follow it. */}
           <div className="form-group">
-            <label className="form-label">{t('routers.general.form.passthroughPath')}</label>
+            <label className="form-label">{t('routers.general.form.keepModelInToolLoop')}</label>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-              <Trans
-                i18nKey="routers.general.form.passthroughPathHint"
-                values={{ path: router.slug || '<path>' }}
-                components={{ code: <code /> }}
-              />
+              {t('routers.general.form.keepModelInToolLoopHint')}{' '}
+              <a href={TOOL_LOOP_DOCS} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
+                {t('help.docs.openLink')}
+              </a>
             </p>
-            <CopyBlock text={`${(selectedEndpoint || window.location.origin).replace(/\/$/, '')}/passthrough/${router.slug ?? ''}`} />
+            <ReadOnlyFieldset readOnly={!canWrite}>
+              <Toggle
+                checked={form.keepModelInToolLoop}
+                disabled={!canWrite}
+                onChange={keepModelInToolLoop => setForm(f => ({ ...f, keepModelInToolLoop }))}
+                label={t('routers.general.form.keepModelInToolLoopToggle')}
+              />
+            </ReadOnlyFieldset>
           </div>
+          <ReadOnlyFieldset readOnly={!canWrite}>
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.quotaLastResort')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.quotaLastResortHint')}
+            </p>
+            <Toggle
+              checked={form.quotaLastResort}
+              disabled={!canWrite}
+              onChange={quotaLastResort => setForm(f => ({ ...f, quotaLastResort }))}
+              label={t('routers.general.form.quotaLastResortToggle')}
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.allowCacheRewrites')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.allowCacheRewritesHint')}
+            </p>
+            <Toggle
+              checked={form.allowCacheRewrites}
+              disabled={!canWrite || !canManageOptimizers}
+              onChange={allowCacheRewrites => setForm(f => ({ ...f, allowCacheRewrites }))}
+              label={t('routers.general.form.allowCacheRewritesToggle')}
+            />
+            {!canManageOptimizers && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('routers.general.form.allowCacheRewritesNoPermission')}</p>}
+          </div>
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.allowCostlierModels')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.allowCostlierModelsHint')}
+            </p>
+            <Toggle
+              checked={form.allowCostlierModels}
+              disabled={!canWrite}
+              onChange={allowCostlierModels => setForm(f => ({ ...f, allowCostlierModels }))}
+              label={t('routers.general.form.allowCostlierModelsToggle')}
+            />
+          </div>
+          </ReadOnlyFieldset>
+          </>
         )}
 
-        {/* ── Advanced Settings ─────────────────────────── */}
-        <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-          <button type="button" onClick={() => setShowAdvanced(v => !v)}
-            style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 500, padding: '2px 0', userSelect: 'none' }}>
-            <ChevronDown size={15} style={{ transform: showAdvanced ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
-            {t('routers.general.form.advancedSettings')}
-          </button>
-
-          {showAdvanced && (
+        <AdvancedSettings key={alertError.attempt} forceOpen={alertError.shown}>
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
               <div className="form-group">
@@ -361,6 +259,11 @@ message = client.messages.create(
                   min={0}
                   step={100}
                 />
+                {slowProviderTimeoutWarning(parseInt(form.timeoutMs), (router?.models ?? []).map(m => m.modelId)) && (
+                  <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--warning, #b45309)', marginTop: 6 }}>
+                    {t('routers.general.form.ttftTimeoutLocalWarning', { recommended: RECOMMENDED_LOCAL_TIMEOUT_MS })}
+                  </p>
+                )}
               </div>
 
               <div className="form-group">
@@ -368,16 +271,91 @@ message = client.messages.create(
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
                   {t('routers.general.form.traceContentHint')}
                 </p>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={form.traceContent}
-                    onChange={e => setForm(f => ({ ...f, traceContent: e.target.checked }))}
-                    style={{ width: 14, height: 14, accentColor: 'var(--primary)', cursor: 'pointer' }}
-                  />
-                  {t('routers.general.form.capturePromptsAndAnswers')}
-                </label>
+                <Toggle
+                  checked={form.traceContent}
+                  disabled={!can('trace:capture')}
+                  onChange={traceContent => setForm(f => ({ ...f, traceContent }))}
+                  label={t('routers.general.form.capturePromptsAndAnswers')}
+                />
+                {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
+                {can('trace:capture') && router && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ marginTop: 8 }}
+                    onClick={async () => {
+                      if (!window.confirm(t('traceContent.deleteConfirm'))) return;
+                      try {
+                        const { removed } = await deleteTraceContent({ routerId: router.id });
+                        setErr('');
+                        window.alert(t('traceContent.deleted', { count: removed }));
+                      } catch (e) {
+                        setErr(e instanceof Error ? e.message : t('routers.general.errors.saveFailed'));
+                      }
+                    }}
+                  >
+                    {t('traceContent.deleteRouter')}
+                  </button>
+                )}
               </div>
+
+              {/* Orchestrators delegate to their candidate routers; passthrough has one upstream. */}
+              {(router.kind ?? 'router') === 'router' && (
+                <div className="form-group">
+                  <label className="form-label">{t('routers.general.form.moderationFallback')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.moderationFallbackHint')}
+                  </p>
+                  <Toggle
+                    checked={form.moderationFallback}
+                    disabled={!canWrite}
+                    onChange={moderationFallback => setForm(f => ({ ...f, moderationFallback }))}
+                    label={t('routers.general.form.moderationFallbackToggle')}
+                  />
+                </div>
+              )}
+
+              {(router.kind ?? 'router') === 'router' && (
+                <div className="form-group">
+                  <label className="form-label">{t('routers.general.form.quotaPriority')}</label>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                    {t('routers.general.form.quotaPriorityHint')}
+                  </p>
+                  <Toggle
+                    checked={form.quotaPriority}
+                    disabled={!canWrite}
+                    onChange={quotaPriority => setForm(f => ({ ...f, quotaPriority }))}
+                    label={t('routers.general.form.quotaPriorityToggle')}
+                  />
+                </div>
+              )}
+
+              {(router.kind ?? 'router') === 'router' && (
+                <>
+                  <div className="form-group" style={{ marginBottom: 8 }}>
+                    <label className="form-label">{t('routers.general.form.quotaAlert')}</label>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                      {t('routers.general.form.quotaAlertHint')}
+                    </p>
+                    <Toggle
+                      checked={form.quotaAlertEnabled}
+                      disabled={!canWrite}
+                      onChange={quotaAlertEnabled => { setAlertError(e => ({ ...e, shown: false })); setForm(f => ({ ...f, quotaAlertEnabled })); }}
+                      label={t('routers.general.form.quotaAlertToggle')}
+                    />
+                  </div>
+                  <FormField label={t('routers.general.form.quotaAlertTokens')} error={alertError.shown ? t('routers.general.form.quotaAlertTokensInvalid') : undefined}>
+                    {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
+                    <input
+                      className="form-input"
+                      type="number"
+                      step="any"
+                      value={form.quotaAlertTokens}
+                      onChange={e => { const quotaAlertTokens = e.target.value; setAlertError(x => ({ ...x, shown: false })); setForm(f => ({ ...f, quotaAlertTokens })); }}
+                    />
+                  </FormField>
+                </>
+              )}
 
               {channels.length > 0 && (
                 <div className="form-group">
@@ -404,8 +382,7 @@ message = client.messages.create(
 
             </div>
             </ReadOnlyFieldset>
-          )}
-        </div>
+        </AdvancedSettings>
 
         {canWrite && (
           <div style={{ marginTop: 24 }}>

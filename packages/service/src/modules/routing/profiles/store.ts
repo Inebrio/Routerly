@@ -4,11 +4,14 @@ import type {
   Profile,
   ProfileKind,
   RouterConfig,
+  RouterEffectiveRouting,
+  RouterProfileRef,
   RoutingProfile,
   SecurityProfile,
 } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { BUILTIN_PROFILES, DEFAULT_PROFILE_ID, getBuiltin, listBuiltins } from './presets.js';
+import { llmRoutingModels } from '../llm-routing-models.js';
 
 /**
  * Profile resolution for the three profile kinds.
@@ -68,6 +71,7 @@ export async function resolveRoutingProfile(router: RouterConfig): Promise<Routi
     policies: structuredClone(router.policies ?? fallback.policies),
     ...(router.callConfig ? { callConfig: structuredClone(router.callConfig) } : {}),
     ...(router.rankingAlgorithm !== undefined ? { rankingAlgorithm: router.rankingAlgorithm } : {}),
+    ...(router.rankingDecision !== undefined ? { rankingDecision: router.rankingDecision } : {}),
   };
 }
 
@@ -75,6 +79,8 @@ export async function resolveRoutingProfile(router: RouterConfig): Promise<Routi
 export async function resolveOptimizerProfile(
   router: RouterConfig,
 ): Promise<OptimizerProfile | undefined> {
+  // null = profile mode with no profile: nothing runs, saved custom steps are ignored.
+  if (router.optimizerProfileId === null) return undefined;
   const bound = await resolveOfKind<OptimizerProfile>(router.optimizerProfileId, 'optimizer');
   if (bound) return bound;
   if (!router.optimizers) return undefined;
@@ -88,10 +94,43 @@ export async function resolveOptimizerProfile(
   };
 }
 
+const toRef = (p: Profile): RouterProfileRef => ({ id: p.id, label: p.label, version: p.version, builtin: p.builtin });
+
+/**
+ * Describes what the routing really applies to a router (ROUT-685), for the management API.
+ * Built on the same resolvers as the routing itself: a bound profile that does not resolve
+ * is reported as unresolved and the default policies are shown, as the router uses them.
+ */
+export async function describeEffectiveRouting(router: RouterConfig): Promise<RouterEffectiveRouting> {
+  const routingId = router.routingProfileId ?? router.profileId;
+  // Off optimizers (ROUT-923) run nothing: the description says so, the saved profile is not shown as applied.
+  const optimizersOn = router.optimizersEnabled === true;
+  const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), optimizersOn ? resolveOptimizerProfile(router) : undefined]);
+  const bound = routing.id !== CUSTOM_PROFILE_ID;
+  // The llm policy really asks the models of the precedence in llm-routing-models (ROUT-1118).
+  const llmPolicy = routing.policies.find(p => p.type === 'llm' && p.enabled);
+  const llm = llmPolicy ? llmRoutingModels(llmPolicy.config, router) : undefined;
+  const llmRouting = llm?.model !== undefined
+    ? { model: llm.model, fallbackModelIds: llm.fallbackModelIds, ...(llm.timeoutMs !== undefined ? { timeoutMs: llm.timeoutMs } : {}), source: llm.source }
+    : undefined;
+  return {
+    routingProfile: bound ? toRef(routing) : null,
+    optimizerProfile: optimizersOn && optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
+    policies: routing.policies,
+    policiesSource: bound ? 'profile' : 'router',
+    rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
+    ...(routing.rankingDecision ? { rankingDecision: routing.rankingDecision } : {}),
+    ...(llmRouting ? { llmRouting } : {}),
+    ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
+    ...(optimizersOn && router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
+  };
+}
+
 /** Resolves the security profile, or undefined when the router has no guardrails and no PII config. */
 export async function resolveSecurityProfile(
   router: RouterConfig,
 ): Promise<SecurityProfile | undefined> {
+  if (router.securityProfileId === null) return undefined;
   const bound = await resolveOfKind<SecurityProfile>(router.securityProfileId, 'security');
   if (bound) return bound;
   if (!router.guardrails && !router.pii) return undefined;
@@ -116,15 +155,28 @@ export async function resolveSecurityProfile(
  * needs the selector and fallback strategy too, not just the policies.
  */
 export async function applyProfiles(router: RouterConfig): Promise<RouterConfig> {
-  if (!router.optimizerProfileId && !router.securityProfileId) return router;
+  // Optimizers switch (ROUT-923): anything but `true` drops the pipeline, bound or custom, before the early exit below.
+  const noOptimizer = router.optimizersEnabled !== true || router.optimizerProfileId === null;
+  // Security switch (ROUT-924): anything but `true` drops guardrails and PII, bound or custom, before the early exit below.
+  const noSecurity = router.securityEnabled !== true || router.securityProfileId === null;
+  // Nothing to replace or drop: the same router comes back, as before the switches.
+  const dropOptimizers = noOptimizer && router.optimizers !== undefined;
+  const dropSecurity = noSecurity && (router.guardrails !== undefined || router.pii !== undefined);
+  if (!router.optimizerProfileId && !router.securityProfileId && !dropOptimizers && !dropSecurity) return router;
   const [optimizer, security] = await Promise.all([
-    resolveOptimizerProfile(router),
+    noOptimizer ? undefined : resolveOptimizerProfile(router),
     resolveSecurityProfile(router),
   ]);
+  // "No profile" must not fall back to the saved custom config: drop it from the effective router.
+  const { optimizers: customOptimizers, guardrails: customGuardrails, pii: customPii, ...rest } = router;
   return {
-    ...router,
-    ...(optimizer ? { optimizers: optimizer.optimizers } : {}),
-    ...(security ? { guardrails: security.guardrails, pii: security.pii } : {}),
+    ...rest,
+    ...(noOptimizer ? {} : optimizer ? { optimizers: optimizer.optimizers } : customOptimizers ? { optimizers: customOptimizers } : {}),
+    ...(noSecurity
+      ? {}
+      : security
+        ? { guardrails: security.guardrails, pii: security.pii }
+        : { ...(customGuardrails ? { guardrails: customGuardrails } : {}), ...(customPii ? { pii: customPii } : {}) }),
   };
 }
 

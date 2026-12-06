@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { SavingsBaseline, SavingsSummary, UsageSeries } from '@routerly/shared';
 import { TimeSeriesChart, seriesColor, type ChartSeries } from './charts.js';
-import { formatCost, formatTokens } from '../utils/traceUtils.js';
+import { formatCost, formatTokens, formatUsd4 } from '../utils/traceUtils.js';
 
 /** Model id without its provider prefix: what fits in a legend entry. */
 export const shortModel = (id: string): string => id.split('/').pop() ?? id;
@@ -16,8 +16,8 @@ const savingsMetricLabel = (t: TFunction, m: SavingsMetric): string =>
   m === 'cost' ? t('common.savings.metricCost') : t('common.savings.metricTokens');
 
 /** Colours the token split keeps in step with the Tokens series of the chart. */
-const TOKEN_IN_COLOR = seriesColor(5);
-const TOKEN_OUT_COLOR = seriesColor(1);
+export const TOKEN_IN_COLOR = seriesColor(5);
+export const TOKEN_OUT_COLOR = seriesColor(1);
 
 /**
  * Axis ticks: a chart axis has no room for the eight decimals `formatCost` gives sub-cent
@@ -191,8 +191,13 @@ function SplitBar({ segments }: { segments: Array<{ value: number; color: string
  * A saving that is zero or negative gets no bar at all (T202): a full bar or a
  * red number is a measurement artefact of a window too small to compare.
  */
-export function CostCard({ totalCost, savings, icon, accentColor, to }: {
-  totalCost: number;
+export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, savings, icon, accentColor, to }: {
+  /** Null when the cost is unknown: the card reads "—" and draws no bar. */
+  totalCost: number | null;
+  /** Successful calls with no known price; a partial total says how many it leaves out. */
+  unpricedCalls?: number;
+  /** Calls whose provider reported no token count: no cost either, but the cause is not the price (ROUT-663). */
+  unknownTokenCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -201,8 +206,17 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
   const { t } = useTranslation();
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
-  const saved = anchor && anchor.costDelta > 0 ? anchor : undefined;
+  const saved = totalCost != null && anchor && anchor.costDelta > 0 ? anchor : undefined;
   const percent = saved ? Math.round((saved.costDelta / saved.cost) * 100) : 0;
+  // Each excluded call is named by its cause: no price, or no token count to price (ROUT-663).
+  const costSub = () => {
+    const left = [
+      ...(unpricedCalls > 0 ? [t('common.savings.unpriced', { count: unpricedCalls })] : []),
+      ...(unknownTokenCalls > 0 ? [t('common.savings.tokensUnknown', { count: unknownTokenCalls })] : []),
+    ];
+    if (totalCost == null) return unknownTokenCalls > 0 && unpricedCalls === 0 ? left.join(' · ') : t('common.savings.unknownCost');
+    return left.length > 0 ? left.join(' · ') : t('common.savings.usdThisPeriod');
+  };
 
   return (
     <StatCard
@@ -210,14 +224,14 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.totalCost')}
-      value={`$${totalCost.toFixed(4)}`}
+      value={formatUsd4(totalCost)}
       extra={saved && (
         <SplitBar segments={[
-          { value: totalCost, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost) }) },
+          { value: totalCost ?? 0, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost ?? 0) }) },
           { value: saved.costDelta, color: 'transparent', label: t('common.savings.saved', { value: formatCost(saved.costDelta) }) },
         ]} />
       )}
-      sub={t('common.savings.usdThisPeriod')}
+      sub={costSub()}
       {...(saved ? { sub2: t('common.savings.savedVsAlways', { value: formatCost(saved.costDelta), percent, model: shortModel(saved.modelId) }) } : {})}
     />
   );
@@ -229,11 +243,13 @@ export function CostCard({ totalCost, savings, icon, accentColor, to }: {
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
   /** Part of the input that was served from the provider cache. */
   cachedTokens?: number;
+  /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
+  unknownCalls?: number;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -241,8 +257,16 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
 }) {
   const { t } = useTranslation();
   const optimizerTokens = (savings?.optimizers ?? []).reduce((sum, o) => sum + o.tokensSaved, 0);
+  const compactorTokens = savings?.compactor?.tokensSaved ?? 0;
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
+  // Nothing measured: no split of zeros under "n/a", only the reason.
+  const unmeasured = unknownCalls > 0 && inputTokens + outputTokens === 0;
+  const cut = [
+    optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
+    compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
+    unknownCalls > 0 ? t('common.savings.tokensUnknown', { count: unknownCalls }) : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <StatCard
@@ -250,18 +274,19 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.tokens')}
-      value={compactTokens(inputTokens + outputTokens)}
+      value={unmeasured ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
       extra={(inputTokens + outputTokens) > 0 && (
         <SplitBar segments={[
           { value: inputTokens, color: TOKEN_IN_COLOR, label: t('common.savings.in', { value: formatTokens(inputTokens) }) },
           { value: outputTokens, color: TOKEN_OUT_COLOR, label: t('common.savings.out', { value: formatTokens(outputTokens) }) },
         ]} />
       )}
-      sub={cachedTokens > 0
-        ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
-        : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
-      {...(optimizerTokens > 0
-        ? { sub2: t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) }
+      sub={unmeasured ? cut
+        : cachedTokens > 0
+          ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
+          : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
+      {...(unmeasured ? {} : cut
+        ? { sub2: cut }
         : anchor && anchor.tokenDelta > 0
           ? { sub2: t('common.savings.fewerThanAlways', { value: compactTokens(anchor.tokenDelta), model: shortModel(anchor.modelId) }) }
           : {})}
@@ -269,7 +294,7 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, saving
   );
 }
 
-export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, valueColor, to }: {
+export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, valueColor, to, testId }: {
   icon?: React.ReactNode;
   label: string;
   value: React.ReactNode;
@@ -282,6 +307,7 @@ export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, va
   valueColor?: string;
   /** Section this number is explained in. The card becomes a link to it. */
   to?: string;
+  testId?: string;
 }) {
   /* v8 ignore next */
   const iconColor = accentColor || 'var(--accent)';
@@ -299,6 +325,6 @@ export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, va
   );
 
   return to
-    ? <Link to={to} className="stat-card" style={style}>{body}</Link>
-    : <div className="stat-card" style={style}>{body}</div>;
+    ? <Link to={to} className="stat-card" style={style} data-testid={testId}>{body}</Link>
+    : <div className="stat-card" style={style} data-testid={testId}>{body}</div>;
 }

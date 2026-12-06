@@ -147,7 +147,7 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     // taken from the LLMCallContext it receives) — proving that field was actually threaded
     // from `forwardToRouter` down to the call, not just present on the outer ProxyContext.
     mockLlmChat.mockImplementationOnce(async (_req, respModel, cctx: LLMCallContext) => {
-      await trackUsage({
+      await trackUsage({ token: undefined,
         routerId: cctx.routerId, model: respModel, inputTokens: 10, outputTokens: 5, latencyMs: 5,
         outcome: 'success', ...(cctx.traceId ? { traceId: cctx.traceId } : {}),
         ...(cctx.orchestratorId ? { orchestratorId: cctx.orchestratorId } : {}),
@@ -210,7 +210,7 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     const ctx = buildCtx(orchestrator)
     await openaiAttempt.run(ctx)
 
-    expect(ctx.result).toEqual({ kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted.', type: 'server_error' } } })
+    expect(ctx.result).toEqual({ kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted. Last failure: Error.', type: 'server_error' } }, headers: { 'retry-after': '2' } })
     expect(mockLlmChat).toHaveBeenCalledTimes(2)
     const calledModelIds = mockLlmChat.mock.calls.map((call) => (call[1] as ModelConfig).id)
     expect(calledModelIds.every((id) => id === modelA.id || id === modelB.id)).toBe(true)
@@ -334,5 +334,51 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     expect(ctx.result).toEqual({ kind: 'json', body: response })
     expect(mockLlmChat).toHaveBeenCalledTimes(1)
     expect((mockLlmChat.mock.calls[0]![1] as ModelConfig).id).toBe(survivorModel.id)
+  })
+  // ROUT-924: the candidate's own security switch decides its lanes; the orchestrator's config does not.
+  const captureCandidatePii = (seen: unknown[]) => {
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute({
+      id: 'test:capture-candidate-pii', phase: 'routing.prepare',
+      run(ctx: ProxyContext) {
+        if (ctx.router.kind === 'orchestrator') return
+        seen.push(ctx.router.pii)
+        ctx.candidates = ctx.router.models.map((m) => ({ model: m.modelId, weight: 1 }))
+      },
+    })
+    reg.contribute(openaiUpstream)
+    reg.contribute(openaiAttempt)
+    setProxyPipeline(reg)
+  }
+  const piiPolicies = { policies: [{ target: 'request', entities: ['EMAIL'] }] } as never
+
+  it('ROUT-924: a candidate with the security switch off gets no PII config', async () => {
+    const seen: unknown[] = []
+    captureCandidatePii(seen)
+    const model = makeModel(`m-${randomUUID()}`)
+    await seedModels([model])
+    const router = { ...makeRouter(`r-${randomUUID()}`, [model.id]), securityEnabled: false, pii: piiPolicies }
+    const orchestrator = makeOrchestrator(`o-${randomUUID()}`, [{ routerId: router.id }])
+    await writeConfig('routers', [orchestrator, router])
+    mockLlmChat.mockResolvedValueOnce(makeResponse(model.id))
+
+    await openaiAttempt.run(buildCtx(orchestrator))
+
+    expect(seen).toEqual([undefined])
+  })
+
+  it('ROUT-924: a candidate with the security switch on keeps its PII config', async () => {
+    const seen: unknown[] = []
+    captureCandidatePii(seen)
+    const model = makeModel(`m-${randomUUID()}`)
+    await seedModels([model])
+    const router = { ...makeRouter(`r-${randomUUID()}`, [model.id]), securityEnabled: true, pii: piiPolicies }
+    const orchestrator = makeOrchestrator(`o-${randomUUID()}`, [{ routerId: router.id }])
+    await writeConfig('routers', [orchestrator, router])
+    mockLlmChat.mockResolvedValueOnce(makeResponse(model.id))
+
+    await openaiAttempt.run(buildCtx(orchestrator))
+
+    expect(seen).toEqual([piiPolicies])
   })
 })

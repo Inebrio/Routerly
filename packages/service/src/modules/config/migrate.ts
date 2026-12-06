@@ -9,11 +9,12 @@
  *
  * Runs once per startup on every stored router. Idempotent.
  */
-import { readFile, writeFile, rename, unlink, access } from 'node:fs/promises';
+import { readFile, writeFile, rename, unlink, access, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RouterConfig, GuardrailConfig, PiiConfig, GuardrailRule, PiiPolicy, Settings, UsageRecord } from '@routerly/shared';
 import { PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { readConfig, writeConfig } from './loader.js';
+import { rewriteUsageRecords } from './usageNdjson.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
 function isEnoent(err: unknown): boolean {
@@ -100,17 +101,14 @@ export async function migrateRolePermissions(): Promise<number> {
  * `projectId`. Returns the number of records rewritten.
  */
 export async function migrateUsageRouterId(): Promise<number> {
-  const usage = await readConfig('usage') as unknown as Array<Record<string, unknown>>;
-  if (usage.length === 0 || !('projectId' in usage[0]!)) return 0;
-  let count = 0;
-  const updated = usage.map((record) => {
-    if (!('projectId' in record)) return record;
-    const { projectId, ...rest } = record;
-    count++;
-    return { ...rest, routerId: projectId };
-  });
-  await writeConfig('usage', updated as unknown as Awaited<ReturnType<typeof readConfig<'usage'>>>);
-  return count;
+  // Streamed rewrite of the selected lines only (captured text is kept, ROUT-1005).
+  return rewriteUsageRecords(
+    (record) => 'projectId' in record,
+    (record) => {
+      const { projectId, ...rest } = record as UsageRecord & { projectId: string };
+      return { ...rest, routerId: projectId };
+    },
+  );
 }
 
 /**
@@ -155,6 +153,25 @@ export async function migrateUserRouterIds(): Promise<number> {
     return { ...user, routerIds: [] };
   });
   if (count > 0) await writeConfig('users', updated as unknown as Awaited<ReturnType<typeof readConfig<'users'>>>);
+  return count;
+}
+
+/**
+ * ROUT-781: marks the `origin` of router memberships written before the field
+ * existed. POST /api/routers always put the creator first as admin, so a first
+ * admin member is 'creator'; every other member was assigned by hand.
+ * Idempotent: members that already have an origin are untouched. Returns the
+ * number of routers rewritten.
+ */
+export async function migrateMemberOrigin(): Promise<number> {
+  const routers = await readConfig('routers');
+  let count = 0;
+  const updated = routers.map((r) => {
+    if (!r.members?.some((m) => !m.origin)) return r;
+    count++;
+    return { ...r, members: r.members.map((m, i) => m.origin ? m : { ...m, origin: (i === 0 && m.role === 'admin' ? 'creator' : 'assigned') as 'creator' | 'assigned' }) };
+  });
+  if (count > 0) await writeConfig('routers', updated);
   return count;
 }
 
@@ -416,6 +433,7 @@ export async function migrateUsageToNdjson(): Promise<number> {
   await rename(tmpPath, CONFIG_PATHS.usage);
   // Safety net: retire the old file, never delete it outright.
   await rename(CONFIG_PATHS.usageLegacyJson, `${CONFIG_PATHS.usageLegacyJson}.migrated`);
+  await chmod(`${CONFIG_PATHS.usageLegacyJson}.migrated`, 0o600).catch(() => {});
 
   return usageRecords.length;
 }

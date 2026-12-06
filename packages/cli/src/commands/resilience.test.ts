@@ -22,7 +22,7 @@ afterEach(() => vi.clearAllMocks());
 const sampleSnapshot = {
   entries: [
     {
-      key: { level: 'provider', id: 'openai' },
+      key: { level: 'connection', id: 'openai' },
       state: 'closed',
       failureCount: 0,
     },
@@ -67,7 +67,10 @@ describe('resilience command', () => {
       mockApi.mockResolvedValue(sampleSnapshot);
       await makeResilienceCommand().parseAsync(['status'], { from: 'user' });
       const output = (console.log as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]).join('\n');
-      expect(output).toContain('provider');
+      expect(output).toContain('connection');
+      expect(output).toContain('Last fault'); // ROUT-921: sentence case headers
+      expect(output).toContain('Cooldown until');
+      expect(output).toContain('Lockout until');
       expect(output).toContain('openai');
       expect(output).toContain('connection');
       expect(output).toContain('conn-1');
@@ -79,7 +82,7 @@ describe('resilience command', () => {
 
     it('uses the fallback color for an unrecognised state (no crash)', async () => {
       mockApi.mockResolvedValue({
-        entries: [{ key: { level: 'provider', id: 'openai' }, state: 'unknown', failureCount: 0 }],
+        entries: [{ key: { level: 'connection', id: 'openai' }, state: 'unknown', failureCount: 0 }],
         generatedAt: 1_700_000_100_000,
       });
       await makeResilienceCommand().parseAsync(['status'], { from: 'user' });
@@ -121,16 +124,16 @@ describe('resilience command', () => {
 
     it('with --level and --id resets a single key', async () => {
       mockApi.mockResolvedValue({ ok: true });
-      await makeResilienceCommand().parseAsync(['reset', '--level', 'provider', '--id', 'openai'], { from: 'user' });
-      expect(mockApi).toHaveBeenCalledWith('POST', '/api/resilience/reset', { level: 'provider', id: 'openai' });
-      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Reset resilience state for provider "openai".'));
+      await makeResilienceCommand().parseAsync(['reset', '--level', 'connection', '--id', 'openai'], { from: 'user' });
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/resilience/reset', { level: 'connection', id: 'openai' });
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Reset resilience state for connection "openai".'));
     });
 
     it('surfaces a 400 ApiError (partial level/id) to stderr and exits 1', async () => {
       mockApi.mockRejectedValue(new ApiError(400, 'level and id must both be provided or both omitted'));
       const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
-      await makeResilienceCommand().parseAsync(['reset', '--level', 'provider'], { from: 'user' });
-      expect(mockApi).toHaveBeenCalledWith('POST', '/api/resilience/reset', { level: 'provider' });
+      await makeResilienceCommand().parseAsync(['reset', '--level', 'connection'], { from: 'user' });
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/resilience/reset', { level: 'connection' });
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('API error 400'));
       expect(exit).toHaveBeenCalledWith(1);
     });

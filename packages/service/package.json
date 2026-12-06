@@ -1,6 +1,6 @@
 {
   "name": "@routerly/service",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -26,6 +26,7 @@
     "bcrypt": "^6.0.0",
     "fastify": "^5.8.4",
     "fastify-plugin": "^5.1.0",
+    "ldapts": "^8.2.0",
     "nodemailer": "^9.0.1",
     "openai": "^4.89.0",
     "pino-pretty": "^13.1.3",

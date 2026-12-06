@@ -5,6 +5,17 @@ interface RoutingModelSource {
   routingModelId?: string | undefined;
   fallbackRoutingModelIds?: string[] | undefined;
   policies?: RoutingPolicy[] | undefined;
+  guardrails?: { rules?: { config?: unknown }[] | undefined } | undefined;
+}
+
+/** Judge/embedding model ids of guardrail rules (topic, moderation, semantic): also non pass-through calls. */
+function guardrailModelRefs(src: RoutingModelSource): string[] {
+  const ids: unknown[] = [];
+  for (const r of src.guardrails?.rules ?? []) {
+    const c = (r.config ?? {}) as { modelId?: unknown; embeddingModelId?: unknown; fallbackModelIds?: unknown };
+    ids.push(c.modelId, c.embeddingModelId, ...(Array.isArray(c.fallbackModelIds) ? c.fallbackModelIds : []));
+  }
+  return ids.filter((id): id is string => typeof id === 'string' && id !== '');
 }
 
 /** Every model id used to *score* candidates: router-level fields and `llm` policy config. */
@@ -24,11 +35,17 @@ export function routingModelRefs(src: RoutingModelSource): string[] {
  * 400 message, or `null` when valid.
  */
 export async function validateRoutingModels(next: RoutingModelSource, previous?: RoutingModelSource): Promise<string | null> {
-  const already = new Set(previous ? routingModelRefs(previous) : []);
-  const added = routingModelRefs(next).filter(id => !already.has(id));
+  const before = (src?: RoutingModelSource) => (src ? new Set([...routingModelRefs(src), ...guardrailModelRefs(src)]) : new Set<string>());
+  const already = before(previous);
+  const routing = routingModelRefs(next).filter(id => !already.has(id));
+  const guard = guardrailModelRefs(next).filter(id => !already.has(id));
+  const added = [...new Set([...routing, ...guard])];
   if (added.length === 0) return null;
-  const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
-  const unknown = added.filter(id => !known.has(id));
-  if (unknown.length === 0) return null;
-  return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
+  const byId = new Map((await listEffectiveModelsIncludingDisabled()).map(m => [m.id, m]));
+  const unknown = routing.filter(id => !byId.has(id));
+  if (unknown.length > 0) return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
+  const unknownGuard = [...new Set(guard.filter(id => !byId.has(id)))];
+  if (unknownGuard.length > 0) return `Guardrail model${unknownGuard.length > 1 ? 's' : ''} not in the model registry: ${unknownGuard.join(', ')}`;
+  // anthropic-oauth models are allowed: the adapter sends the Claude Code identity Anthropic requires (ROUT-936).
+  return null;
 }

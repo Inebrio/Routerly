@@ -184,7 +184,7 @@ export function NotificationChannelListPage() {
             ? t('settings.notifications.list.filteredLabel', { shown: filtered.length, count: channels.length })
             : t('settings.notifications.list.countLabel', { count: channels.length })}
         </span>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="toolbar-actions">
           {/* Provider filter */}
           {providerOptions.length > 1 && (
             <SearchableSelect

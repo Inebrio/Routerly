@@ -2,21 +2,26 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { filterAvailable } from './filter.js';
 import { InMemoryResilienceStore } from './store.js';
 import type { CandidateModel } from '../routing/policies/types.js';
-import type { ModelConfig, ResilienceKey, ResilienceStore } from '@routerly/shared';
+import type { ModelConfig, ResilienceKey } from '@routerly/shared';
 
-function makeModel(id: string, provider: ModelConfig['provider'] = 'openai'): ModelConfig {
+function makeModel(id: string, provider: ModelConfig['provider'] = 'openai', connectionId?: string): ModelConfig {
   return {
     id,
     name: id,
     provider,
+    ...(connectionId ? { connectionId } : {}),
     endpoint: `https://api.${provider}.com/v1`,
     cost: { inputPerMillion: 1, outputPerMillion: 3 },
-  };
+  } as ModelConfig;
 }
 
-function candidate(id: string, provider: ModelConfig['provider'] = 'openai'): CandidateModel {
-  return { model: makeModel(id, provider) };
+function candidate(id: string, provider: ModelConfig['provider'] = 'openai', connectionId?: string): CandidateModel {
+  return { model: makeModel(id, provider, connectionId) };
 }
+
+const openConnection = (store: InMemoryResilienceStore, id: string): void => {
+  for (let i = 0; i < 5; i++) store.record({ level: 'connection', id }, { category: 'server' });
+};
 
 describe('filterAvailable', () => {
   beforeEach(() => {
@@ -37,153 +42,86 @@ describe('filterAvailable', () => {
     expect(result.excluded).toEqual([]);
   });
 
-  it('excludes a candidate whose provider circuit is open', () => {
+  it('demotes (keeps, marked resilienceDemoted) a candidate whose connection breaker is open', () => {
     const store = new InMemoryResilienceStore();
-    for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' });
+    openConnection(store, 'openai');
+    const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
-    const a = candidate('m1', 'openai');
-    const b = candidate('m2', 'anthropic');
-    const result = filterAvailable([a, b], store);
-
-    expect(result.available).toEqual([b]);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'provider', until: expect.any(Number) }]);
+    expect(result.excluded).toEqual([]);
+    expect(result.available.map(c => [c.model.id, c.resilienceDemoted === true])).toEqual([
+      ['m1', true],
+      ['m2', false],
+    ]);
   });
 
-  it('excludes a candidate whose model is locked out', () => {
+  it('excludes a candidate blocked by a connection cooldown until it expires', () => {
     const store = new InMemoryResilienceStore();
-    store.record({ level: 'model', id: 'locked-model' }, { category: 'content-safety' });
+    store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit', retryAfterMs: 10_000 });
+    const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
-    const a = candidate('locked-model');
-    const b = candidate('fine-model');
-    const result = filterAvailable([a, b], store);
-
-    expect(result.available).toEqual([b]);
-    expect(result.excluded).toEqual([{ modelId: 'locked-model', level: 'model', until: expect.any(Number) }]);
+    expect(result.available.map(c => c.model.id)).toEqual(['m2']);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number) }]);
   });
 
-  it('excludes a candidate whose connection is cooling down', () => {
+  it('excludes a candidate blocked by a model lockout (404)', () => {
     const store = new InMemoryResilienceStore();
-    store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit', retryAfterMs: 30_000 });
+    store.record({ level: 'model', id: 'm1' }, { category: 'model-not-found' });
+    const result = filterAvailable([candidate('m1'), candidate('m2')], store);
 
-    const a = candidate('m1', 'openai');
-    const b = candidate('m2', 'anthropic');
-    const result = filterAvailable([a, b], store);
-
-    expect(result.available).toEqual([b]);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', until: expect.any(Number) }]);
+    expect(result.available.map(c => c.model.id)).toEqual(['m2']);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'model', reason: 'lockout', until: expect.any(Number) }]);
   });
 
-  it('grants the single half-open probe to only the first candidate sharing a recovered provider key', () => {
+  it('does not demote a candidate whose connection has both an open breaker and a cooldown: cooldown wins and no probe is spent', () => {
     const store = new InMemoryResilienceStore();
-    for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' });
-    vi.advanceTimersByTime(60_000); // provider circuit eligible for half-open probe
-
-    const a = candidate('m1', 'openai');
-    const b = candidate('m2', 'openai');
-    const result = filterAvailable([a, b], store);
-
-    // First candidate consumes the single atomic probe; the second finds the breaker half-open
-    // with the probe already in flight and is excluded.
-    expect(result.available).toEqual([a]);
-    expect(result.excluded).toEqual([{ modelId: 'm2', level: 'provider', until: expect.any(Number) }]);
-  });
-
-  it('does not spend the half-open probe when another key still blocks the same candidate', () => {
-    // Regression: provider circuit is open+eligible (probeable), but the SAME candidate's
-    // connection key is in cooldown (unavailable, not probeable). The old code short-circuited on
-    // the provider key, called tryProbe, flipped it to half-open, then excluded the candidate for
-    // the cooldown anyway — wedging the provider breaker half-open with no dispatch to close it.
-    const store = new InMemoryResilienceStore();
-    for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' });
+    openConnection(store, 'openai');
     store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit', retryAfterMs: 120_000 });
-    vi.advanceTimersByTime(60_000); // provider circuit now eligible; connection still cooling down
-
-    const providerKey: ResilienceKey = { level: 'provider', id: 'openai' };
+    vi.advanceTimersByTime(60_000); // breaker eligible for a probe; cooldown still active
     const probeSpy = vi.spyOn(store, 'tryProbe');
 
-    const a = candidate('m1', 'openai');
-    const b = candidate('m2', 'anthropic');
-    const result = filterAvailable([a, b], store);
+    const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
-    // Candidate excluded this round, and the provider probe was NOT consumed.
-    expect(result.available).toEqual([b]);
-    expect(result.excluded.some(e => e.modelId === 'm1')).toBe(true);
-    expect(probeSpy).not.toHaveBeenCalledWith(providerKey);
-    // Provider entry is still 'open' (not wedged half-open) and remains probeable on a later call.
-    const providerEntry = store.snapshot().entries.find(e => e.key.level === 'provider' && e.key.id === 'openai');
-    expect(providerEntry?.state).toBe('open');
-    expect(store.isAvailable(providerKey)).toBe(false);
-    expect(store.tryProbe(providerKey)).toBe(true); // still grantable — probe was never burned
+    expect(result.available.map(c => c.model.id)).toEqual(['m2']);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number) }]);
+    expect(probeSpy).not.toHaveBeenCalled();
   });
 
-  it('consumes the probe and returns the candidate when an open provider key is the only blocker', () => {
+  it('grants the single half-open probe: the first breaker-blocked candidate of a recovered connection is a normal candidate', () => {
     const store = new InMemoryResilienceStore();
-    for (let i = 0; i < 5; i++) store.record({ level: 'provider', id: 'openai' }, { category: 'server' });
-    vi.advanceTimersByTime(60_000); // eligible for half-open probe
+    openConnection(store, 'openai');
+    vi.advanceTimersByTime(60_000);
+    const key: ResilienceKey = { level: 'connection', id: 'openai' };
 
-    const result = filterAvailable([candidate('m1', 'openai')], store);
+    const first = filterAvailable([candidate('m1')], store);
+    expect(first.available).toEqual([expect.objectContaining({ model: expect.objectContaining({ id: 'm1' }) })]);
+    expect(first.available[0]!.resilienceDemoted).toBeUndefined();
 
-    expect(result.available).toEqual([candidate('m1', 'openai')]);
-    expect(result.excluded).toEqual([]);
-    // Probe consumed: breaker is now half-open with the probe in flight.
-    const providerEntry = store.snapshot().entries.find(e => e.key.level === 'provider' && e.key.id === 'openai');
-    expect(providerEntry?.state).toBe('half-open');
+    // Probe already out: the next candidate on the same connection is demoted, not excluded.
+    const second = filterAvailable([candidate('m2')], store);
+    expect(second.available[0]!.resilienceDemoted).toBe(true);
+    expect(store.tryProbe(key)).toBe(false);
   });
 
-  it('never calls tryProbe on a key that is already available', () => {
+  it('falls back to the excluded candidate closest to recovery when nothing is passable', () => {
     const store = new InMemoryResilienceStore();
-    const spy = vi.spyOn(store, 'tryProbe');
+    store.record({ level: 'connection', id: 'openai' }, { category: 'quota', retryAfterMs: 5_000 });
+    store.record({ level: 'connection', id: 'anthropic' }, { category: 'quota', retryAfterMs: 60_000 });
 
-    filterAvailable([candidate('m1')], store);
+    const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(result.available.map(c => c.model.id)).toEqual(['m1']);
+    expect(result.excluded.map(e => e.modelId).sort()).toEqual(['m1', 'm2']);
   });
 
-  it('falls back to the single nearest-to-recover candidate when every candidate is excluded', () => {
+  it('keeps two models of the same connection together: both demoted when the connection breaker is open', () => {
     const store = new InMemoryResilienceStore();
-    // Connection cooldown recovers sooner than the model lockout.
-    store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit', retryAfterMs: 10_000 });
-    store.record({ level: 'model', id: 'model-b' }, { category: 'content-safety' }); // 5 min lockout
+    openConnection(store, 'c1');
+    const result = filterAvailable([candidate('m1', 'openai', 'c1'), candidate('m2', 'openai', 'c1'), candidate('m3', 'openai', 'c2')], store);
 
-    const a: CandidateModel = { model: makeModel('model-a', 'openai') };
-    const b: CandidateModel = { model: makeModel('model-b', 'anthropic') };
-    const result = filterAvailable([a, b], store);
-
-    expect(result.available).toEqual([a]); // never empty
-    expect(result.excluded).toHaveLength(2);
-    expect(result.excluded.map(e => e.modelId).sort()).toEqual(['model-a', 'model-b']);
-  });
-
-  it('tie-breaks the fallback alphabetically by model.id when recovery timestamps are equal', () => {
-    const store = new InMemoryResilienceStore();
-    store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit', retryAfterMs: 10_000 });
-    store.record({ level: 'connection', id: 'anthropic' }, { category: 'rate-limit', retryAfterMs: 10_000 });
-
-    const zeta: CandidateModel = { model: makeModel('model-z', 'openai') };
-    const alpha: CandidateModel = { model: makeModel('model-a', 'anthropic') };
-    const result = filterAvailable([zeta, alpha], store);
-
-    expect(result.available).toEqual([alpha]);
-  });
-
-  it('tie-breaks by model.id when an excluded candidate has no recorded timestamp at all (defensive)', () => {
-    // A minimal fake store that reports every key as unavailable/unprobeable with no
-    // snapshot entries — exercises the defensive fallback the brief calls out, since the
-    // real InMemoryResilienceStore always sets openedAt alongside 'open'.
-    const fakeStore: ResilienceStore = {
-      record: () => {},
-      recordSuccess: () => {},
-      snapshot: () => ({ entries: [], generatedAt: Date.now() }),
-      isAvailable: (_key: ResilienceKey) => false,
-      tryProbe: (_key: ResilienceKey) => false,
-      reset: () => {},
-    };
-
-    const zeta: CandidateModel = { model: makeModel('model-z') };
-    const alpha: CandidateModel = { model: makeModel('model-a') };
-    const result = filterAvailable([zeta, alpha], fakeStore);
-
-    expect(result.available).toEqual([alpha]);
-    expect(result.excluded.every(e => e.until === undefined)).toBe(true);
+    expect(result.available.map(c => [c.model.id, c.resilienceDemoted === true])).toEqual([
+      ['m1', true],
+      ['m2', true],
+      ['m3', false],
+    ]);
   });
 });

@@ -1,10 +1,20 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
+// Unstable release docs: written by scripts/docs-prerelease.mjs at build time
+// (absent when the newest tag is not ahead of the last stable cut). The
+// stable version stays first in versions.json, so it remains the default.
+const prereleasePath = path.join(__dirname, 'prerelease.json');
+const prerelease: {version: string} | null = fs.existsSync(prereleasePath)
+  ? JSON.parse(fs.readFileSync(prereleasePath, 'utf-8'))
+  : null;
+
 const config: Config = {
   title: 'Routerly',
-  tagline: 'One gateway. Any AI model. Total control.',
+  tagline: 'Self-hosted LLM gateway. You decide what "best model" means.',
   favicon: 'img/favicon.svg',
 
   future: {
@@ -18,7 +28,7 @@ const config: Config = {
   projectName: 'Routerly',
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  onBrokenAnchors: 'throw',
 
   headTags: [
     {
@@ -31,6 +41,12 @@ const config: Config = {
     },
   ],
 
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    },
+  },
+
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
@@ -42,6 +58,17 @@ const config: Config = {
       {
         docs: {
           path: '../docs',
+          // uat (catalogo UAT, non versionato), analysis e analisi (analisi interne) non sono pubblicati e contengono < e { che MDX leggerebbe come JSX.
+          // exclude sostituisce i default di Docusaurus, quindi li ripetiamo.
+          exclude: [
+            '**/_*.{js,jsx,ts,tsx,md,mdx}',
+            '**/_*/**',
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/__tests__/**',
+            'uat/**',
+            'analysis/**',
+            'analisi/**',
+          ],
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/Inebrio/Routerly/edit/main/',
@@ -50,6 +77,13 @@ const config: Config = {
               label: 'next',
               badge: true,
             },
+            ...(prerelease && {
+              [prerelease.version]: {
+                label: `${prerelease.version} (unstable)`,
+                banner: 'unreleased',
+                badge: true,
+              },
+            }),
           },
         },
         blog: false,

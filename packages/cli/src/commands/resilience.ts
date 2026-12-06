@@ -18,7 +18,7 @@ export function makeResilienceCommand(): Command {
   const cmd = new Command('resilience').description('View and manage circuit-breaker resilience state');
 
   cmd.command('status')
-    .description('Show current resilience (circuit-breaker) state per provider, connection, and model')
+    .description('Show current resilience (circuit-breaker) state per connection and model')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -40,7 +40,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Level', 'ID', 'State', 'Last Fault', 'Failures', 'Opened At', 'Cooldown Until', 'Lockout Until']
+          head: ['Level', 'ID', 'State', 'Last fault', 'Failures', 'Opened at', 'Cooldown until', 'Lockout until']
             .map(h => chalk.cyan(h)),
         });
         for (const e of snapshot.entries) {
@@ -67,12 +67,12 @@ Examples:
 
   cmd.command('reset')
     .description('Reset resilience state (circuit breaker) for a specific key, or all state if omitted')
-    .option('--level <level>', 'Resilience level: provider, connection, or model (requires --id)')
+    .option('--level <level>', 'Resilience level: connection or model (requires --id)')
     .option('--id <id>', 'ID within the given level (requires --level)')
     .addHelpText('after', `
 Examples:
   routerly resilience reset
-  routerly resilience reset --level provider --id openai
+  routerly resilience reset --level connection --id openai
   routerly resilience reset --level model --id gpt-4
 `)
     .action(async (opts: { level?: string; id?: string }) => {

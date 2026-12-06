@@ -40,13 +40,13 @@ volumes:
 ## What it does
 
 - **Routers, orchestrators and passthrough**: a router scores models, an orchestrator forwards to a priority-ordered list of routers, a passthrough forwards the client's own credential to OpenAI or Anthropic.
-- **11 routing policies** combined into one ranking, plus reusable routing profiles.
+- **15 routing policies** combined into one ranking, plus reusable routing profiles.
 - **Explainable decisions**: routing trace per request, Playground with cost breakdown, per-call usage records.
 - **Budgets and cost tracking** with hard limits enforced before the provider is called.
 - **Guardrails and PII scrubbing** on requests, responses, or both.
 - **8 token optimizers**, off by default, enabled per router.
 - **Experiments**: A/B test whole routers with no client change.
-- **Roles and audit**: custom roles over 26 permissions, two-factor authentication, audit log.
+- **Roles and audit**: custom roles over 32 permissions, two-factor authentication, audit log.
 - **Notifications**: in-app, email and webhooks (generic, Slack, Teams, PagerDuty, Discord).
 - **MCP server** to inspect and adjust Routerly from MCP clients.
 - **No database, no Redis**: configuration lives in JSON files under `/data`.

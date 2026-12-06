@@ -1,10 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BlockedModelNotice } from './BlockedModelNotice';
+import type { BlockedReason } from '../utils/models';
 
 export interface Option {
   value: string;
   label: string;
+  /** Selected value that receives no traffic (ROUT-898): warned about, never offered. */
+  blocked?: BlockedReason;
 }
 
 interface MultiSelectProps {
@@ -13,9 +17,16 @@ interface MultiSelectProps {
   onChange: (value: string[]) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** Accessible name of the control. */
+  ariaLabel?: string;
+  /** Wiring from FormField: forwarded to the control. */
+  id?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string | undefined;
+  'aria-invalid'?: boolean | undefined;
 }
 
-export function MultiSelect({ options, value, onChange, placeholder, disabled }: MultiSelectProps) {
+export function MultiSelect({ options, value, onChange, placeholder, disabled, ariaLabel, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid }: MultiSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,8 +41,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const selectedOptions = value.map(v => options.find(o => o.value === v) || { value: v, label: v });
-  const unselectedOptions = options.filter(o => !value.includes(o.value));
+  const selectedOptions: Option[] = value.map(v => options.find(o => o.value === v) || { value: v, label: v });
+  const unselectedOptions = options.filter(o => !o.blocked && !value.includes(o.value));
 
   const toggleOption = (val: string) => {
     if (disabled) return;
@@ -40,7 +51,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
   };
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
+    <div ref={containerRef} style={{ width: '100%' }}>
+    <div style={{ position: 'relative' }}>
       <div
         className={`form-input ${disabled ? 'disabled' : ''}`}
         style={{
@@ -54,7 +66,22 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
           paddingRight: 32,
           position: 'relative'
         }}
+        role="button"
+        id={id}
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
         onClick={() => !disabled && setOpen(!open)}
+        onKeyDown={e => {
+          if (disabled || e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); }
+          else if (e.key === 'Escape') setOpen(false);
+        }}
       >
         {selectedOptions.length === 0 && <span style={{ color: 'var(--text-secondary)' }}>{placeholder ?? t('common.select')}</span>}
         {selectedOptions.map(opt => (
@@ -70,10 +97,14 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
               padding: '2px 8px',
               fontSize: '0.85rem',
             }}
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-label={`${t('common.remove')} ${opt.label}`}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleOption(opt.value); } }}
             onClick={(e) => { e.stopPropagation(); toggleOption(opt.value); }}
           >
             {opt.label}
-            <X size={14} style={{ cursor: 'pointer', opacity: 0.7 }} />
+            <X size={14} aria-hidden style={{ cursor: 'pointer', opacity: 0.7 }} />
           </div>
         ))}
         <ChevronDown size={18} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -90,13 +121,17 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
           overflowY: 'auto',
           zIndex: 1000,
           boxShadow: '0 4px 12px rgba(0,0,0,0.4)'
-        }}>
+        }} role="listbox" aria-multiselectable="true">
           {unselectedOptions.length === 0 ? (
             <div style={{ padding: '8px 12px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>{t('common.noRemainingOptions')}</div>
           ) : (
             unselectedOptions.map(opt => (
               <div
                 key={opt.value}
+                role="option"
+                aria-selected={false}
+                tabIndex={0}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOption(opt.value); } else if (e.key === 'Escape') setOpen(false); }}
                 style={{ padding: '10px 12px', cursor: 'pointer', fontSize: '0.85rem', borderBottom: '1px solid var(--border)' }}
                 onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-surface)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
@@ -108,6 +143,8 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled }:
           )}
         </div>
       )}
+    </div>
+      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} />)}
     </div>
   );
 }

@@ -23,15 +23,12 @@ import { shareScore } from './scoring.js';
 export const fairnessPolicy: PolicyFn = async ({ candidates, config, routerId }) => {
   const windowMinutes: number = config?.windowMinutes ?? 60;
 
-  const records = await readUsageRecords();
   const now      = Date.now();
   const windowMs = windowMinutes * 60 * 1000;
-  const since    = new Date(now - windowMs);
 
   // Solo le chiamate con esito positivo contribuiscono al conteggio
-  const recent = records.filter(
-    r => new Date(r.timestamp) >= since && r.outcome === 'success'
-         && (routerId === undefined || r.routerId === routerId),
+  const recent = (await readUsageRecords({ sinceMs: now - windowMs })).filter(
+    r => r.outcome === 'success' && (routerId === undefined || r.routerId === routerId),
   );
 
   // ── Conta chiamate per candidato ─────────────────────────────────────────

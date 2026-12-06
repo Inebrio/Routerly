@@ -6,6 +6,14 @@
 
 import type { CallSettings } from '@routerly/shared';
 
+/** A compat decision taken for one call, reported to the call trace (ROUT-1057). */
+export interface CompatEvent {
+  kind: 'thinking-disabled';
+  /** `missing_reasoning`: a tool-call turn had no reasoning; `upstream_400_retry`: the provider refused it and the call was retried. */
+  reason: 'missing_reasoning' | 'upstream_400_retry';
+  modelId: string;
+}
+
 /** Per-call options an adapter may honour. Adapters that ignore them stay valid. */
 export interface CallOptions {
   /** Client request headers to forward to the provider (already filtered). */
@@ -17,6 +25,12 @@ export interface CallOptions {
    * verbosity in its own wire form; the output token cap arrives as the request's `max_tokens`.
    */
   callSettings?: CallSettings;
+  /** Aborted when the caller no longer wants the answer (client gone); adapters cancel the upstream request. */
+  signal?: AbortSignal;
+  /** Receives the compat decisions of this call (set by the caller, emitted by withCompat). */
+  onCompat?: (event: CompatEvent) => void;
+  /** Written by withCompat when the reasoning mode was turned off for this call: no effort is written back. */
+  thinkingDisabled?: boolean;
 }
 
 /**
@@ -65,4 +79,19 @@ export function forwardableResponseHeaders(headers: Headers | Record<string, str
  */
 export function developerAsSystem<T extends { role: string }>(messages: T[]): T[] {
   return messages.map((m) => (m.role === 'developer' ? { ...m, role: 'system' } : m));
+}
+
+/**
+ * Error carrying the SDK-style `status`/`headers`/`error` shape so the resilience
+ * classifier sees the real HTTP status and retry-after instead of a generic fault.
+ */
+export async function upstreamError(response: Response, provider: string): Promise<Error> {
+  const text = await response.text().catch(() => '');
+  let body: unknown;
+  try { body = JSON.parse(text); } catch { /* non-JSON body */ }
+  return Object.assign(new Error(`${provider} returned ${response.status}: ${text}`), {
+    status: response.status,
+    headers: Object.fromEntries(response.headers),
+    ...(body !== undefined ? { error: body } : {}),
+  });
 }

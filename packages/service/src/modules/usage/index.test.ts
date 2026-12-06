@@ -3,7 +3,8 @@ import { ServiceContainer, EventBus, ProcessorRegistry } from '../../core/index.
 import { USAGE_TRACKER, CONFIG_STORE, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 
-const { mockReadConfig, mockApplyRetention, mockApplyActivityRetention } = vi.hoisted(() => ({
+const { mockReadConfig, mockApplyRetention, mockApplyActivityRetention, mockStrip } = vi.hoisted(() => ({
+  mockStrip: vi.fn(async () => 0),
   mockReadConfig: vi.fn(),
   mockApplyRetention: vi.fn(),
   mockApplyActivityRetention: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock('../config/loader.js', () => ({
 }))
 vi.mock('../config/usageNdjson.js', () => ({
   applyUsageRetention: mockApplyRetention,
+  stripStoredTraceContent: mockStrip,
 }))
 
 vi.mock('./activity.js', () => ({ applyActivityRetention: mockApplyActivityRetention }))
@@ -49,6 +51,27 @@ describe('usage module', () => {
     expect(pipeline.orderedFor('finalize').map((p) => p.id)).toEqual(['usage.finalize'])
   })
 
+  it('sweep strips captured text older than the configured hours (default 24h) (ROUT-439)', async () => {
+    vi.useFakeTimers()
+    try {
+      mockReadConfig.mockResolvedValue({ traceContentRetentionHours: 2 })
+      await usageModule.start!({} as never)
+      const select = (mockStrip.mock.calls[0] as unknown as [(r: { timestamp: string }) => boolean])[0]
+      const ago = (h: number) => ({ timestamp: new Date(Date.now() - h * 3_600_000).toISOString() })
+      expect(select(ago(3))).toBe(true)
+      expect(select(ago(1))).toBe(false)
+      mockStrip.mockClear()
+      mockReadConfig.mockResolvedValue({})
+      await usageModule.start!({} as never)
+      const dflt = (mockStrip.mock.calls[0] as unknown as [(r: { timestamp: string }) => boolean])[0]
+      expect(dflt(ago(23))).toBe(false)
+      expect(dflt(ago(25))).toBe(true)
+      await usageModule.stop!()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   // RTR-06: retention sweep lifecycle — mirrors observability/index.test.ts's
   // "runs the metric push for as long as the module does" pattern.
   describe('retention sweep lifecycle', () => {
@@ -57,7 +80,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
         expect(mockApplyRetention).toHaveBeenCalledWith({ maxAgeDays: 30 })
 
         await vi.advanceTimersByTimeAsync(60_000)
@@ -73,7 +96,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
 
         await usageModule.stop!()
         await vi.advanceTimersByTimeAsync(180_000)
@@ -89,8 +112,25 @@ describe('usage module', () => {
       mockApplyRetention.mockRejectedValueOnce(new Error('usage sweep failed'))
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy)
+        await vi.waitFor(() => expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy))
       } finally {
+        await usageModule.stop!()
+      }
+    })
+
+    it('logs a failing sweep instead of swallowing it, and start() does not wait for the sweep (ROUT-1005)', async () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
+      mockApplyRetention.mockRejectedValueOnce(new Error('usage boom'))
+      mockApplyActivityRetention.mockRejectedValueOnce(new Error('activity boom'))
+      let release!: () => void
+      mockApplyRetention.mockReturnValueOnce(new Promise<number>((r) => { release = () => r(0) }))
+      try {
+        await usageModule.start!({} as never) // resolves while the sweep is still pending
+        release()
+        await vi.waitFor(() => expect(err).toHaveBeenCalled())
+      } finally {
+        err.mockRestore()
         await usageModule.stop!()
       }
     })
@@ -99,6 +139,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({})
       try {
         await usageModule.start!({} as never)
+        await new Promise((r) => setTimeout(r, 10))
         expect(mockApplyRetention).not.toHaveBeenCalled()
       } finally {
         await usageModule.stop!()

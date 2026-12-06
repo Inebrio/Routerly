@@ -5,69 +5,85 @@ sidebar_position: 3
 
 # Dashboard: Models
 
-The Models page lets you register, edit, clone, and remove LLM models. All models registered here become available for use in router routing configurations.
+The Models page is the cross-provider view for **selecting and changing several models together**, whichever provider they belong to (enable or disable many at once, filter by provider, connection and status, compare prices and health). It does not hold per-model actions: you add, edit, clone, test, verify and delete a single model from its provider page (**Providers**, then the connection). Both views list the same models, so there is one place for each action. All models registered become available in router routing configurations.
 
-Health status is shown inline in the same table as configuration -- no separate tab is needed.
+Open **Providers** in the sidebar and pick the **Models** tab, or navigate to `/dashboard/models` (there is no separate Models entry in the sidebar).
+
+Health status is shown inline in the same table as configuration. The **Health** tab (`/dashboard/models?tab=health`) adds the per-model health detail and the resilience reset.
 
 ---
 
-## Model List
+## Model list
 
 ![Models page with provider filter, search, and merged config + health columns](../assets/screenshot-models.png)
 
-### Filtering and Search
+### Filtering and search
 
 - **Provider filter** -- dropdown to show models for a single provider (OpenAI, Anthropic, Ollama, etc.) or all providers.
+- **Status filter** -- Enabled, Disabled, New, Unavailable, Connection disabled, Orphan. Each model has one state, the same shown by its badge and by `routerly model list --status`. **Connection disabled** means the model itself is on but its connection is off, so it receives no traffic; **Enabled** lists only models that can receive traffic. Saving a router, profile or experiment that adds a model in any other state is refused with a message naming the model and the state.
+- **Type filter** -- chat, embedding, realtime, audio, image... (only the types present).
 - **Search** -- text search by model ID, filtered live as you type.
 
-Results are paginated at 20 models per page.
+Results are paginated at 20 models per page with the shared pager. The same table (ROUT-862) is used on the provider page, where it also lists what the provider offers and you did not add.
 
-### Model List Columns
+### Model list columns
 
 | Column | Description |
 |--------|-------------|
 | **ID** | Provider model identifier |
+| **Type** | What the model is for (chat, embedding, realtime, audio, image...). Types a router cannot use are marked |
 | **Provider** | Provider badge |
 | **Endpoint** | Base URL used for this model |
 | **Input $/1M** | Input token price in USD |
 | **Output $/1M** | Output token price in USD |
 | **Cache $/1M** | Cache read price (if applicable) |
-| **Context Size** | Maximum context window tokens |
+| **Context size** | Maximum context window tokens |
 | **Status** | `Healthy`, `Unavailable` -- based on recent error rate. Shows a neutral badge when no traffic has been recorded yet |
-| **Error Rate (5M)** | Percentage of failed requests in the last 5 minutes |
-| **P95 Latency (5M)** | 95th-percentile response time in the last 5 minutes |
+| **Error rate (5m)** | Percentage of failed requests in the last 5 minutes |
+| **Tool error rate (5m)** | Percentage of failed requests that carried tools in the last 5 minutes, with the same status colour as the error rate. A dash when the model had no request with tools in that window (no data, not 0%) |
+| **P95 latency (5M)** | 95th-percentile response time in the last 5 minutes |
 | **Requests (1H)** | Total requests in the last hour |
-| **Last Success** | Time of the most recent successful request |
+| **Last success** | Time of the most recent successful request |
 | **Cooldown** | Remaining cooldown if the model triggered rate-limiting |
 
 Health columns show a dash when no data is available for the window. The health data refreshes automatically every 30 seconds (visible in the subtitle bar).
 
-With `models:write`, clicking a row on the Models tab opens that model's edit form, the same page the pencil icon opens; without the permission the row is inert. Rows on the Health tab are not clickable: their only action is the per-row resilience reset button.
+Rows are not clickable; the model id is a link to the model's own page. Each row has visible buttons: **Test**, and with `model:write` **Edit**, **Enable** / **Disable**, **Verify**, **Clone** and **Remove** (orphan models only have **Remove**). Select rows for the bar of bulk actions: **Enable**, **Disable**, **Test**, **Verify** (asks to confirm, it consumes tokens) and **Remove** (asks to confirm with the count, the outcome is per model). Rows on the Health tab have only the per-row resilience reset button.
 
 Click any column header to sort.
 
 :::note Redirected from /dashboard/health
-The standalone Provider Health page has been merged into this page. `/dashboard/health` redirects to `/dashboard/models`.
+The standalone Provider Health page has been merged into this page. `/dashboard/health` redirects to the **Health** tab of this page, `/dashboard/models?tab=health`.
 :::
 
-### Adding a Model
+### Adding a model
 
-1. Click **+ Add Model**
+1. On the provider page (**Providers**, then the connection), click **+ Add model**
 2. Fill in the form:
    - **Model ID** -- the identifier sent to the provider (e.g. `gpt-5-mini`)
    - **Provider** -- select from the dropdown
    - **Connection details** -- choose **Preconfigured** or **Custom**; see [Preconfigured vs Custom Connection](#preconfigured-vs-custom-connection) below
-   - **Context Window** -- pre-filled for known models
+   - **Context window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
-   - **Pricing Tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- check all that apply
+   - **Pricing tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
+   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. When a value comes from the catalog (not overridden), a line under the selector shows its source: the host name of the official page, as a link that opens in a new tab, or *Source not declared* when the catalog gives none. Only http(s) pages are shown; the line disappears once you override the capabilities. Decision is shown read-only, as an information notice that also says request and response text goes to the provider (pricing fields are optional for such a provider, since its price may not be published)
+
+     ![Edit model, Capabilities: tools and vision show their catalog source as a link to platform.openai.com; json shows Source not declared](../assets/screenshot-model-capability-source.png)
 
 3. Click **Save**
 
-### Preconfigured vs Custom Connection
+### Choosing the model of a custom connection
+
+For a `custom` connection the **Model** field is a text field: type the id the upstream expects (Routerly does not read the provider's model list). An OmniRoute connection offers the routing aliases of the catalog (`auto`, `auto/best-coding`...) as a list, with **Custom model** for any other id.
+
+### Price not tracked
+
+A model with no published price (the OmniRoute aliases) is saved with the **Price not tracked** switch on: it has no price fields, the table shows «Not tracked» (not `$0`), its calls are counted as "calls without a price" and cost limits do not count them (token and request limits do). A price of `0` means free. In the API this is `cost: null` on POST/PUT (and a missing `cost` in the response); in the CLI `routerly model add|edit --price-untracked`.
+
+### Preconfigured vs custom connection
 
 The model form's "Connection details" section is a **Preconfigured / Custom**
-toggle, not a fixed API Key + Base URL pair:
+toggle, not a fixed API key + Base URL pair:
 
 - **Preconfigured** -- pick an existing [connection](connections.md) from a
   dropdown, filtered to connections whose provider matches the model's
@@ -78,7 +94,7 @@ toggle, not a fixed API Key + Base URL pair:
   that carries an upstream provider name fills the model's **Provider
   (upstream provider name)** field with it, so the model ID prefix follows the
   connection.
-- **Custom** -- the classic inline **Base URL** and **API Key** fields (plus
+- **Custom** -- the classic inline **Base URL** and **API key** fields (plus
   the provider-specific fields for Azure/Bedrock/Vertex/web providers), typed
   directly into the model form. On save, Routerly creates or updates a
   dedicated, single-model connection with id `conn-for-<model-id>` from those
@@ -103,18 +119,18 @@ currently bound:
   than that model's own `conn-for-<model-id>`) -- defaults to
   **Preconfigured**, with that connection pre-selected.
 - Bound to its own dedicated `conn-for-<model-id>` connection -- defaults to
-  **Custom**, with the Base URL pre-filled and API Key left blank (never
+  **Custom**, with the Base URL pre-filled and API key left blank (never
   echoed back).
 
 :::tip Adding from the catalog
-Use the **Model Discovery** page (navigate to **Models**, then click **Discover**) to browse the built-in catalog. Clicking **Add** next to any entry opens the new-model form with the **Provider** and **Model ID** already filled in, and pre-populates pricing and context window from the catalog entry. You only need to supply the API key.
+Use the **Model discovery** page (open a provider page and click **Import from catalog**) to browse the built-in catalog. Clicking **Add** next to any entry opens the new-model form with the **Provider** and **Model ID** already filled in, and pre-populates pricing and context window from the catalog entry. You only need to supply the API key.
 :::
 
-![Add Model form opened from the catalog, with Provider and Model Preset pre-filled for gpt-4o and pricing auto-populated in the Pricing & Context section](../assets/screenshot-models-new-prefilled.png)
+![Add model form opened from the catalog, with Provider and Model preset pre-filled for gpt-4o and pricing auto-populated in the Pricing & context section](../assets/screenshot-models-new-prefilled.png)
 
-### Editing a Model
+### Editing a model
 
-Click the **Edit** (pencil) icon next to a model. All fields except the Model ID are editable.
+Open the model from its provider page (**Edit**). All fields except the Model ID are editable.
 
 The Connection details toggle opens on **Preconfigured** or **Custom**
 depending on the model's current binding -- see
@@ -124,7 +140,7 @@ it immediately and writes it to the model's dedicated `conn-for-<model-id>`
 connection. Leaving the API key field blank keeps the currently stored
 credentials unchanged.
 
-#### Catalog Tracking and Field Overrides
+#### Catalog tracking and field overrides
 
 Models linked to the catalog show status badges on editable fields:
 
@@ -138,19 +154,37 @@ Models linked to the catalog show status badges on editable fields:
 
 The override status is saved with the model; if you edit the same model again, your locks persist.
 
-### Cloning a Model
+### Privacy
 
-Click the **Clone** icon to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.
+The model form has the same **Privacy** section as the connection form, as an override. A property you leave on **Unknown** shows `Inherited from the connection: <value>` (or `Not declared on the connection (unknown)`); declaring a value overrides the connection for this model only. See [Concepts: Privacy](../concepts/privacy.md#where-claims-live). Without `model:write` the section is read-only.
 
-Change the **Model ID** and **API Key** as needed, then save.
+### Cloning a model
 
-### Disabling a Model
+Use **Clone** on the provider page to create a copy of a model entry. Useful when registering a fine-tuned variant that shares the same provider and pricing as a base model.
+
+Change the **Model ID** and **API key** as needed, then save.
+
+### Disabling a model
 
 Toggle the **Enabled** switch to `off` to temporarily remove a model from routing without deleting it. Disabled models are visible in the list but are excluded from all routing decisions.
 
-### Removing a Model
+### Models loaded from the catalog
 
-Click the **Delete** (trash) icon. You will be asked to confirm.
+A connection with **Catalog sync** on loads its provider's models from the Routerly catalog. New models arrive with the catalog prices and context window, **disabled** and marked **New**: nothing is routed to them until you enable it. The **Status** column shows one of:
+
+- **Enabled** / **Disabled** - routing on or off.
+- **New** - loaded from the catalog, not yet reviewed. Enabling or disabling the model clears the mark.
+- **Unavailable**, with the reason (removed / deprecated / not available at the provider / unusable type) next to the badge - the catalog dropped or deprecated the model, a **test** proved the provider does not serve it (404 naming the model; the row says "detected by a test") or that it is no chat model, or it is of a type no router can use (realtime, audio, image, responses-only). A model marked by a test is never proposed as New; a later successful test restores it. It is skipped by routing but stays in the routers that use it; hover the badge to see which routers. It returns to normal if the catalog lists it again or a test succeeds.
+
+Select rows with the checkboxes (or use **Enable all new**) to enable or disable several models at once. Filter by status with the Status filter. Prices and the context window show whether the value comes from the catalog or was set by you; a value you set is never overwritten by a sync, and **Reset to catalog** returns it to the catalog value. Limits are never set automatically.
+
+Both pages have the per-model **Enable/Disable** button and the bulk bar.
+
+Viewers without `model:write` see the statuses but not the controls.
+
+### Removing a model
+
+Use **Remove** on the provider page. You will be asked to confirm.
 
 :::warning
 Removing a model that is assigned to active router routing configurations will cause routing failures for those routers. Remove the model from all router routing configs before deleting it.
@@ -158,11 +192,13 @@ Removing a model that is assigned to active router routing configurations will c
 
 ---
 
-## Model Discovery
+## Model discovery
 
-Navigate to `/dashboard/models/discover` (or click **Discover** on the Models page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
+Navigate to `/dashboard/models/discover` (or click **Import from catalog** on a provider page) to browse the built-in model catalog. The catalog lists known models from supported providers with their context window and published pricing.
 
-![Model Discovery catalog showing provider filter and per-model Add buttons](../assets/screenshot-models-discover.png)
+The page needs the `model:read` permission; without it the page shows a no-permission message and does not load the catalog.
+
+![Model discovery catalog showing provider filter and per-model Add buttons](../assets/screenshot-models-discover.png)
 
 | Column | Description |
 |--------|-------------|
@@ -184,6 +220,8 @@ Click any column header to sort ascending; click again to reverse. All five colu
 
 Click **Reset filters** to clear all filters at once.
 
-The catalog does not show a cache price or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
+Opened from a connection (**Import from the catalog** on the Providers page) the page works in *import mode*: it shows only that connection's provider, with checkboxes for a multi-select import and **Already imported** for what the connection has. See [Connections › Import from the catalog](connections.md#import-from-the-catalog).
+
+Discovery does not show a cache price (`GET /api/providers` returns it, with the price bands) or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
 
 Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing and context window are populated automatically from the catalog. You only need to supply the API key to complete registration.

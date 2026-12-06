@@ -52,7 +52,7 @@ npm version X.Y.Z --allow-same-version --workspaces --include-workspace-root --n
 node scripts/sync-module-versions.mjs
 ```
 
-Commit as `chore: stamp version X.Y.Z`. The publish job overwrites it with the version typed at dispatch.
+Commit as `chore: stamp version X.Y.Z`. The publish job stamps again in its own working tree with the version typed at dispatch, so that version always wins over the one in git.
 
 ## Module manifests carry the product version, not their own
 
@@ -105,15 +105,34 @@ The channel of a release is the branch it is dispatched from (`main` →
 `scripts/ci-release-output.mjs`. Only `main` publishes a stable release
 (not a prerelease, flagged "Latest").
 
-All three branches share **one tag namespace**: every release, on any of
-them, gets a single `vX.Y.Z` git tag. There is no second, channel-prefixed
-tag scheme — a version tagged `v1.5.3` is the same object whether it was
-first published from `develop` or later promoted onto `next` or `main`.
+All three branches share **one release tag namespace**: every release, on any
+of them, gets a single `vX.Y.Z` git tag. A version tagged `v1.5.3` is the same
+object whether it was first published from `develop` or later promoted onto
+`next` or `main`. Besides the release tags there are only the rolling pointer
+tags `channel-next`, `channel-develop` and `channel-stable`: they carry no
+version of their own, they only point at a `vX.Y.Z` release so that the
+channel has something to install from (see [What runs automatically](#what-runs-automatically)).
+
+**What each channel resolves to.** `routerly update` and the installers
+resolve a channel like this (`update-checker.ts`):
+
+| Channel | Resolves to |
+|---|---|
+| `latest`, `current` | the highest plain `vX.Y.Z` stable release (prereleases are skipped) |
+| `next` | the release `channel-next` points at: the last release dispatched from `next` |
+| `develop` | the release `channel-develop` points at: the last release dispatched from `develop` |
+| `stable` | the release `channel-stable` points at; moves only on promotion |
+
+After dispatching `vX.Y.Z` from `develop`, `develop` must report `vX.Y.Z`
+while `current` keeps the last stable version. If a channel reports something
+else, its pointer job failed: re-run it.
 
 **Versions are chosen by hand.** Up to 0.6.0 the version was computed from the
-commit history; that caused the 0.x problems
-that motivated the change (a breaking change producing a major, channels
-resolving different versions). Nothing computes a version any more.
+commit history, which caused two 0.x problems: a breaking change produced a
+major, and the channels resolved different versions. Since 0.6.1 nothing
+computes a version: the maintainer types it when dispatching the release.
+The release notes come from the conventional commits since the previous tag,
+rendered by `git-cliff` (`cliff.toml`).
 
 **Channel names.** The CLI, the config, the management API and the
 installers accept exactly five values: `latest`, `current`, `next`,
@@ -133,12 +152,13 @@ release pointer, independent from `current`/`latest`. It is served like
 `Routerly stable (→ vX.Y.Z)` carries the version. Rule:
 
 - `current` follows every new stable release automatically.
-- `stable` moves only on explicit promotion, `rtr release promote-stable
-  X.Y.Z`, which dispatches the `stable-pointer` workflow
-  (`.github/workflows/stable-pointer.yml`).
-- Promotion refuses a release that is not already `current` or that has
-  open regressions attributed to it. There is no age limit. It needs
-  Carlo's approval and the `--conferma` flag.
+- `stable` moves only on explicit promotion: a maintainer dispatches the
+  `stable-pointer` workflow (`.github/workflows/stable-pointer.yml`) by hand,
+  `gh workflow run stable-pointer.yml -f version=vX.Y.Z`.
+- The workflow refuses a release that is not already `current` or that has
+  no recorded real-test proof. Open regressions attributed to the release
+  and the maintainer's explicit approval are checked by the person
+  dispatching, before the dispatch. There is no age limit.
 - Until the first promotion (0.6.0, last step of ROUT-540) `channel-stable`
   does not exist: the update checker reports an error for `stable` and the
   installers fail with "Could not fetch channel 'stable'". There is no
@@ -150,7 +170,8 @@ channels above, and keeps only two live states, not three:
 | Docs version | Label | What it tracks |
 |---|---|---|
 | Docusaurus's own unversioned `current` | "next" | The live `docs/` tree as committed — not frozen to any release, and can be ahead of the newest cut snapshot. |
-| Newest entry in `website/versions.json` | default landing page | The most recently cut documentation snapshot. |
+| First entry in `website/versions.json` | default landing page (`/`) | The newest stable documentation cut. It stays the default while an unstable one exists. |
+| Newest `vX.Y.Z` tag above that cut, when one exists | "X.Y.Z (unstable)", second in the menu | The docs of that tag, built at deploy time by `scripts/docs-prerelease.mjs` (ROUT-977). Its banner says it is not a stable release and links to the default. It is never saved to `docs-versions`. |
 
 Only the `current` channel (`main`) ever cuts a documentation version — the
 `docs` job in `release.yml` runs only when `channel == 'current'`. Neither
@@ -162,14 +183,14 @@ itself.
 
 ## Triggering a release
 
-`release.yml` has no push trigger — `on:` names only `workflow_dispatch: {}`.
+`release.yml` has no push trigger — `on:` names only `workflow_dispatch`, with one required `version` input.
 Nothing runs on `git push`, to `main`, `next`, `develop`, or any other
 branch. A maintainer starts a release explicitly, choosing the branch to
 release from via the ref picker:
 
 - Actions tab → **Release Pipeline** → **Run workflow** → pick the branch
   (`main`, `next` or `develop`) in the branch dropdown → **Run workflow**.
-- Or from the CLI: `gh workflow run release.yml --ref <branch>`.
+- Or from the CLI: `gh workflow run release.yml --ref <branch> -f version=X.Y.Z`.
 
 The workflow has one required input, `version` (`X.Y.Z`), typed by the
 maintainer:
@@ -187,6 +208,16 @@ script then chooses the action from git alone:
   fails (typo guard).
 - tag `vX.Y.Z` exists: **promotion** (`addChannel`). The tag must be an
   ancestor of the branch.
+  The run also requires the GitHub Release of that tag and stops before
+  touching anything if it is missing.
+
+**Only `release.yml` creates `vX.Y.Z` tags.** Never push a version tag by
+hand or from another tool (for example a "ship" step of an automation that
+fast-forwards `main` and tags it): a bare tag turns the next dispatch into a
+promotion of a release that does not exist, and the run refuses it with
+`Tag vX.Y.Z exists but has no GitHub Release`. The fix is to delete the bare
+tag and dispatch again. Automations that close a release cycle merge the
+branches and then dispatch `release.yml` with the version; they do not tag.
 
 ## What runs automatically
 
@@ -427,6 +458,34 @@ half-cut version behind.
 | Dependency install fails | `Failed to install website dependencies (npm ci --prefix website).` | Only shown when `website/node_modules` is missing. Run `npm ci --prefix website` yourself and inspect its output; the underlying npm error prints above this line. |
 | Docusaurus CLI itself fails | `Docusaurus CLI failed to cut version <X.Y.Z>.` | The Docusaurus CLI's own output prints above this line; the version was not added to `website/versions.json`. |
 
+### Unstable release documentation
+
+A release that is tagged but not yet promoted to `main` (for example
+`v0.6.1` while `0.6.0` is the stable cut) can be read on the documentation
+site without becoming the default. The `docs-deploy` workflow runs
+`node scripts/docs-prerelease.mjs` before the build. The script looks at
+the `vX.Y.Z` tags on `origin`, and when the highest one is newer than the
+first entry of `website/versions.json`, it:
+
+1. fetches that tag and cuts its `docs/` (with `scripts/docs-version.mjs`,
+   the same code path as a stable cut, assets included), the worktree's
+   `docs/` and `website/sidebars.ts` are put back afterwards;
+2. puts the cut second in `website/versions.json`, after the stable one;
+3. writes `website/prerelease.json` (ignored by git), which
+   `docusaurus.config.ts` reads to label the version `X.Y.Z (unstable)`.
+
+Nothing is committed and nothing is pushed to `docs-versions`: the unstable
+version exists only in the built site. Whatever the newest tag is, the stable
+cut is unchanged. When the next stable version is cut and tagged, it becomes
+the default and the unstable one is no longer above it, so it is not shown.
+If the cut fails, the site build fails and the deploy does not happen. The
+`ci` workflow builds the site without this step, so a broken page stops the
+release before the tag exists.
+
+Promoting a version to stable is still a `docs:cut` (see below): the new
+cut becomes the first entry and the old unstable entry disappears on the next
+build.
+
 ### Verifying a cut locally
 
 ```bash
@@ -440,14 +499,16 @@ listed and each shows its own version banner.
 
 ## UAT catalog lint at release close
 
-Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent.
+Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent. The lint reads the compiled code: run `npm ci` and `npm run build -w packages/shared` first or it stops with `inventory failed`. Automatic enforcement in the item gate (`rtr done`) and in `release close` is tracked in ROUT-787; until then the release manager runs this command by hand and attaches its output.
 
 ## Real-test gate before overwriting a release
 
 A published version is never re-published or overwritten on the strength of an
-untested fix. Both workflows that overwrite a release, **Stable pointer**
-(`stable-pointer.yml`) and **Docker Rebuild** (`docker-rebuild.yml`, when the
-`vX.Y.Z` tag already exists), start with `scripts/release-proof.mjs check` and
+untested fix. The three workflows that overwrite a release, **Stable pointer**
+(`stable-pointer.yml`), **Docker Rebuild** (`docker-rebuild.yml`, when the
+`vX.Y.Z` tag already exists) and **Release** (`release.yml`, when the version
+is an existing tag, i.e. `action == addChannel`: promote the GitHub Release and
+re-tag the image), run `scripts/release-proof.mjs check` and
 fail if no proof is recorded.
 
 A proof is an annotated tag `proof/vX.Y.Z/<sha12>`, bound to one version and one

@@ -1,4 +1,4 @@
-import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, RouterToken } from '@routerly/shared';
+import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken } from '@routerly/shared';
 import type { TraceEntry } from '@routerly/shared';
 
 /** Rappresenta un modello candidato con il peso accumulato durante la pipeline */
@@ -8,12 +8,16 @@ export interface CandidateModel {
   prompt?: string;
   /** Soglie di budget per-progetto (opzionale) */
   thresholds?: BudgetThresholds;
+  /** Set by the resilience pre-filter: connection breaker open, so the router sends it last (demoted, never removed). */
+  resilienceDemoted?: boolean;
 }
 
 /** Singola voce nel risultato standard di una policy */
 export interface PolicyRoutingEntry {
   model: string;   // model ID
   point: number;   // punteggio assegnato da questa policy (0.0 – 1.0)
+  /** Facts behind the point, copied verbatim into the `policy:result` trace entry (ROUT-572). */
+  detail?: Record<string, string | number | boolean>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   [key: string]: any; // campi extra opzionali specifici della policy
 }
@@ -33,6 +37,8 @@ export interface PolicyInput {
   /** Configurazione specifica della policy (da RouterConfig.policies[n].config) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
+  /** True when the router has a compactor that can run (mode other than never, at least one enabled policy) */
+  compactorActive?: boolean;
   /** Logger opzionale (da Fastify request.log) */
   log?: Logger;
   /** Emette una entry di trace in real-time sullo stream SSE */
@@ -45,6 +51,8 @@ export interface PolicyInput {
   traceId?: string;
   /** ID della conversazione (da header x-routerly-conversation-id), usato per recuperare le decisioni di routing precedenti */
   conversationId?: string;
+  /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */
+  privacy?: PrivacyRequirements;
 }
 
 /** Output standard restituito da ogni policy */
@@ -52,6 +60,15 @@ export interface PolicyOutput {
   routing: PolicyRoutingEntry[];
   /** Models excluded by this policy (hard filter — removed from candidate pool) */
   excludes?: string[];
+  /** Candidates the policy has nothing to say about (no data): not in `routing`, so no point and no penalty. `reason` goes in the trace. */
+  unscored?: { model: string; reason: string }[];
+  /** Models moved after all the others in the final order, never removed from the pool (they stay a last resort). Excludes win over demotes. */
+  demotes?: string[];
+  /**
+   * The excludes are a soft hard-filter (ROUT-895): when they would remove every candidate together with the other
+   * policies' excludes, the engine ignores them and says so (`router:excludes-ignored`), never failing the request.
+   */
+  yieldingExcludes?: boolean;
 }
 
 /** Interfaccia che ogni policy deve implementare */

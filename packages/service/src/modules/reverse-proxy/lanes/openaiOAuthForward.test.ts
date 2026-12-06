@@ -1,11 +1,15 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import type { ModelConfig } from '@routerly/shared'
-import { buildOpenAIOAuthHeaders, forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, resolveCodexToken, resolveOpenAICodexAuth, buildCodexPayload, stripSchemaPatterns } from './openaiOAuthForward.js'
+import { buildOpenAIOAuthHeaders, streamOpenAIOAuthChunks, resolveCodexToken, chunksToChatResponse, resolveOpenAICodexAuth, buildCodexPayload } from './openaiOAuthForward.js'
+import { UNTRACKED, type UsageAttribution } from '../attribution.js'
 
 vi.mock('../../config/loader.js', () => ({ getOrCreateSecret: vi.fn().mockResolvedValue('d'.repeat(64)), readConfig: vi.fn().mockResolvedValue([]) }))
 vi.mock('../../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }))
 import { trackUsage } from '../../usage/tracker.js'
 const mockTrackUsage = vi.mocked(trackUsage)
+vi.mock('../execute.js', async (orig) => ({ ...(await orig<typeof import('../execute.js')>()), handleProviderResult: vi.fn() }))
+import { handleProviderResult } from '../execute.js'
+const mockHealth = vi.mocked(handleProviderResult)
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -69,6 +73,17 @@ function makeLog() {
 // ─── resolveCodexToken ────────────────────────────────────────────────────────
 
 describe('resolveCodexToken', () => {
+  it('missing auth file: user-facing error without path, classified auth', async () => {
+    const enoent = Object.assign(new Error("ENOENT: no such file or directory, open '/srv/secret/.codex/auth.json'"), { code: 'ENOENT' })
+    vi.mocked(fs.readFile).mockRejectedValue(enoent)
+    const err = await resolveCodexToken('/srv/secret/.codex/auth.json', makeLog()).catch((e) => e)
+    expect(err.name).toBe('OpenAIOAuthCredentialError')
+    expect(err.message).toContain('Ricollega la connessione')
+    expect(err.message).not.toContain('/srv')
+    const { classifyUpstreamError } = await import('../../resilience/classifier.js')
+    expect(classifyUpstreamError(err, undefined).category).toBe('auth')
+  })
+
   it('returns access_token and account_id from auth.json', async () => {
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
 
@@ -169,7 +184,7 @@ describe('buildOpenAIOAuthHeaders', () => {
   })
 })
 
-// ─── forwardOpenAIOAuthSSE ────────────────────────────────────────────────────
+// ─── the stream as SSE bytes ───────────────────────────────────────────────────
 
 const mockFetch = vi.fn()
 
@@ -194,7 +209,19 @@ function makeReadableStream(text: string): ReadableStream<Uint8Array> {
   })
 }
 
-describe('forwardOpenAIOAuthSSE', () => {
+/** Writes the stream as the chat lane's egress frames it, so a test can read it as bytes. */
+async function writeAsSSE(raw: { write: (s: string) => void }, body: Record<string, unknown>, model: Parameters<typeof streamOpenAIOAuthChunks>[1], log: Parameters<typeof streamOpenAIOAuthChunks>[2], traceId: string, routerId: string, pii?: Parameters<typeof streamOpenAIOAuthChunks>[3]['pii']): Promise<void> {
+  try {
+    for await (const chunk of streamOpenAIOAuthChunks(body, model, log, { traceId, attribution: { routerId, token: undefined }, pii })) {
+      raw.write(`data: ${JSON.stringify(chunk)}\n\n`)
+    }
+  } catch (err) {
+    log.error({ err, traceId }, 'openai-oauth stream failed')
+  }
+  raw.write('data: [DONE]\n\n')
+}
+
+describe('streamOpenAIOAuthChunks', () => {
   it('loads token from auth file and converts Responses API SSE to chat completion format', async () => {
     const upstreamSSE = [
       'event: response.created',
@@ -213,7 +240,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const body = { messages: [{ role: 'user', content: 'Hello' }] }
-    await forwardOpenAIOAuthSSE(raw as any, body, oauthModel, makeLog(), 'trace-1', 'proj-1')
+    await writeAsSSE(raw as any, body, oauthModel, makeLog(), 'trace-1', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     expect(upstreamCall).toBeDefined()
@@ -244,7 +271,7 @@ describe('forwardOpenAIOAuthSSE', () => {
         { role: 'user', content: 'Hi' },
       ],
     }
-    await forwardOpenAIOAuthSSE(raw as any, body, oauthModel, makeLog(), 'trace-2', 'proj-1')
+    await writeAsSSE(raw as any, body, oauthModel, makeLog(), 'trace-2', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -257,7 +284,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-3', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-3', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const headers = (upstreamCall as [string, { headers: Record<string, string> }])[1].headers
@@ -273,7 +300,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const log = makeLog()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, log, 'trace-4', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, log, 'trace-4', 'proj-1')
 
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(log.error).toHaveBeenCalled()
@@ -287,7 +314,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const log = makeLog()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, log, 'trace-4b', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, log, 'trace-4b', 'proj-1')
 
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(log.error).toHaveBeenCalled()
@@ -299,7 +326,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const log = makeLog()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, log, 'trace-5', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, log, 'trace-5', 'proj-1')
 
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(log.error).toHaveBeenCalled()
@@ -318,7 +345,7 @@ describe('forwardOpenAIOAuthSSE', () => {
         { role: 'user', content: 'ok' },
       ],
     }
-    await forwardOpenAIOAuthSSE(raw as any, body, oauthModel, makeLog(), 'trace-strip', 'proj-1')
+    await writeAsSSE(raw as any, body, oauthModel, makeLog(), 'trace-strip', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -335,7 +362,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const prefixedModel = { ...oauthModel, id: 'openai-oauth/gpt-4o' }
-    await forwardOpenAIOAuthSSE(raw as any, {}, prefixedModel, makeLog(), 'trace-6', 'proj-1')
+    await writeAsSSE(raw as any, {}, prefixedModel, makeLog(), 'trace-6', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -347,7 +374,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const log = makeLog()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, log, 'trace-7', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, log, 'trace-7', 'proj-1')
 
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(log.error).toHaveBeenCalled()
@@ -366,7 +393,7 @@ describe('forwardOpenAIOAuthSSE', () => {
         { role: 'tool', tool_call_id: 'call_1', content: '42' },
       ],
     }
-    await forwardOpenAIOAuthSSE(raw as any, body, oauthModel, makeLog(), 'trace-8', 'proj-1')
+    await writeAsSSE(raw as any, body, oauthModel, makeLog(), 'trace-8', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -383,7 +410,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const body = { messages: [{ role: 'assistant', content: [{ type: 'text', text: 'hello' }] }] }
-    await forwardOpenAIOAuthSSE(raw as any, body, oauthModel, makeLog(), 'trace-8b', 'proj-1')
+    await writeAsSSE(raw as any, body, oauthModel, makeLog(), 'trace-8b', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -396,7 +423,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: null })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-9', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-9', 'proj-1')
 
     expect(raw.chunks).toContain('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error' }))
@@ -416,7 +443,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     const raw = makeRaw()
     // Valid target + valid entities → scrubber is created
     const piiConfig = { policies: [{ name: 'default', target: 'response', entities: ['EMAIL', 'PHONE', 'CREDIT_CARD', 'SSN', 'IBAN'] }] } as any
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-flush', 'proj-1', piiConfig)
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-flush', 'proj-1', piiConfig)
 
     const joined = raw.chunks.join('')
     // flush() emits remaining buffer with [EMAIL] instead of a@b.com
@@ -440,7 +467,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     const raw = makeRaw()
     // Valid target + valid entities → scrubber is created; but no deltas arrive → flush() returns ''
     const piiConfig = { policies: [{ name: 'default', target: 'response', entities: ['EMAIL'] }] } as any
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-flush2', 'proj-1', piiConfig)
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-flush2', 'proj-1', piiConfig)
 
     const joined = raw.chunks.join('')
     expect(joined).toContain('data: [DONE]')
@@ -468,7 +495,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-blocks', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-blocks', 'proj-1')
     expect(raw.chunks).toContain('data: [DONE]\n\n')
   })
 
@@ -479,7 +506,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(upstreamSSE) })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-empty-block', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-empty-block', 'proj-1')
     expect(raw.chunks).toContain('data: [DONE]\n\n')
   })
 
@@ -496,7 +523,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     const raw = makeRaw()
     // Policy with empty entities but customPatterns → scrubber uses customPatterns
     const piiConfig = { policies: [{ name: 'default', target: 'response', entities: [], customPatterns: ['tok-[a-z0-9]+'] }] } as any
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-custpat', 'proj-1', piiConfig)
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-custpat', 'proj-1', piiConfig)
 
     const joined = raw.chunks.join('')
     // customPattern 'tok-[a-z0-9]+' should be redacted
@@ -512,7 +539,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     const raw = makeRaw()
     const tools = [{ type: 'function', function: { name: 'get_weather', description: 'Get weather', parameters: { type: 'object', properties: { city: { type: 'string' } } } } }]
     const toolChoice = { type: 'function', function: { name: 'get_weather' } }
-    await forwardOpenAIOAuthSSE(raw as any, { messages: [], tools, tool_choice: toolChoice }, oauthModel, makeLog(), 'trace-tools', 'proj-1')
+    await writeAsSSE(raw as any, { messages: [], tools, tool_choice: toolChoice }, oauthModel, makeLog(), 'trace-tools', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     const sentBody = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string)
@@ -525,6 +552,32 @@ describe('forwardOpenAIOAuthSSE', () => {
       strict: false,
     }])
     expect(sentBody.tool_choice).toEqual({ type: 'function', name: 'get_weather' })
+  })
+
+  it('removes `pattern` from tool schemas at any depth, keeps an argument named pattern (ROUT-703)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
+
+    const raw = makeRaw()
+    const parameters = {
+      type: 'object',
+      properties: {
+        path: { type: 'string', pattern: '^[^\\0]*$' },
+        pattern: { type: 'string' },
+        files: { type: 'array', items: { type: 'string', pattern: '^[^\\0]*$' } },
+        target: { oneOf: [{ type: 'string', pattern: 'x' }, { type: 'null' }] },
+      },
+    }
+    const tools = [{ type: 'function', function: { name: 'Artifact', parameters } }]
+    await writeAsSSE(raw as any, { messages: [], tools }, oauthModel, makeLog(), 'trace-pattern', 'proj-1')
+
+    const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
+    const sent = JSON.parse((upstreamCall as [string, RequestInit])[1].body as string).tools[0].parameters
+    expect(sent.properties.path).toEqual({ type: 'string' })
+    expect(sent.properties.pattern).toEqual({ type: 'string' })
+    expect(sent.properties.files.items).toEqual({ type: 'string' })
+    expect(sent.properties.target.oneOf[0]).toEqual({ type: 'string' })
+    expect(JSON.stringify(parameters)).toContain('"pattern":"^') // input not mutated
   })
 
   it('streams function calls back as OpenAI tool_call deltas', async () => {
@@ -546,7 +599,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(upstreamSSE) })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, { messages: [] }, oauthModel, makeLog(), 'trace-fc', 'proj-1')
+    await writeAsSSE(raw as any, { messages: [] }, oauthModel, makeLog(), 'trace-fc', 'proj-1')
 
     const chunks = raw.chunks.filter((c) => c.startsWith('data: {')).map((c) => JSON.parse(c.slice(6)))
     expect(chunks[0].choices[0].delta.tool_calls).toEqual([
@@ -572,7 +625,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(upstreamSSE) })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, { messages: [] }, oauthModel, makeLog(), 'trace-fcdone', 'proj-1')
+    await writeAsSSE(raw as any, { messages: [] }, oauthModel, makeLog(), 'trace-fcdone', 'proj-1')
 
     const joined = raw.chunks.join('')
     expect(joined).toContain('{\\"command\\":\\"ls\\"}')
@@ -589,7 +642,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const raw = makeRaw()
     const log = makeLog()
-    await forwardOpenAIOAuthSSE(raw as any, { messages: [] }, oauthModel, log, 'trace-failed', 'proj-1')
+    await writeAsSSE(raw as any, { messages: [] }, oauthModel, log, 'trace-failed', 'proj-1')
 
     expect(log.error).toHaveBeenCalled()
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
@@ -603,7 +656,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const modelNoKey: ModelConfig = { ...oauthModel, authFilePath: undefined } as unknown as ModelConfig
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, modelNoKey, makeLog(), 'trace-defkey', 'proj-1')
+    await writeAsSSE(raw as any, {}, modelNoKey, makeLog(), 'trace-defkey', 'proj-1')
 
     // resolveCodexToken called with the expanded DEFAULT_AUTH_PATH
     const calledPath = vi.mocked(fs.readFile).mock.calls[0]![0] as string
@@ -618,7 +671,7 @@ describe('forwardOpenAIOAuthSSE', () => {
 
     const modelNoEndpoint: ModelConfig = { ...oauthModel, endpoint: undefined as any }
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, modelNoEndpoint, makeLog(), 'trace-defbase', 'proj-1')
+    await writeAsSSE(raw as any, {}, modelNoEndpoint, makeLog(), 'trace-defbase', 'proj-1')
 
     const upstreamCall = mockFetch.mock.calls.find((c) => (c[0] as string).includes('chatgpt.com'))
     expect(upstreamCall).toBeDefined()
@@ -643,7 +696,7 @@ describe('forwardOpenAIOAuthSSE', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(upstreamSSE) })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-nondelta', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-nondelta', 'proj-1')
 
     // Only 'real' chunk should appear (number and empty-string deltas ignored)
     const joined = raw.chunks.join('')
@@ -744,14 +797,14 @@ describe('buildOpenAIOAuthHeaders — array header joining (line 134)', () => {
 
 // ─── .catch(() => {}) function coverage ──────────────────────────────────────
 
-describe('forwardOpenAIOAuthSSE — .catch(() => {}) swallows trackUsage rejections', () => {
+describe('streamOpenAIOAuthChunks — .catch(() => {}) swallows trackUsage rejections', () => {
   it('line 162: swallows trackUsage rejection on auth-file error path', async () => {
     mockTrackUsage.mockRejectedValueOnce(new Error('tracker down'))
     vi.mocked(fs.readFile).mockRejectedValue(new Error('ENOENT'))
 
     const raw = makeRaw()
     // Should not throw despite trackUsage rejecting
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c1', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c1', 'proj-1')
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
@@ -762,7 +815,7 @@ describe('forwardOpenAIOAuthSSE — .catch(() => {}) swallows trackUsage rejecti
     mockFetch.mockRejectedValue(new Error('network error'))
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c2', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c2', 'proj-1')
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
@@ -773,7 +826,7 @@ describe('forwardOpenAIOAuthSSE — .catch(() => {}) swallows trackUsage rejecti
     mockFetch.mockResolvedValue({ ok: false, status: 403, text: async () => 'Forbidden', body: null })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c3', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c3', 'proj-1')
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
@@ -784,7 +837,7 @@ describe('forwardOpenAIOAuthSSE — .catch(() => {}) swallows trackUsage rejecti
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: null })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c4', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c4', 'proj-1')
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
@@ -795,7 +848,7 @@ describe('forwardOpenAIOAuthSSE — .catch(() => {}) swallows trackUsage rejecti
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
 
     const raw = makeRaw()
-    await forwardOpenAIOAuthSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c5', 'proj-1')
+    await writeAsSSE(raw as any, {}, oauthModel, makeLog(), 'trace-c5', 'proj-1')
     expect(raw.chunks.at(-1)).toBe('data: [DONE]\n\n')
     expect(mockTrackUsage).toHaveBeenCalledOnce()
   })
@@ -877,10 +930,22 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
     mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(sse) })
     const emit = vi.fn()
-    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
     const entries = emit.mock.calls.map((c) => c[0])
     expect(entries.map((e) => `${e.panel}:${e.message}`)).toEqual(['request:model:request', 'response:model:success'])
     expect(entries[1].details).toMatchObject({ inputTokens: 20, outputTokens: 9 })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('carries the prompt on model:request (dropped by publishTrace unless traceContent)', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' })
+    const emit = vi.fn()
+    const messages = [{ role: 'user', content: 'hi' }]
+    await expect((async () => {
+      for await (const _ of streamOpenAIOAuthChunks({ messages }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
+    })()).rejects.toThrow()
+    expect(emit.mock.calls[0]![0].content).toEqual({ messages })
   })
 
   it('emits model:error when the upstream fails', async () => {
@@ -888,9 +953,10 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' })
     const emit = vi.fn()
     await expect((async () => {
-      for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', routerId: 'r', emit })) { /* drain */ }
+      for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
     })()).rejects.toThrow('HTTP 500')
     expect(emit.mock.calls.at(-1)![0]).toMatchObject({ panel: 'response', message: 'model:error' })
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, false, expect.objectContaining({ category: expect.any(String) }), 'r', expect.anything())
   })
 })
 
@@ -913,13 +979,96 @@ describe('buildCodexPayload call settings (ROUT-306)', () => {
   })
 })
 
-describe('stripSchemaPatterns / buildCodexPayload tools', () => {
-  it('drops string pattern keywords recursively, keeps a property named "pattern"', () => {
-    const schema = { type: 'object', properties: { path: { type: 'string', pattern: '^[^\\0]*$' }, pattern: { type: 'string' }, list: { type: 'array', items: { type: 'string', pattern: 'x' } } } }
-    expect(stripSchemaPatterns(schema)).toEqual({ type: 'object', properties: { path: { type: 'string' }, pattern: { type: 'string' }, list: { type: 'array', items: { type: 'string' } } } })
+describe('ROUT-477', () => {
+  it('chunksToChatResponse reports the upstream model like the stream, falls back to the given id', async () => {
+    const gen = (model?: string) => (async function* () { yield { id: 'c1', ...(model ? { model } : {}), choices: [{ index: 0, delta: { content: 'hi' }, finish_reason: 'stop' }] } as never })()
+    expect((await chunksToChatResponse(gen('gpt-5.6-terra'), 'conn/gpt-5.6-terra')).model).toBe('gpt-5.6-terra')
+    expect((await chunksToChatResponse(gen(), 'conn/gpt-5.6-terra')).model).toBe('conn/gpt-5.6-terra')
   })
-  it('sanitizes tool parameters in the codex payload', () => {
-    const body = buildCodexPayload({ model: 'gpt-6-astra', messages: [{ role: 'user', content: 'hi' }], tools: [{ type: 'function', function: { name: 'Artifact', parameters: { type: 'object', properties: { f: { type: 'string', pattern: '^[^\\0]*$' } } } } }] } as never, 'gpt-6-astra' as never)
-    expect(JSON.stringify(body.tools)).not.toContain('pattern')
+  it('resolveCodexToken: missing auth file gives a neutral error without the path', async () => {
+    vi.mocked(fs.readFile).mockRejectedValueOnce(Object.assign(new Error("ENOENT: no such file '/secret/path'"), { code: 'ENOENT' }))
+    const err = await resolveCodexToken('/secret/path', { info: vi.fn(), warn: vi.fn() } as never).catch(e => e)
+    expect(err.code).toBe('auth_file_unreadable')
+    expect(err.message).not.toContain('/secret/path')
+  })
+})
+
+describe('streamOpenAIOAuthChunks — client disconnect (ROUT-809)', () => {
+  it('cancels the upstream and records success + clientAborted when the consumer stops because the client left', async () => {
+    let cancelled = false
+    const body = new ReadableStream<Uint8Array>({
+      start(c) { c.enqueue(new TextEncoder().encode('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n')) },
+      cancel() { cancelled = true },
+    })
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, clientGone: () => true })) break
+    expect(cancelled).toBe(true)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', clientAborted: true }))
+    expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('an early stop with the client still connected stays an error, without clientAborted', async () => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"a","output_index":0,"content_index":0}\n\n') })
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, clientGone: () => false })) break
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).toMatchObject({ outcome: 'error' })
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('clientAborted')
+  })
+})
+
+describe('streamOpenAIOAuthChunks — usage attribution (ROUT-948)', () => {
+  const owner = { routerId: 'candidate-a', orchestratorId: 'orch', token: { id: 'tok-o', token: 'sk-o', createdAt: '', experiment: { id: 'exp', variantId: 'var' } }, sessionId: 's-1', endUserId: 'u-1', tags: { team: 'x' } }
+  const drain = async (attribution: UsageAttribution) => {
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution })) { /* drain */ }
+  }
+
+  beforeEach(() => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockTrackUsage.mockClear()
+  })
+
+  it('writes the record under the attribution it was handed', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
+    await drain(owner)
+    expect(mockTrackUsage).toHaveBeenCalledOnce()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ ...owner, outcome: 'success' }))
+  })
+
+  it('writes the failed record under the same attribution', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom', body: null })
+    await expect(drain(owner)).rejects.toThrow('500')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ ...owner, outcome: 'error' }))
+  })
+
+  it('writes no record for a run that is not traffic', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream('') })
+    await drain(UNTRACKED)
+    expect(mockTrackUsage).not.toHaveBeenCalled()
+  })
+})
+
+describe('streamOpenAIOAuthChunks — requests with tools (ROUT-1128)', () => {
+  const tools = [{ type: 'function', function: { name: 'f', parameters: { type: 'object' } } }]
+  const drain = async (body: Record<string, unknown>) => {
+    for await (const _ of streamOpenAIOAuthChunks(body, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined } })) { /* drain */ }
+  }
+
+  beforeEach(() => {
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockTrackUsage.mockClear()
+  })
+
+  it('marks the upstream 400 on a request with tools', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 400, text: async () => 'tools are not supported', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('400')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', withTools: true, requestRejected: true }))
+  })
+
+  it('keeps a 500 as a model fault', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom', body: null })
+    await expect(drain({ messages: [], tools })).rejects.toThrow('500')
+    expect(mockTrackUsage.mock.calls[0]![0]).toMatchObject({ withTools: true })
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('requestRejected')
   })
 })

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
-import { getUsers, updateUser, getRoles } from '../api';
+import { getUsers, updateUser, getRoles, getSsoProviders } from '../api';
+import { isSsoAccount, isSsoPlaceholderEmail, ssoProviderIdOf } from '@routerly/shared';
 import type { User, Role } from '../api';
 import { SearchableSelect } from '../components/SearchableSelect';
 
@@ -14,6 +15,8 @@ export function UserEditPage() {
   const navigate    = useNavigate();
 
   const [user, setUser]       = useState<User | null>(null);
+  const sso = !!user && isSsoAccount(user);
+  const [ssoName, setSsoName] = useState('');
   const [roles, setRoles]     = useState<Role[]>([]);
   const [form, setForm]       = useState<EditForm>({ email: '', roleId: '', newPassword: '' });
   const [loading, setLoading] = useState(true);
@@ -28,7 +31,8 @@ export function UserEditPage() {
         if (!u) { navigate('/dashboard/settings/users', { replace: true }); return; }
         setUser(u);
         setRoles(allRoles);
-        setForm({ email: u.email, roleId: u.roleId, newPassword: '' });
+        setForm({ email: isSsoPlaceholderEmail(u.email) ? '' : u.email, roleId: u.roleId, newPassword: '' });
+        if (isSsoAccount(u)) getSsoProviders().then(l => setSsoName(l.find(p => p.id === ssoProviderIdOf(u))?.label ?? ssoProviderIdOf(u) ?? '')).catch(() => setSsoName(ssoProviderIdOf(u) ?? ''));
       })
       .catch(e => setError(e instanceof Error ? e.message : t('userEdit.errors.loadFailed')))
       .finally(() => setLoading(false));
@@ -73,6 +77,8 @@ export function UserEditPage() {
       <div className="page-body">
         <form onSubmit={handleSubmit} style={{ maxWidth: 480 }}>
           {error && <div className="form-error" style={{ marginBottom: 20 }}>{error}</div>}
+          {sso && <div className="notice-info" role="note" style={{ marginBottom: 20 }}>{t('userEdit.ssoManaged', { name: ssoName })}</div>}
+          {user?.suspendedAt && <div className="notice-warning" role="alert" style={{ marginBottom: 20 }}>{t('userEdit.suspended')}</div>}
 
           <div style={{ marginBottom: 28 }}>
             <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12 }}>
@@ -80,7 +86,7 @@ export function UserEditPage() {
             </h3>
             <div className="form-group">
               <label className="form-label">{t('userEdit.email')}</label>
-              <input className="form-input" type="email" value={form.email} required
+              <input className="form-input" type="email" value={form.email} required disabled={sso} placeholder={sso ? t('users.noEmail') : undefined}
                 onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
             </div>
             <div className="form-group">
@@ -88,12 +94,13 @@ export function UserEditPage() {
               <SearchableSelect
                 options={roles.map(r => ({ value: r.id, label: r.name }))}
                 value={form.roleId}
+                disabled={sso}
                 onChange={v => setForm(f => ({ ...f, roleId: v }))}
               />
             </div>
           </div>
 
-          <div style={{ marginBottom: 28 }}>
+          {!sso && <div style={{ marginBottom: 28 }}>
             <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12 }}>
               {t('userEdit.changePassword')}
             </h3>
@@ -105,10 +112,10 @@ export function UserEditPage() {
               <input className="form-input" type="password" value={form.newPassword} placeholder="••••••••"
                 onChange={e => setForm(f => ({ ...f, newPassword: e.target.value }))} />
             </div>
-          </div>
+          </div>}
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button type="submit" className="btn btn-primary" disabled={saving || sso}>
               {saving ? <span className="spinner" /> : <><Save size={15} /> {t('userEdit.save')}</>}
             </button>
             {saved && <span style={{ color: 'var(--success)', fontSize: '0.85rem' }}>{t('userEdit.saved')}</span>}
