@@ -22,7 +22,8 @@ import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-p
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
-import { parseRouterSwitches, routerSwitchView } from './router-switches.js';
+import { parseRouterSwitches } from './router-switches.js';
+import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
@@ -81,7 +82,7 @@ import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/pri
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
-import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, describeEffectiveRouting, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
+import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
 import { cacheSwitchSummary, cacheSwitchSeries } from '../usage/cacheSwitch.js';
@@ -543,51 +544,6 @@ function rejectInvalidTimeout(timeoutMs: number | undefined, reply: FastifyReply
   if (timeoutMs === undefined || (Number.isInteger(timeoutMs) && timeoutMs >= 0)) return false;
   reply.status(400).send({ error: 'timeoutMs must be a non-negative integer in milliseconds (0 disables the timeout)' });
   return true;
-}
-
-/**
- * Resolves an Orchestrator's stored candidates (routerId/limits) to the wire
- * shape `{routerId, name, limits?}` — no other field of the candidate Router
- * is ever included (AC7). Array order is preserved and is the sole priority
- * signal; no numeric field is added or returned.
- */
-function resolveCandidatesForResponse(
-  candidates: OrchestratorCandidateRef[] | undefined,
-  routers: RouterConfig[],
-): { routerId: string; name: string; limits?: Limit[] }[] {
-  return (candidates ?? []).map(c => ({
-    routerId: c.routerId,
-    name: routers.find(r => r.id === c.routerId)?.name ?? c.routerId,
-    ...(c.limits !== undefined ? { limits: c.limits } : {}),
-  }));
-}
-
-/**
- * Shapes a router for the wire: strips raw token values, and opacity-limits
- * an Orchestrator's candidates via {@link resolveCandidatesForResponse}.
- * Non-orchestrators never expose a raw `candidates` array even if one is
- * somehow stored.
- */
-async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], showTokens = true): Promise<Record<string, unknown>> {
-  const { candidates, ...rest } = router;
-  const kind: RouterKind = router.kind ?? 'router';
-  return {
-    ...rest,
-    kind,
-    // ROUT-923: always explicit, so clients never guess what an absent field means.
-    optimizersEnabled: router.optimizersEnabled === true,
-    // ROUT-924: always explicit; only `true` runs guardrails and PII.
-    securityEnabled: router.securityEnabled === true,
-    // ROUT-1075: always explicit; absent reads as false.
-    keepModelInToolLoop: router.keepModelInToolLoop === true,
-    // ROUT-1093: always explicit, like the switches around it; absent reads as false.
-    quotaPriority: router.quotaPriority === true,
-    // ROUT-1149: always explicit, under both names; absent reads as not inhibited.
-    ...routerSwitchView(router),
-    ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
-    tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
-    ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
-  };
 }
 
 /** Token metadata of a router is listed only for callers who can read or manage tokens. */
@@ -1792,7 +1748,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const showTokens = showsTokens(req);
     // Strip the full token; clients use tokenSnippet for display. Orchestrators
     // additionally get their candidates opacity-limited (AC7).
-    return reply.send(await Promise.all(routers.filter(p => inRouterScope(req, p.id)).map(p => toRouterResponse(p, routers, showTokens))));
+    const wctx = await routerResponseContext(req);
+    return reply.send(await Promise.all(routers.filter(p => inRouterScope(req, p.id)).map(p => toRouterResponse(p, routers, wctx, showTokens))));
   });
 
   fastify.get<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
@@ -1801,7 +1758,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const router = routers.find(p => p.id === req.params.id);
     if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
     if (!inRouterScope(req, router.id)) return notAssigned(reply);
-    return reply.send(await toRouterResponse(router, routers, showsTokens(req)));
+    return reply.send(await toRouterResponse(router, routers, await routerResponseContext(req), showsTokens(req)));
   });
 
   fastify.get<{ Params: { id: string } }>('/api/routers/:id/cache-settings', async (req, reply) => {
@@ -2057,15 +2014,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (createdRouter.securityEnabled === true) audit(req, 'security:enable', 'success', { id: createdRouter.id });
     const warnings = await unknownModelWarnings(createdRouter.models ?? []);
     return reply.status(201).send({
-      ...createdRouter,
+      ...(await toRouterResponse(createdRouter, finalRouters, await routerResponseContext(req))),
       ...(warnings ? { warnings } : {}),
-      kind,
-      optimizersEnabled: createdRouter.optimizersEnabled === true,
-      securityEnabled: createdRouter.securityEnabled === true,
-      // ROUT-1075: stated like on GET and PUT; POST does not take it, so a new router reads false.
-      keepModelInToolLoop: createdRouter.keepModelInToolLoop === true,
-      ...routerSwitchView(createdRouter),
-      ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, finalRouters) } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
   });
@@ -2429,7 +2379,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (traceCaptureChange !== undefined) audit(req, traceCaptureChange ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: updated.kind ?? 'router' });
     if (securityChange !== undefined) audit(req, securityChange ? 'security:enable' : 'security:disable', 'success', { id: req.params.id });
     const warnings = await unknownModelWarnings(updated.models ?? []);
-    return reply.send({ ...(await toRouterResponse(updated, finalRouters)), ...(warnings ? { warnings } : {}) });
+    return reply.send({ ...(await toRouterResponse(updated, finalRouters, await routerResponseContext(req))), ...(warnings ? { warnings } : {}) });
   });
 
   fastify.patch<{

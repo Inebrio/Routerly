@@ -507,18 +507,23 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
   requires: CONFIG_STORE,
-  async handler(_input, authCtx) {
+  async handler(_input, authCtx, api) {
+    // ROUT-1112: the warnings are derived by the service; the one derivation is behind the API, which also applies the token's permissions.
+    const res = await api.request('GET', '/api/routers')
+    if (res.status >= 400) return apiResult(res)
+    const warnings = new Map((res.body as RouterConfig[]).map((r) => [r.id, r.routingWarnings]))
     // ROUT-1065: the switches are read-only here; they are changed with the API, the CLI or the dashboard.
     return jsonResult(
       authCtx.routers.map((p) => ({
         ...publicRouter(p),
         // Routing order of the target models (ROUT-1116): the list order is the weight.
         models: p.models.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
+        ...(warnings.get(p.id) ? { routingWarnings: warnings.get(p.id) } : {}),
       })),
     )
   },
