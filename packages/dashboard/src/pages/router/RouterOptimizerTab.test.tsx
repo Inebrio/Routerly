@@ -711,21 +711,21 @@ describe('RouterOptimizerTab preview models (ROUT-899)', () => {
   const models = [m('ok', { contextWindow: 8000 }), m('other'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })];
   const offered = async () => {
     const select = await screen.findByLabelText('Model to preview against') as HTMLSelectElement;
-    return () => Array.from(select.options).slice(2).map(o => o.value);
+    return () => Array.from(select.options).slice(2).map(o => [o.value, o.dataset['blocked'] ?? '']);
   };
 
-  it('offers the routable chat targets of the router only', async () => {
+  it('shows every chat target of the router, blocked ones with the reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab({ ...mockRouter, models: [{ modelId: 'off' }, { modelId: 'ok' }, { modelId: 'emb' }] });
     const values = await offered();
-    await waitFor(() => expect(values()).toEqual(['ok']));
+    await waitFor(() => expect(values()).toEqual([['off', 'disabled'], ['ok', ''], ['emb', 'wrong_kind']]));
   });
 
-  it('a router without targets offers every routable chat model', async () => {
+  it('a router without targets offers every chat model, blocked ones with the reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab({ ...mockRouter, models: [] });
     const values = await offered();
-    await waitFor(() => expect(values()).toEqual(['ok', 'other']));
+    await waitFor(() => expect(values()).toEqual([['ok', ''], ['other', ''], ['off', 'disabled']]));
   });
 });
 

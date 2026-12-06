@@ -50,7 +50,7 @@ interface Props {
 export function PassthroughExceptionsCard({ rows, onChange, models, modelsState, realTargetIds, errors, readOnly }: Props) {
   const { t } = useTranslation();
   const noModels = realTargetIds.length === 0;
-  // An exception diverts a chat request: routable chat targets of the router only.
+  // An exception diverts a chat request: chat targets of the router only, blocked ones included (visible with the reason, not selectable).
   const offered = routerModelOptions(models, realTargetIds, 'chat');
   const update = (key: string, patch: Partial<ExceptionRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
 
@@ -125,9 +125,10 @@ export function PassthroughExceptionsCard({ rows, onChange, models, modelsState,
       )}
 
       {noModels && rows.length > 0 && <p className="field-hint">{t('routers.routing.exceptions.noRealModels')}</p>}
-      {!noModels && <ModelListNotice state={modelsState} empty={offered.length === 0} />}
+      {!noModels && <ModelListNotice state={modelsState} empty={offered.every(o => o.blocked)} />}
       <button type="button" className="add-dashed" disabled={readOnly || noModels}
-        onClick={() => onChange([...rows, newExceptionRow(offered[0]?.value ?? '')])}>
+        // A new rule starts on the first target that is really selectable, never on a blocked one.
+        onClick={() => onChange([...rows, newExceptionRow(offered.find(o => !o.blocked)?.value ?? '')])}>
         <Plus size={16} /> {t('routers.routing.exceptions.add')}
       </button>
     </div>

@@ -2485,14 +2485,17 @@ describe('RouterRoutingTab — non routable models', () => {
   const router = { ...mockRouter, models: [{ modelId: 'openai/off' }, { modelId: 'openai/emb-off' }] };
   const optionsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('option')).filter(o => o.value);
 
-  it('offers only routable models; the current value stays, marked blocked, without suffix', async () => {
+  it('shows every chat target with the reason, blocked ones marked and not selectable; add-embedding shows its blocked models too (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab(router);
     const target = await screen.findByTestId('searchable-Select model');
     expect(optionsOf(target).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
-      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''], ['openai/off', 'disabled'],
+      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''],
+      ['openai/never-used', 'disabled'], ['openai/noconn', 'connection_disabled'], ['openai/off', 'disabled'],
     ]);
-    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => o.value)).toEqual(['openai/text-embedding-3-small']);
+    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['openai/emb-never', 'connection_disabled'], ['openai/text-embedding-3-small', ''],
+    ]);
     expect(screen.getByTestId('embedding-models-section')).toHaveTextContent('openai/emb-off');
     expect(within(screen.getByTestId('embedding-models-section')).getByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
     expect(document.body.textContent).not.toContain('(Disabled)');

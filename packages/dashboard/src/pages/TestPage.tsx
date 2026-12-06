@@ -540,9 +540,10 @@ export function TestPage() {
 
   const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
   const { models, state: modelsState } = useModelList();
-  // The routable chat targets of the router: without the list, its targets as they are.
+  // The chat targets of the router, blocked ones included (visible with the reason, not selectable): without the list, its targets as they are.
   const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);
-  const defaultTarget = routerModelOptions(models, targetIds, 'chat')[0]?.value;
+  // The default is the first target that is really selectable: a blocked first target is not a default.
+  const defaultTarget = routerModelOptions(models, targetIds, 'chat').find(o => !o.blocked)?.value;
   // Nothing to send to: the request is known to fail, so it is not made.
   const noTarget = !!models && targetIds.length > 0 && !selectedModelId && !defaultTarget;
 

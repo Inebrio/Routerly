@@ -1513,23 +1513,24 @@ describe('RouterTokenEditPage model rows (ROUT-899)', () => {
     models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'ok' }, { modelId: 'off' }, { modelId: 'emb' }],
   };
 
-  it('lists routable targets (embedding too); a disabled one only when it has a saved override, with the notice', async () => {
+  it('lists every target; a blocked one stays listed with the reason, saved overrides keep their row (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue([m('openai/gpt-4o', { enabled: false }), m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })]);
     renderPage(router);
-    await waitFor(() => expect(screen.queryByText('off')).toBeNull());
+    await waitFor(() => expect(screen.getByText('off')).toBeInTheDocument());
     expect(screen.getByText('ok')).toBeInTheDocument();
     expect(screen.getByText('emb')).toBeInTheDocument();
     expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
-    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    // the two blocked targets each carry the reason
+    expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2);
     // unticking keeps the row until the save
     fireEvent.click(screen.getAllByRole('checkbox', { name: /openai\/gpt-4o/ })[0]!);
     expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
   });
 
-  it('no selectable target: the shared notice', async () => {
+  it('no selectable target: the blocked target is listed with its reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue([m('off', { enabled: false })]);
     renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
-    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
-    expect(screen.queryByText('off')).toBeNull();
+    expect(await screen.findByText('off')).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
   });
 });

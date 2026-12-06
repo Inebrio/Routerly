@@ -54,12 +54,16 @@ describe('PassthroughExceptionsCard models (ROUT-899)', () => {
   const all = [{ id: 'ok', provider: 'p' }, { id: 'off', provider: 'p', enabled: false }, { id: 'emb', provider: 'p', capabilities: { embedding: true } }] as never[];
   const props = { models: all, modelsState: 'loaded' as const, realTargetIds: ['off', 'emb', 'ok'], errors: {}, readOnly: false };
 
-  it('offers routable chat targets; the disabled saved target stays flagged; a new rule starts on a routable one', () => {
+  it('shows the blocked targets with the reason; the disabled saved target stays flagged; a new rule starts on a routable one (ROUT-1035)', () => {
     const onChange = vi.fn();
     render(<PassthroughExceptionsCard {...props} rows={[row('a', 'gpt', 'off')]} onChange={onChange} />);
     expect(screen.getByTestId('blocked-model-notice')).toBeTruthy();
     fireEvent.click(screen.getByRole('combobox'));
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['okp']);
+    const rows = screen.getAllByRole('option');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveAttribute('aria-disabled', 'true');
+    expect(rows[1]).toHaveAttribute('aria-disabled', 'true');
+    expect(rows[2]).not.toHaveAttribute('aria-disabled');
     fireEvent.click(screen.getByText('routers.routing.exceptions.add'));
     expect(onChange.mock.calls[0]![0][1].targetModelId).toBe('ok');
   });

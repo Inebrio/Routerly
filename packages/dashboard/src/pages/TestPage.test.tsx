@@ -3421,12 +3421,14 @@ describe('TestPage target models (ROUT-899)', () => {
 
   beforeEach(() => { canReadModels = true; vi.mocked(getModels).mockClear(); vi.mocked(getModels).mockResolvedValue(models as never); });
 
-  it('offers routable chat targets only and, with no choice, leaves the model to the router', async () => {
+  it('shows the blocked targets with the reason and, with no choice, leaves the model to the router (ROUT-1035)', async () => {
     vi.mocked(getRouters).mockResolvedValue([router(['off', 'emb', 'ok'])] as never);
     const f = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'x'));
     global.fetch = f;
     await setupWithToken();
-    await waitFor(() => expect(Array.from(modelSelect().options).slice(1).map(o => o.value)).toEqual(['ok']));
+    await waitFor(() => expect(Array.from(modelSelect().options).slice(1).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['off', 'disabled'], ['emb', 'wrong_kind'], ['ok', ''],
+    ]));
     await send();
     await waitFor(() => expect(f).toHaveBeenCalled());
     expect(sentModel(f)).toBe('routerly/ada');
