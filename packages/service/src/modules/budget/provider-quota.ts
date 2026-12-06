@@ -1,4 +1,4 @@
-import type { QuotaUnit, UsageQuotaReading } from '@routerly/shared';
+import type { ModelConfig, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -8,7 +8,7 @@ import type { QuotaUnit, UsageQuotaReading } from '@routerly/shared';
  * Recognised header families (a window key is what a `Limit.providerWindow` names):
  *  - Anthropic subscription: `anthropic-ratelimit-unified-<w>-utilization` (0..1)
  *    and `anthropic-ratelimit-unified-<w>-reset` (unix seconds) -> key `unified-<w>`
- *    (e.g. `unified-5h`, `unified-7d`).
+ *    (e.g. `unified-5h`, `unified-7d`; `unified-7d_opus` is a window of one model family).
  *  - Anthropic API: `anthropic-ratelimit-<k>-limit|remaining|reset` (RFC 3339) -> key `<k>`
  *    (e.g. `requests`, `tokens`, `input-tokens`).
  *  - OpenAI-compatible: `x-ratelimit-limit|remaining|reset-<k>` (reset as `1m30s`) -> key `<k>`.
@@ -25,6 +25,8 @@ export interface ProviderQuota {
   resetsAt: Date;
   /** When Routerly read it (epoch ms) */
   readAt: number;
+  /** Family windows only (`unified-7d_opus`): the Routerly model whose call returned the reading (ROUT-1199). */
+  modelId?: string;
 }
 
 /** Unit of an API header key: `requests`, `tokens`/`input-tokens`/..., anything else is provider units. */
@@ -61,7 +63,7 @@ export function parseProviderQuotaHeaders(headers: Record<string, string>, now =
   const out = new Map<string, ProviderQuota>();
   const h = (k: string) => headers[k];
   for (const key of Object.keys(headers)) {
-    let m = /^anthropic-ratelimit-(unified-[a-z0-9]+)-utilization$/.exec(key);
+    let m = /^anthropic-ratelimit-(unified-[a-z0-9]+(?:_[a-z0-9]+)*)-utilization$/.exec(key);
     if (m) {
       const u = Number(h(key));
       const r = parseReset(h(`anthropic-ratelimit-${m[1]}-reset`), now);
@@ -81,18 +83,18 @@ export function parseProviderQuotaHeaders(headers: Record<string, string>, now =
   return out;
 }
 
-/** Record the quota windows found in a provider response for a connection. */
-export function recordProviderQuota(connectionId: string, headers: Record<string, string>): void {
-  const parsed = parseProviderQuotaHeaders(headers);
+/** Record the quota windows found in a provider response for a connection; `modelId` marks who produced a family window. */
+export function recordProviderQuota(connectionId: string, headers: Record<string, string>, modelId?: string, now = Date.now()): void {
+  const parsed = parseProviderQuotaHeaders(headers, now);
   if (!parsed.size) return;
   const cur = store.get(connectionId) ?? new Map<string, ProviderQuota>();
-  for (const [k, v] of parsed) cur.set(k, v);
+  for (const [k, v] of parsed) cur.set(k, modelId !== undefined && k.includes('_') ? { ...v, modelId } : v);
   store.set(connectionId, cur);
 }
 
 /** Quota windows of a response's headers, recorded for its connection (verbatim lanes, which do not go through the SDK). */
-export function recordQuotaFromHeaders(connectionId: string | undefined, headers: Headers): void {
-  if (connectionId) recordProviderQuota(connectionId, Object.fromEntries(headers.entries()));
+export function recordQuotaFromHeaders(connectionId: string | undefined, headers: Headers, modelId?: string): void {
+  if (connectionId) recordProviderQuota(connectionId, Object.fromEntries(headers.entries()), modelId);
 }
 
 /** Header readings of a connection (empty when none was recorded). */
@@ -111,6 +113,83 @@ export function quotaReadSince(connectionId: string, sinceMs: number): UsageQuot
     out.push({ window, unit: q.unit, used: q.used, limit: q.limit, resetsAt: q.resetsAt.toISOString(), readAt: new Date(q.readAt).toISOString() });
   }
   return out;
+}
+
+// ─── Pause until the provider restores (ROUT-1199) ───────────────────────────
+
+/** Longest pause a provider reset can set: a malformed or far-future reset never parks a connection for good. */
+const MAX_PAUSE_MS = 8 * 86_400_000;
+
+/** `-reset` header as epoch ms: unix seconds (decimals allowed) or RFC 3339. Anything else, and anything not in the future, is undefined. */
+function futureResetMs(v: string | undefined, now: number): number | undefined {
+  if (!v) return undefined;
+  const t = /^\d+(\.\d+)?$/.test(v) ? Number(v) * 1000 : /^\d{4}-\d\d-\d\dT/.test(v) ? Date.parse(v) : NaN;
+  return Number.isFinite(t) && t > now ? Math.min(t, now + MAX_PAUSE_MS) : undefined;
+}
+
+interface Stop { window: string; resetAt: number }
+
+/** The farthest reset of a level: the account stays stopped until every rejected window of that level restores. */
+const farthest = (stops: Stop[]): Stop | undefined => stops.reduce<Stop | undefined>((a, s) => (!a || s.resetAt > a.resetAt ? s : a), undefined);
+
+/** What `withQuotaPause` needs of a called model: its connection, its id, and the connection's header opt-out (derived `quotaHeader`). */
+export function pauseContext(model: ModelConfig): { connectionId: string | undefined; modelId: string; quotaHeader?: false } {
+  const m = model as ModelConfig & { connectionId?: string; quotaHeader?: false };
+  return { connectionId: m.connectionId, modelId: m.id, ...(m.quotaHeader === false ? { quotaHeader: false as const } : {}) };
+}
+
+/**
+ * The end of a rate-limit / quota pause as the provider declared it, the only reader of the quota headers:
+ * a window rejected (`-<w>-status=rejected` with `-<w>-reset`, or the overall `unified-status`/`unified-reset`),
+ * else the last reading of the connection at 100% with a reset still ahead.
+ * The level comes from the window NAME: `unified-5h`/`unified-7d`/overall = connection, `unified-7d_opus` = the called model.
+ * With `quotaHeader === false` the connection opted out of the header source: nothing here, retry-after and doubling stay.
+ * Never throws: on any error the fault is returned as it came.
+ */
+export function withQuotaPause(
+  fault: ResilienceFault,
+  headers: Record<string, string> | undefined,
+  ctx: { connectionId: string | undefined; modelId: string; quotaHeader?: false },
+  now = Date.now(),
+): ResilienceFault {
+  if ((fault.category !== 'rate-limit' && fault.category !== 'quota') || ctx.quotaHeader === false) return fault;
+  try {
+    const h: Record<string, string> = {};
+    for (const [k, v] of Object.entries(headers ?? {})) if (typeof v === 'string') h[k.toLowerCase()] = v;
+    const conn: Stop[] = [];
+    const model: Stop[] = [];
+    for (const [k, v] of Object.entries(h)) {
+      const m = /^anthropic-ratelimit-(unified-[a-z0-9]+(?:_[a-z0-9]+)*)-status$/.exec(k);
+      if (!m || v !== 'rejected') continue;
+      const resetAt = futureResetMs(h[`anthropic-ratelimit-${m[1]}-reset`], now);
+      if (resetAt !== undefined) (m[1]!.includes('_') ? model : conn).push({ window: m[1]!, resetAt });
+    }
+    const overall = h['anthropic-ratelimit-unified-status'] === 'rejected' ? futureResetMs(h['anthropic-ratelimit-unified-reset'], now) : undefined;
+    // The representative claim only names the window of an overall stop: it never decides one.
+    if (overall !== undefined) conn.push({ window: h['anthropic-ratelimit-unified-representative-claim'] || 'unified', resetAt: overall });
+
+    if (!conn.length && !model.length) {
+      // Last known reading at 100% with a reset ahead: a connection window stops the connection; a family window only the model that produced it.
+      for (const [window, q] of ctx.connectionId ? getProviderQuota(ctx.connectionId) : []) {
+        const resetAt = q.resetsAt.getTime();
+        if (q.unit !== 'percent' || q.used < q.limit || resetAt <= now || !window.startsWith('unified-')) continue;
+        if (!window.includes('_')) conn.push({ window, resetAt: Math.min(resetAt, now + MAX_PAUSE_MS) });
+        else if (q.modelId === ctx.modelId) model.push({ window, resetAt: Math.min(resetAt, now + MAX_PAUSE_MS) });
+      }
+    }
+    const c = farthest(conn);
+    const mo = farthest(model);
+    if (!c && !mo) return fault;
+    const pause = (s: Stop): ResilienceFault => ({ ...fault, resetAt: s.resetAt, reason: 'provider-limit', window: s.window, origin: 'provider' });
+    if (c) {
+      const out = pause(c);
+      if (mo) { const { retryAfterMs: _r, ...rest } = pause(mo); out.modelPause = rest; }
+      return out;
+    }
+    return { ...pause(mo!), scope: 'model' };
+  } catch {
+    return fault;
+  }
 }
 
 /** Test helper. */
