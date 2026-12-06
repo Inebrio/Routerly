@@ -250,7 +250,8 @@
         "model-preference": "Model üstünlüyü siyasəti",
         "quota-first": "Quota-first siyasəti",
         "decision": "Qərar modeli",
-        "quota-reserve": "Kvota rezervasiya siyasəti"
+        "quota-reserve": "Kvota rezervasiya siyasəti",
+        "inertia": "İnersiya siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -267,7 +268,8 @@
         "model-preference": "Müştəri xüsusi model tələb etdikdə (routerly/ada deyil), həmin modelə konfiqurasiya edilə bilən bonus bal verir. Heç bir üstünlük ifadə edilmədikdə, siyasət çəkinir. Siyahıdakı yer üstünlüyün digər siyasətlərə nisbətən nə qədər çəkiyə malik olduğunu idarə edir.",
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
         "decision": "Qərar modeli sorğunu qiymətləndirir. $t(common.routingPolicies.settings.modeModels) rejimində hər namizədi bal ilə qiymətləndirir; $t(common.routingPolicies.settings.modeIntents) rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
-        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır."
+        "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır.",
+        "inertia": "Söhbəti konteksti hələ də prompt keşində saxlayan modeldə saxlayır; kontekst nə qədər uzundursa, bir o qədər güclüdür. Başqa modelin gözlənilən qənaəti kontekstin yenidən yazılması xərcini üstələyəndə dəyişikliyə qarşı çıxmağı dayandırır. Etibarlı keş olmadıqda heç nə etmir."
       },
       "selectModel": "Model seçin",
       "context": {

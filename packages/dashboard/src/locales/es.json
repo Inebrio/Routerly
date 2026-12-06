@@ -250,7 +250,8 @@
         "model-preference": "Política de preferencia de modelo",
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisión",
-        "quota-reserve": "Política de reserva de cuota"
+        "quota-reserve": "Política de reserva de cuota",
+        "inertia": "Política de inercia"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -267,7 +268,8 @@
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
         "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
         "decision": "Un modelo de decisión evalúa la solicitud. En el modo $t(common.routingPolicies.settings.modeModels) puntúa cada candidato; en el modo $t(common.routingPolicies.settings.modeIntents) reconoce la categoría y excluye los candidatos que quedan fuera de ella. Si no está seguro o no responde, la política no actúa.",
-        "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea."
+        "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea.",
+        "inertia": "Mantiene una conversación en el modelo que aún tiene su contexto en la caché de prompts, con más fuerza cuanto más largo es el contexto, y deja de oponerse al cambio cuando el ahorro esperado de otro modelo supera el coste de reescribir el contexto. Sin una caché válida no hace nada."
       },
       "selectModel": "Seleccionar modelo",
       "context": {

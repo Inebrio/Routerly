@@ -862,6 +862,27 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, router, undefined, emit)).resolves.toBeDefined()
   })
 
+  it('trace router:policies masks secrets but keeps numeric token settings (fullStrengthTokens)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({
+      routing: [{ model: 'm1', point: 0.8 }, { model: 'm2', point: 0.4 }],
+    })
+
+    const router = makeRouter(['m1', 'm2'], [
+      { type: 'cheapest', enabled: true, config: { fullStrengthTokens: 100000, ttlMinutes: 30, apiToken: 'abc', apiKey: 'k', nested: { secret: 's' } } },
+    ])
+    const emit = vi.fn()
+    await routeRequest(request, router, undefined, emit)
+    const entry = emit.mock.calls.find((c: any) => c[0].message === 'router:policies')![0]
+    const cfg = entry.details.policies[0].config
+    expect(cfg.fullStrengthTokens).toBe(100000)
+    expect(cfg.ttlMinutes).toBe(30)
+    expect(cfg.apiToken).toBe('***')
+    expect(cfg.apiKey).toBe('***')
+    expect(cfg.nested.secret).toBe('***')
+  })
+
   it('same model excluded by two policies → excludeReasons has(id) already (line 237 if branch=1)', async () => {
     // m1 excluded by both cheapest and capability → second exclusion hits line 237 false branch
     mockModels([makeModel('m1'), makeModel('m2')])

@@ -250,7 +250,8 @@
         "model-preference": "Modellpreferensprincip",
         "quota-first": "Quota-first-policy",
         "decision": "Beslutsmodell",
-        "quota-reserve": "Kvotreservpolicy"
+        "quota-reserve": "Kvotreservpolicy",
+        "inertia": "Tröghetspolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -267,7 +268,8 @@
         "model-preference": "När klienten begär en specifik modell (inte routerly/ada) ger en konfigurerbar bonuspoäng till den modellen. När ingen preferens uttrycks stå principen neutral. Positionen i listan kontrollerar hur mycket preferensen väger mot andra principer.",
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
         "decision": "En beslutsmodell bedömer begäran. I läget $t(common.routingPolicies.settings.modeModels) poängsätter den varje kandidat; i läget $t(common.routingPolicies.settings.modeIntents) känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
-        "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras."
+        "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras.",
+        "inertia": "Håller en konversation kvar på den modell som fortfarande har dess kontext i promptcachen, desto starkare ju längre kontexten är, och slutar motarbeta ett byte när en annan modells förväntade besparing överstiger kostnaden för att skriva om kontexten. Utan giltig cache gör den ingenting."
       },
       "selectModel": "Välj modell",
       "context": {

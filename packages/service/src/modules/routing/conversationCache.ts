@@ -13,6 +13,9 @@
  * call that switched can say what the previous model had cached.
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { CONFIG_PATHS } from '../../lib/paths.js';
+import { writeFileAtomic } from '../../lib/atomic-file.js';
 import { foldTextContent } from '../../lib/message-identity.js';
 import { ratesFor } from '../../lib/cost.js';
 import type { CacheSwitchStat, ModelConfig } from '@routerly/shared';
@@ -41,9 +44,16 @@ interface ConversationState {
   lastTs: number;
   ttlMs: number;
   byModel: Map<string, ModelContext>;
+  /** The `inertia` policy looked at this conversation: it is kept on disk (ROUT-1201). */
+  persist?: boolean;
 }
 
 const store = new Map<string, ConversationState>();
+const FILE = () => CONFIG_PATHS.conversationCache;
+let loaded = false;
+let writing = false;
+let dirty = false;
+let writeDone: Promise<void> = Promise.resolve();
 
 /** What is known about the conversation of a request before its call is made. */
 export interface ConversationTurn {
@@ -55,6 +65,26 @@ export interface ConversationTurn {
   ttlMs: number;
   /** The model that held the context in cache, when that cache is still within its TTL. */
   prior?: { model: string; contextTokens: number };
+  /** Every model that holds this conversation's context, expired or not: the policy applies its own duration (ROUT-1201). */
+  cached?: { model: string; contextTokens: number; ts: number }[];
+  /** TTL of the state the request found (1 hour when its cache was written with `ttl: "1h"`). */
+  stateTtlMs?: number;
+  /** Set by the `inertia` policy: the state of this conversation goes to disk. */
+  persist?: boolean;
+}
+
+/** Turn of a request, set at ingress on the request object the policies later receive. */
+const turnOfRequest = new WeakMap<object, ConversationTurn>();
+export function attachConversationTurn(request: object, turn: ConversationTurn): void { turnOfRequest.set(request, turn); }
+
+/** The turn the ingress read for this request; computed again when the request did not go through ingress (simulation). */
+export function conversationTurnOf(
+  request: LoopRequest,
+  routerId: string,
+  tokenId: string | undefined,
+  conversationId: string | undefined,
+): ConversationTurn | undefined {
+  return turnOfRequest.get(request) ?? beginConversationTurn(routerId, tokenId, conversationId, request);
 }
 
 function digest(v: unknown): string {
@@ -74,6 +104,38 @@ export function requestCacheTtlMs(request: unknown): number {
     ? CACHE_TTL_ONE_HOUR_MS
     : CACHE_TTL_DEFAULT_MS;
 }
+
+function loadFromFile(now: number): void {
+  if (loaded) return;
+  loaded = true;
+  try {
+    const raw = JSON.parse(readFileSync(FILE(), 'utf-8')) as Record<string, { inputsKey: string; lastModel: string; lastTs: number; ttlMs: number; byModel: Record<string, ModelContext> }>;
+    for (const [slot, st] of Object.entries(raw)) {
+      if (!st || typeof st.lastTs !== 'number' || typeof st.ttlMs !== 'number' || now - st.lastTs >= st.ttlMs || !st.byModel) continue;
+      store.set(slot, { ...st, byModel: new Map(Object.entries(st.byModel)), persist: true });
+    }
+  } catch { /* missing or damaged file: no cache known */ }
+}
+
+/** Writes the persisted conversations; calls during a write coalesce into one more write (ROUT-1201). */
+function schedulePersist(): void {
+  dirty = true;
+  if (writing) return;
+  writing = true;
+  writeDone = (async () => {
+    try {
+      while (dirty) {
+        dirty = false;
+        const out: Record<string, unknown> = {};
+        for (const [slot, st] of store) if (st.persist) out[slot] = { ...st, persist: undefined, byModel: Object.fromEntries(st.byModel) };
+        await writeFileAtomic(FILE(), JSON.stringify(out), 0o600).catch(() => { /* the memory still works; the next write retries */ });
+      }
+    } finally { writing = false; }
+  })();
+}
+
+/** Test support: resolves when the writes pending so far are on disk. */
+export const conversationCacheWritten = (): Promise<void> => writeDone;
 
 function pruneOlderThanMaxTtl(now: number): void {
   for (const [key, state] of store) {
@@ -102,9 +164,14 @@ export function beginConversationTurn(
   const storeSlot = conversationId ? `${base}:c:${conversationId}` : `${base}:h:${current}`;
   const lookupSlot = conversationId ? storeSlot : `${base}:h:${expected}`;
 
+  loadFromFile(now);
   const state = store.get(lookupSlot);
   const ttlMs = requestCacheTtlMs(request);
-  const turn: ConversationTurn = { storeSlot, inputsKey: current, ttlMs };
+  const turn: ConversationTurn = { storeSlot, inputsKey: current, ttlMs, cached: [] };
+  if (state && state.inputsKey === expected) {
+    turn.stateTtlMs = state.ttlMs;
+    turn.cached = [...state.byModel].filter(([, c]) => c.contextTokens > 0).map(([model, c]) => ({ model, contextTokens: c.contextTokens, ts: c.ts }));
+  }
   if (state && state.inputsKey === expected && now - state.lastTs < state.ttlMs) {
     const last = state.byModel.get(state.lastModel);
     if (last && last.contextTokens > 0) turn.prior = { model: state.lastModel, contextTokens: last.contextTokens };
@@ -122,19 +189,23 @@ export function settleConversationTurn(
   now = Date.now(),
 ): void {
   if (call.compacted) {
-    store.delete(turn.storeSlot);
+    if (store.delete(turn.storeSlot)) schedulePersist();
     return;
   }
   pruneOlderThanMaxTtl(now);
-  const state = store.get(turn.storeSlot) ?? {
-    inputsKey: turn.inputsKey, lastModel: call.model, lastTs: now, ttlMs: turn.ttlMs, byModel: new Map<string, ModelContext>(),
+  const state: ConversationState = store.get(turn.storeSlot) ?? {
+    // A conversation without an id moves to a new slot at every turn: it brings along the models that held its context.
+    inputsKey: turn.inputsKey, lastModel: call.model, lastTs: now, ttlMs: turn.ttlMs,
+    byModel: new Map((turn.cached ?? []).map(c => [c.model, { contextTokens: c.contextTokens, ts: c.ts }] as const)),
   };
   state.inputsKey = turn.inputsKey;
   state.lastModel = call.model;
   state.lastTs = now;
   state.ttlMs = turn.ttlMs;
   state.byModel.set(call.model, { contextTokens: call.cacheTokens, ts: now });
+  if (turn.persist) state.persist = true;
   store.set(turn.storeSlot, state);
+  if (state.persist) schedulePersist();
 }
 
 export interface SwitchInput {
@@ -171,4 +242,6 @@ export function cacheSwitchOf(turn: ConversationTurn | undefined, call: SwitchIn
 /** Test support: forget every conversation. */
 export function resetConversationCache(): void {
   store.clear();
+  loaded = false;
+  dirty = false;
 }

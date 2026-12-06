@@ -110,6 +110,22 @@ describe('window-pacing config on profiles (ROUT-572)', () => {
   })
 })
 
+describe('inertia config on profiles (ROUT-1201)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia', policies: [{ type: 'inertia', enabled: true, config }] })
+  it('POST accepts a valid config (201), rejects an invalid one with the field (400) and without profiles:manage is 403', async () => {
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 2 }) })
+    expect(ok.statusCode).toBe(201)
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ ttlMinutes: 0, expectedCalls: 1.5 }) })
+    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ ttlMinutes: 10 }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('ttlMinutes must be between 1 and 60')
+    expect(bad.body).toContain('expectedCalls must be a whole number')
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
 describe('context policy config on profiles (ROUT-757)', () => {
   const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
 

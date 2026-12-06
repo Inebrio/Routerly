@@ -236,6 +236,37 @@ Scores models by how much of their associated budget is still available. Models 
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
 
+### `inertia`
+
+Keeps a conversation on the model that still holds its context in the provider's prompt cache. Between two tasks of the same conversation, a model that has the context cached is favoured, more strongly the longer the context is; a model that would have to rewrite it is held back, until the saving it promises is larger than the cost of the rewrite. Off by default: it acts only when you enable it on a router or profile, and its weight is its position in the list, like every policy.
+
+**What it reads.** The conversation cache that also flags a [model change in Usage](../dashboard/usage.md): per conversation (the `x-routerly-conversation-id` header, else the sequence of the user inputs), which models hold the context, with the tokens each one cached (the real counters of the answered calls: cache read plus cache write; 0 means not in cache) and when. Every model with a valid cache counts, not only the last one used, so alternating between two models keeps both. A cache lasts 5 minutes (`ttlMinutes`), or 60 when the request asks for a one-hour `cache_control` (`ttl: "1h"`). The state is updated only by answered calls, and a history rewritten by the compactor clears it. For routers that use `inertia` it is kept in `data/conversation-cache.json` (written atomically, expired entries dropped when read, a damaged file means no cache known), so a restart does not forget it.
+
+**Formula.** With `context` the tokens in cache and `s = min(1, context / fullStrengthTokens)`:
+
+| Candidate | Point |
+|---|---|
+| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s` (own cached tokens) |
+| Does not hold it, switching is worthwhile (`S > R`) | `0.5` |
+| Does not hold it, switching is not worthwhile | `0.5 - 0.5 x s` |
+| No valid cache for the conversation | `0.5` for everyone (the policy abstains) |
+
+`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored: `unscored` with `price_unknown`.
+
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `ttlMinutes` | 1 to 60 (whole) | 5 | How long a cache counts as valid. A request with a one-hour `cache_control` always uses 60. |
+| `fullStrengthTokens` | 1000 to 1000000 | 100000 | Context length at which the advantage reaches its maximum. |
+| `expectedCalls` | 1 to 100 | 1 | Calls expected on the new model: the saving of one call is multiplied by this before it is compared with the rewrite cost. |
+
+The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`) and the CLI. Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
+
+**Use when:** long conversations run on providers with a prompt cache and a change of model would pay the whole context again.
+
 ### `window-pacing`
 
 Paces the consumption of the provider's quota windows of each model's connection. For every window it compares the consumed share with the expected pace (`expected = 1 - time left / window length`, from the window's reset time). Under pace the score rises above `0.5`, more when the reset is near (quota that would be lost); over pace it falls below `0.5`, so the window is not exhausted before its reset. A candidate's score is the minimum over its windows. Off by default.

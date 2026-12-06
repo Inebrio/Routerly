@@ -250,7 +250,8 @@
         "model-preference": "Política de preferência de modelo",
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisão",
-        "quota-reserve": "Política de reserva de quota"
+        "quota-reserve": "Política de reserva de quota",
+        "inertia": "Política de inércia"
       },
       "descriptions": {
         "context": "Pontua modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado da solicitação, prevenindo erros de truncamento.",
@@ -267,7 +268,8 @@
         "model-preference": "Quando o cliente solicita um modelo específico (não routerly/ada), premia esse modelo com uma pontuação de bônus configurável. Quando nenhuma preferência é expressa, a política se abstém. A posição na lista controla o quanto a preferência pesa contra outras políticas.",
         "quota-first": "Prefere os modelos cuja conexão ainda tem cota gratuita. Ao esgotar, o modelo recebe a pontuação base ou só é tentado como último recurso.",
         "decision": "Um modelo de decisão avalia a requisição. No modo $t(common.routingPolicies.settings.modeModels), ele pontua cada candidato; no modo $t(common.routingPolicies.settings.modeIntents), ele reconhece a categoria e exclui os candidatos fora dela. Se estiver em dúvida ou não responder, a política não age.",
-        "quota-reserve": "Mantém a última parte da quota do provedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhuma requisição é bloqueada."
+        "quota-reserve": "Mantém a última parte da quota do provedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhuma requisição é bloqueada.",
+        "inertia": "Mantém uma conversa no modelo que ainda tem o contexto dela no cache de prompts, com mais força quanto mais longo é o contexto, e deixa de se opor à troca quando a economia esperada de outro modelo supera o custo de reescrever o contexto. Sem um cache válido, não faz nada."
       },
       "selectModel": "Selecionar modelo",
       "context": {

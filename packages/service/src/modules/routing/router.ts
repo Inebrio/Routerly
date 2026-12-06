@@ -17,6 +17,7 @@ import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { windowPacingPolicy } from './policies/window-pacing.js';
+import { inertiaPolicy } from './policies/inertia.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
@@ -87,6 +88,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   'quota-first': quotaFirstPolicy,
   'quota-reserve': quotaReservePolicy,
   decision: decisionPolicy,
+  inertia: inertiaPolicy,
 };
 
 /**
@@ -416,12 +418,13 @@ export async function scoreCandidates(
 
   // ── Emit policy config subito dopo ───────────────────────────────────────
   // Redact sensitive fields (API keys, tokens, secrets) from the trace.
+  // A plural "...Tokens" key is a numeric setting (e.g. inertia fullStrengthTokens), not a credential.
   const redactConfig = (cfg: unknown): unknown => {
     if (!cfg || typeof cfg !== 'object') return cfg;
     if (Array.isArray(cfg)) return cfg.map(redactConfig);
     return Object.fromEntries(
       Object.entries(cfg as Record<string, unknown>).map(([k, v]) => {
-        if (/key|secret|token|password/i.test(k)) return [k, '***'];
+        if (/key|secret|token(?!s$)|password/i.test(k)) return [k, '***'];
         if (v && typeof v === 'object') return [k, redactConfig(v)];
         return [k, v];
       }),

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, USAGE_GROUP_BY } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaConfigIssues, USAGE_GROUP_BY } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -245,6 +245,8 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
     } else if (p.type === 'window-pacing') {
       windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    } else if (p.type === 'inertia') {
+      inertiaConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
     }
   });
   return out;
