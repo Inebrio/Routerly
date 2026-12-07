@@ -100,11 +100,12 @@ function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
     [t('usage.record.fields.auxiliary'), words('usage.auxiliary.kinds', d?.kind ?? d?.auxiliary)],
     [t('routers.general.form.auxiliaryServeWith'), mode(d?.mode)],
   ];
-  let text: string;
+  let text = '';
   if (message === 'router:result') {
-    const model = String(d?.final?.[0]?.model ?? '');
-    text = t(`common.trace.auxiliary.served.${d?.served === 'dedicated' || d?.served === 'client' ? d.served : 'router'}`, { model });
-    if (model) facts.push([t('common.trace.auxiliary.servedBy'), model]);
+    // The order decided before the call: the first model may fail and a reserve answer, so it never says who served.
+    const models: string[] = Array.isArray(d?.final) ? d.final.map((f: { model: unknown }) => String(f?.model ?? '')) : [];
+    if (d?.served === 'router') text = t('common.trace.auxiliary.served.router', { model: models[0] ?? '' });
+    if (models.length > 1) facts.push([t('callConfig.policies.reserves'), models.slice(1).join(', ')]);
   } else {
     text = d?.first ? t('common.trace.auxiliary.first', { model: String(d.first) }) : words('common.trace.auxiliary.reason', d?.reason);
     if (Array.isArray(d?.preferred) && d.preferred.length > 0) facts.push([t('common.trace.auxiliary.preferred'), d.preferred.join(', ')]);
@@ -114,7 +115,7 @@ function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
   }
   return (
     <Box color="#8b5cf6" title={t('routers.general.form.auxiliaryRequests')}>
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>
+      {text && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>}
       <Facts items={facts} />
     </Box>
   );

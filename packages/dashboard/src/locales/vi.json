@@ -806,11 +806,8 @@
           "not_valid": "Hiện không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình sắp xếp các mô hình của nó."
         },
         "served": {
-          "dedicated": "Mô hình riêng {{model}} phục vụ yêu cầu, không qua định tuyến AI.",
-          "client": "Mô hình client yêu cầu, {{model}}, phục vụ yêu cầu, không qua định tuyến AI.",
           "router": "Không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình đã chọn {{model}}, không qua định tuyến AI."
         },
-        "servedBy": "Phục vụ bởi",
         "preferred": "Mô hình ưu tiên",
         "leftOut": "Bị loại",
         "notValid": {

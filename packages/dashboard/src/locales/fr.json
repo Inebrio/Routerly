@@ -806,11 +806,8 @@
           "not_valid": "Aucun modèle préféré ne peut servir pour l'instant : les politiques du router qui n'appellent pas de modèle ordonnent ses modèles."
         },
         "served": {
-          "dedicated": "Le modèle dédié {{model}} sert la requête, sans routage IA.",
-          "client": "Le modèle demandé par le client, {{model}}, sert la requête, sans routage IA.",
           "router": "Aucun modèle préféré ne pouvait servir : les politiques du router qui n'appellent pas de modèle ont choisi {{model}}, sans routage IA."
         },
-        "servedBy": "Servie par",
         "preferred": "Modèles préférés",
         "leftOut": "Écartés",
         "notValid": {

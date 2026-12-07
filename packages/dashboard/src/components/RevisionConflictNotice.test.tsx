@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RevisionConflictNotice, isRevisionConflict } from './RevisionConflictNotice';
+import itLocale from '../locales/it.json';
 
 describe('RevisionConflictNotice (ROUT-1254)', () => {
   it('says the save did not happen, that unsaved changes are discarded, and offers the reload', () => {
@@ -27,6 +28,14 @@ describe('RevisionConflictNotice (ROUT-1254)', () => {
   it('reloading: the button is disabled while the data is read again', () => {
     render(<RevisionConflictNotice reloading onReload={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Reload current data' })).toBeDisabled();
+  });
+});
+
+describe('RevisionConflictNotice Italian copy', () => {
+  it('says that reloading discards the unsaved changes, not that they are already discarded', () => {
+    const discard = itLocale.common.revisionConflict.discard;
+    expect(discard).toBe('Ricaricando, le modifiche non salvate vengono scartate.');
+    expect(discard).toMatch(/^Ricaricando/);
   });
 });
 

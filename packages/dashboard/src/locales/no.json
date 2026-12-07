@@ -806,11 +806,8 @@
           "not_valid": "Ingen foretrukket modell kan betjene nå: routerens policyer som ikke kaller en modell, ordner modellene."
         },
         "served": {
-          "dedicated": "Den dedikerte modellen {{model}} betjener forespørselen, uten AI-ruting.",
-          "client": "Modellen klienten ber om, {{model}}, betjener forespørselen, uten AI-ruting.",
           "router": "Ingen foretrukket modell kunne betjene: routerens policyer som ikke kaller en modell, valgte {{model}}, uten AI-ruting."
         },
-        "servedBy": "Betjent av",
         "preferred": "Foretrukne modeller",
         "leftOut": "Utelatt",
         "notValid": {

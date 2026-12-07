@@ -143,7 +143,7 @@ const baseSystemInfo = {
 };
 
 const baseStorage = {
-  usage: { bytes: 2_500_000, records: 1234, oldestAt: '2026-11-01T10:00:00.000Z' },
+  usage: { bytes: 2.5 * 1024 * 1024, records: 1234, oldestAt: '2026-11-01T10:00:00.000Z' },
   activity: { bytes: 0, records: 0, oldestAt: null },
   retention: { usageRetention: null, traceContentRetentionHours: 24 },
   sweep: null as unknown,
@@ -2576,12 +2576,16 @@ describe('SettingsAboutTab — rolling channel tag label + non-Error rejection (
 });
 
 describe('formatBytes (ROUT-1245)', () => {
-  it('uses decimal units in the given language', () => {
+  it('uses 1024 steps in the given language', () => {
     expect(formatBytes(0, 'en')).toBe('0 byte');
-    expect(formatBytes(999, 'en')).toBe('999 byte');
-    expect(formatBytes(1500, 'en')).toBe('1.5 kB');
-    expect(formatBytes(2_500_000, 'en')).toBe('2.5 MB');
-    expect(formatBytes(3_000_000_000, 'en')).toBe('3 GB');
-    expect(formatBytes(1500, 'it')).toBe('1,5 kB');
+    expect(formatBytes(1023, 'en')).toBe('1,023 byte');
+    expect(formatBytes(1536, 'en')).toBe('1.5 kB');
+    expect(formatBytes(2.5 * 1024 * 1024, 'en')).toBe('2.5 MB');
+    expect(formatBytes(3 * 1024 ** 3, 'en')).toBe('3 GB');
+    expect(formatBytes(1536, 'it')).toBe('1,5 kB');
+    // Same steps as the CLI and the service limit (ROUT-1099): maxSizeMb 500 = 524,288,000 bytes reads 500 MB, 1,048,318 bytes stay under 1 MB.
+    expect(formatBytes(524_288_000, 'en')).toBe('500 MB');
+    expect(formatBytes(1_048_318, 'en')).toBe('1,023.7 kB');
+    expect(formatBytes(1_093_569, 'en')).toBe('1 MB');
   });
 });

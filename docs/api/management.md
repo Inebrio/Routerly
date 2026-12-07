@@ -2565,6 +2565,7 @@ Query parameters:
 | `savings` | string | `1` adds the [savings block](#savings-block) to the response. Off by default: the computation is only paid for by the callers that show it |
 | `series` | string | `1` adds the [savings series](#savings-series) to the response. Same cost as `savings`, and equally off by default |
 | `cacheSwitch` | string | `true` keeps only the calls that moved their conversation to another model while its prompt cache was warm (see [Model changes](#model-changes)). `summary.cacheSwitch` always counts the window, or the filtered set when the filter is on |
+| `cacheQuota` | string | `1` adds the [cache and quota block](#cache-and-quota-block) to the response. Off by default; any other value is ignored |
 
 **HTTP status of a failed call.** A usage record of a failed attempt carries `errorStatus`: the status the provider answered, or the one Routerly answered when it refused the request itself (`503` when no model of the router is available, `429` when a limit blocked it). It is absent, and shown as *unknown*, when the error carries no status (a dropped connection, a stream error event without one) and on every record written before 0.6.2: it is never deduced from the error text. On a stream, the status of the header (`200`) is not the failure: only the status the error itself carries is stored. Every `byModel` entry has `errorsByStatus`, the model's `errors` split by status (`{ "429": 2, "unknown": 1 }`, the values add up to `errors`). Requests refused before an attempt (no valid token, unknown router, malformed body) write no usage record and are not counted. Reading needs `report:read`, which admin, operator and viewer hold; a role without it gets `403`.
 
@@ -2796,6 +2797,42 @@ Every response carries `summary.cacheSwitch` (ROUT-1108): the prompt-cache cost 
 - `cost`: USD of the switches whose cost is known, `null` when none is. `unpricedSwitches` counts those with tokens known but no price.
 
 A record's `cacheSwitch` has `fromModel`, `contextTokens` (the context the previous model had cached), `rewrittenTokens` and `cost` (both `null` when unknown), and `reason: "model_change"`. With the `inertia` policy in [mode `always`](../concepts/routing.md#inertia-mode-always) it also carries `pinReleased` when another model answered instead of the one held for the conversation: `limit`, `privacy`, `resilience`, `excluded_by_policy`, `model_unavailable`, `client_model` or `demoted` (the router released the hold), or `upstream_failed` (the held model was tried and failed). It is in the list, the detail of a call (`GET /api/usage/:id`) and the timeline. `GET /api/usage?series=1` adds `cacheSwitchSeries`: the same summary per bucket. The permission is `report:read`, as for the rest of the usage endpoint.
+
+### Cache and quota block
+
+Add `cacheQuota=1` to `GET /api/usage` to get a `cacheQuota` object (ROUT-1259): how well the prompt cache works and how many quota tokens the traffic used, over the same filtered records, as a total, per router and per model. The permission is `report:read` (admin, operator, viewer, and API tokens that hold it).
+
+```json
+"cacheQuota": {
+  "total": {
+    "hitRate": 0.3, "callsWithoutCacheData": 1,
+    "requests": 2, "requestsWithoutTrace": 1, "cacheWriteTokensPerMessage": 400,
+    "tasks": 2, "callsWithoutTask": 0, "modelSwitchesPerTask": 1,
+    "routingCallsPerRequest": 1.5, "routingCallsWithoutTrace": 1,
+    "quotaCalls": 2, "quotaTokens": 835, "quotaTokensLastHour": 585,
+    "quotaTokensPeakHour": { "hour": "2026-12-07T10:00:00.000Z", "tokens": 585 },
+    "quotaShare": null, "unweightedCalls": 0, "unknownTokenCalls": 0, "unclassifiedCalls": 0
+  },
+  "byRouter": { "support": { "...": "same fields" } },
+  "byModel": { "anthropic-oauth/claude-sonnet": { "...": "same fields" } }
+}
+```
+
+A client call below is an answered call of the client (`outcome: success`, `callType` completion); a request is the distinct `traceId` of its calls. A ratio with nothing to divide is `null`, never 0, and the calls a measure leaves out are counted beside it.
+
+| Field | Meaning |
+|-------|---------|
+| `hitRate` | Cache reads / input tokens over the client calls whose provider reported cache data. `callsWithoutCacheData` counts the others |
+| `cacheWriteTokensPerMessage` | Cache write tokens / requests in which the provider reported writes (0 included). Client calls without a `traceId` (records written before it existed) are counted in `requestsWithoutTrace` and left out |
+| `modelSwitchesPerTask` | Model changes between consecutive client calls of the same `taskId` (ordered by time), divided by the tasks. A task with one call has 0 changes. Per model: the changes that landed on that model / the tasks it served. `callsWithoutTask` counts the client calls without a `taskId` |
+| `routingCallsPerRequest` | Calls with `callType: routing` (the decision models) / requests, joined on the `traceId`; per model, over the requests that model served. `routingCallsWithoutTrace` counts routing calls without a `traceId`: they belong to their router and the total, never to a model |
+| `quotaTokens` | Weighted quota tokens of the period, on the calls served by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort), every caller and outcome included: see [Quota tokens](../reference/quota-sources.md#quota-tokens). `quotaCalls` counts those calls |
+| `quotaTokensLastHour` | The same over the last 60 minutes, whatever the period, under the same filters |
+| `quotaTokensPeakHour` | The UTC hour of the period with the most quota tokens (`hour` is its start; the earliest on a tie) |
+| `quotaShare` | Share of the connection's quota tokens in the period: per router, its tokens / the tokens of the connections it used, from every router; per model, its tokens / its connection's. `null` on the total, and `null` everywhere for a user or token scoped to some routers (the share would reveal the other routers' traffic) |
+| `unweightedCalls`, `unknownTokenCalls`, `unclassifiedCalls` | Quota calls left out: a component with tokens has no weight and no price; the provider reported no token counts (a failed call); the model or its connection no longer exists |
+
+The routing and task measures read the window before the `modelIds`, `tokenIds`, `outcome`, `status` and type filters, so that filtering on one model still counts the routing calls and the model changes of its requests and tasks. Everything is computed when read with the current quota weights: changing a weight changes the past periods too.
 
 ### Savings series
 

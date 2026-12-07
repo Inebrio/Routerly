@@ -806,11 +806,8 @@
           "not_valid": "Most egyik előnyben részesített modell sem tud kiszolgálni: a router modellt nem hívó szabályzatai rendezik a modelljeit."
         },
         "served": {
-          "dedicated": "A(z) {{model}} dedikált modell szolgálja ki a kérést, AI útválasztás nélkül.",
-          "client": "A kliens által kért {{model}} modell szolgálja ki a kérést, AI útválasztás nélkül.",
           "router": "Egyik előnyben részesített modell sem tudott kiszolgálni: a router modellt nem hívó szabályzatai a(z) {{model}} modellt választották, AI útválasztás nélkül."
         },
-        "servedBy": "Kiszolgálta",
         "preferred": "Előnyben részesített modellek",
         "leftOut": "Kihagyva",
         "notValid": {

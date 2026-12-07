@@ -806,11 +806,8 @@
           "not_valid": "Kein bevorzugtes Modell kann gerade bedienen: Die Richtlinien des Routers, die kein Modell aufrufen, ordnen seine Modelle."
         },
         "served": {
-          "dedicated": "Das eigene Modell {{model}} bedient die Anfrage, ohne KI-Routing.",
-          "client": "Das vom Client angefragte Modell {{model}} bedient die Anfrage, ohne KI-Routing.",
           "router": "Kein bevorzugtes Modell konnte bedienen: Die Richtlinien des Routers, die kein Modell aufrufen, haben {{model}} gewählt, ohne KI-Routing."
         },
-        "servedBy": "Bedient von",
         "preferred": "Bevorzugte Modelle",
         "leftOut": "Ausgeschlossen",
         "notValid": {

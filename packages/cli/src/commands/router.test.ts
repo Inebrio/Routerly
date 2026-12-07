@@ -2284,6 +2284,33 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('inertia: valid ttlMinutes, fullStrengthTokens and expectedCalls are sent; each out of range exits 1 with its field and no PUT (ROUT-1262)', async () => {
+    const valid = { ttlMinutes: 30, fullStrengthTokens: 200000, expectedCalls: 4 };
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', '--config', JSON.stringify(valid)]);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'inertia', config: valid });
+    for (const [config, text] of [
+      [{ ttlMinutes: 0 }, 'config.ttlMinutes: ttlMinutes must be between 1 and 60'],
+      [{ fullStrengthTokens: 999 }, 'config.fullStrengthTokens: fullStrengthTokens must be between 1000 and 1000000'],
+      [{ expectedCalls: 101 }, 'config.expectedCalls: expectedCalls must be between 1 and 100'],
+    ] as const) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([baseRouter]);
+      const errs: string[] = [];
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+      await expect(
+        makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', '--config', JSON.stringify(config)]),
+      ).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+      expect(errs.join('\n')).toContain(text);
+      exitSpy.mockRestore(); errSpy.mockRestore();
+    }
+  });
+
   it('enables existing disabled policy', async () => {
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: false }] };
     mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);

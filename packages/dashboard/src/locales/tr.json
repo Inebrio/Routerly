@@ -806,11 +806,8 @@
           "not_valid": "Hiçbir tercih edilen model şu an sunamıyor: router'ın model çağırmayan ilkeleri modellerini sıralar."
         },
         "served": {
-          "dedicated": "Ayrılmış model {{model}} isteği AI yönlendirmesi olmadan sunar.",
-          "client": "İstemcinin istediği model {{model}} isteği AI yönlendirmesi olmadan sunar.",
           "router": "Hiçbir tercih edilen model sunamadı: router'ın model çağırmayan ilkeleri {{model}} modelini AI yönlendirmesi olmadan seçti."
         },
-        "servedBy": "Sunan",
         "preferred": "Tercih edilen modeller",
         "leftOut": "Dışarıda bırakılanlar",
         "notValid": {
