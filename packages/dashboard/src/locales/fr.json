@@ -4892,7 +4892,8 @@
       "attempts": "Modèles essayés",
       "inactive": {
         "no_policy": "La configuration de l'appel est activée mais aucune politique ne l'est : requête non modifiée."
-      }
+      },
+      "fixedEffort": "Effort fixe"
     },
     "editProfile": "Modifier le profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Seuils de jetons",
       "output": "Limite de jetons en sortie",
       "client": "Valeurs déjà envoyées par le client"
+    },
+    "effortReason": {
+      "first_round": "première étape de la tâche",
+      "remembered": "conservé depuis la tâche",
+      "changed": "décidé à nouveau : configuration modifiée",
+      "not_remembered": "non mémorisé, décidé normalement",
+      "unknown": "motif non reconnu"
     }
   },
   "privacy": {

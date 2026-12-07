@@ -1296,6 +1296,18 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(container.querySelectorAll('details').length).toBe(0);
   });
 
+  it('says where the effort came from under fixed effort per task, and nothing when the option is off (ROUT-1251)', () => {
+    const entry = (extra: object) => ({ message: 'router:call-config', details: { tier: 'low', source: 'router', desired: { effort: 'low' }, ...extra } });
+    const { rerender } = render(<TraceEntryRenderer entry={entry({ effortReason: 'remembered' })} />);
+    expect(screen.getByText('Fixed effort')).toBeTruthy();
+    expect(screen.getByText('kept from the task')).toBeTruthy();
+    rerender(<TraceEntryRenderer entry={entry({ effortReason: 'from_the_future' })} />);
+    expect(screen.getByText('reason not recognized')).toBeTruthy();
+    expect(screen.queryByText(/from_the_future/)).toBeNull();
+    rerender(<TraceEntryRenderer entry={entry({})} />);
+    expect(screen.queryByText('Fixed effort')).toBeNull();
+  });
+
   it('tier mode keeps the "Configured" label and shows no proposal', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:call-config', details: { tier: 'low', source: 'router', policies: [{ type: 'llm', weight: 1, status: 'ok', tier: 'low' }], desired: { effort: 'low' } } }} />);
     expect(screen.queryByTestId('call-config-trace-proposal')).toBeNull();

@@ -4892,7 +4892,8 @@
       "attempts": "Model yang dicoba",
       "inactive": {
         "no_policy": "Konfigurasi panggilan aktif tetapi tidak ada kebijakan aktif: permintaan tidak diubah."
-      }
+      },
+      "fixedEffort": "Upaya tetap"
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Ambang batas token",
       "output": "Batas token keluaran",
       "client": "Nilai yang sudah dikirim klien"
+    },
+    "effortReason": {
+      "first_round": "langkah pertama tugas",
+      "remembered": "dipertahankan dari tugas",
+      "changed": "diputuskan ulang: konfigurasi berubah",
+      "not_remembered": "tidak diingat, diputuskan seperti biasa",
+      "unknown": "alasan tidak dikenali"
     }
   },
   "privacy": {

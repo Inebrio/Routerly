@@ -4892,7 +4892,8 @@
       "attempts": "Vyskúšané modely",
       "inactive": {
         "no_policy": "Konfigurácia volania je zapnutá, ale nie je povolená žiadna politika: požiadavka sa nemení."
-      }
+      },
+      "fixedEffort": "Pevné úsilie"
     },
     "editProfile": "Upraviť profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Prahy tokenov",
       "output": "Limit výstupných tokenov",
       "client": "Hodnoty už odoslané klientom"
+    },
+    "effortReason": {
+      "first_round": "prvý krok úlohy",
+      "remembered": "prevzaté z úlohy",
+      "changed": "rozhodnuté znova: konfigurácia sa zmenila",
+      "not_remembered": "nezapamätané, rozhodnuté bežne",
+      "unknown": "nerozpoznaný dôvod"
     }
   },
   "privacy": {

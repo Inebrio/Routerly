@@ -4892,7 +4892,8 @@
       "attempts": "Próbált modellek",
       "inactive": {
         "no_policy": "A hívás konfiguráció be van kapcsolva, de nincs engedélyezett szabályzat: a kérés nem módosult."
-      }
+      },
+      "fixedEffort": "Rögzített erőfeszítés"
     },
     "editProfile": "Profil szerkesztése",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token-küszöbök",
       "output": "Kimeneti token korlát",
       "client": "A kliens által már elküldött értékek"
+    },
+    "effortReason": {
+      "first_round": "a feladat első lépése",
+      "remembered": "a feladatból megtartva",
+      "changed": "újra eldöntve: a konfiguráció megváltozott",
+      "not_remembered": "nincs megjegyezve, a szokásos módon eldöntve",
+      "unknown": "ismeretlen ok"
     }
   },
   "privacy": {

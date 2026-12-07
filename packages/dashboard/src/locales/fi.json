@@ -4892,7 +4892,8 @@
       "attempts": "Yritetyt mallit",
       "inactive": {
         "no_policy": "Puhelun asetukset ovat päällä, mutta mikään käytäntö ei ole käytössä: pyyntöä ei muokattu."
-      }
+      },
+      "fixedEffort": "Kiinteä panostus"
     },
     "editProfile": "Muokkaa profiilia",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
+    },
+    "effortReason": {
+      "first_round": "tehtävän ensimmäinen vaihe",
+      "remembered": "säilytetty tehtävästä",
+      "changed": "päätetty uudelleen: määritys muuttui",
+      "not_remembered": "ei muistettu, päätetty tavalliseen tapaan",
+      "unknown": "tuntematon syy"
     }
   },
   "privacy": {

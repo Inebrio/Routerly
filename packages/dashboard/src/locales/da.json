@@ -4892,7 +4892,8 @@
       "attempts": "Forsøgte modeller",
       "inactive": {
         "no_policy": "Opkaldskonfiguration er slået til, men ingen politik er aktiv: anmodningen ændres ikke."
-      }
+      },
+      "fixedEffort": "Fast indsats"
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token-tærskler",
       "output": "Grænse for output-token",
       "client": "Værdier, klienten allerede har sendt"
+    },
+    "effortReason": {
+      "first_round": "opgavens første trin",
+      "remembered": "bevaret fra opgaven",
+      "changed": "besluttet igen: konfigurationen er ændret",
+      "not_remembered": "ikke husket, besluttet normalt",
+      "unknown": "ukendt årsag"
     }
   },
   "privacy": {

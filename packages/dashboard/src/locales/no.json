@@ -4892,7 +4892,8 @@
       "attempts": "Modeller prøvd",
       "inactive": {
         "no_policy": "Samtalekonfigurasjon er på, men ingen retningslinje er aktiv: forespørselen er ikke endret."
-      }
+      },
+      "fixedEffort": "Fast innsats"
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token-terskler",
       "output": "Grense for utdata-tokens",
       "client": "Verdier klienten allerede har sendt"
+    },
+    "effortReason": {
+      "first_round": "oppgavens første trinn",
+      "remembered": "beholdt fra oppgaven",
+      "changed": "bestemt på nytt: konfigurasjonen er endret",
+      "not_remembered": "ikke husket, bestemt som vanlig",
+      "unknown": "ukjent årsak"
     }
   },
   "privacy": {

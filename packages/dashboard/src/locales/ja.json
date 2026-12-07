@@ -4892,7 +4892,8 @@
       "attempts": "試行したモデル",
       "inactive": {
         "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
-      }
+      },
+      "fixedEffort": "固定の推論強度"
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
+    },
+    "effortReason": {
+      "first_round": "タスクの最初のステップ",
+      "remembered": "タスクから引き継ぎ",
+      "changed": "再決定: 設定が変更された",
+      "not_remembered": "記憶なし、通常どおり決定",
+      "unknown": "不明な理由"
     }
   },
   "privacy": {

@@ -151,6 +151,8 @@ Each round says why it ran with its effort: `effortReason` in the `router:call-c
 | `changed` | The remembered effort is no longer admitted by the configuration: decided again and remembered |
 | `not_remembered` | Nothing remembered for the task (expired after an hour, lost, never written, or no user message to recognise the task by): decided normally and remembered when the task can be recognised, unless a parallel round wrote first |
 
+The reason is also in the call summary (`decision.effortReason` of `GET /api/usage/:id` and MCP `get_call`), shown in words in the dashboard call detail (**Effort** in the Decision row, and **Fixed effort** in the call configuration block of the trace) and by the CLI (`routerly report call`, `report call-config` and the Call config column of `report calls`). A call made with the option off has no reason on any surface. A reason the reader does not know is shown as *reason not recognized*, never as a raw code. Whether the option is on is read with MCP `get_router` and `list_routers` (`fixedEffortPerTask`, the router's own setting) and `route_preview` (`callConfig.fixedEffortPerTask`, the configuration in force, the linked profile's when there is one).
+
 ## Which models get which setting
 
 A setting is sent only when the target model supports it. **A model that neither declares the capability nor is known to the built-in list does not get the setting**, and the call is recorded with the skip reason `unsupported`.

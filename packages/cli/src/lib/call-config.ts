@@ -109,12 +109,23 @@ export function skipReasonText(reason: string): string {
   } as Record<string, string>)[reason] ?? reason;
 }
 
+/** Where the round's effort came from under fixed effort per task (ROUT-1132); an unknown code is never printed raw. */
+export function effortReasonText(reason: string): string {
+  return ({
+    first_round: 'first step of the task',
+    remembered: 'kept from the task',
+    changed: 'decided again: configuration changed',
+    not_remembered: 'not remembered, decided normally',
+  } as Record<string, string>)[reason] ?? 'reason not recognized';
+}
+
 /** One cell "low: effort=low max-output-tokens=300", or "-" when no call configuration applied. */
 export function appliedCallConfigText(c: AppliedCallConfig | undefined): string {
   if (!c) return '-';
   const settings = settingsSummary(c.applied);
   const skipped = c.skipped?.length ? `; not sent: ${c.skipped.map(s => `${s.setting} (${skipReasonText(s.reason)})`).join(', ')}` : '';
-  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}${skipped}`;
+  const effort = c.effortReason ? `; effort ${effortReasonText(c.effortReason)}` : '';
+  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}${skipped}${effort}`;
 }
 
 /**
@@ -150,6 +161,7 @@ export function callConfigTraceLines(d: any): string[] {
     out.push(`  ${String(p.type)} (weight ${String(p.weight)}${p.mode === 'values' ? ', values' : ''}): ${answer}${proposal}`);
   }
   out.push(`${d?.valuesCombined ? 'Values combined from the policies' : 'Values of the tier'}: ${settingsSummary(d?.desired)}`);
+  if (d?.effortReason) out.push(`Fixed effort: ${effortReasonText(String(d.effortReason))}`);
   for (const w of (d?.warnings ?? []) as string[]) if (w === 'low_tier_high_effort') out.push('Warning: tier low with effort high (applied, not blocked).');
   return out;
 }

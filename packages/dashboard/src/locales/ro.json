@@ -4892,7 +4892,8 @@
       "attempts": "Modele încercate",
       "inactive": {
         "no_policy": "Configurarea apelului este activă, dar nicio politică nu este activă: cerere nemodificată."
-      }
+      },
+      "fixedEffort": "Efort fix"
     },
     "editProfile": "Editați profilul",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Praguri de tokeni",
       "output": "Limită de tokeni de ieșire",
       "client": "Valori deja trimise de client"
+    },
+    "effortReason": {
+      "first_round": "primul pas al sarcinii",
+      "remembered": "păstrat din sarcină",
+      "changed": "decis din nou: configurația s-a schimbat",
+      "not_remembered": "nememorat, decis normal",
+      "unknown": "motiv nerecunoscut"
     }
   },
   "privacy": {
