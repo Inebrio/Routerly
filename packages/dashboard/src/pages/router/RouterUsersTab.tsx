@@ -7,10 +7,11 @@ import type { User } from '../../api';
 import { getUsers, addRouterMember, updateRouterMember, removeRouterMember } from '../../api';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { SearchableSelect } from '../../components/SearchableSelect';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 
 export function RouterUsersTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canReadUsers = can('user:read');
@@ -19,6 +20,8 @@ export function RouterUsersTab() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   const [adding, setAdding] = useState(false);
   const [newUserId, setNewUserId] = useState('');
@@ -80,7 +83,8 @@ export function RouterUsersTab() {
       });
       setEditingUserId(null);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t('routers.users.errors.updateFailed'));
+      if (isRevisionConflict(e)) setConflict(true);
+      else setErr(e instanceof Error ? e.message : t('routers.users.errors.updateFailed'));
     } finally {
       setLoading(false);
     }
@@ -115,6 +119,7 @@ export function RouterUsersTab() {
 
   return (
     <div style={{ maxWidth: 768, animation: 'fade-in 0.2s ease' }}>
+      {conflict && <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
