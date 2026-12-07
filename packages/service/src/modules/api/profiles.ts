@@ -150,8 +150,12 @@ const PATCH_FIELDS = {
   }),
 };
 
-const PATCH_SCHEMAS = Object.fromEntries(Object.entries(PATCH_FIELDS).map(([kind, schema]) =>
-  [kind, schema.refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' })])) as Record<ProfileKind, z.ZodTypeAny>;
+const atLeastOne = (schema: z.ZodObject) => schema.refine((b: object) => Object.keys(b).length > 0, { message: 'At least one field must be provided' });
+const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
+  routing: atLeastOne(PATCH_FIELDS.routing),
+  optimizer: atLeastOne(PATCH_FIELDS.optimizer),
+  security: atLeastOne(PATCH_FIELDS.security),
+};
 
 /** A key the kind does not have is refused by name: zod would otherwise drop it and save the rest. */
 function foreignFieldsBody(kind: ProfileKind, keys: string[]) {
