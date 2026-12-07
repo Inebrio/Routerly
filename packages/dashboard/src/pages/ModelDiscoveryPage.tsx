@@ -26,7 +26,6 @@ function FilterLabel({ children }: { children: React.ReactNode }) {
 }
 
 function fmtPricePer1M(per1kTokens: number): string {
-  if (per1kTokens === 0) return 'free';
   const p = per1kTokens * 1000;
   if (p >= 10) return `$${p.toFixed(0)}`;
   if (p >= 1)  return `$${p.toFixed(2).replace(/\.?0+$/, '')}`;
@@ -115,6 +114,11 @@ export function ModelDiscoveryPage() {
     ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
+  // Local models and a published zero price read the same translated "free".
+  const priceCell = (e: CatalogEntry, per1k: number | undefined) =>
+    e.local || per1k === 0 ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span>
+      : per1k !== undefined ? fmtPricePer1M(per1k)
+      : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>;
   const selectable = (e: CatalogEntry) => !e.isConfigured;
   function fail(e: unknown, show: (message: string) => void) {
     if ((e as ApiError).code === 'authorization_expired') setReauthorize(true);
@@ -297,7 +301,7 @@ export function ModelDiscoveryPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <FilterLabel>{t('models.discovery.filters.context')}</FilterLabel>
-              <div style={{ display: 'flex', gap: 5 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {(['all', 'small', 'medium', 'large', 'xl'] as CtxFilter[]).map(f => (
                   <button key={f} className={`btn btn-sm ${ctxFilter === f ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setCtxFilter(f)}>
                     {t(`models.discovery.filters.ctxOptions.${f}`)}
@@ -308,7 +312,7 @@ export function ModelDiscoveryPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <FilterLabel>{t('models.discovery.filters.pricePer1M')}</FilterLabel>
-              <div style={{ display: 'flex', gap: 5 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {(['all', 'free', 'low', 'mid', 'high'] as PriceFilter[]).map(f => (
                   <button key={f} className={`btn btn-sm ${priceFilter === f ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setPriceFilter(f)}>
                     {t(`models.discovery.filters.priceOptions.${f}`)}
@@ -326,7 +330,7 @@ export function ModelDiscoveryPage() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
               <FilterLabel>{t('models.form.kind.label')}</FilterLabel>
               <SegmentedChoice
                 label={t('models.form.kind.label')}
@@ -461,10 +465,10 @@ export function ModelDiscoveryPage() {
                       <td><span className={`badge badge-${e.provider}`}>{e.provider}</span></td>
                       <td style={{ whiteSpace: 'nowrap' }}>{e.contextWindow > 0 ? fmtCtx(e.contextWindow) : '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.inputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
+                        {priceCell(e, e.pricing?.inputPer1kTokens)}
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.outputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
+                        {priceCell(e, e.pricing?.outputPer1kTokens)}
                       </td>
                       {(!connectionId || canImport) && <td onClick={ev => ev.stopPropagation()}>
                         <button

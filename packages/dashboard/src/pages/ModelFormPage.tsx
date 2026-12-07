@@ -419,6 +419,9 @@ export function ModelFormPage() {
             setForm({ ...EMPTY_FORM, provider, endpoint: catEndpoints[provider] ?? '', id: seedId });
             if (seedId) applyPreset(provider, seedId, catModels);
           }
+          // Same as picking the connection by hand (T205): a custom connection already names its upstream provider.
+          const upstream = matchedConnection?.providerId === provider ? matchedConnection.providerName : undefined;
+          if (upstream) setForm(f => ({ ...f, customProviderName: upstream }));
         }
       } catch (e) {
         setErr(e instanceof Error ? e.message : t('models.form.errors.loadFailed'));

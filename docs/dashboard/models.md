@@ -94,7 +94,8 @@ toggle, not a fixed API key + Base URL pair:
   message pointing you to the Connections page. Picking a `custom` connection
   that carries an upstream provider name fills the model's **Provider
   (upstream provider name)** field with it, so the model ID prefix follows the
-  connection.
+  connection; the same happens when the form is opened with **Add model** from
+  that connection.
 - **Custom** -- the classic inline **Base URL** and **API key** fields (plus
   the provider-specific fields for Azure/Bedrock/Vertex/web providers), typed
   directly into the model form. On save, Routerly creates or updates a
@@ -206,8 +207,8 @@ The page needs the `model:read` permission; without it the page shows a no-permi
 | **Model** | Model ID (sortable) |
 | **Provider** | Provider name (sortable) |
 | **Context** | Maximum context window, e.g. `128k`, `1.0M` (sortable) |
-| **Input /1M** | Input price per 1,000,000 tokens; `free` for zero-priced models (sortable) |
-| **Output /1M** | Output price per 1,000,000 tokens (sortable) |
+| **Input /1M** | Input price per 1,000,000 tokens; *free* (translated) for local models and a zero price (sortable) |
+| **Output /1M** | Output price per 1,000,000 tokens; *free* likewise, e.g. the output of embedding models (sortable) |
 
 Click any column header to sort ascending; click again to reverse. All five columns are sortable.
 
