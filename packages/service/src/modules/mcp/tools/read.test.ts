@@ -657,6 +657,16 @@ describe('usageSummaryTool', () => {
     expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
+  it('a trailing windowHours aggregate ends now, not at the API open end (tomorrow)', async () => {
+    const request = vi.fn().mockResolvedValue({ status: 200, body: { rows: [] } })
+    const before = Date.now()
+    await usageSummaryTool.handler({ groupBy: 'hour', windowHours: 6 }, authCtx, { request } as never)
+    const q = request.mock.calls[0]![2].query as { from: string; to: string }
+    expect(Date.parse(q.to) - Date.parse(q.from)).toBe(6 * 3_600_000)
+    expect(Date.parse(q.to)).toBeGreaterThanOrEqual(before)
+    expect(Date.parse(q.to)).toBeLessThanOrEqual(Date.now())
+  })
+
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 

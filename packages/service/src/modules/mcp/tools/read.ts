@@ -291,12 +291,14 @@ export const usageSummaryTool: McpToolEntry = {
     const tokenIds = csv(a['tokenIds'])
     if (a['groupBy'] !== undefined || a['compare'] !== undefined || tokenIds !== undefined) {
       const windowed = from !== undefined || to !== undefined
+      // A trailing window ends now: left open, the API would end it tomorrow and report that as its end.
+      const now = Date.now()
       const res = await api.request('GET', '/api/usage/aggregate', {
         query: {
           groupBy: String(a['groupBy'] ?? 'router'), compare: a['compare'] === undefined ? undefined : String(a['compare']),
           routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
           tokenIds, auxiliary,
-          period: 'custom', from: windowed ? from : new Date(Date.now() - windowHours * 3_600_000).toISOString(), to,
+          period: 'custom', from: windowed ? from : new Date(now - windowHours * 3_600_000).toISOString(), to: windowed ? to : new Date(now).toISOString(),
         },
       })
       return apiResult(res)
